@@ -17,23 +17,29 @@ import useNavigateTo from 'src/hooks/useNavigateTo';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
-import { useLocalization } from 'src/providers';
+import { useLocalization, useOrganization } from 'src/providers';
 import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
+import ReportsSettings from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/ReportsSettings';
 
 import AcceleratorReportTabV2 from './AcceleratorReportTabV2';
 import ReportSubmitButton from './ReportSubmitButton';
 
 type AcceleratorReportsViewProps = {
+  showIndicators: boolean;
   tab?: string;
 };
 
-const AcceleratorReportsView = ({ tab }: AcceleratorReportsViewProps) => {
+const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewProps) => {
   const { strings } = useLocalization();
+  const { selectedOrganization } = useOrganization();
   const theme = useTheme();
   const navigate = useSyncNavigate();
   const pathParams = useParams<{ reportId?: string }>();
   const { goToAcceleratorReportEdit } = useNavigateTo();
   const { currentAcceleratorProject, allAcceleratorProjects, setCurrentAcceleratorProject } = useParticipantData();
+  const indicatorProjectId = allAcceleratorProjects.find(
+    (project) => project.id === currentAcceleratorProject?.id && project.organizationId === selectedOrganization?.id
+  )?.id;
   const { exportAcceleratorReport } = useExportReportCsv();
 
   const [projectFilter, setProjectFilter] = useState<{ projectId?: number | string }>({});
@@ -56,8 +62,18 @@ const AcceleratorReportsView = ({ tab }: AcceleratorReportsViewProps) => {
         label: strings.TARGETS,
         children: <AcceleratorReportTargetsTable />,
       },
+      ...(showIndicators
+        ? [
+            {
+              id: 'indicators',
+              label: strings.INDICATORS,
+              children:
+                indicatorProjectId !== undefined ? <ReportsSettings participantProjectId={indicatorProjectId} /> : null,
+            },
+          ]
+        : []),
     ];
-  }, [activeTab, strings]);
+  }, [activeTab, indicatorProjectId, showIndicators, strings]);
 
   const onChangeTab = useCallback(
     (newTab: string) => navigate(newTab === 'reports' ? APP_PATHS.REPORTS : `${APP_PATHS.REPORTS}/${newTab}`),

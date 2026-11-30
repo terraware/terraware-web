@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode, useCallback, useMemo, useState } from 'react';
+import React, { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
@@ -11,7 +11,9 @@ import EditableTable from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import useBoolean from 'src/hooks/useBoolean';
 import useNavigateTo from 'src/hooks/useNavigateTo';
-import { useLocalization, useUser } from 'src/providers';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { useLocalization, useOrganization, useUser } from 'src/providers';
 import { useListAcceleratorReportConfigQuery } from 'src/queries/generated/acceleratorReports';
 import {
   ExistingCommonIndicatorPayload,
@@ -21,7 +23,9 @@ import {
   useListProjectCommonIndicatorsQuery,
   useListProjectSpecificIndicatorsQuery,
 } from 'src/queries/generated/indicators';
+import { getHighestGlobalRole } from 'src/types/GlobalRoles';
 
+import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
 import AddIndicatorModal from './AddIndicatorModal';
 import EditAutoCalculatedIndicatorModal from './EditAutoCalculatedIndicatorModal';
 import EditCommonIndicatorModal from './EditCommonIndicatorModal';
@@ -38,6 +42,7 @@ type IndicatorRow = {
   classId?: IndicatorClass;
   level: string;
   active: boolean;
+  isPublishable: boolean;
   primaryDataSource?: string;
   frequencyOfReporting?: string;
   tfOwnerReviewer?: string;
@@ -62,14 +67,16 @@ const refIdSortingFn = (rowA: SortableRow, rowB: SortableRow, columnId: string) 
 
 type ReportsSettingsProps = {
   header?: ReactNode;
+  participantProjectId?: number;
 };
 
-export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.Element {
+export default function ReportsSettings({ header, participantProjectId }: ReportsSettingsProps): JSX.Element {
   const { isMobile } = useDeviceInfo();
   const { strings } = useLocalization();
   const theme = useTheme();
   const pathParams = useParams<{ projectId: string }>();
-  const projectId = Number(pathParams.projectId);
+  const isParticipant = participantProjectId !== undefined;
+  const projectId = participantProjectId ?? Number(pathParams.projectId);
 
   const { goToAcceleratorEditReportSettings } = useNavigateTo();
   const [selectedProjectIndicator, setSelectedProjectIndicator] = useState<ExistingProjectIndicatorPayload>();
@@ -87,27 +94,47 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
     closeEditAutoCalculatedIndicatorModal,
   ] = useBoolean(false);
   const [addIndicatorModalOpened, , openAddIndicatorModal, closeAddIndicatorModal] = useBoolean(false);
-  const { isAllowed } = useUser();
+  const { isAllowed, user } = useUser();
+  const { selectedOrganization } = useOrganization();
+  const { project } = useAcceleratorProjectData();
+  const trackEvent = useTrackEvent();
+  const organizationId = isParticipant ? selectedOrganization?.id : project?.organizationId;
+  const userRole = isParticipant ? selectedOrganization?.role : getHighestGlobalRole(user?.globalRoles);
+  const userId = user?.id;
+  const canEdit = !isParticipant && isAllowed('UPDATE_REPORTS_SETTINGS');
+  const canReadSettings = !isParticipant || isAllowed('READ_REPORTS_SETTINGS');
 
-  const listProjectReportConfigResponse = useListAcceleratorReportConfigQuery(projectId);
+  useEffect(() => {
+    if (organizationId !== undefined && userId !== undefined) {
+      trackEvent(MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED, {
+        location: isParticipant ? 'forestry_view' : 'console',
+        project_id: projectId,
+        org_id: organizationId,
+        user_id: userId,
+        user_role: userRole,
+      });
+    }
+  }, [isParticipant, organizationId, projectId, trackEvent, userId, userRole]);
+
+  const listProjectReportConfigResponse = useListAcceleratorReportConfigQuery(projectId, { skip: !canReadSettings });
   const projectReportConfig = useMemo(
-    () => listProjectReportConfigResponse.data?.configs?.[0],
-    [listProjectReportConfigResponse.data?.configs]
+    () => listProjectReportConfigResponse.currentData?.configs?.[0],
+    [listProjectReportConfigResponse.currentData?.configs]
   );
 
-  const { data: projectIndicatorsResponse } = useListProjectSpecificIndicatorsQuery(projectId);
+  const { currentData: projectIndicatorsResponse } = useListProjectSpecificIndicatorsQuery(projectId);
   const projectIndicators = useMemo(
     () => projectIndicatorsResponse?.indicators ?? [],
     [projectIndicatorsResponse?.indicators]
   );
 
-  const { data: autoCalculatedIndicatorsResponse } = useListProjectAutoCalculatedIndicatorsQuery(projectId);
+  const { currentData: autoCalculatedIndicatorsResponse } = useListProjectAutoCalculatedIndicatorsQuery(projectId);
   const autoCalculatedIndicators = useMemo(
     () => autoCalculatedIndicatorsResponse?.indicators ?? [],
     [autoCalculatedIndicatorsResponse?.indicators]
   );
 
-  const { data: commonIndicatorsResponse } = useListProjectCommonIndicatorsQuery(projectId);
+  const { currentData: commonIndicatorsResponse } = useListProjectCommonIndicatorsQuery(projectId);
   const commonIndicators = useMemo(
     () => commonIndicatorsResponse?.indicators ?? [],
     [commonIndicatorsResponse?.indicators]
@@ -132,7 +159,7 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
     goToAcceleratorEditReportSettings(projectId.toString());
   }, [goToAcceleratorEditReportSettings, projectId]);
 
-  const editSettingsButton = isAllowed('UPDATE_REPORTS_SETTINGS') && (
+  const editSettingsButton = canEdit && (
     <Button icon='iconEdit' onClick={goToEditSettings} priority='secondary' label={strings.EDIT_SETTINGS} />
   );
 
@@ -148,6 +175,7 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
       classId: ind.classId,
       level: ind.level,
       active: ind.active,
+      isPublishable: ind.isPublishable,
       primaryDataSource: ind.primaryDataSource,
       frequencyOfReporting: ind.frequency,
       tfOwnerReviewer: ind.tfOwner,
@@ -167,6 +195,7 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
       classId: ind.classId,
       level: ind.level,
       active: ind.active,
+      isPublishable: ind.isPublishable,
       primaryDataSource: ind.primaryDataSource,
       frequencyOfReporting: ind.frequency,
       tfOwnerReviewer: ind.tfOwner,
@@ -186,6 +215,7 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
       classId: ind.classId,
       level: ind.level,
       active: ind.active,
+      isPublishable: ind.isPublishable,
       primaryDataSource: ind.primaryDataSource ?? strings.TW_DATA,
       frequencyOfReporting: ind.frequency,
       tfOwnerReviewer: ind.tfOwner,
@@ -215,7 +245,7 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
 
   const NameCell = useCallback(
     ({ row: { original: row } }: EditableTableCellContext<IndicatorRow>) => {
-      if (isAllowed('UPDATE_REPORTS_SETTINGS')) {
+      if (canEdit) {
         return (
           <Link fontSize='16px' onClick={() => onClickIndicatorRow(row)} style={{ textAlign: 'left' }}>
             {row.name}
@@ -224,7 +254,7 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
       }
       return <span>{row.name}</span>;
     },
-    [isAllowed, onClickIndicatorRow]
+    [canEdit, onClickIndicatorRow]
   );
 
   const CategoryCell = useCallback(
@@ -297,7 +327,7 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
     return <>{(cell.getValue() as string | undefined) || '-'}</>;
   }, []);
 
-  const ActiveCell = useCallback(
+  const BooleanCell = useCallback(
     ({ cell }: EditableTableCellContext<IndicatorRow>) => {
       const isActive = Boolean(cell.getValue());
       return <>{isActive ? strings.YES : strings.NO}</>;
@@ -375,7 +405,15 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
         accessorKey: 'active',
         enableEditing: false,
         size: 120,
-        Cell: ActiveCell,
+        Cell: BooleanCell,
+      },
+      {
+        id: 'isPublishable',
+        header: strings.PUBLISH_TO_FUNDER_PORTAL,
+        accessorKey: 'isPublishable',
+        enableEditing: false,
+        size: 180,
+        Cell: BooleanCell,
       },
       {
         id: 'primaryDataSource',
@@ -407,22 +445,26 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
         size: 200,
       },
     ],
-    [strings, NameCell, CommonCell, CategoryCell, ReferenceCell, PrimaryDataSourceCell, ActiveCell, ClassIdCell]
+    [strings, NameCell, CommonCell, CategoryCell, ReferenceCell, PrimaryDataSourceCell, BooleanCell, ClassIdCell]
+  );
+  const visibleIndicatorColumns = useMemo(
+    () => (isParticipant ? indicatorColumns.filter((column) => column.id !== 'tfOwnerReviewer') : indicatorColumns),
+    [indicatorColumns, isParticipant]
   );
 
   return (
     <>
-      {editProjectIndicatorModalOpened && selectedProjectIndicator && (
+      {canEdit && editProjectIndicatorModalOpened && selectedProjectIndicator && (
         <EditProjectIndicatorModal
           onClose={closeEditProjectIndicatorModal}
           projectIndicator={selectedProjectIndicator}
         />
       )}
-      {editCommonIndicatorModalOpened && selectedCommonIndicator && (
+      {canEdit && editCommonIndicatorModalOpened && selectedCommonIndicator && (
         <EditCommonIndicatorModal onClose={closeEditCommonIndicatorModal} commonIndicator={selectedCommonIndicator} />
       )}
-      {addIndicatorModalOpened && <AddIndicatorModal onClose={closeAddIndicatorModal} />}
-      {editAutoCalculatedIndicatorModalOpened && selectedAutoCalculatedIndicator && (
+      {canEdit && addIndicatorModalOpened && <AddIndicatorModal onClose={closeAddIndicatorModal} />}
+      {canEdit && editAutoCalculatedIndicatorModalOpened && selectedAutoCalculatedIndicator && (
         <EditAutoCalculatedIndicatorModal
           onClose={closeEditAutoCalculatedIndicatorModal}
           autoCalculatedIndicator={selectedAutoCalculatedIndicator}
@@ -444,36 +486,50 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
             {editSettingsButton}
           </Box>
         )}
-        <Grid container sx={gridStyle}>
-          {data.map((datum, index) => (
-            <Grid key={index} marginTop={2} size={gridSize}>
-              <Textfield
-                id={`plot-observation-${index}`}
-                label={datum.label}
-                value={datum.value}
-                type={datum.text ? 'textarea' : 'text'}
-                preserveNewlines={true}
-                display={true}
-              />
+        {isParticipant && (
+          <Typography component='h2' variant='h5'>
+            {strings.SETTINGS}
+          </Typography>
+        )}
+        {canReadSettings ? (
+          <Grid container sx={gridStyle}>
+            {data.map((datum, index) => (
+              <Grid key={index} marginTop={2} size={gridSize}>
+                <Textfield
+                  id={`plot-observation-${index}`}
+                  label={datum.label}
+                  value={datum.value}
+                  type={datum.text ? 'textarea' : 'text'}
+                  preserveNewlines={true}
+                  display={true}
+                />
+              </Grid>
+            ))}
+            <Grid marginTop={2} size={gridSize}>
+              <Box>
+                <Typography
+                  fontSize={'14px'}
+                  color={theme.palette.TwClrTxtSecondary}
+                  paddingBottom={'12px'}
+                  lineHeight={'20px'}
+                >
+                  {strings.LOG_FRAME_AND_ME_PLAN_URL}
+                </Typography>
+                <Link to={projectReportConfig?.logframeUrl} target='_blank' fontSize={'16px'}>
+                  {projectReportConfig?.logframeUrl}
+                </Link>
+              </Box>
             </Grid>
-          ))}
-          <Grid marginTop={2} size={gridSize}>
-            <Box>
-              <Typography
-                fontSize={'14px'}
-                color={theme.palette.TwClrTxtSecondary}
-                paddingBottom={'12px'}
-                lineHeight={'20px'}
-              >
-                {strings.LOG_FRAME_AND_ME_PLAN_URL}
-              </Typography>
-              <Link to={projectReportConfig?.logframeUrl} target='_blank' fontSize={'16px'}>
-                {projectReportConfig?.logframeUrl}
-              </Link>
-            </Box>
           </Grid>
-        </Grid>
-        {isAllowed('UPDATE_REPORTS_SETTINGS') && (
+        ) : (
+          <Typography sx={gridStyle}>{strings.NOT_AVAILABLE}</Typography>
+        )}
+        {isParticipant && (
+          <Typography component='h2' variant='h5'>
+            {strings.INDICATORS}
+          </Typography>
+        )}
+        {canEdit && (
           <Box display='flex' justifyContent='flex-end' marginBottom={theme.spacing(2)}>
             <Button icon='plus' label={strings.ADD_INDICATOR} onClick={openAddIndicatorModal} priority='secondary' />
           </Box>
@@ -481,7 +537,7 @@ export default function ReportsSettings({ header }: ReportsSettingsProps): JSX.E
         <EditableTable
           supportsV2
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
-          columns={indicatorColumns}
+          columns={visibleIndicatorColumns}
           data={allIndicatorRows}
           enableEditing={false}
           enableSorting={true}
