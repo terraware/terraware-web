@@ -1,14 +1,14 @@
-import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
 
 import { Grid } from '@mui/material';
 import { BusySpinner, Button, DialogBox, Dropdown, Textfield } from '@terraware/web-components';
 
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
-import { useLocalization, useOrganization } from 'src/providers';
+import { useLocalization } from 'src/providers';
 import {
   PreviewReplaceObservationPlotResponsePayload,
-  ReplaceObservationPlotRequestPayload,
+  ReplaceObservationPlotResponsePayload,
   usePreviewReplaceObservationPlotMutation,
   useReplaceObservationPlotMutation,
 } from 'src/queries/generated/observations';
@@ -27,15 +27,15 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
   const { open, monitoringPlotId, observationId, isPermanent, closeReassignPlotModal } = useReassignPlotModal();
 
   const { strings } = useLocalization();
-  const { selectedOrganization } = useOrganization();
   const snackbar = useSnackbar();
   const navigate = useSyncNavigate();
   const [justification, setJustification] = useState<string>();
   const [duration, setDuration] = useState<ReplaceObservationPlotDuration | undefined>();
   const [validate, setValidate] = useState<boolean>(false);
-  const [replaceRequest, setReplaceRequest] = useState<ReplaceObservationPlotRequestPayload | undefined>();
   // Set when the user needs to confirm the replacement's effects before it is sent.
   const [preview, setPreview] = useState<PreviewReplaceObservationPlotResponsePayload>();
+  // Incremented when the modal is closed so responses to requests made while it was open can be ignored.
+  const modalSessionRef = useRef(0);
 
   const { data: monitoringPlots } = useSearchMonitoringPlotsQuery(monitoringPlotId ? [monitoringPlotId] : [], {
     skip: !monitoringPlotId,
@@ -50,49 +50,6 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
     e.stopPropagation();
   }, []);
 
-  const sendReplaceRequest = useCallback(() => {
-    if (observationId && monitoringPlotId && justification && duration) {
-      const requestPayload = { justification, duration };
-      setPreview(undefined);
-      setReplaceRequest(requestPayload);
-      void replacePlot({
-        observationId,
-        plotId: monitoringPlotId,
-        replaceObservationPlotRequestPayload: requestPayload,
-      });
-    }
-  }, [duration, justification, monitoringPlotId, observationId, replacePlot]);
-
-  const replaceObservationPlot = useCallback(async () => {
-    setValidate(true);
-    if (!observationId || !monitoringPlotId || !justification || !duration) {
-      return;
-    }
-
-    // Ask for confirmation first if the replacement could change other upcoming observations (long-term
-    // replacements only) or delete this one (if the plot is its only plot and can't be replaced).
-    try {
-      const previewResult = await previewReplacePlot({
-        observationId,
-        plotId: monitoringPlotId,
-        previewReplaceObservationPlotRequestPayload: { duration },
-      }).unwrap();
-      if (previewResult.affectedObservations.length || previewResult.mayDeleteObservation) {
-        setPreview(previewResult);
-        return;
-      }
-    } catch {
-      snackbar.toastError();
-      return;
-    }
-
-    sendReplaceRequest();
-  }, [duration, justification, monitoringPlotId, observationId, previewReplacePlot, sendReplaceRequest, snackbar]);
-
-  const onSendRequest = useCallback(() => void replaceObservationPlot(), [replaceObservationPlot]);
-
-  const onBackFromAffectedObservations = useCallback(() => setPreview(undefined), []);
-
   const durations = useMemo(() => {
     return [
       { label: strings.TEMPORARY, value: 'Temporary' },
@@ -101,6 +58,7 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
   }, [strings]);
 
   const onClose = useCallback(() => {
+    modalSessionRef.current++;
     closeReassignPlotModal();
     setDuration(undefined);
     setJustification(undefined);
@@ -109,15 +67,25 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
   }, [closeReassignPlotModal]);
 
   const onSuccess = useCallback(
-    async (
-      addedPlotIds: number[],
-      removedPlotIds: number[],
-      reassignedObservationIds: number[],
-      deletedObservationIds: number[],
-      observationDeleted: boolean
-    ) => {
+    async (requestDuration: ReplaceObservationPlotDuration, result: ReplaceObservationPlotResponsePayload) => {
+      const {
+        addedMonitoringPlotIds: addedPlotIds,
+        removedMonitoringPlotIds: removedPlotIds,
+        reassignedObservationIds,
+        deletedObservationIds,
+        observationDeleted,
+      } = result;
+
+      // Plot numbers are only used in the status message, so don't let a failed lookup stop the rest of this.
       const modifiedPlots = [...addedPlotIds, ...removedPlotIds];
-      const plots = modifiedPlots.length ? await searchMonitoringPlots(modifiedPlots).unwrap() : [];
+      let plots: MonitoringPlotSearchResult[] = [];
+      if (modifiedPlots.length) {
+        try {
+          plots = await searchMonitoringPlots(modifiedPlots).unwrap();
+        } catch {
+          plots = [];
+        }
+      }
 
       const addedPlots = addedPlotIds
         .map((plotId) => plots.find((plot) => plot.id === plotId))
@@ -136,7 +104,7 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
 
       const lineItems: (string | JSX.Element)[] = [];
       if (isPermanent) {
-        if (replaceRequest?.duration === 'LongTerm') {
+        if (requestDuration === 'LongTerm') {
           lineItems.push(
             strings.formatString(
               strings.REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_LONG_TERM,
@@ -152,7 +120,7 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
           );
         }
       } else {
-        if (replaceRequest?.duration === 'LongTerm') {
+        if (requestDuration === 'LongTerm') {
           lineItems.push(
             strings.formatString(
               strings.REASSIGNMENT_REQUEST_TEMPORARY_PLOT_REMOVED_LONG_TERM,
@@ -205,7 +173,7 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
         lineItems.push(<br key='info' />);
 
         if (addedPlotIds.length) {
-          if (isPermanent && replaceRequest?.duration === 'LongTerm') {
+          if (isPermanent && requestDuration === 'LongTerm') {
             // Replacing a permanent plot long-term will cause a new permanent plot to be added.
             lineItems.push(
               strings.formatString(strings.REASSIGNMENT_REQUEST_PERMANENT_PLOT_ADDED, addedPlotNumbers) as string
@@ -224,42 +192,79 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
       }
       onClose();
 
-      // The observation no longer exists, so its page can't be shown.
+      // The observation no longer exists, so its page can't be shown. Replace its history entry so the browser's
+      // back button doesn't return to it.
       if (observationDeleted) {
-        navigate(APP_PATHS.OBSERVATIONS);
+        navigate(APP_PATHS.OBSERVATIONS, { replace: true });
       }
     },
-    [isPermanent, navigate, onClose, replaceRequest, searchMonitoringPlots, snackbar, strings]
+    [isPermanent, navigate, onClose, searchMonitoringPlots, snackbar, strings]
   );
 
-  useEffect(() => {
-    if (replacePlotResults.isError) {
-      snackbar.toastError();
-    } else if (replacePlotResults.isSuccess) {
-      const {
-        addedMonitoringPlotIds,
-        removedMonitoringPlotIds,
-        reassignedObservationIds,
-        deletedObservationIds,
-        observationDeleted,
-      } = replacePlotResults.data;
-      void onSuccess(
-        addedMonitoringPlotIds,
-        removedMonitoringPlotIds,
-        reassignedObservationIds,
-        deletedObservationIds,
-        observationDeleted
-      );
+  const sendReplaceRequest = useCallback(async () => {
+    if (!observationId || !monitoringPlotId || !justification || !duration) {
+      return;
     }
-  }, [
-    selectedOrganization,
-    snackbar,
-    replacePlotResults.isError,
-    replacePlotResults.isSuccess,
-    replacePlotResults.data,
-    strings.REASSIGNMENT_REQUEST_SENT,
-    onSuccess,
-  ]);
+
+    setPreview(undefined);
+
+    let result: ReplaceObservationPlotResponsePayload;
+    try {
+      result = await replacePlot({
+        observationId,
+        plotId: monitoringPlotId,
+        replaceObservationPlotRequestPayload: { justification, duration },
+      }).unwrap();
+    } catch {
+      snackbar.toastError();
+      return;
+    }
+
+    await onSuccess(duration, result);
+  }, [duration, justification, monitoringPlotId, observationId, onSuccess, replacePlot, snackbar]);
+
+  const replaceObservationPlot = useCallback(async () => {
+    setValidate(true);
+    if (!observationId || !monitoringPlotId || !justification || !duration) {
+      return;
+    }
+
+    const modalSession = modalSessionRef.current;
+
+    // Ask for confirmation first if the replacement could change other upcoming observations (long-term
+    // replacements only) or delete this one (if the plot is its only plot and can't be replaced).
+    try {
+      const previewResult = await previewReplacePlot({
+        observationId,
+        plotId: monitoringPlotId,
+        previewReplaceObservationPlotRequestPayload: { duration },
+      }).unwrap();
+
+      // The modal was closed while the preview was loading; don't show its result the next time it opens.
+      if (modalSession !== modalSessionRef.current) {
+        return;
+      }
+
+      if (previewResult.affectedObservations.length || previewResult.mayDeleteObservation) {
+        setPreview(previewResult);
+        return;
+      }
+    } catch {
+      if (modalSession === modalSessionRef.current) {
+        snackbar.toastError();
+      }
+      return;
+    }
+
+    await sendReplaceRequest();
+  }, [duration, justification, monitoringPlotId, observationId, previewReplacePlot, sendReplaceRequest, snackbar]);
+
+  const onSendRequest = useCallback(() => void replaceObservationPlot(), [replaceObservationPlot]);
+
+  const onConfirmPreview = useCallback(() => void sendReplaceRequest(), [sendReplaceRequest]);
+
+  const onBackFromAffectedObservations = useCallback(() => setPreview(undefined), []);
+
   return (
     <>
       {(replacePlotResults.isLoading || previewLoading || searchPlotsLoading) && <BusySpinner withSkrim={true} />}
@@ -269,7 +274,7 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
             affectedObservations={preview.affectedObservations}
             mayDeleteObservation={preview.mayDeleteObservation}
             onBack={onBackFromAffectedObservations}
-            onConfirm={sendReplaceRequest}
+            onConfirm={onConfirmPreview}
           />
         )}
         <DialogBox
