@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">80.98% </span>
+                <span class="strong">81.25% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>115/142</span>
+                <span class='fraction'>117/144</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">80.85% </span>
+                <span class="strong">81.11% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>114/141</span>
+                <span class='fraction'>116/143</span>
             </div>
         
             
@@ -641,7 +641,12 @@
 <a name='L576'></a><a href='#L576'>576</a>
 <a name='L577'></a><a href='#L577'>577</a>
 <a name='L578'></a><a href='#L578'>578</a>
-<a name='L579'></a><a href='#L579'>579</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L579'></a><a href='#L579'>579</a>
+<a name='L580'></a><a href='#L580'>580</a>
+<a name='L581'></a><a href='#L581'>581</a>
+<a name='L582'></a><a href='#L582'>582</a>
+<a name='L583'></a><a href='#L583'>583</a>
+<a name='L584'></a><a href='#L584'>584</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -701,6 +706,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">36x</span>
 <span class="cline-any cline-yes">36x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">36x</span>
 <span class="cline-any cline-yes">36x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -844,6 +850,10 @@
 <span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1231,12 +1241,6 @@ import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import { useLocalization, useOrganization, useUser } from 'src/providers';
 import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
 import {
-  AutoCalculatedIndicatorPayload,
-  useLazyListProjectIndicatorsQuery,
-  useListAutoCalculatedIndicatorsQuery,
-  useListCommonIndicatorsQuery,
-} from 'src/queries/generated/acceleratorReportIndicators';
-import {
   useLazyGetAcceleratorReportYearsQuery,
   useLazyGetAutoCalculatedIndicatorTargetsQuery,
   useLazyGetCommonIndicatorTargetsQuery,
@@ -1248,6 +1252,12 @@ import {
   useUpdateProjectIndicatorBaselineTargetMutation,
   useUpdateProjectIndicatorTargetMutation,
 } from 'src/queries/generated/acceleratorReports';
+import {
+  ProjectAutoCalculatedIndicatorPayload,
+  useLazyListProjectAutoCalculatedIndicatorsQuery,
+  useLazyListProjectCommonIndicatorsQuery,
+  useLazyListProjectSpecificIndicatorsQuery,
+} from 'src/queries/generated/indicators';
 import { formatPrecision } from 'src/utils/numbers';
 import useSnackbar from 'src/utils/useSnackbar';
 &nbsp;
@@ -1278,9 +1288,10 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
   const snackbar = useSnackbar();
 &nbsp;
   const [getReportsYears, getReportsYearsResponse] = useLazyGetAcceleratorReportYearsQuery();
-  const [listProjectIndicators, listProjectIndicatorsResponse] = useLazyListProjectIndicatorsQuery();
-  const listAutoCalculatedIndicatorsResponse = useListAutoCalculatedIndicatorsQuery();
-  const listCommonIndicatorsResponse = useListCommonIndicatorsQuery();
+  const [listProjectIndicators, listProjectIndicatorsResponse] = useLazyListProjectSpecificIndicatorsQuery();
+  const [listAutoCalculatedIndicators, listAutoCalculatedIndicatorsResponse] =
+    useLazyListProjectAutoCalculatedIndicatorsQuery();
+  const [listCommonIndicators, listCommonIndicatorsResponse] = useLazyListProjectCommonIndicatorsQuery();
 &nbsp;
   const [updateProjectIndicatorTarget] = useUpdateProjectIndicatorTargetMutation();
   const [updateCommonIndicatorTarget] = useUpdateCommonIndicatorTargetMutation();
@@ -1419,6 +1430,8 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
     <span class="missing-if-branch" title="else path not taken" >E</span>if (projectId) {
       void getReportsYears(projectId, true);
       void listProjectIndicators(projectId, true);
+      void listCommonIndicators(projectId, true);
+      void listAutoCalculatedIndicators(projectId, true);
       void listProjectIndicatorTargets(projectId, true);
       void listCommonIndicatorTargets(projectId, true);
       void listAutoCalculatedIndicatorTargets(projectId, true);
@@ -1426,7 +1439,9 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
   }, [
     getReportsYears,
     listAutoCalculatedIndicatorTargets,
+    listAutoCalculatedIndicators,
     listCommonIndicatorTargets,
+    listCommonIndicators,
     listProjectIndicatorTargets,
     listProjectIndicators,
     projectId,
@@ -1470,7 +1485,7 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
 <span class="cstat-no" title="statement not covered" >            await updateAutoCalculatedIndicatorTarget({</span>
               projectId,
               updateAutoCalculatedIndicatorTargetRequestPayload: {
-                indicator: row.indicatorSystemName as AutoCalculatedIndicatorPayload['indicator'],
+                indicator: row.indicatorSystemName as ProjectAutoCalculatedIndicatorPayload['indicator'],
                 target: newTarget,
                 year,
               },
@@ -1530,7 +1545,7 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
 <span class="cstat-no" title="statement not covered" >            await updateAutoCalculatedIndicatorBaselineTarget({</span>
               projectId,
               updateAutoCalculatedIndicatorBaselineTargetRequestPayload: {
-                indicator: row.indicatorSystemName as AutoCalculatedIndicatorPayload['indicator'],
+                indicator: row.indicatorSystemName as ProjectAutoCalculatedIndicatorPayload['indicator'],
                 baseline: newBaseline,
                 endOfProjectTarget: row.endOfProjectTarget,
               },
@@ -1592,7 +1607,7 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
             await updateAutoCalculatedIndicatorBaselineTarget({
               projectId,
               updateAutoCalculatedIndicatorBaselineTargetRequestPayload: {
-                indicator: row.indicatorSystemName as AutoCalculatedIndicatorPayload['indicator'],
+                indicator: row.indicatorSystemName as ProjectAutoCalculatedIndicatorPayload['indicator'],
                 baseline: row.baseline,
                 endOfProjectTarget: newEndOfProjectTarget,
               },
@@ -1804,7 +1819,7 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-11-30T20:03:33.882Z
+                at 2026-11-30T20:54:31.480Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

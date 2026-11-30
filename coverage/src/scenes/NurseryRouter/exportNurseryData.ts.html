@@ -3,7 +3,7 @@
 <html lang="en">
 
 <head>
-    <title>Code coverage report for src/queries/generated/acceleratorReportIndicators.ts</title>
+    <title>Code coverage report for src/scenes/NurseryRouter/exportNurseryData.ts</title>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="../../../prettify.css" />
     <link rel="stylesheet" href="../../../base.css" />
@@ -19,34 +19,34 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
-        <h1><a href="../../../index.html">All files</a> / <a href="index.html">src/queries/generated</a> acceleratorReportIndicators.ts</h1>
+        <h1><a href="../../../index.html">All files</a> / <a href="index.html">src/scenes/NurseryRouter</a> exportNurseryData.ts</h1>
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">81.81% </span>
+                <span class="strong">59.25% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>9/11</span>
+                <span class='fraction'>16/27</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">21.42% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/0</span>
+                <span class='fraction'>3/14</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">75% </span>
+                <span class="strong">44.44% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>6/8</span>
+                <span class='fraction'>4/9</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">81.81% </span>
+                <span class="strong">54.16% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>9/11</span>
+                <span class='fraction'>13/24</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line high'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -206,59 +206,82 @@
 <a name='L141'></a><a href='#L141'>141</a>
 <a name='L142'></a><a href='#L142'>142</a>
 <a name='L143'></a><a href='#L143'>143</a>
-<a name='L144'></a><a href='#L144'>144</a>
-<a name='L145'></a><a href='#L145'>145</a>
-<a name='L146'></a><a href='#L146'>146</a>
-<a name='L147'></a><a href='#L147'>147</a>
-<a name='L148'></a><a href='#L148'>148</a>
-<a name='L149'></a><a href='#L149'>149</a>
-<a name='L150'></a><a href='#L150'>150</a>
-<a name='L151'></a><a href='#L151'>151</a>
-<a name='L152'></a><a href='#L152'>152</a>
-<a name='L153'></a><a href='#L153'>153</a>
-<a name='L154'></a><a href='#L154'>154</a>
-<a name='L155'></a><a href='#L155'>155</a>
-<a name='L156'></a><a href='#L156'>156</a>
-<a name='L157'></a><a href='#L157'>157</a>
-<a name='L158'></a><a href='#L158'>158</a>
-<a name='L159'></a><a href='#L159'>159</a>
-<a name='L160'></a><a href='#L160'>160</a>
-<a name='L161'></a><a href='#L161'>161</a>
-<a name='L162'></a><a href='#L162'>162</a>
-<a name='L163'></a><a href='#L163'>163</a>
-<a name='L164'></a><a href='#L164'>164</a>
-<a name='L165'></a><a href='#L165'>165</a>
-<a name='L166'></a><a href='#L166'>166</a>
-<a name='L167'></a><a href='#L167'>167</a>
-<a name='L168'></a><a href='#L168'>168</a>
-<a name='L169'></a><a href='#L169'>169</a>
-<a name='L170'></a><a href='#L170'>170</a>
-<a name='L171'></a><a href='#L171'>171</a>
-<a name='L172'></a><a href='#L172'>172</a>
-<a name='L173'></a><a href='#L173'>173</a>
-<a name='L174'></a><a href='#L174'>174</a>
-<a name='L175'></a><a href='#L175'>175</a>
-<a name='L176'></a><a href='#L176'>176</a>
-<a name='L177'></a><a href='#L177'>177</a>
-<a name='L178'></a><a href='#L178'>178</a>
-<a name='L179'></a><a href='#L179'>179</a>
-<a name='L180'></a><a href='#L180'>180</a>
-<a name='L181'></a><a href='#L181'>181</a>
-<a name='L182'></a><a href='#L182'>182</a>
-<a name='L183'></a><a href='#L183'>183</a>
-<a name='L184'></a><a href='#L184'>184</a>
-<a name='L185'></a><a href='#L185'>185</a>
-<a name='L186'></a><a href='#L186'>186</a>
-<a name='L187'></a><a href='#L187'>187</a>
-<a name='L188'></a><a href='#L188'>188</a>
-<a name='L189'></a><a href='#L189'>189</a>
-<a name='L190'></a><a href='#L190'>190</a>
-<a name='L191'></a><a href='#L191'>191</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L144'></a><a href='#L144'>144</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">158x</span>
-<span class="cline-any cline-yes">158x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
@@ -268,6 +291,20 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -278,361 +315,183 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">158x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">158x</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { baseApi as api } from '../baseApi';
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { DateTime } from 'luxon';
 &nbsp;
-const injectedRtkApi = api.injectEndpoints({
-  endpoints: (build) =&gt; ({
-    listProjectIndicators: build.query&lt;ListProjectIndicatorsApiResponse, ListProjectIndicatorsApiArg&gt;({
-      query: (queryArg) =&gt; ({ url: `/api/v1/accelerator/projects/${queryArg}/reports/indicators` }),
-    }),
-    createProjectIndicator: build.mutation&lt;CreateProjectIndicatorApiResponse, CreateProjectIndicatorApiArg&gt;({
-      query: (queryArg) =&gt; ({
-        url: `/api/v1/accelerator/projects/${queryArg.projectId}/reports/indicators`,
-        method: 'PUT',
-        body: queryArg.createProjectIndicatorRequestPayload,
-      }),
-    }),
-    updateProjectIndicator: build.mutation&lt;UpdateProjectIndicatorApiResponse, UpdateProjectIndicatorApiArg&gt;({
-      query: <span class="fstat-no" title="function not covered" >(queryArg) =&gt; <span class="cstat-no" title="statement not covered" >({</span></span>
-        url: `/api/v1/accelerator/projects/${queryArg.projectId}/reports/indicators/${queryArg.indicatorId}`,
-        method: 'POST',
-        body: queryArg.updateProjectIndicatorRequestPayload,
-      }),
-    }),
-    listAutoCalculatedIndicators: build.query&lt;
-      ListAutoCalculatedIndicatorsApiResponse,
-      ListAutoCalculatedIndicatorsApiArg
-    &gt;({
-      query: () =&gt; ({ url: `/api/v1/accelerator/reports/autoCalculatedIndicators` }),
-    }),
-    listCommonIndicators: build.query&lt;ListCommonIndicatorsApiResponse, ListCommonIndicatorsApiArg&gt;({
-      query: () =&gt; ({ url: `/api/v1/accelerator/reports/commonIndicators` }),
-    }),
-    createCommonIndicator: build.mutation&lt;CreateCommonIndicatorApiResponse, CreateCommonIndicatorApiArg&gt;({
-      query: (queryArg) =&gt; ({ url: `/api/v1/accelerator/reports/commonIndicators`, method: 'PUT', body: queryArg }),
-    }),
-    updateCommonIndicator: build.mutation&lt;UpdateCommonIndicatorApiResponse, UpdateCommonIndicatorApiArg&gt;({
-      query: <span class="fstat-no" title="function not covered" >(queryArg) =&gt; <span class="cstat-no" title="statement not covered" >({</span></span>
-        url: `/api/v1/accelerator/reports/commonIndicators/${queryArg.indicatorId}`,
-        method: 'POST',
-        body: queryArg.updateCommonIndicatorRequestPayload,
-      }),
-    }),
-  }),
-  overrideExisting: false,
-});
-export { injectedRtkApi as api };
-export type ListProjectIndicatorsApiResponse =
-  /** status 200 The requested operation succeeded. */ ListProjectIndicatorsResponsePayload;
-export type ListProjectIndicatorsApiArg = number;
-export type CreateProjectIndicatorApiResponse =
-  /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
-export type CreateProjectIndicatorApiArg = {
-  projectId: number;
-  createProjectIndicatorRequestPayload: CreateProjectIndicatorRequestPayload;
+import { SearchNurseryWithdrawalPayload } from 'src/queries/search/nurseries';
+import strings from 'src/strings';
+import { purposeLabel } from 'src/types/Batch';
+import { PlantingProgressType } from 'src/types/PlantingSite';
+import { downloadCsv, makeCsv } from 'src/utils/csv';
+&nbsp;
+const makePlantingProgressCsv = <span class="fstat-no" title="function not covered" >({</span>
+  plantingProgress,
+}: {
+  plantingProgress: Partial&lt;PlantingProgressType&gt;[] | undefined;
+}): Blob =&gt; {
+  const columnHeadersWithoutStrata = <span class="cstat-no" title="statement not covered" >[</span>
+    {
+      key: 'siteName',
+      displayLabel: strings.PLANTING_SITE,
+    },
+    {
+      key: 'projectName',
+      displayLabel: strings.PROJECT,
+    },
+    {
+      key: 'totalSeedlingsSent',
+      displayLabel: strings.TOTAL_SEEDLINGS_SENT,
+    },
+  ];
+&nbsp;
+  const columnHeadersWithStrata = <span class="cstat-no" title="statement not covered" >[</span>
+    {
+      key: 'siteName',
+      displayLabel: strings.PLANTING_SITE,
+    },
+    {
+      key: 'stratumName',
+      displayLabel: strings.STRATUM,
+    },
+    {
+      key: 'substratumName',
+      displayLabel: strings.SUBSTRATUM,
+    },
+    {
+      key: 'plantingCompleted',
+      displayLabel: strings.PLANTING_COMPLETE,
+    },
+    {
+      key: 'projectName',
+      displayLabel: strings.PROJECT,
+    },
+    {
+      key: 'initialPlantingDensity',
+      displayLabel: strings.INITIAL_PLANTING_DENSITY,
+    },
+    {
+      key: 'totalSeedlingsSent',
+      displayLabel: strings.TOTAL_SEEDLINGS_SENT,
+    },
+  ];
+&nbsp;
+  const columnHeaders = plantingProgress?.some(<span class="fstat-no" title="function not covered" >(progress) =&gt; <span class="cstat-no" title="statement not covered" >!!progress?.substratumName)</span></span>
+    ? columnHeadersWithStrata
+    : columnHeadersWithoutStrata;
+&nbsp;
+  const data = (plantingProgress || []).map(<span class="fstat-no" title="function not covered" >(progress) =&gt; <span class="cstat-no" title="statement not covered" >({</span></span>
+    ...progress,
+    plantingCompleted: progress.plantingCompleted ? strings.YES : strings.NO,
+  }));
+&nbsp;
+<span class="cstat-no" title="statement not covered" >  return makeCsv(columnHeaders, data);</span>
 };
-export type UpdateProjectIndicatorApiResponse =
-  /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
-export type UpdateProjectIndicatorApiArg = {
-  indicatorId: number;
-  projectId: number;
-  updateProjectIndicatorRequestPayload: UpdateProjectIndicatorRequestPayload;
+&nbsp;
+type NurseryWithdrawalResults = SearchNurseryWithdrawalPayload[];
+&nbsp;
+const makeNurseryWithdrawalResultsCsv = ({
+  nurseryWithdrawalResults,
+}: {
+  nurseryWithdrawalResults: NurseryWithdrawalResults;
+}): Blob =&gt; {
+  const columnHeaders = [
+    { key: 'withdrawalId', displayLabel: strings.WITHDRAWAL_ID },
+    { key: 'withdrawnDate', displayLabel: strings.DATE },
+    { key: 'purpose', displayLabel: strings.PURPOSE },
+    { key: 'nurseryName', displayLabel: strings.FROM_NURSERY },
+    { key: 'destinationName', displayLabel: strings.DESTINATION },
+    { key: 'projectNames', displayLabel: strings.PROJECTS },
+    { key: 'stratumName', displayLabel: strings.TO_STRATUM },
+    { key: 'substratumShortName', displayLabel: strings.TO_SUBSTRATUM },
+    { key: 'species', displayLabel: strings.SPECIES },
+    { key: 'totalWithdrawn', displayLabel: strings.TOTAL_QUANTITY },
+    { key: 'withdrawalActive', displayLabel: strings.WITHDRAWAL_ACTIVE },
+  ];
+&nbsp;
+  const data = nurseryWithdrawalResults.flatMap((withdrawal) =&gt;
+    withdrawal.species.map((species) =&gt; ({
+      withdrawalId: withdrawal.withdrawalId,
+      withdrawnDate: withdrawal.withdrawnDate,
+      purpose: purposeLabel(withdrawal.purpose, withdrawal.customPurpose),
+      nurseryName: withdrawal.nurseryName,
+      destinationName: withdrawal.destinationName,
+      projectNames: withdrawal.projectNames?.filter(<span class="fstat-no" title="function not covered" >(name: string) =&gt; <span class="cstat-no" title="statement not covered" >!!name)</span></span>.join(', '),
+      stratumName: withdrawal.stratumName,
+      substratumShortName: withdrawal.substratumShortName,
+      species: species.name,
+      totalWithdrawn: species.totalWithdrawn,
+      withdrawalActive: withdrawal.undoneByWithdrawalId
+        ? <span class="branch-0 cbranch-no" title="branch not covered" >strings.NO</span>
+        : withdrawal.purpose === 'Undo'
+          ? <span class="branch-0 cbranch-no" title="branch not covered" >strings.NA</span>
+          : strings.YES,
+    }))
+  );
+&nbsp;
+  return makeCsv(columnHeaders, data);
 };
-export type ListAutoCalculatedIndicatorsApiResponse =
-  /** status 200 The requested operation succeeded. */ ListAutoCalculatedIndicatorsResponsePayload;
-export type ListAutoCalculatedIndicatorsApiArg = void;
-export type ListCommonIndicatorsApiResponse =
-  /** status 200 The requested operation succeeded. */ ListCommonIndicatorsResponsePayload;
-export type ListCommonIndicatorsApiArg = void;
-export type CreateCommonIndicatorApiResponse =
-  /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
-export type CreateCommonIndicatorApiArg = CreateCommonIndicatorRequestPayload;
-export type UpdateCommonIndicatorApiResponse =
-  /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
-export type UpdateCommonIndicatorApiArg = {
-  indicatorId: number;
-  updateCommonIndicatorRequestPayload: UpdateCommonIndicatorRequestPayload;
+&nbsp;
+export const exportNurseryWithdrawalResults = async ({
+  isFiltered,
+  nurseryWithdrawalResults,
+}: {
+  isFiltered: boolean;
+  nurseryWithdrawalResults: NurseryWithdrawalResults;
+}) =&gt; {
+  const today = DateTime.now().toFormat('yyyy-MM-dd');
+  const filteredSuffix = isFiltered ? <span class="branch-0 cbranch-no" title="branch not covered" >`_${strings.FILTERED_LOWERCASE}` </span>: '';
+  const filename = `${strings.INVENTORY_WITHDRAWALS}_${today}${filteredSuffix}`;
+  const fileBlob = makeNurseryWithdrawalResultsCsv({ nurseryWithdrawalResults });
+  const fileContent = await fileBlob.text();
+&nbsp;
+  downloadCsv(filename, fileContent);
 };
-export type ExistingProjectIndicatorPayload = {
-  active: boolean;
-  category: 'Project Objectives' | 'Climate' | 'Community' | 'Biodiversity';
-  classId: 'Lifetime Cumulative' | 'Not Cumulative' | 'Yearly Cumulative';
-  description?: string;
-  frequency?: 'Annual' | 'Bi-Annual' | 'MRV Cycle' | 'Quarterly';
-  id: number;
-  isPublishable: boolean;
-  level: 'Process' | 'Output' | 'Outcome' | 'Goal';
-  name: string;
-  notes?: string;
-  precision: number;
-  primaryDataSource?: string;
-  projectId: number;
-  refId?: string;
-  tfOwner?: string;
-  unit?: string;
+&nbsp;
+export const exportNurseryPlantingProgress = <span class="fstat-no" title="function not covered" >async ({</span>
+  plantingProgress,
+}: {
+  plantingProgress: Partial&lt;PlantingProgressType&gt;[] | undefined;
+}) =&gt; {
+  const nurseryName = <span class="cstat-no" title="statement not covered" >plantingProgress?.[0]?.siteName || strings.UNKNOWN;</span>
+  const filename = <span class="cstat-no" title="statement not covered" >`${nurseryName}-${strings.PLANTING_PROGRESS}`;</span>
+  const fileBlob = <span class="cstat-no" title="statement not covered" >makePlantingProgressCsv({ plantingProgress });</span>
+  const fileContent = <span class="cstat-no" title="statement not covered" >await fileBlob.text();</span>
+&nbsp;
+<span class="cstat-no" title="statement not covered" >  downloadCsv(filename, fileContent);</span>
 };
-export type SuccessOrError = 'ok' | 'error';
-export type ListProjectIndicatorsResponsePayload = {
-  indicators: ExistingProjectIndicatorPayload[];
-  status: SuccessOrError;
-};
-export type SimpleSuccessResponsePayload = {
-  status: SuccessOrError;
-};
-export type NewIndicatorPayload = {
-  active: boolean;
-  category: 'Project Objectives' | 'Climate' | 'Community' | 'Biodiversity';
-  classId: 'Lifetime Cumulative' | 'Not Cumulative' | 'Yearly Cumulative';
-  description?: string;
-  frequency?: 'Annual' | 'Bi-Annual' | 'MRV Cycle' | 'Quarterly';
-  isPublishable: boolean;
-  level: 'Process' | 'Output' | 'Outcome' | 'Goal';
-  name: string;
-  notes?: string;
-  precision: number;
-  primaryDataSource?: string;
-  refId?: string;
-  tfOwner?: string;
-  unit?: string;
-};
-export type CreateProjectIndicatorRequestPayload = {
-  indicator: NewIndicatorPayload;
-};
-export type ErrorDetails = {
-  message: string;
-};
-export type SimpleErrorResponsePayload = {
-  error: ErrorDetails;
-  status: SuccessOrError;
-};
-export type UpdateProjectIndicatorRequestPayload = {
-  indicator: ExistingProjectIndicatorPayload;
-};
-export type AutoCalculatedIndicatorPayload = {
-  active: boolean;
-  category: 'Project Objectives' | 'Climate' | 'Community' | 'Biodiversity';
-  classId: 'Lifetime Cumulative' | 'Not Cumulative' | 'Yearly Cumulative';
-  description: string;
-  frequency?: 'Annual' | 'Bi-Annual' | 'MRV Cycle' | 'Quarterly';
-  indicator:
-    'Seeds Collected' | 'Seedlings' | 'Trees Planted' | 'Species Planted' | 'Hectares Planted' | 'Survival Rate';
-  level: 'Process' | 'Output' | 'Outcome' | 'Goal';
-  name: string;
-  notes?: string;
-  precision: number;
-  primaryDataSource?: string;
-  refId?: string;
-  tfOwner?: string;
-  unit?: string;
-};
-export type ListAutoCalculatedIndicatorsResponsePayload = {
-  indicators: AutoCalculatedIndicatorPayload[];
-  status: SuccessOrError;
-};
-export type ExistingCommonIndicatorPayload = {
-  active: boolean;
-  category: 'Project Objectives' | 'Climate' | 'Community' | 'Biodiversity';
-  classId: 'Lifetime Cumulative' | 'Not Cumulative' | 'Yearly Cumulative';
-  description?: string;
-  frequency?: 'Annual' | 'Bi-Annual' | 'MRV Cycle' | 'Quarterly';
-  id: number;
-  isPublishable: boolean;
-  level: 'Process' | 'Output' | 'Outcome' | 'Goal';
-  name: string;
-  notes?: string;
-  precision: number;
-  primaryDataSource?: string;
-  refId?: string;
-  tfOwner?: string;
-  unit?: string;
-};
-export type ListCommonIndicatorsResponsePayload = {
-  indicators: ExistingCommonIndicatorPayload[];
-  status: SuccessOrError;
-};
-export type CreateCommonIndicatorRequestPayload = {
-  indicator: NewIndicatorPayload;
-};
-export type UpdateCommonIndicatorRequestPayload = {
-  indicator: ExistingCommonIndicatorPayload;
-};
-export const {
-  useListProjectIndicatorsQuery,
-  useLazyListProjectIndicatorsQuery,
-  useCreateProjectIndicatorMutation,
-  useUpdateProjectIndicatorMutation,
-  useListAutoCalculatedIndicatorsQuery,
-  useLazyListAutoCalculatedIndicatorsQuery,
-  useListCommonIndicatorsQuery,
-  useLazyListCommonIndicatorsQuery,
-  useCreateCommonIndicatorMutation,
-  useUpdateCommonIndicatorMutation,
-} = injectedRtkApi;
 &nbsp;</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -640,7 +499,7 @@ export const {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-11-30T20:03:33.882Z
+                at 2026-11-30T20:54:31.480Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
