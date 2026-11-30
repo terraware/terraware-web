@@ -44,7 +44,6 @@ export enum MIXPANEL_EVENTS {
 
   // --- Reporting & exports ---
   REPORT_VIEWED = 'Report Viewed',
-  INDICATORS_TAB_VIEWED = 'Indicators Tab Viewed',
   REPORT_DOWNLOADED = 'Report Downloaded',
 
   // --- Accelerator program (top-level CTAs and module interactions) ---
@@ -233,13 +232,6 @@ export type MixpanelEventPropertyMap = {
   };
   [MIXPANEL_EVENTS.REPORT_VIEWED]: {
     viewer_persona: 'accelerator_admin' | 'funder' | 'forester';
-  };
-  [MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED]: {
-    location: 'console' | 'forestry_view';
-    project_id: number;
-    org_id: number;
-    user_id: number;
-    user_role?: string;
   };
   [MIXPANEL_EVENTS.REPORT_DOWNLOADED]: {
     report_type: string;

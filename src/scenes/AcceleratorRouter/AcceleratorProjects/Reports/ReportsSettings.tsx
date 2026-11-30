@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { type JSX, type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
@@ -11,9 +11,7 @@ import EditableTable from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import useBoolean from 'src/hooks/useBoolean';
 import useNavigateTo from 'src/hooks/useNavigateTo';
-import { useTrackEvent } from 'src/hooks/useTrackEvent';
-import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
-import { useLocalization, useOrganization, useUser } from 'src/providers';
+import { useLocalization, useUser } from 'src/providers';
 import { useListAcceleratorReportConfigQuery } from 'src/queries/generated/acceleratorReports';
 import {
   ExistingCommonIndicatorPayload,
@@ -23,9 +21,7 @@ import {
   useListProjectCommonIndicatorsQuery,
   useListProjectSpecificIndicatorsQuery,
 } from 'src/queries/generated/indicators';
-import { getHighestGlobalRole } from 'src/types/GlobalRoles';
 
-import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
 import AddIndicatorModal from './AddIndicatorModal';
 import EditAutoCalculatedIndicatorModal from './EditAutoCalculatedIndicatorModal';
 import EditCommonIndicatorModal from './EditCommonIndicatorModal';
@@ -94,27 +90,9 @@ export default function ReportsSettings({ header, participantProjectId }: Report
     closeEditAutoCalculatedIndicatorModal,
   ] = useBoolean(false);
   const [addIndicatorModalOpened, , openAddIndicatorModal, closeAddIndicatorModal] = useBoolean(false);
-  const { isAllowed, user } = useUser();
-  const { selectedOrganization } = useOrganization();
-  const { project } = useAcceleratorProjectData();
-  const trackEvent = useTrackEvent();
-  const organizationId = isParticipant ? selectedOrganization?.id : project?.organizationId;
-  const userRole = isParticipant ? selectedOrganization?.role : getHighestGlobalRole(user?.globalRoles);
-  const userId = user?.id;
+  const { isAllowed } = useUser();
   const canEdit = !isParticipant && isAllowed('UPDATE_REPORTS_SETTINGS');
   const canReadSettings = !isParticipant || isAllowed('READ_REPORTS_SETTINGS');
-
-  useEffect(() => {
-    if (organizationId !== undefined && userId !== undefined) {
-      trackEvent(MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED, {
-        location: isParticipant ? 'forestry_view' : 'console',
-        project_id: projectId,
-        org_id: organizationId,
-        user_id: userId,
-        user_role: userRole,
-      });
-    }
-  }, [isParticipant, organizationId, projectId, trackEvent, userId, userRole]);
 
   const listProjectReportConfigResponse = useListAcceleratorReportConfigQuery(projectId, { skip: !canReadSettings });
   const projectReportConfig = useMemo(
