@@ -1,3 +1,6 @@
+ca5334a8 SW-9358 Say when a plot replacement completes the observation (#7314)
+16c76a7b SW-9358 Warn when replacing an observation's only plot may delete it (#7313)
+374fcee7 SW-9430: Keep Current View selector anchored when toggling search bar (#7339)
 ddcc26ad Fix inventory tablet/mobile layout (#7327)
 b8d77000 Describe squash-merge-ready commit messages in AGENTS.md (#7338)
 16739cc1 Auto-select sole stratum and substratum in withdrawals (#7311)
