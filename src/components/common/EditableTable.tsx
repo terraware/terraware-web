@@ -145,13 +145,18 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
         ? MRT_Localization_FR
         : MRT_Localization_EN;
 
+  const positionGlobalFilter = props.positionGlobalFilter ?? 'right';
+
   if (props.supportsV2 && useV2) {
-    return <EditableTableV2 {...props} showColumnFiltersButton={showFilters} />;
+    return (
+      <EditableTableV2 {...props} positionGlobalFilter={positionGlobalFilter} showColumnFiltersButton={showFilters} />
+    );
   }
 
   return (
     <WebEditableTable
       {...props}
+      positionGlobalFilter={positionGlobalFilter}
       renderToolbarInternalActions={
         (props.supportsV2 ? props.renderMrtToolbarInternalActions : undefined) ??
         props.renderToolbarInternalActions ??
