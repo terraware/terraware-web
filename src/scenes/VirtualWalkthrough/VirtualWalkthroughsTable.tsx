@@ -363,6 +363,7 @@ export default function VirtualWalkthroughsTable({
         enableEditing={false}
         enableSorting={true}
         enableGlobalFilter={true}
+        positionGlobalFilter='right'
         enableColumnFilters={true}
         enableColumnOrdering={false}
         enablePagination={false}
