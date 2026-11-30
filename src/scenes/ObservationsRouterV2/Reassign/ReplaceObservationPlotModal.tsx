@@ -74,6 +74,7 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
         reassignedObservationIds,
         deletedObservationIds,
         observationDeleted,
+        observationCompleted,
       } = result;
 
       // Plot numbers are only used in the status message, so don't let a failed lookup stop the rest of this.
@@ -163,6 +164,9 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
             [<br key='warn' />, strings.REASSIGNMENT_REQUEST_NO_PLOTS_ADDED_WARNING],
             observationDeleted
               ? [<br key='observation-deleted' />, strings.REASSIGNMENT_REQUEST_OBSERVATION_DELETED]
+              : [],
+            observationCompleted
+              ? [<br key='observation-completed' />, strings.REASSIGNMENT_REQUEST_OBSERVATION_COMPLETED]
               : [],
             upcomingObservationLineItems
           ),
