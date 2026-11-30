@@ -3582,8 +3582,14 @@
 <a name='L3517'></a><a href='#L3517'>3517</a>
 <a name='L3518'></a><a href='#L3518'>3518</a>
 <a name='L3519'></a><a href='#L3519'>3519</a>
-<a name='L3520'></a><a href='#L3520'>3520</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L3520'></a><a href='#L3520'>3520</a>
+<a name='L3521'></a><a href='#L3521'>3521</a>
+<a name='L3522'></a><a href='#L3522'>3522</a>
+<a name='L3523'></a><a href='#L3523'>3523</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">213x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7564,6 +7570,10 @@ export const strings = {
   COMMON_INDICATOR_PROJECT_DEFAULTS_MESSAGE:
     'Chaque projet commence avec les champs par défaut au niveau du projet : Actif = Oui, Publier sur le Portail des financeurs = Non, Réf. ID = « - », et aucune source de données principale ni note. Définissez-les pour chaque projet après l’ajout.',
   COMMON_INDICATOR_SAVED: 'Indicateur commun enregistré',
+  COMMON_INDICATOR_SHARED_FIELDS_CHANGED:
+    '« {0} » est un indicateur commun. Vous avez modifié un champ partagé par tous les projets :',
+  COMMON_INDICATOR_SHARED_FIELDS_CHANGED_PLURAL:
+    '« {0} » est un indicateur commun. Vous avez modifié des champs partagés par tous les projets :',
   COMMON_INDICATORS: 'Indicateurs communs',
   COMMON_NAME: 'Nom commun',
   COMMON_QUESTION: 'Commun ?',
@@ -7851,9 +7861,6 @@ export const strings = {
   EDIT_ACCOUNT: 'Modifier le compte',
   EDIT_ACTIVITY: 'Modifier l’activité',
   EDIT_BATCH_DETAILS: 'Modifier les détails du lot',
-  EDIT_COMMON_INDICATOR: 'Modifier l’indicateur commun',
-  EDIT_COMMON_INDICATOR_CONFIRMATION:
-    'Les modifications apportées à cet indicateur commun seront appliquées à TOUS les projets. Voulez-vous vraiment que ces mises à jour s’appliquent à tous les projets ?',
   EDIT_DETAILS: 'Modifier les détails',
   EDIT_DOCUMENT_DETAILS: 'Modifier les détails du document',
   EDIT_FEEDBACK: 'Modifier les commentaires',
@@ -9177,7 +9184,6 @@ export const strings = {
   PROJECT_IMPACT_INSTRUCTIONS:
     "Détaillez l'impact de votre projet au cours de la période couverte par le rapport, y compris les principales réalisations et les progrès accomplis en vue d'atteindre les objectifs fixés et les principales étapes. Outre les objectifs forestiers, veuillez indiquer les emplois créés (à temps plein, à temps partiel et saisonniers), en utilisant des chiffres spécifiques ventilés par sexe. (Environ une page.)",
   PROJECT_IMPACT_REQUIRED: 'Impact du projet *',
-  PROJECT_INDICATOR: 'Indicateur de projet',
   PROJECT_INDICATOR_SAVED: 'Indicateur de projet enregistré',
   PROJECT_INDICATORS: 'Indicateurs du projet',
   PROJECT_INFORMATION: 'Informations sur le projet',
@@ -9508,6 +9514,7 @@ export const strings = {
     'Enregistrer et demander enverra une demande de retrait de plants à la pépinière pour cette date de plantation.',
   SAVE_ANYWAY: 'Enregistrer quand même',
   SAVE_CHANGES: 'Enregistrer les modifications',
+  SAVE_FOR_ALL_PROJECTS: 'Enregistrer pour tous les projets',
   SAVE_OBSERVATION_DATA: "Enregistrer les données d'observation",
   SAVE_OBSERVATION_DATA_DESCRIPTION:
     'Vos modifications remplaceront toutes les données saisies précédemment. Êtes-vous sûr de vouloir effectuer ces modifications ?',
@@ -9531,6 +9538,7 @@ export const strings = {
   SAVED_VIEW_UPDATED: '{0} mis à jour',
   SAVED_VIEWS_PRIVATE: 'Vous seul pouvez voir les vues que vous enregistrez.',
   SAVING: 'Enregistrement en cours...',
+  SAVING_UPDATES_ALL_PROJECTS: 'L’enregistrement met à jour cet indicateur dans tous les projets, pas seulement {0}.',
   SCARIFY: 'Scarification',
   SCHEDULE_ANYWAY: 'Planifier quand même',
   SCHEDULE_OBSERVATION: 'Planifier une observation',
@@ -9682,7 +9690,7 @@ export const strings = {
   SETTINGS_FOR: 'Paramètres pour {0}',
   SETUP_REMAINING: 'Configuration restante',
   SHARED_FIELDS_ACROSS_ALL_PROJECTS: 'Champs partagés entre tous les projets',
-  SHARED_FIELDS_APPLY_TO_ALL_PROJECTS: 'La modification de ces éléments les applique à tous les projets.',
+  SHARED_FIELDS_APPLY_TO_ALL_PROJECTS: 'Les modifications s’appliquent à TOUS les projets.',
   SHARED_FIELDS_CALCULATED_BY_TERRAWARE: 'Calculé par Terraware. Ces champs ne peuvent pas être modifiés.',
   SHARED_WITH_FUNDER: 'Partagé avec le bailleur de fonds',
   SHOW_COLOR_KEY: 'Afficher la légende des couleurs',
@@ -10097,6 +10105,7 @@ export const strings = {
   THESE_SUBSTRATA_ARE_ALREADY_INCLUDED_IN_A_COMPLETED_OR_SCHEDULED_BASELINE_SURVEY:
     'Ces substrats sont déjà inclus dans une enquête de ligne de base terminée ou planifiée :',
   THIS_ACTION_IS_NON_REVERSIBLE: "Cette action n'est pas réversible.",
+  THIS_CHANGE_APPLIES_TO_ALL_PROJECTS: 'Cette modification s’applique à TOUS les projets.',
   THIS_DELIVERABLE_HAS_BEEN_APPROVED_DOCUMENT:
     'Ce livrable a été approuvé. Si le projet téléverse un nouveau document, le statut repassera à « En cours d’examen ».',
   THIS_DELIVERABLE_HAS_BEEN_APPROVED_QUESTIONNAIRE:
@@ -10627,7 +10636,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-11-30T20:54:31.480Z
+                at 2026-11-30T21:16:17.547Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

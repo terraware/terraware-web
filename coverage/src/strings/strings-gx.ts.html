@@ -3607,8 +3607,14 @@
 <a name='L3542'></a><a href='#L3542'>3542</a>
 <a name='L3543'></a><a href='#L3543'>3543</a>
 <a name='L3544'></a><a href='#L3544'>3544</a>
-<a name='L3545'></a><a href='#L3545'>3545</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L3545'></a><a href='#L3545'>3545</a>
+<a name='L3546'></a><a href='#L3546'>3546</a>
+<a name='L3547'></a><a href='#L3547'>3547</a>
+<a name='L3548'></a><a href='#L3548'>3548</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">213x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7615,6 +7621,10 @@ export const strings = {
   COMMON_INDICATOR_PROJECT_DEFAULTS_MESSAGE:
     'YWRkaW5nLg YWZ0ZXI cHJvamVjdA cGVy dGhlbQ U2V0 Tm90ZXMu b3I U291cmNl RGF0YQ UHJpbWFyeQ bm8 YW5k Ii0iLA PQ SUQ UmVm Tm8s PQ UG9ydGFs RnVuZGVy dG8 UHVibGlzaA WWVzLA PQ QWN0aXZl ZmllbGRzOg cHJvamVjdC1sZXZlbA ZGVmYXVsdA dGhl d2l0aA c3RhcnRz cHJvamVjdA RWFjaA',
   COMMON_INDICATOR_SAVED: 'U2F2ZWQ SW5kaWNhdG9y Q29tbW9u',
+  COMMON_INDICATOR_SHARED_FIELDS_CHANGED:
+    'cHJvamVjdDo ZXZlcnk Ynk c2hhcmVk ZmllbGQ YQ Y2hhbmdlZA WW91 aW5kaWNhdG9yLg Y29tbW9u YQ aXM 4oCcezB94oCd',
+  COMMON_INDICATOR_SHARED_FIELDS_CHANGED_PLURAL:
+    'cHJvamVjdDo ZXZlcnk Ynk c2hhcmVk ZmllbGRz Y2hhbmdlZA WW91 aW5kaWNhdG9yLg Y29tbW9u YQ aXM 4oCcezB94oCd',
   COMMON_INDICATORS: 'SW5kaWNhdG9ycw Q29tbW9u',
   COMMON_NAME: 'TmFtZQ Q29tbW9u',
   COMMON_QUESTION: 'Q29tbW9uPw',
@@ -7907,9 +7917,6 @@ export const strings = {
   EDIT_ACCOUNT: 'QWNjb3VudA RWRpdA',
   EDIT_ACTIVITY: 'QWN0aXZpdHk RWRpdA',
   EDIT_BATCH_DETAILS: 'RGV0YWlscw QmF0Y2g RWRpdA',
-  EDIT_COMMON_INDICATOR: 'SW5kaWNhdG9y Q29tbW9u RWRpdA',
-  EDIT_COMMON_INDICATOR_CONFIRMATION:
-    'cHJvamVjdHM/ YWxs dG8 YXBwbHk dG8 dXBkYXRlcw dGhlc2U d2FudA eW91 c3VyZQ eW91 QXJl cHJvamVjdHMu QUxM YWNyb3Nz YXBwbGllZA YmU d2lsbA aW5kaWNhdG9y Y29tbW9u dGhpcw dG8 RWRpdHM',
   EDIT_DETAILS: 'RGV0YWlscw RWRpdA',
   EDIT_DOCUMENT_DETAILS: 'RGV0YWlscw RG9jdW1lbnQ RWRpdA',
   EDIT_FEEDBACK: 'RmVlZGJhY2s RWRpdA',
@@ -9234,7 +9241,6 @@ export const strings = {
   PROJECT_IMPACT_INSTRUCTIONS:
     'cGFnZS4p b25l KEFwcHJveGltYXRlbHk Z2VuZGVyLg Ynk ZGlzYWdncmVnYXRlZA ZmlndXJlcw c3BlY2lmaWM dXNpbmc c2Vhc29uYWwpLA YW5k cGFydC10aW1lLA KGZ1bGwtdGltZSw Y3JlYXRlZA am9icw aW5jbHVkZQ cGxlYXNl Z29hbHMs Zm9yZXN0cnk dG8 YWRkaXRpb24 SW4 bWlsZXN0b25lcy4 a2V5 YW5k Z29hbHM c3RhdGVk bWVldGluZw dG93YXJk cHJvZ3Jlc3M YW5k YWNjb21wbGlzaG1lbnRz a2V5 aW5jbHVkaW5n cGVyaW9kLA cmVwb3J0aW5n dGhl ZHVyaW5n aW1wYWN0 eW91cg b2Y ZGV0YWlscw dGhl UHJvdmlkZQ',
   PROJECT_IMPACT_REQUIRED: 'Kg SW1wYWN0 UHJvamVjdA',
-  PROJECT_INDICATOR: 'SW5kaWNhdG9y UHJvamVjdA',
   PROJECT_INDICATOR_SAVED: 'U2F2ZWQ SW5kaWNhdG9y UHJvamVjdA',
   PROJECT_INDICATORS: 'SW5kaWNhdG9ycw UHJvamVjdA',
   PROJECT_INFORMATION: 'SW5mb3JtYXRpb24 UHJvamVjdA',
@@ -9564,6 +9570,7 @@ export const strings = {
     'RGF0ZS4 UGxhbnRpbmc dGhpcw Zm9y TnVyc2VyeQ dGhl dG8 cmVxdWVzdA d2l0aGRyYXdhbA cGxhbnRpbmc YQ c2VuZA d2lsbA UmVxdWVzdA Jg U2F2ZQ',
   SAVE_ANYWAY: 'QW55d2F5 U2F2ZQ',
   SAVE_CHANGES: 'Q2hhbmdlcw U2F2ZQ',
+  SAVE_FOR_ALL_PROJECTS: 'UHJvamVjdHM QWxs Zm9y U2F2ZQ',
   SAVE_OBSERVATION_DATA: 'RGF0YQ T2JzZXJ2YXRpb24 U2F2ZQ',
   SAVE_OBSERVATION_DATA_DESCRIPTION:
     'ZWRpdHM/ dGhlc2U bWFrZQ dG8 d2FudA eW91 c3VyZQ eW91 QXJl ZGF0YS4 ZW50ZXJlZA cHJldmlvdXNseQ YW55 cmVwbGFjZQ d2lsbA ZWRpdHM WW91cg',
@@ -9587,6 +9594,7 @@ export const strings = {
   SAVED_VIEW_UPDATED: 'dXBkYXRlZA {0}',
   SAVED_VIEWS_PRIVATE: 'c2F2ZS4 eW91 dmlld3M c2Vl Y2Fu eW91 T25seQ',
   SAVING: 'U2F2aW5nLi4u',
+  SAVING_UPDATES_ALL_PROJECTS: '{0}. anVzdA bm90 cHJvamVjdHMs YWxs aW4 aW5kaWNhdG9y dGhpcw dXBkYXRlcw U2F2aW5n',
   SCARIFY: 'U2NhcmlmeQ',
   SCHEDULE_ANYWAY: 'YW55d2F5 U2NoZWR1bGU',
   SCHEDULE_OBSERVATION: 'T2JzZXJ2YXRpb24 U2NoZWR1bGU',
@@ -9737,7 +9745,7 @@ export const strings = {
   SETTINGS_FOR: '{0} Zm9y U2V0dGluZ3M',
   SETUP_REMAINING: 'UmVtYWluaW5n U2V0dXA',
   SHARED_FIELDS_ACROSS_ALL_PROJECTS: 'cHJvamVjdHM YWxs YWNyb3Nz ZmllbGRz U2hhcmVk',
-  SHARED_FIELDS_APPLY_TO_ALL_PROJECTS: 'cHJvamVjdC4 ZXZlcnk Zm9y dGhlbQ Y2hhbmdlcw dGhlc2U RWRpdGluZw',
+  SHARED_FIELDS_APPLY_TO_ALL_PROJECTS: 'cHJvamVjdHMu QUxM dG8 YXBwbHk Q2hhbmdlcw',
   SHARED_FIELDS_CALCULATED_BY_TERRAWARE: 'ZWRpdGVkLg YmU Y2FuJ3Q ZmllbGRz VGhlc2U VGVycmF3YXJlLg Ynk Q2FsY3VsYXRlZA',
   SHARED_WITH_FUNDER: 'ZnVuZGVy d2l0aA U2hhcmVk',
   SHOW_COLOR_KEY: 'S2V5 Q29sb3I U2hvdw',
@@ -10157,6 +10165,7 @@ export const strings = {
   THESE_SUBSTRATA_ARE_ALREADY_INCLUDED_IN_A_COMPLETED_OR_SCHEDULED_BASELINE_SURVEY:
     'U3VydmV5Og QmFzZWxpbmU c2NoZWR1bGVk b3I Y29tcGxldGVk YQ aW4 aW5jbHVkZWQ YWxyZWFkeQ YXJl c3Vic3RyYXRh VGhlc2U',
   THIS_ACTION_IS_NON_REVERSIBLE: 'bm9uLXJldmVyc2libGUu aXM YWN0aW9u VGhpcw',
+  THIS_CHANGE_APPLIES_TO_ALL_PROJECTS: 'cHJvamVjdHM QUxM dG8 YXBwbGllcw Y2hhbmdl VGhpcw',
   THIS_DELIVERABLE_HAS_BEEN_APPROVED_DOCUMENT:
     'UmV2aWV34oCdLg 4oCcSW4 dG8 YmFjaw cmV2ZXJ0 d2lsbA c3RhdHVz dGhl ZG9jdW1lbnQs bmV3 YQ dXBsb2Fkcw cHJvamVjdA dGhl SWY YXBwcm92ZWQu YmVlbg aGFz ZGVsaXZlcmFibGU VGhpcw',
   THIS_DELIVERABLE_HAS_BEEN_APPROVED_QUESTIONNAIRE:
@@ -10702,7 +10711,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-11-30T20:54:31.480Z
+                at 2026-11-30T21:16:17.547Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
