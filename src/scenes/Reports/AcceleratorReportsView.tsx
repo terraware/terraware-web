@@ -68,7 +68,9 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
               id: 'indicators',
               label: strings.INDICATORS,
               children:
-                indicatorProjectId !== undefined ? <ReportsSettings participantProjectId={indicatorProjectId} /> : null,
+                indicatorProjectId !== undefined ? (
+                  <ReportsSettings key={indicatorProjectId} participantProjectId={indicatorProjectId} />
+                ) : null,
             },
           ]
         : []),

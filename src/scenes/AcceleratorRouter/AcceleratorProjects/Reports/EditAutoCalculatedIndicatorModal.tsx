@@ -23,20 +23,25 @@ import { useGetProjectQuery } from 'src/queries/generated/projects';
 import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
+import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
+
 export interface EditAutoCalculatedIndicatorModalProps {
   onClose: () => void;
   autoCalculatedIndicator: ProjectAutoCalculatedIndicatorPayload;
+  participantProjectId?: number;
 }
 
 export default function EditAutoCalculatedIndicatorModal({
   onClose,
   autoCalculatedIndicator,
+  participantProjectId,
 }: EditAutoCalculatedIndicatorModalProps): JSX.Element {
   const { strings } = useLocalization();
   const theme = useTheme();
   const snackbar = useSnackbar();
   const pathParams = useParams<{ projectId: string }>();
-  const projectId = Number(pathParams.projectId);
+  const isParticipant = participantProjectId !== undefined;
+  const projectId = participantProjectId ?? Number(pathParams.projectId);
 
   const { data: projectResponse } = useGetProjectQuery(projectId);
   const projectName = projectResponse?.project.name ?? '';
@@ -135,11 +140,9 @@ export default function EditAutoCalculatedIndicatorModal({
             />
           </Grid>
           <Grid size={6}>
-            <Checkbox
-              id='isPublishable'
-              label={strings.PUBLISH_TO_FUNDER_PORTAL}
-              name='isPublishable'
+            <IndicatorPublishableCheckbox
               onChange={onChangeCallback('isPublishable')}
+              readOnly={isParticipant}
               value={record.isPublishable}
             />
           </Grid>
@@ -239,15 +242,17 @@ export default function EditAutoCalculatedIndicatorModal({
               value={indicatorFrequencyLabel(autoCalculatedIndicator.frequency, strings)}
             />
           </Grid>
-          <Grid size={4}>
-            <TextField
-              display
-              id='tfOwner'
-              label={strings.TF_OWNER_REVIEWER}
-              type='text'
-              value={autoCalculatedIndicator.tfOwner}
-            />
-          </Grid>
+          {!isParticipant && (
+            <Grid size={4}>
+              <TextField
+                display
+                id='tfOwner'
+                label={strings.TF_OWNER_REVIEWER}
+                type='text'
+                value={autoCalculatedIndicator.tfOwner}
+              />
+            </Grid>
+          )}
         </Grid>
       </Box>
     </DialogBox>

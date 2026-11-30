@@ -21,20 +21,23 @@ import {
   indicatorComponentOptions,
   indicatorTypeOptions,
 } from './EditCommonIndicatorModal';
+import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 
 export interface EditProjectIndicatorModalProps {
   onClose: () => void;
   projectIndicator: ExistingProjectIndicatorPayload;
+  participantProjectId?: number;
 }
 
 export default function EditProjectIndicatorModal(props: EditProjectIndicatorModalProps): JSX.Element {
-  const { onClose, projectIndicator } = props;
+  const { onClose, participantProjectId, projectIndicator } = props;
   const { strings } = useLocalization();
   const theme = useTheme();
 
   const snackbar = useSnackbar();
   const pathParams = useParams<{ projectId: string }>();
-  const projectId = Number(pathParams.projectId);
+  const isParticipant = participantProjectId !== undefined;
+  const projectId = participantProjectId ?? Number(pathParams.projectId);
   const [validate, setValidate] = useState(false);
 
   const [updateProjectIndicator, updateProjectIndicatorResponse] = useUpdateProjectSpecificIndicatorMutation();
@@ -161,11 +164,9 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
             />
           </Grid>
           <Grid size={8}>
-            <Checkbox
-              id='isPublishable'
-              label={strings.PUBLISH_TO_FUNDER_PORTAL}
-              name='isPublishable'
+            <IndicatorPublishableCheckbox
               onChange={onChangeCallback('isPublishable')}
+              readOnly={isParticipant}
               value={record.isPublishable}
             />
           </Grid>
@@ -213,15 +214,17 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               value={record.primaryDataSource}
             />
           </Grid>
-          <Grid size={4}>
-            <TextField
-              id='tfOwner'
-              label={strings.TF_OWNER_REVIEWER}
-              onChange={onChangeCallback('tfOwner')}
-              type='text'
-              value={record.tfOwner}
-            />
-          </Grid>
+          {!isParticipant && (
+            <Grid size={4}>
+              <TextField
+                id='tfOwner'
+                label={strings.TF_OWNER_REVIEWER}
+                onChange={onChangeCallback('tfOwner')}
+                type='text'
+                value={record.tfOwner}
+              />
+            </Grid>
+          )}
           <Grid size={12}>
             <TextField
               id='notes'

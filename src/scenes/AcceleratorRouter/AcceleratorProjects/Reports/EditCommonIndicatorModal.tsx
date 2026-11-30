@@ -18,6 +18,8 @@ import strings, { ILocalizedStrings } from 'src/strings';
 import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
+import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
+
 export const indicatorComponentOptions = () => {
   return [
     { label: strings.COMMUNITY, value: 'Community' },
@@ -30,6 +32,7 @@ export const indicatorComponentOptions = () => {
 export interface EditCommonIndicatorModalProps {
   onClose: () => void;
   commonIndicator: ExistingCommonIndicatorPayload;
+  participantProjectId?: number;
 }
 
 export const indicatorTypeOptions = () => {
@@ -74,11 +77,13 @@ const sharedFields: { key: keyof ExistingCommonIndicatorPayload; label: (strings
 export default function EditCommonIndicatorModal({
   onClose,
   commonIndicator,
+  participantProjectId,
 }: EditCommonIndicatorModalProps): JSX.Element {
   const snackbar = useSnackbar();
   const theme = useTheme();
   const pathParams = useParams<{ projectId: string }>();
-  const projectId = Number(pathParams.projectId);
+  const isParticipant = participantProjectId !== undefined;
+  const projectId = participantProjectId ?? Number(pathParams.projectId);
 
   const { data: projectResponse } = useGetProjectQuery(projectId);
   const projectName = projectResponse?.project.name ?? '';
@@ -238,11 +243,9 @@ export default function EditCommonIndicatorModal({
             />
           </Grid>
           <Grid size={6}>
-            <Checkbox
-              id='isPublishable'
-              label={strings.PUBLISH_TO_FUNDER_PORTAL}
-              name='isPublishable'
+            <IndicatorPublishableCheckbox
               onChange={onChangeCallback('isPublishable')}
+              readOnly={isParticipant}
               value={record.isPublishable}
             />
           </Grid>
@@ -267,12 +270,15 @@ export default function EditCommonIndicatorModal({
         <Typography fontSize='20px' fontWeight={600}>
           {strings.SHARED_FIELDS_ACROSS_ALL_PROJECTS}
         </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' paddingBottom={theme.spacing(2)}>
-          {strings.SHARED_FIELDS_APPLY_TO_ALL_PROJECTS}
-        </Typography>
+        {!isParticipant && (
+          <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' paddingBottom={theme.spacing(2)}>
+            {strings.SHARED_FIELDS_APPLY_TO_ALL_PROJECTS}
+          </Typography>
+        )}
         <Grid container spacing={2}>
           <Grid size={12}>
             <TextField
+              display={isParticipant}
               errorText={validate && !record.name ? strings.REQUIRED_FIELD : ''}
               id='name'
               label={strings.INDICATOR_NAME}
@@ -284,6 +290,7 @@ export default function EditCommonIndicatorModal({
           </Grid>
           <Grid size={12}>
             <TextField
+              display={isParticipant}
               id='description'
               label={strings.DEFINITION}
               onChange={onChangeCallback('description')}
@@ -293,6 +300,7 @@ export default function EditCommonIndicatorModal({
           </Grid>
           <Grid size={4}>
             <TextField
+              display={isParticipant}
               id='unit'
               label={strings.UNIT}
               maxLength={25}
@@ -303,6 +311,7 @@ export default function EditCommonIndicatorModal({
           </Grid>
           <Grid size={4}>
             <Dropdown
+              disabled={isParticipant}
               fullWidth
               id='classId'
               label={strings.IS_CUMULATIVE}
@@ -313,6 +322,7 @@ export default function EditCommonIndicatorModal({
           </Grid>
           <Grid size={4} alignContent='center'>
             <Checkbox
+              disabled={isParticipant}
               id='isDecimal'
               label={strings.IS_DECIMAL}
               name='isDecimal'
@@ -325,6 +335,7 @@ export default function EditCommonIndicatorModal({
           </Grid>
           <Grid size={4}>
             <Dropdown
+              disabled={isParticipant}
               fullWidth
               id='category'
               label={strings.CATEGORY}
@@ -336,6 +347,7 @@ export default function EditCommonIndicatorModal({
           </Grid>
           <Grid size={4}>
             <Dropdown
+              disabled={isParticipant}
               fullWidth
               id='level'
               label={strings.INDICATOR_LEVEL}
@@ -346,6 +358,7 @@ export default function EditCommonIndicatorModal({
           </Grid>
           <Grid size={4}>
             <Dropdown
+              disabled={isParticipant}
               fullWidth
               id='frequency'
               label={strings.FREQUENCY_OF_REPORTING}
@@ -354,15 +367,17 @@ export default function EditCommonIndicatorModal({
               selectedValue={record.frequency}
             />
           </Grid>
-          <Grid size={4}>
-            <TextField
-              id='tfOwner'
-              label={strings.TF_OWNER_REVIEWER}
-              onChange={onChangeCallback('tfOwner')}
-              type='text'
-              value={record.tfOwner}
-            />
-          </Grid>
+          {!isParticipant && (
+            <Grid size={4}>
+              <TextField
+                id='tfOwner'
+                label={strings.TF_OWNER_REVIEWER}
+                onChange={onChangeCallback('tfOwner')}
+                type='text'
+                value={record.tfOwner}
+              />
+            </Grid>
+          )}
         </Grid>
       </Box>
     </DialogBox>
