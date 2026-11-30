@@ -816,6 +816,36 @@ export type ObservationSubstratumResultsPayload = {
   /** Total number of species observed, not counting dead plants. Includes plants with Known and Other certainties. In the case of Other, each distinct user-supplied species name is counted as a separate species for purposes of this total. */
   totalSpecies?: number;
 };
+export type ObservationPlotCountRangePayload = {
+  best: number;
+  high: number;
+  low: number;
+};
+export type PlausibleVariabilityRangePayload = {
+  high: number;
+  low: number;
+};
+export type ObservationPlotCountRecommendationPayload = {
+  recommendedPlotCount: number;
+  type: 'Increase' | 'Decrease';
+};
+export type ObservationStratumVariabilityPayload = {
+  /** Configured permanent plus temporary plot count at completion. */
+  configuredPlotCountAtCompletion?: number;
+  /** Low, best, and high estimates of the required deployable plot count. */
+  estimatedPlotCountRange?: ObservationPlotCountRangePayload;
+  /** True if fewer than five plots were measured. */
+  hasSmallSample: boolean;
+  /** Unrounded variability percentage. Absent if fewer than two plots were measured or the mean live plant density was zero. */
+  measuredVariability?: number;
+  observationId: number;
+  /** 90% plausible range of the true variability, as percentages. */
+  plausibleVariabilityRange?: PlausibleVariabilityRangePayload;
+  /** Increase or decrease recommended at completion, if any. */
+  recommendation?: ObservationPlotCountRecommendationPayload;
+  /** Number of completed assigned plots measured, including plots with zero live plants. */
+  sampledPlotCount: number;
+};
 export type ObservationStratumResultsPayload = {
   /** Area of this stratum in hectares. */
   areaHa: number;
@@ -841,6 +871,8 @@ export type ObservationStratumResultsPayload = {
   totalPlants?: number;
   /** Total number of species observed, not counting dead plants. Includes plants with Known and Other certainties. In the case of Other, each distinct user-supplied species name is counted as a separate species for purposes of this total. */
   totalSpecies?: number;
+  /** Variability and plot count estimates recorded when this observation completed. */
+  variability?: ObservationStratumVariabilityPayload;
 };
 export type ObservationResultsPayload = {
   adHocPlot?: ObservationMonitoringPlotResultsPayload;
