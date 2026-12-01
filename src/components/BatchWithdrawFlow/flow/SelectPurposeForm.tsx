@@ -659,6 +659,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                     <FormControlLabel value={OTHER} control={<Radio />} label={strings.OTHER_COLON} />
                     <WithdrawalCustomPurposeSelector
                       value={localRecord.customPurpose ?? ''}
+                      disabled={localRecord.purpose !== OTHER}
                       onChange={(customPurpose) => {
                         updatePurpose(OTHER);
                         updateField('customPurpose', customPurpose);

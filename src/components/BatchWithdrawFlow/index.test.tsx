@@ -154,6 +154,14 @@ describe('BatchWithdrawFlow naming an Other withdrawal', () => {
 
   const customPurposeField = () => screen.getByPlaceholderText(strings.ENTER_OR_SELECT);
   const findCustomPurposeField = () => screen.findByPlaceholderText(strings.ENTER_OR_SELECT);
+  const otherRadio = () => screen.getByRole('radio', { name: strings.OTHER_COLON });
+
+  /** The field only takes a name once the withdrawal is an Other one. */
+  const openCustomPurposeField = async (user: UserEvent) => {
+    await findCustomPurposeField();
+    await user.click(otherRadio());
+    await user.click(customPurposeField());
+  };
 
   const withdrawFiveSeedlings = async (user: UserEvent, container: HTMLElement) => {
     const readyInput = await waitFor(() => {
@@ -169,7 +177,7 @@ describe('BatchWithdrawFlow naming an Other withdrawal', () => {
     await user.click(await screen.findByRole('button', { name: strings.WITHDRAW }));
   };
 
-  it('sends the name the user picked, and treats naming a purpose as choosing Other', async () => {
+  it('sends the name the user picked for an Other withdrawal', async () => {
     mockFlowDependencies(SAVED_PURPOSES);
     const withdrawals = captureRequests('post', CREATE_WITHDRAWAL_URL, {
       withdrawal: { id: WITHDRAWAL_ID, facilityId: 100, purpose: 'Other', withdrawnDate: '2026-01-01' },
@@ -177,10 +185,8 @@ describe('BatchWithdrawFlow naming an Other withdrawal', () => {
 
     const { user, container } = renderWithProviders(<BatchWithdrawFlow batchIds={[10]} />);
 
-    await user.click(await findCustomPurposeField());
+    await openCustomPurposeField(user);
     await user.click(await screen.findByRole('option', { name: 'Sale' }));
-
-    expect(screen.getByRole('radio', { name: strings.OTHER_COLON })).toBeChecked();
 
     await withdrawFiveSeedlings(user, container);
 
@@ -196,7 +202,7 @@ describe('BatchWithdrawFlow naming an Other withdrawal', () => {
 
     const { user } = renderWithProviders(<BatchWithdrawFlow batchIds={[10]} />);
 
-    await user.click(await findCustomPurposeField());
+    await openCustomPurposeField(user);
     await user.paste('S'.repeat(51));
     await user.click(screen.getByRole('button', { name: strings.NEXT }));
 
@@ -216,7 +222,7 @@ describe('BatchWithdrawFlow naming an Other withdrawal', () => {
 
     const { user, container } = renderWithProviders(<BatchWithdrawFlow batchIds={[10]} />);
 
-    await user.click(await findCustomPurposeField());
+    await openCustomPurposeField(user);
     await user.paste('Sale');
     await user.click(screen.getByRole('radio', { name: strings.DEAD }));
 
