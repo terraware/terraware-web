@@ -114,7 +114,7 @@ export default function EditCommonIndicatorModal({
       projectId,
       indicatorId: commonIndicator.id,
       updateCommonIndicatorRequestPayload: {
-        indicator: { ...record, refId: record.refId || undefined },
+        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
       },
     });
   }, [updateCommonIndicator, projectId, commonIndicator.id, record]);

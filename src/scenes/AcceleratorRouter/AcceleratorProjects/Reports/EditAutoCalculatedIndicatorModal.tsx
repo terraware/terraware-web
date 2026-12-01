@@ -68,7 +68,7 @@ export default function EditAutoCalculatedIndicatorModal({
       projectId,
       indicatorId: autoCalculatedIndicator.indicator,
       updateProjectAutoCalculatedIndicatorRequestPayload: {
-        indicator: { ...record, refId: record.refId || undefined },
+        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
       },
     });
   }, [projectId, autoCalculatedIndicator.indicator, record, updateIndicator]);

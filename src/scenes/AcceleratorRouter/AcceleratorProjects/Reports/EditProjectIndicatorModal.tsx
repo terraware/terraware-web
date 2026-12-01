@@ -53,7 +53,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
   }, [updateProjectIndicatorResponse, snackbar, onClose, strings.PROJECT_INDICATOR_SAVED]);
 
   const save = useCallback(() => {
-    if (!record.name || !record.refId) {
+    if (!record.name) {
       setValidate(true);
       return;
     }
@@ -62,7 +62,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
       projectId,
       indicatorId: projectIndicator.id,
       updateProjectIndicatorRequestPayload: {
-        indicator: record,
+        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
       },
     });
   }, [projectId, projectIndicator.id, record, updateProjectIndicator]);
@@ -106,11 +106,9 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
           </Grid>
           <Grid size={4}>
             <TextField
-              errorText={validate && !record.refId ? strings.REQUIRED_FIELD : ''}
               id='refId'
               label={strings.REF_ID}
               onChange={onChangeCallback('refId')}
-              required
               type='text'
               value={record.refId}
             />

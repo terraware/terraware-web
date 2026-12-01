@@ -68,7 +68,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
   }, [createCommonResponse, createProjectResponse, snackbar, onClose, strings.INDICATOR_SAVED]);
 
   const save = useCallback(() => {
-    if (!newIndicator.name || (!isCommon && !newIndicator.refId)) {
+    if (!newIndicator.name) {
       setValidate(true);
       return;
     }
@@ -84,7 +84,9 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
 
     void createProjectIndicator({
       projectId,
-      createProjectIndicatorRequestPayload: { indicator: newIndicator },
+      createProjectIndicatorRequestPayload: {
+        indicator: { ...newIndicator, refId: newIndicator.refId?.trim() ? newIndicator.refId : undefined },
+      },
     });
   }, [newIndicator, isCommon, createCommonDefinition, createProjectIndicator, projectId]);
 
@@ -183,11 +185,9 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
               {!isCommon && (
                 <Grid size={4}>
                   <TextField
-                    errorText={validate && !newIndicator.refId ? strings.REQUIRED_FIELD : ''}
                     id='refId'
                     label={strings.REF_ID}
                     onChange={onChangeCallback('refId')}
-                    required
                     type='text'
                     value={newIndicator.refId}
                   />

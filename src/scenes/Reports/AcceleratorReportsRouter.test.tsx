@@ -96,12 +96,12 @@ it('shows read-only report settings and only creates project indicators', async 
   expect(dialog.getByRole('checkbox', { name: new RegExp(strings.SET_BY_TERRAFORMATION) })).toBeDisabled();
   expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
   await user.type(document.querySelector('#name input') as HTMLInputElement, 'Forest growth');
-  await user.type(document.querySelector('#refId input') as HTMLInputElement, 'FOR-1');
+  await user.type(document.querySelector('#refId input') as HTMLInputElement, '   ');
   await user.click(dialog.getByRole('button', { name: strings.ADD_INDICATOR }));
   await waitFor(() => expect(requests).toHaveLength(1));
-  expect(await requests[0].json()).toMatchObject({
-    indicator: { name: 'Forest growth', refId: 'FOR-1', isPublishable: false },
-  });
+  const { indicator } = (await requests[0].json()) as { indicator: Record<string, unknown> };
+  expect(indicator).toMatchObject({ name: 'Forest growth', isPublishable: false });
+  expect(indicator).not.toHaveProperty('refId');
 });
 
 it.each([
@@ -119,9 +119,20 @@ it.each([
   expect(publishable).toBeChecked();
   expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
   expect(dialog.queryByDisplayValue(indicators[kind].name) !== null).toBe(kind === 'project');
+  if (kind === 'project') {
+    const name = dialog.getByDisplayValue(indicators[kind].name);
+    await user.clear(name);
+    await user.type(name, 'Renamed project indicator');
+  }
+  await user.clear(dialog.getByDisplayValue('1.1'));
   await user.click(dialog.getByRole('checkbox', { name: strings.ACTIVE }));
   await user.click(dialog.getByRole('button', { name: strings.SAVE }));
 
   await waitFor(() => expect(requests).toHaveLength(1));
-  expect(await requests[0].json()).toMatchObject({ indicator: { active: false, isPublishable: true } });
+  const { indicator } = (await requests[0].json()) as { indicator: Record<string, unknown> };
+  expect(indicator).toMatchObject({ active: false, isPublishable: true });
+  expect(indicator).not.toHaveProperty('refId');
+  if (kind === 'project') {
+    expect(indicator.name).toBe('Renamed project indicator');
+  }
 });

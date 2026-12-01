@@ -20,10 +20,10 @@ beforeEach(() => {
   mockGet('/api/v1/projects/7', { project: { id: 7, name: 'Brazil Biodiversity', organizationId: 1 } });
 });
 
-it('requires a name and a Ref ID before sending a project-specific indicator', async () => {
+it('requires a name before sending a project-specific indicator', async () => {
   const { user } = renderModal();
   await user.click(screen.getByRole('button', { name: strings.ADD_INDICATOR }));
-  expect(screen.getAllByText(strings.REQUIRED_FIELD)).toHaveLength(2);
+  expect(screen.getByText(strings.REQUIRED_FIELD)).toBeVisible();
 });
 
 it('drops the project-level fields when adding a common indicator', async () => {
@@ -78,7 +78,7 @@ it.each([
 it.each([
   ['project', '/api/v1/indicators/projects/7/project'],
   ['common', '/api/v1/indicators/common'],
-])('creates a %s indicator with no unit', async (kind, url) => {
+])('creates a %s indicator with no unit or Ref ID', async (kind, url) => {
   const requests: Request[] = [];
   server.use(
     http.post(url, ({ request }) => {
@@ -92,15 +92,13 @@ it.each([
     await user.click(screen.getByRole('radio', { name: new RegExp(strings.COMMON) }));
   }
   await user.type(document.querySelector('#name input') as HTMLInputElement, 'Community approval score');
-  if (kind === 'project') {
-    await user.type(document.querySelector('#refId input') as HTMLInputElement, 'COM-1');
-  }
   await user.click(screen.getByRole('button', { name: strings.ADD_INDICATOR }));
 
   await waitFor(() => expect(requests).toHaveLength(1));
   const { indicator } = (await requests[0].json()) as { indicator: Record<string, unknown> };
   expect(indicator.name).toBe('Community approval score');
   expect(indicator.unit).toBeUndefined();
+  expect(indicator).not.toHaveProperty('refId');
 });
 
 // jsdom does not emulate the browser's arrow-key navigation between radios, so assert the
