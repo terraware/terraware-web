@@ -22,6 +22,10 @@ import { AccessionWithdrawInfo } from './types';
 
 // MUI skips focus enforcement in an unfocused document, avoiding competing sibling dialog traps.
 beforeEach(() => {
+  // The name field sits beside the Other option whatever the purpose is, so every render of the
+  // form loads the saved purposes. Registered here rather than in renderForm so that a test can
+  // still answer this endpoint itself: the handler registered last is the one that answers.
+  mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
   const hasFocus = rs.spyOn(document, 'hasFocus').mockReturnValue(false);
   return () => hasFocus.mockRestore();
 });
@@ -612,5 +616,146 @@ describe('WithdrawSeedsForm', () => {
 
       expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeDisabled();
     });
+  });
+});
+
+describe('WithdrawSeedsForm other purpose', () => {
+  const CUSTOM_PURPOSES_URL = '/api/v1/withdrawalCustomPurposes';
+  const SAVED_PURPOSES = [
+    { id: 1, name: 'Sale', isArchived: false },
+    { id: 2, name: 'Donation', isArchived: false },
+  ];
+
+  const customPurposeField = () => screen.getByPlaceholderText(strings.ENTER_OR_SELECT);
+
+  const chooseOther = (user: UserEvent) => user.click(screen.getByRole('radio', { name: strings.OTHER_COLON }));
+
+  const nameThePurpose = async (user: UserEvent, name: string) => {
+    await user.click(customPurposeField());
+    await user.paste(name);
+    // The suggestions open on focus; put them away so they don't sit over the rest of the step.
+    await user.keyboard('{Escape}');
+  };
+
+  const withdrawEverything = async (user: UserEvent) => {
+    await user.click(screen.getByRole('button', { name: strings.NEXT }));
+    await user.click(screen.getByRole('checkbox', { name: strings.WITHDRAW_ALL }));
+    await user.click(screen.getByRole('button', { name: strings.WITHDRAW }));
+  };
+
+  // The field sits beside the Other option, as it does in the nursery withdrawal form, and takes a
+  // name only for the purpose that can carry one.
+  it('takes no name until Other is the chosen purpose', async () => {
+    mockGet(CUSTOM_PURPOSES_URL, { customPurposes: SAVED_PURPOSES });
+    const { user } = renderForm([buildWithdrawInfo()]);
+
+    expect(customPurposeField()).toBeDisabled();
+
+    await chooseOther(user);
+
+    expect(customPurposeField()).toBeEnabled();
+
+    await user.click(screen.getByRole('radio', { name: strings.PLANTING }));
+
+    expect(customPurposeField()).toBeDisabled();
+  });
+
+  // The organization keeps a separate list of names for each kind of withdrawal. Asking for the
+  // wrong one here would offer (and add to) the names people chose while withdrawing seedlings.
+  it("offers the organization's seed bank purposes, not its nursery ones", async () => {
+    const requests = captureRequests('get', CUSTOM_PURPOSES_URL, { customPurposes: [] });
+    const { user } = renderForm([buildWithdrawInfo()]);
+
+    await chooseOther(user);
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    const params = new URL(requests[0].url).searchParams;
+    expect(params.get('type')).toBe('SeedBank');
+    expect(params.get('organizationId')).toBe('1');
+  });
+
+  it('records the saved purpose the user picked', async () => {
+    mockGet(CUSTOM_PURPOSES_URL, { customPurposes: SAVED_PURPOSES });
+    const requests = captureRequests('post', WITHDRAWAL_URL);
+    const { user } = renderForm([buildWithdrawInfo()]);
+
+    await chooseOther(user);
+    await user.click(customPurposeField());
+    // An admin's rows carry rename and archive buttons, so the option's name is more than the text.
+    await user.click(await screen.findByRole('option', { name: /Donation/ }));
+
+    expect(customPurposeField()).toHaveValue('Donation');
+
+    await withdrawEverything(user);
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(await requests[0].json()).toMatchObject({ purpose: 'Other', customPurpose: 'Donation' });
+  });
+
+  // A name that matches no saved purpose is added to the organization's list by the withdrawal
+  // itself, so the surrounding whitespace has to be gone before it gets there.
+  it('records a newly typed name without its surrounding whitespace', async () => {
+    mockGet(CUSTOM_PURPOSES_URL, { customPurposes: SAVED_PURPOSES });
+    const requests = captureRequests('post', WITHDRAWAL_URL);
+    const { user } = renderForm([buildWithdrawInfo()]);
+
+    await chooseOther(user);
+    await nameThePurpose(user, '  Seed packets  ');
+    await withdrawEverything(user);
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(await requests[0].json()).toMatchObject({ purpose: 'Other', customPurpose: 'Seed packets' });
+  });
+
+  // Naming the withdrawal is optional: an unnamed one must stay a plain Other withdrawal rather
+  // than creating an empty purpose for the whole organization.
+  it('sends no name when the user leaves the field blank', async () => {
+    mockGet(CUSTOM_PURPOSES_URL, { customPurposes: SAVED_PURPOSES });
+    const requests = captureRequests('post', WITHDRAWAL_URL);
+    const { user } = renderForm([buildWithdrawInfo()]);
+
+    await chooseOther(user);
+    await withdrawEverything(user);
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    const body = await requests[0].json();
+    expect(body).toMatchObject({ purpose: 'Other' });
+    expect(body).not.toHaveProperty('customPurpose');
+  });
+
+  it('forgets a name typed before the user settled on another purpose', async () => {
+    mockGet(CUSTOM_PURPOSES_URL, { customPurposes: SAVED_PURPOSES });
+    const requests = captureRequests('post', WITHDRAWAL_URL);
+    const { user } = renderForm([buildWithdrawInfo()]);
+
+    await chooseOther(user);
+    await nameThePurpose(user, 'Seed packets');
+    await user.click(screen.getByRole('radio', { name: strings.PLANTING }));
+    await chooseOther(user);
+
+    expect(customPurposeField()).toHaveValue('');
+
+    await withdrawEverything(user);
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(await requests[0].json()).not.toHaveProperty('customPurpose');
+  });
+
+  // 50 characters is what the server accepts; a longer name would be rejected on submission,
+  // three steps after the user typed it.
+  it('keeps the user on the purpose step while the name is too long', async () => {
+    mockGet(CUSTOM_PURPOSES_URL, { customPurposes: SAVED_PURPOSES });
+    const { user } = renderForm([buildWithdrawInfo()]);
+
+    await chooseOther(user);
+    await nameThePurpose(user, 'a'.repeat(51));
+
+    expect(screen.getByText(strings.formatString(strings.NAME_MAXIMUM_LENGTH_X, 50) as string)).toBeVisible();
+    expect(screen.getByRole('button', { name: strings.NEXT })).toBeDisabled();
+
+    await user.click(customPurposeField());
+    await user.keyboard('{Backspace}');
+
+    expect(screen.getByRole('button', { name: strings.NEXT })).toBeEnabled();
   });
 });

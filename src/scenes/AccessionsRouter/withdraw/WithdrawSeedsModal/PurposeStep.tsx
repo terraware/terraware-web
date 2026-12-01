@@ -3,6 +3,7 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 import { Box, FormControlLabel, Grid, Radio, RadioGroup, Tooltip, Typography, useTheme } from '@mui/material';
 import { Dropdown, Icon, SelectT, Textfield } from '@terraware/web-components';
 
+import WithdrawalCustomPurposeSelector from 'src/components/WithdrawalCustomPurposeSelector';
 import DatePicker from 'src/components/common/DatePicker';
 import Select from 'src/components/common/Select/Select';
 import { useLocalization, useOrganization } from 'src/providers/hooks';
@@ -25,6 +26,7 @@ type PurposeStepProps = {
   fieldErrors: Record<string, string | undefined>;
   setFieldError: (id: string, error?: string) => void;
   onChangeDate: (id: 'date' | 'readyByDate', value: unknown) => void;
+  onCustomPurposeBusyChange?: (busy: boolean) => void;
   timeZone: string;
   users?: OrganizationUser[];
   userCanEdit: boolean;
@@ -38,6 +40,7 @@ const PurposeStep = ({
   fieldErrors,
   setFieldError,
   onChangeDate,
+  onCustomPurposeBusyChange,
   timeZone,
   users,
   userCanEdit,
@@ -48,6 +51,7 @@ const PurposeStep = ({
 
   const isNursery = draft.purpose === 'Nursery';
   const isViability = draft.purpose === 'Viability Testing';
+  const isOther = draft.purpose === 'Other';
 
   const speciesId = accessions[0]?.speciesId;
   const destinationFacilityId = draft.destinationFacilityId ?? -1;
@@ -164,25 +168,41 @@ const PurposeStep = ({
         <Typography color={theme.palette.TwClrTxtSecondary} fontSize={14}>
           {`${strings.PURPOSE} *`}
         </Typography>
-        <RadioGroup row name='withdraw-purpose' value={draft.purpose} onChange={onChangePurpose}>
-          {withdrawalPurposes(strings).map((option) => {
-            const viabilityDisabled = option.value === 'Viability Testing' && isBulk;
-            const nurseryDisabled = option.value === 'Nursery' && hasNoNurseries;
-            const label = viabilityDisabled
-              ? labelWithTooltip(option.label, strings.VIABILITY_NOT_AVAILABLE_BULK)
-              : nurseryDisabled
-                ? labelWithTooltip(option.label, strings.NURSERY_WITHDRAWAL_REQUIRES_NURSERY)
-                : option.label;
-            return (
-              <FormControlLabel
-                key={option.value}
-                value={option.value}
-                control={<Radio />}
-                disabled={viabilityDisabled || nurseryDisabled}
-                label={label}
-              />
-            );
-          })}
+        <RadioGroup name='withdraw-purpose' value={draft.purpose} onChange={onChangePurpose}>
+          <Box display='flex' alignItems='center' flexWrap='wrap'>
+            {withdrawalPurposes(strings)
+              .filter((option) => option.value !== 'Other')
+              .map((option) => {
+                const viabilityDisabled = option.value === 'Viability Testing' && isBulk;
+                const nurseryDisabled = option.value === 'Nursery' && hasNoNurseries;
+                const label = viabilityDisabled
+                  ? labelWithTooltip(option.label, strings.VIABILITY_NOT_AVAILABLE_BULK)
+                  : nurseryDisabled
+                    ? labelWithTooltip(option.label, strings.NURSERY_WITHDRAWAL_REQUIRES_NURSERY)
+                    : option.label;
+                return (
+                  <FormControlLabel
+                    key={option.value}
+                    value={option.value}
+                    control={<Radio />}
+                    disabled={viabilityDisabled || nurseryDisabled}
+                    label={label}
+                  />
+                );
+              })}
+          </Box>
+          {/* Other carries a name, so it gets a line of its own rather than squeezing the field. */}
+          <Box display='flex' alignItems='center' gap={theme.spacing(1)} flexWrap='wrap'>
+            <FormControlLabel value='Other' control={<Radio />} label={strings.OTHER_COLON} sx={{ marginRight: 0 }} />
+            <WithdrawalCustomPurposeSelector
+              type='SeedBank'
+              value={draft.customPurpose}
+              disabled={!isOther}
+              onChange={(customPurpose) => onChange({ purpose: 'Other', customPurpose })}
+              onBusyChange={onCustomPurposeBusyChange}
+              sx={{ width: '280px' }}
+            />
+          </Box>
         </RadioGroup>
       </Grid>
 

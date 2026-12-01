@@ -23,6 +23,7 @@ import { User } from 'src/types/User';
 import { getAllNurseries, getSeedBank } from 'src/utils/organization';
 import useSnackbar from 'src/utils/useSnackbar';
 import { useLocationTimeZone } from 'src/utils/useTimeZoneUtils';
+import { isCustomPurposeTooLong } from 'src/utils/withdrawalCustomPurposes';
 
 import WithdrawDateWarningModal from '../WithdrawDateWarningModal';
 import PhotosStep from './PhotosStep';
@@ -80,6 +81,7 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
   const makeDefaultDraft = useCallback(
     (): WithdrawDraft => ({
       purpose: hasNurseries ? 'Nursery' : 'Out-planting',
+      customPurpose: '',
       testType: 'Lab',
       withdrawnByUserId: user.id,
       date: getTodaysDateFormatted(timeZone),
@@ -98,6 +100,7 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
   const users = organizationUsersData?.users;
   const [isCreating, setIsCreating] = useState(false);
   const [showDateWarning, setShowDateWarning] = useState(false);
+  const [isCustomPurposeBusy, setIsCustomPurposeBusy] = useState(false);
   // Accessions already withdrawn in a prior (partial) submit are removed from the flow so a
   // retry cannot withdraw them again and decrement their inventory twice.
   const [completedAccessionIds, setCompletedAccessionIds] = useState<Set<number>>(() => new Set());
@@ -115,10 +118,12 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
     setDraft((prev) => {
       const purposeChanged = 'purpose' in next && next.purpose !== prev.purpose;
       const leavingNursery = purposeChanged && prev.purpose === 'Nursery' && next.purpose !== 'Nursery';
+      const leavingOther = purposeChanged && next.purpose !== 'Other';
       return {
         ...prev,
         ...next,
         ...(leavingNursery ? { destinationFacilityId: undefined, batchId: undefined, readyByDate: undefined } : {}),
+        ...(leavingOther ? { customPurpose: '' } : {}),
       };
     });
   }, []);
@@ -216,6 +221,13 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
     if (!draft.date || fieldErrors.date) {
       return false;
     }
+    if (draft.purpose === 'Other' && isCustomPurposeTooLong(draft.customPurpose)) {
+      return false;
+    }
+    // A rename in flight hasn't reached the draft yet; moving on would record the old name.
+    if (isCustomPurposeBusy) {
+      return false;
+    }
     if (isNursery) {
       return draft.destinationFacilityId !== undefined && !fieldErrors.readyByDate && !fieldErrors.inventoryBatch;
     }
@@ -224,12 +236,15 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
     }
     return true;
   }, [
+    draft.customPurpose,
     draft.date,
     draft.destinationFacilityId,
+    draft.purpose,
     draft.testType,
     fieldErrors.date,
     fieldErrors.inventoryBatch,
     fieldErrors.readyByDate,
+    isCustomPurposeBusy,
     isNursery,
     isViability,
   ]);
@@ -292,6 +307,8 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
             date: draft.date,
             notes: draft.notes || undefined,
             purpose: draft.purpose,
+            customPurpose:
+              draft.purpose === 'Other' && draft.customPurpose.trim() ? draft.customPurpose.trim() : undefined,
             withdrawnByUserId: draft.withdrawnByUserId,
             withdrawnQuantity: {
               quantity: quantity?.value ?? 0,
@@ -537,6 +554,7 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
             fieldErrors={fieldErrors}
             setFieldError={(id, error) => setFieldErrors((prev) => ({ ...prev, [id]: error }))}
             onChangeDate={onChangeDate}
+            onCustomPurposeBusyChange={setIsCustomPurposeBusy}
             timeZone={timeZone}
             users={users}
             userCanEdit={userCanEdit}
