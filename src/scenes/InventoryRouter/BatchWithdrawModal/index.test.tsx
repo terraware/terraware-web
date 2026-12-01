@@ -578,6 +578,38 @@ describe('BatchWithdrawModal purposes and validation', () => {
     expect(nextButton()).toBeDisabled();
   });
 
+  describe('naming the nursery being withdrawn from', () => {
+    it('states it in the summary rather than asking for it, when there is only one', async () => {
+      mockModalData();
+      renderModal();
+
+      await waitForDialog();
+
+      const summary = screen.getByText(strings.NURSERY).parentElement as HTMLElement;
+      expect(within(summary).getByText('Test Nursery')).toBeInTheDocument();
+      expect(screen.queryByText(strings.FROM_NURSERY_REQUIRED)).not.toBeInTheDocument();
+    });
+
+    it('follows the nursery the user picks when the batches span more than one', async () => {
+      const northBatch = buildBatchSearchRow({ id: '1', batchNumber: 'N-001' }, { readyQuantity: 20 });
+      const southBatch = buildBatchSearchRow(
+        { id: '2', batchNumber: 'S-001', facility_id: String(NURSERY_B.id), facility_name: NURSERY_B.name },
+        { readyQuantity: 30 }
+      );
+      mockModalData({ batches: [northBatch, southBatch] });
+      const { user } = renderModal({
+        batchIds: [1, 2],
+        organization: buildOrganization({ facilities: [NURSERY_A, NURSERY_B] }),
+      });
+
+      await waitForDialog();
+      await selectDropdownOption(user, 'from-nursery', NURSERY_B.name);
+
+      const summary = screen.getByText(strings.NURSERY).parentElement as HTMLElement;
+      expect(within(summary).getByText(NURSERY_B.name)).toBeInTheDocument();
+    });
+  });
+
   describe('with batches in two nurseries', () => {
     const NORTH_BATCH = buildBatchSearchRow({ id: '1', batchNumber: 'N-001' }, { readyQuantity: 20 });
     const SOUTH_BATCH = buildBatchSearchRow(
@@ -641,11 +673,13 @@ describe('BatchWithdrawModal naming an Other withdrawal', () => {
   const otherRadio = () => screen.getByRole('radio', { name: strings.OTHER_COLON });
 
   const typeCustomPurpose = async (user: UserEvent, name: string) => {
+    await user.click(otherRadio());
     await user.click(customPurposeField());
     await user.paste(name);
   };
 
   const pickSavedPurpose = async (user: UserEvent, name: string) => {
+    await user.click(otherRadio());
     await user.click(customPurposeField());
     await user.click(await screen.findByRole('option', { name }));
   };
@@ -729,7 +763,6 @@ describe('BatchWithdrawModal naming an Other withdrawal', () => {
     const { user } = renderModal();
 
     await waitForDialog();
-    await user.click(otherRadio());
     await pickSavedPurpose(user, 'Sale');
     await withdrawOneSeedling(user);
 
@@ -737,20 +770,17 @@ describe('BatchWithdrawModal naming an Other withdrawal', () => {
     expect(await withdrawals[0].json()).toMatchObject({ purpose: 'Other', customPurpose: 'Sale' });
   });
 
-  it('treats naming a purpose as choosing Other', async () => {
+  it('takes no name until the withdrawal is an Other one', async () => {
     mockModalData({ customPurposes: SAVED_PURPOSES });
-    const withdrawals = captureWithdrawals();
     const { user } = renderModal();
 
     await waitForDialog();
-    await pickSavedPurpose(user, 'Donation');
 
-    expect(otherRadio()).toBeChecked();
+    expect(customPurposeField()).toBeDisabled();
 
-    await withdrawOneSeedling(user);
+    await user.click(otherRadio());
 
-    await waitFor(() => expect(withdrawals).toHaveLength(1));
-    expect(await withdrawals[0].json()).toMatchObject({ purpose: 'Other', customPurpose: 'Donation' });
+    expect(customPurposeField()).toBeEnabled();
   });
 
   it('sends a name the organization has not saved before as the user typed it', async () => {

@@ -352,6 +352,7 @@ const PurposeAndDestinationStep = ({
             />
             <WithdrawalCustomPurposeSelector
               value={draft.customPurpose}
+              disabled={purpose !== NurseryWithdrawalRequestPurposes.OTHER}
               onChange={(customPurpose) => onChange({ purpose: NurseryWithdrawalRequestPurposes.OTHER, customPurpose })}
               onBusyChange={onCustomPurposeBusyChange}
               sx={{ width: '280px', textAlign: 'left' }}
@@ -361,17 +362,20 @@ const PurposeAndDestinationStep = ({
       </Box>
 
       <Box sx={fieldRowSx}>
-        <Box sx={fieldCellSx}>
-          <Dropdown
-            id='from-nursery'
-            label={strings.FROM_NURSERY_REQUIRED}
-            options={fromNurseryOptions}
-            selectedValue={draft.fromFacilityId}
-            onChange={(value) => onChange({ fromFacilityId: value !== undefined ? Number(value) : undefined })}
-            fullWidth
-            sx={{ textAlign: 'left' }}
-          />
-        </Box>
+        {/* With one nursery to withdraw from there is nothing to choose: the summary card names it. */}
+        {fromNurseryOptions.length > 1 && (
+          <Box sx={fieldCellSx}>
+            <Dropdown
+              id='from-nursery'
+              label={strings.FROM_NURSERY_REQUIRED}
+              options={fromNurseryOptions}
+              selectedValue={draft.fromFacilityId}
+              onChange={(value) => onChange({ fromFacilityId: value !== undefined ? Number(value) : undefined })}
+              fullWidth
+              sx={{ textAlign: 'left' }}
+            />
+          </Box>
+        )}
 
         {batches.length > 1 && (availableProjectsForBatches?.length ?? 0) > 0 && (
           <Box sx={fieldCellSx} textAlign='left'>

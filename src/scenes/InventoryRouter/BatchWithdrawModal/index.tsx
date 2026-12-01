@@ -352,6 +352,11 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
     [isPlanting, projectFilteredBatches]
   );
 
+  const selectedNurseryName = useMemo(
+    () => displayedBatches?.find((batch) => batch.facilityId === draft.fromFacilityId)?.facilityName,
+    [displayedBatches, draft.fromFacilityId]
+  );
+
   // Species summary in the header
   const speciesSummary = useMemo(() => {
     if (!quantityStepBatches) {
@@ -640,6 +645,22 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
             sx={{ backgroundColor: theme.palette.TwClrBgSecondary, padding: theme.spacing(2) }}
             marginBottom={showsDestinationSummary ? theme.spacing(1) : theme.spacing(3)}
           >
+            {selectedNurseryName && (
+              <Box
+                display='grid'
+                gridTemplateColumns='110px 1fr'
+                gap={theme.spacing(2)}
+                paddingBottom={theme.spacing(1)}
+                marginBottom={theme.spacing(1)}
+                textAlign={'left'}
+                sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
+              >
+                <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+                  {strings.NURSERY}
+                </Typography>
+                <Typography fontSize='14px'>{selectedNurseryName}</Typography>
+              </Box>
+            )}
             {speciesSummary.map((s, i) => (
               <Box
                 key={i}
