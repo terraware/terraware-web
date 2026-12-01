@@ -118,12 +118,10 @@ it.each([
   expect(publishable).toBeDisabled();
   expect(publishable).toBeChecked();
   expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
-  expect(dialog.queryByDisplayValue(indicators[kind].name) !== null).toBe(kind === 'project');
   if (kind === 'project') {
-    const name = dialog.getByDisplayValue(indicators[kind].name);
-    await user.clear(name);
-    await user.type(name, 'Renamed project indicator');
+    expect(dialog.getByText(indicators[kind].name)).toBeVisible();
   }
+  expect(dialog.queryByDisplayValue(indicators[kind].name)).not.toBeInTheDocument();
   await user.clear(dialog.getByDisplayValue('1.1'));
   await user.click(dialog.getByRole('checkbox', { name: strings.ACTIVE }));
   await user.click(dialog.getByRole('button', { name: strings.SAVE }));
@@ -133,6 +131,6 @@ it.each([
   expect(indicator).toMatchObject({ active: false, isPublishable: true });
   expect(indicator).not.toHaveProperty('refId');
   if (kind === 'project') {
-    expect(indicator.name).toBe('Renamed project indicator');
+    expect(indicator.name).toBe(indicators.project.name);
   }
 });
