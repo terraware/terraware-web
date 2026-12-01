@@ -2,7 +2,7 @@ import React from 'react';
 
 import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
 import { WithdrawalCustomPurposePayload } from 'src/queries/generated/withdrawalCustomPurposes';
@@ -387,6 +387,20 @@ const renderTableRecordingSearches = ({
   };
 };
 
+const openPurposeFilter = async (user: UserEvent) => {
+  await screen.findByRole('table');
+  await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
+  await user.click(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` }));
+  return screen.findByRole('listbox');
+};
+
+const chooseFilterOption = async (user: UserEvent, listbox: HTMLElement, label: string) =>
+  user.click(within(listbox).getByRole('option', { name: label }));
+
+/** The condition the purpose filter contributes to the search, whatever else is being filtered. */
+const purposeCondition = (searches: SearchBody[]) =>
+  searches[searches.length - 1]?.search.children.find((child) => child.operation === 'or');
+
 describe('SeedsWithdrawalsTable purpose column', () => {
   afterEach(() => {
     localStorage.clear();
@@ -429,5 +443,176 @@ describe('SeedsWithdrawalsTable purpose column', () => {
     } finally {
       click.mockRestore();
     }
+  });
+
+  // The export is named after what it holds, and a custom purpose narrows it as much as any other
+  // filter does: calling that file the whole log would misrepresent it.
+  it('marks an export filtered by a custom purpose as filtered', async () => {
+    const filenames: string[] = [];
+    const click = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      filenames.push(this.getAttribute('download') ?? '');
+    });
+
+    try {
+      const { user } = renderTableRecordingSearches({
+        results: [buildSearchResult({ 'purpose(raw)': 'Other', customPurpose: 'Sale' })],
+      });
+
+      const listbox = await openPurposeFilter(user);
+      await chooseFilterOption(user, listbox, otherLabel('Sale'));
+      await user.keyboard('{Escape}');
+      await user.click(screen.getByRole('button', { name: strings.EXPORT }));
+
+      await waitFor(() => expect(filenames).toHaveLength(1), { timeout: WAIT_FOR_REQUEST_MS });
+      expect(filenames[0]).toContain(strings.FILTERED_LOWERCASE);
+    } finally {
+      click.mockRestore();
+    }
+  });
+});
+
+describe('SeedsWithdrawalsTable purpose filter', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('offers the seed bank custom purposes, including archived ones', async () => {
+    const { user, customPurposeUrls } = renderTableRecordingSearches();
+
+    const listbox = await openPurposeFilter(user);
+
+    expect(within(listbox).getByRole('option', { name: otherLabel('Sale') })).toBeInTheDocument();
+    // A purpose that was archived is gone from the withdrawal form but still sits on past
+    // withdrawals, which would be unreachable if the history filter dropped it too.
+    expect(within(listbox).getByRole('option', { name: otherLabel('Research') })).toBeInTheDocument();
+
+    // Nursery and seed bank withdrawals keep separate lists of names.
+    const params = new URL(customPurposeUrls[0]).searchParams;
+    expect(params.get('type')).toBe('SeedBank');
+    expect(params.get('includeArchived')).toBe('true');
+
+    expect(within(listbox).getByRole('option', { name: strings.NURSERY })).toBeInTheDocument();
+    expect(within(listbox).getByRole('option', { name: strings.OTHER })).toBeInTheDocument();
+  });
+
+  it('searches for the one custom purpose the user picked', async () => {
+    const { user, searches } = renderTableRecordingSearches();
+
+    const listbox = await openPurposeFilter(user);
+    await chooseFilterOption(user, listbox, otherLabel('Sale'));
+
+    await waitFor(
+      () =>
+        expect(purposeCondition(searches)).toEqual({
+          operation: 'or',
+          children: [{ operation: 'field', field: 'customPurpose', type: 'Exact', values: ['Sale'] }],
+        }),
+      { timeout: WAIT_FOR_REQUEST_MS }
+    );
+  });
+
+  it('leaves the custom purposes to the server when the user picks Other', async () => {
+    const { user, searches } = renderTableRecordingSearches();
+
+    const listbox = await openPurposeFilter(user);
+    await chooseFilterOption(user, listbox, strings.OTHER);
+
+    // Other means every Other withdrawal, named or not, so the names must not narrow it.
+    await waitFor(
+      () =>
+        expect(purposeCondition(searches)).toEqual({
+          operation: 'or',
+          children: [{ operation: 'field', field: 'purpose(raw)', type: 'Exact', values: ['Other'] }],
+        }),
+      { timeout: WAIT_FOR_REQUEST_MS }
+    );
+  });
+
+  it('asks for withdrawals matching any of a mixed selection', async () => {
+    const { user, searches } = renderTableRecordingSearches();
+
+    const listbox = await openPurposeFilter(user);
+    await chooseFilterOption(user, listbox, strings.NURSERY);
+    await chooseFilterOption(user, listbox, otherLabel('Sale'));
+
+    // One OR, not two conditions that would exclude each other.
+    await waitFor(
+      () =>
+        expect(purposeCondition(searches)).toEqual({
+          operation: 'or',
+          children: [
+            { operation: 'field', field: 'purpose(raw)', type: 'Exact', values: ['Nursery'] },
+            { operation: 'field', field: 'customPurpose', type: 'Exact', values: ['Sale'] },
+          ],
+        }),
+      { timeout: WAIT_FOR_REQUEST_MS }
+    );
+  });
+});
+
+describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  const persistFilter = (values: string[]) =>
+    localStorage.setItem('seeds-withdrawals-table_columnFilters', JSON.stringify([{ id: 'purpose', value: values }]));
+
+  it('keeps searching for a saved custom purpose that this organization still has', async () => {
+    persistFilter([`customPurpose:${SALE.id}`]);
+    const { searches, user } = renderTableRecordingSearches();
+
+    await screen.findByRole('table');
+
+    await waitFor(
+      () =>
+        expect(purposeCondition(searches)).toEqual({
+          operation: 'or',
+          children: [{ operation: 'field', field: 'customPurpose', type: 'Exact', values: ['Sale'] }],
+        }),
+      { timeout: WAIT_FOR_REQUEST_MS }
+    );
+
+    await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
+    expect(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` })).toHaveTextContent(
+      otherLabel('Sale')
+    );
+  });
+
+  // The filter is stored per table, not per organization, and the server rejects a purpose it does
+  // not know: every search and export would fail until the user noticed and cleared the filter.
+  it('drops a saved custom purpose that this organization does not have', async () => {
+    persistFilter(['customPurpose:999']);
+    const { searches, user } = renderTableRecordingSearches();
+
+    await screen.findByRole('table');
+
+    await waitFor(() => expect(searches.length).toBeGreaterThan(0), { timeout: WAIT_FOR_REQUEST_MS });
+    await waitFor(() => expect(purposeCondition(searches)).toBeUndefined(), { timeout: WAIT_FOR_REQUEST_MS });
+
+    // Back to its placeholder: the filter shown is the filter being searched on.
+    await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
+    expect(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` })).toHaveTextContent(
+      `Filter by ${strings.PURPOSE}`
+    );
+  });
+
+  // Earlier versions of this page stored the translated label.
+  it('still understands a built-in purpose saved under its label', async () => {
+    persistFilter([strings.VIABILITY_TESTING]);
+    const { searches } = renderTableRecordingSearches();
+
+    await screen.findByRole('table');
+
+    await waitFor(
+      () =>
+        expect(purposeCondition(searches)).toEqual({
+          operation: 'or',
+          children: [{ operation: 'field', field: 'purpose(raw)', type: 'Exact', values: ['Viability Testing'] }],
+        }),
+      { timeout: WAIT_FOR_REQUEST_MS }
+    );
   });
 });

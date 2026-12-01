@@ -24,6 +24,7 @@ import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbar
 import { APP_PATHS, DEFAULT_SEARCH_DEBOUNCE_MS } from 'src/constants';
 import { useProjects } from 'src/hooks/useProjects';
 import useTableState from 'src/hooks/useTableState';
+import useWithdrawalCustomPurposes from 'src/hooks/useWithdrawalCustomPurposes';
 import { useLocalization, useOrganization } from 'src/providers';
 import { SearchSortOrderElement } from 'src/queries/generated/search';
 import {
@@ -44,6 +45,11 @@ import { TABLES } from 'src/types/Tables';
 import useDebounce from 'src/utils/useDebounce';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useNumberFormatter } from 'src/utils/useNumberFormatter';
+import {
+  customPurposeFilterValue,
+  customPurposeIdFromFilterValue,
+  resolveBuiltInPurpose,
+} from 'src/utils/withdrawalCustomPurposes';
 import { SeedWithdrawalPurposes, seedWithdrawalPurposeLabel } from 'src/utils/withdrawalPurposes';
 
 const TABLE = TABLES.seedWithdrawals;
@@ -168,8 +174,8 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
     return Array.from(new Set(projectNames)).sort();
   }, [projects]);
 
-  // Rebuilt whenever the localized strings change, so a purpose picked after a language switch
-  // still maps back to the value the API expects rather than its translated label.
+  // Maps a label saved by an older version of this page, when the filter persisted labels rather
+  // than values, back to the purpose it stood for.
   const purposeLabelToValue = useMemo(() => {
     const map: Record<string, SeedWithdrawalPurpose> = {};
     SeedWithdrawalPurposes.forEach((purpose) => {
@@ -177,6 +183,67 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
     });
     return map;
   }, [strings]);
+
+  // Archived purposes are gone from the withdrawal form but are still on past withdrawals, so the
+  // filter keeps offering them.
+  const { customPurposes, hasLoaded: hasLoadedCustomPurposes } = useWithdrawalCustomPurposes({
+    type: 'SeedBank',
+    includeArchived: true,
+  });
+
+  // The selection is persisted across sessions, locales and organizations, so the options carry
+  // stable values and translate only their labels. A custom purpose that the current organization
+  // doesn't have is dropped rather than sent on as a purpose the server doesn't know.
+  const purposeFilterOptions = useMemo<{ label: string; value: string }[]>(
+    () => [
+      ...SeedWithdrawalPurposes.map((purpose) => ({
+        label: seedWithdrawalPurposeLabel(purpose, strings),
+        value: purpose,
+      })),
+      ...customPurposes.map((customPurpose) => ({
+        label: seedWithdrawalPurposeLabel('Other', strings, customPurpose.name),
+        value: customPurposeFilterValue(customPurpose.id),
+      })),
+    ],
+    [customPurposes, strings]
+  );
+
+  const purposeFilterValues = useMemo(
+    () => new Set(purposeFilterOptions.map((option) => option.value)),
+    [purposeFilterOptions]
+  );
+
+  // The stored selection outlives the organization it was made in, and older versions of this page
+  // stored labels rather than values. Rewrite what can still be resolved and drop the rest, so the
+  // filter shown is the filter being searched on.
+  useEffect(() => {
+    if (!hasLoadedCustomPurposes) {
+      return;
+    }
+    const selected = columnFilters.find((column) => column.id === 'purpose')?.value;
+    if (!Array.isArray(selected) || selected.length === 0) {
+      return;
+    }
+    const resolved = Array.from(
+      new Set(
+        selected.flatMap((value) => {
+          const filterValue = String(value);
+          if (purposeFilterValues.has(filterValue)) {
+            return [filterValue];
+          }
+          const builtIn = purposeLabelToValue[filterValue];
+          return builtIn ? [builtIn] : [];
+        })
+      )
+    );
+    if (resolved.length !== selected.length || resolved.some((value, index) => value !== selected[index])) {
+      setColumnFilters((previous) =>
+        previous.flatMap((column) =>
+          column.id === 'purpose' ? (resolved.length > 0 ? [{ ...column, value: resolved }] : []) : [column]
+        )
+      );
+    }
+  }, [columnFilters, hasLoadedCustomPurposes, purposeFilterValues, purposeLabelToValue, setColumnFilters]);
 
   const accessionLinkStyles = useMemo(
     () => ({ fontSize: '16px', color: theme.palette.TwClrTxtBrand, textDecoration: 'none' }),
@@ -278,7 +345,10 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
         accessorKey: 'purpose',
         enableEditing: false,
         filterVariant: 'multi-select',
-        filterSelectOptions: SeedWithdrawalPurposes.map((purpose) => seedWithdrawalPurposeLabel(purpose, strings)),
+        // EditableTable types this as string[] but hands it straight to material-react-table, which
+        // also takes {label, value} pairs. Labelled options are what keep the stored selection
+        // stable across locales.
+        filterSelectOptions: purposeFilterOptions as unknown as string[],
         filterFn: () => true,
         Cell: PurposeCell,
       },
@@ -361,6 +431,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
       destinationOptions,
       EstimatedCountCell,
       EstimatedWeightCell,
+      purposeFilterOptions,
       uniqueProjectNames,
     ]
   );
@@ -369,10 +440,21 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
     const filterValue = (columnId: string) => columnFilters.find((column) => column.id === columnId)?.value;
 
     const purposeFilterValue = filterValue('purpose');
-    const purposes =
+    const selectedPurposes =
       purposeFilterValue && Array.isArray(purposeFilterValue)
-        ? purposeFilterValue.map((value) => (typeof value === 'string' ? (purposeLabelToValue[value] ?? value) : value))
+        ? purposeFilterValue.filter((value): value is string => typeof value === 'string')
         : undefined;
+    const purposes = selectedPurposes
+      ?.map((selected) => resolveBuiltInPurpose(selected, SeedWithdrawalPurposes, purposeLabelToValue))
+      .filter((purpose): purpose is SeedWithdrawalPurpose => purpose !== undefined);
+    const customPurposeNames = selectedPurposes
+      ?.map((selected) => {
+        const customPurposeId = customPurposeIdFromFilterValue(selected);
+        return customPurposeId === undefined
+          ? undefined
+          : customPurposes.find((customPurpose) => customPurpose.id === customPurposeId)?.name;
+      })
+      .filter((name): name is string => name !== undefined);
 
     const sortOrder =
       sorting.length > 0
@@ -387,7 +469,8 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
       searchTerm: debouncedSearchTerm,
       accessionNumber: filterValue('accessionNumber') as string | undefined,
       date: getDateFilterValue(filterValue('date')),
-      purposes: purposes as SeedWithdrawalPurpose[] | undefined,
+      purposes,
+      customPurposes: customPurposeNames,
       speciesNames: filterValue('speciesName') as string[] | undefined,
       seedBankName: filterValue('seedBankName') as string | undefined,
       destinations: filterValue('destination') as string[] | undefined,
@@ -396,7 +479,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
       withdrawnByName: filterValue('withdrawnByName') as string | undefined,
       sortOrder,
     };
-  }, [columnFilters, debouncedSearchTerm, purposeLabelToValue, selectedOrganization?.id, sorting]);
+  }, [columnFilters, customPurposes, debouncedSearchTerm, purposeLabelToValue, selectedOrganization?.id, sorting]);
 
   useEffect(() => {
     if (searchArgs.organizationId) {
@@ -438,6 +521,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
       searchArgs.notes ||
       searchArgs.projectNames?.length ||
       searchArgs.purposes?.length ||
+      searchArgs.customPurposes?.length ||
       searchArgs.seedBankName ||
       searchArgs.speciesNames?.length ||
       searchArgs.withdrawnByName

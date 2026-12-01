@@ -90,12 +90,26 @@ const parseSearchSeedWithdrawalsArgs = (args: SearchSeedWithdrawalsApiArgs, fiel
     });
   }
 
-  if (args.purposes?.length) {
+  if (args.purposes?.length || args.customPurposes?.length) {
+    // The purpose filter offers the saved custom purposes alongside the base purposes, so a
+    // selection can span both. Filtering on Other still returns every custom purpose.
     searchChildren.push({
-      operation: 'field',
-      field: 'purpose(raw)',
-      type: 'Exact',
-      values: args.purposes,
+      operation: 'or',
+      children: [
+        ...(args.purposes?.length
+          ? [{ operation: 'field' as const, field: 'purpose(raw)', type: 'Exact' as const, values: args.purposes }]
+          : []),
+        ...(args.customPurposes?.length
+          ? [
+              {
+                operation: 'field' as const,
+                field: 'customPurpose',
+                type: 'Exact' as const,
+                values: args.customPurposes,
+              },
+            ]
+          : []),
+      ],
     });
   }
 
@@ -344,6 +358,7 @@ export type SearchSeedWithdrawalsApiArgs = {
   accessionNumber?: string;
   date?: { minDate?: string; maxDate?: string };
   purposes?: SeedWithdrawalPurpose[];
+  customPurposes?: string[];
   speciesNames?: string[];
   seedBankName?: string;
   destinations?: string[];
