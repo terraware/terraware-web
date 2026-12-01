@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import useUpdateCurrentUser from 'src/hooks/useUpdateCurrentUser';
-import { useUser } from 'src/providers';
+import { useTimeZones, useUser } from 'src/providers';
 import { InitializedTimeZone } from 'src/types/TimeZones';
 
 // Guard so the default time zone is written at most once per session, even across the multiple hook
@@ -11,6 +11,7 @@ let timeZoneWriteStarted = false;
 
 const useInitializeUserTimeZone = (defaultTimeZone: string): InitializedTimeZone => {
   const { user, userPreferences } = useUser();
+  const timeZones = useTimeZones();
   const updateCurrentUser = useUpdateCurrentUser();
   const [result, setResult] = useState<InitializedTimeZone>({});
 
@@ -26,7 +27,7 @@ const useInitializeUserTimeZone = (defaultTimeZone: string): InitializedTimeZone
       return;
     }
 
-    if (timeZoneWriteStarted) {
+    if (timeZoneWriteStarted || timeZones.length === 0) {
       return;
     }
 
@@ -46,7 +47,7 @@ const useInitializeUserTimeZone = (defaultTimeZone: string): InitializedTimeZone
         timeZoneWriteStarted = false;
       }
     })();
-  }, [user, userPreferences, defaultTimeZone, updateCurrentUser]);
+  }, [user, userPreferences, defaultTimeZone, timeZones, updateCurrentUser]);
 
   return result;
 };
