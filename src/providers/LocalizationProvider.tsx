@@ -1,6 +1,7 @@
 import React, { type JSX, useEffect, useMemo, useRef, useState } from 'react';
 import LocalizedStrings from 'react-localization';
 
+import { skipToken } from '@reduxjs/toolkit/query';
 import { getStrings as getComponentStrings, setLocale as setComponentLocale } from '@terraware/web-components';
 
 import { baseApi } from 'src/queries/baseApi';
@@ -46,7 +47,7 @@ export default function LocalizationProvider({
   setQueryLocale(selectedLocale ?? undefined);
 
   const { currentData: countriesData } = useListCountriesQuery();
-  const { currentData: timeZonesData } = useListTimeZoneNamesQuery(undefined);
+  const { currentData: timeZonesData } = useListTimeZoneNamesQuery(selectedLocale ?? skipToken);
 
   const countries = useMemo<Country[]>(() => {
     if (!countriesData) {
