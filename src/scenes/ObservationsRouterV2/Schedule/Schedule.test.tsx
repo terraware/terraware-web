@@ -66,17 +66,13 @@ const LocationProbe = () => {
   return <div data-testid='location'>{location.pathname}</div>;
 };
 
-const renderSchedulePage = ({
-  assignPlotsWhenScheduling = false,
-  biomassEnabled = false,
-  route = '/observations/schedule',
-} = {}) => {
-  const preferenceRequests = captureRequests('get', '/api/v1/users/me/preferences', {
-    preferences: { assignPlotsWhenScheduling, scheduledBiomassMonitoringObservations: biomassEnabled },
+const renderSchedulePage = ({ biomassEnabled = false, route = '/observations/schedule' } = {}) => {
+  mockGet('/api/v1/users/me/preferences', {
+    preferences: { scheduledBiomassMonitoringObservations: biomassEnabled },
   });
   mockGet('/api/v1/users/me', { user: buildUser() });
 
-  const rendered = renderWithProviders(
+  return renderWithProviders(
     <>
       <Routes>
         <Route path='/observations/schedule/*' element={<ObservationScheduleRouter />} />
@@ -86,7 +82,6 @@ const renderSchedulePage = ({
     </>,
     { route }
   );
-  return { ...rendered, preferenceRequests };
 };
 
 const enterDate = async (user: UserEvent, label: string, date: string) => {
@@ -128,6 +123,7 @@ describe('Schedule observation page', () => {
 
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).toEqual({
+      assignPlots: true,
       endDate: isoDaysFromNow(30),
       plantingSiteId: RIDGE.id,
       requestedSubstratumIds: [12],
@@ -278,7 +274,7 @@ describe('Schedule observation page', () => {
   it('explains that the site has no room for plots when the server rejects the schedule as a conflict', async () => {
     mockSites([{ site: RIDGE }]);
     mockError('post', OBSERVATIONS_URL, 409);
-    const { store, user } = renderSchedulePage({ assignPlotsWhenScheduling: true });
+    const { store, user } = renderSchedulePage();
 
     await screen.findByLabelText(strings.SELECT_ALL);
     await enterDates(user, isoDaysFromNow(7), isoDaysFromNow(30));
@@ -291,34 +287,6 @@ describe('Schedule observation page', () => {
       })
     );
     expect(screen.getByTestId('location')).toHaveTextContent('/observations/schedule');
-  });
-
-  it('asks the server to assign plots right away when plot assignment at scheduling is enabled', async () => {
-    mockSites([{ site: RIDGE }]);
-    const requests = captureRequests('post', OBSERVATIONS_URL, { id: 100 });
-    const { preferenceRequests, user } = renderSchedulePage({ assignPlotsWhenScheduling: true });
-
-    await waitFor(() => expect(preferenceRequests).toHaveLength(1));
-    await screen.findByLabelText(strings.SELECT_ALL);
-    await enterDates(user, isoDaysFromNow(7), isoDaysFromNow(30));
-    await save(user);
-
-    await waitFor(() => expect(requests).toHaveLength(1));
-    expect(await requests[0].json()).toMatchObject({ assignPlots: true, plantingSiteId: RIDGE.id });
-  });
-
-  it('leaves plot assignment to the observation start when plot assignment at scheduling is disabled', async () => {
-    mockSites([{ site: RIDGE }]);
-    const requests = captureRequests('post', OBSERVATIONS_URL, { id: 100 });
-    const { preferenceRequests, user } = renderSchedulePage();
-
-    await waitFor(() => expect(preferenceRequests).toHaveLength(1));
-    await screen.findByLabelText(strings.SELECT_ALL);
-    await enterDates(user, isoDaysFromNow(7), isoDaysFromNow(30));
-    await save(user);
-
-    await waitFor(() => expect(requests).toHaveLength(1));
-    expect(await requests[0].json()).not.toHaveProperty('assignPlots');
   });
 
   it('returns to observations without scheduling when cancelled', async () => {

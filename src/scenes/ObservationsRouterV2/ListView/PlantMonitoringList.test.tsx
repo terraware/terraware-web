@@ -63,7 +63,6 @@ const BASELINE_OBSERVATION = buildObservationResults({
 const BASELINE_ROW = /April 2026/;
 
 type ListPreferences = {
-  assignPlotsWhenScheduling?: boolean;
   baselineSurveyObservations?: boolean;
   scheduledBiomassMonitoringObservations?: boolean;
 };
@@ -371,27 +370,8 @@ describe('PlantMonitoringList', () => {
     }
   );
 
-  it('keeps location exports of upcoming observations disabled, with an explanation, when plots are assigned at start', async () => {
-    const { preferenceRequests, user } = renderList({ assignPlotsWhenScheduling: false });
-
-    await waitFor(() => expect(preferenceRequests).toHaveLength(1));
-    const menu = await openRowMenu(user, PLANT_ROW);
-
-    const csvItem = within(menu).getByRole('menuitem', { name: EXPORT_LOCATIONS_CSV() });
-    expect(csvItem).toHaveAttribute('aria-disabled', 'true');
-    expect(within(menu).getByRole('menuitem', { name: EXPORT_LOCATIONS_GPX() })).toHaveAttribute(
-      'aria-disabled',
-      'true'
-    );
-    expect(within(menu).getAllByLabelText(strings.EXPORT_LOCATIONS_DISABLED_TOOLTIP)).toHaveLength(2);
-    expect(within(menu).getByRole('menuitem', { name: strings.EXPORT_RESULTS })).toHaveAttribute(
-      'aria-disabled',
-      'true'
-    );
-  });
-
-  it('lets upcoming observations export their locations when plots are assigned at scheduling', async () => {
-    const { user } = renderList({ assignPlotsWhenScheduling: true }, { numPlots: 3 });
+  it('lets upcoming observations export their locations when they have assigned plots', async () => {
+    const { user } = renderList({}, { numPlots: 3 });
 
     const menu = await openRowMenu(user, PLANT_ROW);
 
@@ -407,7 +387,7 @@ describe('PlantMonitoringList', () => {
   });
 
   it('keeps location exports disabled for upcoming observations that have no plots yet', async () => {
-    const { observationRequests, user } = renderList({ assignPlotsWhenScheduling: true }, { numPlots: 0 });
+    const { observationRequests, user } = renderList({}, { numPlots: 0 });
 
     await waitFor(() => expect(observationRequests).toHaveLength(1));
     const menu = await openRowMenu(user, PLANT_ROW);
