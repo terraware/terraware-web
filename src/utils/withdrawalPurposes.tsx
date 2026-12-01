@@ -1,3 +1,4 @@
+import defaultStrings from 'src/strings';
 import { ILocalizedStrings } from 'src/strings';
 import { SeedWithdrawalPurpose } from 'src/types/Accession';
 
@@ -19,7 +20,8 @@ export const SeedWithdrawalPurposes: SeedWithdrawalPurpose[] = [
 
 export const seedWithdrawalPurposeLabel = (
   purpose: SeedWithdrawalPurpose | undefined,
-  strings: ILocalizedStrings
+  strings: typeof defaultStrings,
+  customPurpose?: string
 ): string => {
   switch (purpose) {
     case 'Nursery':
@@ -29,6 +31,6 @@ export const seedWithdrawalPurposeLabel = (
     case 'Viability Testing':
       return strings.VIABILITY_TESTING;
     default:
-      return strings.OTHER;
+      return customPurpose ? (strings.formatString(strings.OTHER_COLON_X, customPurpose) as string) : strings.OTHER;
   }
 };

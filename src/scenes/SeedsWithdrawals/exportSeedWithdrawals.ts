@@ -59,7 +59,7 @@ const makeSeedWithdrawalsCsv = (seedWithdrawals: SearchSeedWithdrawalPayload[]):
     date: withdrawal.date,
     accessionNumber: escapeCsvFormula(withdrawal.accessionNumber),
     speciesName: escapeCsvFormula(withdrawal.speciesName),
-    purpose: seedWithdrawalPurposeLabel(withdrawal.purpose, strings),
+    purpose: seedWithdrawalPurposeLabel(withdrawal.purpose, strings, withdrawal.customPurpose),
     seedBankName: escapeCsvFormula(withdrawal.seedBankName),
     quantity: escapeCsvFormula(seedWithdrawalQuantity(withdrawal)),
     destination: escapeCsvFormula(withdrawal.destination),

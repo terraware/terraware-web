@@ -332,6 +332,60 @@ describe('withdrawal creation copy', () => {
     expect(describeEvent(entry)).toBe('50 Seeds withdrawn for Other');
   });
 
+  // The server sends the purpose and the name it was given as separate fields; the row joins them.
+  it('names the custom purpose of an Other withdrawal', () => {
+    const entry = event(
+      withdrawal(498),
+      createdWith({
+        withdrawnQuantity: QUANTITY_50,
+        purpose: 'Other',
+        customPurpose: 'Sale',
+        date: WITHDRAWN_ON,
+      })
+    );
+    expect(describeEvent(entry)).toBe('50 Seeds withdrawn for Other: Sale on 2026-08-12');
+  });
+
+  it('leaves an Other withdrawal with no custom purpose reading as it did before', () => {
+    const entry = event(
+      withdrawal(498),
+      createdWith({ withdrawnQuantity: QUANTITY_50, purpose: 'Other', date: WITHDRAWN_ON })
+    );
+    expect(describeEvent(entry)).toBe('50 Seeds withdrawn for Other on 2026-08-12');
+  });
+
+  it('keeps the custom purpose as the user typed it', () => {
+    const entry = event(
+      withdrawal(498),
+      createdWith({ withdrawnQuantity: QUANTITY_50, purpose: 'Other', customPurpose: 'Donación de Árboles' })
+    );
+    expect(describeEvent(entry)).toBe('50 Seeds withdrawn for Other: Donación de Árboles');
+  });
+
+  it('shows the custom purpose alongside an estimate', () => {
+    const entry = event(
+      withdrawal(498),
+      createdWith({
+        withdrawnQuantity: '429 milligrams',
+        estimatedCount: '13 seeds',
+        purpose: 'Other',
+        customPurpose: 'Sale',
+        date: WITHDRAWN_ON,
+      })
+    );
+    expect(describeEvent(entry)).toBe('429 milligrams (~13 seeds) withdrawn for Other: Sale on 2026-08-12');
+  });
+
+  // A name belongs to a purpose, so one arriving without its purpose is left out rather than
+  // reported as the purpose itself.
+  it('reports the quantity alone when a custom purpose arrives without a purpose', () => {
+    const entry = event(
+      withdrawal(498),
+      createdWith({ withdrawnQuantity: QUANTITY_50, customPurpose: 'Sale', date: WITHDRAWN_ON })
+    );
+    expect(describeEvent(entry)).toBe('50 Seeds withdrawn on 2026-08-12');
+  });
+
   it('shows the estimated seed count alongside a withdrawal by weight', () => {
     const entry = event(
       withdrawal(495),

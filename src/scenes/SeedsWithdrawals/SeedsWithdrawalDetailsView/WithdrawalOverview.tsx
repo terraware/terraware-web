@@ -41,7 +41,10 @@ const WithdrawalOverview = ({ withdrawal, batches, seedBankNames }: WithdrawalOv
     ) : undefined;
 
   const overviewCardData = [
-    { title: strings.PURPOSE, contents: seedWithdrawalPurposeLabel(withdrawal.purpose, strings) },
+    {
+      title: strings.PURPOSE,
+      contents: seedWithdrawalPurposeLabel(withdrawal.purpose, strings, withdrawal.customPurpose),
+    },
     { title: strings.FROM_SEED_BANK, contents: seedBankNames.join(', ') },
     { title: strings.DESTINATION, contents: withdrawal.destination ?? '' },
     ...(batchLinks ? [{ title: strings.BATCH, contents: batchLinks }] : []),

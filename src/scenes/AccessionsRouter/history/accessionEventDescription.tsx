@@ -192,7 +192,14 @@ export const renderAccessionEventDescription = (
               ? withdrawnQuantity
               : (strings.formatString(strings.VALUE_WITH_ESTIMATE, withdrawnQuantity, estimate) as string);
 
-          const purpose = createdField(action, 'purpose');
+          const purposeName = createdField(action, 'purpose');
+          const customPurpose = createdField(action, 'customPurpose');
+          // The event carries the purpose already in words, so the name is appended to whatever
+          // the server called it rather than to a label chosen here.
+          const purpose =
+            purposeName !== undefined && customPurpose !== undefined
+              ? (strings.formatString(strings.X_COLON_Y, purposeName, customPurpose) as string)
+              : purposeName;
           const batchId = createdField(action, 'batchId');
           const nursery = batchId === undefined ? undefined : nurseryNames?.[Number(batchId)];
 
