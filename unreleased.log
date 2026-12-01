@@ -1,3 +1,4 @@
+35e81eb3 SW-9366 Load time zone names in the selected language (#7344)
 c20b2b9c Update dependencies to latest compatible versions (#7336)
 e35cd3b3 Add batch withdrawal event tracking (#7312)
 f25e76e5 Improve styles (#7328)
