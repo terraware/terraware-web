@@ -142,6 +142,8 @@ export type GetViabilityTestPayload = {
   withdrawnByUserId?: number;
 };
 export type GetWithdrawalPayload = {
+  /** If purpose is Other, an optional custom purpose. */
+  customPurpose?: string;
   date: string;
   /** Number of seeds withdrawn. Calculated by server. This is an estimate if "withdrawnQuantity" is a weight quantity and the accession has subset weight and count data. Absent if "withdrawnQuantity" is a weight quantity and the accession has no subset weight and count. */
   estimatedCount?: number;
@@ -161,6 +163,8 @@ export type GetWithdrawalPayload = {
   withdrawnQuantity?: SeedQuantityPayload;
 };
 export type GetWithdrawalPayloadRead = {
+  /** If purpose is Other, an optional custom purpose. */
+  customPurpose?: string;
   date: string;
   /** Number of seeds withdrawn. Calculated by server. This is an estimate if "withdrawnQuantity" is a weight quantity and the accession has subset weight and count data. Absent if "withdrawnQuantity" is a weight quantity and the accession has no subset weight and count. */
   estimatedCount?: number;
