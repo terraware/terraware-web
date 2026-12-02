@@ -44,6 +44,7 @@ const useWithdrawalCustomPurposes = ({ type, includeArchived }: UseWithdrawalCus
   return {
     customPurposes,
     hasLoaded: listCustomPurposesResponse.isSuccess,
+    hasFailed: listCustomPurposesResponse.isError,
     isLoading: listCustomPurposesResponse.isFetching,
   };
 };

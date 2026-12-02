@@ -56,6 +56,11 @@ import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useNumberFormatter } from 'src/utils/useNumberFormatter';
 import useQuery from 'src/utils/useQuery';
 import useStateLocation, { getLocation } from 'src/utils/useStateLocation';
+import {
+  customPurposeFilterValue,
+  customPurposeIdFromFilterValue,
+  resolveBuiltInPurpose,
+} from 'src/utils/withdrawalCustomPurposes';
 
 const TABLE = TABLES.nurseryWithdrawals;
 
@@ -134,34 +139,6 @@ const normalizeMenuColumnOrder = (columnOrder: MRT_ColumnOrderState): MRT_Column
     ...missingColumnIds.filter((columnId) => columnId !== MENU_COLUMN_ID),
     MENU_COLUMN_ID,
   ];
-};
-
-const CUSTOM_PURPOSE_FILTER_PREFIX = 'customPurpose:';
-
-const customPurposeFilterValue = (customPurposeId: number): string =>
-  `${CUSTOM_PURPOSE_FILTER_PREFIX}${customPurposeId}`;
-
-const customPurposeIdFromFilterValue = (filterValue: string): number | undefined => {
-  if (!filterValue.startsWith(CUSTOM_PURPOSE_FILTER_PREFIX)) {
-    return undefined;
-  }
-  const customPurposeId = Number(filterValue.slice(CUSTOM_PURPOSE_FILTER_PREFIX.length));
-  return Number.isFinite(customPurposeId) ? customPurposeId : undefined;
-};
-
-/**
- * The purpose a selected filter stands for, or undefined if it isn't one: a custom purpose, or a
- * label persisted by an older version of this page in a locale that is no longer active. Anything
- * unrecognized is left out of the search rather than sent as a purpose the server would reject.
- */
-const resolveBuiltInPurpose = (
-  filterValue: string,
-  labelToValue: Record<string, NurseryWithdrawalPurpose>
-): NurseryWithdrawalPurpose | undefined => {
-  if (NurseryWithdrawalPurposesValues.includes(filterValue as NurseryWithdrawalPurpose)) {
-    return filterValue as NurseryWithdrawalPurpose;
-  }
-  return labelToValue[filterValue];
 };
 
 const isHiddenByDefaultColumn = (columnId: string): boolean => HIDDEN_BY_DEFAULT_COLUMN_IDS.includes(columnId);
@@ -748,7 +725,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
         ? purposeFilterValue.filter((value): value is string => typeof value === 'string')
         : undefined;
     const purposes = selectedPurposes
-      ?.map((selected) => resolveBuiltInPurpose(selected, purposeLabelToValue))
+      ?.map((selected) => resolveBuiltInPurpose(selected, NurseryWithdrawalPurposesValues, purposeLabelToValue))
       .filter((purpose): purpose is NurseryWithdrawalPurpose => purpose !== undefined);
     const customPurposeNames = selectedPurposes
       ?.map((selected) => {
