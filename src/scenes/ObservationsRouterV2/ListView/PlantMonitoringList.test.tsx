@@ -390,6 +390,11 @@ describe('PlantMonitoringList', () => {
     const { observationRequests, user } = renderList({}, { numPlots: 0 });
 
     await waitFor(() => expect(observationRequests).toHaveLength(1));
+    expect(new URL(observationRequests[0].url).searchParams.getAll('observationType')).toEqual([
+      'Monitoring',
+      'Biomass Measurements',
+      'Baseline Survey',
+    ]);
     const menu = await openRowMenu(user, PLANT_ROW);
 
     expect(within(menu).getByRole('menuitem', { name: EXPORT_LOCATIONS_CSV() })).toHaveAttribute(

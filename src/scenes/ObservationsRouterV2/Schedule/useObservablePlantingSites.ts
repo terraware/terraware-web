@@ -8,6 +8,7 @@ import {
   PlantingSiteReportedPlantsPayload,
   useLazyListPlantingSiteReportedPlantsQuery,
 } from 'src/queries/generated/plantingSites';
+import { ALL_OBSERVATION_TYPES } from 'src/types/Observations';
 import { PlantingSite } from 'src/types/Tracking';
 
 import { MonitoringType } from './monitoringTypes';
@@ -44,7 +45,7 @@ const useObservablePlantingSites = (): ObservablePlantingSite[] => {
   useEffect(() => {
     if (selectedOrganization) {
       void listSitesReportedPlants({ organizationId: selectedOrganization.id }, true);
-      void listObservations({ organizationId: selectedOrganization.id }, true);
+      void listObservations({ organizationId: selectedOrganization.id, observationType: ALL_OBSERVATION_TYPES }, true);
     }
   }, [listObservations, listSitesReportedPlants, selectedOrganization]);
 

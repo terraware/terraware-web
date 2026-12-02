@@ -46,6 +46,7 @@ const rawBaseQuery = fetchBaseQuery({
   paramsSerializer: (params: Record<string, unknown>) =>
     Object.entries(params)
       .filter(([, value]) => value !== undefined)
+      .flatMap(([key, value]) => (Array.isArray(value) ? value : [value]).map((item) => [key, item]))
       .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
       .join('&'),
 });

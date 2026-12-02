@@ -6,6 +6,7 @@ import { DateTime } from 'luxon';
 import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import { useOrganization } from 'src/providers';
 import { ObservationPayload, useListObservationsQuery } from 'src/queries/generated/observations';
+import { ALL_OBSERVATION_TYPES } from 'src/types/Observations';
 
 export type ScheduledObservationSection = 'upcoming' | 'inProgress' | 'overdue';
 
@@ -17,7 +18,9 @@ const byDate = (key: 'endDate' | 'startDate') => (a: ObservationPayload, b: Obse
 const useScheduledObservations = (plantingSiteId: PlantingSiteId | undefined): ScheduledObservations => {
   const { selectedOrganization } = useOrganization();
   const { currentData } = useListObservationsQuery(
-    selectedOrganization ? { organizationId: selectedOrganization.id } : skipToken
+    selectedOrganization
+      ? { organizationId: selectedOrganization.id, observationType: ALL_OBSERVATION_TYPES }
+      : skipToken
   );
 
   return useMemo(() => {
