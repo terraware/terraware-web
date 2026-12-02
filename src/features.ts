@@ -8,7 +8,8 @@ export type FeatureName =
   | 'Virtual Monitoring Plots'
   | 'Scheduled Biomass Monitoring Observations'
   | 'Baseline Survey'
-  | 'Editable Table V2';
+  | 'Editable Table V2'
+  | 'Non-Partner Reports';
 
 export type Feature = {
   name: FeatureName;
@@ -76,6 +77,15 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Use the new TanStack-based editable table component.'],
+    disclosure: ['This is a WIP'],
+  },
+  {
+    name: 'Non-Partner Reports',
+    preferenceName: 'nonPartnerReports',
+    active: true,
+    enabled: false,
+    allowInternalProduction: false,
+    description: ['Support reporting and indicator settings for non-partner projects.'],
     disclosure: ['This is a WIP'],
   },
 ];
