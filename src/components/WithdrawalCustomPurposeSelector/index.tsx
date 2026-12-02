@@ -151,6 +151,7 @@ const WithdrawalCustomPurposeSelector = ({
           component='li'
           key={key ?? name}
           {...liProps}
+          aria-label={name}
           // While the row is a field rather than an option, clicking it must not pick it.
           {...(isEditing ? { onClick: (event: React.MouseEvent) => event.stopPropagation() } : {})}
           sx={{ alignItems: 'center', display: 'flex', gap: theme.spacing(1) }}

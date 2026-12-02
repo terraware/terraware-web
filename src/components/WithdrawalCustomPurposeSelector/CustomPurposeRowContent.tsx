@@ -1,7 +1,7 @@
 import React, { type JSX } from 'react';
 
 import { Box, IconButton, useTheme } from '@mui/material';
-import { Icon } from '@terraware/web-components';
+import { Icon, Tooltip } from '@terraware/web-components';
 
 import Textfield from 'src/components/common/Textfield/Textfield';
 import { useLocalization } from 'src/providers';
@@ -72,9 +72,11 @@ const CustomPurposeRowContent = ({
           type='text'
           value={editingName}
         />
-        <IconButton aria-label={strings.SAVE} disabled={busy} onClick={onSaveRename} size='small' title={strings.SAVE}>
-          <Icon name='checkmark' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
-        </IconButton>
+        <Tooltip title={strings.SAVE}>
+          <IconButton aria-label={strings.SAVE} disabled={busy} onClick={onSaveRename} size='small'>
+            <Icon name='checkmark' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
+          </IconButton>
+        </Tooltip>
       </Box>
     );
   }
@@ -84,30 +86,32 @@ const CustomPurposeRowContent = ({
       <span>{customPurpose.name}</span>
       {canManage && (
         <Box display='flex' gap={theme.spacing(0.5)}>
-          <IconButton
-            aria-label={strings.formatString(strings.RENAME_X, customPurpose.name) as string}
-            onClick={(event) => {
-              event.stopPropagation();
-              onStartRename();
-            }}
-            onMouseDown={(event) => event.preventDefault()}
-            size='small'
-            title={strings.RENAME}
-          >
-            <Icon name='iconEdit' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
-          </IconButton>
-          <IconButton
-            aria-label={strings.formatString(strings.ARCHIVE_X, customPurpose.name) as string}
-            onClick={(event) => {
-              event.stopPropagation();
-              onArchive();
-            }}
-            onMouseDown={(event) => event.preventDefault()}
-            size='small'
-            title={strings.ARCHIVE}
-          >
-            <Icon name='iconFolder' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
-          </IconButton>
+          <Tooltip title={strings.RENAME}>
+            <IconButton
+              aria-label={strings.formatString(strings.RENAME_X, customPurpose.name) as string}
+              onClick={(event) => {
+                event.stopPropagation();
+                onStartRename();
+              }}
+              onMouseDown={(event) => event.preventDefault()}
+              size='small'
+            >
+              <Icon name='iconEdit' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={strings.ARCHIVE}>
+            <IconButton
+              aria-label={strings.formatString(strings.ARCHIVE_X, customPurpose.name) as string}
+              onClick={(event) => {
+                event.stopPropagation();
+                onArchive();
+              }}
+              onMouseDown={(event) => event.preventDefault()}
+              size='small'
+            >
+              <Icon name='iconFolder' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
+            </IconButton>
+          </Tooltip>
         </Box>
       )}
     </Box>

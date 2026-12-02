@@ -38,6 +38,7 @@ export enum QueryTagTypes {
   Modules = 'Modules',
   MonitoringPlots = 'MonitoringPlots',
   Notifications = 'Notifications',
+  NurseryBatchHistory = 'NurseryBatchHistory',
   NurseryBatchPhotos = 'NurseryBatchPhotos',
   NurseryBatches = 'NurseryBatches',
   NurseryOrganizationSummary = 'NurseryOrganizationSummary',

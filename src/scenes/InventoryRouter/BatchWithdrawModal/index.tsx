@@ -588,9 +588,12 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
   }, [step, strings, canGoNextFromStep1, canGoNextFromStep2, handleClose, isCreating, onSubmit]);
 
   const stepLabels = [strings.PURPOSE, strings.QUANTITIES, strings.PHOTOS];
-  // While the modal is checking the batches, a previous result may be on hand but out of date. Don't
-  // let the user start a withdrawal from it. After a withdrawal, the refetch runs behind the dialog.
-  const isCheckingBatches = open && isFetchingBatches && !hasWithdrawn;
+  // Only the search this opening started can hold the dialog back: until it lands, what is on hand
+  // is either nothing or an answer about an earlier opening, and a withdrawal must not be entered
+  // against either. A refetch from anywhere else — something on the form invalidating the batches,
+  // another tab — leaves the dialog alone rather than taking down a half-filled withdrawal.
+  const isCheckingBatches =
+    open && isFetchingBatches && !hasWithdrawn && batchesRequestId === openingRequestIdRef.current;
   const isLoadingBatches = open && (batches === undefined || isCheckingBatches);
 
   return (

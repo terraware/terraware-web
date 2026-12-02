@@ -8,10 +8,12 @@ import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { baseApi } from 'src/queries/baseApi';
 import { PlantingSeasonPayload } from 'src/queries/generated/plantingSeasons';
 import { PlantingSitePayload } from 'src/queries/generated/plantingSites';
 import { WithdrawalCustomPurposePayload } from 'src/queries/generated/withdrawalCustomPurposes';
 import { NurseryBatchesSearchResponseElement } from 'src/queries/search/batches';
+import { QueryTagTypes } from 'src/queries/tags';
 import BatchWithdrawModal from 'src/scenes/InventoryRouter/BatchWithdrawModal';
 import strings from 'src/strings';
 import {
@@ -24,6 +26,7 @@ import {
   captureRequests,
   mockError,
   mockGet,
+  mockPut,
   renderWithProviders,
   selectDropdownOption,
   server,
@@ -173,6 +176,14 @@ const renderModal = ({
 };
 
 const waitForDialog = () => screen.findByRole('dialog', { name: strings.WITHDRAW_FROM_BATCHES });
+
+const dialogOnScreen = () => screen.queryByRole('dialog', { name: strings.WITHDRAW_FROM_BATCHES });
+
+/** Whether the modal's batch search is in flight, which tells a held search apart from a finished one. */
+const isSearchingBatches = (store: ReturnType<typeof renderWithProviders>['store']) =>
+  Object.values(store.getState()['rtk-query'].queries).some(
+    (query) => query?.endpointName === 'listBatchesByIds' && query.status === QueryStatus.pending
+  );
 
 // The planting option's label carries an info tooltip whose text joins its accessible name.
 const isPlantingOption = (name: string) => name.startsWith(strings.PLANTING);
@@ -697,6 +708,84 @@ describe('BatchWithdrawModal naming an Other withdrawal', () => {
   /** The element a dialog treats as its backdrop: the container the dialog itself sits in. */
   const backdropOf = (dialog: HTMLElement) => dialog.parentElement as HTMLElement;
 
+  const renameButton = (name: string) =>
+    screen.getByRole('button', { name: strings.formatString(strings.RENAME_X, name) as string });
+
+  // The option carries the actions an admin can take on the purpose, each of which has the purpose
+  // name in its own label. Read out as the option's contents that becomes "Sale Rename Sale
+  // Archive Sale", so the option says what it is itself.
+  it('names each suggestion after its purpose, with the admin actions reachable inside it', async () => {
+    mockModalData({ customPurposes: SAVED_PURPOSES });
+    const { user } = renderModal({ organization: adminOrganization });
+
+    await waitForDialog();
+    await user.click(otherRadio());
+    await user.click(customPurposeField());
+
+    const option = await screen.findByRole('option', { name: 'Sale' });
+
+    expect(
+      within(option).getByRole('button', { name: strings.formatString(strings.RENAME_X, 'Sale') as string })
+    ).toBeInTheDocument();
+    expect(
+      within(option).getByRole('button', { name: strings.formatString(strings.ARCHIVE_X, 'Sale') as string })
+    ).toBeInTheDocument();
+  });
+
+  it('says what each action on a saved purpose does when the admin hovers it', async () => {
+    mockModalData({ customPurposes: SAVED_PURPOSES });
+    const { user } = renderModal({ organization: adminOrganization });
+
+    await waitForDialog();
+    await user.click(otherRadio());
+    await user.click(customPurposeField());
+    await screen.findByRole('option', { name: 'Sale' });
+    await user.hover(renameButton('Sale'));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.RENAME);
+  });
+
+  // The rename changes how past withdrawals and batch histories read, not the batches themselves.
+  // Refetching those would pull the list the open withdrawal is built on out from under it.
+  it('leaves the open withdrawal and its suggestion list alone when an admin renames a purpose', async () => {
+    let batchSearches = 0;
+    mockModalData({ customPurposes: SAVED_PURPOSES });
+    server.use(
+      http.post('/api/v1/search', async ({ request }) => {
+        const body = (await request.json()) as { prefix?: string };
+        if (body.prefix !== 'batches') {
+          return HttpResponse.json({ status: 'ok', results: [] });
+        }
+        batchSearches += 1;
+        return HttpResponse.json({ status: 'ok', results: [MIXED_BATCH] });
+      })
+    );
+    mockPut('/api/v1/withdrawalCustomPurposes/:customPurposeId');
+    const { user } = renderModal({ organization: adminOrganization });
+
+    await waitForDialog();
+    await user.type(notesField(), 'Root rot');
+    await pickSavedPurpose(user, 'Sale');
+    // Picking a suggestion closes the list; reopen it to reach the purpose's own actions.
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const searchesBeforeRename = batchSearches;
+
+    await user.click(renameButton('Sale'));
+    const listbox = await screen.findByRole('listbox');
+    await user.clear(within(listbox).getByRole('textbox'));
+    await user.paste('Resale');
+    mockGet('/api/v1/withdrawalCustomPurposes', {
+      customPurposes: [{ id: 1, name: 'Resale', isArchived: false }, SAVED_PURPOSES[1]],
+    });
+    await user.keyboard('{Enter}');
+
+    // The renamed purpose is still there to pick, in the list the admin renamed it in.
+    expect(await screen.findByRole('option', { name: 'Resale' })).toBeInTheDocument();
+    expect(dialogOnScreen()).toBeInTheDocument();
+    expect(notesField()).toHaveValue('Root rot');
+    expect(batchSearches).toBe(searchesBeforeRename);
+  });
+
   it('keeps the withdrawal and its draft when the admin backs out of archiving a purpose', async () => {
     mockModalData({ customPurposes: SAVED_PURPOSES });
     const { user, state } = renderModal({ organization: adminOrganization });
@@ -1094,5 +1183,46 @@ describe('BatchWithdrawModal on a page that keeps it mounted while closed', () =
 
     await waitFor(() => expect(screen.queryByText(strings.EMPTY_BATCHES_AFTER_WITHDRAW)).not.toBeInTheDocument());
     expect(store.getState().snackbar.snackbars.toast).toMatchObject({ priority: 'success' });
+  });
+});
+
+describe('BatchWithdrawModal while the batches refresh behind it', () => {
+  // A refetch the modal didn't start says nothing about whether the withdrawal being filled in is
+  // still valid, and blanking the dialog for it loses whatever the user had open or half typed.
+  it('keeps a half-filled withdrawal on screen while the batch list is refetched behind it', async () => {
+    let releaseRefetch = () => undefined as void;
+    const heldRefetch = new Promise<void>((resolve) => (releaseRefetch = resolve));
+    let batchSearches = 0;
+    mockModalData();
+    server.use(
+      http.post('/api/v1/search', async ({ request }) => {
+        const body = (await request.json()) as { prefix?: string };
+        if (body.prefix !== 'batches') {
+          return HttpResponse.json({ status: 'ok', results: [] });
+        }
+        batchSearches += 1;
+        if (batchSearches > 1) {
+          await heldRefetch;
+        }
+        return HttpResponse.json({ status: 'ok', results: [MIXED_BATCH] });
+      })
+    );
+    const { user, store } = renderModal();
+
+    await waitForDialog();
+    await user.type(notesField(), 'Root rot');
+
+    // A batch changing anywhere else in the app — another screen, another tab — invalidates the
+    // list this modal is reading.
+    store.dispatch(baseApi.util.invalidateTags([{ type: QueryTagTypes.NurseryBatches, id: 'LIST' }]));
+    await waitFor(() => expect(isSearchingBatches(store)).toBe(true));
+
+    expect(dialogOnScreen()).toBeInTheDocument();
+    expect(notesField()).toHaveValue('Root rot');
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+
+    releaseRefetch();
+    await waitFor(() => expect(isSearchingBatches(store)).toBe(false));
+    expect(dialogOnScreen()).toBeInTheDocument();
   });
 });
