@@ -9,6 +9,7 @@ const injectedRtkApi = api.injectEndpoints({
           organizationId: queryArg.organizationId,
           plantingSiteId: queryArg.plantingSiteId,
           isAdHoc: queryArg.isAdHoc,
+          observationType: queryArg.observationType,
         },
       }),
     }),
@@ -206,6 +207,8 @@ export type ListObservationsApiArg = {
   plantingSiteId?: number;
   /** If true, return ad-hoc observations instead of scheduled ones. */
   isAdHoc?: boolean;
+  /** Observation type to list. May be specified more than once to list multiple observation types. */
+  observationType?: ('Monitoring' | 'Biomass Measurements' | 'Baseline Survey')[];
 };
 export type ScheduleObservationApiResponse = /** status 200 OK */ ScheduleObservationResponsePayload;
 export type ScheduleObservationApiArg = ScheduleObservationRequestPayload;

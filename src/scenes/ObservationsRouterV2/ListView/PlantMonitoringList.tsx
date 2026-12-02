@@ -30,7 +30,13 @@ import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlan
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers';
 import { useListObservationsQuery } from 'src/queries/generated/observations';
-import { ObservationState, ObservationType, getObservationTypeLabel, getStatus } from 'src/types/Observations';
+import {
+  ALL_OBSERVATION_TYPES,
+  ObservationState,
+  ObservationType,
+  getObservationTypeLabel,
+  getStatus,
+} from 'src/types/Observations';
 import { TABLES } from 'src/types/Tables';
 import { getShortDate } from 'src/utils/dateFormatter';
 import { hasObservationData, hasPendingResults } from 'src/utils/observation';
@@ -187,7 +193,9 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
   const plantingSiteNames = useMemo(() => new Map(plantingSites.map((site) => [site.id, site.name])), [plantingSites]);
 
   const { currentData: observationsData } = useListObservationsQuery(
-    selectedOrganization ? { organizationId: selectedOrganization.id } : skipToken
+    selectedOrganization
+      ? { organizationId: selectedOrganization.id, observationType: ALL_OBSERVATION_TYPES }
+      : skipToken
   );
   const observationIdsWithPlots = useMemo(
     () =>

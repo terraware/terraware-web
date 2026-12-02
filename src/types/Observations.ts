@@ -25,6 +25,8 @@ export type ObservationState = Observation['state'];
 // "Monitoring" | "Biomass Measurements" | "Baseline Survey"
 export type ObservationType = Observation['type'];
 
+export const ALL_OBSERVATION_TYPES: ObservationType[] = ['Monitoring', 'Biomass Measurements', 'Baseline Survey'];
+
 // plot replacement
 // "Temporary" | "LongTerm"
 export type ReplaceObservationPlotDuration = ReplaceObservationPlotRequestPayload['duration'];
