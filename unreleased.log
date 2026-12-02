@@ -1,3 +1,4 @@
+5dcb336d Bump cross-spawn from 7.0.6 to 7.1.2 (#7348)
 97eb182a Request all observation types when listing observations (#7360)
 37e7a4d7 Update web-components to 5.3.4 (#7361)
 55808317 SW-9285 Keep the HTML language in sync with the app locale (#7359)
