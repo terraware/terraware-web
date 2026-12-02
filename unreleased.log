@@ -1,3 +1,6 @@
+3f139011 SW-9424 Let org admins edit indicators in Forestry View (#7343)
+e899163c SW-9423 Add a read-only Indicators tab to Forestry View (#7341)
+16722752 Add the Non-Partner Reports feature flag (#7340)
 7fe374f9 Always assign plots when scheduling observations (#7350)
 760fe112 SW-9371 Bring the withdraw modal in line with its design (#7349)
 35e81eb3 SW-9366 Load time zone names in the selected language (#7344)
