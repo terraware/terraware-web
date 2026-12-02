@@ -139,6 +139,12 @@ export default function LocalizationProvider({
     }
   }, [selectedLocale, setActiveLocale, setSelectedLocale, supportedLocales]);
 
+  useEffect(() => {
+    if (activeLocale) {
+      document.documentElement.lang = activeLocale;
+    }
+  }, [activeLocale]);
+
   if (selectedLocale) {
     const context: ProvidedLocalizationData = {
       activeLocale,
