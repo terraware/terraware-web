@@ -192,6 +192,8 @@ const queryPlantingRadio = () => screen.queryByRole('radio', { name: isPlantingO
 
 const nextButton = () => screen.getByRole('button', { name: strings.NEXT });
 
+const withdrawButton = () => screen.getByRole('button', { name: strings.WITHDRAW });
+
 const clickNextWhenEnabled = async (user: UserEvent) => {
   await waitFor(() => expect(nextButton()).toBeEnabled());
   await user.click(nextButton());
@@ -1224,5 +1226,47 @@ describe('BatchWithdrawModal while the batches refresh behind it', () => {
     releaseRefetch();
     await waitFor(() => expect(isSearchingBatches(store)).toBe(false));
     expect(dialogOnScreen()).toBeInTheDocument();
+  });
+
+  // The draft survives the refetch, but the quantities in it were checked against batch numbers
+  // that are being re-read, so nothing may be sent until the answer lands.
+  it('refuses to submit a withdrawal while the batches it was entered against are being re-read', async () => {
+    let releaseRefetch = () => undefined as void;
+    const heldRefetch = new Promise<void>((resolve) => (releaseRefetch = resolve));
+    let batchSearches = 0;
+    mockModalData();
+    server.use(
+      http.post('/api/v1/search', async ({ request }) => {
+        const body = (await request.json()) as { prefix?: string };
+        if (body.prefix !== 'batches') {
+          return HttpResponse.json({ status: 'ok', results: [] });
+        }
+        batchSearches += 1;
+        if (batchSearches > 1) {
+          await heldRefetch;
+        }
+        return HttpResponse.json({ status: 'ok', results: [MIXED_BATCH] });
+      })
+    );
+    const withdrawals = captureWithdrawals();
+    const { user, store } = renderModal();
+
+    await advanceToPhotosWithOneSeedling(user);
+
+    store.dispatch(baseApi.util.invalidateTags([{ type: QueryTagTypes.NurseryBatches, id: 'LIST' }]));
+    await waitFor(() => expect(isSearchingBatches(store)).toBe(true));
+
+    await waitFor(() => expect(withdrawButton()).toBeDisabled());
+
+    releaseRefetch();
+    await waitFor(() => expect(withdrawButton()).toBeEnabled());
+    expect(withdrawals).toHaveLength(0);
+
+    await user.click(withdrawButton());
+
+    await waitFor(() => expect(withdrawals).toHaveLength(1));
+    expect(await withdrawals[0].json()).toMatchObject({
+      batchWithdrawals: [expect.objectContaining({ batchId: 1, readyQuantityWithdrawn: 1 })],
+    });
   });
 });
