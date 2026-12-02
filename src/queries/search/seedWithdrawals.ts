@@ -23,6 +23,7 @@ const SEED_WITHDRAWAL_FIELDS = [
   'estimatedCount(raw)',
   'estimatedWeightQuantity(raw)',
   'estimatedWeightUnits(raw)',
+  'customPurpose',
   'notes',
   'purpose(raw)',
   'quantity(raw)',
@@ -253,6 +254,7 @@ const injectedRtkApi = api.injectEndpoints({
           notes: result.notes,
           projectName: result.accession_project_name,
           purpose: result['purpose(raw)'] as SeedWithdrawalPurpose,
+          customPurpose: result.customPurpose,
           quantity: result['quantity(raw)'] !== undefined ? Number(result['quantity(raw)']) : undefined,
           seedBankId: result.accession_facility_id ? Number(result.accession_facility_id) : undefined,
           seedBankName: result.accession_facility_name,
@@ -319,6 +321,7 @@ type SeedWithdrawalApiResult = {
   destination?: string;
   notes?: string;
   'purpose(raw)'?: string;
+  customPurpose?: string;
   'quantity(raw)'?: string;
   'units(raw)'?: string;
 };
@@ -368,6 +371,7 @@ export type SearchSeedWithdrawalPayload = {
   notes?: string;
   projectName?: string;
   purpose?: SeedWithdrawalPurpose;
+  customPurpose?: string;
   quantity?: number;
   seedBankId?: number;
   seedBankName?: string;

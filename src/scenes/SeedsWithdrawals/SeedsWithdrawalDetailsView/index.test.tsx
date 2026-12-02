@@ -142,6 +142,20 @@ describe('SeedsWithdrawalDetailsView', () => {
     expect(screen.queryByText(strings.PHOTOS)).not.toBeInTheDocument();
   });
 
+  it('names an Other withdrawal by the purpose it was given', async () => {
+    mockSearch([buildSearchResult({ customPurpose: 'Sale' })]);
+    mockPost('/api/v1/events/list', {
+      events: [buildCreationEvent({ withdrawalId: ANCHOR_ID, accessionId: 42, timestamp: '2026-03-14T10:00:00Z' })],
+    });
+
+    renderDetails();
+
+    expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
+    expect(
+      within(detailsCard(strings.PURPOSE)).getByText(strings.formatString(strings.OTHER_COLON_X, 'Sale') as string)
+    ).toBeVisible();
+  });
+
   it('names the destination nursery and shows the photos of the batch it filled', async () => {
     mockSearch([
       buildSearchResult({
@@ -314,5 +328,31 @@ describe('SeedsWithdrawalDetailsView', () => {
     expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
     expect(screen.queryByText('ACC-003')).not.toBeInTheDocument();
     expect(screen.queryByText(strings.PHOTOS)).not.toBeInTheDocument();
+  });
+
+  it('leaves out an Other withdrawal made seconds later under a different name', async () => {
+    mockSearch([
+      buildSearchResult({ customPurpose: 'Sale' }),
+      buildSearchResult({
+        id: '9',
+        accession_id: '44',
+        accession_accessionNumber: 'ACC-003',
+        customPurpose: 'Donation',
+      }),
+    ]);
+    mockPost('/api/v1/events/list', {
+      events: [
+        buildCreationEvent({ withdrawalId: ANCHOR_ID, accessionId: 42, timestamp: '2026-03-14T10:00:00Z' }),
+        buildCreationEvent({ withdrawalId: 9, accessionId: 44, timestamp: '2026-03-14T10:00:02Z' }),
+      ],
+    });
+
+    renderDetails();
+
+    expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
+    expect(screen.queryByText('ACC-003')).not.toBeInTheDocument();
+    expect(
+      within(detailsCard(strings.PURPOSE)).getByText(strings.formatString(strings.OTHER_COLON_X, 'Sale') as string)
+    ).toBeVisible();
   });
 });

@@ -211,7 +211,13 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
 
   const PurposeCell = useCallback(
     ({ cell }: { cell: MRT_Cell<SearchSeedWithdrawalPayload> }) => (
-      <span>{seedWithdrawalPurposeLabel(cell.getValue() as SeedWithdrawalPurpose | undefined, strings)}</span>
+      <span>
+        {seedWithdrawalPurposeLabel(
+          cell.getValue() as SeedWithdrawalPurpose | undefined,
+          strings,
+          cell.row.original.customPurpose
+        )}
+      </span>
     ),
     [strings]
   );

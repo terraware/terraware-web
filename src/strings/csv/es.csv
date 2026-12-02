@@ -2992,6 +2992,7 @@ X_ACCESSIONS,{0} Accesiones,e8ccdbc4
 X_AND_N_MORE,{0} y {1} más,582a270c
 X_BATCH,{0} lote,9d74cde8
 X_BATCHES,{0} lotes,a7a1d48d
+X_COLON_Y,{0}: {1},25d9c81c
 X_COMPLETED_Y,{0} (completado el {1}),801c7a02
 X_CUMULATIVE_TARGET,Meta acumulada {0},25c175af
 X_DAY,{0} día,f85a4e0a

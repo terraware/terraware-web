@@ -1,9 +1,11 @@
 import React from 'react';
 
+import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
+import { WithdrawalCustomPurposePayload } from 'src/queries/generated/withdrawalCustomPurposes';
 import strings from 'src/strings';
 import {
   buildOrganization,
@@ -59,8 +61,9 @@ const buildSearchResult = (overrides: Partial<SeedWithdrawalSearchResult> = {}):
   ...overrides,
 });
 
-const renderTable = (results: SeedWithdrawalSearchResult[]) => {
+const renderTable = (results: SeedWithdrawalSearchResult[], customPurposes: WithdrawalCustomPurposePayload[] = []) => {
   mockGet('/api/v1/projects', { projects: [] });
+  mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes });
   mockPost('/api/v1/search', { results });
   mockPost('/api/v1/search/count', { count: results.length });
   mockPost('/api/v1/search/values', {
@@ -167,6 +170,7 @@ describe('SeedsWithdrawalsTable', () => {
     const exportRequestCount = { value: 0 };
 
     mockGet('/api/v1/projects', { projects: [] });
+    mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     mockPost('/api/v1/search/count', { count: 2 });
     mockPost('/api/v1/search/values', {
       results: {
@@ -215,6 +219,7 @@ describe('SeedsWithdrawalsTable', () => {
   });
   it('returns to the first page when the search term changes', async () => {
     mockGet('/api/v1/projects', { projects: [] });
+    mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     mockPost('/api/v1/search/count', { count: 250 });
     mockPost('/api/v1/search/values', {
       results: {
@@ -272,6 +277,7 @@ describe('SeedsWithdrawalsTable', () => {
     );
 
     mockGet('/api/v1/projects', { projects: [] });
+    mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     mockPost('/api/v1/search/count', { count: 2 });
     mockPost('/api/v1/search/values', {
       results: {
@@ -328,5 +334,100 @@ describe('SeedsWithdrawalsTable', () => {
     [strings.VIABILITY_TESTING, strings.NURSERY, 'Kigali Nursery'].forEach((name) => {
       expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     });
+  });
+});
+
+const CUSTOM_PURPOSES_URL = '/api/v1/withdrawalCustomPurposes';
+
+const SALE: WithdrawalCustomPurposePayload = { id: 7, name: 'Sale', isArchived: false };
+const RESEARCH_ARCHIVED: WithdrawalCustomPurposePayload = { id: 8, name: 'Research', isArchived: true };
+
+const otherLabel = (name: string) => strings.formatString(strings.OTHER_COLON_X, name) as string;
+
+type SearchBody = { search: { children: { operation: string }[] } };
+
+/**
+ * The same page as `renderTable`, with the search bodies kept parsed so a test can read the latest
+ * one as often as it needs to, and with the custom purpose requests recorded.
+ */
+const renderTableRecordingSearches = ({
+  customPurposes = [SALE, RESEARCH_ARCHIVED],
+  results = [] as SeedWithdrawalSearchResult[],
+}: { customPurposes?: WithdrawalCustomPurposePayload[]; results?: SeedWithdrawalSearchResult[] } = {}) => {
+  const searches: SearchBody[] = [];
+  const customPurposeUrls: string[] = [];
+
+  mockGet('/api/v1/projects', { projects: [] });
+  mockPost('/api/v1/search/count', { count: results.length });
+  mockPost('/api/v1/search/values', {
+    results: {
+      accession_species_scientificName: { values: ['Acacia koa'] },
+      accession_facility_name: { values: ['Main Seed Bank'] },
+      destination: { values: ['Kigali Nursery'] },
+      batch_facility_name: { values: ['Kigali Nursery'] },
+    },
+  });
+  server.use(
+    http.post('/api/v1/search', async ({ request }) => {
+      searches.push((await request.json()) as SearchBody);
+      return HttpResponse.json({ status: 'ok', results });
+    }),
+    http.get(CUSTOM_PURPOSES_URL, ({ request }) => {
+      customPurposeUrls.push(request.url);
+      return HttpResponse.json({ status: 'ok', customPurposes });
+    })
+  );
+
+  return {
+    ...renderWithProviders(<SeedsWithdrawalsTable />, {
+      organization: { selectedOrganization: buildOrganization({ id: ORG_ID }) },
+    }),
+    searches,
+    customPurposeUrls,
+  };
+};
+
+describe('SeedsWithdrawalsTable purpose column', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('names an Other withdrawal by the purpose it was given', async () => {
+    renderTable([buildSearchResult({ 'purpose(raw)': 'Other', customPurpose: 'Sale' })]);
+
+    expect(await screen.findByRole('cell', { name: otherLabel('Sale') })).toBeVisible();
+  });
+
+  it('falls back to Other for a withdrawal that was never named', async () => {
+    renderTable([buildSearchResult({ 'purpose(raw)': 'Other' })]);
+
+    expect(await screen.findByRole('cell', { name: strings.OTHER })).toBeVisible();
+  });
+
+  /**
+   * The download is an anchor carrying a data: URI, so the file the user ends up with is whatever
+   * that anchor holds when it is clicked.
+   */
+  it('names the purpose the same way in the exported file', async () => {
+    const downloads: string[] = [];
+    const click = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      downloads.push(decodeURIComponent((this.getAttribute('href') ?? '').replace(/^data:[^,]*,/, '')));
+    });
+
+    try {
+      const { user } = renderTableRecordingSearches({
+        results: [buildSearchResult({ 'purpose(raw)': 'Other', customPurpose: 'Sale' })],
+      });
+
+      await screen.findByRole('table');
+      await user.click(screen.getByRole('button', { name: strings.EXPORT }));
+
+      await waitFor(() => expect(downloads).toHaveLength(1), { timeout: WAIT_FOR_REQUEST_MS });
+      expect(downloads[0]).toContain(otherLabel('Sale'));
+    } finally {
+      click.mockRestore();
+    }
   });
 });
