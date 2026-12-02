@@ -5,6 +5,7 @@ import { UserEvent } from '@testing-library/user-event';
 import { http } from 'msw/http';
 
 import WithdrawalCustomPurposeSelector from 'src/components/WithdrawalCustomPurposeSelector';
+import { WithdrawalCustomPurposeType } from 'src/hooks/useWithdrawalCustomPurposes';
 import { WithdrawalCustomPurposePayload } from 'src/queries/generated/withdrawalCustomPurposes';
 import strings from 'src/strings';
 import { buildOrganization, captureRequests, dialogTitled, mockGet, renderWithProviders, server } from 'src/test-utils';
@@ -18,9 +19,9 @@ const savedPurpose = (id: number, name: string): WithdrawalCustomPurposePayload 
 const SAVED_PURPOSES = [savedPurpose(3, 'Sale'), savedPurpose(1, 'Donation'), savedPurpose(2, 'Research')];
 
 /** Holds the value the way the withdrawal forms do, so typing round-trips through the parent. */
-const Host = () => {
+const Host = ({ type = 'Nursery' }: { type?: WithdrawalCustomPurposeType }) => {
   const [value, setValue] = useState('');
-  return <WithdrawalCustomPurposeSelector value={value} onChange={setValue} />;
+  return <WithdrawalCustomPurposeSelector type={type} value={value} onChange={setValue} />;
 };
 
 const field = () => screen.getByPlaceholderText(strings.ENTER_OR_SELECT);
@@ -37,17 +38,19 @@ const openSuggestions = async (user: UserEvent) => {
 const suggestions = () => screen.queryAllByRole('option').map((option) => option.textContent?.trim() ?? '');
 
 describe('WithdrawalCustomPurposeSelector', () => {
-  it("asks only for the selected organization's nursery purposes", async () => {
+  // Nursery and seed bank purposes are separate lists: a name saved while withdrawing seedlings
+  // must not be offered while withdrawing seeds, or either list would fill with the other's names.
+  it.each(['Nursery', 'SeedBank'] as const)("asks only for the organization's %s purposes", async (type) => {
     const requests = captureRequests('get', CUSTOM_PURPOSES_URL, { customPurposes: [] });
 
-    renderWithProviders(<Host />, {
+    renderWithProviders(<Host type={type} />, {
       organization: { selectedOrganization: buildOrganization({ id: 77 }) },
     });
 
     await waitFor(() => expect(requests).toHaveLength(1));
     const params = new URL(requests[0].url).searchParams;
     expect(params.get('organizationId')).toBe('77');
-    expect(params.get('type')).toBe('Nursery');
+    expect(params.get('type')).toBe(type);
   });
 
   it('offers the saved purposes in alphabetical order', async () => {
@@ -101,6 +104,7 @@ describe('WithdrawalCustomPurposeSelector reporting work in flight', () => {
           <button onClick={() => setShown(false)}>hide</button>
           {shown && (
             <WithdrawalCustomPurposeSelector
+              type='Nursery'
               value=''
               onChange={() => undefined}
               onBusyChange={(next) => busy.push(next)}

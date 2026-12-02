@@ -266,6 +266,8 @@ export type GetViabilityTestPayload = {
   withdrawnByUserId?: number;
 };
 export type GetWithdrawalPayload = {
+  /** If purpose is Other, an optional custom purpose. */
+  customPurpose?: string;
   date: string;
   /** Number of seeds withdrawn. Calculated by server. This is an estimate if "withdrawnQuantity" is a weight quantity and the accession has subset weight and count data. Absent if "withdrawnQuantity" is a weight quantity and the accession has no subset weight and count. */
   estimatedCount?: number;
@@ -285,6 +287,8 @@ export type GetWithdrawalPayload = {
   withdrawnQuantity?: SeedQuantityPayload;
 };
 export type GetWithdrawalPayloadRead = {
+  /** If purpose is Other, an optional custom purpose. */
+  customPurpose?: string;
   date: string;
   /** Number of seeds withdrawn. Calculated by server. This is an estimate if "withdrawnQuantity" is a weight quantity and the accession has subset weight and count data. Absent if "withdrawnQuantity" is a weight quantity and the accession has no subset weight and count. */
   estimatedCount?: number;
@@ -438,7 +442,10 @@ export type CreateAccessionResponsePayloadV2Read = {
   accession: AccessionPayloadV2Read;
   status: SuccessOrError;
 };
-export type CreateAccessionRequestPayloadV2 = {};
+export type CreateAccessionRequestPayloadV2 = {
+  /** Date and time the seeds were collected. */
+  collectedTime?: string;
+};
 export type CreateAccessionRequestPayloadV2Write = {
   bagNumbers?: string[];
   /** Will be derived from collectedTime if present. */
@@ -693,6 +700,8 @@ export type CreateWithdrawalRequestPayloadRead = {
   withdrawnQuantity?: SeedQuantityPayloadRead;
 };
 export type CreateWithdrawalRequestPayloadWrite = {
+  /** A user-defined name for what an Other withdrawal was used for, saved for reuse across the organization. Only allowed for purpose Other. Matched case- and accent-insensitively after trimming whitespace; created if new. */
+  customPurpose?: string;
   date?: string;
   notes?: string;
   purpose?: 'Other' | 'Viability Testing' | 'Out-planting' | 'Nursery';
@@ -718,6 +727,8 @@ export type UpdateWithdrawalRequestPayloadRead = {
   withdrawnQuantity?: SeedQuantityPayloadRead;
 };
 export type UpdateWithdrawalRequestPayloadWrite = {
+  /** A user-defined name for what an Other withdrawal was used for, saved for reuse across the organization. Only allowed for purpose Other. Matched case- and accent-insensitively after trimming whitespace; created if new. Replaces the existing custom purpose; omit to clear it. */
+  customPurpose?: string;
   date?: string;
   notes?: string;
   purpose?: 'Other' | 'Viability Testing' | 'Out-planting' | 'Nursery';

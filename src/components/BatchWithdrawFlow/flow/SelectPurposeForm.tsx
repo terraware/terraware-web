@@ -658,6 +658,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                   <Grid display='flex' alignItems='center' gap={theme.spacing(1)}>
                     <FormControlLabel value={OTHER} control={<Radio />} label={strings.OTHER_COLON} />
                     <WithdrawalCustomPurposeSelector
+                      type='Nursery'
                       value={localRecord.customPurpose ?? ''}
                       disabled={localRecord.purpose !== OTHER}
                       onChange={(customPurpose) => {

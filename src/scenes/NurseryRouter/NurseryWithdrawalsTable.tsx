@@ -426,6 +426,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   // Archived purposes are gone from the withdrawal form but are still on past withdrawals, so the
   // filter keeps offering them.
   const { customPurposes, hasLoaded: hasLoadedCustomPurposes } = useWithdrawalCustomPurposes({
+    type: 'Nursery',
     includeArchived: true,
   });
 

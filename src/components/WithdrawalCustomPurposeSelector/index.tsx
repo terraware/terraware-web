@@ -4,7 +4,7 @@ import { Box, SxProps, useTheme } from '@mui/material';
 import { ValueType } from '@terraware/web-components/components/Autocomplete/Autocomplete';
 
 import Autocomplete from 'src/components/common/Autocomplete';
-import useWithdrawalCustomPurposes from 'src/hooks/useWithdrawalCustomPurposes';
+import useWithdrawalCustomPurposes, { WithdrawalCustomPurposeType } from 'src/hooks/useWithdrawalCustomPurposes';
 import { useLocalization, useOrganization } from 'src/providers';
 import { WithdrawalCustomPurposePayload } from 'src/queries/generated/withdrawalCustomPurposes';
 import { isAdmin } from 'src/utils/organization';
@@ -19,6 +19,8 @@ import CustomPurposeRowContent from './CustomPurposeRowContent';
 import useManageCustomPurposes from './useManageCustomPurposes';
 
 type WithdrawalCustomPurposeSelectorProps = {
+  /** Which of the organization's two lists this field reads from and adds to. */
+  type: WithdrawalCustomPurposeType;
   value: string;
   onChange: (value: string) => void;
   /** Reports a rename or archive that is still in flight, so the form can hold the user on it. */
@@ -45,6 +47,7 @@ const NestedDialogBoundary = ({ children }: { children: React.ReactNode }): JSX.
  * Admins can also rename and archive the saved purposes.
  */
 const WithdrawalCustomPurposeSelector = ({
+  type,
   value,
   onChange,
   onBusyChange,
@@ -55,7 +58,7 @@ const WithdrawalCustomPurposeSelector = ({
   const theme = useTheme();
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
-  const { customPurposes } = useWithdrawalCustomPurposes();
+  const { customPurposes } = useWithdrawalCustomPurposes({ type });
 
   const [open, setOpen] = useState(false);
   // Set when the inline editor is about to take focus from the combobox, whose blur then asks the

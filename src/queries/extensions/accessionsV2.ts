@@ -103,6 +103,8 @@ api.enhanceEndpoints({
         { type: QueryTagTypes.AccessionWithdrawals, id: 'LIST' },
         { type: QueryTagTypes.Accessions, id: payload.accessionId },
         QueryTagTypes.SeedbankSummary,
+        // An Other withdrawal with a custom purpose can add that purpose to the organization's list
+        { type: QueryTagTypes.WithdrawalCustomPurposes, id: 'SeedBank' },
       ],
     },
     updateWithdrawal: {
@@ -111,6 +113,7 @@ api.enhanceEndpoints({
         { type: QueryTagTypes.AccessionWithdrawals, id: 'LIST' },
         { type: QueryTagTypes.Accessions, id: payload.accessionId },
         QueryTagTypes.SeedbankSummary,
+        { type: QueryTagTypes.WithdrawalCustomPurposes, id: 'SeedBank' },
       ],
     },
     deleteWithdrawal: {

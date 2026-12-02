@@ -351,6 +351,7 @@ const PurposeAndDestinationStep = ({
               sx={{ marginRight: 0 }}
             />
             <WithdrawalCustomPurposeSelector
+              type='Nursery'
               value={draft.customPurpose}
               disabled={purpose !== NurseryWithdrawalRequestPurposes.OTHER}
               onChange={(customPurpose) => onChange({ purpose: NurseryWithdrawalRequestPurposes.OTHER, customPurpose })}
