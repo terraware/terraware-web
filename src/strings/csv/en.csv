@@ -2233,6 +2233,7 @@ SESSION_HAS_NOT_STARTED,Session has not started.,
 SESSION_IS_IN_PROGRESS,Session is in progress.,
 SESSION_IS_STARTING_SOON,Session is starting soon.,
 SESSION_SLIDES,Session Slides,Link text for the slide deck for an informational session.
+SET_BY_TERRAFORMATION,Set by Terraformation,
 SET_INITIAL_DENSITY_DESCRIPTION,Set the initial planting and target plant densities for the site strata. The target number of plants will be calculated based on the area.,
 SET_LOCATION,Set Location,
 SET_LOCATIONS,Set Locations,

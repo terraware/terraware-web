@@ -91,10 +91,10 @@ export default function ReportsSettings({ header, participantProjectId }: Report
   ] = useBoolean(false);
   const [addIndicatorModalOpened, , openAddIndicatorModal, closeAddIndicatorModal] = useBoolean(false);
   const { isAllowed } = useUser();
-  const canEdit = !isParticipant && isAllowed('UPDATE_REPORTS_SETTINGS');
-  const canReadSettings = !isParticipant || isAllowed('READ_REPORTS_SETTINGS');
+  const canEditSettings = !isParticipant && isAllowed('UPDATE_REPORTS_SETTINGS');
+  const canEdit = isParticipant || canEditSettings;
 
-  const listProjectReportConfigResponse = useListAcceleratorReportConfigQuery(projectId, { skip: !canReadSettings });
+  const listProjectReportConfigResponse = useListAcceleratorReportConfigQuery(projectId);
   const projectReportConfig = useMemo(
     () => listProjectReportConfigResponse.currentData?.configs?.[0],
     [listProjectReportConfigResponse.currentData?.configs]
@@ -137,7 +137,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
     goToAcceleratorEditReportSettings(projectId.toString());
   }, [goToAcceleratorEditReportSettings, projectId]);
 
-  const editSettingsButton = canEdit && (
+  const editSettingsButton = canEditSettings && (
     <Button icon='iconEdit' onClick={goToEditSettings} priority='secondary' label={strings.EDIT_SETTINGS} />
   );
 
@@ -436,16 +436,24 @@ export default function ReportsSettings({ header, participantProjectId }: Report
         <EditProjectIndicatorModal
           onClose={closeEditProjectIndicatorModal}
           projectIndicator={selectedProjectIndicator}
+          participantProjectId={participantProjectId}
         />
       )}
       {canEdit && editCommonIndicatorModalOpened && selectedCommonIndicator && (
-        <EditCommonIndicatorModal onClose={closeEditCommonIndicatorModal} commonIndicator={selectedCommonIndicator} />
+        <EditCommonIndicatorModal
+          onClose={closeEditCommonIndicatorModal}
+          commonIndicator={selectedCommonIndicator}
+          participantProjectId={participantProjectId}
+        />
       )}
-      {canEdit && addIndicatorModalOpened && <AddIndicatorModal onClose={closeAddIndicatorModal} />}
+      {canEdit && addIndicatorModalOpened && (
+        <AddIndicatorModal onClose={closeAddIndicatorModal} participantProjectId={participantProjectId} />
+      )}
       {canEdit && editAutoCalculatedIndicatorModalOpened && selectedAutoCalculatedIndicator && (
         <EditAutoCalculatedIndicatorModal
           onClose={closeEditAutoCalculatedIndicatorModal}
           autoCalculatedIndicator={selectedAutoCalculatedIndicator}
+          participantProjectId={participantProjectId}
         />
       )}
       <Card
@@ -469,7 +477,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
             {strings.SETTINGS}
           </Typography>
         )}
-        {canReadSettings ? (
+        {!isParticipant || !listProjectReportConfigResponse.isError ? (
           <Grid container sx={gridStyle}>
             {data.map((datum, index) => (
               <Grid key={index} marginTop={2} size={gridSize}>

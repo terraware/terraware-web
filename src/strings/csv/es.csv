@@ -2233,6 +2233,7 @@ SESSION_HAS_NOT_STARTED,La sesión no comenzó.,ec7ca566
 SESSION_IS_IN_PROGRESS,La sesión está en curso.,b30ad69a
 SESSION_IS_STARTING_SOON,La sesión comienza pronto.,c3abc7d1
 SESSION_SLIDES,Diapositivas de la sesión,7748a514
+SET_BY_TERRAFORMATION,Establecido por Terraformation,05b724b0
 SET_INITIAL_DENSITY_DESCRIPTION,Establezca las densidades inicial y objetivo de plantación para los estratos del sitio. El número objetivo de plantas se calculará en función del área.,c8a8a38f
 SET_LOCATION,Establecer ubicación,262e6b39
 SET_LOCATIONS,Establecer ubicaciones,68884a84

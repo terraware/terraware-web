@@ -1,11 +1,11 @@
 import React from 'react';
 
 import { rs } from '@rstest/core';
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
-import { buildOrganization, mockGet, renderWithProviders } from 'src/test-utils';
+import { buildOrganization, captureRequests, mockGet, renderWithProviders } from 'src/test-utils';
 import { Project } from 'src/types/Project';
 
 import AcceleratorReportsRouter from '.';
@@ -20,6 +20,7 @@ const project: Project = {
   phase: 'Phase 3 - Implement and Monitor',
 };
 const reportsPath = `/api/v1/accelerator/projects/${project.id}/reports`;
+const indicatorsPath = `/api/v1/indicators/projects/${project.id}`;
 
 const renderReports = (route = '/reports') =>
   renderWithProviders(<AcceleratorReportsRouter />, {
@@ -43,25 +44,93 @@ it('keeps Indicators unavailable even from a direct link when the flag is off', 
   expect(screen.queryByRole('tab', { name: strings.INDICATORS })).not.toBeInTheDocument();
 });
 
-it('shows read-only indicator settings without TF Owner / Reviewer when the flag is on', async () => {
-  rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
-  const indicatorsPath = `/api/v1/indicators/projects/${project.id}`;
-  mockGet(`${indicatorsPath}/common`, { indicators: [] });
-  mockGet(`${indicatorsPath}/autoCalculated`, { indicators: [] });
-  const name = 'Seedlings Distributed';
-  mockGet(`${indicatorsPath}/project`, {
-    indicators: [{ id: 1, name, active: true, category: 'Climate', isPublishable: true, tfOwner: 'Internal Reviewer' }],
-  });
+const indicators = {
+  project: { id: 1, name: 'Seedlings Distributed' },
+  common: { id: 2, name: 'Forest Cover' },
+  autoCalculated: { indicator: 'Trees Planted', name: 'Trees Planted' },
+};
 
+beforeEach(() => {
+  rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
+  mockGet(`/api/v1/projects/${project.id}`, { project });
+  mockGet(`${reportsPath}/configs`, {
+    configs: [
+      { reportingStartDate: '2026-01-01', reportingEndDate: '2027-01-01', logframeUrl: 'https://example.org/logframe' },
+    ],
+  });
+  Object.entries(indicators).forEach(([kind, indicator]) => {
+    mockGet(`${indicatorsPath}/${kind}`, {
+      indicators: [
+        {
+          ...indicator,
+          active: true,
+          category: 'Climate',
+          classId: 'Not Cumulative',
+          isPublishable: true,
+          level: 'Output',
+          precision: 0,
+          refId: '1.1',
+          tfOwner: 'Internal Reviewer',
+        },
+      ],
+    });
+  });
+});
+
+it('shows read-only report settings and only creates project indicators', async () => {
+  const requests = captureRequests('post', `${indicatorsPath}/project`, { indicatorId: 3 });
   const { user } = renderReports();
   await user.click(screen.getByRole('tab', { name: strings.INDICATORS }));
 
-  expect(await screen.findByText(name)).toBeVisible();
+  expect(await screen.findByText(indicators.project.name)).toBeVisible();
   expect(screen.getByRole('heading', { name: strings.SETTINGS })).toBeVisible();
+  expect(await screen.findByRole('link', { name: 'https://example.org/logframe' })).toBeVisible();
   expect(screen.getByRole('heading', { name: strings.INDICATORS })).toBeVisible();
   expect(screen.getByText(strings.PUBLISH_TO_FUNDER_PORTAL)).toBeVisible();
   expect(screen.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
-  expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: strings.ADD_INDICATOR })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.EDIT_SETTINGS })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: strings.ADD_INDICATOR }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.queryByRole('radio')).not.toBeInTheDocument();
+  expect(dialog.getByRole('checkbox', { name: new RegExp(strings.SET_BY_TERRAFORMATION) })).toBeDisabled();
+  expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
+  await user.type(document.querySelector('#name input') as HTMLInputElement, 'Forest growth');
+  await user.type(document.querySelector('#refId input') as HTMLInputElement, '   ');
+  await user.click(dialog.getByRole('button', { name: strings.ADD_INDICATOR }));
+  await waitFor(() => expect(requests).toHaveLength(1));
+  const { indicator } = (await requests[0].json()) as { indicator: Record<string, unknown> };
+  expect(indicator).toMatchObject({ name: 'Forest growth', isPublishable: false });
+  expect(indicator).not.toHaveProperty('refId');
+});
+
+it.each([
+  ['project', '1'],
+  ['common', '2'],
+  ['autoCalculated', 'Trees%20Planted'],
+] as const)('edits %s indicators for the selected project without exposing staff controls', async (kind, id) => {
+  const requests = captureRequests('put', `${indicatorsPath}/${kind}/${id}`);
+  const { user } = renderReports('/reports/indicators');
+  await user.click(await screen.findByText(indicators[kind].name));
+
+  const dialog = within(screen.getByRole('dialog'));
+  const publishable = dialog.getByRole('checkbox', { name: new RegExp(strings.SET_BY_TERRAFORMATION) });
+  expect(publishable).toBeDisabled();
+  expect(publishable).toBeChecked();
+  expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
+  if (kind === 'project') {
+    expect(dialog.getByText(indicators[kind].name)).toBeVisible();
+  }
+  expect(dialog.queryByDisplayValue(indicators[kind].name)).not.toBeInTheDocument();
+  await user.clear(dialog.getByDisplayValue('1.1'));
+  await user.click(dialog.getByRole('checkbox', { name: strings.ACTIVE }));
+  await user.click(dialog.getByRole('button', { name: strings.SAVE }));
+
+  await waitFor(() => expect(requests).toHaveLength(1));
+  const { indicator } = (await requests[0].json()) as { indicator: Record<string, unknown> };
+  expect(indicator).toMatchObject({ active: false, isPublishable: true });
+  expect(indicator).not.toHaveProperty('refId');
+  if (kind === 'project') {
+    expect(indicator.name).toBe(indicators.project.name);
+  }
 });

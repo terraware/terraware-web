@@ -33,7 +33,6 @@ type PermissionAcceleratorReports =
   | 'EDIT_REPORTS'
   | 'PUBLISH_REPORTS'
   | 'READ_REPORTS'
-  | 'READ_REPORTS_SETTINGS'
   | 'REVIEW_REPORTS_TARGETS'
   | 'UPDATE_REPORTS_SETTINGS'
   | 'UPDATE_REPORTS_TARGETS';
@@ -377,7 +376,6 @@ const ACL: Record<GlobalRolePermission, UserGlobalRoles | PermissionCheckFn> = {
   READ_GLOBAL_ROLES: AcceleratorAdminPlus,
   READ_ACCELERATOR_PROJECT: ReadOnlyPlus,
   READ_REPORTS: isAllowedReadReports,
-  READ_REPORTS_SETTINGS: ReadOnlyPlus,
   READ_SUBMISSION_DOCUMENT: ReadOnlyPlus,
   REVIEW_REPORTS_TARGETS: isAllowedReviewReportsTargets,
   UPDATE_APPLICATION_INTERNAL_COMMENTS: TFExpertPlus,

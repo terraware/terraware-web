@@ -23,21 +23,25 @@ import {
   indicatorComponentOptions,
   indicatorTypeOptions,
 } from './EditCommonIndicatorModal';
+import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 
 export interface AddIndicatorModalProps {
   onClose: () => void;
+  participantProjectId?: number;
 }
 
-export default function AddIndicatorModal({ onClose }: AddIndicatorModalProps): JSX.Element {
+export default function AddIndicatorModal({ onClose, participantProjectId }: AddIndicatorModalProps): JSX.Element {
   const { strings } = useLocalization();
   const theme = useTheme();
   const snackbar = useSnackbar();
   const pathParams = useParams<{ projectId: string }>();
-  const projectId = Number(pathParams.projectId);
+  const isParticipant = participantProjectId !== undefined;
+  const projectId = participantProjectId ?? Number(pathParams.projectId);
   const [validate, setValidate] = useState(false);
-  const [isCommon, setIsCommon] = useState(false);
+  const [commonSelected, setCommonSelected] = useState(false);
+  const isCommon = !isParticipant && commonSelected;
 
-  const { data: projectResponse } = useGetProjectQuery(projectId);
+  const { data: projectResponse } = useGetProjectQuery(projectId, { skip: isParticipant });
   const projectName = projectResponse?.project.name ?? '';
 
   const [createCommonDefinition, createCommonResponse] = useCreateCommonDefinitionMutation();
@@ -64,7 +68,7 @@ export default function AddIndicatorModal({ onClose }: AddIndicatorModalProps): 
   }, [createCommonResponse, createProjectResponse, snackbar, onClose, strings.INDICATOR_SAVED]);
 
   const save = useCallback(() => {
-    if (!newIndicator.name || (!isCommon && !newIndicator.refId)) {
+    if (!newIndicator.name) {
       setValidate(true);
       return;
     }
@@ -80,7 +84,9 @@ export default function AddIndicatorModal({ onClose }: AddIndicatorModalProps): 
 
     void createProjectIndicator({
       projectId,
-      createProjectIndicatorRequestPayload: { indicator: newIndicator },
+      createProjectIndicatorRequestPayload: {
+        indicator: { ...newIndicator, refId: newIndicator.refId?.trim() ? newIndicator.refId : undefined },
+      },
     });
   }, [newIndicator, isCommon, createCommonDefinition, createProjectIndicator, projectId]);
 
@@ -107,14 +113,20 @@ export default function AddIndicatorModal({ onClose }: AddIndicatorModalProps): 
         title={strings.ADD_INDICATOR}
       >
         <Box textAlign='left'>
-          <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' id='indicatorKindLabel'>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            fontSize='14px'
+            id='indicatorKindLabel'
+            display={isParticipant ? 'none' : undefined}
+          >
             {`${strings.INDICATOR_TYPE} *`}
           </Typography>
           <RadioGroup
             aria-labelledby='indicatorKindLabel'
             name='indicatorKind'
-            onChange={(_event, value) => setIsCommon(value === 'common')}
+            onChange={(_event, value) => setCommonSelected(value === 'common')}
             value={isCommon ? 'common' : 'project'}
+            sx={isParticipant ? { display: 'none' } : undefined}
           >
             <Grid container paddingBottom={theme.spacing(2)} paddingTop={theme.spacing(1)} spacing={2}>
               <Grid size={6}>
@@ -173,11 +185,9 @@ export default function AddIndicatorModal({ onClose }: AddIndicatorModalProps): 
               {!isCommon && (
                 <Grid size={4}>
                   <TextField
-                    errorText={validate && !newIndicator.refId ? strings.REQUIRED_FIELD : ''}
                     id='refId'
                     label={strings.REF_ID}
                     onChange={onChangeCallback('refId')}
-                    required
                     type='text'
                     value={newIndicator.refId}
                   />
@@ -234,11 +244,9 @@ export default function AddIndicatorModal({ onClose }: AddIndicatorModalProps): 
                     />
                   </Grid>
                   <Grid size={8}>
-                    <Checkbox
-                      id='isPublishable'
-                      label={strings.PUBLISH_TO_FUNDER_PORTAL}
-                      name='isPublishable'
+                    <IndicatorPublishableCheckbox
                       onChange={onChangeCallback('isPublishable')}
+                      readOnly={isParticipant}
                       value={newIndicator.isPublishable}
                     />
                   </Grid>
@@ -290,15 +298,17 @@ export default function AddIndicatorModal({ onClose }: AddIndicatorModalProps): 
                   />
                 </Grid>
               )}
-              <Grid size={4}>
-                <TextField
-                  id='tfOwner'
-                  label={strings.TF_OWNER_REVIEWER}
-                  onChange={onChangeCallback('tfOwner')}
-                  type='text'
-                  value={newIndicator.tfOwner}
-                />
-              </Grid>
+              {!isParticipant && (
+                <Grid size={4}>
+                  <TextField
+                    id='tfOwner'
+                    label={strings.TF_OWNER_REVIEWER}
+                    onChange={onChangeCallback('tfOwner')}
+                    type='text'
+                    value={newIndicator.tfOwner}
+                  />
+                </Grid>
+              )}
               {!isCommon && (
                 <Grid size={12}>
                   <TextField
