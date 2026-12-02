@@ -186,7 +186,11 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
 
   // Archived purposes are gone from the withdrawal form but are still on past withdrawals, so the
   // filter keeps offering them.
-  const { customPurposes, hasLoaded: hasLoadedCustomPurposes } = useWithdrawalCustomPurposes({
+  const {
+    customPurposes,
+    hasLoaded: hasLoadedCustomPurposes,
+    hasFailed: customPurposesFailed,
+  } = useWithdrawalCustomPurposes({
     type: 'SeedBank',
     includeArchived: true,
   });
@@ -217,7 +221,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   // stored labels rather than values. Rewrite what can still be resolved and drop the rest, so the
   // filter shown is the filter being searched on.
   useEffect(() => {
-    if (!hasLoadedCustomPurposes) {
+    if (!hasLoadedCustomPurposes && !customPurposesFailed) {
       return;
     }
     const selected = columnFilters.find((column) => column.id === 'purpose')?.value;
@@ -243,7 +247,31 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
         )
       );
     }
-  }, [columnFilters, hasLoadedCustomPurposes, purposeFilterValues, purposeLabelToValue, setColumnFilters]);
+  }, [
+    columnFilters,
+    customPurposesFailed,
+    hasLoadedCustomPurposes,
+    purposeFilterValues,
+    purposeLabelToValue,
+    setColumnFilters,
+  ]);
+
+  /**
+   * A stored selection names a custom purpose by id, and only the organization's list turns that
+   * into the name the search needs. Searching before it arrives would answer a different question
+   * — every withdrawal rather than the chosen one — and an export taken in that moment is a file
+   * that cannot be corrected afterwards.
+   */
+  const purposeFilterUnresolved = useMemo(() => {
+    if (hasLoadedCustomPurposes || customPurposesFailed) {
+      return false;
+    }
+    const selected = columnFilters.find((column) => column.id === 'purpose')?.value;
+    return (
+      Array.isArray(selected) &&
+      selected.some((value) => typeof value === 'string' && customPurposeIdFromFilterValue(value) !== undefined)
+    );
+  }, [columnFilters, customPurposesFailed, hasLoadedCustomPurposes]);
 
   const accessionLinkStyles = useMemo(
     () => ({ fontSize: '16px', color: theme.palette.TwClrTxtBrand, textDecoration: 'none' }),
@@ -482,13 +510,13 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   }, [columnFilters, customPurposes, debouncedSearchTerm, purposeLabelToValue, selectedOrganization?.id, sorting]);
 
   useEffect(() => {
-    if (searchArgs.organizationId) {
+    if (searchArgs.organizationId && !purposeFilterUnresolved) {
       void countSeedWithdrawals(searchArgs, true);
     }
-  }, [countSeedWithdrawals, searchArgs]);
+  }, [countSeedWithdrawals, purposeFilterUnresolved, searchArgs]);
 
   useEffect(() => {
-    if (searchArgs.organizationId) {
+    if (searchArgs.organizationId && !purposeFilterUnresolved) {
       void searchSeedWithdrawals(
         {
           ...searchArgs,
@@ -498,7 +526,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
         true
       );
     }
-  }, [pagination.pageIndex, pagination.pageSize, searchArgs, searchSeedWithdrawals]);
+  }, [pagination.pageIndex, pagination.pageSize, purposeFilterUnresolved, searchArgs, searchSeedWithdrawals]);
 
   // Anything that narrows the results has to send the user back to the first page, or the next
   // query runs with an offset past the end of a now-shorter result set and the table renders an
@@ -508,7 +536,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   }, [columnFilters, debouncedSearchTerm]);
 
   const onExport = useCallback(async () => {
-    if (!selectedOrganization) {
+    if (!selectedOrganization || purposeFilterUnresolved) {
       return;
     }
 
@@ -548,7 +576,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
     }
 
     void exportSeedWithdrawals({ isFiltered, seedWithdrawals: allRows });
-  }, [debouncedSearchTerm, searchArgs, searchSeedWithdrawalsForExport, selectedOrganization]);
+  }, [debouncedSearchTerm, purposeFilterUnresolved, searchArgs, searchSeedWithdrawalsForExport, selectedOrganization]);
 
   return (
     <EditableTable
@@ -609,9 +637,15 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
         renderToolbarInternalActions: ({ table }) => (
           <TableToolbarActions>
             <Tooltip title={strings.EXPORT}>
-              <IconButton onClick={() => void onExport()}>
-                <Icon name='iconExport' size='medium' />
-              </IconButton>
+              <span>
+                <IconButton
+                  aria-label={strings.EXPORT}
+                  disabled={purposeFilterUnresolved}
+                  onClick={() => void onExport()}
+                >
+                  <Icon name='iconExport' size='medium' />
+                </IconButton>
+              </span>
             </Tooltip>
             <MRT_ToggleGlobalFilterButton table={table} />
             <MRT_ToggleFiltersButton table={table} />

@@ -347,13 +347,40 @@ const otherLabel = (name: string) => strings.formatString(strings.OTHER_COLON_X,
 type SearchBody = { search: { children: { operation: string }[] } };
 
 /**
+ * A custom purposes request the test holds in flight, so the page can be observed while the
+ * organization's list is still on its way and then let through on demand.
+ */
+const deferCustomPurposes = () => {
+  let settle: (outcome: WithdrawalCustomPurposePayload[] | 'failed') => void = () => undefined;
+  const outcome = new Promise<WithdrawalCustomPurposePayload[] | 'failed'>((resolve) => {
+    settle = resolve;
+  });
+
+  return {
+    handler: http.get(CUSTOM_PURPOSES_URL, async () => {
+      const settled = await outcome;
+      return settled === 'failed'
+        ? HttpResponse.json({ status: 'error', error: { message: 'Test failure' } }, { status: 500 })
+        : HttpResponse.json({ status: 'ok', customPurposes: settled });
+    }),
+    respondWith: (customPurposes: WithdrawalCustomPurposePayload[]) => settle(customPurposes),
+    fail: () => settle('failed'),
+  };
+};
+
+/**
  * The same page as `renderTable`, with the search bodies kept parsed so a test can read the latest
  * one as often as it needs to, and with the custom purpose requests recorded.
  */
 const renderTableRecordingSearches = ({
   customPurposes = [SALE, RESEARCH_ARCHIVED],
+  customPurposesHandler,
   results = [] as SeedWithdrawalSearchResult[],
-}: { customPurposes?: WithdrawalCustomPurposePayload[]; results?: SeedWithdrawalSearchResult[] } = {}) => {
+}: {
+  customPurposes?: WithdrawalCustomPurposePayload[];
+  customPurposesHandler?: ReturnType<typeof deferCustomPurposes>['handler'];
+  results?: SeedWithdrawalSearchResult[];
+} = {}) => {
   const searches: SearchBody[] = [];
   const customPurposeUrls: string[] = [];
 
@@ -372,10 +399,11 @@ const renderTableRecordingSearches = ({
       searches.push((await request.json()) as SearchBody);
       return HttpResponse.json({ status: 'ok', results });
     }),
-    http.get(CUSTOM_PURPOSES_URL, ({ request }) => {
-      customPurposeUrls.push(request.url);
-      return HttpResponse.json({ status: 'ok', customPurposes });
-    })
+    customPurposesHandler ??
+      http.get(CUSTOM_PURPOSES_URL, ({ request }) => {
+        customPurposeUrls.push(request.url);
+        return HttpResponse.json({ status: 'ok', customPurposes });
+      })
   );
 
   return {
@@ -597,6 +625,89 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
     expect(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` })).toHaveTextContent(
       `Filter by ${strings.PURPOSE}`
     );
+  });
+
+  /**
+   * A saved selection names its custom purpose by id, and only the organization's list says what
+   * that id is called. Searching before the list arrives would quietly answer a different question
+   * — every withdrawal rather than the chosen one — and an export taken in that moment hands the
+   * user the whole log in a file they believe is filtered, which nothing can take back.
+   */
+  it('searches for nothing while the saved custom purpose is still unresolved', async () => {
+    const customPurposesRequest = deferCustomPurposes();
+    persistFilter([`customPurpose:${SALE.id}`]);
+    const { searches } = renderTableRecordingSearches({
+      customPurposesHandler: customPurposesRequest.handler,
+      results: [buildSearchResult()],
+    });
+
+    await screen.findByRole('table');
+    await waitFor(() => expect(screen.getByRole('button', { name: strings.EXPORT })).toBeDisabled());
+
+    expect(searches).toHaveLength(0);
+    expect(screen.queryByRole('cell', { name: 'ACC-001' })).not.toBeInTheDocument();
+  });
+
+  it('searches and exports the saved custom purpose once the list arrives', async () => {
+    const downloads: { filename: string; contents: string }[] = [];
+    const click = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      downloads.push({
+        filename: this.getAttribute('download') ?? '',
+        contents: decodeURIComponent((this.getAttribute('href') ?? '').replace(/^data:[^,]*,/, '')),
+      });
+    });
+
+    try {
+      const customPurposesRequest = deferCustomPurposes();
+      persistFilter([`customPurpose:${SALE.id}`]);
+      const { searches, user } = renderTableRecordingSearches({
+        customPurposesHandler: customPurposesRequest.handler,
+        results: [buildSearchResult({ 'purpose(raw)': 'Other', customPurpose: 'Sale' })],
+      });
+
+      await screen.findByRole('table');
+      expect(searches).toHaveLength(0);
+
+      customPurposesRequest.respondWith([SALE, RESEARCH_ARCHIVED]);
+
+      await waitFor(
+        () =>
+          expect(purposeCondition(searches)).toEqual({
+            operation: 'or',
+            children: [{ operation: 'field', field: 'customPurpose', type: 'Exact', values: ['Sale'] }],
+          }),
+        { timeout: WAIT_FOR_REQUEST_MS }
+      );
+
+      await user.click(screen.getByRole('button', { name: strings.EXPORT }));
+
+      await waitFor(() => expect(downloads).toHaveLength(1), { timeout: WAIT_FOR_REQUEST_MS });
+      expect(downloads[0].filename).toContain(strings.FILTERED_LOWERCASE);
+      expect(downloads[0].contents).toContain(otherLabel('Sale'));
+    } finally {
+      click.mockRestore();
+    }
+  });
+
+  // A list that failed is never going to resolve anything, so waiting on it would leave the page
+  // showing an empty table and an export the user can't reach.
+  it('stops waiting on a custom purpose list that failed to load', async () => {
+    const customPurposesRequest = deferCustomPurposes();
+    persistFilter([`customPurpose:${SALE.id}`]);
+    const { searches } = renderTableRecordingSearches({
+      customPurposesHandler: customPurposesRequest.handler,
+      results: [buildSearchResult()],
+    });
+
+    await screen.findByRole('table');
+    customPurposesRequest.fail();
+
+    await waitFor(() => expect(searches.length).toBeGreaterThan(0), { timeout: WAIT_FOR_REQUEST_MS });
+    await waitFor(() => expect(purposeCondition(searches)).toBeUndefined(), { timeout: WAIT_FOR_REQUEST_MS });
+
+    expect(screen.getByRole('button', { name: strings.EXPORT })).toBeEnabled();
   });
 
   // Earlier versions of this page stored the translated label.
