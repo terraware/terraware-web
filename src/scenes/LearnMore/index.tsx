@@ -34,6 +34,7 @@ const LearnMore = (): JSX.Element => {
       const localeDetails = findLocaleDetails(publicLocales, detectPreferredLocale());
       strings.setContent({ [localeDetails.id]: (await localeDetails.loadModule()).strings });
       strings.setLanguage(localeDetails.id);
+      document.documentElement.lang = localeDetails.id;
       // This page loads its strings outside of LocalizationProvider, so it has to tell the
       // component library which locale to use.
       setComponentLocale(localeDetails.id);
