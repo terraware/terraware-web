@@ -37,15 +37,14 @@ const SeedlingBatchBox = ({
 }: SeedlingBatchBoxProps): JSX.Element => {
   const theme = useTheme();
   const { strings } = useLocalization();
-  const tableColumns = isPlanting ? 'minmax(0, 2fr) minmax(0, 1fr) 112px' : '110px repeat(4, 164px)';
+  const tableColumns = isPlanting ? 'minmax(0, 2fr) minmax(0, 1fr) 112px' : '100px repeat(4, 142px)';
   const tableGap = isPlanting ? theme.spacing(2) : theme.spacing(1);
   const tableSx = {
     boxSizing: 'border-box' as const,
-    ...(isPlanting ? {} : { minWidth: '830px' }),
+    ...(isPlanting ? {} : { minWidth: '732px' }),
   };
   const withdrawInputSx = { justifySelf: 'end', width: '100px' };
-  const phaseInputSx = { width: '90px', flexShrink: 0 };
-  const phaseHeaderSx = { justifySelf: 'end', width: '134px' };
+  const phaseInputSx = { width: '80px', flexShrink: 0 };
 
   const phaseColumns: {
     key: keyof BatchWithdrawQuantities;
@@ -150,7 +149,6 @@ const SeedlingBatchBox = ({
                 lineHeight={1.2}
                 textAlign='left'
                 whiteSpace='pre-line'
-                sx={phaseHeaderSx}
               >
                 {phaseHeaderLabel(column)}
               </Typography>
@@ -219,7 +217,7 @@ const SeedlingBatchBox = ({
                       key={column.key}
                       display='flex'
                       alignItems='center'
-                      justifyContent='flex-end'
+                      justifyContent='flex-start'
                       gap={theme.spacing(1)}
                     >
                       <Box sx={phaseInputSx}>
@@ -237,7 +235,7 @@ const SeedlingBatchBox = ({
                           }
                         />
                       </Box>
-                      <Typography fontSize='16px' textAlign='left' sx={{ minWidth: '62px', whiteSpace: 'nowrap' }}>
+                      <Typography fontSize='16px' textAlign='left' sx={{ minWidth: '54px', whiteSpace: 'nowrap' }}>
                         /{available.toLocaleString()}
                       </Typography>
                     </Box>
