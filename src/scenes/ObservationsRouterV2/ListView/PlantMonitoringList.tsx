@@ -156,7 +156,6 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
   const { selectedOrganization } = useOrganization();
   const scheduleObservationsEnabled = isAdmin(selectedOrganization);
   const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
-  const assignPlotsWhenScheduling = useFeatureEnabled('Assign Plots When Scheduling');
   const { observationType } = useObservationFilters();
   const { activeLocale, strings } = useLocalization();
 
@@ -188,7 +187,7 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
   const plantingSiteNames = useMemo(() => new Map(plantingSites.map((site) => [site.id, site.name])), [plantingSites]);
 
   const { currentData: observationsData } = useListObservationsQuery(
-    assignPlotsWhenScheduling && selectedOrganization ? { organizationId: selectedOrganization.id } : skipToken
+    selectedOrganization ? { organizationId: selectedOrganization.id } : skipToken
   );
   const observationIdsWithPlots = useMemo(
     () =>

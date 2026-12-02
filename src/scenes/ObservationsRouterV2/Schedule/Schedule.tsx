@@ -3,7 +3,6 @@ import React, { type JSX, useCallback, useEffect, useRef } from 'react';
 import { BusySpinner } from '@terraware/web-components';
 
 import { APP_PATHS } from 'src/constants';
-import { useFeatureEnabled } from 'src/features';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS, MONITORING_TYPE_LABELS } from 'src/mixpanelEvents';
@@ -19,7 +18,6 @@ export default function ScheduleObservation(): JSX.Element {
   const snackbar = useSnackbar();
   const { strings } = useLocalization();
   const trackEvent = useTrackEvent();
-  const assignPlotsWhenScheduling = useFeatureEnabled('Assign Plots When Scheduling');
 
   const goToObservations = useCallback(() => navigate(APP_PATHS.OBSERVATIONS), [navigate]);
 
@@ -57,9 +55,9 @@ export default function ScheduleObservation(): JSX.Element {
   const onSave = useCallback(
     (data: ScheduleObservationRequestPayload, context: ScheduleObservationContext) => {
       scheduleContext.current = context;
-      void schedule({ ...data, assignPlots: assignPlotsWhenScheduling || undefined });
+      void schedule({ ...data, assignPlots: true });
     },
-    [assignPlotsWhenScheduling, schedule]
+    [schedule]
   );
 
   return (
