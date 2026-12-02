@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { buildUser, mockPost, renderWithProviders, server } from 'src/test-utils';
@@ -45,4 +45,5 @@ it('loads time zone names in the saved language on a fresh page load', async () 
 
   expect(await screen.findByText(frenchName)).toBeVisible();
   expect(requestedLocales).toEqual(['fr']);
+  await waitFor(() => expect(document.documentElement.lang).toBe('fr'));
 });
