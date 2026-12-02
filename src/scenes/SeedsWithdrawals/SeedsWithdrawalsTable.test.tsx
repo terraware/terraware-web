@@ -585,8 +585,16 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
     localStorage.clear();
   });
 
+  const FILTERS_STORAGE_KEY = 'seeds-withdrawals-table_columnFilters';
+
   const persistFilter = (values: string[]) =>
-    localStorage.setItem('seeds-withdrawals-table_columnFilters', JSON.stringify([{ id: 'purpose', value: values }]));
+    localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify([{ id: 'purpose', value: values }]));
+
+  /** What the page has left in browser storage for the purpose filter, as the next visit will read it. */
+  const storedPurposeFilter = (): unknown => {
+    const stored = JSON.parse(localStorage.getItem(FILTERS_STORAGE_KEY) ?? '[]') as { id: string; value: unknown }[];
+    return stored.find((column) => column.id === 'purpose')?.value;
+  };
 
   it('keeps searching for a saved custom purpose that this organization still has', async () => {
     persistFilter([`customPurpose:${SALE.id}`]);
@@ -691,9 +699,13 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
     }
   });
 
-  // A list that failed is never going to resolve anything, so waiting on it would leave the page
-  // showing an empty table and an export the user can't reach.
-  it('stops waiting on a custom purpose list that failed to load', async () => {
+  /**
+   * A list that failed is never going to resolve anything, so the page stops waiting and becomes
+   * readable. What it shows is everything, though, under a filter that says otherwise, so the
+   * export stays out of reach — and the selection itself is left alone, because pruning it would
+   * write the pruned version back to storage and lose a valid filter over one failed request.
+   */
+  it('stays readable but unexportable when the custom purpose list fails to load', async () => {
     const customPurposesRequest = deferCustomPurposes();
     persistFilter([`customPurpose:${SALE.id}`]);
     const { searches } = renderTableRecordingSearches({
@@ -707,7 +719,44 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
     await waitFor(() => expect(searches.length).toBeGreaterThan(0), { timeout: WAIT_FOR_REQUEST_MS });
     await waitFor(() => expect(purposeCondition(searches)).toBeUndefined(), { timeout: WAIT_FOR_REQUEST_MS });
 
+    expect(screen.getByRole('button', { name: strings.EXPORT })).toBeDisabled();
+    expect(storedPurposeFilter()).toEqual([`customPurpose:${SALE.id}`]);
+  });
+
+  // The failure costs the user nothing beyond that visit: the saved filter is still there to be
+  // applied the next time the list comes back.
+  it('applies the saved custom purpose again on the next visit after a failed load', async () => {
+    const failedRequest = deferCustomPurposes();
+    persistFilter([`customPurpose:${SALE.id}`]);
+    const { searches: searchesAfterFailure, unmount } = renderTableRecordingSearches({
+      customPurposesHandler: failedRequest.handler,
+      results: [buildSearchResult()],
+    });
+
+    await screen.findByRole('table');
+    failedRequest.fail();
+    await waitFor(() => expect(searchesAfterFailure.length).toBeGreaterThan(0), { timeout: WAIT_FOR_REQUEST_MS });
+    unmount();
+
+    const { searches, user } = renderTableRecordingSearches({
+      results: [buildSearchResult({ 'purpose(raw)': 'Other', customPurpose: 'Sale' })],
+    });
+
+    await waitFor(
+      () =>
+        expect(purposeCondition(searches)).toEqual({
+          operation: 'or',
+          children: [{ operation: 'field', field: 'customPurpose', type: 'Exact', values: ['Sale'] }],
+        }),
+      { timeout: WAIT_FOR_REQUEST_MS }
+    );
+
     expect(screen.getByRole('button', { name: strings.EXPORT })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
+    expect(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` })).toHaveTextContent(
+      otherLabel('Sale')
+    );
   });
 
   // Earlier versions of this page stored the translated label.

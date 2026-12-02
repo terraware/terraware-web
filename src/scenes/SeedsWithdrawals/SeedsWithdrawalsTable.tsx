@@ -221,7 +221,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   // stored labels rather than values. Rewrite what can still be resolved and drop the rest, so the
   // filter shown is the filter being searched on.
   useEffect(() => {
-    if (!hasLoadedCustomPurposes && !customPurposesFailed) {
+    if (!hasLoadedCustomPurposes) {
       return;
     }
     const selected = columnFilters.find((column) => column.id === 'purpose')?.value;
@@ -247,31 +247,29 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
         )
       );
     }
-  }, [
-    columnFilters,
-    customPurposesFailed,
-    hasLoadedCustomPurposes,
-    purposeFilterValues,
-    purposeLabelToValue,
-    setColumnFilters,
-  ]);
+  }, [columnFilters, hasLoadedCustomPurposes, purposeFilterValues, purposeLabelToValue, setColumnFilters]);
 
-  /**
-   * A stored selection names a custom purpose by id, and only the organization's list turns that
-   * into the name the search needs. Searching before it arrives would answer a different question
-   * — every withdrawal rather than the chosen one — and an export taken in that moment is a file
-   * that cannot be corrected afterwards.
-   */
-  const purposeFilterUnresolved = useMemo(() => {
-    if (hasLoadedCustomPurposes || customPurposesFailed) {
-      return false;
-    }
+  const selectionNamesACustomPurpose = useMemo(() => {
     const selected = columnFilters.find((column) => column.id === 'purpose')?.value;
     return (
       Array.isArray(selected) &&
       selected.some((value) => typeof value === 'string' && customPurposeIdFromFilterValue(value) !== undefined)
     );
-  }, [columnFilters, customPurposesFailed, hasLoadedCustomPurposes]);
+  }, [columnFilters]);
+
+  /**
+   * A stored selection names a custom purpose by id, and only the organization's list turns that
+   * into the name the search needs. Searching before the list settles would answer a different
+   * question — every withdrawal rather than the chosen one.
+   */
+  const purposeFilterUnresolved = selectionNamesACustomPurpose && !hasLoadedCustomPurposes && !customPurposesFailed;
+
+  /**
+   * Whether the chosen purpose is actually being searched on. A list that failed to load leaves
+   * the page readable but the selection unapplied, and an export taken then would be a file of
+   * everything under a filter that says otherwise, which nothing afterwards can correct.
+   */
+  const purposeFilterUnapplied = selectionNamesACustomPurpose && !hasLoadedCustomPurposes;
 
   const accessionLinkStyles = useMemo(
     () => ({ fontSize: '16px', color: theme.palette.TwClrTxtBrand, textDecoration: 'none' }),
@@ -536,7 +534,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   }, [columnFilters, debouncedSearchTerm]);
 
   const onExport = useCallback(async () => {
-    if (!selectedOrganization || purposeFilterUnresolved) {
+    if (!selectedOrganization || purposeFilterUnapplied) {
       return;
     }
 
@@ -576,7 +574,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
     }
 
     void exportSeedWithdrawals({ isFiltered, seedWithdrawals: allRows });
-  }, [debouncedSearchTerm, purposeFilterUnresolved, searchArgs, searchSeedWithdrawalsForExport, selectedOrganization]);
+  }, [debouncedSearchTerm, purposeFilterUnapplied, searchArgs, searchSeedWithdrawalsForExport, selectedOrganization]);
 
   return (
     <EditableTable
@@ -640,7 +638,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
               <span>
                 <IconButton
                   aria-label={strings.EXPORT}
-                  disabled={purposeFilterUnresolved}
+                  disabled={purposeFilterUnapplied}
                   onClick={() => void onExport()}
                 >
                   <Icon name='iconExport' size='medium' />
