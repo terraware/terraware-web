@@ -71,7 +71,14 @@ const SeedsWithdrawalDetailsView = (): JSX.Element => {
 
   const withdrawals = useMemo(() => {
     const results = searchGroupResponse.currentData?.results ?? [];
-    return anchor ? results.filter((withdrawal) => withdrawal.purpose === anchor.purpose) : [];
+    // A group is one bulk withdrawal, which has a single purpose and a single name. Withdrawals
+    // are grouped by who made them and when, so two recorded seconds apart under different names
+    // would otherwise be listed together under whichever name this page is showing.
+    return anchor
+      ? results.filter(
+          (withdrawal) => withdrawal.purpose === anchor.purpose && withdrawal.customPurpose === anchor.customPurpose
+        )
+      : [];
   }, [anchor, searchGroupResponse.currentData]);
 
   const batches = useMemo(() => {
