@@ -874,7 +874,18 @@
 <a name='L809'></a><a href='#L809'>809</a>
 <a name='L810'></a><a href='#L810'>810</a>
 <a name='L811'></a><a href='#L811'>811</a>
-<a name='L812'></a><a href='#L812'>812</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L812'></a><a href='#L812'>812</a>
+<a name='L813'></a><a href='#L813'>813</a>
+<a name='L814'></a><a href='#L814'>814</a>
+<a name='L815'></a><a href='#L815'>815</a>
+<a name='L816'></a><a href='#L816'>816</a>
+<a name='L817'></a><a href='#L817'>817</a>
+<a name='L818'></a><a href='#L818'>818</a>
+<a name='L819'></a><a href='#L819'>819</a>
+<a name='L820'></a><a href='#L820'>820</a>
+<a name='L821'></a><a href='#L821'>821</a>
+<a name='L822'></a><a href='#L822'>822</a>
+<a name='L823'></a><a href='#L823'>823</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">165x</span>
 <span class="cline-any cline-yes">165x</span>
@@ -960,7 +971,7 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">13x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -989,6 +1000,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1953,6 +1975,8 @@ export type GetViabilityTestPayload = {
   withdrawnByUserId?: number;
 };
 export type GetWithdrawalPayload = {
+  /** If purpose is Other, an optional custom purpose. */
+  customPurpose?: string;
   date: string;
   /** Number of seeds withdrawn. Calculated by server. This is an estimate if "withdrawnQuantity" is a weight quantity and the accession has subset weight and count data. Absent if "withdrawnQuantity" is a weight quantity and the accession has no subset weight and count. */
   estimatedCount?: number;
@@ -1972,6 +1996,8 @@ export type GetWithdrawalPayload = {
   withdrawnQuantity?: SeedQuantityPayload;
 };
 export type GetWithdrawalPayloadRead = {
+  /** If purpose is Other, an optional custom purpose. */
+  customPurpose?: string;
   date: string;
   /** Number of seeds withdrawn. Calculated by server. This is an estimate if "withdrawnQuantity" is a weight quantity and the accession has subset weight and count data. Absent if "withdrawnQuantity" is a weight quantity and the accession has no subset weight and count. */
   estimatedCount?: number;
@@ -2125,7 +2151,10 @@ export type CreateAccessionResponsePayloadV2Read = {
   accession: AccessionPayloadV2Read;
   status: SuccessOrError;
 };
-export type CreateAccessionRequestPayloadV2 = {};
+export type CreateAccessionRequestPayloadV2 = {
+  /** Date and time the seeds were collected. */
+  collectedTime?: string;
+};
 export type CreateAccessionRequestPayloadV2Write = {
   bagNumbers?: string[];
   /** Will be derived from collectedTime if present. */
@@ -2380,6 +2409,8 @@ export type CreateWithdrawalRequestPayloadRead = {
   withdrawnQuantity?: SeedQuantityPayloadRead;
 };
 export type CreateWithdrawalRequestPayloadWrite = {
+  /** A user-defined name for what an Other withdrawal was used for, saved for reuse across the organization. Only allowed for purpose Other. Matched case- and accent-insensitively after trimming whitespace; created if new. */
+  customPurpose?: string;
   date?: string;
   notes?: string;
   purpose?: 'Other' | 'Viability Testing' | 'Out-planting' | 'Nursery';
@@ -2405,6 +2436,8 @@ export type UpdateWithdrawalRequestPayloadRead = {
   withdrawnQuantity?: SeedQuantityPayloadRead;
 };
 export type UpdateWithdrawalRequestPayloadWrite = {
+  /** A user-defined name for what an Other withdrawal was used for, saved for reuse across the organization. Only allowed for purpose Other. Matched case- and accent-insensitively after trimming whitespace; created if new. Replaces the existing custom purpose; omit to clear it. */
+  customPurpose?: string;
   date?: string;
   notes?: string;
   purpose?: 'Other' | 'Viability Testing' | 'Out-planting' | 'Nursery';
@@ -2503,7 +2536,7 @@ export const {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-02T18:11:31.125Z
+                at 2026-12-02T19:53:34.608Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
