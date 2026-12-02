@@ -1,3 +1,4 @@
+37e7a4d7 Update web-components to 5.3.4 (#7361)
 55808317 SW-9285 Keep the HTML language in sync with the app locale (#7359)
 ff60a111 SW-9400 Fix modal spacing (#7358)
 bfc1a853 SW-9377 Let the purpose filter pick a saved custom purpose (#7354)
