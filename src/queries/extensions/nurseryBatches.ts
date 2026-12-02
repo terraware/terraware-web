@@ -17,7 +17,10 @@ api.enhanceEndpoints({
       providesTags: (_results, _error, batchId) => [{ type: QueryTagTypes.NurseryBatches, id: batchId }],
     },
     getBatchHistory: {
-      providesTags: (_results, _error, batchId) => [{ type: QueryTagTypes.NurseryBatches, id: batchId }],
+      providesTags: (_results, _error, batchId) => [
+        { type: QueryTagTypes.NurseryBatches, id: batchId },
+        { type: QueryTagTypes.NurseryBatchHistory, id: batchId },
+      ],
     },
     createBatch: {
       invalidatesTags: batchListTags,

@@ -405,6 +405,12 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
     if (!quantityStepBatches) {
       return false;
     }
+    // The quantities on screen were checked against batches that are being re-read right now.
+    // Submitting them would be a withdrawal argued from numbers the server has already moved on
+    // from, so hold until the answer lands and the entries are checked against it.
+    if (isFetchingBatches) {
+      return false;
+    }
     let total = 0;
     const fields = withdrawalQuantityFields(isPlanting);
     const overAvailable = quantityStepBatches.some((b) => {
@@ -419,7 +425,7 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
       });
     });
     return total > 0 && !overAvailable;
-  }, [draft.withdrawByBatch, isPlanting, quantityStepBatches]);
+  }, [draft.withdrawByBatch, isFetchingBatches, isPlanting, quantityStepBatches]);
 
   const onSubmit = useCallback(async () => {
     if (draft.fromFacilityId === undefined || !quantityStepBatches) {
@@ -588,9 +594,12 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
   }, [step, strings, canGoNextFromStep1, canGoNextFromStep2, handleClose, isCreating, onSubmit]);
 
   const stepLabels = [strings.PURPOSE, strings.QUANTITIES, strings.PHOTOS];
-  // While the modal is checking the batches, a previous result may be on hand but out of date. Don't
-  // let the user start a withdrawal from it. After a withdrawal, the refetch runs behind the dialog.
-  const isCheckingBatches = open && isFetchingBatches && !hasWithdrawn;
+  // Only the search this opening started can hold the dialog back: until it lands, what is on hand
+  // is either nothing or an answer about an earlier opening, and a withdrawal must not be entered
+  // against either. A refetch started from elsewhere leaves the dialog alone rather than taking
+  // down a half-filled withdrawal; it blocks submission instead, through canGoNextFromStep2.
+  const isCheckingBatches =
+    open && isFetchingBatches && !hasWithdrawn && batchesRequestId === openingRequestIdRef.current;
   const isLoadingBatches = open && (batches === undefined || isCheckingBatches);
 
   return (

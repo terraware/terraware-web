@@ -11,7 +11,7 @@ api.enhanceEndpoints({
         { type: QueryTagTypes.WithdrawalCustomPurposes, id: 'LIST' },
         // Renaming a purpose changes how past withdrawals and batch histories read
         { type: QueryTagTypes.NurseryWithdrawals },
-        { type: QueryTagTypes.NurseryBatches },
+        { type: QueryTagTypes.NurseryBatchHistory },
       ],
     },
   },
