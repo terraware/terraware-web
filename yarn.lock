@@ -3929,10 +3929,10 @@
   resolved "https://registry.yarnpkg.com/@tanstack/virtual-core/-/virtual-core-3.11.2.tgz#00409e743ac4eea9afe5b7708594d5fcebb00212"
   integrity sha512-vTtpNt7mKCiZ1pwU9hfKPhpdVO2sVzFQsxoVBGtOSHxlrRRzYr8iQ2TlwbAcRYCcEiZ9ECAM8kBzH0v2+VzfKw==
 
-"@terraware/web-components@5.3.4":
-  version "5.3.4"
-  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.3.4.tgz#46d13c82612b7be3c3660f0494e4e9ea198fa87e"
-  integrity sha512-vS4eMe80f7SPwX6CbQugJS3x92ujG16msVX9GbTzidfJZw1tt3wrKbeHbSFIr+XFrOJeVBli+VsCmS8xLFO9+w==
+"@terraware/web-components@5.3.4-rc.4":
+  version "5.3.4-rc.4"
+  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.3.4-rc.4.tgz#c259e861e637ba26b8d938df4647dcba467e5179"
+  integrity sha512-RV3oGAhoz4+Lj81UfYdby/pwP21cOOljGVVdC0jQbZPHT+UndNkklf9D449vh2K/rDgJWr+FPfWEmRH2WzddyA==
   dependencies:
     "@dnd-kit/core" "^6.0.7"
     "@dnd-kit/sortable" "^10.0.0"
@@ -3944,7 +3944,7 @@
     csv-parse "^7.0.0"
     embla-carousel-react "^8.6.0"
     geojson "^0.5.0"
-    highlight-words "2.1.1"
+    highlight-words "2.0.0"
     luxon "^3.3.0"
     marked "^18.2.1"
     material-react-table "^3.2.1"
@@ -7355,11 +7355,6 @@ highlight-words@2.0.0:
   version "2.0.0"
   resolved "https://registry.yarnpkg.com/highlight-words/-/highlight-words-2.0.0.tgz#06853d68f1f7c8e59d6ef2dd072fe2f64fc93936"
   integrity sha512-If5n+IhSBRXTScE7wl16VPmd+44Vy7kof24EdqhjsZsDuHikpv1OCagVcJFpB4fS4UPUniedlWqrjIO8vWOsIQ==
-
-highlight-words@2.1.1:
-  version "2.1.1"
-  resolved "https://registry.yarnpkg.com/highlight-words/-/highlight-words-2.1.1.tgz#e4f4bd681ad182dd075b39aec0f111f8d0611ad2"
-  integrity sha512-K61v3Y4R/TqF6rT+uOYW26T/tOgQc6+pUYbetQwZ0pwiHpiuzh9XCuWxgINsCH/v/kHtV9tHj2Tp2vfJoNQ62g==
 
 hls.js@~1.7.0:
   version "1.7.3"
