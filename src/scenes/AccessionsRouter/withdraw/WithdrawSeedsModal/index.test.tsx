@@ -27,6 +27,7 @@ describe('WithdrawSeedsModal', () => {
       })
     );
     mockGet(ORG_USERS_URL, { users: [] });
+    mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     renderWithProviders(<WithdrawSeedsModal open onClose={() => undefined} accessionIds={[42]} user={buildUser()} />, {
       organization: { selectedOrganization: buildOrganization() },
     });
@@ -50,6 +51,7 @@ describe('WithdrawSeedsModal', () => {
 
   it('closes and reports an error when the accessions fail to load', async () => {
     mockGet(ORG_USERS_URL, { users: [] });
+    mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     server.use(http.get(GET_ACCESSION_URL, () => HttpResponse.json({ status: 'error' }, { status: 500 })));
 
     const onClose = rs.fn();

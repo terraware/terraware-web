@@ -26,6 +26,8 @@ export type WithdrawQuantity = {
 
 export type WithdrawDraft = {
   purpose: WithdrawPurpose;
+  // The organization-wide name for an Other withdrawal; empty for a plain Other withdrawal.
+  customPurpose: string;
   destinationFacilityId?: number;
   batchId?: number;
   readyByDate?: string;
