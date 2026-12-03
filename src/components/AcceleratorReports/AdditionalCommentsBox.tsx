@@ -16,7 +16,8 @@ import { ReportBoxProps } from './ReportBox';
 const textAreaStyles = { textarea: { height: '120px' } };
 
 const AdditionalCommentsBox = (props: ReportBoxProps) => {
-  const { report, projectId, isConsoleView, onChange, editing, onEditChange, canEdit, funderReportView } = props;
+  const { report, projectId, isConsoleView, onChange, editing, onEditChange, canEdit, funderReportView, printMode } =
+    props;
   const [internalEditing, setInternalEditing, setInternalEditingTrue] = useBoolean(false);
   const [additionalComments, setAdditionalComments] = useState<string | undefined>(report?.additionalComments);
 
@@ -74,6 +75,8 @@ const AdditionalCommentsBox = (props: ReportBoxProps) => {
     <EditableReportBox
       anchorId='additionalComments'
       name={funderReportView ? '' : strings.ADDITIONAL_COMMENTS}
+      tooltipTitle={strings.ADDITIONAL_COMMENTS_TOOLTIP}
+      printMode={printMode}
       canEdit={!!canEdit}
       editing={isEditing}
       onEdit={setInternalEditingTrue}

@@ -74,7 +74,8 @@ const Achievement = ({
 };
 
 const AchievementsBox = (props: ReportBoxProps) => {
-  const { report, projectId, isConsoleView, onChange, editing, onEditChange, canEdit, funderReportView } = props;
+  const { report, projectId, isConsoleView, onChange, editing, onEditChange, canEdit, funderReportView, printMode } =
+    props;
   const [internalEditing, setInternalEditing, setInternalEditingTrue] = useBoolean(false);
   const [achievements, setAchievements] = useState<string[]>(report?.achievements || []);
   const snackbar = useSnackbar();
@@ -170,6 +171,8 @@ const AchievementsBox = (props: ReportBoxProps) => {
     <EditableReportBox
       anchorId='achievements'
       name={funderReportView ? '' : strings.ACHIEVEMENTS}
+      tooltipTitle={strings.ACHIEVEMENTS_TOOLTIP}
+      printMode={printMode}
       canEdit={!!canEdit}
       editing={isEditing}
       onEdit={setInternalEditingTrue}
