@@ -155,7 +155,12 @@ const config: ConfigFile = {
     './src/queries/generated/plantingSites.ts': {
       filterEndpoints: (_, operation) =>
         operation.path.startsWith('/api/v1/tracking/sites') &&
+        !operation.path.startsWith('/api/v1/tracking/sites/{id}/plotSettings') &&
         !operation.path.startsWith('/api/v1/tracking/sites/{id}/thumbnail'),
+    },
+    './src/queries/generated/plotSettings.ts': {
+      filterEndpoints: (_, operation) => operation.path.startsWith('/api/v1/tracking/sites/{id}/plotSettings'),
+      endpointOverrides: [{ pattern: 'previewPlotSettings', type: 'query' }],
     },
     './src/queries/generated/preferences.ts': {
       filterEndpoints: (_, operation) =>

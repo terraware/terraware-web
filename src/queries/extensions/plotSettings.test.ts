@@ -2,9 +2,9 @@ import { describe, expect, it } from '@rstest/core';
 import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
-import { plotSettingsPreview } from 'src/queries/extensions/plantingSites';
 import { api as observationsApi } from 'src/queries/generated/observations';
 import { api as plantingSitesApi } from 'src/queries/generated/plantingSites';
+import { api as plotSettingsApi } from 'src/queries/generated/plotSettings';
 import { type AppStore, makeStore } from 'src/redux/store';
 import { server } from 'src/test-utils/msw/server';
 
@@ -13,7 +13,7 @@ const observationId = 7;
 const siteUrl = `/api/v1/tracking/sites/${siteId}`;
 const settingsUrl = `${siteUrl}/plotSettings`;
 const resultsUrl = '/api/v1/tracking/observations';
-const { endpoints } = plantingSitesApi;
+const { endpoints } = plotSettingsApi;
 const recommendation = { id: siteId, resolvePlotCountRecommendationRequestPayload: { stratumId: 1, observationId } };
 const previewArg = { id: siteId, updatePlotSettingsRequestPayload: { defaultPlotPrecisionLevel: 'Medium' as const } };
 
@@ -24,7 +24,7 @@ describe('plot settings cache invalidation', () => {
       mutate: (store: AppStore) =>
         store
           .dispatch(
-            endpoints.updatePlantingSiteMap.initiate({
+            plantingSitesApi.endpoints.updatePlantingSiteMap.initiate({
               id: siteId,
               updatePlantingSiteMapRequestPayload: { strata: [] },
             })
@@ -76,12 +76,12 @@ describe('plot settings cache invalidation', () => {
       http.post(`${settingsUrl}/recommendations/:action`, success)
     );
     const store = makeStore();
-    const firstPreview = store.dispatch(plotSettingsPreview.initiate(previewArg));
+    const firstPreview = store.dispatch(endpoints.previewPlotSettings.initiate(previewArg));
     await firstPreview.unwrap();
     firstPreview.unsubscribe();
     await Promise.all([
-      store.dispatch(plotSettingsPreview.initiate(previewArg)).unwrap(),
-      store.dispatch(endpoints.getPlantingSite.initiate({ id: siteId })).unwrap(),
+      store.dispatch(endpoints.previewPlotSettings.initiate(previewArg)).unwrap(),
+      store.dispatch(plantingSitesApi.endpoints.getPlantingSite.initiate({ id: siteId })).unwrap(),
       store.dispatch(endpoints.getPlotSettings.initiate(siteId)).unwrap(),
       store.dispatch(observationsApi.endpoints.getObservationResults.initiate({ observationId })).unwrap(),
       store.dispatch(observationsApi.endpoints.listObservationResults.initiate({ plantingSiteId: siteId })).unwrap(),

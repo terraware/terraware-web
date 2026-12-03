@@ -4,12 +4,12 @@ import { Box, Radio, RadioGroup, Typography } from '@mui/material';
 import { Button, DialogBox, Icon, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
-import { usePlotSettingsPreviewQuery } from 'src/queries/extensions/plantingSites';
 import {
   PlotCountsPreviewPayload,
   PlotSettingPreviewPayload,
   PlotSettingsResponsePayload,
-} from 'src/queries/generated/plantingSites';
+  usePreviewPlotSettingsQuery,
+} from 'src/queries/generated/plotSettings';
 
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
@@ -47,7 +47,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
     currentData: data,
     isError,
     refetch,
-  } = usePlotSettingsPreviewQuery({
+  } = usePreviewPlotSettingsQuery({
     id: siteId,
     updatePlotSettingsRequestPayload: { defaultPlotPrecisionLevel: settings.defaultPlotPrecisionLevel },
   });

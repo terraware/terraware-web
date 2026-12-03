@@ -8,7 +8,7 @@ import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
 import { useLocalization, useOrganization } from 'src/providers';
-import { useGetPlotSettingsQuery } from 'src/queries/generated/plantingSites';
+import { useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
 
 import PlotPrecisionDialog from './PlotPrecisionDialog';
 import StratumPlotSettingsTable, { PlotPrecisionChip } from './StratumPlotSettingsTable';

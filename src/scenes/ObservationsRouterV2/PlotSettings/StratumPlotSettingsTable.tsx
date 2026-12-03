@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, useTh
 import { Badge } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
-import { PlotSettingsResponsePayload, StratumPlotSettingsPayload } from 'src/queries/generated/plantingSites';
+import { PlotSettingsResponsePayload, StratumPlotSettingsPayload } from 'src/queries/generated/plotSettings';
 
 export type PlotPrecisionLevel = PlotSettingsResponsePayload['defaultPlotPrecisionLevel'];
 
