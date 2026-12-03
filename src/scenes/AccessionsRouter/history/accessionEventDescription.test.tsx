@@ -39,6 +39,7 @@ const WITHDRAWN_ON = '2026-08-12';
 const deleted: DeletedActionPayload = { type: 'Deleted' };
 const fieldUpdated = (fieldName: string, changedFrom?: string[], changedTo?: string[]): FieldUpdatedActionPayload => ({
   type: 'FieldUpdated',
+  fieldKey: fieldName,
   fieldName,
   changedFrom,
   changedTo,
@@ -48,6 +49,7 @@ const event = (
   subject: EventLogEntryPayload['subject'],
   action: EventLogEntryPayload['action']
 ): EventLogEntryPayload => ({
+  eventId: 1,
   action,
   subject,
   timestamp: '2026-08-14T12:00:00Z',
