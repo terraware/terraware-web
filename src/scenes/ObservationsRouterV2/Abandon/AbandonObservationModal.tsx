@@ -37,16 +37,14 @@ export default function AbandonObservationModal(): JSX.Element {
     : '';
   const message = isUpcoming
     ? (strings.formatString(strings.DELETE_UPCOMING_OBSERVATION_MESSAGE, observationName) as string)
-    : [
-        observationName,
-        willDelete
-          ? strings.END_OBSERVATION_NO_COMPLETED_PLOTS
-          : (strings.formatString(
-              strings.END_OBSERVATION_WITH_COMPLETED_PLOTS,
-              numCompleted.toLocaleString(activeLocale || undefined),
-              (observation?.numPlots ?? 0).toLocaleString(activeLocale || undefined)
-            ) as string),
-      ];
+    : observationName;
+  const endMessage = willDelete
+    ? strings.END_OBSERVATION_NO_COMPLETED_PLOTS
+    : strings.formatString(
+        strings.END_OBSERVATION_WITH_COMPLETED_PLOTS,
+        numCompleted.toLocaleString(activeLocale || undefined),
+        (observation?.numPlots ?? 0).toLocaleString(activeLocale || undefined)
+      );
   const dialogOpen = open && !!observation;
   const markSubmitted = useTrackModalAbandonment(isUpcoming ? 'observation_delete' : 'observation_end', dialogOpen);
 
@@ -117,7 +115,9 @@ export default function AbandonObservationModal(): JSX.Element {
             />,
           ]}
           scrolled
-        />
+        >
+          {!isUpcoming && <p>{endMessage}</p>}
+        </DialogBox>
       </div>
     </>
   );

@@ -424,6 +424,11 @@ describe('ScheduledObservationsMenu sections', () => {
       expect(dialog).toHaveTextContent(strings.PLANT_MONITORING);
       expect(dialog).toHaveTextContent(/\d\s*[–-]\s*\w*\s*\d/);
       expect(dialog).toHaveTextContent(details());
+      if (observation.state !== 'Upcoming') {
+        expect(within(dialog).getByText(details(), { exact: false })).not.toHaveTextContent(
+          observation.plantingSiteName
+        );
+      }
       expect(requests).toHaveLength(0);
 
       await user.click(within(dialog).getByRole('button', { name: title() }));
