@@ -52,6 +52,7 @@ const CustomPurposeRowContent = ({
         gap={theme.spacing(1)}
         width='100%'
         onBlur={onBlur}
+        onMouseDown={(event: React.MouseEvent) => event.stopPropagation()}
         onKeyDown={(event: React.KeyboardEvent) => {
           // The suggestion list is a combobox popup: without this, Enter and Escape would reach it
           // and pick or dismiss an option instead of finishing the rename.
@@ -73,7 +74,13 @@ const CustomPurposeRowContent = ({
           value={editingName}
         />
         <Tooltip title={strings.SAVE}>
-          <IconButton aria-label={strings.SAVE} disabled={busy} onClick={onSaveRename} size='small'>
+          <IconButton
+            aria-label={strings.SAVE}
+            disabled={busy}
+            onClick={onSaveRename}
+            onMouseDown={(event) => event.preventDefault()}
+            size='small'
+          >
             <Icon name='checkmark' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
           </IconButton>
         </Tooltip>
