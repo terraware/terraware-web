@@ -74,7 +74,13 @@ const CustomPurposeRowContent = ({
           value={editingName}
         />
         <Tooltip title={strings.SAVE}>
-          <IconButton aria-label={strings.SAVE} disabled={busy} onClick={onSaveRename} size='small'>
+          <IconButton
+            aria-label={strings.SAVE}
+            disabled={busy}
+            onClick={onSaveRename}
+            onMouseDown={(event) => event.preventDefault()}
+            size='small'
+          >
             <Icon name='checkmark' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
           </IconButton>
         </Tooltip>

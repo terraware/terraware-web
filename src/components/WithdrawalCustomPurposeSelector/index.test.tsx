@@ -239,6 +239,31 @@ describe('WithdrawalCustomPurposeSelector managing the saved purposes', () => {
     expect(field()).toHaveValue('');
   });
 
+  it('leaves the caret in the field when the admin clicks Save on a duplicate name', async () => {
+    const updates = captureRequests('put', CUSTOM_PURPOSE_URL);
+    const { user, store } = renderAs('Admin');
+
+    const listbox = await startRenaming(user, 'Sale');
+    await typeNewName(user, listbox, ' donation ');
+    await user.click(within(listbox).getByRole('button', { name: strings.SAVE }));
+
+    await waitFor(() =>
+      expect(store.getState().snackbar.snackbars.toast).toMatchObject({
+        priority: 'critical',
+        msg: strings.CUSTOM_PURPOSE_NAME_EXISTS,
+      })
+    );
+    expect(updates).toHaveLength(0);
+
+    const nameBeingCorrected = nameInput(listbox);
+    expect(nameBeingCorrected).toHaveFocus();
+
+    await user.keyboard('{Control>}a{/Control}');
+    await user.paste('Resale');
+
+    expect(nameBeingCorrected).toHaveValue('Resale');
+  });
+
   // The combobox blurred when the editor took focus, so it has no blur left to report: without
   // the editor noticing, the suggestions would hang over the form until the user came back to it.
   it('puts the list away when the admin looks away mid-rename', async () => {
