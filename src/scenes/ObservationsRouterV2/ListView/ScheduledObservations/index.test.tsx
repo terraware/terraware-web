@@ -171,10 +171,31 @@ describe('ScheduledObservationsMenu rescheduling', () => {
   });
 
   it.each([
-    { label: 'more than two months long', startDays: 10, endDays: 80 },
-    { label: 'ending before it starts', startDays: 10, endDays: 5 },
-    { label: 'starting more than a year out', startDays: 370, endDays: 380 },
-  ])('refuses an observation $label', async ({ startDays, endDays }) => {
+    {
+      label: 'more than two months long',
+      startDays: 10,
+      endDays: 80,
+      message: () => strings.OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,
+    },
+    {
+      label: 'ending before it starts',
+      startDays: 10,
+      endDays: 5,
+      message: () => strings.END_DATE_MUST_BE_AFTER_START_DATE,
+    },
+    {
+      label: 'starting more than a year out',
+      startDays: 370,
+      endDays: 380,
+      message: () => strings.START_DATE_MUST_BE_WITHIN_1_YEAR_OF_TODAY,
+    },
+    {
+      label: 'starting in the past',
+      startDays: -1,
+      endDays: 10,
+      message: () => strings.START_DATE_CANT_BE_IN_THE_PAST,
+    },
+  ])('explains why it refuses an observation $label', async ({ startDays, endDays, message }) => {
     const requests = captureRequests('put', rescheduleUrl(FIRST.id));
     const { user } = renderMenu();
 
@@ -184,7 +205,7 @@ describe('ScheduledObservationsMenu rescheduling', () => {
     await enterDate(user, strings.END_DATE, isoDaysFromNow(endDays));
     await save(user);
 
-    expect(await screen.findByText(strings.INVALID_DATE)).toBeInTheDocument();
+    expect(await screen.findByText(message())).toBeInTheDocument();
     expect(requests).toHaveLength(0);
   });
 
