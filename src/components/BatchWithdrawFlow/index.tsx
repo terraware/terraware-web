@@ -1,10 +1,9 @@
 import React, { type JSX, useEffect, useMemo, useState } from 'react';
 
-import { Typography } from '@mui/material';
-import { BusySpinner, theme } from '@terraware/web-components';
+import { BusySpinner } from '@terraware/web-components';
 import { getTodaysDateFormatted } from '@terraware/web-components/utils';
 
-import TfMain from 'src/components/common/TfMain';
+import Page from 'src/components/Page';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
@@ -264,11 +263,12 @@ export default function BatchWithdrawFlow(props: BatchWithdrawFlowProps): JSX.El
   }
 
   return (
-    <TfMain>
-      <Typography variant='h2' sx={{ fontSize: '24px', fontWeight: 'bold', paddingLeft: theme.spacing(3) }}>
-        {strings.WITHDRAW_FROM_BATCHES}
-      </Typography>
-
+    <Page
+      title={strings.WITHDRAW_FROM_BATCHES}
+      titleContainerStyle={{ paddingX: 3 }}
+      titleStyle={{ paddingLeft: 0 }}
+      contentStyle={{ display: 'contents' }}
+    >
       {flowState === 'purpose' && (
         <SelectPurposeForm
           onNext={onWithdrawalConfigured}
@@ -294,6 +294,6 @@ export default function BatchWithdrawFlow(props: BatchWithdrawFlowProps): JSX.El
         open={showEmptyBatchesModalFor !== undefined}
         onClose={() => onWithdrawSuccess(showEmptyBatchesModalFor)}
       />
-    </TfMain>
+    </Page>
   );
 }
