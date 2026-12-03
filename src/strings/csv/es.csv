@@ -43,6 +43,7 @@ ACCUMULATION_RATE_UNITS,Tasa de acumulación (tCO2/ha/año),400d7f2a
 ACHIEVED,Logrado,845a66be
 ACHIEVEMENT,Logro,3677a25c
 ACHIEVEMENTS,Logros,e1e95bcf
+ACHIEVEMENTS_TOOLTIP,"Logros específicos de este trimestre, como hitos alcanzados, actividades completadas o alianzas formadas.",202fe25e
 ACTIVE,Activo,514d5311
 ACTIVE_ACCESSIONS,Accesiones activas,4d901ef3
 ACTIVE_GROWTH,Crecimiento activo,b160aa44
@@ -138,6 +139,7 @@ ADDING_STRATUM_BOUNDARIES_INSTRUCTIONS_DESCRIPTION,Este video muestra cómo usar
 ADDING_SUBSTRATUM_BOUNDARIES,Agregando Límites de Sustrato,45f4c828
 ADDING_SUBSTRATUM_BOUNDARIES_INSTRUCTIONS_DESCRIPTION,Este video muestra cómo usar la herramienta de corte {0} para crear formas de sustrato (polígonos) dentro de los estratos.,da07f815
 ADDITIONAL_COMMENTS,Comentarios adicionales,bf1dfb11
+ADDITIONAL_COMMENTS_TOOLTIP,Cualquier otro comentario que no encaje en las demás secciones.,c9ac88e6
 ADDITIONAL_INVASIVE_THREATENED_SPECIES,Especies invasoras/amenazadas adicionales,7d019848
 ADDITIONAL_NURSERY_NOTES,Notas adicionales sobre el vivero,db29c13a
 ADDITIONAL_PLANTING_SITES_NOTES,Notas adicionales sobre el sitio de plantación,364dcb50
@@ -345,6 +347,7 @@ CERTIFICATION,Certificación,706b15e5
 CHALLENGE,Reto,9a52c197
 CHALLENGES,Retos y contratiempos,5fec3082
 CHALLENGES_AND_MITIGATION_PLAN,Desafíos y plan de mitigación,697f773f
+CHALLENGES_AND_MITIGATION_PLAN_TOOLTIP,Problemas que afectaron su proyecto este trimestre y las acciones que está tomando para cada uno.,841d5b42
 CHALLENGES_INSTRUCTIONS,"Terraformación considera que el aprendizaje de los retos y fracasos es a menudo donde se produce el mayor crecimiento, y compartir estos retos puede tener un beneficio global positivo. Enumere los retos o contratiempos que haya experimentado durante el periodo del informe. ¿Cuál es el impacto de estos retos y cómo se pueden superar estos contratiempos en el proyecto actual? ¿Qué le gustaría hacer de forma diferente en un proyecto futuro? (Una página como máximo).",ed2dc36a
 CHALLENGES_REQUIRED,Desafíos y problemas *,253f97ed
 CHANGE,Cambiar,e276068b
@@ -833,6 +836,7 @@ FILTERED_LOWERCASE,filtrado,4ab1a8a2
 FILTERS,Filtros,c3d13364
 FINAL_QTY,Cantidad final,47530c05
 FINANCIAL_SUMMARIES,Resúmenes financieros,d26c4f56
+FINANCIAL_SUMMARIES_TOOLTIP,"Un resumen de las finanzas de su proyecto este trimestre, como el gasto en relación al presupuesto y cualquier cambio en la financiación.",825ab552
 FINANCIAL_VIABILITY,Viabilidad económica,50706753
 FIRE,Incendio,3daefdd1
 FIRST_ADD_PLANTING_SITE,"Para ver el tablero, usted debe tener un área de plantación.",29adc97e
@@ -945,6 +949,7 @@ HIGH,Alto,cb1efe60
 HIGHEST,Más alta,5c2f89d6
 HIGHLIGHTED_ACTIVITY,Actividad destacada,483c0ed0
 HIGHLIGHTS,Destacados,a76b6c49
+HIGHLIGHTS_TOOLTIP,Un breve resumen de los acontecimientos más importantes de este trimestre.,a5d37f54
 HISTORY,Historial,fe7205b3
 HOME,Inicio,8e2553bd
 HOW_TO_RECORD_A_GREAT_VIDEO,Cómo grabar un excelente video:,1602c046

@@ -1,8 +1,10 @@
 import React, { type JSX, ReactNode } from 'react';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
+import { IconTooltip } from '@terraware/web-components';
 
 import Button from 'src/components/common/button/Button';
+import { useFeatureEnabled } from 'src/features';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import strings from 'src/strings';
 
@@ -11,11 +13,14 @@ type EditableReportBoxProps = {
   anchorId?: string;
   name: string;
   description?: string;
+  /** short explanation of the section, shown in an info tooltip beside the name */
+  tooltipTitle?: string;
   canEdit: boolean;
   visibleToFunder?: boolean; // undefined to hide text, true/false to determine state to show
   isConsoleView?: boolean;
   editing?: boolean;
   busy?: boolean;
+  printMode?: boolean;
   children: ReactNode;
   onEdit: () => void;
   onCancel: () => void;
@@ -27,16 +32,21 @@ const EditableReportBox = ({
   editing,
   name,
   description,
+  tooltipTitle,
   canEdit,
   visibleToFunder,
   busy,
   children,
   isConsoleView,
+  printMode,
   onEdit,
   onCancel,
   onSave,
 }: EditableReportBoxProps): JSX.Element => {
   const theme = useTheme();
+  const usabilityImprovementsEnabled = useFeatureEnabled('Reporting Usability Improvements');
+
+  const showTooltip = usabilityImprovementsEnabled && !!tooltipTitle && !!name && !printMode;
 
   return (
     <>
@@ -86,6 +96,7 @@ const EditableReportBox = ({
                 <Typography fontWeight={600} fontSize={'20px'}>
                   {name}
                 </Typography>
+                {showTooltip && <IconTooltip title={tooltipTitle} />}
                 {visibleToFunder !== undefined && (
                   <Typography
                     fontWeight={500}

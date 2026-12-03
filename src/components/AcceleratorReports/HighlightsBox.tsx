@@ -84,6 +84,8 @@ const HighlightsBox = (props: ReportBoxProps) => {
     <EditableReportBox
       anchorId='highlights'
       name={funderReportView ? '' : strings.HIGHLIGHTS}
+      tooltipTitle={strings.HIGHLIGHTS_TOOLTIP}
+      printMode={printMode}
       canEdit={!!canEdit}
       editing={isEditing}
       onEdit={setInternalEditingTrue}

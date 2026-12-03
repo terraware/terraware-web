@@ -124,8 +124,18 @@ const ChallengeMitigationPlan = ({
 };
 
 const ChallengesMitigationBox = (props: ReportBoxProps) => {
-  const { report, projectId, isConsoleView, onChange, editing, onEditChange, canEdit, funderReportView, validate } =
-    props;
+  const {
+    report,
+    projectId,
+    isConsoleView,
+    onChange,
+    editing,
+    onEditChange,
+    canEdit,
+    funderReportView,
+    printMode,
+    validate,
+  } = props;
   const [internalEditing, setInternalEditing, setInternalEditingTrue] = useBoolean(false);
   const [challengeMitigations, setChallengeMitigations] = useState<ChallengeMitigation[]>(report?.challenges || []);
   const [validateFields, setValidateFields] = useState<boolean>(false);
@@ -239,6 +249,8 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
     <EditableReportBox
       anchorId='challenges'
       name={strings.CHALLENGES_AND_MITIGATION_PLAN}
+      tooltipTitle={strings.CHALLENGES_AND_MITIGATION_PLAN_TOOLTIP}
+      printMode={printMode}
       canEdit={!!canEdit}
       editing={isEditing}
       onEdit={setInternalEditingTrue}

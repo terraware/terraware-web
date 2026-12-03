@@ -16,7 +16,8 @@ import { ReportBoxProps } from './ReportBox';
 const textAreaStyles = { textarea: { height: '120px' } };
 
 const FinancialSummariesBox = (props: ReportBoxProps) => {
-  const { report, projectId, isConsoleView, onChange, editing, onEditChange, canEdit, funderReportView } = props;
+  const { report, projectId, isConsoleView, onChange, editing, onEditChange, canEdit, funderReportView, printMode } =
+    props;
   const [internalEditing, setInternalEditing, setInternalEditingTrue] = useBoolean(false);
   const [financialSummaries, setFinancialSummaries] = useState<string | undefined>(report?.financialSummaries);
   const [reviewReport, reviewReportResponse] = useReviewAcceleratorReportMutation();
@@ -71,6 +72,8 @@ const FinancialSummariesBox = (props: ReportBoxProps) => {
     <EditableReportBox
       anchorId='financialSummaries'
       name={funderReportView ? '' : strings.FINANCIAL_SUMMARIES}
+      tooltipTitle={strings.FINANCIAL_SUMMARIES_TOOLTIP}
+      printMode={printMode}
       canEdit={!!canEdit}
       editing={isEditing}
       onEdit={setInternalEditingTrue}
