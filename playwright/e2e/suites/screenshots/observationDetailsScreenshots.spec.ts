@@ -82,8 +82,13 @@ test.describe('ObservationDetailsScreenshots', () => {
 
       await waitForMapIdle(page);
 
-      // Toggle the survival rate layer on via the map legend
-      await page.locator('.map-container').getByRole('checkbox').click();
+      // Toggle the survival rate layer on via the map legend. Each legend section is a header row
+      // holding its title and its own switch, so scope to the one the screenshot is about.
+      await page
+        .locator('.map-container')
+        .getByRole('button', { name: /Survival Rate/ })
+        .getByRole('switch')
+        .click();
       await waitForMapIdle(page);
 
       await expect(page.locator('.map-container').first()).toHaveScreenshot(
