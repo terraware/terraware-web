@@ -24,7 +24,7 @@ import {
   indicatorTypeOptions,
 } from './EditCommonIndicatorModal';
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
-import { IndicatorCheckboxLabel, useIndicatorFieldTooltips } from './indicatorFieldTooltips';
+import { IndicatorCheckboxLabel, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 
 export interface AddIndicatorModalProps {
   onClose: () => void;
@@ -40,7 +40,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
   const projectId = participantProjectId ?? Number(pathParams.projectId);
   const [validate, setValidate] = useState(false);
   const [commonSelected, setCommonSelected] = useState(false);
-  const tooltips = useIndicatorFieldTooltips();
+  const fieldTooltip = useIndicatorFieldTooltip();
   const isCommon = !isParticipant && commonSelected;
 
   const { data: projectResponse } = useGetProjectQuery(projectId, { skip: isParticipant });
@@ -190,7 +190,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                     id='refId'
                     label={strings.REF_ID}
                     onChange={onChangeCallback('refId')}
-                    tooltipTitle={tooltips.refId}
+                    tooltipTitle={fieldTooltip(strings.REF_ID_TOOLTIP)}
                     type='text'
                     value={newIndicator.refId}
                   />
@@ -224,13 +224,18 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                   options={classIdOptions()}
                   required
                   selectedValue={newIndicator.classId}
-                  tooltipTitle={tooltips.classId}
+                  tooltipTitle={fieldTooltip(strings.IS_CUMULATIVE_TOOLTIP)}
                 />
               </Grid>
               <Grid size={4} alignContent='center'>
                 <Checkbox
                   id='isDecimal'
-                  label={<IndicatorCheckboxLabel label={strings.IS_DECIMAL} tooltipTitle={tooltips.isDecimal} />}
+                  label={
+                    <IndicatorCheckboxLabel
+                      label={strings.IS_DECIMAL}
+                      tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
+                    />
+                  }
                   name='isDecimal'
                   onChange={(value) => onChangeCallback('precision')(value ? 2 : 0)}
                   value={newIndicator.precision === 2}
@@ -241,7 +246,12 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                   <Grid size={4}>
                     <Checkbox
                       id='active'
-                      label={<IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={tooltips.active} />}
+                      label={
+                        <IndicatorCheckboxLabel
+                          label={strings.ACTIVE}
+                          tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)}
+                        />
+                      }
                       name='active'
                       onChange={onChangeCallback('active')}
                       value={newIndicator.active}
@@ -268,7 +278,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                   options={indicatorComponentOptions()}
                   required
                   selectedValue={newIndicator.category}
-                  tooltipTitle={tooltips.category}
+                  tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
                 />
               </Grid>
               <Grid size={4}>
@@ -280,7 +290,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                   options={indicatorTypeOptions()}
                   required
                   selectedValue={newIndicator.level}
-                  tooltipTitle={tooltips.level}
+                  tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
                 />
               </Grid>
               <Grid size={4}>
@@ -291,7 +301,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                   onChange={onChangeCallback('frequency')}
                   options={frequencyOptions()}
                   selectedValue={newIndicator.frequency}
-                  tooltipTitle={tooltips.frequency}
+                  tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
                 />
               </Grid>
               {!isCommon && (
@@ -300,7 +310,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                     id='primaryDataSource'
                     label={strings.PRIMARY_DATA_SOURCE}
                     onChange={onChangeCallback('primaryDataSource')}
-                    tooltipTitle={tooltips.primaryDataSource}
+                    tooltipTitle={fieldTooltip(strings.PRIMARY_DATA_SOURCE_TOOLTIP)}
                     type='text'
                     value={newIndicator.primaryDataSource}
                   />

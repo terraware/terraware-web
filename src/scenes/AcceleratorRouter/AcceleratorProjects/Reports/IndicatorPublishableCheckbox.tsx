@@ -5,13 +5,13 @@ import { Checkbox } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
 
-import { IndicatorCheckboxLabel, useIndicatorFieldTooltips } from './indicatorFieldTooltips';
+import { IndicatorCheckboxLabel, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 
 type Props = Pick<React.ComponentProps<typeof Checkbox>, 'onChange' | 'value'> & { readOnly: boolean };
 
 export default function IndicatorPublishableCheckbox({ onChange, readOnly, value }: Props): JSX.Element {
   const { strings } = useLocalization();
-  const tooltips = useIndicatorFieldTooltips();
+  const fieldTooltip = useIndicatorFieldTooltip();
   return (
     <Checkbox
       disabled={readOnly}
@@ -30,7 +30,7 @@ export default function IndicatorPublishableCheckbox({ onChange, readOnly, value
               strings.PUBLISH_TO_FUNDER_PORTAL
             )
           }
-          tooltipTitle={tooltips.isPublishable}
+          tooltipTitle={fieldTooltip(strings.PUBLISH_TO_FUNDER_PORTAL_TOOLTIP)}
         />
       }
       name='isPublishable'

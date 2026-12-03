@@ -22,7 +22,7 @@ import {
   indicatorTypeOptions,
 } from './EditCommonIndicatorModal';
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
-import { IndicatorCheckboxLabel, useIndicatorFieldTooltips } from './indicatorFieldTooltips';
+import { IndicatorCheckboxLabel, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 
 export interface EditProjectIndicatorModalProps {
   onClose: () => void;
@@ -40,7 +40,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
   const isParticipant = participantProjectId !== undefined;
   const projectId = participantProjectId ?? Number(pathParams.projectId);
   const [validate, setValidate] = useState(false);
-  const tooltips = useIndicatorFieldTooltips();
+  const fieldTooltip = useIndicatorFieldTooltip();
 
   const [updateProjectIndicator, updateProjectIndicatorResponse] = useUpdateProjectSpecificIndicatorMutation();
   const [record, , , onChangeCallback] = useForm<ExistingProjectIndicatorPayload>(projectIndicator);
@@ -112,7 +112,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               id='refId'
               label={strings.REF_ID}
               onChange={onChangeCallback('refId')}
-              tooltipTitle={tooltips.refId}
+              tooltipTitle={fieldTooltip(strings.REF_ID_TOOLTIP)}
               type='text'
               value={record.refId}
             />
@@ -145,13 +145,18 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               options={classIdOptions()}
               required
               selectedValue={record.classId}
-              tooltipTitle={tooltips.classId}
+              tooltipTitle={fieldTooltip(strings.IS_CUMULATIVE_TOOLTIP)}
             />
           </Grid>
           <Grid size={4} alignContent='center'>
             <Checkbox
               id='isDecimal'
-              label={<IndicatorCheckboxLabel label={strings.IS_DECIMAL} tooltipTitle={tooltips.isDecimal} />}
+              label={
+                <IndicatorCheckboxLabel
+                  label={strings.IS_DECIMAL}
+                  tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
+                />
+              }
               name='isDecimal'
               onChange={(value) => onChangeCallback('precision')(value ? 2 : 0)}
               value={record.precision === 2}
@@ -160,7 +165,9 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
           <Grid size={4}>
             <Checkbox
               id='active'
-              label={<IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={tooltips.active} />}
+              label={
+                <IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)} />
+              }
               name='active'
               onChange={onChangeCallback('active')}
               value={record.active}
@@ -185,7 +192,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               options={indicatorComponentOptions()}
               required
               selectedValue={record.category}
-              tooltipTitle={tooltips.category}
+              tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
             />
           </Grid>
           <Grid size={4}>
@@ -197,7 +204,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               options={indicatorTypeOptions()}
               required
               selectedValue={record.level}
-              tooltipTitle={tooltips.level}
+              tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
             />
           </Grid>
           <Grid size={4}>
@@ -208,7 +215,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               onChange={onChangeCallback('frequency')}
               options={frequencyOptions()}
               selectedValue={record.frequency}
-              tooltipTitle={tooltips.frequency}
+              tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
             />
           </Grid>
           <Grid size={4}>
@@ -216,7 +223,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               id='primaryDataSource'
               label={strings.PRIMARY_DATA_SOURCE}
               onChange={onChangeCallback('primaryDataSource')}
-              tooltipTitle={tooltips.primaryDataSource}
+              tooltipTitle={fieldTooltip(strings.PRIMARY_DATA_SOURCE_TOOLTIP)}
               type='text'
               value={record.primaryDataSource}
             />

@@ -24,7 +24,7 @@ import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
-import { IndicatorCheckboxLabel, useIndicatorFieldTooltips } from './indicatorFieldTooltips';
+import { IndicatorCheckboxLabel, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 
 export interface EditAutoCalculatedIndicatorModalProps {
   onClose: () => void;
@@ -46,7 +46,7 @@ export default function EditAutoCalculatedIndicatorModal({
 
   const { data: projectResponse } = useGetProjectQuery(projectId);
   const projectName = projectResponse?.project.name ?? '';
-  const tooltips = useIndicatorFieldTooltips();
+  const fieldTooltip = useIndicatorFieldTooltip();
 
   const [updateIndicator, updateIndicatorResponse] = useUpdateProjectAutoCalculatedIndicatorMutation();
   const [record, , , onChangeCallback] = useForm<ProjectAutoCalculatedIndicatorSettingsPayload>({
@@ -119,7 +119,7 @@ export default function EditAutoCalculatedIndicatorModal({
               id='refId'
               label={strings.REF_ID}
               onChange={onChangeCallback('refId')}
-              tooltipTitle={tooltips.refId}
+              tooltipTitle={fieldTooltip(strings.REF_ID_TOOLTIP)}
               type='text'
               value={record.refId}
             />
@@ -129,7 +129,7 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='primaryDataSource'
               label={strings.PRIMARY_DATA_SOURCE}
-              tooltipTitle={tooltips.primaryDataSource}
+              tooltipTitle={fieldTooltip(strings.PRIMARY_DATA_SOURCE_TOOLTIP)}
               type='text'
               value={autoCalculatedIndicator.primaryDataSource ?? strings.TW_DATA}
             />
@@ -137,7 +137,9 @@ export default function EditAutoCalculatedIndicatorModal({
           <Grid size={6}>
             <Checkbox
               id='active'
-              label={<IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={tooltips.active} />}
+              label={
+                <IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)} />
+              }
               name='active'
               onChange={onChangeCallback('active')}
               value={record.active}
@@ -202,7 +204,7 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='classId'
               label={strings.IS_CUMULATIVE}
-              tooltipTitle={tooltips.classId}
+              tooltipTitle={fieldTooltip(strings.IS_CUMULATIVE_TOOLTIP)}
               type='text'
               value={indicatorClassLabel(autoCalculatedIndicator.classId, strings)}
             />
@@ -211,7 +213,12 @@ export default function EditAutoCalculatedIndicatorModal({
             <Checkbox
               disabled
               id='isDecimal'
-              label={<IndicatorCheckboxLabel label={strings.IS_DECIMAL} tooltipTitle={tooltips.isDecimal} />}
+              label={
+                <IndicatorCheckboxLabel
+                  label={strings.IS_DECIMAL}
+                  tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
+                />
+              }
               name='isDecimal'
               onChange={() => undefined}
               value={autoCalculatedIndicator.precision === 2}
@@ -225,7 +232,7 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='category'
               label={strings.CATEGORY}
-              tooltipTitle={tooltips.category}
+              tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
               type='text'
               value={indicatorCategoryLabel(autoCalculatedIndicator.category, strings)}
             />
@@ -235,7 +242,7 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='level'
               label={strings.INDICATOR_LEVEL}
-              tooltipTitle={tooltips.level}
+              tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
               type='text'
               value={indicatorLevelLabel(autoCalculatedIndicator.level, strings)}
             />
@@ -245,7 +252,7 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='frequency'
               label={strings.FREQUENCY_OF_REPORTING}
-              tooltipTitle={tooltips.frequency}
+              tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
               type='text'
               value={indicatorFrequencyLabel(autoCalculatedIndicator.frequency, strings)}
             />
