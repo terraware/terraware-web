@@ -368,6 +368,7 @@ CHANGE_TREE_SPECIES_MESSAGE,L’arbre {0} sera enregistré comme {1}. Ses mesure
 CHANGE_TREE_SPECIES_MESSAGE_TRUNKS,L’arbre {0} sera enregistré comme {1}. Cela s’applique à ses {2} troncs. Leurs mesures restent inchangées.,41f4c47d
 CHANGES,Changements,47809a57
 CHANGES_SAVED,Changements sauvés !,709a9559
+CHANGES_START_WITH_THE_NEXT_OBSERVATION,Les modifications prendront effet lors de la prochaine observation. Les observations en cours ne sont pas affectées.,c30137fd
 CHECK_DATE,Date de contrôle,2e9f3043
 CHECK_DATE_REQUIRED,Date de vérification *,f21d44e5
 CHECK_IN,Vérifier,1b4b654e
@@ -1786,6 +1787,8 @@ PLOT_TOTAL_PLANTS_TOOLTIP,"Plantes totales correspond au nombre total de plantes
 PLOT_TYPE,Type de parcelle,4b579233
 PLOTS,Parcelles,1137d7eb
 PLOTS_AD_HOC,Parcelles ad hoc,104e30b2
+PLOTS_AFTER,Parcelles après,d0bfb6b4
+PLOTS_BEFORE,Parcelles avant,6cddae1e
 PLOTS_PERMANENT,Placettes permanentes,d06e9f3a
 PLOTS_SIZE_NOTE,*Données collectées avec des parcelles de 25x25 m,1c6249f4
 PLOTS_TEMPORARY,Placettes temporaires,7d9bceab
@@ -2102,6 +2105,7 @@ REVIEW_APPLICATION_COMPLETE,Veuillez passer en revue toutes vos questions avant 
 REVIEW_APPLICATION_INCOMPLETE,Vous devez remplir toutes les sections avant de pouvoir soumettre votre candidature à notre équipe d'accélérateurs.,72dfa69f
 REVIEW_APPLICATION_STATUS_TEXT,Les exigences pour {0} sont {1},c2e62252
 REVIEW_PENDING_REQUESTS_DESCRIPTION,Examinez les demandes en attente pour les dates de plantation et enregistrez les retraits pour les satisfaire.,a1dc2166
+REVIEW_PRECISION_CHANGES,Examiner les modifications de précision,84739691
 REVIEW_YOUR_ACCOUNT_SETTING,Voir les paramètres de votre compte,26593a52
 REVIEW_YOUR_APPLICATION,Examiner votre demande,a364de57
 REVIEW_YOUR_ORGANIZATION_SETTING,Voir les paramètres de votre organisation,49991b07
@@ -2648,6 +2652,7 @@ THIS_MODULE_CONTAINS,Ce module contient :,7982e848
 THIS_PERSON,cette personne,7e1c4412
 THIS_PROJECT_HAS_NO_ACTIVITIES,Ce projet n’a aucune activité,cb693792
 THIS_PROJECT_HAS_NO_REPORTS,Ce projet n’a aucun rapport,97212b08
+THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS,Cela remplace tous les paramètres de parcelle personnalisés ou directs par le niveau de précision sélectionné.,91b77955
 THIS_REPORT_HAS_BEEN_APPROVED,Ce rapport a été approuvé.,030064cb
 THIS_VIEW_SAVES,Cette vue enregistre,85bfa1dc
 THREATENED,Menacée,57ca76f3
