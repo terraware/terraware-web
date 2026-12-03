@@ -9,12 +9,12 @@ export type ObservationDateErrors = {
 
 export const getObservationStartDateBounds = () => {
   const min = DateTime.now().startOf('day');
-  return { min, max: min.plus({ years: 1 }) };
+  return { min, max: min.plus({ years: 1 }).startOf('day') };
 };
 
 export const getObservationEndDateBounds = (start: DateTime) => ({
-  min: start.plus({ days: 1 }),
-  max: start.plus({ months: 2 }),
+  min: start.plus({ days: 1 }).startOf('day'),
+  max: start.plus({ months: 2 }).startOf('day'),
 });
 
 const getObservationDateErrors = (startDate?: string, endDate?: string, showReason = false): ObservationDateErrors => {
