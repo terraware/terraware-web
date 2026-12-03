@@ -65,6 +65,10 @@ const PlotSettingsView = () => {
       ? [{ stratumId, ...selection }]
       : [];
   });
+  const visibleEdits =
+    perStratum && edits && stratumChanges
+      ? Object.fromEntries(stratumChanges.map(({ stratumId }) => [stratumId, edits[stratumId]]))
+      : undefined;
   const siteChange: PreviewPlotSettingsApiArg | undefined =
     settings && siteLevel && (siteLevel !== settings.defaultPlotPrecisionLevel || hasOverrides)
       ? {
@@ -247,7 +251,7 @@ const PlotSettingsView = () => {
             </RadioGroup>
             <StratumPlotSettingsTable
               strata={settings.strata}
-              drafts={perStratum ? edits : undefined}
+              drafts={visibleEdits}
               onEdit={canEdit && perStratum ? openStratumEditor : undefined}
               siteDefault={canEdit && !perStratum ? settings.defaultPlotPrecisionLevel : undefined}
             />

@@ -11,6 +11,7 @@ import {
   PlotSelectionSettingPayload,
   PlotSettingPreviewPayload,
   PlotSettingsResponsePayload,
+  SimpleErrorResponsePayload,
   UpdateStratumPlotSettingPayload,
   usePreviewPlotSettingsQuery,
 } from 'src/queries/generated/plotSettings';
@@ -21,6 +22,7 @@ import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSetting
 const levels: PlotPrecisionLevel[] = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
 const confidenceLevels = [70, 80, 90, 95, 99] as const;
 const stratumOptions = [...levels, 'Custom'] as const;
+const maxTotalPlots = 10000;
 
 const parsePercentage = (value: string, min: number, max: number) => {
   const parsed = /^\d+([.,]\d)?$/.test(value) ? Number(value.replace(',', '.')) : NaN;
@@ -87,7 +89,8 @@ const PlotPrecisionDialog = ({
     stratumId !== undefined && initialSetting?.mode === 'Custom' ? 'Custom' : initialLevel
   );
   const [confidence, setConfidence] = useState(
-    confidenceLevels.find((option) => option === initialSetting?.confidenceLevel) ?? 90
+    confidenceLevels.find((option) => option === initialSetting?.confidenceLevel) ??
+      (initialSetting?.mode === 'Custom' ? undefined : 90)
   );
   const [inputs, setInputs] = useState({
     margin: String(initialSetting?.targetMarginOfError ?? 15),
@@ -116,7 +119,7 @@ const PlotPrecisionDialog = ({
   const custom = selectedOption === 'Custom';
   const liveSetting = useMemo<PlotPrecisionSelection['setting'] | undefined>(
     () =>
-      custom && margin !== undefined && variability !== undefined
+      custom && confidence !== undefined && margin !== undefined && variability !== undefined
         ? { mode: 'Custom', confidenceLevel: confidence, targetMarginOfError: margin, variability }
         : undefined,
     [confidence, custom, margin, variability]
@@ -132,6 +135,7 @@ const PlotPrecisionDialog = ({
   });
   const {
     currentData: liveData,
+    error: liveQueryError,
     isError: liveError,
     isFetching: liveFetching,
     refetch: refetchLive,
@@ -153,12 +157,20 @@ const PlotPrecisionDialog = ({
     void refetchLive();
   }, [refetchLive]);
 
+  const liveErrorMessage =
+    liveQueryError && 'status' in liveQueryError && liveQueryError.status === 400
+      ? (liveQueryError.data as SimpleErrorResponsePayload | undefined)?.error?.message
+      : undefined;
+  const exceedsPlotLimit =
+    liveErrorMessage === 'Permanent plot count must not exceed 10000' ||
+    liveErrorMessage === 'Temporary plot count must not exceed 10000' ||
+    liveErrorMessage === 'Calculated plot counts exceed supported limits';
   const scopedStrata = data?.strata.filter((stratum) => stratumId === undefined || stratum.stratumId === stratumId);
   const liveCounts = liveData?.strata
     .find((stratum) => stratum.stratumId === stratumId)
     ?.settings.find(({ observationType }) => observationType === 'Monitoring')?.proposed;
   const hasAvailableCounts = custom
-    ? !!liveSetting && !liveFetching && hasPlotCounts(liveCounts)
+    ? !!liveSetting && !liveFetching && !liveError && hasPlotCounts(liveCounts)
     : scopedStrata &&
       (stratumId === undefined || scopedStrata.length > 0) &&
       scopedStrata.every((stratum) =>
@@ -204,7 +216,7 @@ const PlotPrecisionDialog = ({
       title={title}
       middleButtons={[
         <Button key='cancel' label={strings.CANCEL} onClick={onClose} priority='secondary' />,
-        isError || liveError ? (
+        isError || (liveError && !exceedsPlotLimit) ? (
           <Button key='retry' label={strings.RETRY} onClick={isError ? loadPreview : loadLivePreview} />
         ) : (
           <Button key='select' label={strings.SELECT_BUTTON} onClick={applyOption} disabled={!hasAvailableCounts} />
@@ -351,7 +363,7 @@ const PlotPrecisionDialog = ({
             label={strings.CONFIDENCE_LEVEL}
             onChange={changeConfidence}
             options={confidenceLevels.map((value) => ({ value: String(value), label: percent.format(value / 100) }))}
-            selectedValue={String(confidence)}
+            selectedValue={confidence === undefined ? undefined : String(confidence)}
           />
           <TextField
             label={strings.MARGIN_OF_ERROR_PERCENT}
@@ -384,7 +396,17 @@ const PlotPrecisionDialog = ({
               )}
             </Typography>
           )}
-          {liveError && <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />}
+          {liveError && (
+            <Message
+              body={
+                exceedsPlotLimit
+                  ? strings.formatString(strings.TOTAL_PLOTS_CANNOT_EXCEED_X, maxTotalPlots.toLocaleString(locale))
+                  : strings.SOMETHING_WENT_WRONG
+              }
+              priority='critical'
+              type='page'
+            />
+          )}
         </Box>
       )}
     </DialogBox>

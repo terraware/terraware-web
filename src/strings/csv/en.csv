@@ -2764,6 +2764,7 @@ TOTAL_PLANTS_PLANTED_HELPER_TEXT,Species not classified as “trees” in the sp
 TOTAL_PLANTS_PLANTED_REQUIRED,Total Plants Planted *,
 TOTAL_PLANTS_PLANTED_ROLLED_UP_TOOLTIP,Total number of plants planted in all of the Planting Sites associated with the Project,
 TOTAL_PLANTS_PLANTED_TOOLTIP,Total plants planted is the total number of plants reported as planted as of the latest withdrawal.,
+TOTAL_PLOTS_CANNOT_EXCEED_X,The total plot count cannot exceed {0}.,
 TOTAL_QUANTITY,Total Quantity,
 TOTAL_QUANTITY_MOVED,Total Quantity Moved,
 TOTAL_READY_TO_PLANT_QUANTITY,Total Ready to Plant Quantity,

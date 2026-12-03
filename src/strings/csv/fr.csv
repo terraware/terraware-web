@@ -2763,6 +2763,7 @@ TOTAL_PLANTS_PLANTED_HELPER_TEXT,Espèces non classées comme « arbres » dans 
 TOTAL_PLANTS_PLANTED_REQUIRED,Nombre total de plantes plantées*,4ab67968
 TOTAL_PLANTS_PLANTED_ROLLED_UP_TOOLTIP,Nombre total de plantes mises en terre dans tous les sites de plantation associés au projet,4b0af1bf
 TOTAL_PLANTS_PLANTED_TOOLTIP,Le nombre total de plantes plantées est le nombre total de plantes déclarées comme étant plantées lors du dernier retrait.,f7574f5a
+TOTAL_PLOTS_CANNOT_EXCEED_X,Le nombre total de placettes ne peut pas dépasser {0}.,9ac897b1
 TOTAL_QUANTITY,Quantité totale,cdf71c19
 TOTAL_QUANTITY_MOVED,Quantité totale déplacée,692dd6b4
 TOTAL_READY_TO_PLANT_QUANTITY,Quantité totale de plantes prêtes à être plantées,e0ffa330

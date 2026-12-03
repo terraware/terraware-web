@@ -2764,6 +2764,7 @@ TOTAL_PLANTS_PLANTED_HELPER_TEXT,"Especies no clasificadas como ""árboles"" en 
 TOTAL_PLANTS_PLANTED_REQUIRED,Plantas plantadas en total*,4ab67968
 TOTAL_PLANTS_PLANTED_ROLLED_UP_TOOLTIP,Número total de plantas sembradas en todos los lugares de plantación relacionados con el proyecto,4b0af1bf
 TOTAL_PLANTS_PLANTED_TOOLTIP,Las plantas plantadas en total son el número total de plantas registradas como plantadas desde la última recogida.,f7574f5a
+TOTAL_PLOTS_CANNOT_EXCEED_X,El conteo total de parcelas no puede exceder {0}.,9ac897b1
 TOTAL_QUANTITY,Cantidad total,cdf71c19
 TOTAL_QUANTITY_MOVED,Cantidad total de movidos,692dd6b4
 TOTAL_READY_TO_PLANT_QUANTITY,Cantidad total lista para plantar,e0ffa330
