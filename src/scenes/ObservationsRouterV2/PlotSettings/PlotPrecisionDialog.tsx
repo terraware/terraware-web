@@ -3,7 +3,6 @@ import React, { useCallback, useId, useState } from 'react';
 import { Box, Radio, RadioGroup, Typography } from '@mui/material';
 import { Button, DialogBox, Icon, Message } from '@terraware/web-components';
 
-import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
 import {
   PlotCountsPreviewPayload,
@@ -12,7 +11,6 @@ import {
   usePreviewPlotSettingsQuery,
 } from 'src/queries/generated/plotSettings';
 
-import PlotPrecisionReview from './PlotPrecisionReview';
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
 const levels: PlotPrecisionLevel[] = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
@@ -29,10 +27,12 @@ type Props = {
   siteId: number;
   siteName: string;
   settings: PlotSettingsResponsePayload;
+  initialLevel: PlotPrecisionLevel;
   onClose: () => void;
+  onSelect: (level: PlotPrecisionLevel) => void;
 };
 
-const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => {
+const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, onClose, onSelect }: Props) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
   const labels = usePlotPrecisionLabels();
@@ -44,7 +44,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
     [strings.THE_MATH, strings.PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE],
   ];
   const radioId = useId();
-  const [level, setLevel] = useState(settings.defaultPlotPrecisionLevel);
+  const [level, setLevel] = useState(initialLevel);
   const selectLevel = useCallback((_event: React.ChangeEvent<HTMLInputElement>, value: string) => {
     const selectedLevel = levels.find((option) => option === value);
     if (selectedLevel) {
@@ -59,76 +59,15 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
     id: siteId,
     updatePlotSettingsRequestPayload: { defaultPlotPrecisionLevel: settings.defaultPlotPrecisionLevel },
   });
-  const [
-    previewChange,
-    { data: review, originalArgs: reviewedChange, isLoading: isPreparing, isError: reviewError, reset: resetReview },
-  ] = usePreviewPlotSettingsMutation();
-  const [updateSettings, { isLoading: isSaving, isError: saveError, reset: resetSave }] =
-    useUpdatePlotSettingsMutation();
-  const markSubmitted = useTrackModalAbandonment('plot_precision_edit', true);
-  const defaultPlotPrecisionLevel = settings.defaultPlotPrecisionLevel;
   const loadPreview = useCallback(() => {
     void refetch();
   }, [refetch]);
 
-  const hasChanges =
-    level !== defaultPlotPrecisionLevel ||
-    settings.strata.some(({ settings: stratumSettings }) =>
-      stratumSettings.some((setting) => setting.mode !== 'Precision Level' || setting.plotPrecisionLevel !== level)
-    );
   const hasAvailableCounts = data?.strata.every((stratum) =>
     stratum.settings.every((setting) => hasPlotCounts(getLevelCounts(setting, level)))
   );
-  const reviewChanges = useCallback(() => {
-    void previewChange({
-      id: siteId,
-      updatePlotSettingsRequestPayload: {
-        defaultPlotPrecisionLevel: level,
-        strata: settings.strata.map(({ stratumId }) => ({
-          stratumId,
-          mode: 'Precision Level',
-          plotPrecisionLevel: level,
-        })),
-      },
-    });
-  }, [level, previewChange, settings.strata, siteId]);
-
-  const backToPicker = useCallback(() => {
-    resetSave();
-    resetReview();
-  }, [resetReview, resetSave]);
-
-  const confirm = useCallback(() => {
-    if (reviewedChange) {
-      void updateSettings(reviewedChange).then((result) => {
-        if ('data' in result) {
-          markSubmitted();
-          onClose();
-        }
-      });
-    }
-  }, [markSubmitted, onClose, reviewedChange, updateSettings]);
-
-  const pickerTitle = strings.formatString(strings.SET_PRECISION_FOR, siteName).toString();
-  if (review) {
-    return (
-      <DialogBox
-        onClose={isSaving ? undefined : onClose}
-        open
-        scrolled
-        size='medium'
-        title={strings.REVIEW_PRECISION_CHANGES}
-        middleButtons={[
-          <Button key='back' label={strings.BACK} onClick={backToPicker} priority='secondary' disabled={isSaving} />,
-          <Button key='confirm' label={strings.CONFIRM} onClick={confirm} disabled={isSaving} />,
-        ]}
-      >
-        <PlotPrecisionReview level={level} settings={settings} review={review} />
-        {saveError && <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />}
-        {isSaving && <Typography role='status'>{strings.LOADING}</Typography>}
-      </DialogBox>
-    );
-  }
+  const applyLevel = useCallback(() => onSelect(level), [level, onSelect]);
+  const title = strings.formatString(strings.SET_PRECISION_FOR, siteName).toString();
 
   return (
     <DialogBox
@@ -136,29 +75,22 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
       open
       scrolled
       size='x-large'
-      title={pickerTitle}
+      title={title}
       middleButtons={[
         <Button key='cancel' label={strings.CANCEL} onClick={onClose} priority='secondary' />,
         isError ? (
           <Button key='retry' label={strings.RETRY} onClick={loadPreview} />
         ) : (
-          <Button
-            key='review'
-            label={strings.REVIEW_PRECISION_CHANGES}
-            onClick={reviewChanges}
-            disabled={!hasAvailableCounts || !hasChanges || isPreparing}
-          />
+          <Button key='select' label={strings.SELECT_BUTTON} onClick={applyLevel} disabled={!hasAvailableCounts} />
         ),
       ]}
     >
-      {reviewError && <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />}
-      {isPreparing && <Typography role='status'>{strings.LOADING}</Typography>}
       {isError ? (
         <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />
       ) : !data ? (
         <Typography role='status'>{strings.LOADING}</Typography>
       ) : (
-        <RadioGroup aria-label={pickerTitle} onChange={selectLevel} value={level} sx={{ gap: 2 }}>
+        <RadioGroup aria-label={title} onChange={selectLevel} value={level} sx={{ gap: 2 }}>
           {levels.map((option) => {
             const selected = option === level;
             const labelId = `${radioId}-${option.replace(' ', '-')}`;
@@ -191,15 +123,10 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                   justifyContent='space-between'
                   gap={1}
                   padding={2}
-                  sx={{ cursor: isPreparing ? 'default' : 'pointer' }}
+                  sx={{ cursor: 'pointer' }}
                 >
                   <Box component='span' display='flex' alignItems='center' gap={1}>
-                    <Radio
-                      disabled={isPreparing}
-                      value={option}
-                      slotProps={{ input: { 'aria-labelledby': labelId } }}
-                      sx={{ padding: 0 }}
-                    />
+                    <Radio value={option} slotProps={{ input: { 'aria-labelledby': labelId } }} sx={{ padding: 0 }} />
                     <Typography component='span' id={labelId} fontWeight={selected ? 600 : 400}>
                       {labels[option]}
                     </Typography>

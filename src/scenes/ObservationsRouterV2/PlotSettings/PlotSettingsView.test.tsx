@@ -210,18 +210,37 @@ describe('Assigned Plot Settings', () => {
     });
     const failedWrites = captureRequests('put', settingsUrl, {}, 500);
     const { user } = renderFlow(settingsPath, 'Admin');
-    await user.click(await screen.findByRole('button', { name: strings.EDIT_PRECISION }));
+    const edit = await screen.findByRole('button', { name: strings.EDIT_PRECISION });
+    const save = screen.getByRole('button', { name: strings.SAVE });
+    expect(save).toBeDisabled();
+    await user.click(edit);
     const dialog = within(await screen.findByRole('dialog'));
     await user.click(await dialog.findByRole('radio', { name: strings.VERY_HIGH }));
-    expect(dialog.getByRole('button', { name: strings.REVIEW_PRECISION_CHANGES })).toBeDisabled();
+    const select = dialog.getByRole('button', { name: strings.SELECT_BUTTON });
+    expect(select).toBeDisabled();
     expect(previews).toHaveLength(1);
 
     await user.click(dialog.getByRole('radio', { name: strings.HIGH }));
-    await user.click(dialog.getByRole('button', { name: strings.REVIEW_PRECISION_CHANGES }));
+    await user.click(select);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText(strings.HIGH)).toBeVisible();
+    expect(previews).toHaveLength(1);
+    expect(failedWrites).toHaveLength(0);
 
-    const summary = await dialog.findByRole('table', { name: strings.PLANT_MONITORING });
-    expect(dialog.getByText(strings.CHANGES_START_WITH_THE_NEXT_OBSERVATION)).toBeVisible();
-    expect(dialog.getByText(strings.THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: strings.CANCEL }));
+    expect(save).toBeDisabled();
+    expect(screen.getByText(strings.MEDIUM)).toBeVisible();
+    await user.click(edit);
+    const picker = within(await screen.findByRole('dialog'));
+    await user.click(await picker.findByRole('radio', { name: strings.HIGH }));
+    await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
+    expect(previews).toHaveLength(1);
+
+    await user.click(save);
+    const review = within(await screen.findByRole('dialog'));
+    const summary = await review.findByRole('table', { name: strings.PLANT_MONITORING });
+    expect(review.getByText(strings.CHANGES_START_WITH_THE_NEXT_OBSERVATION)).toBeVisible();
+    expect(review.getByText(strings.THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS)).toBeVisible();
     for (const name of names) {
       const row = within(within(summary).getByRole('row', { name: new RegExp(name) }));
       expect(row.getByText('7')).toBeVisible();
@@ -229,13 +248,13 @@ describe('Assigned Plot Settings', () => {
     }
     expect(failedWrites).toHaveLength(0);
 
-    await user.click(dialog.getByRole('button', { name: strings.CONFIRM }));
-    expect(await dialog.findByText(strings.SOMETHING_WENT_WRONG)).toBeVisible();
+    await user.click(review.getByRole('button', { name: strings.CONFIRM }));
+    expect(await review.findByText(strings.SOMETHING_WENT_WRONG)).toBeVisible();
     expect(failedWrites).toHaveLength(1);
 
     const writes = captureRequests('put', settingsUrl, { defaultPlotPrecisionLevel: 'High' });
     mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'High', strata: [] });
-    await user.click(dialog.getByRole('button', { name: strings.CONFIRM }));
+    await user.click(review.getByRole('button', { name: strings.CONFIRM }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await screen.findByText(strings.HIGH)).toBeInTheDocument();
     expect(writes).toHaveLength(1);
