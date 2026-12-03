@@ -9,7 +9,11 @@ import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization, useOrganization } from 'src/providers';
-import { PreviewPlotSettingsApiArg, useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
+import {
+  PlotSelectionSettingPayload,
+  PreviewPlotSettingsApiArg,
+  useGetPlotSettingsQuery,
+} from 'src/queries/generated/plotSettings';
 
 import PlotPrecisionDialog, { PlotPrecisionSelection } from './PlotPrecisionDialog';
 import PlotPrecisionReview from './PlotPrecisionReview';
@@ -23,6 +27,27 @@ import usePlotSettingsAccess from './usePlotSettingsAccess';
 const scopeCardLabelSx = {
   cursor: 'pointer',
   '&::after': { content: '""', position: 'absolute', inset: 0 },
+};
+
+const matchesStratumDraft = (saved: PlotSelectionSettingPayload, edit: PlotPrecisionSelection['setting']) => {
+  if (saved.mode !== edit.mode) {
+    return false;
+  }
+  switch (edit.mode) {
+    case 'Precision Level':
+      return saved.plotPrecisionLevel === edit.plotPrecisionLevel;
+    case 'Custom':
+      return (
+        saved.confidenceLevel === edit.confidenceLevel &&
+        saved.targetMarginOfError === edit.targetMarginOfError &&
+        saved.variability === edit.variability
+      );
+    case 'Direct':
+      return saved.observationType === 'Baseline Survey'
+        ? saved.numPermanentPlots === 0 &&
+            saved.numTemporaryPlots === (edit.numPermanentPlots ?? 0) + (edit.numTemporaryPlots ?? 0)
+        : saved.numPermanentPlots === edit.numPermanentPlots && saved.numTemporaryPlots === edit.numTemporaryPlots;
+  }
 };
 
 const PlotSettingsView = () => {
@@ -89,16 +114,7 @@ const PlotSettingsView = () => {
   };
   const stratumChanges = settings?.strata.flatMap(({ stratumId, settings: saved }) => {
     const selection = edits?.[stratumId]?.setting;
-    return selection &&
-      !saved.every(
-        (setting) =>
-          setting.mode === selection.mode &&
-          (selection.mode === 'Custom'
-            ? setting.confidenceLevel === selection.confidenceLevel &&
-              setting.targetMarginOfError === selection.targetMarginOfError &&
-              setting.variability === selection.variability
-            : setting.plotPrecisionLevel === selection.plotPrecisionLevel)
-      )
+    return selection && !saved.every((setting) => matchesStratumDraft(setting, selection))
       ? [{ stratumId, ...selection }]
       : [];
   });
@@ -231,6 +247,7 @@ const PlotSettingsView = () => {
                     {strings.SITE_WIDE_DEFAULT}
                   </Typography>
                 )}
+                {canEdit && <Typography>{strings.APPLY_THE_SITE_PRECISION_TO_ALL_STRATA}</Typography>}
                 <Box display='flex' flexWrap='wrap' alignItems='center' gap={2}>
                   {canEdit && (
                     <Typography component='label' htmlFor={`${scopeId}-site`} sx={scopeCardLabelSx}>
@@ -289,6 +306,9 @@ const PlotSettingsView = () => {
                   >
                     {strings.SET_PRECISION_INDIVIDUALLY}
                   </Typography>
+                  {perStratum && (
+                    <Typography marginTop={1}>{strings.CHOOSE_A_LEVEL_CUSTOM_INPUTS_OR_PLOT_COUNTS}</Typography>
+                  )}
                 </Box>
               )}
             </RadioGroup>
