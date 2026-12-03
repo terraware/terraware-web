@@ -32,6 +32,7 @@ export type PageProps = {
   leftComponent?: JSX.Element;
   rightComponent?: React.ReactNode;
   title?: React.ReactNode;
+  titleComponent?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
   description?: string;
   descriptionStyle?: SxProps<Theme>;
   leftComponentGridSize?: number;
@@ -60,6 +61,7 @@ export default function Page({
   leftComponent,
   rightComponent,
   title,
+  titleComponent,
   description,
   descriptionStyle,
   leftComponentGridSize,
@@ -138,6 +140,7 @@ export default function Page({
               }}
             >
               <Typography
+                component={titleComponent ?? 'p'}
                 sx={{
                   paddingLeft: headerInset,
                   fontSize: '24px',

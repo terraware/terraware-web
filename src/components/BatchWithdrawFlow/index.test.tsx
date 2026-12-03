@@ -91,7 +91,11 @@ describe('BatchWithdrawFlow page frame', () => {
 
     renderWithProviders(<BatchWithdrawFlow batchIds={[10]} />);
 
-    expect(await screen.findByText(strings.WITHDRAW_FROM_BATCHES)).toBeInTheDocument();
+    // A heading, not just text: screen reader users reach the page title by heading navigation,
+    // and Page renders a string title as a paragraph unless the page opts into a heading.
+    const title = await screen.findByRole('heading', { name: strings.WITHDRAW_FROM_BATCHES });
+    expect(title.tagName).toBe('H2');
+
     expect(screen.getByRole('radio', { name: strings.DEAD })).toBeInTheDocument();
   });
 
@@ -106,7 +110,7 @@ describe('BatchWithdrawFlow page frame', () => {
 
     renderWithProviders(<BatchWithdrawFlow batchIds={[10]} />);
 
-    const title = await screen.findByText(strings.WITHDRAW_FROM_BATCHES);
+    const title = await screen.findByRole('heading', { name: strings.WITHDRAW_FROM_BATCHES });
     const row = title.parentElement?.parentElement as HTMLElement;
     const inset = parseInt(getComputedStyle(row).paddingLeft, 10) + parseInt(getComputedStyle(title).paddingLeft, 10);
 

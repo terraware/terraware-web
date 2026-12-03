@@ -265,6 +265,7 @@ export default function BatchWithdrawFlow(props: BatchWithdrawFlowProps): JSX.El
   return (
     <Page
       title={strings.WITHDRAW_FROM_BATCHES}
+      titleComponent='h2'
       titleContainerStyle={{ paddingX: 3 }}
       titleStyle={{ paddingLeft: 0 }}
       contentStyle={{ display: 'contents' }}
