@@ -57,7 +57,10 @@ type PlantDashboardMapProps = {
 const PlantDashboardMap = ({ plantingSiteId, projectId }: PlantDashboardMapProps): JSX.Element => {
   const { mapId, refreshToken, token } = useMapboxToken();
   const mapRef = useRef<MapRef | null>(null);
+  const [mapLoaded, setMapLoaded] = useState(false);
   const { fitBounds } = useMapUtils(mapRef);
+
+  const onMapLoad = useCallback(() => setMapLoaded(true), []);
 
   const [selectedFeature, setSelectedFeature] = useState<LayerFeature>();
   const { plantDrawerContent, plantDrawerHeader, plantDrawerSize, selectedPlants, selectPlants } = useMapPlantDrawer();
@@ -758,6 +761,12 @@ const PlantDashboardMap = ({ plantingSiteId, projectId }: PlantDashboardMapProps
   }, [fitBounds, plantingSite, plantingSiteId, projectPlantingSites]);
 
   useEffect(() => {
+    // fitBounds does nothing until the map exists, and none of the data below changes when it
+    // finishes loading, so without this the camera can be left on its opening view of the world.
+    if (!mapLoaded) {
+      return;
+    }
+
     if (plantingSiteHistory) {
       const points = plantingSiteHistory.boundary.coordinates
         .flat()
@@ -799,7 +808,7 @@ const PlantDashboardMap = ({ plantingSiteId, projectId }: PlantDashboardMapProps
         fitBounds(bbox);
       }
     }
-  }, [fitBounds, plantingSite, plantingSiteHistory, projectPlantingSites]);
+  }, [fitBounds, mapLoaded, plantingSite, plantingSiteHistory, projectPlantingSites]);
 
   return token ? (
     <MapComponent
@@ -815,6 +824,7 @@ const PlantDashboardMap = ({ plantingSiteId, projectId }: PlantDashboardMapProps
       mapMarkers={markers}
       mapRef={mapRef}
       nameTags={nameTags}
+      onMapLoad={onMapLoad}
       onTokenExpired={refreshToken}
       token={token}
       setDrawerOpen={setDrawerOpenCallback}
