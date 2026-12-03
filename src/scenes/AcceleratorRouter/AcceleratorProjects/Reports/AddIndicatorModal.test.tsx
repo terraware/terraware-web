@@ -17,6 +17,9 @@ const renderModal = (onClose = () => undefined) =>
 
 beforeEach(() => {
   mockGet('/build-version.txt');
+  // the indicator fields ask whether the reporting usability improvements are opted into
+  mockGet('/api/v1/users/me');
+  mockGet('/api/v1/users/me/preferences');
   mockGet('/api/v1/projects/7', { project: { id: 7, name: 'Brazil Biodiversity', organizationId: 1 } });
 });
 

@@ -19,6 +19,7 @@ import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
+import { IndicatorCheckboxLabel, useIndicatorFieldTooltips } from './indicatorFieldTooltips';
 
 export const indicatorComponentOptions = () => {
   return [
@@ -92,6 +93,7 @@ export default function EditCommonIndicatorModal({
   const [validate, setValidate] = useState(false);
   const [confirmDialogOpen, , openConfirmDialog, closeConfirmDialog] = useBoolean(false);
   const { activeLocale } = useLocalization();
+  const tooltips = useIndicatorFieldTooltips();
 
   const [updateCommonIndicator, updateCommonIndicatorResponse] = useUpdateProjectCommonIndicatorMutation();
 
@@ -220,6 +222,7 @@ export default function EditCommonIndicatorModal({
               id='refId'
               label={strings.REF_ID}
               onChange={onChangeCallback('refId')}
+              tooltipTitle={tooltips.refId}
               type='text'
               value={record.refId}
             />
@@ -229,6 +232,7 @@ export default function EditCommonIndicatorModal({
               id='primaryDataSource'
               label={strings.PRIMARY_DATA_SOURCE}
               onChange={onChangeCallback('primaryDataSource')}
+              tooltipTitle={tooltips.primaryDataSource}
               type='text'
               value={record.primaryDataSource}
             />
@@ -236,7 +240,7 @@ export default function EditCommonIndicatorModal({
           <Grid size={6}>
             <Checkbox
               id='active'
-              label={strings.ACTIVE}
+              label={<IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={tooltips.active} />}
               name='active'
               onChange={onChangeCallback('active')}
               value={record.active}
@@ -318,13 +322,14 @@ export default function EditCommonIndicatorModal({
               onChange={onChangeCallback('classId')}
               options={classIdOptions()}
               selectedValue={record.classId}
+              tooltipTitle={tooltips.classId}
             />
           </Grid>
           <Grid size={4} alignContent='center'>
             <Checkbox
               disabled={isParticipant}
               id='isDecimal'
-              label={strings.IS_DECIMAL}
+              label={<IndicatorCheckboxLabel label={strings.IS_DECIMAL} tooltipTitle={tooltips.isDecimal} />}
               name='isDecimal'
               onChange={(value) => onChangeCallback('precision')(value ? 2 : 0)}
               value={record.precision === 2}
@@ -343,6 +348,7 @@ export default function EditCommonIndicatorModal({
               options={indicatorComponentOptions()}
               required
               selectedValue={record.category}
+              tooltipTitle={tooltips.category}
             />
           </Grid>
           <Grid size={4}>
@@ -354,6 +360,7 @@ export default function EditCommonIndicatorModal({
               onChange={onChangeCallback('level')}
               options={indicatorTypeOptions()}
               selectedValue={record.level}
+              tooltipTitle={tooltips.level}
             />
           </Grid>
           <Grid size={4}>
@@ -365,6 +372,7 @@ export default function EditCommonIndicatorModal({
               onChange={onChangeCallback('frequency')}
               options={frequencyOptions()}
               selectedValue={record.frequency}
+              tooltipTitle={tooltips.frequency}
             />
           </Grid>
           {!isParticipant && (

@@ -54,6 +54,7 @@ ACTIVE_GROWTH_QUANTITY_CANNOT_BE_LESS_THAN_ZERO,La quantité de croissance activ
 ACTIVE_GROWTH_QUANTITY_REMAINING,Quantité de croissance active ({0} restant),66b0930c
 ACTIVE_GROWTH_QUANTITY_REQUIRED,Quantité de croissance active *,b8c156d3
 ACTIVE_GROWTH_SENTENCE_CASE,Croissance active,ea48e4db
+ACTIVE_TOOLTIP,Les indicateurs actifs apparaissent dans vos rapports. Désactivez cette option pour masquer un indicateur dans les rapports sans le supprimer.,bab08b59
 ACTIVITY,Activité,4e3914f0
 ACTIVITY_DELETED,Activité supprimée,e2df95fd
 ACTIVITY_LOG,Journal d'activité,112b2d64
@@ -342,6 +343,7 @@ CATALYTIC_CHECKBOX,L'assistance de Terraformation a joué un rôle de catalyseur
 CATALYTIC_DETAIL,Financement catalytique,829ae285
 CATALYTIC_DETAIL_INSTRUCTIONS,Veuillez indiquer si le soutien de Terraformation a joué un rôle de catalyseur dans l'obtention de financements ou de partenariats supplémentaires pour votre travail. Fournissez des détails dans la mesure du possible. (Un quart de page maximum.),d14625d1
 CATEGORY,Catégorie,d73c5b12
+CATEGORY_TOOLTIP,"La catégorie mesurée par cet indicateur : Objectifs du projet, Climat, Communauté ou Biodiversité.",743f02fe
 CERTIFICATION,Certification,706b15e5
 CHALLENGE,Défi,9a52c197
 CHALLENGES,Défis et revers,5fec3082
@@ -854,6 +856,7 @@ FREEZER_1,Congélateur 1,953b9b90
 FREEZER_2,Congélateur 2,8e57368e
 FREEZER_3,Congélateur 3,333c5d1e
 FREQUENCY_OF_REPORTING,Fréquence de rapport,8d823c4c
+FREQUENCY_OF_REPORTING_TOOLTIP,Fréquence à laquelle cet indicateur est mesuré. Cela ne modifie pas actuellement sa présence dans les rapports.,e8f624ed
 FRESH,Frais,79e86995
 FROM_GIS_DATABASE,(à partir de la base de données SIG),7b29f44f
 FROM_NURSERY,De : Pépinière,21226e82
@@ -991,6 +994,7 @@ INCOMPLETE,Incomplet,5f524fdf
 INCORRECT_EMAIL_FORMAT,Format d'e-mail incorrect.,19f1a8c9
 INDICATOR_CLASS,Classe d’indicateur,8c9d3791
 INDICATOR_LEVEL,Niveau d’indicateur,b128c992
+INDICATOR_LEVEL_TOOLTIP,Ce que cet indicateur suit. Processus : activités que vous réalisez. Résultat : livrables tangibles issus des activités. Effet : changements à court et moyen terme recherchés par les projets TF. Objectif : impact à long terme.,ad1f2f76
 INDICATOR_NAME,Nom de l’indicateur,0d8b0613
 INDICATOR_NOT_VISIBLE_TO_FUNDER,Indicateur non visible par le financeur,d8aea360
 INDICATOR_OVERWRITTEN_ORIGINAL_VALUE,Remplacé – valeur d'origine : {0},c504c96d
@@ -1043,7 +1047,9 @@ INVITATION_PENDING,Invitation en attente,6b64d319
 INVITE_FUNDER,Inviter le bailleur de fonds,d885523f
 INVITE_FUNDER_DESCRIPTION,Fournissez une adresse e-mail pour inviter un bailleur de fonds à accéder au portail des bailleurs de fonds sous cette entité de financement. Un e-mail d'invitation à créer un compte sera envoyé à l'adresse e-mail. Le prénom et le nom de famille seront fournis par le titulaire du compte.,306732c9
 IS_CUMULATIVE,Cumulatif ?,9aaf7449
+IS_CUMULATIVE_TOOLTIP,"Comment les valeurs s’additionnent au fil du temps. Non cumulatif : chaque valeur est indépendante chaque trimestre. Cumul annuel : les valeurs s’additionnent au sein de chaque année, puis sont réinitialisées au début de l’année suivante. Cumul total : les valeurs s’additionnent sur toute la durée du projet.",6261e50c
 IS_DECIMAL,Est décimal,c18644f0
+IS_DECIMAL_TOOLTIP,"Indique si les valeurs peuvent inclure des décimales (par exemple, 12,5). Désactivez cette option pour n’autoriser que les nombres entiers.",eceebfb5
 IS_THERE_WATER_IN_THIS_PLOT,Y a-t-il de l'eau dans cette parcelle ?,6fd4553f
 ISSUE,Sujet,5468a635
 IUCN_CRITICALLY_ENDANGERED,En danger critique d'extinction (CR),424daaa8
@@ -1781,6 +1787,7 @@ PREVIEW_HIGHLIGHTS,Aperçu des points forts,248bb9ae
 PREVIEW_WILL_DISPLAY_AFTER_SAVING,L’aperçu s’affichera après l’enregistrement,475b4844
 PREVIOUS_YEAR_CUMULATIVE_TOTAL,Total cumulatif de l’année précédente,e29d1c3c
 PRIMARY_DATA_SOURCE,Source de données principale,4ad95dc9
+PRIMARY_DATA_SOURCE_TOOLTIP,"Source des valeurs pour cet indicateur, comme Terraware, des enquêtes de terrain ou des dossiers de partenaires.",34b2d05c
 PRINT,Imprimer,bccc6ef2
 PRINT_REPORT,Imprimer / Enregistrer au format PDF,6fd7a26e
 PRINT_WINDOW_BLOCKED,La fenêtre contextuelle d'impression a été bloquée. Autorisez les fenêtres contextuelles pour ce site et réessayez.,3c1bbd57
@@ -1864,6 +1871,7 @@ PUBLISH,Publier,c1d4ecf7
 PUBLISH_ACTIVITY,Publier l’activité,a00f9120
 PUBLISH_ACTIVITY_MODAL_MESSAGE,Vous êtes sur le point de publier {0} de {1}. Êtes-vous sûr de vouloir continuer ?,6e0d670f
 PUBLISH_TO_FUNDER_PORTAL,Publier sur le portail des financeurs,ec2ddbec
+PUBLISH_TO_FUNDER_PORTAL_TOOLTIP,Indique si cet indicateur est partagé avec les bailleurs de fonds dans le Portail des bailleurs. Défini par Terraformation.,39aad9c4
 PUBLISHED,Publié,baa0bfba
 PUBLISHED_FUNDER_REPORT,Rapport de bailleur publié,28419d0b
 PUBLISHED_REPORT_CONSOLE_WARNING,"Vous consultez le dernier rapport publié, celui fourni aux donateurs sur leur portail.",64413dc4
@@ -1930,6 +1938,7 @@ RECORDED_SESSIONS,Sessions enregistrées,60a9c3c7
 RECORDING_DATE_ERROR,Cela doit être postérieur à la date de début,3ca9e68a
 RECORDING_URL,URL de l'enregistrement,0c9daf58
 REF_ID,ID de référence,89bd78ee
+REF_ID_TOOLTIP,Votre propre numéro de référence pour cet indicateur. Ce numéro sert à ordonner les indicateurs dans le rapport.,db5e4fc5
 REFERENCE,Référence,0a82a6a5
 REFERENCE_DBH,Citez la référence pour « DHP à maturité ».,9e786693
 REFERENCE_HEIGHT_AT_MATURITY,Citez la référence pour « Hauteur à maturité ».,40d3e9bd
