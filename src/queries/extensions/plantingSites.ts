@@ -1,4 +1,4 @@
-import { api } from '../generated/plantingSites';
+import { PreviewPlotSettingsApiArg, PreviewPlotSettingsApiResponse, api } from '../generated/plantingSites';
 import { QueryTagTypes } from '../tags';
 
 const plotSettingsTags = (id: number) => [
@@ -10,6 +10,22 @@ const recommendationTags = (id: number, observationId: number) => [
   ...plotSettingsTags(id),
   { type: QueryTagTypes.Observation, id: observationId },
 ];
+
+const previewApi = api.injectEndpoints({
+  endpoints: (build) => ({
+    plotSettingsPreview: build.query<PreviewPlotSettingsApiResponse, PreviewPlotSettingsApiArg>({
+      query: ({ id, updatePlotSettingsRequestPayload }) => ({
+        url: `/api/v1/tracking/sites/${id}/plotSettings/preview`,
+        method: 'POST',
+        body: updatePlotSettingsRequestPayload,
+      }),
+      providesTags: (_result, _error, { id }) => [{ type: QueryTagTypes.PlotSelectionParams, id }],
+    }),
+  }),
+});
+
+export const { usePlotSettingsPreviewQuery } = previewApi;
+export const plotSettingsPreview = previewApi.endpoints.plotSettingsPreview;
 
 api.enhanceEndpoints({
   endpoints: {
