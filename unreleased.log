@@ -1,2 +1,5 @@
+f759d319 SW-9434 Link to assigned plot settings for eligible sites (#7364)
+1658383e SW-9434 Add the assigned plot settings view (#7363)
+36e1edec SW-9434 Register the Plot Selection Params flag and API (#7362)
 d690ffce SW-9404 Download current and historical planting site maps (#7346)
 447386c0 SW-9403 View historical planting site maps (#7345)
