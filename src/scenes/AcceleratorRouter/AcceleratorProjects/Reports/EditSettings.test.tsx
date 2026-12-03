@@ -25,7 +25,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
   });
   const requests: Request[] = [];
   server.use(
-    http.post(url, async ({ request }) => {
+    http[mode === 'update' ? 'post' : 'put'](url, async ({ request }) => {
       requests.push(request.clone());
       await pending;
       return HttpResponse.json({ status: mode === 'error' ? 'error' : 'ok' }, { status: mode === 'error' ? 500 : 200 });

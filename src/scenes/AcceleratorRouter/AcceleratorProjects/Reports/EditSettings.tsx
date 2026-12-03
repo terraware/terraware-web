@@ -10,6 +10,7 @@ import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
 import {
   ExistingAcceleratorReportConfigPayload,
+  useCreateAcceleratorReportConfigMutation,
   useUpdateProjectAcceleratorReportConfigMutation,
 } from 'src/queries/generated/acceleratorReports';
 import { NewAcceleratorReportConfig } from 'src/types/AcceleratorReport';
@@ -25,8 +26,9 @@ type EditSettingsProps = {
 export default function EditSettings({ config, onClose, projectId }: EditSettingsProps): JSX.Element {
   const { strings } = useLocalization();
   const snackbar = useSnackbar();
+  const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
   const [updateReportConfig, updateResult] = useUpdateProjectAcceleratorReportConfigMutation();
-  const isSaving = updateResult.isLoading;
+  const isSaving = createResult.isLoading || updateResult.isLoading;
   const markSubmitted = useTrackModalAbandonment('report_settings_edit', true);
   const [confirmDateChange, setConfirmDateChange] = useState(false);
   const [dateError, setDateError] = useState<string>();
@@ -37,10 +39,15 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
   });
 
   const saveReportConfig = useCallback(async () => {
-    const result = await updateReportConfig({
-      projectId,
-      updateProjectAcceleratorReportConfigRequestPayload: { config: newConfig },
-    });
+    const result = config
+      ? await updateReportConfig({
+          projectId,
+          updateProjectAcceleratorReportConfigRequestPayload: { config: newConfig },
+        })
+      : await createReportConfig({
+          projectId,
+          createAcceleratorReportConfigRequestPayload: { config: newConfig },
+        });
     setConfirmDateChange(false);
     if ('error' in result) {
       const error = result.error;
@@ -56,7 +63,7 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
       markSubmitted();
       onClose();
     }
-  }, [markSubmitted, newConfig, onClose, projectId, snackbar, updateReportConfig]);
+  }, [config, createReportConfig, markSubmitted, newConfig, onClose, projectId, snackbar, updateReportConfig]);
 
   const onSave = useCallback(() => {
     if (

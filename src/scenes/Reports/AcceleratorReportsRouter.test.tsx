@@ -152,7 +152,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
 
 it('creates report settings when the project has no configuration', async () => {
   mockGet(`${reportsPath}/configs`, { configs: [] });
-  const requests = captureRequests('post', `${reportsPath}/configs`);
+  const requests = captureRequests('put', `${reportsPath}/configs`);
   const { user } = renderReports('/reports/indicators');
   await user.click(await screen.findByRole('button', { name: strings.EDIT_SETTINGS }));
   const dialog = within(screen.getByRole('dialog', { name: strings.EDIT_SETTINGS }));
