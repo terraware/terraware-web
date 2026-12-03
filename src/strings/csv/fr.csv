@@ -2598,7 +2598,7 @@ T0_PLANT_DENSITY_WARNING,"Indiquez les densités de plants pour toutes les espè
 T0_SET_FOR_PERMANENT_PLOTS,t0 défini pour les Placettes permanentes,da47223f
 T0_SET_FOR_TEMPORARY_PLOTS,t0 défini pour les Placettes temporaires,e844cb70
 TABLE_OF_CONTENTS,Table des matières,c4c6df6c
-TABLE_SELECT_ALL_ROWS,Sélectionnez toutes les {0} lignes.,b2db09d4
+TABLE_SELECT_ALL_X_ROWS,Sélectionnez toutes les {0} lignes.,b2db09d4
 TABLE_SELECT_NONE,Effacer la sélection.,37fe7c91
 TABLE_SELECTED_ROW,{0} ligne sélectionnée.,ba665f0c
 TABLE_SELECTED_ROW_ACROSS_PAGES,{0} ligne sélectionnée sur {1} pages.,c6d7a60e
