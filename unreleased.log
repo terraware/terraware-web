@@ -1,3 +1,4 @@
+ae5072d9 Bump terser from 5.51.2 to 5.51.4 (#7366)
 5dcb336d Bump cross-spawn from 7.0.6 to 7.1.2 (#7348)
 97eb182a Request all observation types when listing observations (#7360)
 37e7a4d7 Update web-components to 5.3.4 (#7361)
