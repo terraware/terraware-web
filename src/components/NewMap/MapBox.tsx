@@ -153,6 +153,14 @@ const MapBox = (props: MapBoxProps): JSX.Element | null => {
         // placed on the first paint instead of only once the map settles.
         setZoom(mbMap.getZoom());
 
+        // The map reaches idle on its opening view, which is usually the whole world: the camera
+        // only moves to the data once that has loaded. Clearing the attribute whenever the camera
+        // starts moving keeps it meaning "settled on what is on screen now" rather than "has been
+        // idle at some point", which is what a screenshot needs to wait for.
+        mbMap.on('movestart', () => {
+          map.getContainer().removeAttribute('data-map-idle');
+        });
+
         mbMap.on('idle', () => {
           map.getContainer().setAttribute('data-map-idle', 'true');
           setZoom(mbMap.getZoom());

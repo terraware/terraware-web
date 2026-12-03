@@ -1,7 +1,7 @@
-import { Page, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { changeToSuperAdmin } from '../../utils/userUtils';
-import { openNavItem, selectOrg, waitFor } from '../../utils/utils';
+import { openNavItem, selectOrg, waitFor, waitForMapIdle } from '../../utils/utils';
 
 // For element-level screenshots (tables, map containers) where content is uniform
 const SCREENSHOT_OPTIONS = {
@@ -20,14 +20,6 @@ const MAP_SCREENSHOT_OPTIONS = {
   animations: 'disabled' as const,
   // Higher threshold for map canvas: tile rendering can vary slightly between runs
   maxDiffPixelRatio: 0.05,
-};
-
-/**
- * Wait for the Mapbox map to finish loading tiles and reach idle state.
- * The map sets data-map-idle="true" on the container once the idle event fires.
- */
-const waitForMapIdle = async (page: Page) => {
-  await page.locator('.mapboxgl-map[data-map-idle="true"]').first().waitFor();
 };
 
 test.describe('ObservationDetailsScreenshots', () => {
