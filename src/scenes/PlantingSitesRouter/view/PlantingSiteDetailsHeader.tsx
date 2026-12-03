@@ -1,12 +1,15 @@
-import React, { type JSX } from 'react';
+import React, { type JSX, useCallback } from 'react';
+import { generatePath } from 'react-router';
 
 import { Box, Typography, useTheme } from '@mui/material';
-import { DropdownItem } from '@terraware/web-components';
+import { Button, DropdownItem } from '@terraware/web-components';
 
 import BackToLink from 'src/components/common/BackToLink';
 import OptionsMenu from 'src/components/common/OptionsMenu';
 import { APP_PATHS } from 'src/constants';
+import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useOrganization } from 'src/providers';
+import usePlotSettingsAccess from 'src/scenes/ObservationsRouterV2/PlotSettings/usePlotSettingsAccess';
 import strings from 'src/strings';
 import { MinimalPlantingSite } from 'src/types/Tracking';
 import { isAdmin } from 'src/utils/organization';
@@ -21,7 +24,13 @@ export default function PlantingSiteDetailsHeader({
   plantingSite,
 }: PlantingSiteDetailsHeaderProps): JSX.Element {
   const theme = useTheme();
+  const navigate = useSyncNavigate();
   const { selectedOrganization } = useOrganization();
+  const { canView: canViewPlotSettings } = usePlotSettingsAccess(plantingSite.id);
+  const canDelete = isAdmin(selectedOrganization);
+  const openPlotSettings = useCallback(() => {
+    navigate(generatePath(APP_PATHS.PLOT_SETTINGS, { plantingSiteId: String(plantingSite.id) }));
+  }, [navigate, plantingSite.id]);
 
   return (
     <Box padding={theme.spacing(0, 3)}>
@@ -32,17 +41,22 @@ export default function PlantingSiteDetailsHeader({
         <Typography fontSize='24px' fontWeight={600} lineHeight='32px'>
           {plantingSite.name}
         </Typography>
-        {isAdmin(selectedOrganization) && (
-          <Box marginLeft='auto'>
-            <OptionsMenu
-              size='small'
-              onOptionItemClick={(item: DropdownItem) => {
-                if (item.value === 'delete-planting-site') {
-                  onDelete();
-                }
-              }}
-              optionItems={[{ label: strings.DELETE, value: 'delete-planting-site', type: 'destructive' }]}
-            />
+        {(canViewPlotSettings || canDelete) && (
+          <Box display='flex' alignItems='center' gap={1} marginLeft='auto'>
+            {canViewPlotSettings && (
+              <Button label={strings.ASSIGNED_PLOT_SETTINGS} onClick={openPlotSettings} priority='secondary' />
+            )}
+            {canDelete && (
+              <OptionsMenu
+                size='small'
+                onOptionItemClick={(item: DropdownItem) => {
+                  if (item.value === 'delete-planting-site') {
+                    onDelete();
+                  }
+                }}
+                optionItems={[{ label: strings.DELETE, value: 'delete-planting-site', type: 'destructive' }]}
+              />
+            )}
           </Box>
         )}
       </Box>

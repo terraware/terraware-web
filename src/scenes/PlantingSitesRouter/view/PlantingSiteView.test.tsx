@@ -14,6 +14,7 @@ import {
   buildOrganization,
   buildPlantingSite,
   buildStratum,
+  buildUser,
   captureRequests,
   dialogTitled,
   mockError,
@@ -129,6 +130,8 @@ const openDeleteModal = async (user: ReturnType<typeof renderView>['user']): Pro
 
 beforeEach(() => {
   mockGet('/build-version.txt');
+  mockGet('/api/v1/users/me', { user: buildUser() });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet(HISTORY_URL, { events: [] });
   mockGet('/api/v1/tracking/mapbox/token', { token: 'mapbox-token' });
@@ -285,6 +288,16 @@ describe('PlantingSiteView', () => {
     } finally {
       click.mockRestore();
     }
+  });
+
+  it('lets a contributor open assigned plot settings for a site without a project', async () => {
+    mockSite();
+    mockGet('/api/v1/users/me/preferences', { preferences: { plotSelectionParams: true } });
+    const { user } = renderView('Contributor');
+
+    await user.click(await screen.findByRole('button', { name: strings.ASSIGNED_PLOT_SETTINGS }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent(`/observations/plot-settings/${PLANTING_SITE_ID}`);
   });
 
   describe('site boundary', () => {
