@@ -1,6 +1,6 @@
 import React, { type JSX, useCallback, useState } from 'react';
 
-import { Grid } from '@mui/material';
+import { Grid, Theme, ThemeProvider, createTheme } from '@mui/material';
 import { Button, DialogBox } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 
@@ -16,6 +16,11 @@ import {
 import { NewAcceleratorReportConfig } from 'src/types/AcceleratorReport';
 import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
+
+const endDateTheme = (theme: Theme) =>
+  createTheme(theme, {
+    components: { MuiFormHelperText: { defaultProps: { component: 'div' } } },
+  });
 
 type EditSettingsProps = {
   config?: ExistingAcceleratorReportConfigPayload;
@@ -128,14 +133,16 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <DatePicker
-              id='reportingEndDate'
-              label={strings.END_DATE_REQUIRED}
-              aria-label={strings.END_DATE_REQUIRED}
-              onDateChange={onDateChangeCallback('reportingEndDate')}
-              value={newConfig.reportingEndDate}
-              errorText={endDateBeforeOrEqualToStart ? strings.END_DATE_ERROR : dateError}
-            />
+            <ThemeProvider theme={endDateTheme}>
+              <DatePicker
+                id='reportingEndDate'
+                label={strings.END_DATE_REQUIRED}
+                aria-label={strings.END_DATE_REQUIRED}
+                onDateChange={onDateChangeCallback('reportingEndDate')}
+                value={newConfig.reportingEndDate}
+                errorText={endDateBeforeOrEqualToStart ? strings.END_DATE_ERROR : dateError}
+              />
+            </ThemeProvider>
           </Grid>
           <Grid size={12}>
             <TextField

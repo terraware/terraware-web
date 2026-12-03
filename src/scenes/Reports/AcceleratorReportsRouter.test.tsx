@@ -112,7 +112,9 @@ it('updates the selected project settings without leaving the Indicators tab', a
   await user.keyboard('{Control>}a{/Control}');
   await user.paste('2025-12-31');
   await user.tab();
-  expect(dialog.getByText(strings.END_DATE_ERROR)).toBeVisible();
+  const error = dialog.getByText(strings.END_DATE_ERROR);
+  expect(error).toBeVisible();
+  expect(error.closest('p div')).toBeNull();
   expect(dialog.getByRole('button', { name: strings.SAVE })).toBeDisabled();
   expect(screen.queryByRole('dialog', { name: strings.CHANGE_REPORT_DATES })).not.toBeInTheDocument();
   expect(requests).toHaveLength(0);
