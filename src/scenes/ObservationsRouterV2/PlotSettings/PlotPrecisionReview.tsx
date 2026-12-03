@@ -1,35 +1,38 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { Button, DialogBox, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
-import { usePlotSettingsPreviewQuery } from 'src/queries/extensions/plantingSites';
 import {
   PlaceablePlotCountsPreviewPayload,
   PlotSettingsPreviewResponsePayload,
   PlotSettingsResponsePayload,
   PreviewPlotSettingsApiArg,
+  usePreviewPlotSettingsQuery,
   useUpdatePlotSettingsMutation,
-} from 'src/queries/generated/plantingSites';
+} from 'src/queries/generated/plotSettings';
 
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
 type SummaryProps = {
-  level: PlotPrecisionLevel;
+  siteWideLevel?: PlotPrecisionLevel;
   settings: PlotSettingsResponsePayload;
   review: PlotSettingsPreviewResponsePayload;
 };
 
-const PlotPrecisionSummary = ({ level, settings, review }: SummaryProps) => {
+const PlotPrecisionSummary = ({ siteWideLevel, settings, review }: SummaryProps) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
   const labels = usePlotPrecisionLabels();
   const affected = review.strata.filter(({ stratumId, settings: previewSettings }) => {
+    if (!siteWideLevel) {
+      return true;
+    }
     const existing = settings.strata.find((stratum) => stratum.stratumId === stratumId);
     return (
       existing?.settings.some(
-        (setting) => setting.mode !== 'Precision Level' || setting.plotPrecisionLevel !== level
+        (setting) => setting.mode !== 'Precision Level' || setting.plotPrecisionLevel !== siteWideLevel
       ) ||
       previewSettings.some(
         ({ current, proposed }) =>
@@ -38,9 +41,9 @@ const PlotPrecisionSummary = ({ level, settings, review }: SummaryProps) => {
       )
     );
   });
-  const replacesOverrides = settings.strata.some((stratum) =>
-    stratum.settings.some(({ mode }) => mode === 'Custom' || mode === 'Direct')
-  );
+  const replacesOverrides =
+    siteWideLevel &&
+    settings.strata.some((stratum) => stratum.settings.some(({ mode }) => mode === 'Custom' || mode === 'Direct'));
   const formatCounts = ({ numPermanentPlots, numTemporaryPlots }: PlaceablePlotCountsPreviewPayload) => {
     const total = numPermanentPlots + numTemporaryPlots;
     return (
@@ -58,7 +61,11 @@ const PlotPrecisionSummary = ({ level, settings, review }: SummaryProps) => {
 
   return (
     <Box display='flex' flexDirection='column' gap={2}>
-      <Typography>{strings.formatString(strings.X_COLON_Y, strings.SITE_WIDE_DEFAULT, labels[level])}</Typography>
+      {siteWideLevel && (
+        <Typography>
+          {strings.formatString(strings.X_COLON_Y, strings.SITE_WIDE_DEFAULT, labels[siteWideLevel])}
+        </Typography>
+      )}
       <Message body={strings.CHANGES_START_WITH_THE_NEXT_OBSERVATION} priority='info' type='page' />
       {replacesOverrides && <Typography>{strings.THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS}</Typography>}
       {affected.length > 0 && (
@@ -92,25 +99,15 @@ const PlotPrecisionSummary = ({ level, settings, review }: SummaryProps) => {
   );
 };
 
-type Props = Omit<SummaryProps, 'review'> & { siteId: number; onClose: () => void; onSave: () => void };
+type Props = Omit<SummaryProps, 'review'> & {
+  change: PreviewPlotSettingsApiArg;
+  onClose: () => void;
+  onSave: () => void;
+};
 
-const PlotPrecisionReview = ({ level, settings, siteId, onClose, onSave }: Props) => {
+const PlotPrecisionReview = ({ change, siteWideLevel, settings, onClose, onSave }: Props) => {
   const { strings } = useLocalization();
-  const change = useMemo<PreviewPlotSettingsApiArg>(
-    () => ({
-      id: siteId,
-      updatePlotSettingsRequestPayload: {
-        defaultPlotPrecisionLevel: level,
-        strata: settings.strata.map(({ stratumId }) => ({
-          stratumId,
-          mode: 'Precision Level',
-          plotPrecisionLevel: level,
-        })),
-      },
-    }),
-    [level, settings.strata, siteId]
-  );
-  const { currentData: review, isError, isFetching, refetch } = usePlotSettingsPreviewQuery(change);
+  const { currentData: review, isError, isFetching, refetch } = usePreviewPlotSettingsQuery(change);
   const [updateSettings, { isLoading: isSaving, isError: saveError }] = useUpdatePlotSettingsMutation();
   const retry = useCallback(() => {
     void refetch();
@@ -144,7 +141,7 @@ const PlotPrecisionReview = ({ level, settings, siteId, onClose, onSave }: Props
         ),
       ]}
     >
-      {review && <PlotPrecisionSummary level={level} settings={settings} review={review} />}
+      {review && <PlotPrecisionSummary siteWideLevel={siteWideLevel} settings={settings} review={review} />}
       {(isError || saveError) && <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />}
       {(isFetching || isSaving) && <Typography role='status'>{strings.LOADING}</Typography>}
     </DialogBox>

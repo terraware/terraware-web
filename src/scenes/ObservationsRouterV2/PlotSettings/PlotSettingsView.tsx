@@ -9,7 +9,7 @@ import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization, useOrganization } from 'src/providers';
-import { useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
+import { PreviewPlotSettingsApiArg, useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
 
 import PlotPrecisionDialog from './PlotPrecisionDialog';
 import PlotPrecisionReview from './PlotPrecisionReview';
@@ -27,6 +27,20 @@ const PlotSettingsView = () => {
   const [draft, setDraft] = useState<{ siteId: number; level: PlotPrecisionLevel }>();
   const [reviewingSiteId, setReviewingSiteId] = useState<number>();
   const level = draft?.siteId === siteId ? draft.level : undefined;
+  const change: PreviewPlotSettingsApiArg | undefined =
+    settings && level
+      ? {
+          id: siteId,
+          updatePlotSettingsRequestPayload: {
+            defaultPlotPrecisionLevel: level,
+            strata: settings.strata.map(({ stratumId }) => ({
+              stratumId,
+              mode: 'Precision Level',
+              plotPrecisionLevel: level,
+            })),
+          },
+        }
+      : undefined;
   const hasChanges =
     !!settings &&
     level !== undefined &&
@@ -120,10 +134,10 @@ const PlotSettingsView = () => {
                 onSelect={selectLevel}
               />
             )}
-            {canEdit && level && reviewingSiteId === siteId && (
+            {canEdit && change && reviewingSiteId === siteId && (
               <PlotPrecisionReview
-                siteId={siteId}
-                level={level}
+                change={change}
+                siteWideLevel={level}
                 settings={settings}
                 onClose={closeReview}
                 onSave={finishSave}
