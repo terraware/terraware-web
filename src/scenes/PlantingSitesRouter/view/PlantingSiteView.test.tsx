@@ -4,12 +4,14 @@ import { Route, Routes, useLocation } from 'react-router';
 import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 
+import { MapLayer } from 'src/components/NewMap/types';
 import { PlantingSitePayload } from 'src/queries/generated/plantingSites';
 import PlantingSiteView from 'src/scenes/PlantingSitesRouter/view/PlantingSiteView';
 import strings from 'src/strings';
 import {
   buildOrganization,
   buildPlantingSite,
+  buildStratum,
   captureRequests,
   dialogTitled,
   mockError,
@@ -18,17 +20,22 @@ import {
   renderWithProviders,
 } from 'src/test-utils';
 
-// Both maps need a real Mapbox GL context, which jsdom has none of. Stubbing them at the boundary
-// where this view renders them keeps the one map-related thing the view decides — which of the two
-// a site gets — assertable, and leaves the maps themselves to the Playwright suites.
-rstest.mock('src/scenes/PlantingSitesRouter/view/PlantingSiteMapV2', () => ({
-  __esModule: true,
-  default: ({ plantingSiteId }: { plantingSiteId: number }) => <div>{`detailed map of site ${plantingSiteId}`}</div>,
-}));
-
 rstest.mock('src/scenes/PlantsDashboardRouter/components/SimplePlantingSiteMap', () => ({
   __esModule: true,
   default: ({ plantingSiteId }: { plantingSiteId: number }) => <div>{`simple map of site ${plantingSiteId}`}</div>,
+}));
+
+rstest.mock('src/components/NewMap', () => ({
+  __esModule: true,
+  default: ({ mapLayers }: { mapLayers: MapLayer[] }) => (
+    <div>
+      {mapLayers
+        .filter((layer) => layer.visible)
+        .flatMap((layer) => layer.features.map(({ label }) => label))
+        .filter(Boolean)
+        .join(', ')}
+    </div>
+  ),
 }));
 
 const PLANTING_SITE_ID = 1;
@@ -36,7 +43,7 @@ const SITE_URL = `/api/v1/tracking/sites/${PLANTING_SITE_ID}`;
 const HISTORY_URL = `${SITE_URL}/history`;
 const SITE_NAME = 'Kokee Site';
 
-const detailedMap = `detailed map of site ${PLANTING_SITE_ID}`;
+const detailedMap = 'Stratum A';
 const simpleMap = `simple map of site ${PLANTING_SITE_ID}`;
 
 /** One planting allocated to the site, in the shape the plantings search answers with. */
@@ -106,6 +113,7 @@ beforeEach(() => {
   mockGet('/build-version.txt');
   mockGet('/api/v1/projects', { projects: [] });
   mockGet(HISTORY_URL, { events: [] });
+  mockGet('/api/v1/tracking/mapbox/token', { token: 'mapbox-token' });
   // The delete modal checks whether anything has been planted at the site before allowing it.
   mockPost('/api/v1/search', { results: [] });
 });
@@ -133,6 +141,47 @@ describe('PlantingSiteView', () => {
     expect(screen.getByRole('link', { name: strings.PLANTING_SITES })).toHaveAttribute('href', '/planting-sites');
   });
 
+  it('replaces the current Site Boundary with the selected older version until returning to current', async () => {
+    mockSite();
+    const historicalName = 'Original north stratum';
+    const date = '2026-01-05T00:00:00Z';
+    mockGet(HISTORY_URL, {
+      events: [
+        { historyId: 22, editedByName: 'Current editor', date: '2026-02-05T00:00:00Z', type: 'Edited' },
+        { historyId: 11, editedByName: 'Original editor', date, type: 'Created' },
+      ],
+    });
+    mockGet(`${HISTORY_URL}/11`, {
+      site: {
+        id: 11,
+        plantingSiteId: PLANTING_SITE_ID,
+        createdTime: date,
+        boundary: buildPlantingSite().boundary,
+        strata: [buildStratum({ name: historicalName, substrata: [] })],
+      },
+    });
+    const { user } = renderView();
+
+    expect(await screen.findByText(strings.MAP_HISTORY)).toBeInTheDocument();
+    expect(await screen.findByRole('columnheader', { name: new RegExp(strings.VIEW, 'i') })).toBeInTheDocument();
+    expect(await screen.findByText(detailedMap)).toBeInTheDocument();
+    const originalRow = await screen.findByRole('row', { name: /Original editor/ });
+    await user.click(within(originalRow).getByRole('button', { name: strings.VIEW }));
+
+    expect(await screen.findByText(historicalName)).toBeInTheDocument();
+    expect(
+      screen.getByText(strings.formatString(strings.SITE_BOUNDARY_DATE, 'Jan 5, 2026') as string)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(detailedMap)).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: strings.EDIT_SITE_BOUNDARY })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: strings.BACK_TO_CURRENT }));
+    expect(await screen.findByText(detailedMap)).toBeInTheDocument();
+    expect(screen.getByText(strings.SITE_BOUNDARY)).toBeInTheDocument();
+    expect(screen.queryByText(historicalName)).not.toBeInTheDocument();
+  });
+
   describe('site boundary', () => {
     it('shows the detailed map of a site that has strata', async () => {
       mockSite();
@@ -140,7 +189,7 @@ describe('PlantingSiteView', () => {
       renderView();
 
       expect(await screen.findByText(strings.SITE_BOUNDARY)).toBeInTheDocument();
-      expect(screen.getByText(detailedMap)).toBeInTheDocument();
+      expect(await screen.findByText(detailedMap)).toBeInTheDocument();
       expect(screen.queryByText(simpleMap)).not.toBeInTheDocument();
     });
 

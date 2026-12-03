@@ -22,23 +22,31 @@ import {
   getBoundsZoomLevel,
 } from 'src/components/NewMap/utils';
 import usePlantingSite from 'src/hooks/usePlantingSite';
+import { PlantingSiteHistoryPayload } from 'src/queries/generated/plantingSites';
 import useMapboxToken from 'src/utils/useMapboxToken';
 
 import PlantingSiteMapDrawer from './PlantingSiteMapDrawer';
 
 type PlantingSiteMapV2Props = {
   plantingSiteId: number;
+  snapshot?: PlantingSiteHistoryPayload;
 };
 
-const PlantingSiteMapV2 = ({ plantingSiteId }: PlantingSiteMapV2Props): JSX.Element => {
+const PlantingSiteMapV2 = ({ plantingSiteId, snapshot }: PlantingSiteMapV2Props): JSX.Element => {
   const theme = useTheme();
   const { mapId, refreshToken, token } = useMapboxToken();
   const mapRef = useRef<MapRef | null>(null);
   const { fitBounds } = useMapUtils(mapRef);
 
   const { plantingSite } = usePlantingSite(plantingSiteId);
-  const { selectedLayer, plantingSiteLegendGroup } = usePlantingSiteMapLegend('strata');
-  const { sitesLayerStyle, strataLayerStyle, substrataLayerStyle } = useMapFeatureStyles();
+  const mapSite = snapshot ?? plantingSite;
+  const exclusion = snapshot?.exclusion?.coordinates.length ? snapshot.exclusion : undefined;
+  const { selectedLayer, plantingSiteLegendGroup } = usePlantingSiteMapLegend(
+    snapshot && !snapshot.strata.length ? 'sites' : 'strata',
+    undefined,
+    !!exclusion
+  );
+  const { sitesLayerStyle, strataLayerStyle, substrataLayerStyle, exclusionsLayerStyle } = useMapFeatureStyles();
 
   const [selectedFeature, setSelectedFeature] = useState<MapLayerFeatureId>();
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
@@ -58,19 +66,18 @@ const PlantingSiteMapV2 = ({ plantingSiteId }: PlantingSiteMapV2Props): JSX.Elem
   );
 
   const layers = useMemo((): MapLayer[] => {
-    if (!plantingSite?.boundary) {
+    if (!mapSite?.boundary) {
       return [];
     }
 
-    const strata = plantingSite.strata ?? [];
-    const substrata = strata.flatMap((stratum) => stratum.substrata);
+    const strata = mapSite.strata ?? [];
 
     const siteFeatures: MapLayerFeature[] = [
       {
-        featureId: `${plantingSite.id}`,
-        geometry: { type: 'MultiPolygon', coordinates: plantingSite.boundary.coordinates },
-        onClick: selectFeature('sites', `${plantingSite.id}`),
-        selected: isSelected('sites', `${plantingSite.id}`),
+        featureId: `${mapSite.id}`,
+        geometry: { type: 'MultiPolygon', coordinates: mapSite.boundary.coordinates },
+        onClick: snapshot ? undefined : selectFeature('sites', `${mapSite.id}`),
+        selected: isSelected('sites', `${mapSite.id}`),
       },
     ];
 
@@ -78,19 +85,21 @@ const PlantingSiteMapV2 = ({ plantingSiteId }: PlantingSiteMapV2Props): JSX.Elem
       featureId: `${stratum.id}`,
       label: stratum.name,
       geometry: { type: 'MultiPolygon', coordinates: stratum.boundary.coordinates },
-      onClick: selectFeature('strata', `${stratum.id}`),
+      onClick: snapshot ? undefined : selectFeature('strata', `${stratum.id}`),
       selected: isSelected('strata', `${stratum.id}`),
     }));
 
-    const substratumFeatures: MapLayerFeature[] = substrata.map((substratum) => ({
-      featureId: `${substratum.id}`,
-      label: substratum.name,
-      geometry: { type: 'MultiPolygon', coordinates: substratum.boundary.coordinates },
-      onClick: selectFeature('substrata', `${substratum.id}`),
-      selected: isSelected('substrata', `${substratum.id}`),
-    }));
+    const substratumFeatures = strata.flatMap((stratum) =>
+      stratum.substrata.map((substratum): MapLayerFeature => ({
+        featureId: `${substratum.id}`,
+        label: substratum.name,
+        geometry: { type: 'MultiPolygon', coordinates: substratum.boundary.coordinates },
+        onClick: snapshot ? undefined : selectFeature('substrata', `${substratum.id}`),
+        selected: isSelected('substrata', `${substratum.id}`),
+      }))
+    );
 
-    return [
+    const mapLayers: MapLayer[] = [
       { features: siteFeatures, layerId: 'sites', style: sitesLayerStyle, visible: selectedLayer === 'sites' },
       { features: stratumFeatures, layerId: 'strata', style: strataLayerStyle, visible: selectedLayer === 'strata' },
       {
@@ -100,16 +109,36 @@ const PlantingSiteMapV2 = ({ plantingSiteId }: PlantingSiteMapV2Props): JSX.Elem
         visible: selectedLayer === 'substrata',
       },
     ];
-  }, [plantingSite, selectedLayer, selectFeature, isSelected, sitesLayerStyle, strataLayerStyle, substrataLayerStyle]);
+    if (exclusion) {
+      mapLayers.push({
+        features: [{ featureId: 'exclusions', geometry: exclusion }],
+        layerId: 'exclusions',
+        style: exclusionsLayerStyle,
+        visible: selectedLayer === 'exclusions',
+      });
+    }
+    return mapLayers;
+  }, [
+    exclusion,
+    exclusionsLayerStyle,
+    isSelected,
+    mapSite,
+    selectedLayer,
+    selectFeature,
+    sitesLayerStyle,
+    snapshot,
+    strataLayerStyle,
+    substrataLayerStyle,
+  ]);
 
   const legends = useMemo((): MapLegendGroup[] => [plantingSiteLegendGroup], [plantingSiteLegendGroup]);
 
   const drawerContent = useMemo(() => {
-    if (selectedFeature) {
+    if (!snapshot && selectedFeature) {
       return <PlantingSiteMapDrawer plantingSiteId={plantingSiteId} layerFeatureId={selectedFeature} />;
     }
     return undefined;
-  }, [plantingSiteId, selectedFeature]);
+  }, [plantingSiteId, selectedFeature, snapshot]);
 
   const setDrawerOpenCallback = useCallback((open: boolean) => {
     if (open) {
@@ -121,17 +150,26 @@ const PlantingSiteMapV2 = ({ plantingSiteId }: PlantingSiteMapV2Props): JSX.Elem
   }, []);
 
   const fitToSite = useCallback(() => {
-    if (plantingSite?.boundary) {
-      fitBounds(getBoundingBoxFromMultiPolygons([plantingSite.boundary]));
+    if (mapSite?.boundary) {
+      const boundaries = [mapSite.boundary];
+      if (snapshot) {
+        for (const stratum of snapshot.strata) {
+          boundaries.push(stratum.boundary, ...stratum.substrata.map((substratum) => substratum.boundary));
+        }
+        if (exclusion) {
+          boundaries.push(exclusion);
+        }
+      }
+      fitBounds(getBoundingBoxFromMultiPolygons(boundaries));
     }
-  }, [fitBounds, plantingSite]);
+  }, [exclusion, fitBounds, mapSite, snapshot]);
 
   useEffect(() => {
     fitToSite();
   }, [fitToSite]);
 
   const nameTags = useMemo((): MapNameTag[] | undefined => {
-    if (!plantingSite || plantingSite.boundary === undefined) {
+    if (snapshot || !plantingSite || plantingSite.boundary === undefined) {
       return undefined;
     } else {
       const points = plantingSite.boundary.coordinates
@@ -157,13 +195,13 @@ const PlantingSiteMapV2 = ({ plantingSiteId }: PlantingSiteMapV2Props): JSX.Elem
         },
       ];
     }
-  }, [fitBounds, plantingSite]);
+  }, [fitBounds, plantingSite, snapshot]);
 
   const initialViewState = useMemo((): MapViewState | undefined => {
-    if (!plantingSite || plantingSite.boundary === undefined) {
+    if (!mapSite || mapSite.boundary === undefined) {
       return undefined;
     } else {
-      const points = plantingSite.boundary.coordinates
+      const points = mapSite.boundary.coordinates
         .flat()
         .flat()
         .map(([lng, lat]): MapPoint => ({
@@ -181,9 +219,9 @@ const PlantingSiteMapV2 = ({ plantingSiteId }: PlantingSiteMapV2Props): JSX.Elem
         zoom,
       };
     }
-  }, [plantingSite]);
+  }, [mapSite]);
 
-  if (!token || !plantingSite?.boundary) {
+  if (!token || !mapSite?.boundary) {
     return <Box />;
   }
 

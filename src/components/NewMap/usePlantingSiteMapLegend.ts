@@ -5,14 +5,15 @@ import { useLocalization } from 'src/providers';
 import { MapSingleSelectLegendGroup } from './MapLegend';
 import useMapFeatureStyles from './useMapFeatureStyles';
 
-type PlantingSiteMapLayer = 'sites' | 'strata' | 'substrata';
+type PlantingSiteMapLayer = 'sites' | 'strata' | 'substrata' | 'exclusions';
 
-const usePlantingSiteMapLegend = (defaultLayer?: PlantingSiteMapLayer, disabled?: boolean) => {
+const usePlantingSiteMapLegend = (defaultLayer?: PlantingSiteMapLayer, disabled?: boolean, showExclusions = false) => {
   const { strings } = useLocalization();
   const {
     sitesLayerStyle,
     strataLayerStyle: strataLayerStyle,
     substrataLayerStyle: substrataLayerStyle,
+    exclusionsLayerStyle,
   } = useMapFeatureStyles();
   const [selectedLayer, setSelectedLayer] = useState<PlantingSiteMapLayer | undefined>(defaultLayer);
 
@@ -34,6 +35,7 @@ const usePlantingSiteMapLegend = (defaultLayer?: PlantingSiteMapLayer, disabled?
           label: strings.SUBSTRATA,
           style: substrataLayerStyle,
         },
+        ...(showExclusions ? [{ id: 'exclusions', label: strings.EXCLUSION_AREAS, style: exclusionsLayerStyle }] : []),
       ],
       id: 'boundaries',
       title: strings.BOUNDARIES,
@@ -42,7 +44,16 @@ const usePlantingSiteMapLegend = (defaultLayer?: PlantingSiteMapLayer, disabled?
       setSelectedLayer: (id: string | undefined) => setSelectedLayer(id as PlantingSiteMapLayer | undefined),
       disabled,
     }),
-    [disabled, selectedLayer, sitesLayerStyle, strings, substrataLayerStyle, strataLayerStyle]
+    [
+      disabled,
+      exclusionsLayerStyle,
+      selectedLayer,
+      showExclusions,
+      sitesLayerStyle,
+      strings,
+      substrataLayerStyle,
+      strataLayerStyle,
+    ]
   );
 
   return {

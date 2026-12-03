@@ -250,6 +250,7 @@ AVERAGE_WOOD_DENSITY,Densidad promedio de la madera (kb/m3),b413c9a9
 AWAITING_CHECK_IN,Pendiente de facturación,11dee61b
 AWAITING_PROCESSING,Pendiente procesamiento,802b73ca
 BACK,Atrás,2e8211b0
+BACK_TO_CURRENT,Volver a Actual,ed5fad93
 BACK_TO_EDIT,Volver a editar,b3d8a9a6
 BACK_TO_TERRAWARE,Volver a Terraware,a22174ad
 BAG_ID,ID de Bolsa,1eaa1440
@@ -1208,6 +1209,7 @@ MAP_EDIT_SUMMARY_SUBSTRATUM_CREATED,Se agregará el sustrato {0}.,18b5f9e6
 MAP_EDIT_SUMMARY_SUBSTRATUM_DELETED,Se eliminará el sustrato {0}.,68a45214
 MAP_EDIT_SUMMARY_SUBSTRATUM_UPDATED,"El sustrato {0} cambiará en {1} ha, y el {2}% de su nuevo límite se superpone con su límite actual.",17b59d57
 MAP_EDIT_SUMMARY_TITLE,Revisar cambios en el mapa,ba53ed3b
+MAP_HISTORY,Historial del mapa,c0c1fca5
 MAP_NOT_UPLOADED,Mapa sin subir,2cc4bb13
 MAP_PHOTO,Foto del mapa,ea42a58e
 MAPS,Mapas,367c1e39
@@ -2267,6 +2269,7 @@ SITE,Sitio,925ca15b
 SITE_BOUNDARY,Límite del sitio,ee9dc83f
 SITE_BOUNDARY_ABSENT_WARNING,"Por favor, defina un límite para el sitio.",215b60ab
 SITE_BOUNDARY_BOUNDING_BOX_LIMIT,"La caja delimitadora del sitio puede tener hasta 20,000 ha. Si su sitio es más grande, divídalo en varios sitios de plantación.",5ae05b46
+SITE_BOUNDARY_DATE,Límite del Sitio ({0}),b53a826a
 SITE_BOUNDARY_DESCRIPTION,Defina un límite del Sitio de Plantación que contenga todas las áreas plantables del proyecto.,992243f8
 SITE_BOUNDARY_DESCRIPTION_0,Trace a continuación los límites de su sitio de plantación. Todas las zonas de su proyecto que sean aptas para la siembra deben estar dentro de los límites del terreno.,1eb2c82f
 SITE_BOUNDARY_DESCRIPTION_1,Use la herramienta de dibujo {0} para trazar el límite del sitio de plantación. [Vea un tutorial] sobre cómo trazar los límites del sitio.,8a4e2537
