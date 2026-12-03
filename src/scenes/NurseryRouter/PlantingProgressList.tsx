@@ -1,22 +1,13 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Box, CircularProgress, IconButton, Tooltip, useTheme } from '@mui/material';
-import { BusySpinner, Button, EditableTableColumn } from '@terraware/web-components';
+import { BusySpinner, Button, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 import { Icon } from '@terraware/web-components';
-import {
-  MRT_Cell,
-  MRT_ShowHideColumnsButton,
-  MRT_ToggleDensePaddingButton,
-  MRT_ToggleFiltersButton,
-  MRT_ToggleFullScreenButton,
-  MRT_ToggleGlobalFilterButton,
-} from 'material-react-table';
 
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
-import TableToolbarActions from 'src/components/common/table/TableToolbarActions';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
 import useOrganizationPlantingSites from 'src/hooks/useOrganizationPlantingSites';
@@ -165,23 +156,25 @@ export default function PlantingProgressList(): JSX.Element {
   );
 
   // Cell renderer components
-  const InitialPlantingDensityCell = useCallback(({ cell }: { cell: MRT_Cell<Partial<PlantingProgressType>> }) => {
-    const value = cell.row.original.initialPlantingDensity;
+  const InitialPlantingDensityCell = useCallback(({ row }: EditableTableCellContext<Partial<PlantingProgressType>>) => {
+    const value = row.original.initialPlantingDensity;
     return value ? <FormattedNumber value={value} /> : null;
   }, []);
 
-  const TotalSeedlingsSentCell = useCallback(({ cell }: { cell: MRT_Cell<Partial<PlantingProgressType>> }) => {
-    const row = cell.row.original;
-    const filterParam = row.substratumName
-      ? `substratumName=${encodeURIComponent(row.substratumName)}&siteName=${encodeURIComponent(row.siteName || '')}`
-      : `siteName=${encodeURIComponent(row.siteName || '')}`;
-    const url = `${APP_PATHS.NURSERY_WITHDRAWALS}?tab=withdrawal_history&${filterParam}`;
-    return (
-      <Link fontSize='16px' to={url}>
-        <FormattedNumber value={row.totalSeedlingsSent || 0} />
-      </Link>
-    );
-  }, []);
+  const TotalSeedlingsSentCell = useCallback(
+    ({ row: { original: row } }: EditableTableCellContext<Partial<PlantingProgressType>>) => {
+      const filterParam = row.substratumName
+        ? `substratumName=${encodeURIComponent(row.substratumName)}&siteName=${encodeURIComponent(row.siteName || '')}`
+        : `siteName=${encodeURIComponent(row.siteName || '')}`;
+      const url = `${APP_PATHS.NURSERY_WITHDRAWALS}?tab=withdrawal_history&${filterParam}`;
+      return (
+        <Link fontSize='16px' to={url}>
+          <FormattedNumber value={row.totalSeedlingsSent || 0} />
+        </Link>
+      );
+    },
+    []
+  );
 
   const uniqueSiteNames = useMemo(() => {
     if (!rows) {
@@ -349,6 +342,7 @@ export default function PlantingProgressList(): JSX.Element {
     <Box>
       <Box>{isLoading && <BusySpinner withSkrim={true} />}</Box>
       <EditableTable
+        supportsV2
         key={tableStateStorageKey}
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={hasStrata ? columnsWithStrata : columnsWithoutStrata}
@@ -368,6 +362,28 @@ export default function PlantingProgressList(): JSX.Element {
         enableHiding={true}
         enableColumnDragging={!isMobile}
         positionGlobalFilter={'right'}
+        renderToolbarInternalActions={({ table }) => (
+          <EditableTableToolbar
+            table={table}
+            leadingActions={
+              <Tooltip title={strings.EXPORT}>
+                <IconButton
+                  onClick={() => {
+                    const filteredRows = table.getSortedRowModel().rows.map((row) => row.original);
+                    void exportNurseryPlantingProgress({ plantingProgress: filteredRows });
+                  }}
+                >
+                  <Icon name='iconExport' size='medium' />
+                </IconButton>
+              </Tooltip>
+            }
+            showGlobalFilterButton
+            showColumnFiltersButton
+            showColumnsButton
+            showDensityButton
+            showFullScreenButton
+          />
+        )}
         renderTopToolbarCustomActions={({ table }) => (
           <CurrentView
             key={activeTableDefinition.stableId}
@@ -418,25 +434,6 @@ export default function PlantingProgressList(): JSX.Element {
                 />
               </Box>
             </Box>
-          ),
-          renderToolbarInternalActions: ({ table }) => (
-            <TableToolbarActions>
-              <Tooltip title={strings.EXPORT}>
-                <IconButton
-                  onClick={() => {
-                    const filteredRows = table.getSortedRowModel().rows.map((row) => row.original);
-                    void exportNurseryPlantingProgress({ plantingProgress: filteredRows });
-                  }}
-                >
-                  <Icon name='iconExport' size='medium' />
-                </IconButton>
-              </Tooltip>
-              <MRT_ToggleGlobalFilterButton table={table} />
-              <MRT_ToggleFiltersButton table={table} />
-              <MRT_ShowHideColumnsButton table={table} />
-              <MRT_ToggleDensePaddingButton table={table} />
-              <MRT_ToggleFullScreenButton table={table} />
-            </TableToolbarActions>
           ),
           muiTableBodyProps: {
             sx: {
