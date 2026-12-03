@@ -1,7 +1,10 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
+import { getStrings } from '@terraware/web-components';
 import { act, screen, waitFor } from '@testing-library/react';
 
+import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildOrganization, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
 import { SearchResponseElementWithId } from 'src/types/Search';
@@ -10,6 +13,8 @@ import { TABLES } from 'src/types/Tables';
 import AccessionsTable from './AccessionsTable';
 
 const ORG_ID = 1;
+
+rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
 
 const buildRow = (overrides: Partial<Record<string, unknown>> = {}): SearchResponseElementWithId => {
   const row = {
@@ -36,6 +41,7 @@ const renderTable = (
   });
 
 beforeEach(() => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
@@ -84,7 +90,8 @@ describe('AccessionsTable status filter', () => {
     localStorage.removeItem(columnFiltersKey);
   });
 
-  it('matches rows by raw status when the displayed status is localized', () => {
+  it.each([false, true])('matches rows by raw status when the displayed status is localized (V2: %s)', (flag) => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'state', value: ['In Storage'] }]));
 
     renderTable(localizedRows());
@@ -135,13 +142,16 @@ describe('AccessionsTable bulk withdrawal', () => {
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeEnabled();
   });
 
-  it('blocks withdrawal when the selected rows are of different species', async () => {
+  it.each([false, true])('blocks withdrawal when the selected rows are of different species (V2: %s)', async (flag) => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user } = renderTable([
       buildRow({ id: '1', accessionNumber: 'ACC-001', species_id: 10, speciesName: 'Acacia koa' }),
       buildRow({ id: '2', accessionNumber: 'ACC-002', species_id: 20, speciesName: 'Metrosideros polymorpha' }),
     ]);
 
-    await user.click(screen.getByRole('checkbox', { name: 'Toggle select all' }));
+    await user.click(
+      screen.getByRole('checkbox', { name: flag ? getStrings().TABLE_SELECT_ALL_ROWS : 'Toggle select all' })
+    );
 
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeDisabled();
     expect(

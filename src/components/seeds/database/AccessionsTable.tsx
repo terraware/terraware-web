@@ -1,27 +1,20 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Box, Checkbox, CircularProgress, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
-import { EditableTableColumn, Icon } from '@terraware/web-components';
 import {
-  MRT_Cell,
-  MRT_ColumnFiltersState,
-  MRT_Row,
-  MRT_RowSelectionState,
-  MRT_ShowHideColumnsButton,
-  MRT_TableInstance,
-  MRT_ToggleDensePaddingButton,
-  MRT_ToggleFiltersButton,
-  MRT_ToggleFullScreenButton,
-  MRT_ToggleGlobalFilterButton,
-} from 'material-react-table';
+  EditableTableCellContext,
+  EditableTableColumn,
+  EditableTableToolbarContext,
+  Icon,
+} from '@terraware/web-components';
+import { MRT_ColumnFiltersState, MRT_Row, MRT_RowSelectionState } from 'material-react-table';
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import TextTruncated from 'src/components/common/TextTruncated';
 import Button from 'src/components/common/button/Button';
-import TableToolbarActions from 'src/components/common/table/TableToolbarActions';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
@@ -179,33 +172,42 @@ export default function AccessionsTable({
 
   const withdrawTooltip = isSelectionBulkWithdrawable ? undefined : strings.WITHDRAW_SAME_SPECIES_ONLY;
 
-  // Custom select cell: a disabled (different-species) checkbox is wrapped in a tooltip explaining
-  // why it can't be selected (a nursery batch is single-species).
-  const SelectRowCheckboxCell = useCallback(
-    ({ row }: { row: MRT_Row<SearchResponseElementWithId> }) => {
-      const withdrawable = isWithdrawable(row.original);
-      const sameSpecies = selectionSpeciesKey === undefined || speciesKey(row.original) === selectionSpeciesKey;
-      const canSelect = withdrawable && sameSpecies;
-      const checkbox = (
-        <Checkbox
-          size='small'
-          checked={row.getIsSelected()}
-          disabled={!canSelect}
-          onChange={row.getToggleSelectedHandler()}
-          inputProps={{ 'aria-label': 'Toggle select row' }}
-        />
-      );
-      if (canSelect) {
+  const canSelectRow = useCallback(
+    ({ original }: { original: SearchResponseElementWithId }) =>
+      isWithdrawable(original) && (selectionSpeciesKey === undefined || speciesKey(original) === selectionSpeciesKey),
+    [selectionSpeciesKey]
+  );
+
+  const renderRowSelectionCheckbox = useCallback(
+    ({ row, checkbox }: { row: SearchResponseElementWithId; checkbox: React.ReactNode }) => {
+      if (canSelectRow({ original: row })) {
         return checkbox;
       }
-      const tooltip = !withdrawable ? unavailableTooltip(row.original) : strings.BULK_WITHDRAW_ONE_SPECIES_TOOLTIP;
+      const tooltip = isWithdrawable(row) ? strings.BULK_WITHDRAW_ONE_SPECIES_TOOLTIP : unavailableTooltip(row);
       return (
         <Tooltip title={tooltip}>
           <span>{checkbox}</span>
         </Tooltip>
       );
     },
-    [selectionSpeciesKey]
+    [canSelectRow]
+  );
+
+  const SelectRowCheckboxCell = useCallback(
+    ({ row }: { row: MRT_Row<SearchResponseElementWithId> }) =>
+      renderRowSelectionCheckbox({
+        row: row.original,
+        checkbox: (
+          <Checkbox
+            size='small'
+            checked={row.getIsSelected()}
+            disabled={!canSelectRow(row)}
+            onChange={row.getToggleSelectedHandler()}
+            inputProps={{ 'aria-label': 'Toggle select row' }}
+          />
+        ),
+      }),
+    [canSelectRow, renderRowSelectionCheckbox]
   );
 
   const bulkWithdrawSelectedRows = useCallback(() => {
@@ -370,18 +372,20 @@ export default function AccessionsTable({
     [projects]
   );
 
-  const AccessionNumberCell = useCallback(({ cell }: { cell: MRT_Cell<SearchResponseElementWithId> }) => {
-    const row = cell.row.original;
-    const value = cell.getValue() as string;
-    return (
-      <Link fontSize='16px' to={APP_PATHS.ACCESSIONS2_ITEM.replace(':accessionId', String(row.id))}>
-        {value}
-      </Link>
-    );
-  }, []);
+  const AccessionNumberCell = useCallback(
+    ({ cell, row: { original: row } }: EditableTableCellContext<SearchResponseElementWithId>) => {
+      const value = cell.getValue() as string;
+      return (
+        <Link fontSize='16px' to={APP_PATHS.ACCESSIONS2_ITEM.replace(':accessionId', String(row.id))}>
+          {value}
+        </Link>
+      );
+    },
+    []
+  );
 
   const ViabilityCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElementWithId> }) => {
+    ({ cell }: EditableTableCellContext<SearchResponseElementWithId>) => {
       const value = cell.getValue() as number | undefined | null;
       return value !== undefined && value !== null ? <span>{`${numberFormatter.format(value)}%`}</span> : null;
     },
@@ -389,14 +393,14 @@ export default function AccessionsTable({
   );
 
   const NumericCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElementWithId> }) => {
+    ({ cell }: EditableTableCellContext<SearchResponseElementWithId>) => {
       const value = cell.getValue() as number | undefined | null;
       return value !== undefined && value !== null ? <span>{numberFormatter.format(value)}</span> : null;
     },
     [numberFormatter]
   );
 
-  const GeolocationCell = useCallback(({ cell }: { cell: MRT_Cell<SearchResponseElementWithId> }) => {
+  const GeolocationCell = useCallback(({ cell }: EditableTableCellContext<SearchResponseElementWithId>) => {
     const value = cell.getValue() as string;
     const list = value ? value.split(', ') : [];
     return list.length > 0 ? (
@@ -409,7 +413,7 @@ export default function AccessionsTable({
     ) : null;
   }, []);
 
-  const CollectorsCell = useCallback(({ cell }: { cell: MRT_Cell<SearchResponseElementWithId> }) => {
+  const CollectorsCell = useCallback(({ cell }: EditableTableCellContext<SearchResponseElementWithId>) => {
     const value = cell.getValue() as string;
     const list = value ? value.split(', ') : [];
     return list.length > 0 ? (
@@ -445,7 +449,7 @@ export default function AccessionsTable({
           if (!filterValue.length) {
             return true;
           }
-          const { original } = row as unknown as MRT_Row<SearchResponseElementWithId>;
+          const original = (row as unknown as Partial<MRT_Row<SearchResponseElementWithId>>).original ?? row;
           return filterValue.includes(accessionState(original) ?? '');
         },
       },
@@ -504,9 +508,9 @@ export default function AccessionsTable({
         },
         filterVariant: 'date-range',
         filterFn: makeDateRangeFilterFn<SearchResponseElementWithId>('collectedTime'),
-        Cell: ({ cell }: { cell: MRT_Cell<SearchResponseElementWithId> }) => {
-          const dateTimeStr = (cell.row.original as Record<string, unknown>).collectedTime as string | null;
-          const facilityName = (cell.row.original as Record<string, unknown>).facility_name as string | undefined;
+        Cell: ({ row: { original } }: EditableTableCellContext<SearchResponseElementWithId>) => {
+          const dateTimeStr = (original as Record<string, unknown>).collectedTime as string | null;
+          const facilityName = (original as Record<string, unknown>).facility_name as string | undefined;
           const tz = facilityName ? facilityNameToTz[facilityName] : undefined;
           return dateTimeStr ? (
             <span>{getDateTimeDisplayValue(new Date(dateTimeStr).getTime(), tz, activeLocale)}</span>
@@ -526,8 +530,8 @@ export default function AccessionsTable({
         },
         filterVariant: 'date-range',
         filterFn: makeDateRangeFilterFn<SearchResponseElementWithId>('receivedDate'),
-        Cell: ({ cell }: { cell: MRT_Cell<SearchResponseElementWithId> }) => {
-          const dateStr = (cell.row.original as Record<string, unknown>).receivedDate as string | null;
+        Cell: ({ row: { original } }: EditableTableCellContext<SearchResponseElementWithId>) => {
+          const dateStr = (original as Record<string, unknown>).receivedDate as string | null;
           return dateStr ? <span>{dateStr}</span> : null;
         },
       },
@@ -701,31 +705,34 @@ export default function AccessionsTable({
     CollectorsCell,
   ]);
 
-  const downloadReportHandler = useCallback((table: MRT_TableInstance<SearchResponseElementWithId>) => {
-    const filteredRows = table.getSortedRowModel().rows;
-    const visibleColumns = table
-      .getVisibleLeafColumns()
-      .filter((col) => !col.id.startsWith('mrt-') && typeof col.columnDef.header === 'string');
-    const csvColumns = visibleColumns.map((col) => ({
-      key: col.id,
-      displayLabel: col.columnDef.header as string,
-    }));
-    const csvData = filteredRows.map((row) => {
-      const rowData: Record<string, string> = {};
-      visibleColumns.forEach((col) => {
-        const value = row.getValue(col.id);
-        rowData[col.id] = value !== null && value !== undefined ? String(value) : '';
+  const downloadReportHandler = useCallback(
+    (table: EditableTableToolbarContext<SearchResponseElementWithId>['table']) => {
+      const filteredRows = table.getSortedRowModel().rows;
+      const visibleColumns = table
+        .getVisibleLeafColumns()
+        .filter((col) => !col.id.startsWith('mrt-') && typeof col.columnDef.header === 'string');
+      const csvColumns = visibleColumns.map((col) => ({
+        key: col.id,
+        displayLabel: col.columnDef.header as string,
+      }));
+      const csvData = filteredRows.map((row) => {
+        const rowData: Record<string, string> = {};
+        visibleColumns.forEach((col) => {
+          const value = row.getValue(col.id);
+          rowData[col.id] = value !== null && value !== undefined ? String(value) : '';
+        });
+        return rowData;
       });
-      return rowData;
-    });
-    const blob = makeCsv(csvColumns, csvData);
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${strings.ACCESSIONS_BY_ACCESSION_FILENAME}.csv`);
-    link.click();
-    URL.revokeObjectURL(url);
-  }, []);
+      const blob = makeCsv(csvColumns, csvData);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `${strings.ACCESSIONS_BY_ACCESSION_FILENAME}.csv`);
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+    []
+  );
 
   if (searchResults === undefined) {
     return (
@@ -755,6 +762,7 @@ export default function AccessionsTable({
         />
       )}
       <EditableTable
+        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={editableColumns}
         data={searchResults}
@@ -767,6 +775,24 @@ export default function AccessionsTable({
         enableHiding={true}
         enableColumnDragging={!isMobile}
         positionGlobalFilter={'right'}
+        renderRowSelectionCheckbox={renderRowSelectionCheckbox}
+        renderToolbarInternalActions={({ table }) => (
+          <EditableTableToolbar
+            table={table}
+            leadingActions={
+              <Tooltip title={strings.EXPORT}>
+                <IconButton onClick={() => downloadReportHandler(table)}>
+                  <Icon name='iconExport' size='medium' />
+                </IconButton>
+              </Tooltip>
+            }
+            showGlobalFilterButton
+            showColumnFiltersButton
+            showColumnsButton
+            showDensityButton
+            showFullScreenButton
+          />
+        )}
         renderTopToolbarCustomActions={({ table }) => (
           <CurrentView
             defaultSettings={defaultViewSettings}
@@ -811,9 +837,7 @@ export default function AccessionsTable({
           getRowId: (row) => String(row.id),
           ...(canWithdraw
             ? {
-                enableRowSelection: (row: MRT_Row<SearchResponseElementWithId>) =>
-                  isWithdrawable(row.original) &&
-                  (selectionSpeciesKey === undefined || speciesKey(row.original) === selectionSpeciesKey),
+                enableRowSelection: canSelectRow,
                 displayColumnDefOptions: { 'mrt-row-select': { Cell: SelectRowCheckboxCell } },
                 onRowSelectionChange: setRowSelection,
                 renderToolbarAlertBannerContent: ({ selectedAlert }: { selectedAlert: React.ReactNode }) => (
@@ -868,20 +892,6 @@ export default function AccessionsTable({
                 },
               }
             : {}),
-          renderToolbarInternalActions: ({ table }) => (
-            <TableToolbarActions>
-              <Tooltip title={strings.EXPORT}>
-                <IconButton onClick={() => downloadReportHandler(table)}>
-                  <Icon name='iconExport' size='medium' />
-                </IconButton>
-              </Tooltip>
-              <MRT_ToggleGlobalFilterButton table={table} />
-              <MRT_ToggleFiltersButton table={table} />
-              <MRT_ShowHideColumnsButton table={table} />
-              <MRT_ToggleDensePaddingButton table={table} />
-              <MRT_ToggleFullScreenButton table={table} />
-            </TableToolbarActions>
-          ),
           muiTableBodyProps: {
             sx: {
               '& tr:nth-of-type(odd) > td': {
