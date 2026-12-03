@@ -137,6 +137,7 @@ export enum APP_PATHS {
   PLANTING_SITES_DRAFT_VIEW = '/planting-sites/draft/:plantingSiteId',
   PLANTING_SITES_EDIT = '/planting-sites/:plantingSiteId/edit',
   PLANTING_SITES_VIEW = '/planting-sites/:plantingSiteId',
+  PLOT_SETTINGS = '/observations/plot-settings/:plantingSiteId',
   PROJECT_MODULE = '/projects/:projectId/modules/:moduleId',
   PROJECT_MODULE_ADDITIONAL_RESOURCES = '/projects/:projectId/modules/:moduleId/additionalResources',
   PROJECT_MODULE_PREPARATION_MATERIALS = '/projects/:projectId/modules/:moduleId/preparationMaterials',

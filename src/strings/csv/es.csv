@@ -235,6 +235,8 @@ ASSIGN_OWNER_ELLIPSIS,Asignar propietario...,8053cd0e
 ASSIGN_STRATA,Asignar estratos,43b7aa27
 ASSIGNED_LOCATION,Ubicación asignada,9e0b2077
 ASSIGNED_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP,El Número de Plantas Vivas por Especie muestra la cantidad de plantas observadas por especie registradas como vivas. No se incluyen las plantas registradas como preexistentes o cuya especie es desconocida.,526a70bc
+ASSIGNED_PLOT_SETTINGS,Configuración de parcelas asignadas,83e0cb5a
+ASSIGNED_PLOT_SETTINGS_FOR,Configuración de parcelas asignadas para {0},58f1071e
 ASSIGNED_PLOTS,Parcelas asignadas,f3fc5925
 AT_RISK,En riesgo,b2f3373a
 ATTACH_IMAGES_OR_VIDEOS,Adjunte imágenes o videos,c229aa87
@@ -485,6 +487,7 @@ CUMULATIVE_TARGET,Objetivo acumulado,82b48c14
 CURRENT_NEXT_OBSERVATION,Observación actual/siguiente,50735263
 CURRENT_TIMELINE,Cronología actual,2dcbaeeb
 CURRENT_VIEW,Vista actual,8b3a3d54
+CUSTOM,Personalizado,07db64c2
 CUSTOM_PURPOSE_NAME_EXISTS,Ya existe un propósito con este nombre.,00c704f7
 CUT_TEST,Prueba de corte,4501b398
 DASHBOARD,Panel de control,a9d0682e
@@ -593,6 +596,7 @@ DETAILS,Detalles,c13bd424
 DEV_SERVER_ERROR,Servidor no disponible (se puede reiniciar con nuevos cambios en el código). ¿Volver a cargar?,d3be39f0
 DIAMETER_AT_BREAST_HEIGHT,Diámetro a la altura del pecho (DAP) en la madurez (cm),6b42a16f
 DIFFICULT_ACCESSIBILITY,Accesibilidad difícil,18c83274
+DIRECT,Directo,1c0dd1bb
 DISCARD_CHANGES,Descartar cambios,f79f534a
 DISMISS,Cerrar notificación,a56709f4
 DO_NOT_USE,No usar,6950f9e5
@@ -1248,6 +1252,7 @@ MATCH_UNRECOGNIZED_SPECIES,Verificar especies no reconocidas,e8523786
 MEASURE_MY_SITE_BEFORE_PLANTING,Medir mi sitio antes de plantar,c4c0c233
 MEASUREMENT_TIME,Tiempo de medición,002a568f
 MEDIA_MIX,Mezcla de vivero,699d2d86
+MEDIUM,Medio,3435a804
 MEETING_URL,URL de la reunión,933a0ae3
 METERS,metros,d9086b87
 METHODOLOGY_NUMBER,Número de metodología,de41c745
@@ -1777,6 +1782,8 @@ PLOTS_TEMPORARY,Parcelas temporales,7d9bceab
 POM_M,MOP (m),279348dc
 POSITION,Posición,3eb30313
 POUNDS,Libras,d760b127
+PRECISION,Precisión,1196a341
+PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La precisión determina cuántas parcelas de monitoreo necesita cada estrato. Una mayor precisión implica más parcelas y resultados más cercanos al valor real. Los cambios se aplican a las observaciones que aún no han comenzado. Las observaciones en curso no se ven afectadas.,590ed860
 PREEXISTING,Preexistente,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantas preexistentes observadas,9427a885
 PREFERRED_WEIGHT_SYSTEM,Sistema de peso preferido,d1eb86d6
@@ -2328,6 +2335,7 @@ SITE_SUBSTRATUM_BOUNDARIES_TOO_SMALL,Uno o más Subestratos tienen un límite me
 SITE_SUBSTRATUM_BOUNDARIES_TUTORIAL,[Vea un tutorial] sobre cómo agregar límites de Subestrato.,b24963b9
 SITE_SUBSTRATUM_BOUNDARY_TOO_SMALL,Límite de Subestrato menor a 25 m x 25 m.,c014deff
 SITE_VISIT,Visita al sitio,01a6a6fc
+SITE_WIDE_DEFAULT,Predeterminado para todo el sitio,6e96cbf5
 SITE_WITH_NAME_EXISTS,Ya existe un sitio con este nombre.,8a2a38fc
 SKIP,Omitir,2198bbf5
 SLACK,Slack,c15b5d48
@@ -2877,6 +2885,8 @@ VERRA_NPRT,Herramienta Verra de riesgo de no permanencia (NPRT),8df572d7
 VERSION,Versión,2228da65
 VERSION_NAME,Nombre de la versión,66c1f794
 VERSION_PREVIEW,Vista previa de la versión,9eb32b2d
+VERY_HIGH,Muy alto,8d1ba165
+VERY_LOW,Muy bajo,84ee90b5
 VIABILITY,Viabilidad,8ea0b3b5
 VIABILITY_NOT_AVAILABLE_BULK,La prueba de viabilidad no está disponible para retiros masivos.,2cc9593b
 VIABILITY_RATE,Tasa de viabilidad,bca4f47d
