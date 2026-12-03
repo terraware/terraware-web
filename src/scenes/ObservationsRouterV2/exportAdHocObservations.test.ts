@@ -19,6 +19,7 @@ const boundaryRing = [
 const makePlantingSitesById: () => Record<number, PlantingSitePayload> = () => ({
   1: {
     adHocPlots: [],
+    defaultPlotPrecisionLevel: 'Medium',
     id: 1,
     name: 'planting site',
     organizationId: 1,

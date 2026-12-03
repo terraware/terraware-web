@@ -60,6 +60,7 @@ export enum QueryTagTypes {
   PlantingSiteSpeciesTargets = 'PlantingSiteSpeciesTargets',
   PlantingSiteSurvivalRate = 'PlantingSiteSurvivalRate',
   PlantingSites = 'PlantingSites',
+  PlotSelectionParams = 'PlotSelectionParams',
   ProjectAcceleratorReport = 'ProjectAcceleratorReport',
   ProjectAcceleratorReportConfigs = 'ProjectAcceleratorReportConfigs',
   ProjectAcceleratorReportTargets = 'ProjectAcceleratorReportTargets',
