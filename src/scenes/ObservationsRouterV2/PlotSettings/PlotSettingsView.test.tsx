@@ -283,6 +283,7 @@ describe('Assigned Plot Settings', () => {
         stratumId: index + 3,
         settings: [
           { observationType: 'Monitoring', mode: 'Precision Level', plotPrecisionLevel: 'Medium', ...current },
+          ...(index === 0 ? [{ observationType: 'Baseline Survey', mode: 'Direct' }] : []),
         ],
       })),
     });
@@ -318,6 +319,7 @@ describe('Assigned Plot Settings', () => {
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     const review = within(await screen.findByRole('dialog'));
     const summary = within(await review.findByRole('table', { name: strings.PLANT_MONITORING }));
+    expect(review.getByText(strings.THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS)).toBeVisible();
     expect(within(summary.getByRole('row', { name: new RegExp(names[0]) })).getByText('25')).toBeVisible();
     expect(within(summary.getByRole('row', { name: new RegExp(names[1]) })).getAllByText('11')).toHaveLength(2);
     expect(writes).toHaveLength(0);
