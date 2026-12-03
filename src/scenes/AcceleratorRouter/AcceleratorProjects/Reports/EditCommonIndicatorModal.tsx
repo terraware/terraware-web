@@ -2,7 +2,7 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 import { useParams } from 'react-router';
 
 import { Box, Divider, Grid, Typography, useTheme } from '@mui/material';
-import { Checkbox, Dropdown } from '@terraware/web-components';
+import { Dropdown } from '@terraware/web-components';
 
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
@@ -19,7 +19,7 @@ import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
-import { IndicatorCheckboxLabel, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 
 export const indicatorComponentOptions = () => {
   return [
@@ -238,13 +238,12 @@ export default function EditCommonIndicatorModal({
             />
           </Grid>
           <Grid size={6}>
-            <Checkbox
+            <IndicatorCheckbox
               id='active'
-              label={
-                <IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)} />
-              }
+              label={strings.ACTIVE}
               name='active'
               onChange={onChangeCallback('active')}
+              tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)}
               value={record.active}
             />
           </Grid>
@@ -328,17 +327,13 @@ export default function EditCommonIndicatorModal({
             />
           </Grid>
           <Grid size={4} alignContent='center'>
-            <Checkbox
+            <IndicatorCheckbox
               disabled={isParticipant}
               id='isDecimal'
-              label={
-                <IndicatorCheckboxLabel
-                  label={strings.IS_DECIMAL}
-                  tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
-                />
-              }
+              label={strings.IS_DECIMAL}
               name='isDecimal'
               onChange={(value) => onChangeCallback('precision')(value ? 2 : 0)}
+              tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
               value={record.precision === 2}
             />
           </Grid>

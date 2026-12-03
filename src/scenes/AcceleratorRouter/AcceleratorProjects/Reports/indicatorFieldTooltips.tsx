@@ -1,7 +1,7 @@
-import React, { type JSX, type ReactNode, useCallback } from 'react';
+import React, { type ComponentProps, type JSX, useCallback } from 'react';
 
-import { Box } from '@mui/material';
-import { IconTooltip } from '@terraware/web-components';
+import { Box, useTheme } from '@mui/material';
+import { Checkbox, IconTooltip } from '@terraware/web-components';
 
 import { useFeatureEnabled } from 'src/features';
 
@@ -15,15 +15,28 @@ export const useIndicatorFieldTooltip = (): ((tooltip: string) => string | undef
   return useCallback((tooltip: string) => (enabled ? tooltip : undefined), [enabled]);
 };
 
-type IndicatorCheckboxLabelProps = {
-  label: ReactNode;
-  tooltipTitle?: string;
-};
+type IndicatorCheckboxProps = ComponentProps<typeof Checkbox> & { tooltipTitle?: string };
 
-/** A checkbox label, since checkboxes carry their explanation in the label rather than a tooltip prop. */
-export const IndicatorCheckboxLabel = ({ label, tooltipTitle }: IndicatorCheckboxLabelProps): JSX.Element => (
-  <Box alignItems='center' component='span' display='inline-flex'>
-    {label}
-    {!!tooltipTitle && <IconTooltip title={tooltipTitle} />}
-  </Box>
-);
+/**
+ * A checkbox and the explanation of what ticking it does.
+ *
+ * The icon has to stay outside the checkbox's own label, which is a native `<label>` around the
+ * input: an icon rendered inside it ticks the box whenever someone clicks it for help, and on a
+ * touch screen that tap is the only way to read the tooltip at all. The label keeps its text, so
+ * clicking the words still ticks the box.
+ */
+export const IndicatorCheckbox = ({ tooltipTitle, ...checkboxProps }: IndicatorCheckboxProps): JSX.Element => {
+  const theme = useTheme();
+
+  return (
+    <Box alignItems='center' display='flex'>
+      <Checkbox {...checkboxProps} />
+      {!!tooltipTitle && (
+        // the checkbox's label sits a step down from the top of its row, so the icon follows it
+        <Box alignItems='center' display='flex' marginTop={theme.spacing(1)}>
+          <IconTooltip title={tooltipTitle} />
+        </Box>
+      )}
+    </Box>
+  );
+};

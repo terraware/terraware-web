@@ -2,7 +2,6 @@ import React, { type JSX, useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Divider, Grid, Typography, useTheme } from '@mui/material';
-import { Checkbox } from '@terraware/web-components';
 
 import {
   indicatorCategoryLabel,
@@ -24,7 +23,7 @@ import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
-import { IndicatorCheckboxLabel, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 
 export interface EditAutoCalculatedIndicatorModalProps {
   onClose: () => void;
@@ -135,13 +134,12 @@ export default function EditAutoCalculatedIndicatorModal({
             />
           </Grid>
           <Grid size={6}>
-            <Checkbox
+            <IndicatorCheckbox
               id='active'
-              label={
-                <IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)} />
-              }
+              label={strings.ACTIVE}
               name='active'
               onChange={onChangeCallback('active')}
+              tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)}
               value={record.active}
             />
           </Grid>
@@ -210,17 +208,13 @@ export default function EditAutoCalculatedIndicatorModal({
             />
           </Grid>
           <Grid size={4} alignContent='center'>
-            <Checkbox
+            <IndicatorCheckbox
               disabled
               id='isDecimal'
-              label={
-                <IndicatorCheckboxLabel
-                  label={strings.IS_DECIMAL}
-                  tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
-                />
-              }
+              label={strings.IS_DECIMAL}
               name='isDecimal'
               onChange={() => undefined}
+              tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
               value={autoCalculatedIndicator.precision === 2}
             />
           </Grid>

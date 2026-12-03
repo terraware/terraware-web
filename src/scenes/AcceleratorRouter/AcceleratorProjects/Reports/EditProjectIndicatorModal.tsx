@@ -2,7 +2,7 @@ import React, { type JSX, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Divider, Grid, useTheme } from '@mui/material';
-import { Checkbox, Dropdown } from '@terraware/web-components';
+import { Dropdown } from '@terraware/web-components';
 
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
@@ -22,7 +22,7 @@ import {
   indicatorTypeOptions,
 } from './EditCommonIndicatorModal';
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
-import { IndicatorCheckboxLabel, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 
 export interface EditProjectIndicatorModalProps {
   onClose: () => void;
@@ -149,27 +149,22 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
             />
           </Grid>
           <Grid size={4} alignContent='center'>
-            <Checkbox
+            <IndicatorCheckbox
               id='isDecimal'
-              label={
-                <IndicatorCheckboxLabel
-                  label={strings.IS_DECIMAL}
-                  tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
-                />
-              }
+              label={strings.IS_DECIMAL}
               name='isDecimal'
               onChange={(value) => onChangeCallback('precision')(value ? 2 : 0)}
+              tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
               value={record.precision === 2}
             />
           </Grid>
           <Grid size={4}>
-            <Checkbox
+            <IndicatorCheckbox
               id='active'
-              label={
-                <IndicatorCheckboxLabel label={strings.ACTIVE} tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)} />
-              }
+              label={strings.ACTIVE}
               name='active'
               onChange={onChangeCallback('active')}
+              tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)}
               value={record.active}
             />
           </Grid>
