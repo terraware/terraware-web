@@ -681,6 +681,7 @@ EDIT_PERSON,Editar persona,5ec719a6
 EDIT_PHOTOS_AND_VIDEOS,Editar fotos y videos,d87a88ba
 EDIT_PLANTING_SEASON,Editar temporada de plantación,b9eeb92a
 EDIT_PLANTING_SITE,Editar sitio de plantación,71f7ea28
+EDIT_PRECISION,Editar precisión,7cc50c42
 EDIT_PROJECT,Editar proyecto,88eb63cb
 EDIT_QUANTITY,Editar cantidad,1d60ca38
 EDIT_QUANTITY_DISABLED,"La cantidad no puede editarse cuando el estado es ""Utilizado"".",e04bdf0b
@@ -961,6 +962,7 @@ HIGHLIGHTS,Destacados,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un breve resumen de los acontecimientos más importantes de este trimestre.,a5d37f54
 HISTORY,Historial,fe7205b3
 HOME,Inicio,8e2553bd
+HOW_IS_THIS_CALCULATED,¿Cómo se calcula esto?,f171d3fd
 HOW_TO_RECORD_A_GREAT_VIDEO,Cómo grabar un excelente video:,1602c046
 HUBSPOT,HubSpot,94ba94f4
 HUBSPOT_LINK,Enlace HubSpot,93adbf60
@@ -1764,6 +1766,7 @@ PLOT_COMPLETED_TIME,Hora de finalización del lote,e615ae45
 PLOT_CONDITIONS,Condiciones de la parcela,2b615357
 PLOT_CORNER_PHOTOS,Fotos de las esquinas de la parcela,330ffad8
 PLOT_CORNER_PHOTOS_CANNOT_BE_DELETED,No se pueden eliminar las fotos de las esquinas de la parcela,f2f48bb3
+PLOT_COUNT_UNAVAILABLE,Cantidad de parcelas no disponible,5c90e904
 PLOT_DEAD_PLANTS_TOOLTIP,Plantas muertas es el número de plantas observadas registradas como muertas.,7d7e8860
 PLOT_DESCRIPTION,Descripción de la parcela,67e5afa5
 PLOT_INFO,Información de la parcela,38a9b59d
@@ -1784,6 +1787,7 @@ POSITION,Posición,3eb30313
 POUNDS,Libras,d760b127
 PRECISION,Precisión,1196a341
 PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La precisión determina cuántas parcelas de monitoreo necesita cada estrato. Una mayor precisión implica más parcelas y resultados más cercanos al valor real. Los cambios se aplican a las observaciones que aún no han comenzado. Las observaciones en curso no se ven afectadas.,590ed860
+PRECISION_USES_ESTIMATED_TREE_DENSITY_VARIABILITY,Utilizamos una estimación de cuánto varía la densidad de árboles en cada estrato (30% por defecto) para calcular cuántas parcelas necesita.,1c81ba81
 PREEXISTING,Preexistente,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantas preexistentes observadas,9427a885
 PREFERRED_WEIGHT_SYSTEM,Sistema de peso preferido,d1eb86d6
@@ -2263,6 +2267,7 @@ SET_INITIAL_DENSITY_DESCRIPTION,Establezca las densidades inicial y objetivo de 
 SET_LOCATION,Establecer ubicación,262e6b39
 SET_LOCATIONS,Establecer ubicaciones,68884a84
 SET_PLANTING_COMPLETE,Plantación completa,3bea077e
+SET_PRECISION_FOR,Establecer precisión para {0},2baf6988
 SET_REMINDER,Establecer recordatorio,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Establezca objetivos por sustrato del sitio. Las especies y cantidades pueden actualizarse en cualquier momento y son visibles en la Planificación de Inventario.,7619cbee
 SET_T0_DATA_IN_THE,Ver {0},194994e4
@@ -3026,6 +3031,7 @@ X_COMPLETED_Y,{0} (completado el {1}),801c7a02
 X_CUMULATIVE_TARGET,Meta acumulada {0},25c175af
 X_DAY,{0} día,f85a4e0a
 X_DAYS,{0} días,bec81ab4
+X_DENSITY_ESTIMATE_IS_WITHIN_ABOUT_Y_NINE_TIMES_OUT_OF_TEN,"Para {0}, 9 de cada 10 veces su estimación de densidad estará dentro de aproximadamente {1} del valor real.",fc7ee079
 X_HA,{0} hectáreas,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha en la Superficie total de plantación,586af003
 X_HECTARES,{0} hectáreas,6f24cf52

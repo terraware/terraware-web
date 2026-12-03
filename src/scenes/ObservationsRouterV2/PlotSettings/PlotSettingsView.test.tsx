@@ -7,7 +7,15 @@ import { screen, within } from '@testing-library/react';
 import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
-import { buildOrganization, buildPlantingSite, captureRequests, mockGet, renderWithProviders } from 'src/test-utils';
+import {
+  buildOrganization,
+  buildPlantingSite,
+  captureRequests,
+  mockGet,
+  mockPost,
+  renderWithProviders,
+} from 'src/test-utils';
+import { Organization } from 'src/types/Organization';
 
 import ObservationsSettingsMenu from '../ListView/ObservationsSettingsMenu';
 import PlotSettingsView from './PlotSettingsView';
@@ -19,14 +27,15 @@ const projectId = 9;
 const siteName = 'Sertão Recovery Site';
 const siteUrl = `/api/v1/tracking/sites/${siteId}`;
 const settingsPath = `/observations/plot-settings/${siteId}`;
+const settingsUrl = `${siteUrl}/plotSettings`;
 
-const renderFlow = (route = settingsPath) =>
+const renderFlow = (route = settingsPath, role: Organization['role'] = 'Contributor') =>
   renderWithProviders(
     <Routes>
       <Route path={APP_PATHS.OBSERVATIONS} element={<ObservationsSettingsMenu plantingSiteId={siteId} />} />
       <Route path={APP_PATHS.PLOT_SETTINGS} element={<PlotSettingsView />} />
     </Routes>,
-    { route, organization: { selectedOrganization: buildOrganization({ role: 'Contributor' }) } }
+    { route, organization: { selectedOrganization: buildOrganization({ role }) } }
   );
 
 beforeEach(() => {
@@ -85,10 +94,54 @@ describe('Assigned Plot Settings', () => {
 
     expect(await screen.findByText(strings.ASSIGNED_PLOT_SETTINGS_FOR.replace('{0}', siteName))).toBeInTheDocument();
     expect(screen.getByText(strings.MEDIUM)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: strings.EDIT_PRECISION })).not.toBeInTheDocument();
     const plotSettings = within(screen.getByRole('table'));
     expect(plotSettings.queryByText(strings.PLANT_MONITORING)).not.toBeInTheDocument();
     expect(plotSettings.getByText(strings.CUSTOM)).toBeInTheDocument();
     expect(plotSettings.getByText('40')).toBeInTheDocument();
     expect(screen.queryByText(/7%|margin of error/i)).not.toBeInTheDocument();
+  });
+
+  it('previews Monitoring counts and expected precision for the selected level without saving', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName }) });
+    mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
+    mockPost(`${settingsUrl}/preview`, {
+      strata: [
+        {
+          stratumId: 3,
+          name: 'Pond Conversion',
+          settings: [
+            {
+              observationType: 'Monitoring',
+              precisionLevels: [
+                {
+                  plotPrecisionLevel: 'Medium',
+                  counts: { numPermanentPlots: 1, numTemporaryPlots: 0, expectedPrecision: 97 },
+                },
+                {
+                  plotPrecisionLevel: 'High',
+                  counts: { numPermanentPlots: 14, numTemporaryPlots: 4, expectedPrecision: 13.6 },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const writes = captureRequests('put', settingsUrl);
+    const { user } = renderFlow(settingsPath, 'Owner');
+    await user.click(await screen.findByRole('button', { name: strings.EDIT_PRECISION }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(await dialog.findByText(/Pond Conversion: 1 plot/)).toBeInTheDocument();
+    await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
+    expect(dialog.queryByText(/±97%/)).not.toBeInTheDocument();
+
+    await user.click(dialog.getByRole('radio', { name: strings.HIGH }));
+    expect(dialog.getByText(/Pond Conversion: 18 plots.*14.*4/)).toBeInTheDocument();
+    await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
+    expect(dialog.getByText(/±14%/)).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
+    expect(writes).toHaveLength(0);
   });
 });
