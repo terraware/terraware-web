@@ -43,7 +43,6 @@ import { hasObservationData, hasPendingResults } from 'src/utils/observation';
 import { isAdmin } from 'src/utils/organization';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 
-import { useAbandonObservationModal } from '../Abandon';
 import { useObservationFilters } from '../ObservationFiltersProvider';
 import useFilteredObservationResults from '../useFilteredObservationResults';
 import useObservationExports from '../useObservationExports';
@@ -100,7 +99,6 @@ type PlantMonitoringActionsMenuContentProps = {
 
 const PlantMonitoringActionsMenuContent = ({ row }: PlantMonitoringActionsMenuContentProps) => {
   const { strings } = useLocalization();
-  const { openAbandonObservationModal } = useAbandonObservationModal();
   const {
     downloadBiomassObservationDetails,
     downloadObservationCsv,
@@ -110,7 +108,6 @@ const PlantMonitoringActionsMenuContent = ({ row }: PlantMonitoringActionsMenuCo
 
   const { hasData, hasPlots, observationId, observationState, observationType } = row;
   const exportLocationsDisabled = observationState === 'Upcoming' && !hasPlots;
-  const isFinished = observationState === 'Completed' || observationState === 'Abandoned';
 
   return (
     <TableRowPopupMenu
@@ -138,13 +135,6 @@ const PlantMonitoringActionsMenuContent = ({ row }: PlantMonitoringActionsMenuCo
             void (observationType === 'Biomass Measurements' || observationType === 'Baseline Survey'
               ? downloadBiomassObservationDetails(observationId)
               : downloadObservationResults(observationId));
-          },
-        },
-        {
-          disabled: isFinished,
-          label: strings.END_OBSERVATION,
-          onClick: () => {
-            openAbandonObservationModal(observationId);
           },
         },
       ]}

@@ -24,19 +24,17 @@ type ScheduledObservationItemProps = {
   canReschedule: boolean;
   isRescheduling: boolean;
   observation: ObservationPayload;
+  onEndObservation: (observationId: number) => void;
   onRescheduleEnd: () => void;
   onRescheduleStart: (observationId: number) => void;
   showSiteName: boolean;
 };
 
-// The server only reschedules in-progress and overdue observations before any of their plots are observed.
-const isReschedulable = (observation: ObservationPayload): boolean =>
-  observation.state === 'Upcoming' || observation.numIncompletePlots === observation.numPlots;
-
 const ScheduledObservationItem = ({
   canReschedule,
   isRescheduling,
   observation,
+  onEndObservation,
   onRescheduleEnd,
   onRescheduleStart,
   showSiteName,
@@ -44,7 +42,8 @@ const ScheduledObservationItem = ({
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
   const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
-  const reschedulable = isReschedulable(observation);
+  const showReschedule = canReschedule && observation.state === 'Upcoming';
+  const showEndObservation = observation.state === 'InProgress' || observation.state === 'Overdue';
   const timeZoneId = useUserTimeZone()?.id;
 
   const { dateRange, tag } = useMemo(() => {
@@ -129,17 +128,24 @@ const ScheduledObservationItem = ({
           {monitoringType}
         </Typography>
       )}
-      {isRescheduling && reschedulable && <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} />}
+      {isRescheduling && showReschedule && <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} />}
       {showSiteName && !isRescheduling && (
         <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' lineHeight='20px'>
           {dateRange}
         </Typography>
       )}
-      {canReschedule && reschedulable && !isRescheduling && (
-        <Box marginTop={theme.spacing(0.5)}>
-          <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
-            {strings.RESCHEDULE}
-          </Link>
+      {(showReschedule || showEndObservation) && !isRescheduling && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing(2), marginTop: theme.spacing(0.5) }}>
+          {showReschedule && (
+            <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
+              {strings.RESCHEDULE}
+            </Link>
+          )}
+          {showEndObservation && (
+            <Link fontSize='14px' onClick={() => onEndObservation(observation.id)}>
+              {strings.END_OBSERVATION}
+            </Link>
+          )}
         </Box>
       )}
     </Box>

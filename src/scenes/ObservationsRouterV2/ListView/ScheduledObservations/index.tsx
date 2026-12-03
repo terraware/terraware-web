@@ -7,6 +7,7 @@ import { type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
 
+import { useAbandonObservationModal } from '../../Abandon';
 import ScheduledObservationItem from './ScheduledObservationItem';
 import ScheduledObservationSections from './ScheduledObservationSections';
 import useScheduledObservations, { type ScheduledObservationSection } from './useScheduledObservations';
@@ -33,6 +34,7 @@ const ScheduledObservationsMenu = ({
   ref,
 }: ScheduledObservationsMenuProps): JSX.Element => {
   const { strings } = useLocalization();
+  const { openAbandonObservationModal } = useAbandonObservationModal();
   const theme = useTheme();
   const scheduledObservations = useScheduledObservations(plantingSiteId);
   const observations = useMemo(
@@ -99,6 +101,17 @@ const ScheduledObservationsMenu = ({
     setPanelOpen(false);
     setReschedulingId(undefined);
   }, []);
+  const endObservation = useCallback(
+    (observationId: number) => {
+      if (panelOpen) {
+        closePanel();
+      } else {
+        closeFlyout();
+      }
+      openAbandonObservationModal(observationId);
+    },
+    [closeFlyout, closePanel, openAbandonObservationModal, panelOpen]
+  );
 
   const scrollToPanelSection = useCallback((node: HTMLElement) => {
     node.querySelector(`[data-section="${panelSectionRef.current}"]`)?.scrollIntoView?.({ block: 'start' });
@@ -129,12 +142,13 @@ const ScheduledObservationsMenu = ({
         canReschedule={canReschedule}
         isRescheduling={reschedulingId === observation.id}
         observation={observation}
+        onEndObservation={endObservation}
         onRescheduleEnd={endReschedule}
         onRescheduleStart={setReschedulingId}
         showSiteName={showSiteName}
       />
     ),
-    [canReschedule, endReschedule, reschedulingId, showSiteName]
+    [canReschedule, endObservation, endReschedule, reschedulingId, showSiteName]
   );
 
   const sections = (paddingX: number, limit?: number) =>
