@@ -1,3 +1,7 @@
+9785222d Merge branch 'main' of github.com:terraware/terraware-web into constanza/screenshot-flakes
+f94d1b28 Pin the height of the monitoring plots table screenshot
+d4297cd7 Remove "strip PR footers" CI workflow (#7375)
+1aadff1c Wait for the map to settle on its data before screenshotting it
 1d1fe3b2 SW-9452 Info icons for indicator fields (#7372)
 5448550d SW-9451 Info icons for report sections (#7370)
 d0eefade SW-9450 Add the Reporting Usability Improvements feature flag (#7369)
