@@ -252,6 +252,7 @@ AVERAGE_WOOD_DENSITY,Densité moyenne du bois (kb/m3),b413c9a9
 AWAITING_CHECK_IN,En attente d'enregistrement,11dee61b
 AWAITING_PROCESSING,En attente de traitement,802b73ca
 BACK,Précédent,2e8211b0
+BACK_TO_CURRENT,Retour à l’actuel,ed5fad93
 BACK_TO_EDIT,Retour à la modification,b3d8a9a6
 BACK_TO_TERRAWARE,Retour à Terraware,a22174ad
 BAG_ID,Identifiant du sac,1eaa1440
@@ -1218,6 +1219,7 @@ MAP_EDIT_SUMMARY_SUBSTRATUM_CREATED,La sous-strate {0} sera ajoutée.,18b5f9e6
 MAP_EDIT_SUMMARY_SUBSTRATUM_DELETED,La sous-strate {0} sera supprimée.,68a45214
 MAP_EDIT_SUMMARY_SUBSTRATUM_UPDATED,"La sous-strate {0} changera de {1} ha, et {2}% de sa nouvelle limite chevauche sa limite actuelle.",17b59d57
 MAP_EDIT_SUMMARY_TITLE,Vérifier les modifications de la carte,ba53ed3b
+MAP_HISTORY,Historique de la carte,c0c1fca5
 MAP_NOT_UPLOADED,Carte non mise en ligne,2cc4bb13
 MAP_PHOTO,Photo de la carte,ea42a58e
 MAPS,Cartes,367c1e39
@@ -2281,6 +2283,7 @@ SITE,Site,925ca15b
 SITE_BOUNDARY,Limite du site,ee9dc83f
 SITE_BOUNDARY_ABSENT_WARNING,Veuillez définir une limite de site.,215b60ab
 SITE_BOUNDARY_BOUNDING_BOX_LIMIT,"La boîte englobante du site peut atteindre 20 000 ha. Si votre site est plus grand, divisez-le en plusieurs sites de plantation.",5ae05b46
+SITE_BOUNDARY_DATE,Limite du site ({0}),b53a826a
 SITE_BOUNDARY_DESCRIPTION,Définissez la limite d’un site de plantation qui englobe toutes les zones plantables du projet.,992243f8
 SITE_BOUNDARY_DESCRIPTION_0,Dessinez ci-dessous les limites de votre site de plantation. Toutes les zones plantables de votre projet doivent être contenues dans les limites du site.,1eb2c82f
 SITE_BOUNDARY_DESCRIPTION_1,Utilisez l'outil de dessin {0} pour tracer les limites du site de plantation. [Regardez un tutoriel] sur le tracé des limites du site.,8a4e2537
