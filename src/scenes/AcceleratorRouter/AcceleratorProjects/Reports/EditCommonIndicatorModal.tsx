@@ -2,7 +2,7 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 import { useParams } from 'react-router';
 
 import { Box, Divider, Grid, Typography, useTheme } from '@mui/material';
-import { Checkbox, Dropdown } from '@terraware/web-components';
+import { Dropdown } from '@terraware/web-components';
 
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
@@ -19,6 +19,7 @@ import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
+import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 
 export const indicatorComponentOptions = () => {
   return [
@@ -92,6 +93,7 @@ export default function EditCommonIndicatorModal({
   const [validate, setValidate] = useState(false);
   const [confirmDialogOpen, , openConfirmDialog, closeConfirmDialog] = useBoolean(false);
   const { activeLocale } = useLocalization();
+  const fieldTooltip = useIndicatorFieldTooltip();
 
   const [updateCommonIndicator, updateCommonIndicatorResponse] = useUpdateProjectCommonIndicatorMutation();
 
@@ -220,6 +222,7 @@ export default function EditCommonIndicatorModal({
               id='refId'
               label={strings.REF_ID}
               onChange={onChangeCallback('refId')}
+              tooltipTitle={fieldTooltip(strings.REF_ID_TOOLTIP)}
               type='text'
               value={record.refId}
             />
@@ -229,16 +232,18 @@ export default function EditCommonIndicatorModal({
               id='primaryDataSource'
               label={strings.PRIMARY_DATA_SOURCE}
               onChange={onChangeCallback('primaryDataSource')}
+              tooltipTitle={fieldTooltip(strings.PRIMARY_DATA_SOURCE_TOOLTIP)}
               type='text'
               value={record.primaryDataSource}
             />
           </Grid>
           <Grid size={6}>
-            <Checkbox
+            <IndicatorCheckbox
               id='active'
               label={strings.ACTIVE}
               name='active'
               onChange={onChangeCallback('active')}
+              tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)}
               value={record.active}
             />
           </Grid>
@@ -318,15 +323,17 @@ export default function EditCommonIndicatorModal({
               onChange={onChangeCallback('classId')}
               options={classIdOptions()}
               selectedValue={record.classId}
+              tooltipTitle={fieldTooltip(strings.IS_CUMULATIVE_TOOLTIP)}
             />
           </Grid>
           <Grid size={4} alignContent='center'>
-            <Checkbox
+            <IndicatorCheckbox
               disabled={isParticipant}
               id='isDecimal'
               label={strings.IS_DECIMAL}
               name='isDecimal'
               onChange={(value) => onChangeCallback('precision')(value ? 2 : 0)}
+              tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
               value={record.precision === 2}
             />
           </Grid>
@@ -343,6 +350,7 @@ export default function EditCommonIndicatorModal({
               options={indicatorComponentOptions()}
               required
               selectedValue={record.category}
+              tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
             />
           </Grid>
           <Grid size={4}>
@@ -354,6 +362,7 @@ export default function EditCommonIndicatorModal({
               onChange={onChangeCallback('level')}
               options={indicatorTypeOptions()}
               selectedValue={record.level}
+              tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
             />
           </Grid>
           <Grid size={4}>
@@ -365,6 +374,7 @@ export default function EditCommonIndicatorModal({
               onChange={onChangeCallback('frequency')}
               options={frequencyOptions()}
               selectedValue={record.frequency}
+              tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
             />
           </Grid>
           {!isParticipant && (

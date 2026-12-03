@@ -54,6 +54,7 @@ ACTIVE_GROWTH_QUANTITY_CANNOT_BE_LESS_THAN_ZERO,La cantidad de crecimiento activ
 ACTIVE_GROWTH_QUANTITY_REMAINING,Cantidad de crecimiento activo ({0} restante),66b0930c
 ACTIVE_GROWTH_QUANTITY_REQUIRED,Cantidad de crecimiento activo *,b8c156d3
 ACTIVE_GROWTH_SENTENCE_CASE,Crecimiento activo,ea48e4db
+ACTIVE_TOOLTIP,Los indicadores activos aparecen en sus informes. Desactive esta opción para ocultar un indicador de los informes sin eliminarlo.,bab08b59
 ACTIVITY,Actividad,4e3914f0
 ACTIVITY_DELETED,Actividad eliminada,e2df95fd
 ACTIVITY_LOG,Registro de actividades,112b2d64
@@ -343,6 +344,7 @@ CATALYTIC_CHECKBOX,El apoyo de Terraformation ha sido un catalizador para conseg
 CATALYTIC_DETAIL,Financiación catalizadora,829ae285
 CATALYTIC_DETAIL_INSTRUCTIONS,"Por favor, indique si el apoyo de Terraformación ha sido catalizador en la obtención de financiación adicional o asociaciones para su trabajo. Proporcione detalles cuando sea posible. (Máximo un cuarto de página.)",d14625d1
 CATEGORY,Categoría,d73c5b12
+CATEGORY_TOOLTIP,"El área que mide este indicador: Objetivos del Proyecto, Clima, Comunidad o Biodiversidad.",743f02fe
 CERTIFICATION,Certificación,706b15e5
 CHALLENGE,Reto,9a52c197
 CHALLENGES,Retos y contratiempos,5fec3082
@@ -855,6 +857,7 @@ FREEZER_1,Congelador 1,953b9b90
 FREEZER_2,Congelador 2,8e57368e
 FREEZER_3,Congelador 3,333c5d1e
 FREQUENCY_OF_REPORTING,Frecuencia de informes,8d823c4c
+FREQUENCY_OF_REPORTING_TOOLTIP,"Con qué frecuencia se mide este indicador. Actualmente, esto no cambia cuándo aparece en los informes.",e8f624ed
 FRESH,Fresca,79e86995
 FROM_GIS_DATABASE,(de la base de datos GIS),7b29f44f
 FROM_NURSERY,De: Vivero,21226e82
@@ -992,6 +995,7 @@ INCOMPLETE,Incompleto,5f524fdf
 INCORRECT_EMAIL_FORMAT,Formato de correo electrónico incorrecto.,19f1a8c9
 INDICATOR_CLASS,Clase de indicador,8c9d3791
 INDICATOR_LEVEL,Nivel del indicador,b128c992
+INDICATOR_LEVEL_TOOLTIP,Qué mide este indicador. Proceso: actividades que usted realiza. Producto: representan los entregables tangibles que resultan de las actividades. Resultado: representan los cambios a corto y mediano plazo que los proyectos de TF buscan lograr. Meta: el impacto a largo plazo.,ad1f2f76
 INDICATOR_NAME,Nombre del indicador,0d8b0613
 INDICATOR_NOT_VISIBLE_TO_FUNDER,Indicador no visible para el financiador,d8aea360
 INDICATOR_OVERWRITTEN_ORIGINAL_VALUE,Sobrescrito - original: {0},c504c96d
@@ -1044,7 +1048,9 @@ INVITATION_PENDING,Invitación pendiente,6b64d319
 INVITE_FUNDER,Invitar financiador,d885523f
 INVITE_FUNDER_DESCRIPTION,Ingrese un correo electrónico para invitar a un financiador al Portal de Financiación bajo esta entidad. Se enviará un correo de invitación para crear una cuenta. El nombre y el apellido serán ingresados por el titular de la cuenta.,306732c9
 IS_CUMULATIVE,¿Es acumulativo?,9aaf7449
+IS_CUMULATIVE_TOOLTIP,Cómo se acumulan los valores a lo largo del tiempo. No acumulativo: cada valor es independiente cada trimestre. Acumulativo anual: los valores se suman dentro de cada año y se reinician al inicio de cada año. Acumulativo total: los valores se suman durante todo el proyecto.,6261e50c
 IS_DECIMAL,Es decimal,c18644f0
+IS_DECIMAL_TOOLTIP,"Si los valores pueden incluir decimales (por ejemplo, 12.5). Desactive esta opción para permitir solo números enteros.",eceebfb5
 IS_THERE_WATER_IN_THIS_PLOT,¿Hay agua en esta parcela?,6fd4553f
 ISSUE,Problema,5468a635
 IUCN_CRITICALLY_ENDANGERED,En peligro crítico (CR),424daaa8
@@ -1782,6 +1788,7 @@ PREVIEW_HIGHLIGHTS,Vista previa de aspectos destacados,248bb9ae
 PREVIEW_WILL_DISPLAY_AFTER_SAVING,La vista previa se mostrará después de guardar,475b4844
 PREVIOUS_YEAR_CUMULATIVE_TOTAL,Total acumulado del año anterior,e29d1c3c
 PRIMARY_DATA_SOURCE,Fuente principal de datos,4ad95dc9
+PRIMARY_DATA_SOURCE_TOOLTIP,"De dónde provienen los valores de este indicador, como Terraware, encuestas de campo o registros de socios.",34b2d05c
 PRINT,Imprimir,bccc6ef2
 PRINT_REPORT,Imprimir / Guardar como PDF,6fd7a26e
 PRINT_WINDOW_BLOCKED,La ventana emergente de impresión fue bloqueada. Permita las ventanas emergentes para este sitio e intente nuevamente.,3c1bbd57
@@ -1865,6 +1872,7 @@ PUBLISH,Publicar,c1d4ecf7
 PUBLISH_ACTIVITY,Publicar actividad,a00f9120
 PUBLISH_ACTIVITY_MODAL_MESSAGE,Está a punto de publicar {0} de {1}. ¿Está seguro?,6e0d670f
 PUBLISH_TO_FUNDER_PORTAL,Publicar en el portal del financiador,ec2ddbec
+PUBLISH_TO_FUNDER_PORTAL_TOOLTIP,Si este indicador se comparte con los financiadores en el Portal de Financiadores. Configurado por Terraformation.,39aad9c4
 PUBLISHED,Publicado,baa0bfba
 PUBLISHED_FUNDER_REPORT,Informe de financiador publicado,28419d0b
 PUBLISHED_REPORT_CONSOLE_WARNING,Está viendo el último informe publicado tal y como aparece para los financistas en el Portal del financista.,64413dc4
@@ -1931,6 +1939,7 @@ RECORDED_SESSIONS,Sesiones grabadas,60a9c3c7
 RECORDING_DATE_ERROR,Debe ser posterior a la fecha de inicio,3ca9e68a
 RECORDING_URL,URL de la grabación,0c9daf58
 REF_ID,ID de referencia,89bd78ee
+REF_ID_TOOLTIP,Su propio número de referencia para este indicador. Este número se utiliza para ordenar los indicadores en el informe.,db5e4fc5
 REFERENCE,Referencia,0a82a6a5
 REFERENCE_DBH,"Cite la referencia para el ""DAP en la madurez"".",9e786693
 REFERENCE_HEIGHT_AT_MATURITY,"Cite la referencia para la ""Altura en la madurez"".",40d3e9bd
