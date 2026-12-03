@@ -2,7 +2,7 @@ import React from 'react';
 import { Route, Routes } from 'react-router';
 
 import { rstest } from '@rstest/core';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';
@@ -171,5 +171,69 @@ describe('Assigned Plot Settings', () => {
     expect(dialog.getByText(strings.WHY_PLOT_COUNT_MATTERS)).toBeVisible();
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
     expect(writes).toHaveLength(0);
+  });
+
+  it('saves the reviewed site-wide settings only after confirmation and allows retrying a failed save', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName }) });
+    const names = ['Pond Conversion', 'Upper Elevation'];
+    const savedStrata = names.map((name, index) => ({
+      stratumId: index + 3,
+      name,
+      settings: [
+        { mode: 'Custom', observationType: 'Monitoring', numPermanentPlots: 6, numTemporaryPlots: 1, variability: 30 },
+      ],
+    }));
+    mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'Medium', strata: savedStrata });
+    const previews = captureRequests('post', `${settingsUrl}/preview`, {
+      strata: savedStrata.map(({ name, stratumId }) => ({
+        name,
+        stratumId,
+        settings: [
+          {
+            observationType: 'Monitoring',
+            current: { numPermanentPlots: 6, numTemporaryPlots: 1 },
+            proposed: { numPermanentPlots: 14, numTemporaryPlots: 4 },
+            precisionLevels: [],
+          },
+        ],
+      })),
+    });
+    const failedWrites = captureRequests('put', settingsUrl, {}, 500);
+    const { user } = renderFlow(settingsPath, 'Admin');
+    await user.click(await screen.findByRole('button', { name: strings.EDIT_PRECISION }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.click(await dialog.findByRole('radio', { name: strings.HIGH }));
+    await user.click(dialog.getByRole('button', { name: strings.REVIEW_PRECISION_CHANGES }));
+
+    const summary = await dialog.findByRole('table', { name: strings.PLANT_MONITORING });
+    expect(dialog.getByText(strings.CHANGES_START_WITH_THE_NEXT_OBSERVATION)).toBeVisible();
+    expect(dialog.getByText(strings.THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS)).toBeVisible();
+    for (const name of names) {
+      const row = within(within(summary).getByRole('row', { name: new RegExp(name) }));
+      expect(row.getByText('7')).toBeVisible();
+      expect(row.getByText('18')).toBeVisible();
+    }
+    expect(failedWrites).toHaveLength(0);
+
+    await user.click(dialog.getByRole('button', { name: strings.CONFIRM }));
+    expect(await dialog.findByText(strings.SOMETHING_WENT_WRONG)).toBeVisible();
+    expect(failedWrites).toHaveLength(1);
+
+    const writes = captureRequests('put', settingsUrl, { defaultPlotPrecisionLevel: 'High' });
+    mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'High', strata: [] });
+    await user.click(dialog.getByRole('button', { name: strings.CONFIRM }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await screen.findByText(strings.HIGH)).toBeInTheDocument();
+    expect(writes).toHaveLength(1);
+    const change = {
+      defaultPlotPrecisionLevel: 'High',
+      strata: [
+        { stratumId: 3, mode: 'Precision Level', plotPrecisionLevel: 'High' },
+        { stratumId: 4, mode: 'Precision Level', plotPrecisionLevel: 'High' },
+      ],
+    };
+    expect(await previews.at(-1)?.json()).toEqual(change);
+    expect(await writes[0].json()).toEqual(change);
   });
 });
