@@ -91,6 +91,9 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
   );
 
   const { reportingStartDate, reportingEndDate } = newConfig;
+  const minEndDate = reportingStartDate
+    ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }).plus({ days: 1 }).toISODate()
+    : undefined;
   const endDateBeforeOrEqualToStart =
     !!reportingStartDate && !!reportingEndDate && reportingEndDate <= reportingStartDate;
 
@@ -140,6 +143,7 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
                 aria-label={strings.END_DATE_REQUIRED}
                 onDateChange={onDateChangeCallback('reportingEndDate')}
                 value={newConfig.reportingEndDate}
+                minDate={minEndDate}
                 errorText={endDateBeforeOrEqualToStart ? strings.END_DATE_ERROR : dateError}
               />
             </ThemeProvider>

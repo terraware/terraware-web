@@ -121,7 +121,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
 
   const config = {
     reportingStartDate: '2026-02-01',
-    reportingEndDate: '2027-03-01',
+    reportingEndDate: '2026-02-03',
     logframeUrl: 'https://example.org/new-logframe',
   };
   for (const [label, date] of [
@@ -132,6 +132,11 @@ it('updates the selected project settings without leaving the Indicators tab', a
     await user.keyboard('{Control>}a{/Control}');
     await user.paste(date);
   }
+  await user.click(dialog.getByRole('button', { name: /Choose date, selected date is Feb 3/ }));
+  const endDateCalendar = within(screen.getByRole('grid'));
+  expect(endDateCalendar.getByRole('gridcell', { name: '1' })).toBeDisabled();
+  expect(endDateCalendar.getByRole('gridcell', { name: '2' })).toBeEnabled();
+  await user.keyboard('{Escape}');
   const url = dialog.getByDisplayValue('https://example.org/logframe');
   expect(dialog.queryByText(strings.END_DATE_ERROR)).not.toBeInTheDocument();
   await user.clear(url);
