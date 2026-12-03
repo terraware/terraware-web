@@ -194,7 +194,16 @@ describe('Assigned Plot Settings', () => {
             observationType: 'Monitoring',
             current: { numPermanentPlots: 6, numTemporaryPlots: 1 },
             proposed: { numPermanentPlots: 14, numTemporaryPlots: 4 },
-            precisionLevels: [],
+            precisionLevels: [
+              { plotPrecisionLevel: 'High', counts: { numPermanentPlots: 14, numTemporaryPlots: 4 } },
+              {
+                plotPrecisionLevel: 'Very High',
+                counts:
+                  stratumId === 3
+                    ? { numPermanentPlots: null, numTemporaryPlots: null }
+                    : { numPermanentPlots: 36, numTemporaryPlots: 12 },
+              },
+            ],
           },
         ],
       })),
@@ -203,7 +212,11 @@ describe('Assigned Plot Settings', () => {
     const { user } = renderFlow(settingsPath, 'Admin');
     await user.click(await screen.findByRole('button', { name: strings.EDIT_PRECISION }));
     const dialog = within(await screen.findByRole('dialog'));
-    await user.click(await dialog.findByRole('radio', { name: strings.HIGH }));
+    await user.click(await dialog.findByRole('radio', { name: strings.VERY_HIGH }));
+    expect(dialog.getByRole('button', { name: strings.REVIEW_PRECISION_CHANGES })).toBeDisabled();
+    expect(previews).toHaveLength(1);
+
+    await user.click(dialog.getByRole('radio', { name: strings.HIGH }));
     await user.click(dialog.getByRole('button', { name: strings.REVIEW_PRECISION_CHANGES }));
 
     const summary = await dialog.findByRole('table', { name: strings.PLANT_MONITORING });

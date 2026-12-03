@@ -84,6 +84,9 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
     settings.strata.some(({ settings: stratumSettings }) =>
       stratumSettings.some((setting) => setting.mode !== 'Precision Level' || setting.plotPrecisionLevel !== level)
     );
+  const hasAvailableCounts = data?.strata.every((stratum) =>
+    stratum.settings.every((setting) => hasPlotCounts(getLevelCounts(setting, level)))
+  );
   const reviewChanges = useCallback(() => {
     void previewChange({
       id: siteId,
@@ -151,7 +154,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
             key='review'
             label={strings.REVIEW_PRECISION_CHANGES}
             onClick={reviewChanges}
-            disabled={!data || !hasChanges || isPreparing}
+            disabled={!hasAvailableCounts || !hasChanges || isPreparing}
           />
         ),
       ]}
