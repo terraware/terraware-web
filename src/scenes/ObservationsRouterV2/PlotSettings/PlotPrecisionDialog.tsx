@@ -1,7 +1,7 @@
 import React, { useCallback, useId, useState } from 'react';
 
 import { Box, Radio, RadioGroup, Typography } from '@mui/material';
-import { Button, DialogBox, Message } from '@terraware/web-components';
+import { Button, DialogBox, Icon, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
 import { usePlotSettingsPreviewQuery } from 'src/queries/extensions/plantingSites';
@@ -82,6 +82,14 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
               const monitoring = stratum.settings.find(({ observationType }) => observationType === 'Monitoring');
               return { ...stratum, counts: monitoring ? getLevelCounts(monitoring, option) : undefined };
             });
+            const availableCounts = strata.map((stratum) => stratum.counts).filter(hasPlotCounts);
+            const total =
+              availableCounts.length === strata.length
+                ? availableCounts.reduce(
+                    (sum, { numPermanentPlots, numTemporaryPlots }) => sum + numPermanentPlots + numTemporaryPlots,
+                    0
+                  )
+                : undefined;
 
             return (
               <Box
@@ -107,37 +115,40 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                       {labels[option]}
                     </Typography>
                   </Box>
-                  <Box component='span' marginInlineStart='auto' textAlign='end'>
-                    {strata.map(({ stratumId, name, counts }) => {
-                      if (!hasPlotCounts(counts)) {
-                        return (
-                          <Typography component='span' display='block' key={stratumId}>
-                            {strings.formatString(strings.X_COLON_Y, name, strings.PLOT_COUNT_UNAVAILABLE)}
-                          </Typography>
-                        );
-                      }
-                      const total = counts.numPermanentPlots + counts.numTemporaryPlots;
-                      return (
-                        <Typography component='span' display='block' key={stratumId}>
-                          {strings.formatString(
-                            strings.X_COLON_Y,
-                            name,
-                            strings
-                              .formatString(
-                                total === 1 ? strings.X_PLOT : strings.X_PLOTS,
-                                total.toLocaleString(locale)
-                              )
-                              .toString()
-                          )}
-                        </Typography>
-                      );
-                    })}
-                  </Box>
+                  <Typography component='span' marginInlineStart='auto' textAlign='end'>
+                    {total === undefined
+                      ? strings.PLOT_COUNT_UNAVAILABLE
+                      : strings.formatString(
+                          total === 1 ? strings.X_PLOT : strings.X_PLOTS,
+                          total.toLocaleString(locale)
+                        )}
+                  </Typography>
                 </Box>
                 {selected && (
-                  <Box component='details' padding={2} paddingTop={0} sx={{ textAlign: 'start' }}>
-                    <Box component='summary' sx={{ color: 'TwClrTxtSecondary', cursor: 'pointer', marginBottom: 1 }}>
+                  <Box
+                    component='details'
+                    padding={2}
+                    paddingTop={0}
+                    sx={{ textAlign: 'start', '&[open] summary svg': { transform: 'rotate(180deg)' } }}
+                  >
+                    <Box
+                      component='summary'
+                      display='flex'
+                      alignItems='center'
+                      gap={0.5}
+                      width='fit-content'
+                      marginInlineStart='auto'
+                      sx={{
+                        color: 'TwClrTxtSecondary',
+                        cursor: 'pointer',
+                        '&::-webkit-details-marker': { display: 'none' },
+                        'details[open] &': { marginBottom: 1 },
+                      }}
+                    >
                       {strings.HOW_IS_THIS_CALCULATED}
+                      <Box component='span' aria-hidden='true' display='flex'>
+                        <Icon name='chevronDown' size='medium' fillColor='currentColor' />
+                      </Box>
                     </Box>
                     <Typography>{strings.PRECISION_USES_ESTIMATED_TREE_DENSITY_VARIABILITY}</Typography>
                     {strata.map(({ stratumId, name, counts }) => {

@@ -102,7 +102,7 @@ describe('Assigned Plot Settings', () => {
     expect(screen.queryByText(/7%|margin of error/i)).not.toBeInTheDocument();
   });
 
-  it('previews Monitoring counts and expected precision for the selected level without saving', async () => {
+  it('previews site-wide Monitoring totals and expected precision without saving', async () => {
     rstest.mocked(useFeatureEnabled).mockReturnValue(true);
     mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName }) });
     mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
@@ -123,6 +123,29 @@ describe('Assigned Plot Settings', () => {
                   plotPrecisionLevel: 'High',
                   counts: { numPermanentPlots: 14, numTemporaryPlots: 4, expectedPrecision: 13.6 },
                 },
+                {
+                  plotPrecisionLevel: 'Very Low',
+                  counts: { numPermanentPlots: 8, numTemporaryPlots: 1 },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          stratumId: 4,
+          name: 'Upper Elevation',
+          settings: [
+            {
+              observationType: 'Monitoring',
+              precisionLevels: [
+                {
+                  plotPrecisionLevel: 'Medium',
+                  counts: { numPermanentPlots: 1, numTemporaryPlots: 0, expectedPrecision: 97 },
+                },
+                {
+                  plotPrecisionLevel: 'High',
+                  counts: { numPermanentPlots: 5, numTemporaryPlots: 1 },
+                },
               ],
             },
           ],
@@ -133,13 +156,15 @@ describe('Assigned Plot Settings', () => {
     const { user } = renderFlow(settingsPath, 'Owner');
     await user.click(await screen.findByRole('button', { name: strings.EDIT_PRECISION }));
     const dialog = within(await screen.findByRole('dialog'));
-    expect(await dialog.findByText(/Pond Conversion: 1 plot/)).toBeInTheDocument();
+    expect(await dialog.findByText('2 plots')).toBeInTheDocument();
+    expect(dialog.getAllByText(strings.PLOT_COUNT_UNAVAILABLE)).toHaveLength(3);
+    expect(dialog.queryByText('9 plots')).not.toBeInTheDocument();
     await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
     expect(dialog.queryByText(/±97%/)).not.toBeInTheDocument();
 
-    await user.click(dialog.getByText('Pond Conversion: 18 plots'));
+    await user.click(dialog.getByText('24 plots'));
     expect(dialog.getByRole('radio', { name: strings.HIGH })).toBeChecked();
-    expect(dialog.getByText('Pond Conversion: 18 plots')).toBeInTheDocument();
+    expect(dialog.getByText('24 plots')).toBeInTheDocument();
     await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
     expect(dialog.getByText(/±14%/)).toBeVisible();
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
