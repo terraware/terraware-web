@@ -57,6 +57,7 @@ export const buildPlantingSite = (overrides: Partial<PlantingSitePayload> = {}):
   adHocPlots: [],
   areaHa: 10,
   boundary,
+  defaultPlotPrecisionLevel: 'Medium',
   id: 1,
   name: 'Test Planting Site',
   organizationId: 1,
