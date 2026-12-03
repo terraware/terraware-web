@@ -9,7 +9,8 @@ export type FeatureName =
   | 'Scheduled Biomass Monitoring Observations'
   | 'Baseline Survey'
   | 'Editable Table V2'
-  | 'Non-Partner Reports';
+  | 'Non-Partner Reports'
+  | 'Reporting Usability Improvements';
 
 export type Feature = {
   name: FeatureName;
@@ -86,6 +87,15 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Support reporting and indicator settings for non-partner projects.'],
+    disclosure: ['This is a WIP'],
+  },
+  {
+    name: 'Reporting Usability Improvements',
+    preferenceName: 'reportingUsabilityImprovements',
+    active: true,
+    enabled: false,
+    allowInternalProduction: false,
+    description: ['Usability improvements to the reporting experience.'],
     disclosure: ['This is a WIP'],
   },
 ];
