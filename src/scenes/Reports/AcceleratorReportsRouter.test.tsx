@@ -150,6 +150,25 @@ it('updates the selected project settings without leaving the Indicators tab', a
   expect(await screen.findByRole('link', { name: config.logframeUrl })).toBeVisible();
 });
 
+it('creates report settings when the project has no configuration', async () => {
+  mockGet(`${reportsPath}/configs`, { configs: [] });
+  const requests = captureRequests('post', `${reportsPath}/configs`);
+  const { user } = renderReports('/reports/indicators');
+  await user.click(await screen.findByRole('button', { name: strings.EDIT_SETTINGS }));
+  const dialog = within(screen.getByRole('dialog', { name: strings.EDIT_SETTINGS }));
+  const config = { reportingStartDate: '2026-04-01', reportingEndDate: '2026-06-30' };
+  for (const [label, date] of [
+    [strings.START_DATE_REQUIRED, config.reportingStartDate],
+    [strings.END_DATE_REQUIRED, config.reportingEndDate],
+  ]) {
+    await user.click(dialog.getByRole('textbox', { name: label }));
+    await user.paste(date);
+  }
+  await user.click(dialog.getByRole('button', { name: strings.SAVE }));
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(await requests[0].json()).toEqual({ config });
+});
+
 it.each([
   ['project', '1'],
   ['common', '2'],

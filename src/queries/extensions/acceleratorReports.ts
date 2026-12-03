@@ -55,6 +55,8 @@ api.enhanceEndpoints({
       invalidatesTags: (_results, _error, args) => [
         projectAcceleratorReportConfigsTag(args.projectId),
         projectAcceleratorReportTag(args.projectId),
+        { type: QueryTagTypes.CommonIndicators, id: args.projectId },
+        { type: QueryTagTypes.AutoCalculatedIndicators, id: args.projectId },
       ],
     },
 

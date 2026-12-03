@@ -3,7 +3,7 @@ import React from 'react';
 import { screen, waitFor } from '@testing-library/react';
 
 import { api as reportsApi } from 'src/queries/generated/acceleratorReports';
-import { captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
+import { captureRequests, mockGet, mockPost, renderWithProviders } from 'src/test-utils';
 
 import ReportsSettings from './ReportsSettings';
 
@@ -21,7 +21,7 @@ it('shows the common indicators seeded by the first reporting configuration', as
   mockGet(`${indicatorsPath}/autoCalculated`, { indicators: [] });
   // An unconfigured project has no settings rows yet, so this list starts empty.
   const commonRequests = captureRequests('get', `${indicatorsPath}/common`, { indicators: [] });
-  mockPut(configsPath, {});
+  mockPost(configsPath, {});
 
   const { store } = renderWithProviders(<ReportsSettings />, {
     route: `/accelerator/projects/${PROJECT_ID}/reports`,
@@ -36,9 +36,9 @@ it('shows the common indicators seeded by the first reporting configuration', as
     indicators: [{ ...metadata, id: 1, name: 'Seeds Collected', active: true, isPublishable: false }],
   });
   await store.dispatch(
-    reportsApi.endpoints.createAcceleratorReportConfig.initiate({
+    reportsApi.endpoints.updateProjectAcceleratorReportConfig.initiate({
       projectId: PROJECT_ID,
-      createAcceleratorReportConfigRequestPayload: {
+      updateProjectAcceleratorReportConfigRequestPayload: {
         config: { reportingStartDate: '2026-01-01', reportingEndDate: '2026-12-31' },
       },
     })

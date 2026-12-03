@@ -98,8 +98,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
     () => listProjectReportConfigResponse.currentData?.configs?.[0],
     [listProjectReportConfigResponse.currentData?.configs]
   );
-  const canEditSettings =
-    canEdit && (isParticipant ? !!projectReportConfig : listProjectReportConfigResponse.isSuccess);
+  const canEditSettings = canEdit && !!listProjectReportConfigResponse.currentData;
 
   const { currentData: projectIndicatorsResponse } = useListProjectSpecificIndicatorsQuery(projectId);
   const projectIndicators = useMemo(
