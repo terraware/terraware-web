@@ -78,7 +78,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                 <FormControlLabel control={<Radio />} label={labels[option]} value={option} />
                 {strata.map(({ stratumId, name, counts }) => {
                   const { numPermanentPlots, numTemporaryPlots } = counts ?? {};
-                  if (numPermanentPlots == null || numTemporaryPlots == null) {
+                  if (typeof numPermanentPlots !== 'number' || typeof numTemporaryPlots !== 'number') {
                     return (
                       <Typography key={stratumId}>
                         {strings.formatString(strings.X_COLON_Y, name, strings.PLOT_COUNT_UNAVAILABLE)}
