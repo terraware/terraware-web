@@ -50,6 +50,22 @@ api.enhanceEndpoints({
     getPlantingSiteHistory: {
       providesTags: (_result, _error, payload) => [{ type: QueryTagTypes.PlantingSites, id: payload.id }],
     },
+    downloadCurrentPlantingSiteMap: {
+      providesTags: (_result, _error, { id }) => [{ type: QueryTagTypes.PlantingSites, id }],
+      query: ({ id, format }) => ({
+        url: `/api/v1/tracking/sites/${id}/download`,
+        params: { format },
+        responseHandler: (response) => (response.ok ? response.blob() : response.text()),
+      }),
+    },
+    downloadPlantingSiteMap: {
+      providesTags: (_result, _error, { id }) => [{ type: QueryTagTypes.PlantingSites, id }],
+      query: ({ id, historyId, format }) => ({
+        url: `/api/v1/tracking/sites/${id}/history/${historyId}/download`,
+        params: { format },
+        responseHandler: (response) => (response.ok ? response.blob() : response.text()),
+      }),
+    },
     getPlantingSiteReportedPlants: {
       providesTags: (_result, _error, plantingSiteId) => [{ type: QueryTagTypes.PlantingSites, id: plantingSiteId }],
     },

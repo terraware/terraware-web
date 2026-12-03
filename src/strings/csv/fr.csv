@@ -607,6 +607,7 @@ DONE,Opération terminée,3b96665f
 DONT_SHOW_AGAIN,Ne plus afficher,58e2edfd
 DOWNLOAD,Télécharger,c60c5234
 DOWNLOAD_CSV_TEMPLATE,Téléchargez un modèle CSV ici.,ef7ce26a
+DOWNLOAD_CURRENT_MAP,Télécharger la carte actuelle,7ffde762
 DOWNLOAD_FOR_ANDROID,Télécharger pour Android,8ef27e54
 DOWNLOAD_FOR_IOS,Télécharger pour iOS,65fdc72c
 DOWNLOAD_REPORT_DESCRIPTION,Vous vous apprêtez à télécharger ce tableau en tant que feuille de calcul (fichier CSV). Nommez votre feuille de calcul ci-dessous.,d1f890b5
@@ -1211,6 +1212,7 @@ MAP_EDIT_SUMMARY_TITLE,Vérifier les modifications de la carte,ba53ed3b
 MAP_HISTORY,Historique de la carte,c0c1fca5
 MAP_NOT_UPLOADED,Carte non mise en ligne,2cc4bb13
 MAP_PHOTO,Photo de la carte,ea42a58e
+MAP_VERSION_INCOMPLETE,Cette version de la carte est incomplète et ne peut pas être téléchargée.,35bb76b7
 MAPS,Cartes,367c1e39
 MAPS_FOR,Cartes pour,31f1ee6a
 MAPS_GIS_DESCRIPTION,Les cartes présentées ici proviennent de la base de données SIG. Visualisez la carte Terraware du projet dans le tableau de bord des plantes du projet.,27749df5

@@ -13,6 +13,8 @@ import {
   useListPlantingSiteHistoryEventsQuery,
 } from 'src/queries/generated/plantingSites';
 
+import PlantingSiteMapDownload from './PlantingSiteMapDownload';
+
 type PlantingSiteHistoryCardProps = {
   plantingSiteId: number;
   onView: (historyId: number, date: string) => void;
@@ -38,6 +40,7 @@ const PlantingSiteHistoryCard = ({ plantingSiteId, onView }: PlantingSiteHistory
       { key: 'event', name: strings.EVENT, type: 'string' },
       { key: 'user', name: strings.USER, type: 'string' },
       { key: 'actions', name: strings.VIEW, type: 'string', sx: centeredActionHeader },
+      { key: 'download', name: strings.DOWNLOAD, type: 'string', sx: centeredActionHeader },
     ],
     [strings]
   );
@@ -69,17 +72,19 @@ const PlantingSiteHistoryCard = ({ plantingSiteId, onView }: PlantingSiteHistory
     (props: RendererProps<(typeof rows)[number]>) => (
       <CellRenderer
         {...props}
-        sx={props.column.key === 'actions' ? { textAlign: 'center' } : props.sx}
+        sx={props.column.key === 'actions' || props.column.key === 'download' ? { textAlign: 'center' } : props.sx}
         value={
           props.column.key === 'actions' ? (
             <Button label={strings.VIEW} onClick={() => onView(props.row.id, props.row.date)} priority='ghost' />
+          ) : props.column.key === 'download' ? (
+            <PlantingSiteMapDownload plantingSiteId={plantingSiteId} historyId={props.row.id} />
           ) : (
             props.value
           )
         }
       />
     ),
-    [onView, strings.VIEW]
+    [onView, plantingSiteId, strings.VIEW]
   );
 
   if (!rows.length) {

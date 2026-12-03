@@ -45,7 +45,7 @@ function addUtf8Bom(content: string | Blob): string | Blob {
 }
 
 /** Downloads a binary file to the user's system. */
-function downloadBlob(fileName: string, content: Blob) {
+export function downloadBlob(fileName: string, content: Blob) {
   const url = URL.createObjectURL(content);
   try {
     const link = document.createElement('a');
