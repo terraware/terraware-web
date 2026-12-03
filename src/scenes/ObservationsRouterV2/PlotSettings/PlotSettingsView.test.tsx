@@ -10,6 +10,7 @@ import strings from 'src/strings';
 import {
   buildOrganization,
   buildPlantingSite,
+  buildStratum,
   captureRequests,
   mockGet,
   mockPost,
@@ -415,5 +416,57 @@ describe('Assigned Plot Settings', () => {
     };
     expect(await previews.at(-1)?.json()).toEqual(request);
     expect(await writes[0].json()).toEqual(request);
+  });
+
+  it('previews valid Custom inputs for the selected stratum without using stale counts', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    const stratum = buildStratum({
+      id: 3,
+      latestObservationVariability: {
+        observationId: 1,
+        sampledPlotCount: 10,
+        hasSmallSample: false,
+        measuredVariability: 21.5,
+        plausibleVariabilityRange: { low: 15.7, high: 35.4 },
+      },
+    });
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, strata: [stratum] }) });
+    const current = { numPermanentPlots: 8, numTemporaryPlots: 3 };
+    const base = { name: stratum.name, stratumId: stratum.id };
+    const saved = {
+      mode: 'Custom',
+      observationType: 'Monitoring',
+      confidenceLevel: 95,
+      targetMarginOfError: 15,
+      variability: 21.5,
+      ...current,
+    };
+    mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'Medium', strata: [{ ...base, settings: [saved] }] });
+    const proposed = { numPermanentPlots: 16, numTemporaryPlots: 6, expectedPrecision: 14 };
+    const preview = { observationType: 'Monitoring', current, precisionLevels: [], proposed };
+    const requests = captureRequests('post', `${settingsUrl}/preview`, { strata: [{ ...base, settings: [preview] }] });
+    const { user } = renderFlow(settingsPath, 'Admin');
+    await user.click(await screen.findByRole('radio', { name: strings.EDIT_PER_STRATUM }));
+    const row = within(screen.getByRole('row', { name: new RegExp(stratum.name) }));
+    await user.click(row.getByRole('button', { name: strings.EDIT_PRECISION }));
+    const picker = within(await screen.findByRole('dialog'));
+    expect(await picker.findByRole('radio', { name: strings.CUSTOM_STATISTICAL_INPUTS })).toBeChecked();
+    expect(await picker.findByText('22 plots')).toBeVisible();
+    const hint = strings.formatString(strings.LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS, '21.5', '15.7', '35.4', '10');
+    expect(picker.getByText(hint.toString(), { exact: false })).toBeVisible();
+    const margin = picker.getByRole('textbox', { name: strings.MARGIN_OF_ERROR_PERCENT });
+    await user.clear(margin);
+    await user.type(margin, '4.9');
+    expect(picker.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
+    expect(picker.queryByText('22 plots')).not.toBeInTheDocument();
+    await user.clear(margin);
+    await user.type(margin, '12.5');
+    expect(await picker.findByText(strings.EXPECTED_PRECISION_X.replace('{0}', '±14%'))).toBeVisible();
+    expect(await requests.at(-1)?.json()).toEqual({
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: [{ stratumId: 3, mode: 'Custom', confidenceLevel: 95, targetMarginOfError: 12.5, variability: 21.5 }],
+    });
+    await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
+    expect(screen.getByRole('button', { name: strings.SAVE })).toBeEnabled();
   });
 });
