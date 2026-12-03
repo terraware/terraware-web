@@ -1,13 +1,14 @@
 import React, { type JSX, type ReactNode, useMemo } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
-import { DateTime, Duration, Interval } from 'luxon';
+import { DateTime, Duration } from 'luxon';
 
 import Link from 'src/components/common/Link';
 import { useFeatureEnabled } from 'src/features';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
 import { getObservationTypeLabel } from 'src/types/Observations';
+import { getMediumDateRange } from 'src/utils/dateFormatter';
 import { useUserTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import InlineRescheduleForm from './InlineRescheduleForm';
@@ -43,10 +44,11 @@ const ScheduledObservationItem = ({
   const theme = useTheme();
   const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
   const showReschedule = canReschedule && observation.state === 'Upcoming';
-  const showEndObservation = observation.state === 'InProgress' || observation.state === 'Overdue';
+  const endActionLabel = observation.state === 'Upcoming' ? strings.DELETE_OBSERVATION : strings.END_OBSERVATION;
   const timeZoneId = useUserTimeZone()?.id;
+  const dateRange = getMediumDateRange(observation.startDate, observation.endDate, activeLocale);
 
-  const { dateRange, tag } = useMemo(() => {
+  const tag = useMemo<ObservationTag | undefined>(() => {
     const locale = activeLocale || 'en-US';
     // Compare calendar dates in UTC so days skipped or shortened by DST in the user's zone count as whole days.
     const toCalendarDate = (isoDate: string) => DateTime.fromISO(isoDate, { zone: 'utc' }).setLocale(locale);
@@ -63,29 +65,25 @@ const ScheduledObservationItem = ({
       return duration.reconfigure({ locale }).toHuman();
     };
 
-    const getTag = (): ObservationTag | undefined => {
-      if (observation.state === 'InProgress') {
-        return {
-          label: end <= today ? strings.ENDS_TODAY : strings.formatString(strings.ENDS_IN_X, daysOrMonths(today, end)),
-          tone: 'inProgress',
-        };
-      }
-      if (observation.state === 'Overdue') {
-        return { label: strings.formatString(strings.X_OVERDUE, daysOrMonths(end, today)), tone: 'overdue' };
-      }
+    if (observation.state === 'InProgress') {
+      return {
+        label: end <= today ? strings.ENDS_TODAY : strings.formatString(strings.ENDS_IN_X, daysOrMonths(today, end)),
+        tone: 'inProgress',
+      };
+    }
+    if (observation.state === 'Overdue') {
+      return { label: strings.formatString(strings.X_OVERDUE, daysOrMonths(end, today)), tone: 'overdue' };
+    }
 
-      const days = Math.round(start.diff(today, 'days').days);
-      const label =
-        days < 2
-          ? start.toRelativeCalendar({ base: today, unit: 'days' })
-          : start.toRelative({ base: today, unit: days < 14 ? 'days' : days < 60 ? 'weeks' : 'months' });
-      return label ? { label, tone: days < URGENT_WITHIN_DAYS ? 'urgent' : 'neutral' } : undefined;
-    };
-
-    return {
-      dateRange: Interval.fromDateTimes(start, end).toLocaleString(DateTime.DATE_MED),
-      tag: getTag(),
-    };
+    const daysUntilStart = Math.round(start.diff(today, 'days').days);
+    const label =
+      daysUntilStart < 2
+        ? start.toRelativeCalendar({ base: today, unit: 'days' })
+        : start.toRelative({
+            base: today,
+            unit: daysUntilStart < 14 ? 'days' : daysUntilStart < 60 ? 'weeks' : 'months',
+          });
+    return label ? { label, tone: daysUntilStart < URGENT_WITHIN_DAYS ? 'urgent' : 'neutral' } : undefined;
   }, [activeLocale, observation.endDate, observation.startDate, observation.state, strings, timeZoneId]);
 
   const monitoringType = useMemo(() => getObservationTypeLabel(observation.type, strings), [observation.type, strings]);
@@ -134,18 +132,16 @@ const ScheduledObservationItem = ({
           {dateRange}
         </Typography>
       )}
-      {(showReschedule || showEndObservation) && !isRescheduling && (
+      {!isRescheduling && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing(2), marginTop: theme.spacing(0.5) }}>
           {showReschedule && (
             <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
               {strings.RESCHEDULE}
             </Link>
           )}
-          {showEndObservation && (
-            <Link fontSize='14px' onClick={() => onEndObservation(observation.id)}>
-              {strings.END_OBSERVATION}
-            </Link>
-          )}
+          <Link fontSize='14px' onClick={() => onEndObservation(observation.id)}>
+            {endActionLabel}
+          </Link>
         </Box>
       )}
     </Box>

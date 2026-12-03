@@ -536,6 +536,7 @@ DELETE_DRAFT_MESSAGE,{0} and everything set up so far will be deleted. This can�
 DELETE_FUNDING_ENTITY,Delete Funding Entity,
 DELETE_FUNDING_ENTITY_FUNDERS_MESSAGE,All Funders associated with this Funding Entity will be deleted.,
 DELETE_FUNDING_ENTITY_MESSAGE,You’re about to delete {0}.,
+DELETE_OBSERVATION,Delete Observation,
 DELETE_OBSERVATION_ACTIVITY_PHOTO_MESSAGE,"You are about to make changes to photos and videos associated with an Observation in {0} for {1}.
 
 Are you sure you want to make these changes?",
@@ -561,6 +562,7 @@ DELETE_SPECIES,Delete Species,
 DELETE_SPECIES_TARGET,Delete Species Target,
 DELETE_SPECIES_TARGET_CONFIRM,"You are about to delete the species {0} as a target for this substratum. The quantity will be removed from total planting goal for this season, and the nursery will be notified to adjust allocated plants, as needed.",
 DELETE_THIS_DRAFT,Delete this draft?,
+DELETE_UPCOMING_OBSERVATION_MESSAGE,"The {0} observation hasn't started yet. Deleting it removes it from the schedule, and this can't be undone.",{0} includes the date range and monitoring type and planting site name
 DELETE_VIABILITY_TEST,Delete Viability Test,
 DELETE_VIABILITY_TEST_MESSAGE,You’re about to delete viability test {0}.,
 DELETE_VIEW,Delete view,
@@ -735,8 +737,8 @@ END_DATE_REQUIRED,End Date *,
 END_DRYING_REMINDER,End-Drying Reminder,
 END_DRYING_REMINDER_OFF,End-drying Reminder Off,
 END_OBSERVATION,End Observation,
-END_OBSERVATION_MODAL_MESSAGE,Ending an observation when there are no observed or partially observed plots will result in skewed summary data.,
-END_OBSERVATION_MODAL_QUESTION,Are you sure you want to end the {0} observation early?,
+END_OBSERVATION_NO_COMPLETED_PLOTS,"No plots in this Observation have been completed, so ending it will delete it. It won't appear in the Observations list, and this can't be undone.",
+END_OBSERVATION_WITH_COMPLETED_PLOTS,"{0} of {1} plots have been completed. Ending this observation now marks it Completed (Ended). Its results include only the completed plots, and the remaining plots won't be observed.",{0} is the number of completed plots and {1} is the total number of plots
 END_OF_PROJECT_TARGET,End of Project Target,
 END_TIME,End Time,
 ENDS_IN_X,ends in {0},"Shown on an in-progress observation; {0} is a duration such as ""3 days"" or ""2 months"""
@@ -1493,8 +1495,9 @@ OBSERVATION,Observation,
 OBSERVATION_ACTIVITY_AUTO_CREATED_INFO,This activity was auto-created from the {0} Observation. Data pulled from the observation cannot be edited here.,
 OBSERVATION_DATA,Observation Data,
 OBSERVATION_DATE,Observation Date,
+OBSERVATION_DATE_RANGE_TYPE_SITE,{0} · {1} · {2},{0} is a date range and {1} is the monitoring type and {2} is the planting site name
+OBSERVATION_DELETED_MESSAGE,The {0} observation has been deleted.,{0} includes the date range and monitoring type and planting site name
 OBSERVATION_END_DATE,Observation End Date,
-OBSERVATION_ENDED,Observation Ended,
 OBSERVATION_ENDED_MESSAGE,The {0} observation has been ended.,
 OBSERVATION_EVENTS,Observation Events,
 OBSERVATION_EVENTS_TOOLTIP,Previous Observations are shown in decreased opacity.,

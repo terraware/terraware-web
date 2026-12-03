@@ -1,5 +1,5 @@
 import { getDateDisplayValue } from '@terraware/web-components/utils';
-import { DateTime } from 'luxon';
+import { DateTime, Interval } from 'luxon';
 
 /**
  * Returns <Month> <Year> (eg. July 2023) from yyyy-mm-dd format
@@ -41,6 +41,11 @@ export const getMediumDate = (date: string, locale: string | undefined | null): 
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(date));
+
+export const getMediumDateRange = (startDate: string, endDate: string, locale: string | undefined | null): string => {
+  const toDate = (date: string) => DateTime.fromISO(date, { zone: 'utc' }).setLocale(locale || 'en-US');
+  return Interval.fromDateTimes(toDate(startDate), toDate(endDate)).toLocaleString(DateTime.DATE_MED);
+};
 
 /**
  * Returns <Month> <Day>, <Year> at <Hour>:<Minute>:<Second> <AM/PM> (eg. July 1, 2023 at 2:00:00 PM)
