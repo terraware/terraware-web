@@ -10,7 +10,6 @@ import Card from 'src/components/common/Card';
 import EditableTable from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import useBoolean from 'src/hooks/useBoolean';
-import useNavigateTo from 'src/hooks/useNavigateTo';
 import { useLocalization, useUser } from 'src/providers';
 import { useListAcceleratorReportConfigQuery } from 'src/queries/generated/acceleratorReports';
 import {
@@ -26,6 +25,7 @@ import AddIndicatorModal from './AddIndicatorModal';
 import EditAutoCalculatedIndicatorModal from './EditAutoCalculatedIndicatorModal';
 import EditCommonIndicatorModal from './EditCommonIndicatorModal';
 import EditProjectIndicatorModal from './EditProjectIndicatorModal';
+import EditSettings from './EditSettings';
 
 type IndicatorRow = {
   id: string;
@@ -74,7 +74,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
   const isParticipant = participantProjectId !== undefined;
   const projectId = participantProjectId ?? Number(pathParams.projectId);
 
-  const { goToAcceleratorEditReportSettings } = useNavigateTo();
+  const [editSettingsOpened, , openEditSettings, closeEditSettings] = useBoolean(false);
   const [selectedProjectIndicator, setSelectedProjectIndicator] = useState<ExistingProjectIndicatorPayload>();
   const [selectedCommonIndicator, setSelectedCommonIndicator] = useState<ExistingCommonIndicatorPayload>();
   const [selectedAutoCalculatedIndicator, setSelectedAutoCalculatedIndicator] =
@@ -91,14 +91,15 @@ export default function ReportsSettings({ header, participantProjectId }: Report
   ] = useBoolean(false);
   const [addIndicatorModalOpened, , openAddIndicatorModal, closeAddIndicatorModal] = useBoolean(false);
   const { isAllowed } = useUser();
-  const canEditSettings = !isParticipant && isAllowed('UPDATE_REPORTS_SETTINGS');
-  const canEdit = isParticipant || canEditSettings;
+  const canEdit = isParticipant || isAllowed('UPDATE_REPORTS_SETTINGS');
 
   const listProjectReportConfigResponse = useListAcceleratorReportConfigQuery(projectId);
   const projectReportConfig = useMemo(
     () => listProjectReportConfigResponse.currentData?.configs?.[0],
     [listProjectReportConfigResponse.currentData?.configs]
   );
+  const canEditSettings =
+    canEdit && (isParticipant ? !!projectReportConfig : listProjectReportConfigResponse.isSuccess);
 
   const { currentData: projectIndicatorsResponse } = useListProjectSpecificIndicatorsQuery(projectId);
   const projectIndicators = useMemo(
@@ -118,7 +119,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
     [commonIndicatorsResponse?.indicators]
   );
 
-  const gridSize = isMobile ? 12 : 4;
+  const gridSize = isMobile ? 12 : canEditSettings ? 3 : 4;
 
   const gridStyle = {
     borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
@@ -133,12 +134,8 @@ export default function ReportsSettings({ header, participantProjectId }: Report
     ];
   }, [projectReportConfig, strings]);
 
-  const goToEditSettings = useCallback(() => {
-    goToAcceleratorEditReportSettings(projectId.toString());
-  }, [goToAcceleratorEditReportSettings, projectId]);
-
   const editSettingsButton = canEditSettings && (
-    <Button icon='iconEdit' onClick={goToEditSettings} priority='secondary' label={strings.EDIT_SETTINGS} />
+    <Button icon='iconEdit' onClick={openEditSettings} priority='secondary' label={strings.EDIT_SETTINGS} />
   );
 
   const allIndicatorRows = useMemo((): IndicatorRow[] => {
@@ -432,6 +429,9 @@ export default function ReportsSettings({ header, participantProjectId }: Report
 
   return (
     <>
+      {canEditSettings && editSettingsOpened && (
+        <EditSettings config={projectReportConfig} onClose={closeEditSettings} projectId={projectId} />
+      )}
       {canEdit && editProjectIndicatorModalOpened && selectedProjectIndicator && (
         <EditProjectIndicatorModal
           onClose={closeEditProjectIndicatorModal}
@@ -456,10 +456,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
           participantProjectId={participantProjectId}
         />
       )}
-      <Card
-        style={{ display: 'flex', flexDirection: 'column' }}
-        rightComponent={header ? undefined : editSettingsButton}
-      >
+      <Card style={{ display: 'flex', flexDirection: 'column' }}>
         {header && (
           <Box
             alignItems='center'
@@ -469,16 +466,10 @@ export default function ReportsSettings({ header, participantProjectId }: Report
             minHeight='42px'
           >
             {header}
-            {editSettingsButton}
           </Box>
         )}
-        {isParticipant && (
-          <Typography component='h2' variant='h5'>
-            {strings.SETTINGS}
-          </Typography>
-        )}
         {!isParticipant || !listProjectReportConfigResponse.isError ? (
-          <Grid container sx={gridStyle}>
+          <Grid container spacing={2} sx={gridStyle}>
             {data.map((datum, index) => (
               <Grid key={index} marginTop={2} size={gridSize}>
                 <Textfield
@@ -492,7 +483,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
               </Grid>
             ))}
             <Grid marginTop={2} size={gridSize}>
-              <Box>
+              <Box sx={{ overflowWrap: 'anywhere' }}>
                 <Typography
                   fontSize={'14px'}
                   color={theme.palette.TwClrTxtSecondary}
@@ -506,6 +497,11 @@ export default function ReportsSettings({ header, participantProjectId }: Report
                 </Link>
               </Box>
             </Grid>
+            {editSettingsButton && (
+              <Grid marginTop={2} size={gridSize} textAlign={isMobile ? 'left' : 'right'}>
+                {editSettingsButton}
+              </Grid>
+            )}
           </Grid>
         ) : (
           <Typography sx={gridStyle}>{strings.NOT_AVAILABLE}</Typography>

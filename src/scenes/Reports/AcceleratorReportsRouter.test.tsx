@@ -77,18 +77,17 @@ beforeEach(() => {
   });
 });
 
-it('shows read-only report settings and only creates project indicators', async () => {
+it('shows report settings and only creates project indicators', async () => {
   const requests = captureRequests('post', `${indicatorsPath}/project`, { indicatorId: 3 });
   const { user } = renderReports();
   await user.click(screen.getByRole('tab', { name: strings.INDICATORS }));
 
   expect(await screen.findByText(indicators.project.name)).toBeVisible();
-  expect(screen.getByRole('heading', { name: strings.SETTINGS })).toBeVisible();
+  expect(screen.getByText(strings.START_DATE)).toBeVisible();
   expect(await screen.findByRole('link', { name: 'https://example.org/logframe' })).toBeVisible();
   expect(screen.getByRole('heading', { name: strings.INDICATORS })).toBeVisible();
   expect(screen.getByText(strings.PUBLISH_TO_FUNDER_PORTAL)).toBeVisible();
   expect(screen.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: strings.EDIT_SETTINGS })).not.toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: strings.ADD_INDICATOR }));
   const dialog = within(screen.getByRole('dialog'));
@@ -102,6 +101,43 @@ it('shows read-only report settings and only creates project indicators', async 
   const { indicator } = (await requests[0].json()) as { indicator: Record<string, unknown> };
   expect(indicator).toMatchObject({ name: 'Forest growth', isPublishable: false });
   expect(indicator).not.toHaveProperty('refId');
+});
+
+it('updates the selected project settings without leaving the Indicators tab', async () => {
+  const requests = captureRequests('post', `${reportsPath}/configs`);
+  const { user } = renderReports('/reports/indicators');
+  await user.click(await screen.findByRole('button', { name: strings.EDIT_SETTINGS }));
+  const dialog = within(screen.getByRole('dialog', { name: strings.EDIT_SETTINGS }));
+  const config = {
+    reportingStartDate: '2026-02-01',
+    reportingEndDate: '2027-03-01',
+    logframeUrl: 'https://example.org/new-logframe',
+  };
+  for (const [label, date] of [
+    [strings.START_DATE_REQUIRED, config.reportingStartDate],
+    [strings.END_DATE_REQUIRED, config.reportingEndDate],
+  ]) {
+    await user.click(dialog.getByRole('textbox', { name: label }));
+    await user.keyboard('{Control>}a{/Control}');
+    await user.paste(date);
+  }
+  const url = dialog.getByDisplayValue('https://example.org/logframe');
+  await user.clear(url);
+  await user.type(url, config.logframeUrl);
+  mockGet(`${reportsPath}/configs`, { configs: [config] });
+  await user.click(dialog.getByRole('button', { name: strings.SAVE }));
+  const confirmation = within(screen.getByRole('dialog', { name: strings.CHANGE_REPORT_DATES }));
+  expect(confirmation.getByText(strings.CHANGE_REPORT_DATES_WARNING)).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await user.click(confirmation.getByRole('button', { name: strings.CANCEL }));
+  expect(dialog.getByDisplayValue(config.logframeUrl)).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: strings.SAVE }));
+  await user.click(confirmation.getByRole('button', { name: strings.CONTINUE }));
+
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(await requests[0].json()).toEqual({ config });
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(await screen.findByRole('link', { name: config.logframeUrl })).toBeVisible();
 });
 
 it.each([
