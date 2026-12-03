@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useId, useState } from 'react';
 
-import { Box, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material';
+import { Box, Radio, RadioGroup, Typography } from '@mui/material';
 import { Button, DialogBox, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
@@ -35,6 +35,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = usePlotPrecisionLabels();
+  const radioId = useId();
   const [level, setLevel] = useState(settings.defaultPlotPrecisionLevel);
   const selectLevel = useCallback((_event: React.ChangeEvent<HTMLInputElement>, value: string) => {
     const selectedLevel = levels.find((option) => option === value);
@@ -61,7 +62,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
       onClose={onClose}
       open
       scrolled
-      size='large'
+      size='x-large'
       title={title}
       middleButtons={[
         <Button key='cancel' label={strings.CANCEL} onClick={onClose} priority='secondary' />,
@@ -76,6 +77,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
         <RadioGroup aria-label={title} onChange={selectLevel} value={level} sx={{ gap: 2 }}>
           {levels.map((option) => {
             const selected = option === level;
+            const labelId = `${radioId}-${option.replace(' ', '-')}`;
             const strata = data.strata.map((stratum) => {
               const monitoring = stratum.settings.find(({ observationType }) => observationType === 'Monitoring');
               return { ...stratum, counts: monitoring ? getLevelCounts(monitoring, option) : undefined };
@@ -88,28 +90,35 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                 borderColor='TwClrBrdrTertiary'
                 borderRadius={2}
                 bgcolor={selected ? 'TwClrBgSecondary' : undefined}
-                padding={2}
               >
-                <Box display='flex' flexWrap='wrap' alignItems='start' justifyContent='space-between' gap={1}>
-                  <FormControlLabel
-                    control={<Radio sx={{ padding: 0, marginInlineEnd: 1 }} />}
-                    label={labels[option]}
-                    value={option}
-                    sx={{ m: 0, '& .MuiFormControlLabel-label': { fontWeight: selected ? 600 : 400 } }}
-                  />
-                  <Box marginInlineStart='auto' textAlign='end'>
+                <Box
+                  component='label'
+                  display='flex'
+                  flexWrap='wrap'
+                  alignItems='start'
+                  justifyContent='space-between'
+                  gap={1}
+                  padding={2}
+                  sx={{ cursor: 'pointer' }}
+                >
+                  <Box component='span' display='flex' alignItems='center' gap={1}>
+                    <Radio value={option} slotProps={{ input: { 'aria-labelledby': labelId } }} sx={{ padding: 0 }} />
+                    <Typography component='span' id={labelId} fontWeight={selected ? 600 : 400}>
+                      {labels[option]}
+                    </Typography>
+                  </Box>
+                  <Box component='span' marginInlineStart='auto' textAlign='end'>
                     {strata.map(({ stratumId, name, counts }) => {
                       if (!hasPlotCounts(counts)) {
                         return (
-                          <Typography key={stratumId}>
+                          <Typography component='span' display='block' key={stratumId}>
                             {strings.formatString(strings.X_COLON_Y, name, strings.PLOT_COUNT_UNAVAILABLE)}
                           </Typography>
                         );
                       }
-                      const { numPermanentPlots, numTemporaryPlots } = counts;
-                      const total = numPermanentPlots + numTemporaryPlots;
+                      const total = counts.numPermanentPlots + counts.numTemporaryPlots;
                       return (
-                        <Typography key={stratumId}>
+                        <Typography component='span' display='block' key={stratumId}>
                           {strings.formatString(
                             strings.X_COLON_Y,
                             name,
@@ -120,29 +129,13 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                               )
                               .toString()
                           )}
-                          {selected && (
-                            <>
-                              {' · '}
-                              {strings.formatString(
-                                strings.X_COLON_Y,
-                                strings.PERMANENT_PLOTS,
-                                numPermanentPlots.toLocaleString(locale)
-                              )}
-                              {' · '}
-                              {strings.formatString(
-                                strings.X_COLON_Y,
-                                strings.TEMPORARY_PLOTS,
-                                numTemporaryPlots.toLocaleString(locale)
-                              )}
-                            </>
-                          )}
                         </Typography>
                       );
                     })}
                   </Box>
                 </Box>
                 {selected && (
-                  <Box component='details' marginTop={1} sx={{ textAlign: 'start' }}>
+                  <Box component='details' padding={2} paddingTop={0} sx={{ textAlign: 'start' }}>
                     <Box component='summary' sx={{ color: 'TwClrTxtSecondary', cursor: 'pointer', marginBottom: 1 }}>
                       {strings.HOW_IS_THIS_CALCULATED}
                     </Box>

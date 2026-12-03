@@ -137,8 +137,9 @@ describe('Assigned Plot Settings', () => {
     await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
     expect(dialog.queryByText(/±97%/)).not.toBeInTheDocument();
 
-    await user.click(dialog.getByRole('radio', { name: strings.HIGH }));
-    expect(dialog.getByText(/Pond Conversion: 18 plots.*14.*4/)).toBeInTheDocument();
+    await user.click(dialog.getByText('Pond Conversion: 18 plots'));
+    expect(dialog.getByRole('radio', { name: strings.HIGH })).toBeChecked();
+    expect(dialog.getByText('Pond Conversion: 18 plots')).toBeInTheDocument();
     await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
     expect(dialog.getByText(/±14%/)).toBeVisible();
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
