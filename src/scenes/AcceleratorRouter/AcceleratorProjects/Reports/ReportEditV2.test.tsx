@@ -27,8 +27,12 @@ const Location = () => {
   return <output aria-label='Location'>{`${location.pathname}${location.search}`}</output>;
 };
 
-const renderEdit = () =>
-  renderWithProviders(
+const renderEdit = () => {
+  // the report sections ask whether the reporting usability improvements are opted into
+  mockGet('/api/v1/users/me');
+  mockGet('/api/v1/users/me/preferences');
+
+  return renderWithProviders(
     <>
       <Routes>
         <Route path={EDIT_PATH} element={<ReportEditV2 />} />
@@ -41,6 +45,7 @@ const renderEdit = () =>
       route: EDIT_PATH.replace(':projectId', `${PROJECT_ID}`).replace(':reportId', `${REPORT_ID}`),
     }
   );
+};
 
 const textfield = (container: HTMLElement, label: string) =>
   within(within(container).getByText(label).parentElement!).getByRole('textbox');

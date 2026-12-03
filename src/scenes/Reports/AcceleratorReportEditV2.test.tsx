@@ -24,8 +24,12 @@ const Location = () => {
   return <output aria-label='Location'>{location.pathname}</output>;
 };
 
-const renderEdit = () =>
-  renderWithProviders(
+const renderEdit = () => {
+  // the report sections ask whether the reporting usability improvements are opted into
+  mockGet('/api/v1/users/me');
+  mockGet('/api/v1/users/me/preferences');
+
+  return renderWithProviders(
     <>
       <Routes>
         <Route path={APP_PATHS.REPORTS_EDIT} element={<AcceleratorReportEditV2 />} />
@@ -35,6 +39,7 @@ const renderEdit = () =>
     </>,
     { route: APP_PATHS.REPORTS_EDIT.replace(':reportId', `${REPORT_ID}`) }
   );
+};
 
 const expandIndicator = async (user: ReturnType<typeof renderEdit>['user'], name: string) => {
   const row = screen.getByText(name).closest<HTMLElement>('[data-scroll-anchor]')!;
