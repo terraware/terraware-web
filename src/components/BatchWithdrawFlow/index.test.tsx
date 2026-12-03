@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { rstest } from '@rstest/core';
+import * as webComponentUtils from '@terraware/web-components/utils' with { rstest: 'importActual' };
 import { screen, waitFor } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 
@@ -7,6 +9,17 @@ import BatchWithdrawFlow from 'src/components/BatchWithdrawFlow';
 import { WithdrawalCustomPurposePayload } from 'src/queries/generated/withdrawalCustomPurposes';
 import strings from 'src/strings';
 import { captureRequests, mockGet, mockPost, renderWithProviders } from 'src/test-utils';
+
+/** Page reads this to size its own header insets, which differ between phone and desktop. */
+let isMobile = false;
+rstest.mock('@terraware/web-components/utils', () => ({
+  ...webComponentUtils,
+  useDeviceInfo: () => ({ isMobile, isTablet: false, isDesktop: !isMobile }),
+}));
+
+beforeEach(() => {
+  isMobile = false;
+});
 
 beforeAll(() => {
   // The purpose step renders truncated text areas that observe their own size; jsdom has no
@@ -71,6 +84,39 @@ const mockFlowDependencies = (customPurposes: WithdrawalCustomPurposePayload[] =
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes });
 };
+
+describe('BatchWithdrawFlow page frame', () => {
+  it('heads the flow with the withdrawal title and opens on the purpose step', async () => {
+    mockFlowDependencies();
+
+    renderWithProviders(<BatchWithdrawFlow batchIds={[10]} />);
+
+    // A heading, not just text: screen reader users reach the page title by heading navigation,
+    // and Page renders a string title as a paragraph unless the page opts into a heading.
+    const title = await screen.findByRole('heading', { name: strings.WITHDRAW_FROM_BATCHES });
+    expect(title.tagName).toBe('H2');
+
+    expect(screen.getByRole('radio', { name: strings.DEAD })).toBeInTheDocument();
+  });
+
+  // Page insets the title by 40px on a desktop and not at all on a phone, so both have to be
+  // checked: a fix pinned to one width silently regresses the other.
+  it.each([
+    ['a desktop', false],
+    ['a phone', true],
+  ])('lines the title up with the form on %s', async (_label, mobile) => {
+    isMobile = mobile;
+    mockFlowDependencies();
+
+    renderWithProviders(<BatchWithdrawFlow batchIds={[10]} />);
+
+    const title = await screen.findByRole('heading', { name: strings.WITHDRAW_FROM_BATCHES });
+    const row = title.parentElement?.parentElement as HTMLElement;
+    const inset = parseInt(getComputedStyle(row).paddingLeft, 10) + parseInt(getComputedStyle(title).paddingLeft, 10);
+
+    expect(inset).toBe(24);
+  });
+});
 
 describe('BatchWithdrawFlow photo upload', () => {
   it('uploads the attached photo to the created withdrawal after the withdrawal is saved', async () => {
