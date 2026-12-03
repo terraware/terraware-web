@@ -22,12 +22,12 @@ import SelectedObservationProvider from '../SelectedObservationProvider';
 import useFilteredObservationResults from '../useFilteredObservationResults';
 import AdHocObservationsList from './AdHocObservationsList';
 import ObservationFilters from './ObservationFilters';
+import ObservationsSettingsMenu from './ObservationsSettingsMenu';
 import PlantMonitoringList from './PlantMonitoringList';
 import ScheduledObservationsMenu, {
   ScheduledObservationsButton,
   type ScheduledObservationsMenuHandle,
 } from './ScheduledObservations';
-import SurvivalRateSettingsMenu from './SurvivalRateSettingsMenu';
 
 const ObservationListViewContent = (): JSX.Element => {
   const { selectedOrganization } = useOrganization();
@@ -189,7 +189,7 @@ const ObservationListViewContent = (): JSX.Element => {
           plantingSiteId={selectedPlantingSiteId}
         />
         {typeof selectedPlantingSiteId === 'number' && (
-          <SurvivalRateSettingsMenu plantingSiteId={selectedPlantingSiteId} />
+          <ObservationsSettingsMenu plantingSiteId={selectedPlantingSiteId} />
         )}
       </Box>
     ),
