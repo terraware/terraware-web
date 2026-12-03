@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">90.47% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>18/20</span>
+                <span class='fraction'>19/21</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">90.47% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>18/20</span>
+                <span class='fraction'>19/21</span>
             </div>
         
             
@@ -323,7 +323,16 @@
 <a name='L258'></a><a href='#L258'>258</a>
 <a name='L259'></a><a href='#L259'>259</a>
 <a name='L260'></a><a href='#L260'>260</a>
-<a name='L261'></a><a href='#L261'>261</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -368,6 +377,7 @@
 <span class="cline-any cline-yes">47x</span>
 <span class="cline-any cline-yes">47x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">47x</span>
 <span class="cline-any cline-yes">47x</span>
 <span class="cline-any cline-yes">47x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -533,7 +543,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -587,7 +605,6 @@
 import { useParams } from 'react-router';
 &nbsp;
 import { Box, Divider, Grid, Typography, useTheme } from '@mui/material';
-import { Checkbox } from '@terraware/web-components';
 &nbsp;
 import {
   indicatorCategoryLabel,
@@ -609,6 +626,7 @@ import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 &nbsp;
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
+import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
 &nbsp;
 export interface EditAutoCalculatedIndicatorModalProps {
   onClose: () =&gt; void;
@@ -630,6 +648,7 @@ export default function EditAutoCalculatedIndicatorModal({
 &nbsp;
   const { data: projectResponse } = useGetProjectQuery(projectId);
   const projectName = projectResponse?.project.name ?? '';
+  const fieldTooltip = useIndicatorFieldTooltip();
 &nbsp;
   const [updateIndicator, updateIndicatorResponse] = useUpdateProjectAutoCalculatedIndicatorMutation();
   const [record, , , onChangeCallback] = useForm&lt;ProjectAutoCalculatedIndicatorSettingsPayload&gt;({
@@ -702,6 +721,7 @@ export default function EditAutoCalculatedIndicatorModal({
               id='refId'
               label={strings.REF_ID}
               onChange={onChangeCallback('refId')}
+              tooltipTitle={fieldTooltip(strings.REF_ID_TOOLTIP)}
               type='text'
               value={record.refId}
             /&gt;
@@ -711,16 +731,18 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='primaryDataSource'
               label={strings.PRIMARY_DATA_SOURCE}
+              tooltipTitle={fieldTooltip(strings.PRIMARY_DATA_SOURCE_TOOLTIP)}
               type='text'
               value={autoCalculatedIndicator.primaryDataSource ?? strings.TW_DATA}
             /&gt;
           &lt;/Grid&gt;
           &lt;Grid size={6}&gt;
-            &lt;Checkbox
+            &lt;IndicatorCheckbox
               id='active'
               label={strings.ACTIVE}
               name='active'
               onChange={onChangeCallback('active')}
+              tooltipTitle={fieldTooltip(strings.ACTIVE_TOOLTIP)}
               value={record.active}
             /&gt;
           &lt;/Grid&gt;
@@ -783,17 +805,19 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='classId'
               label={strings.IS_CUMULATIVE}
+              tooltipTitle={fieldTooltip(strings.IS_CUMULATIVE_TOOLTIP)}
               type='text'
               value={indicatorClassLabel(autoCalculatedIndicator.classId, strings)}
             /&gt;
           &lt;/Grid&gt;
           &lt;Grid size={4} alignContent='center'&gt;
-            &lt;Checkbox
+            &lt;IndicatorCheckbox
               disabled
               id='isDecimal'
               label={strings.IS_DECIMAL}
               name='isDecimal'
               onChange={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >undefined}</span></span>
+              tooltipTitle={fieldTooltip(strings.IS_DECIMAL_TOOLTIP)}
               value={autoCalculatedIndicator.precision === 2}
             /&gt;
           &lt;/Grid&gt;
@@ -805,6 +829,7 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='category'
               label={strings.CATEGORY}
+              tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
               type='text'
               value={indicatorCategoryLabel(autoCalculatedIndicator.category, strings)}
             /&gt;
@@ -814,6 +839,7 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='level'
               label={strings.INDICATOR_LEVEL}
+              tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
               type='text'
               value={indicatorLevelLabel(autoCalculatedIndicator.level, strings)}
             /&gt;
@@ -823,6 +849,7 @@ export default function EditAutoCalculatedIndicatorModal({
               display
               id='frequency'
               label={strings.FREQUENCY_OF_REPORTING}
+              tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
               type='text'
               value={indicatorFrequencyLabel(autoCalculatedIndicator.frequency, strings)}
             /&gt;
@@ -850,7 +877,7 @@ export default function EditAutoCalculatedIndicatorModal({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-03T17:48:32.541Z
+                at 2026-12-03T18:29:24.945Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

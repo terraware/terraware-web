@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>3/3</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">45.16% </span>
+                <span class="strong">56.75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>14/31</span>
+                <span class='fraction'>21/37</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>3/3</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
@@ -237,7 +237,18 @@
 <a name='L172'></a><a href='#L172'>172</a>
 <a name='L173'></a><a href='#L173'>173</a>
 <a name='L174'></a><a href='#L174'>174</a>
-<a name='L175'></a><a href='#L175'>175</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -261,7 +272,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -275,9 +291,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">693x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">693x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">777x</span>
+<span class="cline-any cline-yes">777x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">777x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">777x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -414,8 +436,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { type JSX, ReactNode } from 'react';
 &nbsp;
 import { Box, Grid, Typography, useTheme } from '@mui/material';
+import { IconTooltip } from '@terraware/web-components';
 &nbsp;
 import Button from 'src/components/common/button/Button';
+import { useFeatureEnabled } from 'src/features';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import strings from 'src/strings';
 &nbsp;
@@ -424,11 +448,14 @@ type EditableReportBoxProps = {
   anchorId?: string;
   name: string;
   description?: string;
+  /** short explanation of the section, shown in an info tooltip beside the name */
+  tooltipTitle?: string;
   canEdit: boolean;
   visibleToFunder?: boolean; // undefined to hide text, true/false to determine state to show
   isConsoleView?: boolean;
   editing?: boolean;
   busy?: boolean;
+  printMode?: boolean;
   children: ReactNode;
   onEdit: () =&gt; void;
   onCancel: () =&gt; void;
@@ -440,20 +467,25 @@ const EditableReportBox = ({
   editing,
   name,
   description,
+  tooltipTitle,
   canEdit,
   visibleToFunder,
   busy,
   children,
   isConsoleView,
+  printMode,
   onEdit,
   onCancel,
   onSave,
 }: EditableReportBoxProps): JSX.Element =&gt; {
   const theme = useTheme();
+  const usabilityImprovementsEnabled = useFeatureEnabled('Reporting Usability Improvements');
+&nbsp;
+  const showTooltip = usabilityImprovementsEnabled &amp;&amp; !!tooltipTitle &amp;&amp; !!name &amp;&amp; !printMode;
 &nbsp;
   return (
     &lt;&gt;
-      &lt;Box {...(anchorId === undefined ? <span class="branch-0 cbranch-no" title="branch not covered" >{} </span>: { [SCROLL_ANCHOR]: anchorId })}&gt;
+      &lt;Box {...(anchorId === undefined ? {} : { [SCROLL_ANCHOR]: anchorId })}&gt;
         &lt;Box
           sx={{
             borderRadius: 2,
@@ -499,7 +531,8 @@ const EditableReportBox = ({
                 &lt;Typography fontWeight={600} fontSize={'20px'}&gt;
                   {name}
                 &lt;/Typography&gt;
-                {visibleToFunder !== undefined &amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >(</span>
+                {showTooltip &amp;&amp; &lt;IconTooltip title={tooltipTitle} /&gt;}
+                {visibleToFunder !== undefined &amp;&amp; <span class="branch-5 cbranch-no" title="branch not covered" >(</span>
                   &lt;Typography
                     fontWeight={500}
                     fontSize={'14px'}
@@ -592,7 +625,7 @@ export default EditableReportBox;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-03T17:48:32.541Z
+                at 2026-12-03T18:29:24.945Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
