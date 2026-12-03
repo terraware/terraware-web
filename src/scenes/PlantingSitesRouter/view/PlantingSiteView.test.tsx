@@ -3,9 +3,11 @@ import { Route, Routes, useLocation } from 'react-router';
 
 import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw/http';
 
 import { MapLayer } from 'src/components/NewMap/types';
-import { PlantingSitePayload } from 'src/queries/generated/plantingSites';
+import ToastSnackbar from 'src/components/ToastSnackbar';
+import { PlantingSiteHistoryPayload, PlantingSitePayload } from 'src/queries/generated/plantingSites';
 import PlantingSiteView from 'src/scenes/PlantingSitesRouter/view/PlantingSiteView';
 import strings from 'src/strings';
 import {
@@ -18,6 +20,7 @@ import {
   mockGet,
   mockPost,
   renderWithProviders,
+  server,
 } from 'src/test-utils';
 
 rstest.mock('src/scenes/PlantsDashboardRouter/components/SimplePlantingSiteMap', () => ({
@@ -68,6 +71,20 @@ const mockSite = (overrides: Partial<PlantingSitePayload> = {}) => {
   mockGet(SITE_URL, { site: buildPlantingSite({ id: PLANTING_SITE_ID, name: SITE_NAME, ...overrides }) });
 };
 
+const mockHistoryMap = (historyId: number, overrides: Partial<PlantingSiteHistoryPayload> = {}) => {
+  mockGet(`${HISTORY_URL}/${historyId}`, {
+    site: {
+      id: historyId,
+      plantingSiteId: PLANTING_SITE_ID,
+      createdTime: '2026-01-05T00:00:00Z',
+      areaHa: 10,
+      boundary: buildPlantingSite().boundary,
+      strata: [],
+      ...overrides,
+    },
+  });
+};
+
 /**
  * The routing is set up here rather than through the harness's `path` option so that the location
  * probe sits outside the route and survives the view navigating away from itself.
@@ -78,6 +95,7 @@ const renderView = (role: 'Owner' | 'Contributor' = 'Owner') =>
       <Routes>
         <Route path='/planting-sites/:plantingSiteId' element={<PlantingSiteView />} />
       </Routes>
+      <ToastSnackbar />
       <LocationProbe />
     </>,
     {
@@ -151,21 +169,28 @@ describe('PlantingSiteView', () => {
         { historyId: 11, editedByName: 'Original editor', date, type: 'Created' },
       ],
     });
-    mockGet(`${HISTORY_URL}/11`, {
-      site: {
-        id: 11,
-        plantingSiteId: PLANTING_SITE_ID,
-        createdTime: date,
-        boundary: buildPlantingSite().boundary,
-        strata: [buildStratum({ name: historicalName, substrata: [] })],
-      },
+    mockHistoryMap(11, {
+      createdTime: date,
+      strata: [{ ...buildStratum({ name: historicalName }), substrata: [] }],
+    });
+    mockHistoryMap(22, {
+      createdTime: '2026-02-05T00:00:00Z',
+      areaHa: undefined,
+      strata: [{ ...buildStratum({ name: 'Current north stratum' }), substrata: [] }],
     });
     const { user } = renderView();
 
     expect(await screen.findByText(strings.MAP_HISTORY)).toBeInTheDocument();
     expect(await screen.findByRole('columnheader', { name: new RegExp(strings.VIEW, 'i') })).toBeInTheDocument();
+    expect(await screen.findByRole('columnheader', { name: new RegExp(strings.DOWNLOAD, 'i') })).toBeInTheDocument();
     expect(await screen.findByText(detailedMap)).toBeInTheDocument();
+    const currentRow = await screen.findByRole('row', { name: /Current editor/ });
+    await user.click(within(currentRow).getByRole('button', { name: strings.VIEW }));
+    expect(await screen.findByText('Current north stratum')).toBeInTheDocument();
+    expect(within(currentRow).getByRole('button', { name: strings.DOWNLOAD })).toBeInTheDocument();
+
     const originalRow = await screen.findByRole('row', { name: /Original editor/ });
+    expect(await within(originalRow).findByRole('button', { name: strings.DOWNLOAD })).toBeInTheDocument();
     await user.click(within(originalRow).getByRole('button', { name: strings.VIEW }));
 
     expect(await screen.findByText(historicalName)).toBeInTheDocument();
@@ -182,6 +207,86 @@ describe('PlantingSiteView', () => {
     expect(screen.queryByText(historicalName)).not.toBeInTheDocument();
   });
 
+  it('requests the selected map format and explains when the selected version is incomplete', async () => {
+    mockSite();
+    mockGet(HISTORY_URL, {
+      events: [{ historyId: 11, date: '2026-01-05T00:00:00Z', type: 'Created' }],
+    });
+    const snapshotRequests = captureRequests('get', `${HISTORY_URL}/11`, { status: 'error' }, 404);
+    const requests: Request[] = [];
+    const response = Promise.withResolvers<void>();
+    server.use(
+      http.get(`${HISTORY_URL}/11/download`, async ({ request }) => {
+        requests.push(request);
+        await response.promise;
+        return HttpResponse.json({ status: 'error' }, { status: 409 });
+      })
+    );
+    const { user } = renderView();
+
+    const versionRow = await screen.findByRole('row', { name: new RegExp(strings.CREATED, 'i') });
+    const downloadButton = await within(versionRow).findByRole('button', { name: strings.DOWNLOAD });
+    await user.click(downloadButton);
+    expect(screen.getByRole('menuitem', { name: 'GeoJSON' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Shapefile' })).toBeInTheDocument();
+    expect(requests).toHaveLength(0);
+    screen.getByRole('menuitem', { name: 'KML' }).focus();
+    await user.keyboard('{Enter}');
+
+    try {
+      await waitFor(() => expect(downloadButton).toHaveFocus());
+      await user.keyboard('{Enter}');
+      expect(screen.getByRole('menuitem', { name: 'KML' })).toHaveAttribute('aria-disabled', 'true');
+      await user.keyboard('{Escape}');
+    } finally {
+      response.resolve();
+    }
+    expect(await screen.findByText(strings.MAP_VERSION_INCOMPLETE)).toBeInTheDocument();
+    expect(requests.map((request) => new URL(request.url).search)).toEqual(['?format=Kml']);
+    expect(snapshotRequests).toHaveLength(0);
+  });
+
+  it('saves the GeoJSON ZIP but does not save it again if a repeat download fails', async () => {
+    mockSite();
+    mockGet(HISTORY_URL, {
+      events: [{ historyId: 11, date: '2026-01-05T00:00:00Z', type: 'Created' }],
+    });
+    server.use(
+      http.get(`${HISTORY_URL}/11/download`, ({ request }) => {
+        if (new URL(request.url).searchParams.get('format') !== 'GeoJson') {
+          return new HttpResponse(null, { status: 400 });
+        }
+        return HttpResponse.arrayBuffer(Uint8Array.of(0x50, 0x4b, 0x80, 0xff).buffer, {
+          headers: { 'Content-Type': 'application/zip' },
+        });
+      })
+    );
+    const save = rstest.fn();
+    const click = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      save(this.download);
+    });
+    try {
+      const { user } = renderView();
+      const versionRow = await screen.findByRole('row', { name: new RegExp(strings.CREATED, 'i') });
+      const downloadButton = await within(versionRow).findByRole('button', { name: strings.DOWNLOAD });
+      await user.click(downloadButton);
+      await user.click(screen.getByRole('menuitem', { name: 'GeoJSON' }));
+
+      await waitFor(() => expect(save).toHaveBeenCalledWith('planting-site-1-version-11.zip'));
+
+      mockError('get', `${HISTORY_URL}/11/download`, 409);
+      await user.click(downloadButton);
+      await user.click(screen.getByRole('menuitem', { name: 'GeoJSON' }));
+
+      expect(await screen.findByText(strings.MAP_VERSION_INCOMPLETE)).toBeInTheDocument();
+      expect(save).toHaveBeenCalledTimes(1);
+    } finally {
+      click.mockRestore();
+    }
+  });
+
   describe('site boundary', () => {
     it('shows the detailed map of a site that has strata', async () => {
       mockSite();
@@ -196,10 +301,23 @@ describe('PlantingSiteView', () => {
     it('shows the simple map of a site drawn without strata', async () => {
       mockSite({ strata: undefined });
 
-      renderView();
+      const requests = captureRequests(
+        'get',
+        `/api/v1/tracking/sites/${PLANTING_SITE_ID}/download`,
+        { status: 'error' },
+        409
+      );
+      const { user } = renderView('Contributor');
 
       expect(await screen.findByText(simpleMap)).toBeInTheDocument();
       expect(screen.queryByText(detailedMap)).not.toBeInTheDocument();
+      expect(screen.queryByText(strings.MAP_HISTORY)).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: strings.DOWNLOAD_CURRENT_MAP }));
+      await user.click(screen.getByRole('menuitem', { name: 'Shapefile' }));
+
+      expect(await screen.findByText(strings.MAP_VERSION_INCOMPLETE)).toBeInTheDocument();
+      expect(requests.map((request) => new URL(request.url).search)).toEqual(['?format=Shapefile']);
     });
 
     it('shows no boundary section for a site that has no boundary', async () => {
@@ -209,9 +327,25 @@ describe('PlantingSiteView', () => {
 
       await findSiteName();
       expect(screen.queryByText(strings.SITE_BOUNDARY)).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: strings.DOWNLOAD_CURRENT_MAP })).not.toBeInTheDocument();
       expect(screen.queryByText(detailedMap)).not.toBeInTheDocument();
       expect(screen.queryByText(simpleMap)).not.toBeInTheDocument();
     });
+
+    it.each([
+      ['an empty boundary', { boundary: { type: 'MultiPolygon', coordinates: [] } }],
+      ['no recorded area', { areaHa: undefined }],
+    ] satisfies [string, Partial<PlantingSitePayload>][])(
+      'hides the current map download for a site with %s',
+      async (_name, overrides) => {
+        mockSite(overrides);
+
+        renderView();
+
+        expect(await screen.findByText(strings.SITE_BOUNDARY)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: strings.DOWNLOAD_CURRENT_MAP })).not.toBeInTheDocument();
+      }
+    );
 
     it('takes an admin to the boundary editor', async () => {
       mockSite();

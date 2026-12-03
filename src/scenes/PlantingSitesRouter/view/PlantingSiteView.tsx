@@ -19,6 +19,7 @@ import DeletePlantingSiteModal from '../edit/DeletePlantingSiteModal';
 import PlantingSiteDetailsCard from './PlantingSiteDetailsCard';
 import PlantingSiteDetailsHeader from './PlantingSiteDetailsHeader';
 import PlantingSiteHistoryCard from './PlantingSiteHistoryCard';
+import PlantingSiteMapDownload from './PlantingSiteMapDownload';
 import PlantingSiteMapV2 from './PlantingSiteMapV2';
 
 export default function PlantingSiteView(): JSX.Element {
@@ -88,17 +89,22 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
               rightComponent={
                 selectedVersion ? (
                   <Button label={strings.BACK_TO_CURRENT} onClick={viewCurrent} priority='secondary' />
-                ) : isAdmin(selectedOrganization) && plantingSite.strata?.length ? (
-                  <Button
-                    icon='iconEdit'
-                    id='edit-site-boundary'
-                    label={strings.EDIT_SITE_BOUNDARY}
-                    onClick={onEditBoundary}
-                    priority='secondary'
-                    size='medium'
-                    type='passive'
-                  />
-                ) : undefined
+                ) : (
+                  <Box display='flex' flexWrap='wrap' gap={1}>
+                    <PlantingSiteMapDownload plantingSiteId={plantingSite.id} map={plantingSite} />
+                    {isAdmin(selectedOrganization) && !!plantingSite.strata?.length && (
+                      <Button
+                        icon='iconEdit'
+                        id='edit-site-boundary'
+                        label={strings.EDIT_SITE_BOUNDARY}
+                        onClick={onEditBoundary}
+                        priority='secondary'
+                        size='medium'
+                        type='passive'
+                      />
+                    )}
+                  </Box>
+                )
               }
               style={{
                 flexGrow: 1,

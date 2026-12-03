@@ -613,6 +613,7 @@ DONE,Listo,3b96665f
 DONT_SHOW_AGAIN,No mostrar de nuevo,58e2edfd
 DOWNLOAD,Descargar,c60c5234
 DOWNLOAD_CSV_TEMPLATE,Descargue una plantilla CSV aquí.,ef7ce26a
+DOWNLOAD_CURRENT_MAP,Descargar el mapa actual,7ffde762
 DOWNLOAD_FOR_ANDROID,Descargar para Android,8ef27e54
 DOWNLOAD_FOR_IOS,Descargar para iOS,65fdc72c
 DOWNLOAD_REPORT_DESCRIPTION,Está a punto de descargar esta tabla como hoja de cálculo (archivo CSV). Asígnele un nombre.,d1f890b5
@@ -1223,6 +1224,7 @@ MAP_EDIT_SUMMARY_TITLE,Revisar cambios en el mapa,ba53ed3b
 MAP_HISTORY,Historial del mapa,c0c1fca5
 MAP_NOT_UPLOADED,Mapa sin subir,2cc4bb13
 MAP_PHOTO,Foto del mapa,ea42a58e
+MAP_VERSION_INCOMPLETE,Esta versión del mapa está incompleta y no se puede descargar.,35bb76b7
 MAPS,Mapas,367c1e39
 MAPS_FOR,Mapas para,31f1ee6a
 MAPS_GIS_DESCRIPTION,Los mapas que se muestran aquí pertenecen a la base de datos GIS. Vea el mapa Terraware del proyecto en el Panel de plantas del mismo.,27749df5

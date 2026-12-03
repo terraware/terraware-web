@@ -69,6 +69,17 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    downloadCurrentPlantingSiteMap: build.query<
+      DownloadCurrentPlantingSiteMapApiResponse,
+      DownloadCurrentPlantingSiteMapApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/tracking/sites/${queryArg.id}/download`,
+        params: {
+          format: queryArg.format,
+        },
+      }),
+    }),
     listPlantingSiteHistoryEvents: build.query<
       ListPlantingSiteHistoryEventsApiResponse,
       ListPlantingSiteHistoryEventsApiArg
@@ -80,6 +91,14 @@ const injectedRtkApi = api.injectEndpoints({
         url: `/api/v1/tracking/sites/${queryArg.id}/history/${queryArg.historyId}`,
         params: {
           simplified: queryArg.simplified,
+        },
+      }),
+    }),
+    downloadPlantingSiteMap: build.query<DownloadPlantingSiteMapApiResponse, DownloadPlantingSiteMapApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/tracking/sites/${queryArg.id}/history/${queryArg.historyId}/download`,
+        params: {
+          format: queryArg.format,
         },
       }),
     }),
@@ -183,6 +202,11 @@ export type CompleteSurvivalRateCalculationApiArg = {
   /** Maximum number of seconds to wait for the recalculation to finish. Defaults to 600. */
   maxWaitSeconds?: number;
 };
+export type DownloadCurrentPlantingSiteMapApiResponse = /** status 200 OK */ Blob;
+export type DownloadCurrentPlantingSiteMapApiArg = {
+  id: number;
+  format: 'GeoJson' | 'Kml' | 'Shapefile';
+};
 export type ListPlantingSiteHistoryEventsApiResponse =
   /** status 200 OK */ ListPlantingSiteHistoryEventsResponsePayload;
 export type ListPlantingSiteHistoryEventsApiArg = number;
@@ -191,6 +215,12 @@ export type GetPlantingSiteHistoryApiArg = {
   id: number;
   historyId: number;
   simplified?: boolean;
+};
+export type DownloadPlantingSiteMapApiResponse = /** status 200 OK */ Blob;
+export type DownloadPlantingSiteMapApiArg = {
+  id: number;
+  historyId: number;
+  format: 'GeoJson' | 'Kml' | 'Shapefile';
 };
 export type UpdatePlantingSiteMapApiResponse =
   /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
@@ -706,10 +736,14 @@ export const {
   useGetSurvivalRateCalculationInProgressQuery,
   useLazyGetSurvivalRateCalculationInProgressQuery,
   useCompleteSurvivalRateCalculationMutation,
+  useDownloadCurrentPlantingSiteMapQuery,
+  useLazyDownloadCurrentPlantingSiteMapQuery,
   useListPlantingSiteHistoryEventsQuery,
   useLazyListPlantingSiteHistoryEventsQuery,
   useGetPlantingSiteHistoryQuery,
   useLazyGetPlantingSiteHistoryQuery,
+  useDownloadPlantingSiteMapQuery,
+  useLazyDownloadPlantingSiteMapQuery,
   useUpdatePlantingSiteMapMutation,
   useSummarizePlantingSiteMapEditMutation,
   useGetPlantingSiteReportedPlantsQuery,
