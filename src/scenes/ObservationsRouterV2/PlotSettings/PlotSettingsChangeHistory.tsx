@@ -1,16 +1,33 @@
 import React, { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { Link, generatePath } from 'react-router';
 
-import { Box, Typography, capitalize } from '@mui/material';
+import { Box, Link as MuiLink, Typography, capitalize } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 
+import { APP_PATHS } from 'src/constants';
 import { useLocalization } from 'src/providers';
-import { useListEventLogEntriesMutation } from 'src/queries/generated/events';
+import {
+  type FieldUpdatedActionPayload,
+  type StratumPlotSelectionSettingsSubjectPayload,
+  useListEventLogEntriesMutation,
+} from 'src/queries/generated/events';
+import { useGetObservationResultsQuery } from 'src/queries/generated/observations';
+import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import plotSettingsHistory from './plotSettingsHistory';
 
-const HistoryDetails = ({ fields, widths }: { fields: Record<string, ReactNode>; widths: number[] }) => (
-  <Box component='dl' display='flex' flexWrap='wrap' gap={2} margin={0}>
+const HistoryDetails = ({
+  fields,
+  widths,
+  gap = 2,
+}: {
+  fields: Record<string, ReactNode>;
+  widths: number[];
+  gap?: number;
+}) => (
+  <Box component='dl' display='flex' flexWrap='wrap' gap={gap} margin={0}>
     {Object.entries(fields).map(([label, value], index) => (
       <Box key={label} display='flex' flexDirection='column' gap={0.5} sx={{ maxWidth: '100%', width: widths[index] }}>
         <Typography component='dt' color='TwClrTxtSecondary' fontSize={14} lineHeight='20px'>
@@ -24,9 +41,80 @@ const HistoryDetails = ({ fields, widths }: { fields: Record<string, ReactNode>;
   </Box>
 );
 
-type Props = { organizationId: number; plantingSiteId: number };
+const percentFormatter = (locale?: string) =>
+  new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
 
-const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId }: Props) => {
+const roundEventPercent = (value: string | undefined, locale?: string) => {
+  if (!value) {
+    return undefined;
+  }
+  const parts = new Intl.NumberFormat(locale).formatToParts(12345.6);
+  const group = parts.find(({ type }) => type === 'group')?.value ?? ',';
+  const decimal = parts.find(({ type }) => type === 'decimal')?.value ?? '.';
+  const percent = Number(value.replaceAll(group, '').replace(/[\s%]/g, '').replace(decimal, '.'));
+  return Number.isFinite(percent) ? percentFormatter(locale).format(percent / 100) : value;
+};
+
+const formatExpectedPrecision = ({ changedFrom, changedTo }: FieldUpdatedActionPayload, locale?: string) => {
+  const from = changedFrom?.[0];
+  const to = changedTo?.[0];
+  const before = roundEventPercent(from, locale);
+  const after = roundEventPercent(to, locale);
+  if (from && to && from !== to && before === after) {
+    return `±${from} → ±${to}`;
+  }
+  return `${before ? `±${before}` : '–'} → ${after ? `±${after}` : '–'}`;
+};
+
+const RecommendationDetails = ({
+  measuredVariability,
+  observationId,
+  expectedPrecision,
+  timeZone,
+}: Pick<StratumPlotSelectionSettingsSubjectPayload, 'measuredVariability' | 'observationId'> & {
+  expectedPrecision?: string;
+  timeZone?: string;
+}) => {
+  const { selectedLocale, strings } = useLocalization();
+  const defaultTimeZone = useDefaultTimeZone().get().id;
+  const { currentData } = useGetObservationResultsQuery(
+    observationId === undefined ? skipToken : { observationId, depth: 'Site' }
+  );
+  const locale = selectedLocale ?? undefined;
+  const observation = currentData?.observation;
+  const date = observation?.completedTime
+    ? getDateDisplayValue(observation.completedTime, timeZone ?? defaultTimeZone)
+    : observation?.startDate;
+
+  return (
+    <HistoryDetails
+      widths={[260, 244, 244]}
+      gap={4}
+      fields={{
+        [strings.SOURCE_OBSERVATION]:
+          observationId === undefined ? undefined : (
+            <MuiLink
+              component={Link}
+              color='TwClrTxtBrand'
+              to={generatePath(APP_PATHS.OBSERVATION_DETAILS_V2, { observationId: String(observationId) })}
+              underline='hover'
+            >
+              {date
+                ? strings.formatString(strings.OBSERVATION_X_WITH_DATE, String(observationId), date)
+                : strings.formatString(strings.OBSERVATION_X, String(observationId))}
+            </MuiLink>
+          ),
+        [strings.MEASURED_VARIABILITY_CV]:
+          measuredVariability === undefined ? undefined : percentFormatter(locale).format(measuredVariability / 100),
+        ...(expectedPrecision && { [strings.EXPECTED_PRECISION]: expectedPrecision }),
+      }}
+    />
+  );
+};
+
+type Props = { organizationId: number; plantingSiteId: number; timeZone?: string };
+
+const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }: Props) => {
   const { selectedLocale, strings } = useLocalization();
   const [expanded, setExpanded] = useState(false);
   const [listEvents, { data, isError }] = useListEventLogEntriesMutation();
@@ -66,6 +154,11 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId }: Props) =>
               entry;
             const { stratumName } = subject;
             const userName = author(entry);
+            const isRecommendation = subject.source === 'AcceptedRecommendation';
+            const expectedPrecision = entry.expectedPrecision
+              ? formatExpectedPrecision(entry.expectedPrecision, locale)
+              : undefined;
+            const showExpectedPrecision = !isRecommendation && expectedPrecision !== undefined;
             const precisionTo = (
               <Box component='span' color='TwClrBaseLightGreen500' fontWeight={600}>
                 {precision}
@@ -128,12 +221,16 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId }: Props) =>
                     {summary}
                   </Typography>
                 </Box>
+                {isRecommendation && (
+                  <RecommendationDetails {...subject} expectedPrecision={expectedPrecision} timeZone={timeZone} />
+                )}
                 <HistoryDetails
-                  widths={[128, 128, 128, 126, 126]}
+                  widths={showExpectedPrecision ? [128, 128, 128, 156, 126, 126] : [128, 128, 128, 126, 126]}
                   fields={{
                     [strings.PRECISION_LEVEL]: precision,
                     [strings.CONFIDENCE_LEVEL]: confidence,
-                    [strings.VARIABILITY_CV]: entry.variability,
+                    [strings.VARIABILITY_CV]: roundEventPercent(entry.variability, locale),
+                    ...(showExpectedPrecision && { [strings.EXPECTED_PRECISION]: expectedPrecision }),
                     [capitalize(strings.PERMANENT_PLOTS.toLocaleLowerCase(locale))]: permanentPlots,
                     [capitalize(strings.TEMPORARY_PLOTS.toLocaleLowerCase(locale))]: temporaryPlots,
                   }}

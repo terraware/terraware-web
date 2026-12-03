@@ -31,13 +31,17 @@ const siteName = 'Sertão Recovery Site';
 const siteUrl = `/api/v1/tracking/sites/${siteId}`;
 const settingsPath = `/observations/plot-settings/${siteId}`;
 
-const renderFlow = (route = settingsPath) =>
+const renderFlow = (route = settingsPath, locale?: 'fr') =>
   renderWithProviders(
     <Routes>
       <Route path={APP_PATHS.OBSERVATIONS} element={<ObservationsSettingsMenu plantingSiteId={siteId} />} />
       <Route path={APP_PATHS.PLOT_SETTINGS} element={<PlotSettingsView />} />
     </Routes>,
-    { route, organization: { selectedOrganization: buildOrganization({ role: 'Contributor' }) } }
+    {
+      route,
+      organization: { selectedOrganization: buildOrganization({ role: 'Contributor' }) },
+      ...(locale && { localization: { activeLocale: locale, selectedLocale: locale } }),
+    }
   );
 
 beforeEach(() => {
@@ -104,10 +108,15 @@ describe('Assigned Plot Settings', () => {
     expect(screen.queryByText(/7%|margin of error/i)).not.toBeInTheDocument();
   });
 
-  it('shows grouped Monitoring history in newest-first order', async () => {
+  it.each([false, true])('shows precision changes (recommendation: %s)', async (hasChange) => {
     rstest.mocked(useFeatureEnabled).mockReturnValue(true);
-    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName, organizationId: 1 }) });
+    mockGet(siteUrl, {
+      site: buildPlantingSite({ id: siteId, name: siteName, organizationId: 1, timeZone: 'America/Los_Angeles' }),
+    });
     mockGet(`${siteUrl}/plotSettings`, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
+    mockGet('/api/v1/tracking/observations/12/results', {
+      observation: { startDate: '2026-10-18', completedTime: hasChange ? '2026-10-21T01:00:00Z' : undefined },
+    });
     const subject: StratumPlotSelectionSettingsSubjectPayload = {
       type: 'StratumPlotSelectionSettings',
       fullText: 'Monitoring',
@@ -118,12 +127,12 @@ describe('Assigned Plot Settings', () => {
       observationType: 'Monitoring',
       source: 'Terraformation',
     };
-    const update = (fieldKey: string, to: string, from?: string): EventLogEntryPayload['action'] => ({
+    const update = (fieldKey: string, to?: string, from?: string): EventLogEntryPayload['action'] => ({
       type: 'FieldUpdated',
       fieldKey,
       fieldName: 'Not the field key',
       changedFrom: from ? [from] : undefined,
-      changedTo: [to],
+      changedTo: to ? [to] : undefined,
       calculatedValues: [
         { fieldKey: 'numPermanentPlots', fieldName: 'Translated count 1', value: ['30'] },
         { fieldKey: 'numTemporaryPlots', fieldName: 'Translated count 2', value: ['10'] },
@@ -137,12 +146,20 @@ describe('Assigned Plot Settings', () => {
       userName: 'Clara Alexandra Pinedo',
       subject: { ...subject, source: 'UserEdit' },
     };
+    const recommendation = {
+      ...initial,
+      eventId: 4,
+      timestamp: '2026-10-23T12:00:00Z',
+      userName: 'Clara',
+      subject: { ...subject, source: 'AcceptedRecommendation', observationId: 12, measuredVariability: 38 },
+    };
     const requests = captureRequests('post', '/api/v1/events/list', {
       events: [
         { ...initial, action: update('plotPrecisionLevel', 'Medium') },
         { ...initial, action: update('studentsT', '1.7') },
         { ...initial, action: update('errorMargin', '7%') },
         { ...initial, action: update('variability', '29.155%') },
+        { ...initial, action: update('expectedPrecision', '16.1%') },
         {
           ...initial,
           eventId: 2,
@@ -153,10 +170,14 @@ describe('Assigned Plot Settings', () => {
         },
         { ...edit, action: update('variability', '37.6%', '29.155%') },
         { ...edit, action: update('plotPrecisionLevel', 'High', 'Medium') },
+        { ...edit, action: update('expectedPrecision', '16.4%', '16.1%') },
+        { ...recommendation, action: update('mode', 'Custom', 'Precision Level') },
+        { ...recommendation, action: update('plotPrecisionLevel', undefined, 'High') },
+        ...(hasChange ? [{ ...recommendation, action: update('expectedPrecision', '13.2%', '16.4%') }] : []),
         {
           ...initial,
-          eventId: 4,
-          timestamp: '2026-10-23T12:00:00Z',
+          eventId: 5,
+          timestamp: '2026-10-24T12:00:00Z',
           subject: { ...subject, observationType: 'Biomass Measurements', stratumName: 'Biomass only' },
           action: update('plotPrecisionLevel', 'High'),
         },
@@ -171,26 +192,73 @@ describe('Assigned Plot Settings', () => {
       plantingSiteId: siteId,
       subjects: ['StratumPlotSelectionSettings'],
     });
-    expect(screen.getByText('Last modified on 2026-10-22 by Clara Alexandra Pinedo')).toBeInTheDocument();
+    expect(screen.getByText('Last modified on 2026-10-23 by Clara')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: initialSummary })).not.toBeInTheDocument();
 
     await user.click(history);
 
     expect(screen.getAllByRole('heading', { name: /Pond Conversion/ })).toEqual([
+      screen.getByRole('heading', { name: 'Pond Conversion precision changed from High to Custom' }),
       screen.getByRole('heading', { name: 'Pond Conversion precision changed from Medium to High' }),
       screen.getByRole('heading', { name: 'Pond Conversion plot settings changed' }),
       screen.getByRole('heading', { name: initialSummary }),
     ]);
     expect(screen.getByTitle('Clara Alexandra Pinedo')).toHaveTextContent('by Clara Alexandra Pinedo');
     expect(screen.getByText('by Terraformation')).toBeInTheDocument();
-    expect(screen.getAllByText('90%')).toHaveLength(2);
-    expect(screen.getAllByText('30')).toHaveLength(3);
-    expect(screen.getAllByText('10')).toHaveLength(3);
-    expect(screen.getAllByText('29.155%')).toHaveLength(2);
-    expect(screen.getByText('37.6%')).toBeInTheDocument();
-    expect(screen.getAllByText('Permanent plots')).toHaveLength(3);
-    expect(screen.getAllByText('Temporary plots')).toHaveLength(3);
+    expect(screen.getAllByText('90%')).toHaveLength(3);
+    expect(screen.getAllByText('30')).toHaveLength(4);
+    expect(screen.getAllByText('10')).toHaveLength(4);
+    expect(screen.getAllByText('29%')).toHaveLength(2);
+    expect(screen.getAllByText('38%')).toHaveLength(3);
+    expect(screen.getAllByText('Permanent plots')).toHaveLength(4);
+    expect(screen.getAllByText('Temporary plots')).toHaveLength(4);
+    expect(screen.getAllByText(strings.EXPECTED_PRECISION)).toHaveLength(hasChange ? 3 : 2);
+    expect(screen.getByText('– → ±16%')).toBeInTheDocument();
+    expect(screen.getByText('±16.1% → ±16.4%')).toBeInTheDocument();
+    if (hasChange) {
+      expect(screen.getByText('±16% → ±13%')).toBeInTheDocument();
+    }
+    expect(
+      await screen.findByRole('link', {
+        name: hasChange ? 'Observation 12 · 2026-10-20' : 'Observation 12 · 2026-10-18',
+      })
+    ).toHaveAttribute('href', '/observations/12');
     expect(screen.queryByText('Monitoring')).not.toBeInTheDocument();
     expect(screen.queryByText(/Biomass only|7%|margin of error/i)).not.toBeInTheDocument();
+  });
+
+  it('rounds French expected precision with non-breaking spaces', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName, organizationId: 1 }) });
+    mockGet(`${siteUrl}/plotSettings`, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
+    const event: EventLogEntryPayload = {
+      eventId: 1,
+      timestamp: '2026-10-22T12:00:00Z',
+      userId: 1,
+      userName: 'Clara',
+      subject: {
+        type: 'StratumPlotSelectionSettings',
+        fullText: 'Pond Conversion',
+        shortText: 'Pond Conversion',
+        plantingSiteId: siteId,
+        stratumId: 3,
+        stratumName: 'Pond Conversion',
+        observationType: 'Monitoring',
+        source: 'UserEdit',
+      },
+      action: {
+        type: 'FieldUpdated',
+        fieldKey: 'expectedPrecision',
+        fieldName: 'précision attendue',
+        changedFrom: ['1\u00a0234,4\u202f%'],
+        changedTo: ['29,2\u00a0%'],
+      },
+    };
+    mockPost('/api/v1/events/list', { events: [event] });
+
+    const { user } = renderFlow(settingsPath, 'fr');
+    await user.click(await screen.findByRole('button', { name: strings.CHANGE_HISTORY }));
+
+    expect(screen.getByText('±1 234 % → ±29 %')).toBeInTheDocument();
   });
 });
