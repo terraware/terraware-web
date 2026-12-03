@@ -16,6 +16,9 @@ const FULL_PAGE_SCREENSHOT_OPTIONS = {
   maxDiffPixelRatio: 0.06,
 };
 
+/** A hair under the monitoring plots table's own height, so the capture never depends on it. */
+const MONITORING_PLOTS_TABLE_HEIGHT = 690;
+
 const MAP_SCREENSHOT_OPTIONS = {
   animations: 'disabled' as const,
   // Higher threshold for map canvas: tile rendering can vary slightly between runs
@@ -155,10 +158,45 @@ test.describe('ObservationDetailsScreenshots', () => {
     await waitFor(page, '#row1');
 
     await expect(page.locator('#row1')).toBeVisible();
-    await expect(page.getByRole('table').first()).toHaveScreenshot(
-      'observation-monitoring-plots-table.png',
-      SCREENSHOT_OPTIONS
-    );
+
+    // Capture a fixed-height slice of the table rather than the element itself. Its rows are a
+    // fractional number of pixels tall, so the total rounds to 694 or 695 depending on where the
+    // rows happen to land, and Playwright rejects a screenshot whose size differs from the
+    // baseline before it ever applies maxDiffPixelRatio. The content itself stays well inside that
+    // tolerance, so holding the height still is enough to make the comparison meaningful.
+    const table = page.getByRole('table').first();
+
+    // The rows stream in after the page itself has settled, so the table is still growing for a
+    // moment. Measure it only once its height has stopped changing, or the clip is taken from a
+    // half-built table.
+    let lastHeight = -1;
+    await expect
+      .poll(
+        async () => {
+          const height = (await table.boundingBox())?.height ?? 0;
+          const settled = height > 0 && height === lastHeight;
+          lastHeight = height;
+          return settled;
+        },
+        { intervals: [250], timeout: 30000 }
+      )
+      .toBe(true);
+
+    const box = await table.boundingBox();
+    if (box === null) {
+      throw new Error('The monitoring plots table has no box to screenshot');
+    }
+
+    await expect(page).toHaveScreenshot('observation-monitoring-plots-table.png', {
+      ...SCREENSHOT_OPTIONS,
+      fullPage: true,
+      clip: {
+        x: Math.round(box.x),
+        y: Math.round(box.y),
+        width: Math.round(box.width),
+        height: MONITORING_PLOTS_TABLE_HEIGHT,
+      },
+    });
   });
 
   test('Monitoring plot level detail view — general tab', async ({ page }) => {
