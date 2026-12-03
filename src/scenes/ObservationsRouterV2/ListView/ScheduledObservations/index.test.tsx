@@ -420,9 +420,9 @@ describe('ScheduledObservationsMenu sections', () => {
       }
       await user.click(screen.getByRole('button', { name: title() }));
       const dialog = await screen.findByRole('dialog', { name: title() });
-    expect(dialog).toHaveTextContent(observation.plantingSiteName);
-    expect(dialog).toHaveTextContent(strings.PLANT_MONITORING);
-    expect(dialog).toHaveTextContent(/\d\s*[–-]\s*\w*\s*\d/);
+      expect(dialog).toHaveTextContent(observation.plantingSiteName);
+      expect(dialog).toHaveTextContent(strings.PLANT_MONITORING);
+      expect(dialog).toHaveTextContent(/\d\s*[–-]\s*\w*\s*\d/);
       expect(dialog).toHaveTextContent(details());
       expect(requests).toHaveLength(0);
 
