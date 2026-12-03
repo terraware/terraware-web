@@ -137,7 +137,6 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                       alignItems='center'
                       gap={0.5}
                       width='fit-content'
-                      marginInlineStart='auto'
                       sx={{
                         color: 'TwClrTxtSecondary',
                         cursor: 'pointer',
