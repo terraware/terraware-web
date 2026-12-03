@@ -1,23 +1,20 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Box, Grid, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
-import { Button, EditableTableColumn, Icon, TableColumnType } from '@terraware/web-components';
 import {
-  MRT_Cell,
-  MRT_RowSelectionState,
-  MRT_ShowHideColumnsButton,
-  MRT_TableInstance,
-  MRT_ToggleDensePaddingButton,
-  MRT_ToggleFiltersButton,
-  MRT_ToggleFullScreenButton,
-  MRT_ToggleGlobalFilterButton,
-} from 'material-react-table';
+  Button,
+  EditableTableCellContext,
+  EditableTableColumn,
+  EditableTableToolbarContext,
+  Icon,
+  TableColumnType,
+} from '@terraware/web-components';
+import { MRT_RowSelectionState } from 'material-react-table';
 
 import ProjectAssignModal from 'src/components/ProjectAssignModal';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
-import TableToolbarActions from 'src/components/common/table/TableToolbarActions';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
@@ -262,7 +259,7 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
   }, [isSelectionBulkWithdrawable, selectedRows, strings, totalSelectedQuantity]);
 
   const handleExport = useCallback(
-    (table: MRT_TableInstance<SearchResponseElement>) => {
+    (table: EditableTableToolbarContext<SearchResponseElement>['table']) => {
       const visibleColumns = table
         .getVisibleLeafColumns()
         .filter((col) => !col.id.startsWith('mrt-') && col.id !== 'quantitiesMenu' && col.id !== 'withdraw');
@@ -290,9 +287,9 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
 
   // Cell renderers
   const BatchNumberCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
-      const batchId = cell.row.original.id as number;
-      const value = cell.row.original.batchNumber as string;
+    ({ row }: EditableTableCellContext<SearchResponseElement>) => {
+      const batchId = row.original.id as number;
+      const value = row.original.batchNumber as string;
       let to = APP_PATHS.INVENTORY_BATCH.replace(':batchId', String(batchId));
       if (origin === 'Nursery') {
         to = APP_PATHS.INVENTORY_BATCH_FOR_NURSERY.replace(':nurseryId', `${originId}`).replace(
@@ -315,8 +312,8 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
   );
 
   const WithdrawCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
-      const batch = cell.row.original;
+    ({ row }: EditableTableCellContext<SearchResponseElement>) => {
+      const batch = row.original;
       const totalQuantity = Number(batch.totalQuantity) + Number(batch.germinatingQuantity);
       return (
         <Button
@@ -335,7 +332,7 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
   );
 
   const QuantityCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
+    ({ cell }: EditableTableCellContext<SearchResponseElement>) => {
       const value = cell.getValue();
       const num = Number(value);
       return <span>{isNaN(num) ? String(value ?? '') : numberFormatter.format(num)}</span>;
@@ -344,8 +341,8 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
   );
 
   const QuantitiesMenuCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
-      return <QuantitiesMenu setModalValues={setModalValues} batch={cell.row.original} />;
+    ({ row }: EditableTableCellContext<SearchResponseElement>) => {
+      return <QuantitiesMenu setModalValues={setModalValues} batch={row.original} />;
     },
     [setModalValues]
   );
@@ -492,6 +489,7 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
           </Box>
 
           <EditableTable
+            supportsV2
             clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
             columns={editableColumns}
             data={filteredBatches}
@@ -505,9 +503,27 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
             enableTopToolbar={true}
             enableBottomToolbar={true}
             enableColumnActions={true}
+            enableColumnOrdering
             enableHiding={true}
             enableColumnDragging={!isMobile}
             positionGlobalFilter={'right'}
+            renderToolbarInternalActions={({ table }) => (
+              <EditableTableToolbar
+                table={table}
+                leadingActions={
+                  <Tooltip title={strings.EXPORT}>
+                    <IconButton onClick={() => handleExport(table)}>
+                      <Icon name='iconExport' size='medium' />
+                    </IconButton>
+                  </Tooltip>
+                }
+                showGlobalFilterButton
+                showColumnFiltersButton
+                showColumnsButton
+                showDensityButton
+                showFullScreenButton
+              />
+            )}
             renderTopToolbarCustomActions={({ table }) => (
               <CurrentView organizationId={selectedOrganization?.id} table={table} tableDefinition={tableDefinition} />
             )}
@@ -545,7 +561,6 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
               onDensityChange,
               enableRowSelection: true,
               enableColumnPinning: true,
-              enableColumnOrdering: true,
               getRowId: (row) => String(row.id),
               renderToolbarAlertBannerContent: ({ selectedAlert }) => (
                 <Box display='flex' gap={1} alignItems='center' justifyContent='space-between' width='100%'>
@@ -576,20 +591,6 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
                     </Tooltip>
                   </Box>
                 </Box>
-              ),
-              renderToolbarInternalActions: ({ table }) => (
-                <TableToolbarActions>
-                  <Tooltip title={strings.EXPORT}>
-                    <IconButton onClick={() => handleExport(table)}>
-                      <Icon name='iconExport' size='medium' />
-                    </IconButton>
-                  </Tooltip>
-                  <MRT_ToggleGlobalFilterButton table={table} />
-                  <MRT_ToggleFiltersButton table={table} />
-                  <MRT_ShowHideColumnsButton table={table} />
-                  <MRT_ToggleDensePaddingButton table={table} />
-                  <MRT_ToggleFullScreenButton table={table} />
-                </TableToolbarActions>
               ),
               muiTableBodyProps: {
                 sx: {

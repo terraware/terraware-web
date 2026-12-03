@@ -1,27 +1,23 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Box, Grid, IconButton, Tooltip, useTheme } from '@mui/material';
-import { Button, EditableTableColumn, Icon, TableColumnType } from '@terraware/web-components';
-import _, { isArray } from 'lodash';
 import {
-  MRT_Cell,
-  MRT_ColumnFiltersState,
-  MRT_RowSelectionState,
-  MRT_ShowHideColumnsButton,
-  MRT_SortingState,
-  MRT_TableInstance,
-  MRT_ToggleDensePaddingButton,
-  MRT_ToggleFiltersButton,
-  MRT_ToggleFullScreenButton,
-  MRT_ToggleGlobalFilterButton,
-} from 'material-react-table';
+  Button,
+  EditableTableCellContext,
+  EditableTableColumn,
+  EditableTableToolbarContext,
+  Icon,
+  TableColumnType,
+  isMrtTable,
+} from '@terraware/web-components';
+import _, { isArray } from 'lodash';
+import { MRT_ColumnFiltersState, MRT_RowSelectionState, MRT_SortingState } from 'material-react-table';
 
 import ProjectAssignModal from 'src/components/ProjectAssignModal';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import TextTruncated from 'src/components/common/TextTruncated';
-import TableToolbarActions from 'src/components/common/table/TableToolbarActions';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
 import useTableState from 'src/hooks/useTableState';
@@ -83,13 +79,12 @@ const ColumnFilterObserver = ({
   table,
   onChange,
 }: {
-  table: MRT_TableInstance<SearchResponseElement>;
+  table: EditableTableToolbarContext<SearchResponseElement>['table'];
   onChange: (filters: MRT_ColumnFiltersState) => void;
 }) => {
   'use no memo';
 
-  // MRT keeps a stable table instance while its filter state changes.
-  const columnFilters = table.getState().columnFilters;
+  const columnFilters = (isMrtTable(table) ? table.getState() : table.store.state).columnFilters;
   useEffect(() => {
     onChange(columnFilters);
   }, [columnFilters, onChange]);
@@ -414,9 +409,9 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
 
   // Cell renderer components
   const ScientificNameCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
-      const value = cell.row.original.scientificName as string;
-      const id = cell.row.original.id as number;
+    ({ row }: EditableTableCellContext<SearchResponseElement>) => {
+      const value = row.original.scientificName as string;
+      const id = row.original.id as number;
       return (
         <>
           {id ? (
@@ -431,9 +426,9 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
   );
 
   const FacilityNameCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
-      const value = cell.row.original.facility_name as string;
-      const facilityId = cell.row.original.facility_id as number;
+    ({ row }: EditableTableCellContext<SearchResponseElement>) => {
+      const value = row.original.facility_name as string;
+      const facilityId = row.original.facility_id as number;
       return (
         <>
           {facilityId ? (
@@ -451,9 +446,9 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
   );
 
   const BatchNumberCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
-      const value = cell.row.original.batchNumber as string;
-      const batchId = cell.row.original.batchId as number;
+    ({ row }: EditableTableCellContext<SearchResponseElement>) => {
+      const value = row.original.batchNumber as string;
+      const batchId = row.original.batchId as number;
       return (
         <>
           {batchId ? (
@@ -468,23 +463,23 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
   );
 
   const FacilityInventoriesCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
-      const value = cell.row.original.facilityInventories;
+    ({ row }: EditableTableCellContext<SearchResponseElement>) => {
+      const value = row.original.facilityInventories;
       return <>{typeof value === 'string' ? getNamesList(value) : <span>{value as string}</span>}</>;
     },
     [getNamesList]
   );
 
   const QuantityCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
+    ({ cell }: EditableTableCellContext<SearchResponseElement>) => {
       return <span>{numberFormatter.format(Number(cell.getValue()))}</span>;
     },
     [numberFormatter]
   );
 
   const QuantitiesMenuCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchResponseElement> }) => {
-      return <QuantitiesMenu setModalValues={setModalValues} batch={cell.row.original} />;
+    ({ row }: EditableTableCellContext<SearchResponseElement>) => {
+      return <QuantitiesMenu setModalValues={setModalValues} batch={row.original} />;
     },
     [setModalValues]
   );
@@ -534,12 +529,12 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
           origin === 'Species' && col.key === 'facilityInventories'
             ? nurseryNames
             : Array.from(new Set(optionValues)).sort();
-        columnDef.filterFn = (row: any, columnId, filterValue) => {
+        columnDef.filterFn = (row, _columnId, filterValue) => {
           const selectedNames = (Array.isArray(filterValue) ? filterValue : [filterValue]) as string[];
           if (selectedNames.length === 0) {
             return true;
           }
-          const cellValue = row.original[col.key];
+          const cellValue = ((row.original as SearchResponseElement | undefined) ?? row)[col.key];
           if (cellValue === null || cellValue === undefined || cellValue === '') {
             return keepUnstockedSpecies && col.key === 'facilityInventories';
           }
@@ -608,7 +603,7 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
   });
 
   const handleExport = useCallback(
-    (table: MRT_TableInstance<SearchResponseElement>) => {
+    (table: EditableTableToolbarContext<SearchResponseElement>['table']) => {
       const visibleColumns = table
         .getVisibleLeafColumns()
         .filter((col) => !col.id.startsWith('mrt-') && col.id !== 'quantitiesMenu');
@@ -687,6 +682,7 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
           <Grid container spacing={0} marginTop={0}>
             <Grid size={12}>
               <EditableTable
+                supportsV2
                 clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
                 columns={editableColumns}
                 data={results}
@@ -700,9 +696,30 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                 enableTopToolbar={true}
                 enableBottomToolbar={true}
                 enableColumnActions={true}
+                enableColumnOrdering
                 enableHiding={true}
                 enableColumnDragging={!isMobile}
                 positionGlobalFilter={'right'}
+                renderToolbarInternalActions={({ table }) => (
+                  <EditableTableToolbar
+                    table={table}
+                    leadingActions={
+                      <>
+                        <ColumnFilterObserver table={table} onChange={setColumnFilters} />
+                        <Tooltip title={strings.EXPORT}>
+                          <IconButton onClick={() => handleExport(table)}>
+                            <Icon name='iconExport' size='medium' />
+                          </IconButton>
+                        </Tooltip>
+                      </>
+                    }
+                    showGlobalFilterButton
+                    showColumnFiltersButton
+                    showColumnsButton
+                    showDensityButton
+                    showFullScreenButton
+                  />
+                )}
                 renderTopToolbarCustomActions={({ table }) => (
                   <Box
                     display='flex'
@@ -768,7 +785,6 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                   onDensityChange,
                   enableRowSelection: true,
                   enableColumnPinning: true,
-                  enableColumnOrdering: true,
                   positionToolbarAlertBanner: selectedRows.length > 0 ? 'top' : 'none',
                   getRowId: (row, index) => String(index),
                   renderToolbarAlertBannerContent: ({ selectedAlert }) => (
@@ -803,21 +819,6 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                         </Tooltip>
                       </Box>
                     </Box>
-                  ),
-                  renderToolbarInternalActions: ({ table }) => (
-                    <TableToolbarActions>
-                      <ColumnFilterObserver table={table} onChange={setColumnFilters} />
-                      <Tooltip title={strings.EXPORT}>
-                        <IconButton onClick={() => handleExport(table)}>
-                          <Icon name='iconExport' size='medium' />
-                        </IconButton>
-                      </Tooltip>
-                      <MRT_ToggleGlobalFilterButton table={table} />
-                      <MRT_ToggleFiltersButton table={table} />
-                      <MRT_ShowHideColumnsButton table={table} />
-                      <MRT_ToggleDensePaddingButton table={table} />
-                      <MRT_ToggleFullScreenButton table={table} />
-                    </TableToolbarActions>
                   ),
                   muiTableBodyProps: {
                     sx: {

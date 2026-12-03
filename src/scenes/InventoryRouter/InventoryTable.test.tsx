@@ -4,6 +4,7 @@ import { rstest } from '@rstest/core';
 import { TableColumnType } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
 
+import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import {
   buildFacility,
@@ -19,6 +20,8 @@ import { InventoryFiltersUnion } from './InventoryFilter';
 import InventoryTable from './InventoryTable';
 
 type Origin = 'Batches' | 'Nursery' | 'Species';
+
+rstest.mock('src/features', () => ({ useFeatureEnabled: rstest.fn() }));
 
 const currentViewSelect = () => screen.getByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) });
 
@@ -61,6 +64,7 @@ const renderTable = (
 };
 
 beforeEach(() => {
+  rstest.mocked(useFeatureEnabled).mockReturnValue(false);
   localStorage.clear();
   sessionStorage.clear();
   rstest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -119,7 +123,8 @@ describe('InventoryTable empty-row preset view', () => {
 });
 
 describe('InventoryTable By Species nursery column filter', () => {
-  it('shows species stocked at any of the selected nurseries', async () => {
+  it.each([false, true])('shows species stocked at any of the selected nurseries (V2: %s)', async (flag) => {
+    rstest.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user, setFilters } = renderTable(
       'Species',
       [
@@ -134,7 +139,11 @@ describe('InventoryTable By Species nursery column filter', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Show/Hide filters' }));
-    await user.click(screen.getByRole('combobox', { name: `Filter by ${strings.NURSERY}` }));
+    await user.click(
+      flag
+        ? within(screen.getByRole('columnheader', { name: new RegExp(strings.NURSERY) })).getByRole('combobox')
+        : screen.getByRole('combobox', { name: `Filter by ${strings.NURSERY}` })
+    );
     const listbox = await screen.findByRole('listbox');
     await user.click(within(listbox).getByRole('option', { name: 'Nursery A' }));
     await user.click(within(listbox).getByRole('option', { name: 'Nursery B' }));
