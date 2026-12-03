@@ -209,6 +209,7 @@ APPLICATIONS,Demandes,97e75e41
 APPLY,Appliquer,6c0f6e36
 APPLY_RESULT,Appliquer le résultat,f9c062f6
 APPLY_RESULT_QUESTION,Voulez-vous appliquer ce résultat à l'adhésion ?,36949b1c
+APPLY_THE_SITE_PRECISION_TO_ALL_STRATA,Appliquer la précision du site à toutes les strates.,e2f5a93f
 APPROVE,Approuver,913a9927
 APPROVE_DELIVERABLE,Approuver le livrable,7efd4b07
 APPROVED,Approuvé,b279ed0b
@@ -379,6 +380,7 @@ CHECK_IN_MESSAGE,De nouvelles accessions ont été déposées à la banque de se
 CHECK_THAT_ALL_REQUIRED_QUESTIONS_ARE_FILLED_OUT_BEFORE_SUBMITTING,Vérifiez que toutes les questions requises sont renseignées avant de soumettre le document,04ee0048
 CHECKIN_ACCESSIONS,Vérifier les accessions,3046e6fd
 CHEMICAL,Chimique,7363e596
+CHOOSE_A_LEVEL_CUSTOM_INPUTS_OR_PLOT_COUNTS,"Choisissez un niveau de précision, saisissez des paramètres statistiques personnalisés ou définissez directement les nombres de placettes permanentes et temporaires. Les autres strates conservent leurs paramètres actuels. Avant d’enregistrer, vérifiez le nombre de placettes de chaque strate avant et après les modifications.",98d742da
 CHOOSE_FILES,Choisir des fichiers...,c5167691
 CITATION,Citation,772afe77
 CITY,Ville,27557cbb
@@ -2285,6 +2287,7 @@ SET_INITIAL_DENSITY_DESCRIPTION,Définissez les densités de plantation initiale
 SET_LOCATION,Définir l’emplacement,262e6b39
 SET_LOCATIONS,Définir les emplacements,68884a84
 SET_PLANTING_COMPLETE,Plantation terminée,3bea077e
+SET_PLOT_COUNTS_DIRECTLY,Définir directement le nombre de placettes,e7714b0a
 SET_PRECISION_FOR,Définir la précision pour {0},2baf6988
 SET_PRECISION_INDIVIDUALLY,Définir la précision individuellement lorsque différentes strates nécessitent des objectifs différents.,3aa3ef88
 SET_REMINDER,Définir un rappel,ad81e3b3
@@ -2646,6 +2649,7 @@ TF_OWNER_REVIEWER,Propriétaire / Réviseur TF,3627b045
 THANK_YOU_FOR_CONTACTING_SUPPORT,Merci d'avoir contacté le service d'assistance de Terraware. Votre demande a été reçue. L'ID de votre demande est {0}.,733b2c42
 THANK_YOU_FOR_USING_TERRAWARE,Merci d'utiliser Terraware !,c6999786
 THE_MATH,Les calculs.,cb3f4bcf
+THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS,"Les nombres de placettes que vous saisissez remplacent les valeurs calculées. Nous utilisons vos nombres, le niveau de confiance et la variabilité pour estimer la précision attendue.",9b15368b
 THERE_ARE_NO_PLANTING_PLANS,Il n'y a aucun plan de plantation.,3c854b17
 THERE_ARE_NO_PLANTING_SEASONS,Il n'y a pas de Saisons de plantation.,eff9d3fb
 THERE_ARE_NO_SPECIES_ADDED_TO_THIS_PROJET_YET,Aucune espèce n'a encore été ajoutée à ce projet.,02f58d0e

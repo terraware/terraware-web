@@ -21,12 +21,19 @@ import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSetting
 
 const levels: PlotPrecisionLevel[] = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
 const confidenceLevels = [70, 80, 90, 95, 99] as const;
-const stratumOptions = [...levels, 'Custom'] as const;
+const stratumOptions = [...levels, 'Custom', 'Direct'] as const;
+type PrecisionOption = (typeof stratumOptions)[number];
+const isPreset = (option: PrecisionOption): option is PlotPrecisionLevel => option !== 'Custom' && option !== 'Direct';
 const maxTotalPlots = 10000;
 
 const parsePercentage = (value: string, min: number, max: number) => {
   const parsed = /^\d+([.,]\d)?$/.test(value) ? Number(value.replace(',', '.')) : NaN;
   return parsed >= min && parsed <= max ? parsed : undefined;
+};
+
+const parsePlotCount = (value: string, min: number) => {
+  const count = /^\d+$/.test(value) ? Number(value) : NaN;
+  return count >= min && count <= maxTotalPlots ? count : undefined;
 };
 
 const getLevelCounts = (setting: PlotSettingPreviewPayload, level: PlotPrecisionLevel) =>
@@ -68,7 +75,11 @@ const PlotPrecisionDialog = ({
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
-  const labels = { ...usePlotPrecisionLabels(), Custom: strings.CUSTOM_STATISTICAL_INPUTS };
+  const labels = {
+    ...usePlotPrecisionLabels(),
+    Custom: strings.CUSTOM_STATISTICAL_INPUTS,
+    Direct: strings.SET_PLOT_COUNTS_DIRECTLY,
+  };
   const descriptions: Record<PlotPrecisionLevel, string> = {
     'Very Low': strings.GOOD_FOR_A_QUICK_CHECK_THAT_PLANTS_ARE_ESTABLISHING,
     Low: strings.GOOD_FOR_SPOTTING_MAJOR_PROBLEMS,
@@ -85,8 +96,10 @@ const PlotPrecisionDialog = ({
   ];
   const radioId = useId();
   const options = stratumId === undefined ? levels : stratumOptions;
-  const [selectedOption, setSelectedOption] = useState<(typeof stratumOptions)[number]>(
-    stratumId !== undefined && initialSetting?.mode === 'Custom' ? 'Custom' : initialLevel
+  const [selectedOption, setSelectedOption] = useState<PrecisionOption>(
+    stratumId !== undefined && (initialSetting?.mode === 'Custom' || initialSetting?.mode === 'Direct')
+      ? initialSetting.mode
+      : initialLevel
   );
   const [confidence, setConfidence] = useState(
     confidenceLevels.find((option) => option === initialSetting?.confidenceLevel) ??
@@ -95,6 +108,8 @@ const PlotPrecisionDialog = ({
   const [inputs, setInputs] = useState({
     margin: String(initialSetting?.targetMarginOfError ?? 15),
     variability: String(initialSetting?.variability ?? 30),
+    permanent: String(initialSetting?.numPermanentPlots ?? 1),
+    temporary: String(initialSetting?.numTemporaryPlots ?? 0),
   });
   const changeInput = useCallback(({ target: { name: field, value } }: React.ChangeEvent<HTMLInputElement>) => {
     setInputs((previous) => ({ ...previous, [field]: value }));
@@ -117,13 +132,20 @@ const PlotPrecisionDialog = ({
   const margin = parsePercentage(inputs.margin, 5, 25);
   const variability = parsePercentage(inputs.variability, 1, 200);
   const custom = selectedOption === 'Custom';
-  const liveSetting = useMemo<PlotPrecisionSelection['setting'] | undefined>(
-    () =>
-      custom && confidence !== undefined && margin !== undefined && variability !== undefined
-        ? { mode: 'Custom', confidenceLevel: confidence, targetMarginOfError: margin, variability }
-        : undefined,
-    [confidence, custom, margin, variability]
-  );
+  const direct = selectedOption === 'Direct';
+  const presetSelected = isPreset(selectedOption);
+  const permanent = parsePlotCount(inputs.permanent, 1);
+  const temporary = parsePlotCount(inputs.temporary, 0);
+  const overLimit = permanent !== undefined && temporary !== undefined && permanent + temporary > maxTotalPlots;
+  const liveSetting = useMemo<PlotPrecisionSelection['setting'] | undefined>(() => {
+    if (custom && confidence !== undefined && margin !== undefined && variability !== undefined) {
+      return { mode: 'Custom', confidenceLevel: confidence, targetMarginOfError: margin, variability };
+    }
+    if (direct && permanent !== undefined && temporary !== undefined && !overLimit) {
+      return { mode: 'Direct', numPermanentPlots: permanent, numTemporaryPlots: temporary };
+    }
+    return undefined;
+  }, [confidence, custom, direct, margin, overLimit, permanent, temporary, variability]);
   const debouncedSetting = useDebounce(liveSetting, 250);
   const {
     currentData: data,
@@ -170,27 +192,25 @@ const PlotPrecisionDialog = ({
     .find((stratum) => stratum.stratumId === stratumId)
     ?.settings.find(({ observationType }) => observationType === 'Monitoring')?.proposed;
   const livePending = !!liveSetting && (liveSetting !== debouncedSetting || liveFetching);
-  const hasAvailableCounts = custom
-    ? !!liveSetting && !liveFetching && !liveError && hasPlotCounts(liveCounts)
-    : scopedStrata &&
+  const hasAvailableCounts = presetSelected
+    ? scopedStrata &&
       (stratumId === undefined || scopedStrata.length > 0) &&
       scopedStrata.every((stratum) =>
         stratum.settings.every((setting) => hasPlotCounts(getLevelCounts(setting, selectedOption)))
-      );
+      )
+    : !!liveSetting && !liveFetching && !liveError && hasPlotCounts(liveCounts);
   const monitoring = scopedStrata?.[0]?.settings.find(({ observationType }) => observationType === 'Monitoring');
-  const selectedCounts = custom ? liveCounts : monitoring && getLevelCounts(monitoring, selectedOption);
+  const selectedCounts = presetSelected ? monitoring && getLevelCounts(monitoring, selectedOption) : liveCounts;
   const plotCount = hasPlotCounts(selectedCounts)
     ? selectedCounts.numPermanentPlots + selectedCounts.numTemporaryPlots
     : undefined;
   const applyOption = useCallback(() => {
-    if (custom) {
-      if (liveSetting) {
-        onSelect({ setting: liveSetting, plotCount });
-      }
-    } else {
+    if (presetSelected) {
       onSelect({ setting: { mode: 'Precision Level', plotPrecisionLevel: selectedOption }, plotCount });
+    } else if (liveSetting) {
+      onSelect({ setting: liveSetting, plotCount });
     }
-  }, [custom, liveSetting, onSelect, plotCount, selectedOption]);
+  }, [liveSetting, onSelect, plotCount, presetSelected, selectedOption]);
   const name = settings.strata.find((stratum) => stratum.stratumId === stratumId)?.name ?? siteName;
   const title = strings.formatString(strings.SET_PRECISION_FOR, name).toString();
   const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -232,24 +252,22 @@ const PlotPrecisionDialog = ({
         <RadioGroup aria-label={title} onChange={selectOption} value={selectedOption} sx={{ gap: 2 }}>
           {options.map((option) => {
             const selected = option === selectedOption;
+            const preset = isPreset(option);
             const labelId = `${radioId}-${option.replace(' ', '-')}`;
             const strata = scopedStrata.map((stratum) => {
               const monitoringPreview = stratum.settings.find(
                 ({ observationType }) => observationType === 'Monitoring'
               );
-              const counts =
-                option === 'Custom'
-                  ? selected
-                    ? liveCounts
-                    : undefined
-                  : monitoringPreview
-                    ? getLevelCounts(monitoringPreview, option)
-                    : undefined;
+              const counts = preset
+                ? monitoringPreview && getLevelCounts(monitoringPreview, option)
+                : selected
+                  ? liveCounts
+                  : undefined;
               return { ...stratum, counts };
             });
             const availableCounts = strata.map((stratum) => stratum.counts).filter(hasPlotCounts);
             const total =
-              (option !== 'Custom' || selected) && availableCounts.length === strata.length
+              (preset || selected) && availableCounts.length === strata.length
                 ? availableCounts.reduce(
                     (sum, { numPermanentPlots, numTemporaryPlots }) => sum + numPermanentPlots + numTemporaryPlots,
                     0
@@ -282,7 +300,7 @@ const PlotPrecisionDialog = ({
                   </Box>
                   <Typography component='span' marginInlineStart='auto' textAlign='end'>
                     {total === undefined
-                      ? option === 'Custom' && !liveError
+                      ? !preset && !liveError
                         ? strings.TO_BE_CALCULATED
                         : strings.PLOT_COUNT_UNAVAILABLE
                       : strings.formatString(
@@ -290,7 +308,7 @@ const PlotPrecisionDialog = ({
                           total.toLocaleString(locale)
                         )}
                   </Typography>
-                  {option !== 'Custom' && (
+                  {preset && (
                     <Box component='span' flexBasis='100%' textAlign='start'>
                       <Typography component='span' display='block'>
                         {descriptions[option]}
@@ -319,6 +337,7 @@ const PlotPrecisionDialog = ({
                 {selected && (
                   <Box
                     component='details'
+                    open={stratumId === undefined ? undefined : true}
                     padding={2}
                     paddingTop={0}
                     sx={{ textAlign: 'start', '&[open] summary svg': { transform: 'rotate(180deg)' } }}
@@ -341,14 +360,18 @@ const PlotPrecisionDialog = ({
                         <Icon name='chevronDown' size='medium' fillColor='currentColor' />
                       </Box>
                     </Box>
-                    {option === 'Custom' ? (
-                      <Typography>{strings.YOUR_INPUTS_DETERMINE_HOW_MANY_PLOTS_YOU_NEED}</Typography>
-                    ) : (
+                    {preset ? (
                       calculationDetails.map(([heading, body]) => (
                         <Typography key={heading} marginTop={1}>
                           <strong>{heading}</strong> {body}
                         </Typography>
                       ))
+                    ) : (
+                      <Typography>
+                        {option === 'Custom'
+                          ? strings.YOUR_INPUTS_DETERMINE_HOW_MANY_PLOTS_YOU_NEED
+                          : strings.THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS}
+                      </Typography>
                     )}
                   </Box>
                 )}
@@ -390,9 +413,38 @@ const PlotPrecisionDialog = ({
             }
             slotProps={{ htmlInput: { inputMode: 'decimal' } }}
           />
-          <Typography sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
-            {livePending ? (
-              <Box
+        </Box>
+      )}
+      {!isError && scopedStrata && direct && (
+        <Box display='flex' flexDirection='column' gap={2} marginTop={2}>
+          <TextField
+            label={strings.PERMANENT_PLOTS}
+            name='permanent'
+            value={inputs.permanent}
+            onChange={changeInput}
+            error={permanent === undefined}
+            helperText={strings.formatString(strings.BETWEEN_X_AND_Y, '1', maxTotalPlots.toLocaleString(locale))}
+            slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+          />
+          <TextField
+            label={strings.TEMPORARY_PLOTS}
+            name='temporary'
+            value={inputs.temporary}
+            onChange={changeInput}
+            error={temporary === undefined || overLimit}
+            helperText={
+              overLimit
+                ? strings.formatString(strings.TOTAL_PLOTS_CANNOT_EXCEED_X, maxTotalPlots.toLocaleString(locale))
+                : strings.formatString(strings.BETWEEN_X_AND_Y, '0', maxTotalPlots.toLocaleString(locale))
+            }
+            slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+          />
+        </Box>
+      )}
+      {!isError && scopedStrata && (custom || direct) && (
+        <Typography marginTop={2} sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
+          {livePending ? (
+            <Box
                 component='span'
                 display='flex'
                 role='progressbar'
@@ -401,25 +453,27 @@ const PlotPrecisionDialog = ({
               >
                 <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
               </Box>
-            ) : typeof liveCounts?.expectedPrecision === 'number' ? (
-              strings.formatString(
-                strings.EXPECTED_PRECISION_X,
-                `±${percent.format(liveCounts.expectedPrecision / 100)}`
-              )
-            ) : null}
-          </Typography>
-          {liveError && (
-            <Message
-              body={
-                exceedsPlotLimit
-                  ? strings.formatString(strings.TOTAL_PLOTS_CANNOT_EXCEED_X, maxTotalPlots.toLocaleString(locale))
-                  : strings.SOMETHING_WENT_WRONG
-              }
-              priority='critical'
-              type='page'
-            />
+          ) : (
+            liveCounts &&
+            strings.formatString(
+              strings.EXPECTED_PRECISION_X,
+              typeof liveCounts.expectedPrecision === 'number'
+                ? `±${percent.format(liveCounts.expectedPrecision / 100)}`
+                : strings.NOT_AVAILABLE
+            )
           )}
-        </Box>
+        </Typography>
+      )}
+      {liveError && !isError && (
+        <Message
+          body={
+            exceedsPlotLimit
+              ? strings.formatString(strings.TOTAL_PLOTS_CANNOT_EXCEED_X, maxTotalPlots.toLocaleString(locale))
+              : strings.SOMETHING_WENT_WRONG
+          }
+          priority='critical'
+          type='page'
+        />
       )}
     </DialogBox>
   );
