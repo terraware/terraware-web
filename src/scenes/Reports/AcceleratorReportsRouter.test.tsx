@@ -108,6 +108,15 @@ it('updates the selected project settings without leaving the Indicators tab', a
   const { user } = renderReports('/reports/indicators');
   await user.click(await screen.findByRole('button', { name: strings.EDIT_SETTINGS }));
   const dialog = within(screen.getByRole('dialog', { name: strings.EDIT_SETTINGS }));
+  await user.click(dialog.getByRole('textbox', { name: strings.END_DATE_REQUIRED }));
+  await user.keyboard('{Control>}a{/Control}');
+  await user.paste('2025-12-31');
+  await user.tab();
+  expect(dialog.getByText(strings.END_DATE_ERROR)).toBeVisible();
+  expect(dialog.getByRole('button', { name: strings.SAVE })).toBeDisabled();
+  expect(screen.queryByRole('dialog', { name: strings.CHANGE_REPORT_DATES })).not.toBeInTheDocument();
+  expect(requests).toHaveLength(0);
+
   const config = {
     reportingStartDate: '2026-02-01',
     reportingEndDate: '2027-03-01',
@@ -117,11 +126,12 @@ it('updates the selected project settings without leaving the Indicators tab', a
     [strings.START_DATE_REQUIRED, config.reportingStartDate],
     [strings.END_DATE_REQUIRED, config.reportingEndDate],
   ]) {
-    await user.click(dialog.getByRole('textbox', { name: label }));
+    await user.click(dialog.getByRole('textbox', { name: (name) => name.startsWith(label) }));
     await user.keyboard('{Control>}a{/Control}');
     await user.paste(date);
   }
   const url = dialog.getByDisplayValue('https://example.org/logframe');
+  expect(dialog.queryByText(strings.END_DATE_ERROR)).not.toBeInTheDocument();
   await user.clear(url);
   await user.type(url, config.logframeUrl);
   mockGet(`${reportsPath}/configs`, { configs: [config] });

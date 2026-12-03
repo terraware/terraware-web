@@ -85,6 +85,10 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
     [onChange]
   );
 
+  const { reportingStartDate, reportingEndDate } = newConfig;
+  const endDateBeforeOrEqualToStart =
+    !!reportingStartDate && !!reportingEndDate && reportingEndDate <= reportingStartDate;
+
   return (
     <DialogBox
       onClose={isSaving ? undefined : confirmDateChange ? () => setConfirmDateChange(false) : onClose}
@@ -104,7 +108,7 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
           type='passive'
         />,
         <Button
-          disabled={isSaving || !newConfig.reportingStartDate || !newConfig.reportingEndDate}
+          disabled={isSaving || !reportingStartDate || !reportingEndDate || endDateBeforeOrEqualToStart}
           id='saveReportConfig'
           key='save'
           label={confirmDateChange ? strings.CONTINUE : strings.SAVE}
@@ -130,7 +134,7 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
               aria-label={strings.END_DATE_REQUIRED}
               onDateChange={onDateChangeCallback('reportingEndDate')}
               value={newConfig.reportingEndDate}
-              errorText={dateError}
+              errorText={endDateBeforeOrEqualToStart ? strings.END_DATE_ERROR : dateError}
             />
           </Grid>
           <Grid size={12}>
