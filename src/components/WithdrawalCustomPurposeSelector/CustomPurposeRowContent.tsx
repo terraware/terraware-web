@@ -52,6 +52,7 @@ const CustomPurposeRowContent = ({
         gap={theme.spacing(1)}
         width='100%'
         onBlur={onBlur}
+        onMouseDown={(event: React.MouseEvent) => event.stopPropagation()}
         onKeyDown={(event: React.KeyboardEvent) => {
           // The suggestion list is a combobox popup: without this, Enter and Escape would reach it
           // and pick or dismiss an option instead of finishing the rename.

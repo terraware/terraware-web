@@ -247,7 +247,7 @@ const WithdrawalCustomPurposeSelector = ({
           setOpen(false);
         }}
         renderOption={renderOption}
-        sx={sx}
+        sx={[{ '& input::placeholder': { transition: 'none' } }, ...(Array.isArray(sx) ? sx : [sx])]}
       />
       {archiveConfirmation}
     </>
