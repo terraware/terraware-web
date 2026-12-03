@@ -1,24 +1,27 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
-import { Message } from '@terraware/web-components';
+import { Button, DialogBox, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
+import { usePlotSettingsPreviewQuery } from 'src/queries/extensions/plantingSites';
 import {
   PlaceablePlotCountsPreviewPayload,
   PlotSettingsPreviewResponsePayload,
   PlotSettingsResponsePayload,
+  PreviewPlotSettingsApiArg,
+  useUpdatePlotSettingsMutation,
 } from 'src/queries/generated/plantingSites';
 
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
-type Props = {
+type SummaryProps = {
   level: PlotPrecisionLevel;
   settings: PlotSettingsResponsePayload;
   review: PlotSettingsPreviewResponsePayload;
 };
 
-const PlotPrecisionReview = ({ level, settings, review }: Props) => {
+const PlotPrecisionSummary = ({ level, settings, review }: SummaryProps) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
   const labels = usePlotPrecisionLabels();
@@ -86,6 +89,65 @@ const PlotPrecisionReview = ({ level, settings, review }: Props) => {
         </TableContainer>
       )}
     </Box>
+  );
+};
+
+type Props = Omit<SummaryProps, 'review'> & { siteId: number; onClose: () => void; onSave: () => void };
+
+const PlotPrecisionReview = ({ level, settings, siteId, onClose, onSave }: Props) => {
+  const { strings } = useLocalization();
+  const change = useMemo<PreviewPlotSettingsApiArg>(
+    () => ({
+      id: siteId,
+      updatePlotSettingsRequestPayload: {
+        defaultPlotPrecisionLevel: level,
+        strata: settings.strata.map(({ stratumId }) => ({
+          stratumId,
+          mode: 'Precision Level',
+          plotPrecisionLevel: level,
+        })),
+      },
+    }),
+    [level, settings.strata, siteId]
+  );
+  const { currentData: review, isError, isFetching, refetch } = usePlotSettingsPreviewQuery(change);
+  const [updateSettings, { isLoading: isSaving, isError: saveError }] = useUpdatePlotSettingsMutation();
+  const retry = useCallback(() => {
+    void refetch();
+  }, [refetch]);
+  const confirm = useCallback(() => {
+    void updateSettings(change).then((result) => {
+      if ('data' in result) {
+        onSave();
+      }
+    });
+  }, [change, onSave, updateSettings]);
+
+  return (
+    <DialogBox
+      onClose={isSaving ? undefined : onClose}
+      open
+      scrolled
+      size='large'
+      title={strings.REVIEW_PRECISION_CHANGES}
+      middleButtons={[
+        <Button key='back' label={strings.BACK} onClick={onClose} priority='secondary' disabled={isSaving} />,
+        isError ? (
+          <Button key='retry' label={strings.RETRY} onClick={retry} />
+        ) : (
+          <Button
+            key='confirm'
+            label={strings.CONFIRM}
+            onClick={confirm}
+            disabled={!review || isFetching || isSaving}
+          />
+        ),
+      ]}
+    >
+      {review && <PlotPrecisionSummary level={level} settings={settings} review={review} />}
+      {(isError || saveError) && <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />}
+      {(isFetching || isSaving) && <Typography role='status'>{strings.LOADING}</Typography>}
+    </DialogBox>
   );
 };
 
