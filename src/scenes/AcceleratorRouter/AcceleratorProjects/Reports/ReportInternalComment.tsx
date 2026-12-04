@@ -14,9 +14,18 @@ import InternalComment from './InternalComment';
 type ReportInternalCommentProps = {
   projectId: number;
   report: AcceleratorReportPayload;
+  onEditedChange?: (edited: boolean) => void;
+  hidden?: boolean;
+  busy?: boolean;
 };
 
-const ReportInternalComment = ({ projectId, report }: ReportInternalCommentProps): JSX.Element => {
+const ReportInternalComment = ({
+  projectId,
+  report,
+  onEditedChange,
+  hidden,
+  busy,
+}: ReportInternalCommentProps): JSX.Element => {
   const theme = useTheme();
   const { strings } = useLocalization();
   const { isAllowed } = useUser();
@@ -59,7 +68,14 @@ const ReportInternalComment = ({ projectId, report }: ReportInternalCommentProps
     >
       <Box alignItems='flex-start' display='flex' gap={theme.spacing(2)} justifyContent='space-between'>
         <Box flexGrow={1}>
-          <InternalComment entity={report} update={onUpdateInternalComment} disabled={!isAllowed('EDIT_REPORTS')} />
+          <InternalComment
+            busy={busy}
+            disabled={!isAllowed('EDIT_REPORTS')}
+            entity={report}
+            hidden={hidden}
+            onEditedChange={onEditedChange}
+            update={onUpdateInternalComment}
+          />
         </Box>
 
         <AcceleratorReportStatusBadge status={report.status} />
