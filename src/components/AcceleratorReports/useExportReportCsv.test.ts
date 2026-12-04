@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@rstest/core';
 
+import { reportExportIndicatorKey } from 'src/components/AcceleratorReports/reportExportSelection';
 import {
   ReportCsvAudience,
   ReportCsvField,
@@ -83,6 +84,16 @@ const valueOf = (rows: { field: ReportCsvField; value: unknown }[], field: Repor
   rows.find((row) => row.field === field)?.value;
 
 describe('makeReportCsvRows', () => {
+  test('keeps report metadata and only the checked content sections in a selective export', () => {
+    const rows = makeReportCsvRows(
+      params('participant', {
+        selection: { sections: new Set(['highlights', 'projectHealth']), indicatorKeys: new Set() },
+      })
+    );
+
+    expect(fieldsOf(rows)).toEqual(['report', 'startDate', 'endDate', 'status', 'highlights']);
+  });
+
   test('omits the review fields a funder never sees, even from a working report', () => {
     const fields = fieldsOf(makeReportCsvRows({ ...params('funder'), report: acceleratorReport }));
 
@@ -102,10 +113,10 @@ describe('makeReportCsvRows', () => {
     expect(fieldsOf(rows)).not.toContain('unpublishedChanges');
   });
 
-  test('gives the console the internal comment and the unpublished section list', () => {
+  test('keeps the unpublished section list but never exports internal comments', () => {
     const rows = makeReportCsvRows(params('console'));
 
-    expect(valueOf(rows, 'internalComment')).toBe('Watch the burn rate');
+    expect(fieldsOf(rows)).not.toContain('internalComment');
     expect(valueOf(rows, 'unpublishedChanges')).toEqual({
       kind: 'reportSections',
       value: ['highlights', 'challenges'],
@@ -206,6 +217,22 @@ describe('getIndicatorCsvColumns', () => {
 });
 
 describe('makeIndicatorCsvRows', () => {
+  test('includes only checked indicators when Progress is selected', () => {
+    const trees = indicator({ id: 5 });
+    const seeds = indicator({ id: 5, name: 'Seeds Collected', type: 'project' });
+    const indicatorKeys = new Set([reportExportIndicatorKey(seeds)]);
+    const indicators = [trees, seeds];
+
+    expect(
+      makeIndicatorCsvRows(
+        params('participant', { indicators, selection: { sections: new Set(['progress']), indicatorKeys } })
+      ).map(({ name }) => name)
+    ).toEqual(['Seeds Collected']);
+    expect(
+      makeIndicatorCsvRows(params('participant', { indicators, selection: { sections: new Set(), indicatorKeys } }))
+    ).toEqual([]);
+  });
+
   // ordering is `getProgressIndicators`' job, so the sheet just has to keep what it is handed
   test('keeps the order the view is rendering', () => {
     const indicators = [
