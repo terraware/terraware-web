@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect, useState } from 'react';
+import React, { type JSX, useCallback, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Divider, FormControlLabel, Grid, Radio, RadioGroup, Typography, useTheme } from '@mui/material';
@@ -7,6 +7,9 @@ import { BusySpinner, Dropdown } from '@terraware/web-components';
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
 import Button from 'src/components/common/button/Button';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   NewIndicatorPayload,
@@ -25,6 +28,7 @@ import {
 } from './EditCommonIndicatorModal';
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { useReportEventContext } from './reportAnalytics';
 
 export interface AddIndicatorModalProps {
   onClose: () => void;
@@ -49,6 +53,9 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
   const [createCommonDefinition, createCommonResponse] = useCreateCommonDefinitionMutation();
   const [createProjectIndicator, createProjectResponse] = useCreateProjectSpecificIndicatorMutation();
   const isSaving = createCommonResponse.isLoading || createProjectResponse.isLoading;
+  const markSubmitted = useTrackModalAbandonment('indicator_add', true);
+  const trackEvent = useTrackEvent();
+  const analytics = useReportEventContext(projectId, isParticipant);
 
   const [newIndicator, , , onChangeCallback] = useForm<NewIndicatorPayload>({
     active: true,
@@ -60,37 +67,48 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
     precision: 0,
   });
 
-  useEffect(() => {
-    if (createCommonResponse.isError || createProjectResponse.isError) {
-      snackbar.toastError();
-    } else if (createCommonResponse.isSuccess || createProjectResponse.isSuccess) {
-      onClose();
-      snackbar.toastSuccess(strings.INDICATOR_SAVED);
-    }
-  }, [createCommonResponse, createProjectResponse, snackbar, onClose, strings.INDICATOR_SAVED]);
-
-  const save = useCallback(() => {
+  const save = useCallback(async () => {
     if (!newIndicator.name) {
       setValidate(true);
       return;
     }
 
-    if (isCommon) {
-      // A common indicator defines only the shared fields; each project gets its own settings row.
-      const { category, classId, description, frequency, level, name, precision, tfOwner, unit } = newIndicator;
-      void createCommonDefinition({
-        indicator: { category, classId, description, frequency, level, name, precision, tfOwner, unit },
-      });
-      return;
+    // A common indicator defines only the shared fields; each project gets its own settings row.
+    const { category, classId, description, frequency, level, name, precision, tfOwner, unit } = newIndicator;
+    const result = isCommon
+      ? await createCommonDefinition({
+          indicator: { category, classId, description, frequency, level, name, precision, tfOwner, unit },
+        })
+      : await createProjectIndicator({
+          projectId,
+          createProjectIndicatorRequestPayload: {
+            indicator: { ...newIndicator, refId: newIndicator.refId?.trim() ? newIndicator.refId : undefined },
+          },
+        });
+    if ('error' in result) {
+      snackbar.toastError();
+    } else {
+      markSubmitted();
+      if (!isCommon) {
+        trackEvent(MIXPANEL_EVENTS.INDICATOR_CREATED, analytics);
+      }
+      onClose();
+      snackbar.toastSuccess(strings.INDICATOR_SAVED);
     }
-
-    void createProjectIndicator({
-      projectId,
-      createProjectIndicatorRequestPayload: {
-        indicator: { ...newIndicator, refId: newIndicator.refId?.trim() ? newIndicator.refId : undefined },
-      },
-    });
-  }, [newIndicator, isCommon, createCommonDefinition, createProjectIndicator, projectId]);
+  }, [
+    newIndicator,
+    isCommon,
+    createCommonDefinition,
+    createProjectIndicator,
+    projectId,
+    snackbar,
+    markSubmitted,
+    trackEvent,
+    analytics,
+    onClose,
+    strings.INDICATOR_SAVED,
+  ]);
+  const onSave = useCallback(() => void save(), [save]);
 
   return (
     <>
@@ -106,7 +124,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
             priority='secondary'
             type='passive'
           />,
-          <Button disabled={isSaving} id='save' key='button-2' label={strings.ADD_INDICATOR} onClick={save} />,
+          <Button disabled={isSaving} id='save' key='button-2' label={strings.ADD_INDICATOR} onClick={onSave} />,
         ]}
         onClose={isSaving ? undefined : onClose}
         open={true}

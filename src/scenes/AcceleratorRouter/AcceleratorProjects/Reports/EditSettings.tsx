@@ -6,7 +6,9 @@ import { DateTime } from 'luxon';
 
 import DatePicker from 'src/components/common/DatePicker';
 import TextField from 'src/components/common/Textfield/Textfield';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
+import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   ExistingAcceleratorReportConfigPayload,
@@ -17,25 +19,29 @@ import { NewAcceleratorReportConfig } from 'src/types/AcceleratorReport';
 import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
+import { getChangedFields } from './reportAnalytics';
+
 const endDateTheme = (theme: Theme) =>
   createTheme(theme, {
     components: { MuiFormHelperText: { defaultProps: { component: 'div' } } },
   });
 
 type EditSettingsProps = {
+  analytics?: ReportEventContext;
   config?: ExistingAcceleratorReportConfigPayload;
   dateOnly?: boolean;
   onClose: () => void;
   projectId: number;
 };
 
-export default function EditSettings({ config, dateOnly, onClose, projectId }: EditSettingsProps): JSX.Element {
+export default function EditSettings({ analytics, config, dateOnly, onClose, projectId }: EditSettingsProps): JSX.Element {
   const { strings } = useLocalization();
   const snackbar = useSnackbar();
   const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
   const [updateReportConfig, updateResult] = useUpdateProjectAcceleratorReportConfigMutation();
   const isSaving = createResult.isLoading || updateResult.isLoading;
   const markSubmitted = useTrackModalAbandonment('report_settings_edit', true);
+  const trackEvent = useTrackEvent();
   const [confirmDateChange, setConfirmDateChange] = useState(false);
   const [dateError, setDateError] = useState<string>();
   const [newConfig, , onChange, onChangeCallback] = useForm<NewAcceleratorReportConfig>({
@@ -67,9 +73,36 @@ export default function EditSettings({ config, dateOnly, onClose, projectId }: E
       snackbar.toastError();
     } else {
       markSubmitted();
+      const changedFields = getChangedFields(
+        config && {
+          start_date: config.reportingStartDate,
+          end_date: config.reportingEndDate,
+          ...(dateOnly ? {} : { logframe_url: config.logframeUrl }),
+        },
+        {
+          start_date: newConfig.reportingStartDate,
+          end_date: newConfig.reportingEndDate,
+          ...(dateOnly ? {} : { logframe_url: newConfig.logframeUrl }),
+        }
+      );
+      if (analytics && changedFields.length) {
+        trackEvent(MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED, { ...analytics, changed_fields: changedFields });
+      }
       onClose();
     }
-  }, [config, createReportConfig, markSubmitted, newConfig, onClose, projectId, snackbar, updateReportConfig]);
+  }, [
+    analytics,
+    config,
+    createReportConfig,
+    dateOnly,
+    markSubmitted,
+    newConfig,
+    onClose,
+    projectId,
+    snackbar,
+    trackEvent,
+    updateReportConfig,
+  ]);
 
   const onSave = useCallback(() => {
     if (

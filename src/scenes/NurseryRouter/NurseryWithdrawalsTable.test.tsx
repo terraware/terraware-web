@@ -1,17 +1,34 @@
 import React from 'react';
 
 import { rstest } from '@rstest/core';
+import { getStrings } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
+import { APP_PATHS } from 'src/constants';
 import { WithdrawalCustomPurposePayload } from 'src/queries/generated/withdrawalCustomPurposes';
 import NurseryWithdrawalsTable from 'src/scenes/NurseryRouter/NurseryWithdrawalsTable';
 import strings from 'src/strings';
-import { mockGet, renderWithProviders, server } from 'src/test-utils';
+import {
+  buildOrganization,
+  buildUser,
+  captureRequests,
+  mockGet,
+  mockPost,
+  renderWithProviders,
+  server,
+} from 'src/test-utils';
 
 const CUSTOM_PURPOSES_URL = '/api/v1/withdrawalCustomPurposes';
 const SEARCH_URL = '/api/v1/search';
+const EMPTY_FILTER_OPTIONS = {
+  facility_name: { values: [] },
+  destinationName: { values: [] },
+  stratumNames: { values: [] },
+  substratumShortNames: { values: [] },
+  batchWithdrawals_batch_species_scientificName: { values: [] },
+};
 
 const SALE = { id: 7, name: 'Sale', isArchived: false };
 const RESEARCH_ARCHIVED = { id: 8, name: 'Research', isArchived: true };
@@ -56,7 +73,7 @@ const mockWithdrawalsPage = ({
       searches.push((await request.json()) as SearchBody);
       return HttpResponse.json({ status: 'ok', results });
     }),
-    http.post('/api/v1/search/values', () => HttpResponse.json({ status: 'ok', results: {} })),
+    http.post('/api/v1/search/values', () => HttpResponse.json({ status: 'ok', results: EMPTY_FILTER_OPTIONS })),
     http.post('/api/v1/search/count', () => HttpResponse.json({ status: 'ok', count: results.length })),
     http.get(CUSTOM_PURPOSES_URL, ({ request }) => {
       customPurposeUrls.push(request.url);
@@ -76,6 +93,7 @@ const mockWithdrawalsPage = ({
 // filter one test applied would still be applied in the next.
 beforeEach(() => {
   localStorage.clear();
+  mockGet(CUSTOM_PURPOSES_URL, { customPurposes: [] });
 });
 
 const showFilters = async (user: UserEvent) => {
@@ -261,3 +279,114 @@ describe('NurseryWithdrawalsTable purpose column', () => {
     }
   });
 });
+
+it('shows valid V2 filter choices when the API returns null options', async () => {
+  mockGet('/api/v1/users/me', { user: buildUser() });
+  mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2: true } });
+  mockGet('/api/v1/users/me/savedTableViews', { views: [] });
+  mockGet('/api/v1/projects', { projects: [] });
+  mockGet('/api/v1/planting-seasons', { seasons: [] });
+  mockPost('/api/v1/search/count', { count: 2 });
+  const requests = captureRequests('post', '/api/v1/search', { results: [] });
+  mockPost('/api/v1/search/values', {
+    status: 'ok',
+    results: {
+      facility_name: { values: ['Main Nursery'], partial: false, sortValues: null },
+      destinationName: { values: ['Restoration Site', '  ', null], partial: false, sortValues: null },
+      stratumNames: { values: ['North Stratum', null], partial: false, sortValues: null },
+      substratumShortNames: { values: ['A1', null], partial: false, sortValues: null },
+      batchWithdrawals_batch_species_scientificName: { values: ['Acacia koa'], partial: false, sortValues: null },
+    },
+  });
+  const { user } = renderWithProviders(<NurseryWithdrawalsTable />, {
+    organization: { selectedOrganization: buildOrganization({ id: 1 }) },
+  });
+  const { FILTER, TABLE_TOGGLE_FILTERS } = getStrings();
+
+  await waitFor(() => expect(requests.length).toBeGreaterThan(0));
+  await user.click(await screen.findByRole('button', { name: TABLE_TOGGLE_FILTERS }));
+  await user.click(await screen.findByRole('combobox', { name: `${FILTER}: ${strings.TO_STRATUM}` }));
+  expect(await screen.findByRole('option', { name: 'North Stratum' })).toBeInTheDocument();
+  expect(screen.getAllByRole('option')).toHaveLength(1);
+  await user.keyboard('{Escape}');
+  await user.click(screen.getByRole('combobox', { name: `${FILTER}: ${strings.DESTINATION}` }));
+  expect(screen.getByRole('option', { name: 'Restoration Site' })).toBeInTheDocument();
+  expect(screen.getAllByRole('option')).toHaveLength(1);
+});
+
+it('applies the planting date from the URL to both V2 list and export requests', async () => {
+  const date = '2025-02-01';
+  mockGet('/api/v1/users/me', { user: buildUser() });
+  mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2: true } });
+  mockGet('/api/v1/users/me/savedTableViews', { views: [] });
+  mockGet('/api/v1/projects', { projects: [] });
+  mockGet('/api/v1/planting-seasons', { seasons: [] });
+  mockPost('/api/v1/search/count', { count: 23 });
+  mockPost('/api/v1/search/values', { results: EMPTY_FILTER_OPTIONS });
+  const requests = captureRequests('post', '/api/v1/search', { results: [] });
+  const { user } = renderWithProviders(<NurseryWithdrawalsTable />, {
+    route: `${APP_PATHS.NURSERY_WITHDRAWALS}?plantingDate=${date}`,
+    organization: { selectedOrganization: buildOrganization({ id: 1 }) },
+  });
+
+  const dateCriteria = {
+    operation: 'field',
+    field: 'plantingDateRequest_date',
+    type: 'Range',
+    values: [date, date],
+  };
+  const expectRequest = async (count: number) => {
+    await waitFor(async () => {
+      const bodies = await Promise.all(requests.map((request) => request.clone().json()));
+      expect(bodies).toContainEqual(
+        expect.objectContaining({
+          count,
+          search: expect.objectContaining({ children: expect.arrayContaining([dateCriteria]) }),
+        })
+      );
+    });
+  };
+
+  await expectRequest(100);
+  await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
+  const { FILTER, MIN } = getStrings();
+  const minField = within(await screen.findByRole('group', { name: `${FILTER}: ${strings.PLANTING_DATE} ${MIN}` }));
+  expect(minField.getByRole('spinbutton', { name: 'Month' })).toHaveTextContent('02');
+  expect(minField.getByRole('spinbutton', { name: 'Day' })).toHaveTextContent('01');
+  expect(minField.getByRole('spinbutton', { name: 'Year' })).toHaveTextContent('2025');
+  await user.click(screen.getByRole('button', { name: strings.EXPORT }));
+  await expectRequest(23);
+});
+
+it.each([false, true])('starts a new search on page one from page three (V2: %s)', async (editableTableV2) => {
+  mockGet('/api/v1/users/me', { user: buildUser() });
+  mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2 } });
+  mockGet('/api/v1/users/me/savedTableViews', { views: [] });
+  mockGet('/api/v1/projects', { projects: [] });
+  mockGet('/api/v1/planting-seasons', { seasons: [] });
+  mockPost('/api/v1/search/count', { count: 250 });
+  mockPost('/api/v1/search/values', { results: EMPTY_FILTER_OPTIONS });
+  const requests = captureRequests('post', '/api/v1/search', { results: [] });
+  const { user } = renderWithProviders(<NurseryWithdrawalsTable />, {
+    organization: { selectedOrganization: buildOrganization({ id: 1 }) },
+  });
+  const nextPage = () => screen.getByRole('button', { name: /next page/i });
+  const waitForPage = (cursor: string, term?: string) =>
+    waitFor(async () => {
+      const bodies = await Promise.all(requests.map((request) => request.clone().json()));
+      expect(
+        bodies.filter((body) => !term || JSON.stringify(body.search).includes(term)).map((body) => body.cursor)
+      ).toContain(cursor);
+    });
+
+  await waitFor(() => expect(nextPage()).toBeEnabled());
+  await user.click(nextPage());
+  await waitForPage('100');
+  await user.click(nextPage());
+  await waitForPage('200');
+  await user.click(screen.getByRole('button', { name: /show.*hide search/i }));
+  await user.type(screen.getByPlaceholderText(/search/i), 'koa');
+  await waitForPage('0', 'koa');
+});
+
+afterEach(() => localStorage.clear());
