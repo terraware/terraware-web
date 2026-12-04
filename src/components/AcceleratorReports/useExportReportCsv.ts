@@ -48,6 +48,7 @@ export type ReportCsvParams = {
   audience: ReportCsvAudience;
   /** exactly the indicators the view is showing, so the export cannot include more than the reader sees */
   indicators: ProgressIndicator[];
+  nonPartner?: boolean;
   projectName?: string;
   report: AcceleratorReportPayload | PublishedReportPayload;
 };
@@ -65,7 +66,7 @@ export type LocalizedCsvValue =
   | { kind: 'indicatorType'; value?: IndicatorType }
   | { kind: 'reportIndicatorStatus'; value?: ReportIndicatorStatus }
   | { kind: 'reportSections'; value: string[] }
-  | { kind: 'reportStatus'; isConsoleView: boolean; value?: AcceleratorReportStatus };
+  | { kind: 'reportStatus'; isConsoleView: boolean; nonPartner?: boolean; value?: AcceleratorReportStatus };
 
 export type ReportCsvValue = string | number | undefined | LocalizedCsvValue;
 
@@ -91,7 +92,7 @@ export type ReportCsvRow = { field: ReportCsvField; value: ReportCsvValue };
  * The report as a single-record sheet, so its long-form narrative fields stay readable in a
  * spreadsheet. Fields the audience cannot see on screen are left out entirely.
  */
-export const makeReportCsvRows = ({ audience, projectName, report }: ReportCsvParams): ReportCsvRow[] => {
+export const makeReportCsvRows = ({ audience, nonPartner, projectName, report }: ReportCsvParams): ReportCsvRow[] => {
   const acceleratorReport = isAcceleratorReport(report) ? report : undefined;
   // the funder-facing views never show the working report's review state, even when rendering one
   const reviewFields = audience !== 'funder' ? acceleratorReport : undefined;
@@ -105,7 +106,12 @@ export const makeReportCsvRows = ({ audience, projectName, report }: ReportCsvPa
       ? [
           {
             field: 'status' as const,
-            value: { kind: 'reportStatus' as const, isConsoleView: audience === 'console', value: reviewFields.status },
+            value: {
+              kind: 'reportStatus' as const,
+              isConsoleView: audience === 'console',
+              nonPartner,
+              value: reviewFields.status,
+            },
           },
         ]
       : []),
@@ -239,6 +245,7 @@ export const makeIndicatorCsvRows = ({ indicators }: ReportCsvParams): Indicator
   });
 
 export type ExportAcceleratorReportParams = {
+  nonPartner?: boolean;
   /** the deal name in the console, the project name for a participant */
   projectName?: string;
   reportId: number;
@@ -309,7 +316,7 @@ const useExportReportCsv = () => {
         case 'reportSections':
           return unpublishedPropertyList(value.value, strings);
         case 'reportStatus':
-          return acceleratorReportStatusLabel(value.value, strings, value.isConsoleView);
+          return acceleratorReportStatusLabel(value.value, strings, value.isConsoleView, value.nonPartner);
       }
     },
     [activeLocale, indicatorTypeLabel, strings]
@@ -427,13 +434,14 @@ const useExportReportCsv = () => {
   );
 
   const exportAcceleratorReport = useCallback(
-    async ({ projectName, reportId }: ExportAcceleratorReportParams) => {
+    async ({ nonPartner, projectName, reportId }: ExportAcceleratorReportParams) => {
       try {
         const { report } = await getAcceleratorReport({ reportId, includeIndicators: true }, true).unwrap();
 
         await downloadCsvZip({
           audience: isAcceleratorRoute ? 'console' : 'participant',
           indicators: getProgressIndicators(report),
+          nonPartner,
           projectName,
           report,
         });

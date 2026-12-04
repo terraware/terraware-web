@@ -14,6 +14,7 @@ api.enhanceEndpoints({
         { type: QueryTagTypes.AcceleratorProjects, id: payload.projectId },
         { type: QueryTagTypes.AcceleratorProjects, id: 'LIST' },
         { type: QueryTagTypes.AcceleratorOrganizations, id: 'LIST' },
+        { type: QueryTagTypes.Projects, id: payload.projectId },
       ],
     },
   },

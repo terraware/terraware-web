@@ -26,12 +26,14 @@ import { AcceleratorReportPayload, useListAcceleratorReportsQuery } from 'src/qu
 
 type AcceleratorReportTabV2Props = {
   active?: boolean;
+  nonPartner?: boolean;
   projectId?: number;
   report?: AcceleratorReportPayload;
 };
 
 const AcceleratorReportTabV2 = ({
   active,
+  nonPartner,
   projectId,
   report: selectedReport,
 }: AcceleratorReportTabV2Props): JSX.Element => {
@@ -93,7 +95,7 @@ const AcceleratorReportTabV2 = ({
           >
             <ReportDropdown onChange={selectReport} reports={reports} selectedReportId={resolvedReportId} />
 
-            {selectedReport && <AcceleratorReportStatusBadge status={selectedReport.status} />}
+            {selectedReport && <AcceleratorReportStatusBadge status={selectedReport.status} nonPartner={nonPartner} />}
           </Box>
 
           {resolvedReportId !== undefined && <ReportMessages reportId={resolvedReportId} />}

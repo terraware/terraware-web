@@ -1246,7 +1246,9 @@ MARK_AS_READ,Marcar como leído,d91d4c14
 MARK_AS_SUBMITTED,Marcar como enviado,b7f9a33e
 MARK_AS_SUBMITTED_UNDO,Deshacer marcar como enviado,4ad82823
 MARK_AS_UNREAD,Marcar como no leído,e4cb0534
+MARK_COMPLETE,Marcar como completo,3c877cc2
 MARK_FULFILLED,Marcar como cumplida,cc3329c7
+MARK_NOT_COMPLETE,Marcar como incompleto,16e633e1
 MARK_PLANTING_DATE_FULFILLED,Marcar Fecha de Plantación como cumplida,bd99f61c
 MARK_PLANTING_DATE_FULFILLED_CONFIRM,"Está a punto de marcar esta Fecha de Plantación como cumplida. Las solicitudes de retiro abiertas del vivero se marcarán como cumplidas, y no será posible realizar retiros de plantación en solicitudes ya cumplidas.",41450433
 MARK_SUBSTRATA_INCOMPLETE,¿Marcar los sustratos como no plantados?,8905257b

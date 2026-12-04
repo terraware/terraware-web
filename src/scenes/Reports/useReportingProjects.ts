@@ -3,10 +3,14 @@ import { useMemo } from 'react';
 import { useFeatureEnabled } from 'src/features';
 import { useProjects } from 'src/hooks/useProjects';
 import { useOrganization } from 'src/providers';
+import { AcceleratorReportStatus } from 'src/types/AcceleratorReport';
 import { Project } from 'src/types/Project';
 
 export const isReportingPartner = (phase: Project['phase']) =>
   !!phase && phase !== 'Pre-Screen' && phase !== 'Application';
+
+export const canEditReport = (status: AcceleratorReportStatus | undefined, nonPartner: boolean) =>
+  status === 'Not Submitted' || status === 'Needs Update' || (nonPartner && status === 'Submitted');
 
 export const useReportingProjects = () => {
   const { selectedOrganization } = useOrganization();

@@ -11,11 +11,12 @@ import strings from 'src/strings';
 import { AcceleratorReportStatus } from 'src/types/AcceleratorReport';
 
 type AcceleratorReportStatusBadgeProps = {
+  nonPartner?: boolean;
   status: AcceleratorReportStatus;
 };
 
 const AcceleratorReportStatusBadge = (props: AcceleratorReportStatusBadgeProps): JSX.Element => {
-  const { status } = props;
+  const { nonPartner, status } = props;
   const { activeLocale } = useLocalization();
   const theme = useTheme();
   const { isAcceleratorRoute } = useAcceleratorConsole();
@@ -27,6 +28,14 @@ const AcceleratorReportStatusBadge = (props: AcceleratorReportStatusBadgeProps):
 
     switch (status) {
       case 'Approved':
+      case 'Submitted':
+        if (status === 'Submitted' && !nonPartner) {
+          return {
+            backgroundColor: theme.palette.TwClrBgWarningTertiary,
+            borderColor: theme.palette.TwClrBrdrWarning,
+            labelColor: theme.palette.TwClrTxtWarning,
+          };
+        }
         return {
           backgroundColor: theme.palette.TwClrBgSuccessTertiary,
           borderColor: theme.palette.TwClrBrdrSuccess,
@@ -39,6 +48,13 @@ const AcceleratorReportStatusBadge = (props: AcceleratorReportStatusBadgeProps):
           labelColor: theme.palette.TwClrTxtInfo,
         };
       case 'Needs Update':
+        if (nonPartner) {
+          return {
+            backgroundColor: theme.palette.TwClrBgInfoTertiary,
+            borderColor: theme.palette.TwClrBrdrInfo,
+            labelColor: theme.palette.TwClrTxtInfo,
+          };
+        }
         return {
           backgroundColor: theme.palette.TwClrBgDangerTertiary,
           borderColor: theme.palette.TwClrBrdrDanger,
@@ -50,21 +66,15 @@ const AcceleratorReportStatusBadge = (props: AcceleratorReportStatusBadgeProps):
           borderColor: theme.palette.TwClrBrdrInfo,
           labelColor: theme.palette.TwClrTxtInfo,
         };
-      case 'Submitted':
-        return {
-          backgroundColor: theme.palette.TwClrBgWarningTertiary,
-          borderColor: theme.palette.TwClrBrdrWarning,
-          labelColor: theme.palette.TwClrTxtWarning,
-        };
       default:
         return undefined;
     }
-  }, [activeLocale, status, theme]);
+  }, [activeLocale, nonPartner, status, theme]);
 
   return (
     <>
       {badgeProps && (
-        <Badge {...badgeProps} label={acceleratorReportStatusLabel(status, strings, isAcceleratorRoute)} />
+        <Badge {...badgeProps} label={acceleratorReportStatusLabel(status, strings, isAcceleratorRoute, nonPartner)} />
       )}
     </>
   );

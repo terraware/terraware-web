@@ -42,10 +42,7 @@ const AcceleratorReportsRouter = () => {
         }
       />
       <Route path={'/targets'} element={<AcceleratorReportsView {...viewProps} tab='targets' />} />
-      <Route
-        path={'/:reportId/edit'}
-        element={<AcceleratorReportEditV2 eligibleProjectIds={projects.map((project) => project.id)} />}
-      />
+      <Route path={'/:reportId/edit'} element={<AcceleratorReportEditV2 projects={projects} />} />
       <Route path={'/:reportId'} element={<AcceleratorReportsView {...viewProps} tab='reports' />} />
       <Route path='/*' element={<AcceleratorReportsView {...viewProps} tab='reports' />} />
     </Routes>
