@@ -140,12 +140,20 @@ const ScheduledObservationItem = ({
         </Typography>
       )}
       {!showRescheduleForm && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing(2), marginTop: theme.spacing(0.5) }}>
+        <Box
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: theme.spacing(2),
+            marginTop: theme.spacing(0.5),
+          }}
+        >
           {canReschedule &&
             (rescheduleDisabled ? (
               <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
                 <Tooltip describeChild disableTouchListener title={strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA}>
-                  <span>
+                  <span style={{ display: 'inline-flex' }}>
                     <Link disabled style={{ pointerEvents: 'none' }}>
                       {strings.RESCHEDULE}
                     </Link>
