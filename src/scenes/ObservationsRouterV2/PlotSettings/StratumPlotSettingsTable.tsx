@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, useTheme } from '@mui/material';
-import { Badge } from '@terraware/web-components';
+import { Badge, Button } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
 import { PlotSettingsResponsePayload, StratumPlotSettingsPayload } from 'src/queries/generated/plotSettings';
+
+import type { PlotPrecisionSelection } from './PlotPrecisionDialog';
 
 export type PlotPrecisionLevel = PlotSettingsResponsePayload['defaultPlotPrecisionLevel'];
 
@@ -29,9 +31,19 @@ const PrecisionBadge = ({ label }: { label: string }) => {
   return <Badge label={label} backgroundColor={palette.TwClrBgInfoTertiary} borderColor={palette.TwClrBrdrInfo} />;
 };
 
-const StratumPlotSettingsRow = ({ stratum }: { stratum: StratumPlotSettingsPayload }) => {
+type RowProps = {
+  stratum: StratumPlotSettingsPayload;
+  draft?: PlotPrecisionSelection;
+  onEdit?: (stratumId: number) => void;
+  siteDefault?: PlotPrecisionLevel;
+};
+
+const StratumPlotSettingsRow = ({ stratum, draft, onEdit, siteDefault }: RowProps) => {
   const { activeLocale, strings } = useLocalization();
-  const setting = stratum.settings.find(({ observationType }) => observationType === 'Monitoring');
+  const saved = stratum.settings.find(({ observationType }) => observationType === 'Monitoring');
+  const setting = draft?.setting ?? saved;
+  const plotCount = draft?.plotCount ?? (saved && saved.numPermanentPlots + saved.numTemporaryPlots);
+  const edit = useCallback(() => onEdit?.(stratum.stratumId), [onEdit, stratum.stratumId]);
   let precision: React.ReactNode = '–';
   if (setting?.mode === 'Precision Level') {
     if (setting.plotPrecisionLevel) {
@@ -47,16 +59,30 @@ const StratumPlotSettingsRow = ({ stratum }: { stratum: StratumPlotSettingsPaylo
         {stratum.name}
       </TableCell>
       <TableCell>{precision}</TableCell>
-      <TableCell>
-        {setting
-          ? (setting.numPermanentPlots + setting.numTemporaryPlots).toLocaleString(activeLocale ?? undefined)
-          : '–'}
-      </TableCell>
+      <TableCell>{plotCount?.toLocaleString(activeLocale ?? undefined) ?? '–'}</TableCell>
+      {(onEdit || siteDefault) && (
+        <TableCell align='right'>
+          {onEdit ? (
+            <Button icon='iconEdit' label={strings.EDIT_PRECISION} onClick={edit} priority='secondary' />
+          ) : (
+            setting?.mode === 'Precision Level' &&
+            setting.plotPrecisionLevel === siteDefault &&
+            strings.SITE_WIDE_DEFAULT
+          )}
+        </TableCell>
+      )}
     </TableRow>
   );
 };
 
-const StratumPlotSettingsTable = ({ strata }: { strata: StratumPlotSettingsPayload[] }) => {
+type Props = {
+  strata: StratumPlotSettingsPayload[];
+  drafts?: Record<number, PlotPrecisionSelection>;
+  onEdit?: RowProps['onEdit'];
+  siteDefault?: PlotPrecisionLevel;
+};
+
+const StratumPlotSettingsTable = ({ strata, drafts, onEdit, siteDefault }: Props) => {
   const { strings } = useLocalization();
   return (
     <TableContainer>
@@ -79,11 +105,18 @@ const StratumPlotSettingsTable = ({ strata }: { strata: StratumPlotSettingsPaylo
             <TableCell sx={{ width: '23%' }}>{strings.STRATUM}</TableCell>
             <TableCell sx={{ width: '23%' }}>{strings.PRECISION}</TableCell>
             <TableCell>{strings.PLOTS}</TableCell>
+            {(onEdit || siteDefault) && <TableCell />}
           </TableRow>
         </TableHead>
         <TableBody>
           {strata.map((stratum) => (
-            <StratumPlotSettingsRow key={stratum.stratumId} stratum={stratum} />
+            <StratumPlotSettingsRow
+              key={stratum.stratumId}
+              stratum={stratum}
+              draft={drafts?.[stratum.stratumId]}
+              onEdit={onEdit}
+              siteDefault={siteDefault}
+            />
           ))}
         </TableBody>
       </Table>

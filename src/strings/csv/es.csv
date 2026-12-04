@@ -679,6 +679,7 @@ EDIT_NURSERY,Editar vivero,8813669e
 EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED,Debe ser miembro de esta organización para editar una actividad vinculada a una observación.,cc65b664
 EDIT_OBSERVATION_DATA,Editar datos de observación,49681fee
 EDIT_ORGANIZATION,Editar organización,56332548
+EDIT_PER_STRATUM,Editar por estrato,7b718e4c
 EDIT_PERMANENT_PLOTS,Editar Parcelas Permanentes,b78a9922
 EDIT_PERSON,Editar persona,5ec719a6
 EDIT_PHOTOS_AND_VIDEOS,Editar fotos y videos,d87a88ba
@@ -2279,6 +2280,7 @@ SET_LOCATION,Establecer ubicación,262e6b39
 SET_LOCATIONS,Establecer ubicaciones,68884a84
 SET_PLANTING_COMPLETE,Plantación completa,3bea077e
 SET_PRECISION_FOR,Establecer precisión para {0},2baf6988
+SET_PRECISION_INDIVIDUALLY,Establecer precisión individualmente cuando diferentes estratos requieren objetivos distintos.,3aa3ef88
 SET_REMINDER,Establecer recordatorio,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Establezca objetivos por sustrato del sitio. Las especies y cantidades pueden actualizarse en cualquier momento y son visibles en la Planificación de Inventario.,7619cbee
 SET_T0_DATA_IN_THE,Ver {0},194994e4

@@ -678,6 +678,7 @@ EDIT_NURSERY,Modifier la pépinière,8813669e
 EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED,Vous devez être membre de cette organisation pour modifier une activité liée à une observation.,cc65b664
 EDIT_OBSERVATION_DATA,Modifier les données d'observation,49681fee
 EDIT_ORGANIZATION,Modifier l'organisation,56332548
+EDIT_PER_STRATUM,Modifier par strate,7b718e4c
 EDIT_PERMANENT_PLOTS,Modifier les parcelles permanentes,b78a9922
 EDIT_PERSON,Modifier la personne,5ec719a6
 EDIT_PHOTOS_AND_VIDEOS,Modifier les photos et vidéos,d87a88ba
@@ -2278,6 +2279,7 @@ SET_LOCATION,Définir l’emplacement,262e6b39
 SET_LOCATIONS,Définir les emplacements,68884a84
 SET_PLANTING_COMPLETE,Plantation terminée,3bea077e
 SET_PRECISION_FOR,Définir la précision pour {0},2baf6988
+SET_PRECISION_INDIVIDUALLY,Définir la précision individuellement lorsque différentes strates nécessitent des objectifs différents.,3aa3ef88
 SET_REMINDER,Définir un rappel,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Définir des objectifs par substrat de site. Les espèces et quantités peuvent être modifiées à tout moment et sont visibles dans la Planification de l’inventaire.,7619cbee
 SET_T0_DATA_IN_THE,Voir {0},194994e4
