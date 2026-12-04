@@ -6,6 +6,7 @@ import { Button, Icon, Tooltip } from '@terraware/web-components';
 import { type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
+import { PlantingSite } from 'src/types/Tracking';
 
 import { useAbandonObservationModal } from '../../Abandon';
 import ScheduledObservationItem from './ScheduledObservationItem';
@@ -24,6 +25,7 @@ type ScheduledObservationsMenuProps = {
   canReschedule: boolean;
   onFlyoutOpenChange?: (open: boolean) => void;
   plantingSiteId: PlantingSiteId;
+  plantingSites: Pick<PlantingSite, 'id' | 'timeZone'>[];
   ref?: Ref<ScheduledObservationsMenuHandle>;
 };
 
@@ -31,6 +33,7 @@ const ScheduledObservationsMenu = ({
   canReschedule,
   onFlyoutOpenChange,
   plantingSiteId,
+  plantingSites,
   ref,
 }: ScheduledObservationsMenuProps): JSX.Element => {
   const { strings } = useLocalization();
@@ -137,18 +140,22 @@ const ScheduledObservationsMenu = ({
   );
 
   const renderObservation = useCallback(
-    (observation: ObservationPayload) => (
-      <ScheduledObservationItem
-        canReschedule={canReschedule}
-        isRescheduling={reschedulingId === observation.id}
-        observation={observation}
-        onEndObservation={endObservation}
-        onRescheduleEnd={endReschedule}
-        onRescheduleStart={setReschedulingId}
-        showSiteName={showSiteName}
-      />
-    ),
-    [canReschedule, endObservation, endReschedule, reschedulingId, showSiteName]
+    (observation: ObservationPayload) => {
+      const plantingSite = plantingSites.find(({ id }) => id === observation.plantingSiteId);
+      return (
+        <ScheduledObservationItem
+          canReschedule={canReschedule && !!plantingSite}
+          isRescheduling={reschedulingId === observation.id}
+          observation={observation}
+          onEndObservation={endObservation}
+          onRescheduleEnd={endReschedule}
+          onRescheduleStart={setReschedulingId}
+          plantingSite={plantingSite}
+          showSiteName={showSiteName}
+        />
+      );
+    },
+    [canReschedule, endObservation, endReschedule, plantingSites, reschedulingId, showSiteName]
   );
 
   const sections = (paddingX: number, limit?: number) =>

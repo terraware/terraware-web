@@ -12,14 +12,18 @@ import PageForm from 'src/components/common/PageForm';
 import TfMain from 'src/components/common/TfMain';
 import { useFeatureEnabled } from 'src/features';
 import usePlantingSite from 'src/hooks/usePlantingSite';
-import { useLocalization } from 'src/providers';
+import { useLocalization, useTimeZones } from 'src/providers';
 import { ScheduleObservationRequestPayload } from 'src/queries/generated/observations';
 import SmallSiteWarningDialog from 'src/scenes/ObservationsRouterV2/Schedule/SmallSiteWarningDialog';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
+import { getTimeZone, useLocationTimeZoneId } from 'src/utils/useTimeZoneUtils';
 
 import MonitoringTypeSelector from './MonitoringTypeSelector';
 import ObservationSubstratumSelector from './ObservationSubstratumSelector';
-import getObservationDateErrors from './getObservationDateErrors';
+import getObservationDateErrors, {
+  getObservationEndDateBounds,
+  getObservationStartDateBounds,
+} from './getObservationDateErrors';
 import { MONITORING_TYPES, MonitoringType } from './monitoringTypes';
 import useObservablePlantingSites from './useObservablePlantingSites';
 
@@ -55,8 +59,6 @@ export default function ScheduleObservationForm({
   const [searchParams] = useSearchParams();
   const requestedPlantingSiteId = Number(searchParams.get('plantingSiteId'));
 
-  const todayISO = useMemo(() => DateTime.now().startOf('day').toISODate(), []);
-
   const selectedSite = useMemo(
     () => observableSites.find((site) => site.id === selectedPlantingSiteId),
     [observableSites, selectedPlantingSiteId]
@@ -75,6 +77,10 @@ export default function ScheduleObservationForm({
 
   const [startDate, setStartDate] = useState<string>();
   const [endDate, setEndDate] = useState<string>();
+  const timeZone = useLocationTimeZoneId(selectedSite);
+  const timeZoneName = getTimeZone(useTimeZones(), timeZone)?.longName ?? timeZone;
+  const startBounds = getObservationStartDateBounds(timeZone);
+  const endBounds = startDate ? getObservationEndDateBounds(startDate) : undefined;
   const [requestedSubstratumIds, setRequestedSubstratumIds] = useState<number[]>();
   const [monitoringType, setMonitoringType] = useState<MonitoringType>('Monitoring');
 
@@ -149,7 +155,8 @@ export default function ScheduleObservationForm({
   const findErrors = useCallback(() => {
     const { startDateError: _startDateError = '', endDateError: _endDateError = '' } = getObservationDateErrors(
       startDate,
-      endDate
+      endDate,
+      timeZone
     );
     let _substratumError: string = '';
 
@@ -162,7 +169,7 @@ export default function ScheduleObservationForm({
 
     setSubstratumError(_substratumError);
     return _startDateError || _endDateError || _substratumError;
-  }, [startDate, endDate, strings.SELECT_AT_LEAST_ONE_SUBSTRATUM, requestedSubstratumIds]);
+  }, [startDate, endDate, timeZone, strings.SELECT_AT_LEAST_ONE_SUBSTRATUM, requestedSubstratumIds]);
 
   const doSave = useCallback(() => {
     if (startDate && endDate && requestedSubstratumIds && selectedSite) {
@@ -193,6 +200,8 @@ export default function ScheduleObservationForm({
     onSchedule,
     requestedSubstratumIds,
     selectedSite,
+    setShowBaselineWarning,
+    setShowSmallSiteWarning,
     startDate,
   ]);
 
@@ -203,7 +212,7 @@ export default function ScheduleObservationForm({
     } else {
       doSave();
     }
-  }, [baselineOverlaps, doSave]);
+  }, [baselineOverlaps, doSave, setShowBaselineWarning, setShowSmallSiteWarning]);
 
   const closeBaselineWarning = useCallback(() => setShowBaselineWarning(false), []);
 
@@ -216,7 +225,7 @@ export default function ScheduleObservationForm({
         saveWithBaselineWarning();
       }
     }
-  }, [findErrors, saveWithBaselineWarning, selectedSiteAreaHa]);
+  }, [findErrors, saveWithBaselineWarning, selectedSiteAreaHa, setShowSmallSiteWarning]);
 
   const setStartDateCallback = useCallback(
     (value: DateTime<boolean> | undefined) => setStartDate(value?.toISODate() || undefined),
@@ -294,7 +303,9 @@ export default function ScheduleObservationForm({
                     onDateChange={setStartDateCallback}
                     aria-label='date-picker'
                     errorText={validate ? startDateError : ''}
-                    minDate={todayISO}
+                    defaultTimeZone={timeZone}
+                    maxDate={startBounds.max.toISODate()}
+                    minDate={startBounds.min.toISODate()}
                   />
                 </Grid>
 
@@ -306,7 +317,16 @@ export default function ScheduleObservationForm({
                     onDateChange={setEndDateCallback}
                     aria-label='date-picker'
                     errorText={validate ? endDateError : ''}
+                    defaultTimeZone={timeZone}
+                    maxDate={endBounds?.max.toISODate()}
+                    minDate={endBounds?.min.toISODate()}
                   />
+                </Grid>
+
+                <Grid size={12}>
+                  <Typography color={theme.palette.TwClrTxtSecondary} variant='body2'>
+                    {strings.formatString(strings.TIME_ZONE_SELECTED, timeZoneName)}
+                  </Typography>
                 </Grid>
 
                 <Typography

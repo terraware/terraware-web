@@ -337,6 +337,7 @@ CANNOT_REMOVE,Impossible de supprimer,43979d40
 CANNOT_REMOVE_MSG,"Vous ne pouvez pas vous supprimer vous-même, car il n'y a personne d'autre que vous au sein de l'organisation. Souhaitez-vous plutôt supprimer l'organisation ?",731f8780
 CANNOT_REMOVE_TF_CONTACT,Les contacts Terraformation ne peuvent pas être retirés d'une organisation.,463cd4fb
 CANNOT_SAVE_UNTIL_PAGE_IS_FULLY_LOADED,Impossible de sauvegarder tant que la page n'est pas entièrement chargée.,83f60504
+CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA,Impossible de reprogrammer car des données ont déjà été collectées pour au moins une parcelle.,09ae8ef9
 CAPTION,Légende,53faec4e
 CARBON,Carbone,f0d582f6
 CARBON_CERTIFICATIONS,Certifications carbone,7132f9e8
