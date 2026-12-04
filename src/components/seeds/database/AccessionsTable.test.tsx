@@ -1,7 +1,10 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
+import { getStrings } from '@terraware/web-components';
 import { act, screen, waitFor } from '@testing-library/react';
 
+import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildOrganization, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
 import { SearchResponseElementWithId } from 'src/types/Search';
@@ -10,6 +13,8 @@ import { TABLES } from 'src/types/Tables';
 import AccessionsTable from './AccessionsTable';
 
 const ORG_ID = 1;
+
+rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
 
 const buildRow = (overrides: Partial<Record<string, unknown>> = {}): SearchResponseElementWithId => {
   const row = {
@@ -36,9 +41,54 @@ const renderTable = (
   });
 
 beforeEach(() => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
+});
+
+describe('AccessionsTable range filters restored from storage', () => {
+  const columnFiltersKey = `${TABLES.accessions.storageKey}_columnFilters`;
+
+  afterEach(() => {
+    localStorage.removeItem(columnFiltersKey);
+  });
+
+  it('opens in MRT after saving a V2 collection date range', () => {
+    localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'collectedTime', value: ['2026-03-01', ''] }]));
+
+    renderTable([
+      buildRow({ collectedTime: '2026-03-10T12:00:00Z' }),
+      buildRow({ id: '2', accessionNumber: 'ACC-002', collectedTime: '2026-02-25T12:00:00Z' }),
+    ]);
+
+    expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
+  });
+
+  it('shows accessions without a count when the stored MRT range was cleared', async () => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2');
+    localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'estimatedCount', value: ['', ''] }]));
+
+    const { user } = renderTable([
+      buildRow(),
+      buildRow({ id: '2', accessionNumber: 'ACC-002', 'estimatedCount(raw)': 3, 'estimatedWeightGrams(raw)': 8 }),
+      buildRow({ id: '3', accessionNumber: 'ACC-003', 'estimatedCount(raw)': 5, 'estimatedWeightGrams(raw)': 4 }),
+    ]);
+
+    expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+
+    for (const [column, expectedOrder] of [
+      [strings.COUNT, ['ACC-003', 'ACC-002', 'ACC-001']],
+      [strings.WEIGHT_GRAMS, ['ACC-002', 'ACC-003', 'ACC-001']],
+    ] as const) {
+      const sort = screen.getByRole('button', { name: column });
+      await user.click(sort);
+      await user.click(sort);
+      expect(screen.getByRole('columnheader', { name: column })).toHaveAttribute('aria-sort', 'descending');
+      expect(screen.getAllByRole('link', { name: /^ACC-/ }).map((link) => link.textContent)).toEqual(expectedOrder);
+    }
+  });
 });
 
 describe('AccessionsTable saved page', () => {
@@ -84,7 +134,8 @@ describe('AccessionsTable status filter', () => {
     localStorage.removeItem(columnFiltersKey);
   });
 
-  it('matches rows by raw status when the displayed status is localized', () => {
+  it.each([false, true])('matches rows by raw status when the displayed status is localized (V2: %s)', (flag) => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'state', value: ['In Storage'] }]));
 
     renderTable(localizedRows());
@@ -135,13 +186,16 @@ describe('AccessionsTable bulk withdrawal', () => {
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeEnabled();
   });
 
-  it('blocks withdrawal when the selected rows are of different species', async () => {
+  it.each([false, true])('blocks withdrawal when the selected rows are of different species (V2: %s)', async (flag) => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user } = renderTable([
       buildRow({ id: '1', accessionNumber: 'ACC-001', species_id: 10, speciesName: 'Acacia koa' }),
       buildRow({ id: '2', accessionNumber: 'ACC-002', species_id: 20, speciesName: 'Metrosideros polymorpha' }),
     ]);
 
-    await user.click(screen.getByRole('checkbox', { name: 'Toggle select all' }));
+    await user.click(
+      screen.getByRole('checkbox', { name: flag ? getStrings().TABLE_SELECT_ALL_ROWS : 'Toggle select all' })
+    );
 
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeDisabled();
     expect(

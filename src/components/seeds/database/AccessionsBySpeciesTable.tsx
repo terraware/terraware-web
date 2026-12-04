@@ -9,26 +9,15 @@ import {
   Typography,
   useTheme,
 } from '@mui/material';
-import { EditableTableColumn } from '@terraware/web-components';
-import {
-  MRT_Cell,
-  MRT_Row,
-  MRT_RowSelectionState,
-  MRT_ShowHideColumnsButton,
-  MRT_TableInstance,
-  MRT_ToggleDensePaddingButton,
-  MRT_ToggleFiltersButton,
-  MRT_ToggleFullScreenButton,
-  MRT_ToggleGlobalFilterButton,
-} from 'material-react-table';
+import { EditableTableCellContext, EditableTableColumn, EditableTableToolbarContext } from '@terraware/web-components';
+import { MRT_Row, MRT_RowSelectionState } from 'material-react-table';
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import TfButton from 'src/components/common/button/Button';
 import Icon from 'src/components/common/icon/Icon';
-import TableToolbarActions from 'src/components/common/table/TableToolbarActions';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
 import { useProjects } from 'src/hooks/useProjects';
@@ -230,35 +219,46 @@ export default function AccessionsBySpeciesTable({
     reloadData?.();
   }, [reloadData]);
 
-  // Custom select cell: once a species row is selected, every other species row's checkbox is
-  // disabled and wrapped in a tooltip (a nursery batch is single-species).
-  const SelectRowCheckboxCell = useCallback(
-    ({ row }: { row: MRT_Row<SpeciesRow> }) => {
-      const hasWithdrawable = row.original.accessionIds.length > 0;
-      const sameSpecies = selectedSpeciesRows.length === 0 || selectedSpeciesRows[0].id === row.original.id;
-      const canSelect = hasWithdrawable && sameSpecies;
-      const checkbox = (
-        <MuiCheckbox
-          size='small'
-          checked={row.getIsSelected()}
-          disabled={!canSelect}
-          onChange={row.getToggleSelectedHandler()}
-          inputProps={{ 'aria-label': 'Toggle select row' }}
-        />
-      );
-      if (canSelect) {
+  const canSelectRow = useCallback(
+    ({ original }: { original: SpeciesRow }) =>
+      original.accessionIds.length > 0 &&
+      (selectedSpeciesRows.length === 0 || selectedSpeciesRows[0].id === original.id),
+    [selectedSpeciesRows]
+  );
+
+  const renderRowSelectionCheckbox = useCallback(
+    ({ row, checkbox }: { row: SpeciesRow; checkbox: React.ReactNode }) => {
+      if (canSelectRow({ original: row })) {
         return checkbox;
       }
-      const tooltip = !hasWithdrawable
-        ? strings.WITHDRAW_ACCESSION_NOT_AVAILABLE
-        : strings.BULK_WITHDRAW_ONE_SPECIES_TOOLTIP;
+      const tooltip =
+        row.accessionIds.length === 0
+          ? strings.WITHDRAW_ACCESSION_NOT_AVAILABLE
+          : strings.BULK_WITHDRAW_ONE_SPECIES_TOOLTIP;
       return (
         <Tooltip title={tooltip}>
           <span>{checkbox}</span>
         </Tooltip>
       );
     },
-    [selectedSpeciesRows, strings]
+    [canSelectRow, strings]
+  );
+
+  const SelectRowCheckboxCell = useCallback(
+    ({ row }: { row: MRT_Row<SpeciesRow> }) =>
+      renderRowSelectionCheckbox({
+        row: row.original,
+        checkbox: (
+          <MuiCheckbox
+            size='small'
+            checked={row.getIsSelected()}
+            disabled={!canSelectRow(row)}
+            onChange={row.getToggleSelectedHandler()}
+            inputProps={{ 'aria-label': 'Toggle select row' }}
+          />
+        ),
+      }),
+    [canSelectRow, renderRowSelectionCheckbox]
   );
 
   const uniqueSpeciesNames = useMemo(
@@ -267,8 +267,7 @@ export default function AccessionsBySpeciesTable({
   );
 
   const SpeciesNameCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SpeciesRow> }) => {
-      const row = cell.row.original;
+    ({ row: { original: row } }: EditableTableCellContext<SpeciesRow>) => {
       if (row.speciesId === undefined) {
         return <span>{row.speciesName || strings.DELETED_SPECIES}</span>;
       }
@@ -283,7 +282,7 @@ export default function AccessionsBySpeciesTable({
   );
 
   const SpeciesNumericCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SpeciesRow> }) => {
+    ({ cell }: EditableTableCellContext<SpeciesRow>) => {
       const value = cell.getValue() as number | undefined | null;
       return value !== undefined && value !== null ? <span>{numberFormatter.format(value)}</span> : null;
     },
@@ -316,12 +315,11 @@ export default function AccessionsBySpeciesTable({
         accessorKey: 'project_name',
         filterVariant: 'multi-select',
         filterSelectOptions: uniqueProjectNames,
-        filterFn: (row: SpeciesRow, columnId, filterValue: string[]) => {
+        filterFn: (row: SpeciesRow, _columnId, filterValue: string[]) => {
           if (!filterValue.length) {
             return true;
           }
-          const cellValue =
-            ((row as unknown as { getValue: (id: string) => unknown }).getValue(columnId) as string) ?? '';
+          const cellValue = ((row as unknown as Partial<MRT_Row<SpeciesRow>>).original ?? row).project_name ?? '';
           const rowProjects = cellValue
             .split(', ')
             .map((p) => p.trim())
@@ -354,7 +352,7 @@ export default function AccessionsBySpeciesTable({
   }, [activeLocale, strings, uniqueProjectNames, uniqueSpeciesNames, SpeciesNameCell, SpeciesNumericCell]);
 
   const downloadReportHandler = useCallback(
-    (table: MRT_TableInstance<SpeciesRow>) => {
+    (table: EditableTableToolbarContext<SpeciesRow>['table']) => {
       const filteredRows = table.getSortedRowModel().rows;
       const visibleColumns = table
         .getVisibleLeafColumns()
@@ -410,18 +408,38 @@ export default function AccessionsBySpeciesTable({
         />
       )}
       <EditableTable
+        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={speciesColumns}
         data={speciesRows}
         enableEditing={false}
         enableGlobalFilter={true}
         enableColumnFilters={true}
+        enableFilterByColumnMenuItem
         enableColumnOrdering={true}
         storageKey={TABLE.storageKey}
         enableColumnActions={true}
         enableHiding={true}
         enableColumnDragging={!isMobile}
         positionGlobalFilter={'right'}
+        renderRowSelectionCheckbox={renderRowSelectionCheckbox}
+        renderToolbarInternalActions={({ table }) => (
+          <EditableTableToolbar
+            table={table}
+            leadingActions={
+              <Tooltip title={strings.EXPORT}>
+                <IconButton onClick={() => downloadReportHandler(table)}>
+                  <Icon name='iconExport' size='medium' />
+                </IconButton>
+              </Tooltip>
+            }
+            showGlobalFilterButton
+            showColumnFiltersButton
+            showColumnsButton
+            showDensityButton
+            showFullScreenButton
+          />
+        )}
         renderTopToolbarCustomActions={({ table }) => (
           <CurrentView
             defaultSettings={defaultViewSettings}
@@ -466,9 +484,7 @@ export default function AccessionsBySpeciesTable({
           getRowId: (row) => row.id,
           ...(canWithdraw
             ? {
-                enableRowSelection: (row: MRT_Row<SpeciesRow>) =>
-                  row.original.accessionIds.length > 0 &&
-                  (selectedSpeciesRows.length === 0 || selectedSpeciesRows[0].id === row.original.id),
+                enableRowSelection: canSelectRow,
                 displayColumnDefOptions: { 'mrt-row-select': { Cell: SelectRowCheckboxCell } },
                 onRowSelectionChange: setRowSelection,
                 renderToolbarAlertBannerContent: ({ selectedAlert }: { selectedAlert: React.ReactNode }) => (
@@ -520,20 +536,6 @@ export default function AccessionsBySpeciesTable({
                 },
               }
             : {}),
-          renderToolbarInternalActions: ({ table }) => (
-            <TableToolbarActions>
-              <Tooltip title={strings.EXPORT}>
-                <IconButton onClick={() => downloadReportHandler(table)}>
-                  <Icon name='iconExport' size='medium' />
-                </IconButton>
-              </Tooltip>
-              <MRT_ToggleGlobalFilterButton table={table} />
-              <MRT_ToggleFiltersButton table={table} />
-              <MRT_ShowHideColumnsButton table={table} />
-              <MRT_ToggleDensePaddingButton table={table} />
-              <MRT_ToggleFullScreenButton table={table} />
-            </TableToolbarActions>
-          ),
           muiTableBodyProps: {
             sx: {
               '& tr:nth-of-type(odd) > td': {
