@@ -607,6 +607,8 @@ describe('TreesAndShrubsEditableTable adding', () => {
   it.each([false, true])('adds a tree with its required measurements (V2: %s)', async (flag) => {
     rstest.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user, requests } = setupTrunks();
+    const [actionsHeader] = (await screen.findAllByRole('columnheader')).slice(-1);
+    expect(within(actionsHeader).queryByRole('button', { name: /^Column Actions/i })).not.toBeInTheDocument();
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
 

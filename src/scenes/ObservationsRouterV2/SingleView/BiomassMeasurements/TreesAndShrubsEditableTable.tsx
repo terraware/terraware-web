@@ -822,6 +822,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         enableEditing: false,
         enableSorting: false,
         enableHiding: false,
+        enableColumnActions: false,
         Cell: RemoveCell,
       },
     ],
