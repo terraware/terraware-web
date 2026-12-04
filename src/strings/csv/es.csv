@@ -1931,7 +1931,6 @@ REASSIGNMENT_REQUEST_OBSERVATION_DELETED,Esta observación fue eliminada porque 
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_ADDED,La parcela permanente {0} se agregó de forma permanente.,1ff9fe21
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_LONG_TERM,La parcela permanente {0} fue eliminada de forma permanente.,d83a86a5
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_TEMPORARY,La parcela permanente {0} fue eliminada solo para esta observación.,5fe6197f
-REASSIGNMENT_REQUEST_SENT,Solicitud de reasignación enviada,df60a044
 REASSIGNMENT_REQUEST_STATUS,Estado de la solicitud de reasignación,f56ec4a5
 REASSIGNMENT_REQUEST_TEMPORARY_PLOT_ADDED,La parcela temporal {0} se agregó solo para esta observación.,87cebad7
 REASSIGNMENT_REQUEST_TEMPORARY_PLOT_REMOVED_LONG_TERM,La parcela temporal {0} fue eliminada de forma permanente.,449a68b6

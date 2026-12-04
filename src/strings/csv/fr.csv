@@ -1930,7 +1930,6 @@ REASSIGNMENT_REQUEST_OBSERVATION_DELETED,Cette observation a été supprimée ca
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_ADDED,La parcelle permanente {0} a été ajoutée de façon permanente.,1ff9fe21
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_LONG_TERM,La parcelle permanente {0} a été supprimée de façon permanente.,d83a86a5
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_TEMPORARY,La parcelle permanente {0} a été supprimée uniquement pour cette observation.,5fe6197f
-REASSIGNMENT_REQUEST_SENT,Demande de réaffectation envoyée,df60a044
 REASSIGNMENT_REQUEST_STATUS,Statut de la demande de réaffectation,f56ec4a5
 REASSIGNMENT_REQUEST_TEMPORARY_PLOT_ADDED,La parcelle temporaire {0} a été ajoutée uniquement pour cette observation.,87cebad7
 REASSIGNMENT_REQUEST_TEMPORARY_PLOT_REMOVED_LONG_TERM,La parcelle temporaire {0} a été supprimée de façon permanente.,449a68b6
