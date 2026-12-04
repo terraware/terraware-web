@@ -422,6 +422,7 @@ COMPLETED_ENDED,Completado (Finalizado),cf806b11
 COMPLETED_ON,completado el,891d4056
 COMPLIANCE,Cumplimiento,a255a475
 CONDITIONAL,Condicional,605c68a6
+CONFIDENCE_LEVEL,Nivel de confianza,de426c38
 CONFIRM,Confirmar,fe564422
 CONFIRM_WITHDRAWAL,Confirmar retiro,827db4bd
 CONSERVATION_CATEGORY,Categoría de lista roja de la UICN,115916f3
@@ -800,6 +801,7 @@ EXPAND,Expandir,2ecfd856
 EXPANSION_POTENTIAL,Potencial de expansión,cfcbb501
 EXPANSION_POTENTIAL_DESCRIPTION,"Terrenos elegibles aún no protegidos mediante acuerdos, pero se cree que pueden protegerse.",60ac9586
 EXPANSION_POTENTIAL_HA,Potencial de expansión (ha),eb119de5
+EXPECTED_PRECISION,Precisión esperada,8a681c1e
 EXPORT,Exportar,54546641
 EXPORT_CSV,Exportar CSV,7070c8c7
 EXPORT_DATA,Exportar datos,3fc16ad5
@@ -1250,6 +1252,7 @@ MATCH_SPECIES,Verificar coincidencias,8dc1bd1d
 MATCH_SPECIES_MODAL_DESCRIPTION,"Seleccionar coincidencias para las especies no reconocidas. Una vez realizado, no podrá modificarla ni deshacerla.",788bcc85
 MATCH_UNRECOGNIZED_SPECIES,Verificar especies no reconocidas,e8523786
 MEASURE_MY_SITE_BEFORE_PLANTING,Medir mi sitio antes de plantar,c4c0c233
+MEASURED_VARIABILITY_CV,Variabilidad medida (CV),da8e1836
 MEASUREMENT_TIME,Tiempo de medición,002a568f
 MEDIA_MIX,Mezcla de vivero,699d2d86
 MEDIUM,Medio,3435a804
@@ -1505,6 +1508,8 @@ OBSERVATION_RESCHEDULED,Observación reprogramada,583d8d94
 OBSERVATION_SCHEDULED,Observación programada,2022ad09
 OBSERVATION_SMALL_SITE_WARNING,Está programando una Observación para un lugar que posiblemente sea demasiado pequeño para la asignación de zonas de seguimiento. Se le notificará si hay problemas con la asignación de las zonas de seguimiento y el inicio de la Observación. También puede realizar una Observación de zona ad hoc para este lugar.,5fa79765
 OBSERVATION_START_DATE,Fecha de inicio de la observación,b1807781
+OBSERVATION_X,Observación {0},31e2593f
+OBSERVATION_X_WITH_DATE,Observación {0} · {1},b3ce3033
 OBSERVATIONS,Observaciones,8169f17c
 OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION,"Necesitará la aplicación móvil de Terraware para completar sus observaciones.
 
@@ -1784,6 +1789,7 @@ POSITION,Posición,3eb30313
 POUNDS,Libras,d760b127
 PRECISION,Precisión,1196a341
 PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La precisión determina cuántas parcelas de monitoreo necesita cada estrato. Una mayor precisión implica más parcelas y resultados más cercanos al valor real. Los cambios se aplican a las observaciones que aún no han comenzado. Las observaciones en curso no se ven afectadas.,590ed860
+PRECISION_LEVEL,Nivel de precisión,cda9866f
 PREEXISTING,Preexistente,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantas preexistentes observadas,9427a885
 PREFERRED_WEIGHT_SYSTEM,Sistema de peso preferido,d1eb86d6
@@ -2371,6 +2377,7 @@ SOME_SUBSTRATA_ALREADY_HAVE_A_BASELINE,Algunos sustratos ya tienen una línea ba
 SOMETHING_WENT_WRONG,Algo no salió como se esperaba.,53066e12
 SOMETHING_WENT_WRONG_MESSAGE,"Si usted está teniendo problemas con Terraware, infórmenos sobre los mismos y los corregiremos.",c506e77d
 SOMETHING_WENT_WRONG_TITLE,Algo no salió como se esperaba...,bf2e66a4
+SOURCE_OBSERVATION,Observación fuente,c419c561
 SOURCING,Contratación,dc1a071d
 SOUTHEAST_CORNER_FIELD_LATITUDE,Latitud del campo en la esquina sureste,52ac9fd0
 SOUTHEAST_CORNER_FIELD_LONGITUDE,Longitud del campo en la esquina sureste,d652fece
@@ -2867,6 +2874,7 @@ VALUE,Valor,b8e67ab1
 VALUE_CANT_EXCEED_100,El valor no puede sobrepasar 100%,e78b7737
 VALUE_CHANGED_FROM_TO,{0} cambió de {1} a {2},205532d3
 VALUE_WITH_ESTIMATE,{0} (~{1}),cb750b5e
+VARIABILITY_CV,Variabilidad (CV),34417237
 VARIABLE_DETAILS,Detalles de las variables,48294b19
 VARIABLE_ERROR_NUMBER_DECIMAL_PLACES,El valor ha excedido los decimales máximos de {0},3a248e96
 VARIABLE_ERROR_NUMBER_MAX_LIMIT,El valor es superior al valor máximo de {0},4bb003ef
@@ -3037,7 +3045,10 @@ X_OVERDUE_Y,{0} (vencido el {1}),11c7edeb
 X_PER_HA,{0}/ha,0fe29eac
 X_PLANTS,{0} plantas,8cb7c65d
 X_PLOT,{0} parcela,69151ad1
+X_PLOT_SETTINGS_CHANGED,Configuración de parcela {0} cambiada,ea97fba3
 X_PLOTS,{0} parcelas,af2dd663
+X_PRECISION_CHANGED_FROM_TO,Precisión de {0} cambiada de {1} a {2},2cf7ce37
+X_PRECISION_SET_TO,Precisión de {0} establecida en {1},4d8391d3
 X_REQUESTED,{0} solicitados,e7603259
 X_SCHEDULED_Y,{0} (programado para el {1}),ee2e9f83
 X_SPECIES,{0} especies,42e62955

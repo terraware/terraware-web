@@ -27,6 +27,9 @@ export type DeletedActionPayload = {
   type: 'Deleted';
 } & EventActionPayloadBase;
 export type CalculatedValuePayload = {
+  /** Stable field key, independent of locale. */
+  fieldKey: string;
+  /** Localized field name. */
   fieldName: string;
   value: string[];
 };
@@ -36,6 +39,9 @@ export type FieldUpdatedActionPayload = {
     calculatedValues?: CalculatedValuePayload[];
     changedFrom?: string[];
     changedTo?: string[];
+    /** Stable field key, independent of locale. */
+    fieldKey: string;
+    /** Localized field name. */
     fieldName: string;
   };
 export type EventSubjectPayloadBase = {
@@ -291,6 +297,8 @@ export type WithdrawalSubjectPayload = {
   };
 export type EventLogEntryPayload = {
   action: CreatedActionPayload | DeletedActionPayload | FieldUpdatedActionPayload;
+  /** ID shared by all actions from the same event. */
+  eventId: number;
   subject:
     | AccessionPhotoSubjectPayload
     | AccessionSubjectPayload

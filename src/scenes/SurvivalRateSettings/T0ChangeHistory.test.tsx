@@ -23,6 +23,7 @@ type Action = Entry['action'];
 
 const fieldUpdated = (fieldName: string, from?: string, to?: string): Action => ({
   type: 'FieldUpdated',
+  fieldKey: fieldName,
   fieldName,
   changedFrom: from === undefined ? undefined : [from],
   changedTo: to === undefined ? undefined : [to],
@@ -74,7 +75,7 @@ const site = (): Subject => ({
 
 /** Every entry of one save shares a timestamp and a user, which is how saves are reconstructed. */
 const save = (timestamp: string, user: typeof JENNIFER, changes: [subject: Subject, action: Action][]): Entry[] =>
-  changes.map(([subject, action]) => ({ action, subject, timestamp, ...user }));
+  changes.map(([subject, action], index) => ({ action, eventId: index + 1, subject, timestamp, ...user }));
 
 const SETTINGS_ONLY_SAVE = save('2026-06-01T08:00:00Z', RAFAEL, [[site(), fieldUpdated(TEMP_PLOT_FIELD, 'No', 'Yes')]]);
 

@@ -75,6 +75,7 @@ const densitySet = ({
   speciesName: string;
   stratumName?: string;
 }): EventLogEntryPayload => ({
+  eventId: 1,
   action: { type: 'Created', fields: [{ fieldName: 'density', value: [density] }] },
   subject:
     stratumName === undefined
@@ -103,7 +104,14 @@ const densityChanged = ({
   stratumName?: string;
   to?: string;
 }): EventLogEntryPayload => ({
-  action: { type: 'FieldUpdated', fieldName, changedFrom: [from], changedTo: to === undefined ? undefined : [to] },
+  eventId: 1,
+  action: {
+    type: 'FieldUpdated',
+    fieldKey: fieldName,
+    fieldName,
+    changedFrom: [from],
+    changedTo: to === undefined ? undefined : [to],
+  },
   subject:
     stratumName === undefined
       ? plotDensitySubject(plotNumber ?? 1, speciesName)
@@ -119,8 +127,10 @@ const observationChanged = ({
   toDate,
   ...when
 }: When & { fieldName?: string; fromDate?: string; plotNumber: number; toDate?: string }): EventLogEntryPayload => ({
+  eventId: 1,
   action: {
     type: 'FieldUpdated',
+    fieldKey: 'observationStartDate',
     fieldName,
     changedFrom: fromDate === undefined ? undefined : [fromDate],
     changedTo: toDate === undefined ? undefined : [toDate],
@@ -137,8 +147,10 @@ const observationIdsChanged = ({
   toId,
   ...when
 }: When & { fieldName?: string; fromId?: string; plotNumber: number; toId?: string }): EventLogEntryPayload => ({
+  eventId: 1,
   action: {
     type: 'FieldUpdated',
+    fieldKey: 'observationId',
     fieldName,
     changedFrom: fromId === undefined ? undefined : [fromId],
     changedTo: toId === undefined ? undefined : [toId],
@@ -153,7 +165,8 @@ const temporaryPlotSettingChanged = ({
   to,
   ...when
 }: When & { fieldName?: string; from: string; to: string }): EventLogEntryPayload => ({
-  action: { type: 'FieldUpdated', fieldName, changedFrom: [from], changedTo: [to] },
+  eventId: 1,
+  action: { type: 'FieldUpdated', fieldKey: fieldName, fieldName, changedFrom: [from], changedTo: [to] },
   subject: {
     type: 'PlantingSite',
     plantingSiteId: PLANTING_SITE_ID,
@@ -164,7 +177,8 @@ const temporaryPlotSettingChanged = ({
 });
 
 const unrelatedEntry = (when: When): EventLogEntryPayload => ({
-  action: { type: 'FieldUpdated', fieldName: 'notes', changedFrom: ['a'], changedTo: ['b'] },
+  eventId: 1,
+  action: { type: 'FieldUpdated', fieldKey: 'notes', fieldName: 'notes', changedFrom: ['a'], changedTo: ['b'] },
   subject: {
     type: 'ObservationPlot',
     monitoringPlotId: 101,
@@ -181,6 +195,7 @@ const densityDeleted = ({
   speciesName,
   ...when
 }: When & { plotNumber: number; speciesName: string }): EventLogEntryPayload => ({
+  eventId: 1,
   action: { type: 'Deleted' },
   subject: plotDensitySubject(plotNumber, speciesName),
   ...stamp(when),
