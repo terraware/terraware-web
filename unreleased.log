@@ -1,3 +1,7 @@
+32172aa4 Ignore test type errors in dev server type checking (#7421)
+72799767 Sync event log types and fixtures with the API (#7416)
+89d6bff5 SW-9407 Restore rescheduling for active observations (#7411)
+ff1d9234 Limit reporting end date selection to 100 years (#7402)
 ab45d2e6 SW-9425 Track indicator and reporting settings activity (#7407)
 509bb17d Update dependency playcanvas to v2.24.3 (#7335)
 1362a728 SW-9290 Opt the Species list into EditableTableV2 (#7309)
