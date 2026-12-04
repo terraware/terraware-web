@@ -9,7 +9,7 @@ import { REPORT_TITLE_STYLE } from 'src/components/AcceleratorReports/ReportDrop
 import ReportEditFields from 'src/components/AcceleratorReports/ReportEditFields';
 import {
   getReportName,
-  hasUnsavedReportEdits,
+  reportValuesDiffer,
   toUpdateReportValuesPayload,
 } from 'src/components/AcceleratorReports/utils';
 import Page from 'src/components/Page';
@@ -43,9 +43,11 @@ const AcceleratorReportEditV2 = (): JSX.Element => {
   const [edits, setEdits] = useState<Partial<AcceleratorReportPayload>>({});
   const [validate, setValidate] = useState(false);
 
+  const record = useMemo(() => (report ? { ...report, ...edits } : undefined), [edits, report]);
+
   const warnOnUnsavedChanges = useFeatureEnabled('Reporting Usability Improvements');
   const { allowNavigation, blocker } = useUnsavedChangesWarning(
-    warnOnUnsavedChanges && hasUnsavedReportEdits(report, edits)
+    warnOnUnsavedChanges && reportValuesDiffer(report, record)
   );
 
   const goToReport = useCallback(() => {
@@ -60,8 +62,6 @@ const AcceleratorReportEditV2 = (): JSX.Element => {
       goToReport();
     }
   }, [goToReport, report]);
-
-  const record = useMemo(() => (report ? { ...report, ...edits } : undefined), [edits, report]);
 
   const onChangeCallback = useCallback(
     (id: string) => (value: unknown) => setEdits((previous) => ({ ...previous, [id]: value })),

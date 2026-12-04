@@ -14,23 +14,37 @@ interface InternalCommentProps {
   entity: AcceleratorReportPayload;
   update: (internalComment: string, status: AcceleratorReportStatus) => void;
   disabled?: boolean;
+  onEditedChange?: (edited: boolean) => void;
 }
 
-function InternalComment({ entity, update, disabled }: InternalCommentProps) {
+function InternalComment({ entity, update, disabled, onEditedChange }: InternalCommentProps) {
   const { strings } = useLocalization();
   const theme = useTheme();
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
   const [internalComment, setInternalComment] = useState(entity.internalComment || '');
   const [status, setStatus] = useState<AcceleratorReportStatus>(entity.status || '');
 
-  const toggleDialog = useCallback(() => {
-    setIsDialogOpen((prev) => !prev);
+  const openDialog = useCallback(() => {
+    setIsDialogOpen(true);
   }, []);
+
+  const cancel = useCallback(() => {
+    setInternalComment(entity.internalComment || '');
+    setStatus(entity.status);
+    setIsDialogOpen(false);
+  }, [entity.internalComment, entity.status]);
 
   const handleUpdate = useCallback(() => {
     update(internalComment, status);
-    toggleDialog();
-  }, [internalComment, status, toggleDialog, update]);
+    setIsDialogOpen(false);
+  }, [internalComment, status, update]);
+
+  const edited = internalComment !== (entity.internalComment || '') || status !== entity.status;
+
+  useEffect(() => {
+    onEditedChange?.(edited);
+    return () => onEditedChange?.(false);
+  }, [edited, onEditedChange]);
 
   useEffect(() => {
     if (entity.internalComment) {
@@ -64,7 +78,7 @@ function InternalComment({ entity, update, disabled }: InternalCommentProps) {
         {!disabled && (
           <Button
             icon='iconEdit'
-            onClick={toggleDialog}
+            onClick={openDialog}
             priority='ghost'
             size='small'
             type='passive'
@@ -91,7 +105,7 @@ function InternalComment({ entity, update, disabled }: InternalCommentProps) {
         </Typography>
       )}
       <DialogBox
-        onClose={toggleDialog}
+        onClose={cancel}
         open={isDialogOpen}
         title={strings.DOCUMENT_STATUS}
         size='large'
@@ -101,7 +115,7 @@ function InternalComment({ entity, update, disabled }: InternalCommentProps) {
             label={strings.CANCEL}
             priority='secondary'
             type='passive'
-            onClick={toggleDialog}
+            onClick={cancel}
             key='button-1'
           />,
           <Button id='updateInternalComment' label={strings.SAVE} onClick={handleUpdate} key='button-2' />,

@@ -9,7 +9,7 @@ import { REPORT_TITLE_STYLE } from 'src/components/AcceleratorReports/ReportDrop
 import ReportEditFields from 'src/components/AcceleratorReports/ReportEditFields';
 import {
   getReportName,
-  hasUnsavedReportEdits,
+  reportReviewDiffers,
   toIndicatorEntriesPayload,
   toReportReviewPayload,
 } from 'src/components/AcceleratorReports/utils';
@@ -50,10 +50,13 @@ const ReportEditV2 = (): JSX.Element => {
 
   const [edits, setEdits] = useState<Partial<AcceleratorReportPayload>>({});
   const [validate, setValidate] = useState(false);
+  const [internalCommentEdited, setInternalCommentEdited] = useState(false);
+
+  const record = useMemo(() => (report ? { ...report, ...edits } : undefined), [edits, report]);
 
   const warnOnUnsavedChanges = useFeatureEnabled('Reporting Usability Improvements');
   const { allowNavigation, blocker } = useUnsavedChangesWarning(
-    warnOnUnsavedChanges && hasUnsavedReportEdits(report, edits)
+    warnOnUnsavedChanges && (internalCommentEdited || reportReviewDiffers(report, record))
   );
 
   const goToReport = useCallback(() => {
@@ -61,8 +64,6 @@ const ReportEditV2 = (): JSX.Element => {
     remember();
     exitReportsEdit('reports', reportId);
   }, [allowNavigation, exitReportsEdit, remember, reportId]);
-
-  const record = useMemo(() => (report ? { ...report, ...edits } : undefined), [edits, report]);
 
   const onChangeCallback = useCallback(
     (id: string) => (value: unknown) => setEdits((previous) => ({ ...previous, [id]: value })),
@@ -163,7 +164,9 @@ const ReportEditV2 = (): JSX.Element => {
             {report && <AcceleratorReportStatusBadge status={report.status} />}
           </Box>
 
-          {report && <ReportInternalComment projectId={projectId} report={report} />}
+          {report && (
+            <ReportInternalComment onEditedChange={setInternalCommentEdited} projectId={projectId} report={report} />
+          )}
 
           {record && (
             <ReportEditFields onChangeCallback={onChangeCallback} record={record} isConsoleView validate={validate} />

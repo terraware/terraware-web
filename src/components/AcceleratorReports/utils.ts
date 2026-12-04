@@ -81,17 +81,6 @@ export const compareRefIds = (a: string | undefined, b: string | undefined) => {
 const sortedByRefId = (indicators: ProgressIndicator[]): ProgressIndicator[] =>
   [...indicators].sort((a, b) => compareRefIds(a.refId, b.refId));
 
-/**
- * Whether an edited report still differs from the one the server holds. A field the form wrote
- * back unchanged, such as one the user typed in and undid, doesn't count as unsaved work.
- */
-export const hasUnsavedReportEdits = (
-  report: AcceleratorReportPayload | undefined,
-  edits: Partial<AcceleratorReportPayload>
-): boolean =>
-  report !== undefined &&
-  Object.entries(edits).some(([field, value]) => !isEqual(value, report[field as keyof AcceleratorReportPayload]));
-
 export const getProgressIndicators = (report?: AcceleratorReportPayload): ProgressIndicator[] =>
   sortedByRefId([
     ...(report?.commonIndicators ?? []).map((indicator) => ({ ...indicator, type: 'common' as const })),
@@ -346,3 +335,20 @@ export const toReportReviewPayload = (report: AcceleratorReportPayload): ReportR
   internalComment: report.internalComment,
   status: report.status,
 });
+
+const differsAsSaved = <T>(
+  report: AcceleratorReportPayload | undefined,
+  record: AcceleratorReportPayload | undefined,
+  toPayload: (report: AcceleratorReportPayload) => T
+): boolean => report !== undefined && record !== undefined && !isEqual(toPayload(record), toPayload(report));
+
+export const reportValuesDiffer = (
+  report: AcceleratorReportPayload | undefined,
+  record: AcceleratorReportPayload | undefined
+): boolean => differsAsSaved(report, record, toUpdateReportValuesPayload);
+
+export const reportReviewDiffers = (
+  report: AcceleratorReportPayload | undefined,
+  record: AcceleratorReportPayload | undefined
+): boolean =>
+  differsAsSaved(report, record, toReportReviewPayload) || differsAsSaved(report, record, toIndicatorEntriesPayload);
