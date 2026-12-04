@@ -6,7 +6,9 @@ import { Badge, Dropdown, DropdownItem, Icon, IconTooltip, Textfield } from '@te
 import EmptyFieldPlaceholder from 'src/components/AcceleratorReports/EmptyFieldPlaceholder';
 import IndicatorStatusBadge from 'src/components/AcceleratorReports/IndicatorStatusBadge';
 import LifetimeProgressBar from 'src/components/AcceleratorReports/LifetimeProgressBar';
+import ReportExportCheckbox, { reportExportUncheckedSx } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import ResetIndicatorModal from 'src/components/AcceleratorReports/ResetIndicatorModal';
+import { reportExportIndicatorKey } from 'src/components/AcceleratorReports/reportExportSelection';
 import {
   ProgressIndicator,
   getIndicatorCumulativeValue,
@@ -251,14 +253,17 @@ const IndicatorProgressRow = ({
       borderTop={`1px solid ${theme.palette.TwClrBgTertiary}`}
       className={printMode ? 'print-section' : undefined}
       padding={theme.spacing(2, 0)}
+      sx={reportExportUncheckedSx}
       {...{ [SCROLL_ANCHOR]: fieldKey }}
     >
       <Box display='flex'>
         <Box flexShrink={0} paddingRight={theme.spacing(2)} width={`${TITLE_COLUMN_WIDTH}px`}>
           <Box alignItems='center' display='flex'>
-            <Typography fontSize='14px' fontWeight={600} lineHeight='20px'>
-              {indicator.name}
-            </Typography>
+            <ReportExportCheckbox indicatorKey={reportExportIndicatorKey(indicator)}>
+              <Typography component='span' fontSize='14px' fontWeight={600} lineHeight='20px'>
+                {indicator.name}
+              </Typography>
+            </ReportExportCheckbox>
 
             {indicator.description && !printMode && <IconTooltip title={indicator.description} />}
           </Box>
