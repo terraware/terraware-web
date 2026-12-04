@@ -46,15 +46,29 @@ const PlotSettingsView = () => {
   const siteLevel = level ?? settings?.defaultPlotPrecisionLevel;
   const edits = stratumDraft?.siteId === siteId ? stratumDraft.edits : undefined;
   const editedStratum = settings?.strata.find(({ stratumId }) => stratumId === activeEditor?.stratumId);
+  const initialSetting = editedStratum && {
+    ...editedStratum.settings.find(({ observationType }) => observationType === 'Monitoring'),
+    ...edits?.[editedStratum.stratumId]?.setting,
+  };
   const stratumChanges = settings?.strata.flatMap(({ stratumId, settings: saved }) => {
     const selection = edits?.[stratumId]?.setting;
     return selection &&
       !saved.every(
-        (setting) => setting.mode === selection.mode && setting.plotPrecisionLevel === selection.plotPrecisionLevel
+        (setting) =>
+          setting.mode === selection.mode &&
+          (selection.mode === 'Custom'
+            ? setting.confidenceLevel === selection.confidenceLevel &&
+              setting.targetMarginOfError === selection.targetMarginOfError &&
+              setting.variability === selection.variability
+            : setting.plotPrecisionLevel === selection.plotPrecisionLevel)
       )
       ? [{ stratumId, ...selection }]
       : [];
   });
+  const visibleEdits =
+    perStratum && edits && stratumChanges
+      ? Object.fromEntries(stratumChanges.map(({ stratumId }) => [stratumId, edits[stratumId]]))
+      : undefined;
   const siteChange: PreviewPlotSettingsApiArg | undefined =
     settings && siteLevel && (siteLevel !== settings.defaultPlotPrecisionLevel || hasOverrides)
       ? {
@@ -237,7 +251,7 @@ const PlotSettingsView = () => {
             </RadioGroup>
             <StratumPlotSettingsTable
               strata={settings.strata}
-              drafts={perStratum ? edits : undefined}
+              drafts={visibleEdits}
               onEdit={canEdit && perStratum ? openStratumEditor : undefined}
               siteDefault={canEdit && !perStratum ? settings.defaultPlotPrecisionLevel : undefined}
             />
@@ -248,13 +262,14 @@ const PlotSettingsView = () => {
                 settings={settings}
                 initialLevel={
                   editedStratum
-                    ? (edits?.[editedStratum.stratumId]?.setting.plotPrecisionLevel ??
-                      editedStratum.settings.find(({ observationType }) => observationType === 'Monitoring')
-                        ?.plotPrecisionLevel ??
-                      settings.defaultPlotPrecisionLevel)
+                    ? (initialSetting?.plotPrecisionLevel ?? settings.defaultPlotPrecisionLevel)
                     : (level ?? settings.defaultPlotPrecisionLevel)
                 }
+                initialSetting={initialSetting}
                 stratumId={editedStratum?.stratumId}
+                variabilitySnapshot={
+                  site.strata?.find(({ id }) => id === editedStratum?.stratumId)?.latestObservationVariability
+                }
                 onClose={closeEditor}
                 onSelect={selectPrecision}
               />
