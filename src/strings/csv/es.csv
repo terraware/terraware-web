@@ -297,10 +297,10 @@ BIODIVERSITY,Biodiversidad,fa436482
 BIOMASS_MONITORING,Monitoreo de biomasa,c249c88e
 BIOMASS_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP,El Número de Plantas Vivas por Especie muestra la cantidad de especies observadas de árboles y arbustos registradas como vivas.,cb7c376f
 BIOMASS_OBSERVATION_FILENAME_PREFIX,Observación-de-la-biomasa,15aec1fa
-BIOMASS_PLOT_DEAD_PLANTS_TOOLTIP,Plantas muertas es el número de árboles y arbustos observados registrados como muertos. No incluye plantas registradas en los cuadrantes ni otras especies invasoras o amenazadas adicionales.,ea814e7f
-BIOMASS_PLOT_LIVE_PLANTS_TOOLTIP,Plantas vivas es el número de árboles y arbustos observados registrados como vivos. No incluye plantas registradas en los cuadrantes ni otras especies invasoras o amenazadas adicionales.,d69a1ca7
+BIOMASS_PLOT_DEAD_PLANTS_TOOLTIP,Plantas muertas es el número de árboles y arbustos muertos registrados como especies leñosas. Los árboles de múltiples tallos se cuentan solo una vez.,4ef70cf2
+BIOMASS_PLOT_LIVE_PLANTS_TOOLTIP,Plantas vivas es el número de árboles y arbustos vivos registrados como especies leñosas. Los árboles de múltiples tallos se cuentan solo una vez.,2d2d58fc
 BIOMASS_PLOT_SPECIES_TOOLTIP,Especies es el número de especies representadas por los árboles y arbustos observados. No incluye plantas registradas en los cuadrantes ni otras especies invasoras o amenazadas adicionales.,f520363a
-BIOMASS_PLOT_TOTAL_PLANTS_TOOLTIP,"Plantas totales es el número de todos los árboles y arbustos observados, incluyendo árboles y arbustos vivos y muertos. No incluye plantas registradas en los cuadrantes ni otras especies invasoras o amenazadas adicionales.",d020f12c
+BIOMASS_PLOT_TOTAL_PLANTS_TOOLTIP,Plantas totales es el número de árboles y arbustos vivos y muertos registrados como especies leñosas. Los árboles de múltiples tallos se cuentan solo una vez.,86776cdb
 BOLE_HEIGHT_M,Altura del fuste (m),c0a1fe7f
 BOTANICAL_COUNTRY,País botánico,7bd4e8de
 BOUNDARIES,Límites,e40b0600
