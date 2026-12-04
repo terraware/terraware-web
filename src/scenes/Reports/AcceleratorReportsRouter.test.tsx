@@ -4,6 +4,7 @@ import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 
 import { useFeatureEnabled } from 'src/features';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { ParticipantContext, useParticipantData } from 'src/providers/Participant/ParticipantContext';
 import strings from 'src/strings';
 import {
@@ -21,6 +22,8 @@ import AcceleratorReportsRouter from '.';
 
 rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
 rs.mock('src/utils/downloadZipFile', () => ({ default: rs.fn().mockResolvedValue(undefined) }));
+const { track } = rs.hoisted(() => ({ track: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
 
 const organization = buildOrganization({ role: 'Admin' });
 const project: Project = {
@@ -46,6 +49,7 @@ const selectWhatToExport = async (user: ReturnType<typeof renderReports>['user']
 };
 
 beforeEach(() => {
+  track.mockClear();
   mockGet('/build-version.txt');
   mockGet(reportsPath, { reports: [] });
 });
@@ -70,10 +74,19 @@ it('lets a forester choose sections and indicators before exporting and cancel b
   mockGet(reportsPath, { reports: [report] });
   mockGet(`/api/v1/accelerator/reports/${report.id}`, { report });
 
-  const { user } = renderReports(`/reports/${report.id}`);
+  const { user, store } = renderReports(`/reports/${report.id}`);
   await screen.findByText('Forest Cover');
   await selectWhatToExport(user);
 
+  const exportEventContext = {
+    location: 'forestry_view',
+    partner_status: 'partner',
+    project_id: project.id,
+    org_id: organization.id,
+    user_role: organization.role,
+    user_id: 1,
+  };
+  expect(track).toHaveBeenCalledWith(MIXPANEL_EVENTS.REPORT_EXPORT_SELECTION_STARTED, exportEventContext);
   expect(screen.getByText(strings.ONLY_CHECKED_SECTIONS_AND_INDICATORS_ARE_INCLUDED)).toBeVisible();
   expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(4);
   const emptyComments = screen.getByRole('checkbox', { name: strings.ADDITIONAL_COMMENTS });
@@ -112,11 +125,42 @@ it('lets a forester choose sections and indicators before exporting and cancel b
   );
 
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(track).toHaveBeenCalledWith(MIXPANEL_EVENTS.REPORT_DOWNLOADED, {
+    ...exportEventContext,
+    export_type: 'selected',
+    format: 'csv',
+    indicators_selected_count: 1,
+    indicators_total_count: 2,
+    report_status: report.status,
+    report_type: 'accelerator_report',
+    sections_included: ['Progress'],
+  });
   await selectWhatToExport(user);
   expect(screen.getByRole('checkbox', { name: 'Trees Planted' })).toBeChecked();
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   expect(screen.getByText('Forest Cover')).toBeVisible();
+  rs.mocked(downloadZipFile).mockRejectedValueOnce(new Error('CSV download failed'));
+  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+  await user.click(await screen.findByRole('menuitem', { name: strings.EXPORT_CSV }));
+  await waitFor(() => expect(store.getState().snackbar.snackbars.toast?.msg).toBe(strings.GENERIC_ERROR));
+  expect(track).not.toHaveBeenCalledWith(
+    MIXPANEL_EVENTS.REPORT_DOWNLOADED,
+    expect.objectContaining({ export_type: 'all', format: 'csv' })
+  );
+  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+  await user.click(await screen.findByRole('menuitem', { name: strings.EXPORT_CSV }));
+  await waitFor(() =>
+    expect(track).toHaveBeenCalledWith(MIXPANEL_EVENTS.REPORT_DOWNLOADED, {
+      ...exportEventContext,
+      export_type: 'all',
+      format: 'csv',
+      indicators_selected_count: 2,
+      indicators_total_count: 2,
+      report_status: report.status,
+      report_type: 'accelerator_report',
+    })
+  );
 });
 
 it('opens another print dialog for a revised selection when the first preview is still open', async () => {

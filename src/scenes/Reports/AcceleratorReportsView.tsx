@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, useTheme } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';
 import Tabs from '@terraware/web-components/components/Tabs';
 
@@ -13,6 +14,7 @@ import ReportPrint from 'src/components/AcceleratorReports/ReportPrint';
 import { ReportExportSelection } from 'src/components/AcceleratorReports/reportExportSelection';
 import useExportReportCsv from 'src/components/AcceleratorReports/useExportReportCsv';
 import { useReportExport } from 'src/components/AcceleratorReports/useReportExport';
+import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
 import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import Page from 'src/components/Page';
 import PageHeaderProjectFilter from 'src/components/PageHeader/PageHeaderProjectFilter';
@@ -24,6 +26,7 @@ import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization, useOrganization } from 'src/providers';
 import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
+import { useGetProjectQuery } from 'src/queries/generated/projects';
 import ReportsSettings from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/ReportsSettings';
 
 import AcceleratorReportTabV2 from './AcceleratorReportTabV2';
@@ -49,6 +52,11 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
 
   const selectedReportId = Number(pathParams.reportId) || undefined;
   const { report } = useOneAcceleratorReport(selectedReportId);
+  const participantProject = allAcceleratorProjects.find((project) => project.id === report?.projectId);
+  const { currentData: reportProjectData } = useGetProjectQuery(
+    participantProject ? skipToken : (report?.projectId ?? skipToken)
+  );
+  const reportProject = participantProject ?? reportProjectData?.project;
   const indicators = useMemo(() => getProgressIndicators(report), [report]);
   const [projectFilter, setProjectFilter] = useState<{ projectId?: number | string }>({});
   const onCsv = useCallback(
@@ -75,7 +83,15 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
     selection,
     startPrinting,
     stopPrinting,
-  } = useReportExport(report, indicators, selectedReportId, onCsv);
+  } = useReportExport(
+    'forestry_view',
+    report,
+    indicators,
+    selectedReportId,
+    reportProject?.organizationId ?? selectedOrganization?.id,
+    onCsv,
+    getReportPartnerStatus(reportProject)
+  );
 
   const exportActions = useMemo(
     () =>
