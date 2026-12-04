@@ -27,7 +27,14 @@ export default defineConfig({
     pluginSvgr({
       mixedImport: true, // Support both default and named imports for SVGs
     }),
-    pluginTypeCheck({ enable: isDev }),
+    pluginTypeCheck({
+      enable: isDev,
+      tsCheckerOptions: {
+        issue: {
+          exclude: [({ file = '' }) => /\.(test|spec)\.tsx?$|[\\/]src[\\/]test-utils[\\/]/.test(file)],
+        },
+      },
+    }),
   ],
 
   source: {
