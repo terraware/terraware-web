@@ -8,6 +8,7 @@ import {
   getProgressIndicators,
   getPublishedProgressIndicators,
   getReportName,
+  hasUnsavedReportEdits,
   reportExportPrefix,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
@@ -288,5 +289,41 @@ describe('unpublishedPropertyList', () => {
 
   test('is empty when nothing is unpublished', () => {
     expect(unpublishedPropertyList([], strings)).toBe('');
+  });
+});
+
+describe('hasUnsavedReportEdits', () => {
+  const saved = acceleratorReport({
+    challenges: [{ challenge: 'Late rains', mitigationPlan: 'Irrigate' }],
+    highlights: 'Old highlights',
+  });
+
+  test('is false before anything is edited', () => {
+    expect(hasUnsavedReportEdits(saved, {})).toBe(false);
+  });
+
+  test('is true for a field the form changed', () => {
+    expect(hasUnsavedReportEdits(saved, { highlights: 'New highlights' })).toBe(true);
+  });
+
+  test('is false for a field written back to the value the report already holds', () => {
+    expect(hasUnsavedReportEdits(saved, { highlights: 'Old highlights' })).toBe(false);
+  });
+
+  // the form rebuilds these lists on every keystroke, so a fresh list of unchanged entries is not an edit
+  test('is false for a rebuilt list whose entries still match the report', () => {
+    expect(
+      hasUnsavedReportEdits(saved, { challenges: [{ challenge: 'Late rains', mitigationPlan: 'Irrigate' }] })
+    ).toBe(false);
+  });
+
+  test('is true when an entry inside a list differs', () => {
+    expect(
+      hasUnsavedReportEdits(saved, { challenges: [{ challenge: 'Late rains', mitigationPlan: 'Drill a well' }] })
+    ).toBe(true);
+  });
+
+  test('is false while the report has not loaded, since there is nothing to compare against', () => {
+    expect(hasUnsavedReportEdits(undefined, { highlights: 'New highlights' })).toBe(false);
   });
 });

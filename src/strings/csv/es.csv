@@ -1158,6 +1158,7 @@ LEARN_MORE_STAT_SEEDS_LABEL,Semillas Almacenadas,aa86476e
 LEARN_MORE_STRATA,Obtenga más información sobre la estratificación de los sitios aquí.,ba9a7d77
 LEAVE_AND_SAVE,Salir y guardar,900e4d74
 LEAVE_ORGANIZATION,Salir de la organización,ce40fab6
+LEAVE_WITHOUT_SAVING,Salir sin guardar,e4ac3b33
 LEAVING_SURVIVAL_RATE_EDIT_SCREEN_PERMANENT_PLOTS,Está saliendo de la pantalla de edición de Parcelas Permanentes. Cualquier cambio no guardado en las Parcelas Permanentes no se guardará. ¿Está seguro de que desea salir?,3df033ef
 LEAVING_SURVIVAL_RATE_EDIT_SCREEN_TEMPORARY_PLOTS,Está saliendo de la pantalla de edición de Parcelas Temporales. Cualquier cambio no guardado en las Parcelas Temporales no se guardará. ¿Está seguro de que desea salir?,a4409ad0
 LEFT_TO_PLANT,Por plantar,30af8cf9
@@ -2489,6 +2490,7 @@ STATE_REQUIRED,Estado *,917ddf08
 STATUS,Estado,213765a6
 STATUS_DETAILS,Detalles del estado,bcb04832
 STATUS_WITH_STATUS,Estatus:{0},67587035
+STAY_ON_PAGE,Permanecer en la página,ad2ae684
 STEEP_SLOPE,Pendiente pronunciada,5bde8271
 STORED,Almacenada,f74eae19
 STRATA,Estratos,3149f6f8
@@ -2823,6 +2825,7 @@ UNPUBLISHED_CHANGES_WARNING_SECTION,Cambios no publicados:,c2b6b281
 UNRECOGNIZED_SPECIES,Especies no reconocidas,74b081bb
 UNRECOGNIZED_SPECIES_MESSAGE,Asociar los siguientes datos con especies existentes en Terraware:,d9fc89e5
 UNSAVED_CHANGES,Cambios no guardados,8580851b
+UNSAVED_CHANGES_WARNING,Tiene cambios sin guardar. ¿Está seguro de que desea salir? Sus cambios se perderán.,a7aaabd4
 UNSPECIFIED,No especificado,be62b890
 UPCOMING,Venidero,fa1930e2
 UPDATE,Actualizar,c4c30980
