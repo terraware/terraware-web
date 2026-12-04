@@ -40,10 +40,10 @@ const notesInput = (): HTMLTextAreaElement => {
   return textarea;
 };
 
-const renderModal = (autoCalculatedIndicator = indicator, locale = 'en') => {
+const renderModal = (autoCalculatedIndicator = indicator, { locale = 'en', clearerDefinitions = false } = {}) => {
   mockGet('/build-version.txt');
   mockGet('/api/v1/users/me');
-  mockGet('/api/v1/users/me/preferences');
+  mockGet('/api/v1/users/me/preferences', { preferences: { reportingUsabilityImprovements: clearerDefinitions } });
   mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, name: 'Brazil Biodiversity' } });
   return renderWithProviders(
     <EditAutoCalculatedIndicatorModal autoCalculatedIndicator={autoCalculatedIndicator} onClose={() => undefined} />,
@@ -87,11 +87,25 @@ it('sends a cleared Ref ID as absent rather than empty', async () => {
 // In English these labels match the API's enum values, so only a translated locale shows the
 // difference between a localized label and the raw payload value.
 it('shows the read-only enum fields as localized labels, not raw API values', () => {
-  renderModal(indicator, 'es');
+  renderModal(indicator, { locale: 'es' });
 
   const displayed = (text: string) => screen.getByText(text, { selector: '.textfield-value--display' });
   expect(displayed(strings.PROJECT_OBJECTIVES)).toBeVisible();
   expect(displayed(strings.INDICATOR_TYPE_OUTPUT)).toBeVisible();
   expect(displayed(strings.QUARTERLY)).toBeVisible();
   expect(displayed(strings.LIFETIME_CUMULATIVE)).toBeVisible();
+});
+
+it("shows the server's definition until the clearer auto-calculated definitions are opted into", async () => {
+  renderModal();
+
+  expect(await screen.findByText(indicator.description as string)).toBeVisible();
+  expect(screen.queryByText(strings.TREES_PLANTED_DEFINITION)).not.toBeInTheDocument();
+});
+
+it('shows the clearer definition of an auto-calculated indicator once it is opted into', async () => {
+  renderModal(indicator, { clearerDefinitions: true });
+
+  expect(await screen.findByText(strings.TREES_PLANTED_DEFINITION)).toBeVisible();
+  expect(screen.queryByText(indicator.description as string)).not.toBeInTheDocument();
 });
