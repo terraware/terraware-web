@@ -19,6 +19,29 @@ type HistoryEntry = Omit<PlotSettingsEvent, 'action'> & {
   expectedPrecision?: FieldUpdatedActionPayload;
 };
 
+const SAVE_WINDOW_MS = 1_000;
+
+export const groupPlotSettingsSaves = (history: HistoryEntry[]): HistoryEntry[][] => {
+  const saves: HistoryEntry[][] = [];
+  for (const entry of history) {
+    const save = saves.at(-1);
+    const latest = save?.[0];
+    if (
+      save &&
+      latest?.subject.source === 'UserEdit' &&
+      entry.subject.source === 'UserEdit' &&
+      entry.userId === latest.userId &&
+      Date.parse(latest.timestamp) - Date.parse(entry.timestamp) <= SAVE_WINDOW_MS &&
+      !save.some(({ subject }) => subject.stratumId === entry.subject.stratumId)
+    ) {
+      save.push(entry);
+    } else {
+      saves.push([entry]);
+    }
+  }
+  return saves;
+};
+
 const isMonitoringUpdate = (entry: EventLogEntryPayload): entry is PlotSettingsEvent =>
   entry.subject.type === 'StratumPlotSelectionSettings' &&
   entry.subject.observationType === 'Monitoring' &&

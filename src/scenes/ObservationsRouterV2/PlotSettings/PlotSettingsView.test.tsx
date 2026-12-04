@@ -229,6 +229,43 @@ describe('Assigned Plot Settings', () => {
     expect(screen.queryByText(/Biomass only|7%|margin of error/i)).not.toBeInTheDocument();
   });
 
+  it('shows one save heading and both stratum changes for a multi-stratum edit', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName, organizationId: 1 }) });
+    mockGet(`${siteUrl}/plotSettings`, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
+    const events: EventLogEntryPayload[] = ['Pond Conversion', 'Lower Elevation Slope'].map((stratumName, index) => ({
+      eventId: index + 1,
+      timestamp: `2026-10-22T12:00:00.${index}00Z`,
+      userId: 1,
+      userName: 'Clara',
+      subject: {
+        type: 'StratumPlotSelectionSettings',
+        fullText: stratumName,
+        shortText: stratumName,
+        plantingSiteId: siteId,
+        stratumId: index + 1,
+        stratumName,
+        observationType: 'Monitoring',
+        source: 'UserEdit',
+      },
+      action: {
+        type: 'FieldUpdated',
+        fieldKey: 'plotPrecisionLevel',
+        fieldName: 'Precision level',
+        changedTo: ['High'],
+      },
+    }));
+    mockPost('/api/v1/events/list', { events });
+
+    const { user } = renderFlow();
+    await user.click(await screen.findByRole('button', { name: strings.CHANGE_HISTORY }));
+
+    expect(screen.getByRole('heading', { name: '2 Strata were updated' })).toBeInTheDocument();
+    expect(screen.getByText('by Clara', { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pond Conversion precision set to High' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Lower Elevation Slope precision set to High' })).toBeInTheDocument();
+  });
+
   it('rounds French expected precision with non-breaking spaces', async () => {
     rstest.mocked(useFeatureEnabled).mockReturnValue(true);
     mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName, organizationId: 1 }) });
