@@ -27,6 +27,7 @@ import useStickyTabs from 'src/utils/useStickyTabs';
 import { useAcceleratorProjectData } from './AcceleratorProjectContext';
 import ProjectActivityLogView from './ProjectActivityLogView';
 import ProjectProfileView from './ProjectProfileView';
+import { ConsoleReportExportProvider } from './Reports/ConsoleReportExport';
 import PublishModal from './Reports/PublishModal';
 import ReportActions from './Reports/ReportActions';
 import ReportsContent, { ReportsSegment } from './Reports/ReportsContent';
@@ -378,7 +379,9 @@ const ProjectPage = () => {
   );
 
   return (
-    <>
+    <ConsoleReportExportProvider
+      reportId={activeTab === 'reports' && reportsSegment === 'reports' ? resolvedReportId : undefined}
+    >
       {openPublishDialog && <PublishModal onClose={closePublishDialog} onSubmit={publishProfile} />}
       <Page
         title={projectViewTitle}
@@ -398,7 +401,7 @@ const ProjectPage = () => {
         )}
         {isDataReady && <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />}
       </Page>
-    </>
+    </ConsoleReportExportProvider>
   );
 };
 

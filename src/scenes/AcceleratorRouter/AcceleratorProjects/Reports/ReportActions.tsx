@@ -9,6 +9,7 @@ import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useLocalization, useUser } from 'src/providers';
 
+import { useConsoleReportExport } from './ConsoleReportExport';
 import ReportOptionsMenu from './ReportOptionsMenu';
 import ReportReviewButtons from './ReportReviewButtons';
 
@@ -17,7 +18,7 @@ type ReportActionsProps = {
   reportId: number;
 };
 
-const ReportActions = ({ projectId, reportId }: ReportActionsProps): JSX.Element => {
+const ReportActions = ({ projectId, reportId }: ReportActionsProps): JSX.Element | null => {
   const { strings } = useLocalization();
   const theme = useTheme();
   const { isAllowed } = useUser();
@@ -29,11 +30,16 @@ const ReportActions = ({ projectId, reportId }: ReportActionsProps): JSX.Element
   const { report } = useOneAcceleratorReport(reportId);
 
   const { remember } = useScrollRestoration(reportId, report !== undefined);
+  const exporting = useConsoleReportExport();
 
   const goToEdit = useCallback(() => {
     remember();
     goToAcceleratorProjectReportEdit(reportId, projectId);
   }, [goToAcceleratorProjectReportEdit, projectId, remember, reportId]);
+
+  if (exporting?.selection) {
+    return null;
+  }
 
   return (
     <Box display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
