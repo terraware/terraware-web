@@ -2592,7 +2592,7 @@ T0_PLANT_DENSITY_WARNING,"Provide plant densities for all of the species to be u
 T0_SET_FOR_PERMANENT_PLOTS,t0 set for Permanent Plots,
 T0_SET_FOR_TEMPORARY_PLOTS,t0 set for Temporary Plots,
 TABLE_OF_CONTENTS,Table of Contents,
-TABLE_SELECT_ALL_ROWS,Select all {0} rows.,
+TABLE_SELECT_ALL_X_ROWS,Select all {0} rows.,
 TABLE_SELECT_NONE,Clear selection.,
 TABLE_SELECTED_ROW,{0} row selected.,
 TABLE_SELECTED_ROW_ACROSS_PAGES,{0} row selected across {1} pages.,

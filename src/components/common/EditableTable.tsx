@@ -1,5 +1,6 @@
 import React, { ReactNode, useCallback } from 'react';
 
+import { AlertProps } from '@mui/material';
 import {
   EditableTableOptionsV2,
   EditableTablePropsV2,
@@ -52,10 +53,15 @@ type SharedOptions<TData extends MRT_RowData> = Pick<
   | 'autoResetPageIndex'
   | 'getRowId'
   | 'enableColumnPinning'
+  | 'enableMultiRowSelection'
+  | 'enableSelectAll'
+  | 'onRowSelectionChange'
+  | 'selectAllMode'
 > &
   Pick<
     NonNullable<EditableTableProps<TData>['tableOptions']>,
     | 'defaultColumn'
+    | 'displayColumnDefOptions'
     | 'enableGlobalFilterRankedResults'
     | 'enableGrouping'
     | 'muiTablePaperProps'
@@ -67,7 +73,17 @@ type SharedOptions<TData extends MRT_RowData> = Pick<
   Pick<
     EditableTablePropsV2<TData>,
     'muiTopToolbarProps' | 'muiTableBodyProps' | 'muiTableBodyRowProps' | 'renderEmptyRowsFallback'
-  >;
+  > & {
+    enableRowSelection?: boolean | ((row: { original: TData }) => boolean);
+    positionToolbarAlertBanner?: EditableTablePropsV2<TData>['positionToolbarAlertBanner'];
+    renderToolbarAlertBannerContent?: (
+      context: EditableTableToolbarContext<TData> & {
+        groupedAlert: ReactNode;
+        selectedAlert: ReactNode;
+      }
+    ) => ReactNode;
+    muiToolbarAlertBannerProps?: AlertProps | ((context: EditableTableToolbarContext<TData>) => AlertProps);
+  };
 
 export type SharedEditableTableProps<TData extends MRT_RowData> = Omit<
   EditableTableProps<TData>,
@@ -75,12 +91,15 @@ export type SharedEditableTableProps<TData extends MRT_RowData> = Omit<
 > &
   SharedCallbacks<TData> & {
     supportsV2: true;
+    columns: (EditableTableProps<TData>['columns'][number] &
+      Pick<EditableTablePropsV2<TData>['columns'][number], 'sortUndefined'>)[];
     tableOptions?: SharedOptions<TData>;
     renderMrtToolbarInternalActions?: (context: EditableTableToolbarContext<TData>) => React.ReactNode;
     enableFilterByColumnMenuItem?: boolean;
     enableShowAllColumnsMenuItem?: boolean;
     showColumnFiltersButton?: boolean;
     renderEmptyRowsFallback?: EditableTablePropsV2<TData>['renderEmptyRowsFallback'];
+    renderRowSelectionCheckbox?: EditableTablePropsV2<TData>['renderRowSelectionCheckbox'];
   };
 
 type SharedCallbacks<TData extends MRT_RowData> = Pick<
@@ -195,13 +214,17 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
 
   if (props.supportsV2 && useV2) {
     const {
+      defaultColumn,
       state,
       initialState,
       enableColumnPinning,
       muiTopToolbarProps,
       muiTableBodyProps,
       muiTableBodyRowProps,
+      muiToolbarAlertBannerProps,
+      positionToolbarAlertBanner,
       renderEmptyRowsFallback,
+      renderToolbarAlertBannerContent,
       onShowColumnFiltersChange,
       onShowGlobalFilterChange,
       onDensityChange,
@@ -225,15 +248,22 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
         muiTopToolbarProps={muiTopToolbarProps}
         muiTableBodyProps={muiTableBodyProps}
         muiTableBodyRowProps={muiTableBodyRowProps}
+        muiToolbarAlertBannerProps={muiToolbarAlertBannerProps}
+        positionToolbarAlertBanner={positionToolbarAlertBanner}
+        renderBottomToolbarCustomActions={undefined}
         renderEmptyRowsFallback={props.renderEmptyRowsFallback ?? renderEmptyRowsFallback}
+        renderToolbarAlertBannerContent={renderToolbarAlertBannerContent}
         tableOptions={{
           ...omit(options, [
-            'defaultColumn',
+            'displayColumnDefOptions',
             'enableGlobalFilterRankedResults',
             'enableGrouping',
             'muiTablePaperProps',
             'muiTableProps',
           ]),
+          ...(defaultColumn?.sortUndefined !== undefined && {
+            defaultColumn: { sortUndefined: defaultColumn.sortUndefined },
+          }),
           globalFilterFn: (row, columnId, value, addMeta) => {
             const cellValue = row.getValue(columnId);
             if (cellValue === null || cellValue === undefined) {
