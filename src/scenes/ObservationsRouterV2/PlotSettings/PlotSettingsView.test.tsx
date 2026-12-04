@@ -502,6 +502,8 @@ describe('Assigned Plot Settings', () => {
     picker = within(await screen.findByRole('dialog'));
     await picker.findByText('22 plots');
     const margin = picker.getByRole('textbox', { name: strings.MARGIN_OF_ERROR_PERCENT });
+    const directOption = picker.getByRole('radio', { name: strings.SET_PLOT_COUNTS_DIRECTLY });
+    expect(margin.compareDocumentPosition(directOption)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await user.clear(margin);
     await user.type(margin, '4.9');
     expect(picker.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
@@ -581,6 +583,7 @@ describe('Assigned Plot Settings', () => {
     const picker = within(await screen.findByRole('dialog'));
     expect(await picker.findByRole('radio', { name: strings.SET_PLOT_COUNTS_DIRECTLY })).toBeChecked();
     await picker.findByText('11 plots');
+    await waitFor(() => expect(picker.getByRole('button', { name: strings.SELECT_BUTTON })).toBeEnabled());
     await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
     const save = screen.getByRole('button', { name: strings.SAVE });
     expect(save).toBeDisabled();
@@ -588,18 +591,21 @@ describe('Assigned Plot Settings', () => {
 
     const editor = within(await screen.findByRole('dialog'));
     const temporary = await editor.findByRole('textbox', { name: strings.TEMPORARY_PLOTS });
-    await user.clear(temporary);
-    await user.type(temporary, '10000');
-    expect(editor.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
-    expect(editor.getByText(strings.TOTAL_PLOTS_CANNOT_EXCEED_X.replace('{0}', '10,000'))).toBeVisible();
-
     const proposed = { numPermanentPlots: 8, numTemporaryPlots: 0, expectedPrecision: 18 };
     const previews = captureRequests('post', `${settingsUrl}/preview`, {
       strata: [{ ...base, settings: [{ ...preview, proposed }] }],
     });
     await user.clear(temporary);
+    await user.type(temporary, '10000');
+    expect(editor.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
+    expect(editor.getByText(strings.TOTAL_PLOTS_CANNOT_EXCEED_X.replace('{0}', '10,000'))).toBeVisible();
+
+    await user.clear(temporary);
     await user.type(temporary, '0');
+    expect(editor.getByText('8 plots')).toBeVisible();
+    expect(editor.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
     expect(await editor.findByText(strings.EXPECTED_PRECISION_X.replace('{0}', '±18%'))).toBeVisible();
+    expect(previews).toHaveLength(1);
     await user.click(editor.getByRole('button', { name: strings.SELECT_BUTTON }));
     await user.click(save);
     const review = within(await screen.findByRole('dialog', { name: strings.REVIEW_PRECISION_CHANGES }));
