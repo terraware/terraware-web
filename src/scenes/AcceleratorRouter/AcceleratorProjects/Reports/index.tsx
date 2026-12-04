@@ -4,7 +4,6 @@ import { Navigate, Route, Routes, useParams } from 'react-router';
 import { APP_PATHS } from 'src/constants';
 import { useUser } from 'src/providers';
 
-import EditSettings from './EditSettings';
 import FunderReportPreviewV2 from './FunderReportPreviewV2';
 import PublishedFunderReportV2 from './PublishedFunderReportV2';
 import ReportEditV2 from './ReportEditV2';
@@ -18,7 +17,6 @@ const ReportsRouter = () => {
 
   return (
     <Routes>
-      <Route path='/edit' element={<EditSettings />} />
       <Route path='/indicators' element={<ReportsSegmentedView tab='settings' />} />
       <Route path='/targets' element={<ReportsSegmentedView tab='targets' />} />
       <Route

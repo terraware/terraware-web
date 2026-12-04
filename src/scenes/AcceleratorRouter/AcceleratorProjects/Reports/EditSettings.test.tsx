@@ -1,6 +1,6 @@
 import React from 'react';
-import { useLocation } from 'react-router';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
@@ -9,31 +9,16 @@ import { mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import EditSettings from './EditSettings';
 
-const Location = () => {
-  const location = useLocation();
-  return (
-    <output aria-label='Location'>
-      {location.pathname}
-      {location.search}
-    </output>
-  );
-};
-
 it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (%s)', async (mode) => {
   mockGet('/build-version.txt');
   const url = '/api/v1/accelerator/projects/7/reports/configs';
-  mockGet(url, {
-    configs:
-      mode === 'update'
-        ? [
-            {
-              reportingStartDate: '2026-01-01',
-              reportingEndDate: '2026-12-31',
-              logframeUrl: 'https://example.com/logframe',
-            },
-          ]
-        : [],
-  });
+  const config = {
+    configId: 1,
+    projectId: 7,
+    reportingStartDate: '2026-01-01',
+    reportingEndDate: '2026-12-31',
+    logframeUrl: 'https://example.com/logframe',
+  };
   let release!: () => void;
   const pending = new Promise<void>((resolve) => {
     release = resolve;
@@ -46,22 +31,25 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
       return HttpResponse.json({ status: mode === 'error' ? 'error' : 'ok' }, { status: mode === 'error' ? 500 : 200 });
     })
   );
+  const onClose = rs.fn();
   const { user, store } = renderWithProviders(
-    <>
-      <EditSettings />
-      <Location />
-    </>,
-    {
-      route: '/accelerator/projects/7/report-settings',
-      path: '/accelerator/projects/:projectId/*',
-    }
+    <EditSettings projectId={7} config={mode === 'update' ? config : undefined} onClose={onClose} />
   );
   const save = screen.getByRole('button', { name: strings.SAVE });
   const cancel = screen.getByRole('button', { name: strings.CANCEL });
-  await waitFor(() => expect(save).toBeEnabled());
   if (mode === 'update') {
     await screen.findByDisplayValue('https://example.com/logframe');
+  } else {
+    expect(save).toBeDisabled();
+    for (const [label, date] of [
+      [strings.START_DATE_REQUIRED, config.reportingStartDate],
+      [strings.END_DATE_REQUIRED, config.reportingEndDate],
+    ]) {
+      await user.click(screen.getByRole('textbox', { name: label }));
+      await user.paste(date);
+    }
   }
+  expect(save).toBeEnabled();
   await user.click(save);
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(save).toBeDisabled();
@@ -78,13 +66,9 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
         msg: strings.GENERIC_ERROR,
       })
     );
-    expect(screen.getByLabelText('Location')).toHaveTextContent('/accelerator/projects/7/report-settings');
+    expect(onClose).not.toHaveBeenCalled();
   } else {
-    await waitFor(() =>
-      expect(screen.getByLabelText('Location')).toHaveTextContent(
-        '/accelerator/projects/7?tab=reports&reportsSegment=indicators'
-      )
-    );
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   }
   expect(requests).toHaveLength(1);
 });

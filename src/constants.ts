@@ -55,7 +55,6 @@ export enum APP_PATHS {
   ACCELERATOR_PROJECT_MODULES_EDIT = '/accelerator/projects/:projectId/modules/edit',
   ACCELERATOR_PROJECT_VIEW = '/accelerator/projects/:projectId',
   ACCELERATOR_PROJECT_REPORTS = '/accelerator/projects/:projectId/reports',
-  ACCELERATOR_PROJECT_REPORTS_EDIT = '/accelerator/projects/:projectId/reports/edit',
   ACCELERATOR_PROJECT_REPORTS_VIEW = '/accelerator/projects/:projectId/reports/:reportId',
   ACCELERATOR_PROJECT_REPORTS_VIEW_EDIT = '/accelerator/projects/:projectId/reports/:reportId/edit',
   ACCELERATOR_PROJECT_SCORES = '/accelerator/projects/:projectId/scores',
