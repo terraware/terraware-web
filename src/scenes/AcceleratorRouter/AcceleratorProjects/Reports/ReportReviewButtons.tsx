@@ -1,5 +1,6 @@
 import React, { type JSX, useCallback, useEffect, useState } from 'react';
 
+import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';
 
 import { toReportReviewPayload } from 'src/components/AcceleratorReports/utils';
@@ -7,6 +8,8 @@ import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import { useLocalization, useUser } from 'src/providers';
 import { ReportReviewPayload } from 'src/queries/generated/acceleratorReports';
+import { useGetProjectQuery } from 'src/queries/generated/projects';
+import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import ApproveReportDialog from './ApproveReportDialog';
@@ -27,6 +30,8 @@ const ReportReviewButtons = ({ reportId }: ReportReviewButtonsProps): JSX.Elemen
   const [showRejectDialog, setShowRejectDialog] = useState(false);
 
   const { report } = useOneAcceleratorReport(reportId);
+  const canReview = isAllowed('UPDATE_SUBMISSION_STATUS');
+  const { currentData: projectData } = useGetProjectQuery((canReview ? report?.projectId : undefined) ?? skipToken);
 
   const { isLoading, reviewReport, reviewReportResponse } = useAcceleratorReportActions(reportId);
 
@@ -67,7 +72,7 @@ const ReportReviewButtons = ({ reportId }: ReportReviewButtonsProps): JSX.Elemen
 
   const closeRejectDialog = useCallback(() => setShowRejectDialog(false), []);
 
-  if (!isAllowed('UPDATE_SUBMISSION_STATUS')) {
+  if (!canReview || !isReportingPartner(projectData?.project.phase)) {
     return null;
   }
 
