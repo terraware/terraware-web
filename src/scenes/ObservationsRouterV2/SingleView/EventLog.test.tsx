@@ -48,6 +48,7 @@ const mediaEvent = (
   action: EventLogEntryPayload['action'] = { type: 'Created', fields: [] },
   isOriginal = false
 ): EventLogEntryPayload => ({
+  eventId: 1,
   action,
   subject: {
     type: 'ObservationPlotMedia',
@@ -116,7 +117,8 @@ const speciesCountEvent = (
   changedTo: string,
   timestamp: string
 ): EventLogEntryPayload => ({
-  action: { type: 'FieldUpdated', fieldName, changedFrom: [changedFrom], changedTo: [changedTo] },
+  eventId: 1,
+  action: { type: 'FieldUpdated', fieldKey: fieldName, fieldName, changedFrom: [changedFrom], changedTo: [changedTo] },
   subject: {
     type: 'MonitoringSpecies',
     scientificName: speciesName,
@@ -316,8 +318,10 @@ describe('Observation EventLog trees and shrubs', () => {
   })[])('identifies $fullText when its $fieldName changes', async ({ fieldName, expectedLabel, ...subject }) => {
     await renderHistory([
       {
+        eventId: 1,
         action: {
           type: 'FieldUpdated',
+          fieldKey: fieldName,
           fieldName,
           changedFrom: ['1,500'],
           changedTo: ['1,499'],
@@ -476,6 +480,7 @@ const createdEvent = (
   subject: EventLogEntryPayload['subject'],
   timestamp = '2026-06-15T12:00:00Z'
 ): EventLogEntryPayload => ({
+  eventId: 1,
   action: { type: 'Created', fields: [] },
   subject,
   timestamp,
@@ -508,6 +513,7 @@ const deletedEvent = (
   subject: EventLogEntryPayload['subject'],
   timestamp = '2026-06-15T12:00:00Z'
 ): EventLogEntryPayload => ({
+  eventId: 1,
   action: { type: 'Deleted' },
   subject,
   timestamp,
