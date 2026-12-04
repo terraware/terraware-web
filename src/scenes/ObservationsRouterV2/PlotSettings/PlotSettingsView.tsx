@@ -23,14 +23,21 @@ const PlotSettingsView = () => {
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
-  const [perStratumSiteId, setPerStratumSiteId] = useState<number>();
-  const perStratum = perStratumSiteId === siteId;
+  const [scope, setScope] = useState<{ siteId: number; perStratum: boolean }>();
+  const hasOverrides = settings?.strata.some((stratum) =>
+    stratum.settings.some(
+      (setting) =>
+        setting.mode !== 'Precision Level' || setting.plotPrecisionLevel !== settings.defaultPlotPrecisionLevel
+    )
+  );
+  const perStratum = scope?.siteId === siteId ? scope.perStratum : !!hasOverrides;
   const [editor, setEditor] = useState<{ siteId: number; stratumId?: number }>();
   const activeEditor = editor?.siteId === siteId ? editor : undefined;
   const [draft, setDraft] = useState<{ siteId: number; level: PlotPrecisionLevel }>();
   const [stratumDraft, setStratumDraft] = useState<{ siteId: number; edits: Record<number, PlotPrecisionSelection> }>();
   const [reviewingSiteId, setReviewingSiteId] = useState<number>();
   const level = draft?.siteId === siteId ? draft.level : undefined;
+  const siteLevel = level ?? settings?.defaultPlotPrecisionLevel;
   const edits = stratumDraft?.siteId === siteId ? stratumDraft.edits : undefined;
   const editedStratum = settings?.strata.find(({ stratumId }) => stratumId === activeEditor?.stratumId);
   const stratumChanges = settings?.strata.flatMap(({ stratumId, settings: saved }) => {
@@ -43,15 +50,15 @@ const PlotSettingsView = () => {
       : [];
   });
   const siteChange: PreviewPlotSettingsApiArg | undefined =
-    settings && level
+    settings && siteLevel && (siteLevel !== settings.defaultPlotPrecisionLevel || hasOverrides)
       ? {
           id: siteId,
           updatePlotSettingsRequestPayload: {
-            defaultPlotPrecisionLevel: level,
+            defaultPlotPrecisionLevel: siteLevel,
             strata: settings.strata.map(({ stratumId }) => ({
               stratumId,
               mode: 'Precision Level',
-              plotPrecisionLevel: level,
+              plotPrecisionLevel: siteLevel,
             })),
           },
         }
@@ -67,17 +74,10 @@ const PlotSettingsView = () => {
         }
       : undefined
     : siteChange;
-  const hasSiteChanges =
-    !!settings &&
-    level !== undefined &&
-    (level !== settings.defaultPlotPrecisionLevel ||
-      settings.strata.some((stratum) =>
-        stratum.settings.some((setting) => setting.mode !== 'Precision Level' || setting.plotPrecisionLevel !== level)
-      ));
-  const hasChanges = perStratum ? !!change : hasSiteChanges;
+  const hasChanges = !!change;
   const changeScope = useCallback(
     (_event: React.ChangeEvent<HTMLInputElement>, value: string) =>
-      setPerStratumSiteId(value === 'stratum' ? siteId : undefined),
+      setScope({ siteId, perStratum: value === 'stratum' }),
     [siteId]
   );
   const openEditor = useCallback(() => setEditor({ siteId }), [siteId]);
@@ -98,6 +98,7 @@ const PlotSettingsView = () => {
   const openReview = useCallback(() => setReviewingSiteId(siteId), [siteId]);
   const closeReview = useCallback(() => setReviewingSiteId(undefined), []);
   const discard = useCallback(() => {
+    setScope(undefined);
     setDraft(undefined);
     setStratumDraft(undefined);
   }, []);
@@ -107,7 +108,7 @@ const PlotSettingsView = () => {
     (selectedOrganization?.role === 'Admin' || selectedOrganization?.role === 'Owner');
   const markSubmitted = useTrackModalAbandonment(
     'plot_precision_edit',
-    canEdit && (!!activeEditor || hasSiteChanges || !!stratumChanges?.length)
+    canEdit && (!!activeEditor || hasChanges || !!stratumChanges?.length || (level !== undefined && !!siteChange))
   );
   const finishSave = useCallback(() => {
     markSubmitted();
@@ -220,7 +221,7 @@ const PlotSettingsView = () => {
             {canEdit && change && reviewingSiteId === siteId && (
               <PlotPrecisionReview
                 change={change}
-                siteWideLevel={perStratum ? undefined : level}
+                siteWideLevel={perStratum ? undefined : siteLevel}
                 settings={settings}
                 onClose={closeReview}
                 onSave={finishSave}
