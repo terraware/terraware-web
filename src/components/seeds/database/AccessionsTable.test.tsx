@@ -47,6 +47,35 @@ beforeEach(() => {
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
 });
 
+describe('AccessionsTable range filters restored from storage', () => {
+  const columnFiltersKey = `${TABLES.accessions.storageKey}_columnFilters`;
+
+  afterEach(() => {
+    localStorage.removeItem(columnFiltersKey);
+  });
+
+  it('opens in MRT after saving a V2 collection date range', () => {
+    localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'collectedTime', value: ['2026-03-01', ''] }]));
+
+    renderTable([
+      buildRow({ collectedTime: '2026-03-10T12:00:00Z' }),
+      buildRow({ id: '2', accessionNumber: 'ACC-002', collectedTime: '2026-02-25T12:00:00Z' }),
+    ]);
+
+    expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
+  });
+
+  it('shows accessions without a count when the stored MRT range was cleared', () => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2');
+    localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'estimatedCount', value: ['', ''] }]));
+
+    renderTable([buildRow()]);
+
+    expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+  });
+});
+
 describe('AccessionsTable saved page', () => {
   const pageIndexKey = 'accessions-database-table-pageIndex';
   const pageSizeKey = 'accessions-database-table-pageSize';

@@ -35,6 +35,7 @@ import { TABLES } from 'src/types/Tables';
 import { makeCsv } from 'src/utils/csv';
 import { getDateTimeDisplayValue } from 'src/utils/dateFormatter';
 import { getAllSeedBanks } from 'src/utils/organization';
+import { normalizeDateFilterBounds, removeEmptyRangeFilters } from 'src/utils/tableColumnFilters';
 import { exactMultiSelectFilterFn, makeDateRangeFilterFn } from 'src/utils/tableFilters';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useNumberFormatter } from 'src/utils/useNumberFormatter';
@@ -43,6 +44,26 @@ import useStateLocation, { getLocation } from 'src/utils/useStateLocation';
 import { useLocationTimeZone } from 'src/utils/useTimeZoneUtils';
 
 const TABLE = TABLES.accessions;
+
+const normalizeDateBounds = normalizeDateFilterBounds('collectedTime', 'receivedDate');
+const removeEmptyRanges = removeEmptyRangeFilters(
+  'ageMonths',
+  'ageYears',
+  'totalWithdrawnCount',
+  'totalWithdrawnWeightMilligrams',
+  'totalWithdrawnWeightGrams',
+  'totalWithdrawnWeightKilograms',
+  'totalWithdrawnWeightOunces',
+  'totalWithdrawnWeightPounds',
+  'totalViabilityPercent',
+  'estimatedWeightMilligrams',
+  'estimatedWeightGrams',
+  'estimatedWeightKilograms',
+  'estimatedWeightOunces',
+  'estimatedWeightPounds',
+  'estimatedCount'
+);
+const normalizeColumnFilters = (filters: MRT_ColumnFiltersState) => removeEmptyRanges(normalizeDateBounds(filters));
 
 const DEFAULT_VISIBLE_COLUMNS = [
   'accessionNumber',
@@ -263,6 +284,7 @@ export default function AccessionsTable({
     defaultSorting: [{ id: 'accessionNumber', desc: false }],
     persistedMultiSelectColumnIds: ['facility_name', 'project_name', 'state', 'subLocation_name', 'speciesName'],
     persistFilters: true,
+    normalizeColumnFilters,
     persistSorting: true,
     persistPageIndex: { isLoading: isFetching || !searchResults },
   });
