@@ -24,11 +24,12 @@ const endDateTheme = (theme: Theme) =>
 
 type EditSettingsProps = {
   config?: ExistingAcceleratorReportConfigPayload;
+  dateOnly?: boolean;
   onClose: () => void;
   projectId: number;
 };
 
-export default function EditSettings({ config, onClose, projectId }: EditSettingsProps): JSX.Element {
+export default function EditSettings({ config, dateOnly, onClose, projectId }: EditSettingsProps): JSX.Element {
   const { strings } = useLocalization();
   const snackbar = useSnackbar();
   const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
@@ -103,7 +104,13 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
       open={true}
       size='medium'
       title={confirmDateChange ? strings.CHANGE_REPORT_DATES : strings.EDIT_SETTINGS}
-      message={confirmDateChange ? strings.CHANGE_REPORT_DATES_WARNING : undefined}
+      message={
+        confirmDateChange
+          ? dateOnly
+            ? strings.CHANGE_NON_PARTNER_REPORT_DATES_WARNING
+            : strings.CHANGE_REPORT_DATES_WARNING
+          : undefined
+      }
       leftButton={<span />}
       rightButtons={[
         <Button
@@ -148,15 +155,17 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
               />
             </ThemeProvider>
           </Grid>
-          <Grid size={12}>
-            <TextField
-              id='logframe'
-              label={strings.LOG_FRAME_AND_ME_PLAN_URL}
-              type='text'
-              onChange={onChangeCallback('logframeUrl')}
-              value={newConfig.logframeUrl}
-            />
-          </Grid>
+          {!dateOnly && (
+            <Grid size={12}>
+              <TextField
+                id='logframe'
+                label={strings.LOG_FRAME_AND_ME_PLAN_URL}
+                type='text'
+                onChange={onChangeCallback('logframeUrl')}
+                value={newConfig.logframeUrl}
+              />
+            </Grid>
+          )}
         </Grid>
       )}
     </DialogBox>

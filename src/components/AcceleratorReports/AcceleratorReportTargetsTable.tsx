@@ -46,14 +46,20 @@ type RowIndicator = {
   [key: string]: string | number | undefined;
 };
 
-export default function AcceleratorReportTargetsTable(): JSX.Element {
+export default function AcceleratorReportTargetsTable({
+  reportingProjectId,
+}: {
+  reportingProjectId?: number;
+}): JSX.Element {
   const { isAcceleratorRoute } = useAcceleratorConsole();
   const { currentAcceleratorProject } = useParticipantData();
   const { isAllowed } = useUser();
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const pathParams = useParams<{ projectId: string }>();
-  const projectId = isAcceleratorRoute ? Number(pathParams.projectId) : currentAcceleratorProject?.id;
+  const projectId = isAcceleratorRoute
+    ? Number(pathParams.projectId)
+    : (reportingProjectId ?? currentAcceleratorProject?.id);
   const snackbar = useSnackbar();
 
   const [getReportsYears, getReportsYearsResponse] = useLazyGetAcceleratorReportYearsQuery();
