@@ -167,7 +167,7 @@ describe('Assigned Plot Settings', () => {
     expect(dialog.getByRole('radio', { name: strings.HIGH })).toBeChecked();
     expect(dialog.getByText('24 plots')).toBeInTheDocument();
     expect(dialog.getByText(strings.CLOSE_TO_THE_STANDARD_TERRAFORMATION_USES_FOR_ITS_CARBON_PROJECTS)).toBeVisible();
-    expect(dialog.getByText(/Pond Conversion.*within about 14%.*using 18 plots/)).toBeVisible();
+    expect(dialog.queryByText(/usually be within/)).not.toBeInTheDocument();
     await user.click(dialog.getByText(strings.HOW_WE_CALCULATE_THIS));
     expect(dialog.getByText(strings.WHY_PLOT_COUNT_MATTERS)).toBeVisible();
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
@@ -234,7 +234,7 @@ describe('Assigned Plot Settings', () => {
     expect(save).toBeDisabled();
     expect(screen.getByText(strings.MEDIUM)).toBeVisible();
     await user.click(screen.getByRole('radio', { name: strings.SITE_WIDE_DEFAULT }));
-    await user.click(edit);
+    await user.click(screen.getByRole('button', { name: strings.EDIT_PRECISION }));
     const picker = within(await screen.findByRole('dialog'));
     await user.click(await picker.findByRole('radio', { name: strings.HIGH }));
     await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
@@ -308,8 +308,10 @@ describe('Assigned Plot Settings', () => {
     expect(perStratum).toBeChecked();
     expect(save).toBeDisabled();
     const scopeCards = within(screen.getByRole('radiogroup', { name: strings.PRECISION }));
+    expect(scopeCards.queryByRole('button', { name: strings.EDIT_PRECISION })).not.toBeInTheDocument();
     await user.click(scopeCards.getByText(siteName));
     expect(siteWide).toBeChecked();
+    expect(scopeCards.getByRole('button', { name: strings.EDIT_PRECISION })).toBeVisible();
     expect(save).toBeEnabled();
     await user.click(scopeCards.getByText(strings.SET_PRECISION_INDIVIDUALLY));
     expect(perStratum).toBeChecked();
@@ -371,7 +373,9 @@ describe('Assigned Plot Settings', () => {
             observationType: 'Monitoring',
             current,
             proposed: index === 0 ? changed : current,
-            precisionLevels: [{ plotPrecisionLevel: 'High', counts: index === 0 ? changed : null }],
+            precisionLevels: [
+              { plotPrecisionLevel: 'High', counts: index === 0 ? { ...changed, expectedPrecision: 14 } : null },
+            ],
           },
         ],
       })),
@@ -387,6 +391,11 @@ describe('Assigned Plot Settings', () => {
     );
     await user.click(await picker.findByRole('radio', { name: strings.HIGH }));
     expect(picker.getByText('25 plots')).toBeVisible();
+    expect(picker.getByText(/Pond Conversion.*within about 14%.*using 25 plots/)).toBeVisible();
+    const calculation = picker.getByText(strings.HOW_WE_CALCULATE_THIS);
+    expect(calculation.closest('details')).not.toHaveAttribute('open');
+    await user.click(calculation);
+    expect(picker.getByText(strings.WHY_PLOT_COUNT_MATTERS)).toBeVisible();
     await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
     expect(edited.getByText('25')).toBeVisible();
     expect(untouched.getByText('11')).toBeVisible();

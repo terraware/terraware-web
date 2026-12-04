@@ -171,23 +171,24 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
                     <Typography component='span' display='block'>
                       {descriptions[option]}
                     </Typography>
-                    {strata.map(({ stratumId: rowId, name: rowName, counts }) => {
-                      const expected = counts?.expectedPrecision;
-                      if (!hasPlotCounts(counts) || typeof expected !== 'number') {
-                        return null;
-                      }
-                      const rowPlotCount = counts.numPermanentPlots + counts.numTemporaryPlots;
-                      return rowPlotCount > 1 ? (
-                        <Typography component='span' display='block' key={rowId}>
-                          {strings.formatString(
-                            strings.FOR_X_DENSITY_ESTIMATE_WILL_USUALLY_BE_WITHIN_Y_USING_Z_PLOTS,
-                            rowName,
-                            percent.format(expected / 100),
-                            rowPlotCount.toLocaleString(locale)
-                          )}
-                        </Typography>
-                      ) : null;
-                    })}
+                    {stratumId !== undefined &&
+                      strata.map(({ stratumId: rowId, name: rowName, counts }) => {
+                        const expected = counts?.expectedPrecision;
+                        if (!hasPlotCounts(counts) || typeof expected !== 'number') {
+                          return null;
+                        }
+                        const rowPlotCount = counts.numPermanentPlots + counts.numTemporaryPlots;
+                        return rowPlotCount > 1 ? (
+                          <Typography component='span' display='block' key={rowId}>
+                            {strings.formatString(
+                              strings.FOR_X_DENSITY_ESTIMATE_WILL_USUALLY_BE_WITHIN_Y_USING_Z_PLOTS,
+                              rowName,
+                              percent.format(expected / 100),
+                              rowPlotCount.toLocaleString(locale)
+                            )}
+                          </Typography>
+                        ) : null;
+                      })}
                   </Box>
                 </Box>
                 {selected && (
