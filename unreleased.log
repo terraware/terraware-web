@@ -1,3 +1,5 @@
+22b011ba Stop sending assignPlots when scheduling observations (#7422)
+0f9e3c2a Remove stale playcanvas entry from yarn.lock (#7423)
 32172aa4 Ignore test type errors in dev server type checking (#7421)
 72799767 Sync event log types and fixtures with the API (#7416)
 89d6bff5 SW-9407 Restore rescheduling for active observations (#7411)
