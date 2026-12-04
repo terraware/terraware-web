@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect, useState } from 'react';
+import React, { type JSX, useCallback, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Divider, Grid, useTheme } from '@mui/material';
@@ -7,6 +7,7 @@ import { Dropdown } from '@terraware/web-components';
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
 import Button from 'src/components/common/button/Button';
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
 import {
   ExistingProjectIndicatorPayload,
@@ -23,6 +24,7 @@ import {
 } from './EditCommonIndicatorModal';
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { useTrackIndicatorUpdate } from './reportAnalytics';
 
 export interface EditProjectIndicatorModalProps {
   onClose: () => void;
@@ -42,32 +44,43 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
   const [validate, setValidate] = useState(false);
   const fieldTooltip = useIndicatorFieldTooltip();
 
-  const [updateProjectIndicator, updateProjectIndicatorResponse] = useUpdateProjectSpecificIndicatorMutation();
+  const [updateProjectIndicator] = useUpdateProjectSpecificIndicatorMutation();
+  const markSubmitted = useTrackModalAbandonment('indicator_project_specific_edit', true);
+  const trackUpdate = useTrackIndicatorUpdate(projectId, isParticipant, 'project_specific');
   const [record, , , onChangeCallback] = useForm<ExistingProjectIndicatorPayload>(projectIndicator);
 
-  useEffect(() => {
-    if (updateProjectIndicatorResponse.isError) {
-      snackbar.toastError();
-    } else if (updateProjectIndicatorResponse.isSuccess) {
-      onClose();
-      snackbar.toastSuccess(strings.PROJECT_INDICATOR_SAVED);
-    }
-  }, [updateProjectIndicatorResponse, snackbar, onClose, strings.PROJECT_INDICATOR_SAVED]);
-
-  const save = useCallback(() => {
+  const save = useCallback(async () => {
     if (!record.name) {
       setValidate(true);
       return;
     }
 
-    void updateProjectIndicator({
+    const indicator = { ...record, refId: record.refId?.trim() ? record.refId : undefined };
+    const result = await updateProjectIndicator({
       projectId,
       indicatorId: projectIndicator.id,
-      updateProjectIndicatorRequestPayload: {
-        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
-      },
+      updateProjectIndicatorRequestPayload: { indicator },
     });
-  }, [projectId, projectIndicator.id, record, updateProjectIndicator]);
+    if ('error' in result) {
+      snackbar.toastError();
+    } else {
+      markSubmitted();
+      trackUpdate(projectIndicator, indicator);
+      onClose();
+      snackbar.toastSuccess(strings.PROJECT_INDICATOR_SAVED);
+    }
+  }, [
+    projectId,
+    projectIndicator,
+    record,
+    updateProjectIndicator,
+    snackbar,
+    markSubmitted,
+    trackUpdate,
+    onClose,
+    strings.PROJECT_INDICATOR_SAVED,
+  ]);
+  const onSave = useCallback(() => void save(), [save]);
 
   return (
     <DialogBox
@@ -84,7 +97,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
           priority='secondary'
           key='button-1'
         />,
-        <Button id='save' onClick={save} label={strings.SAVE} key='button-2' />,
+        <Button id='save' onClick={onSave} label={strings.SAVE} key='button-2' />,
       ]}
       scrolled
     >
