@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { findObservablePlantingSite, scheduleObservation } from '../../utils/observationUtils';
 import { changeToSuperAdmin } from '../../utils/userUtils';
 import { openNavItem, selectOrg, waitFor } from '../../utils/utils';
 
@@ -41,26 +42,28 @@ test.describe('ObservationsTests', () => {
   });
 
   test('Reschedule Observation', async ({ page }, testInfo) => {
+    const { plantingSiteId, substratumIds } = await findObservablePlantingSite(page.request);
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() + 7);
+    const observationId = await scheduleObservation(page.request, { plantingSiteId, substratumIds, startDate });
     await openNavItem(page, 'Plantings', 'Observations');
 
-    // open the scheduled observations flyout and its overdue section
     await page.locator('#scheduled-observations').click();
-    await page.locator('button[aria-expanded]', { hasText: 'Overdue' }).click();
-
-    // click reschedule on the first overdue observation
-    await page.locator('#scheduled-observations-overdue').getByText('Reschedule', { exact: true }).first().click();
+    await page
+      .locator(`#scheduled-observation-${observationId}`)
+      .getByRole('button', { name: 'Reschedule', exact: true })
+      .click();
 
     await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
 
-    // update observation start date (today)
-    await page.getByLabel('Start Date', { exact: true }).fill(new Date().toISOString().split('T')[0]);
+    // Move the observation one week later.
+    startDate.setDate(startDate.getDate() + 7);
+    await page.getByLabel('Start Date', { exact: true }).fill(startDate.toISOString().split('T')[0]);
 
-    // enter observation end date (today + 30 days)
-    const futureDate = new Date();
-    futureDate.setDate(futureDate.getDate() + 30);
-    const futureDateFormatted = futureDate.toISOString().split('T')[0];
-    await page.getByLabel('End Date', { exact: true }).fill(futureDateFormatted);
+    const endDate = new Date(startDate);
+    endDate.setDate(endDate.getDate() + 30);
+    await page.getByLabel('End Date', { exact: true }).fill(endDate.toISOString().split('T')[0]);
 
     // save
     await page.getByRole('button', { name: 'Save' }).click();
@@ -72,25 +75,17 @@ test.describe('ObservationsTests', () => {
   test('End Observation', async ({ page }, testInfo) => {
     await openNavItem(page, 'Plantings', 'Observations');
 
-    // show only overdue observations
-    await page.locator('#toggle-observation-filters').click();
-    await page.locator('#status-filter').click();
-    await page.locator('li.select-value', { hasText: 'Overdue' }).click();
-    await waitFor(page, '#row1');
+    await page.locator('#scheduled-observations').click();
+    await page.getByRole('button', { name: /^Overdue/ }).click();
+    const overdue = page.locator('#scheduled-observations-overdue');
+    const endObservation = overdue.getByRole('button', { name: 'End Observation', exact: true }).first();
+    await expect(endObservation).toBeVisible();
+    await expect(overdue.getByRole('button', { name: 'Reschedule', exact: true })).toHaveCount(0);
+    await endObservation.click();
 
-    // open action menu
-    await page.locator('#row1').getByLabel('More Options').getByRole('button').click();
+    const dialog = page.getByRole('dialog', { name: 'End Observation', exact: true });
+    await dialog.getByRole('button', { name: 'End Observation', exact: true }).click();
 
-    // click reschedule
-    await page.getByRole('menuitem', { name: 'End Observation' }).click();
-
-    // wait for save button to load
-    await waitFor(page, '#end-observation-confirm');
-
-    // save
-    await page.locator('#end-observation-confirm').click();
-
-    // wait for success toast message
-    await waitFor(page, '#snackbar p:has-text("observation has been ended")');
+    await expect(page.locator('#snackbar')).toContainText(/observation has been (ended|deleted)/);
   });
 });

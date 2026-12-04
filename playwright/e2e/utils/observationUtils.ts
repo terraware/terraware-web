@@ -71,9 +71,12 @@ export const getFirstKnownSpeciesId = async (
 
 export const scheduleObservation = async (
   request: APIRequestContext,
-  { plantingSiteId, substratumIds }: { plantingSiteId: number; substratumIds: number[] }
+  {
+    plantingSiteId,
+    substratumIds,
+    startDate = new Date(),
+  }: { plantingSiteId: number; substratumIds: number[]; startDate?: Date }
 ): Promise<number> => {
-  const startDate = new Date();
   const endDate = new Date(startDate);
   endDate.setDate(endDate.getDate() + 30);
 

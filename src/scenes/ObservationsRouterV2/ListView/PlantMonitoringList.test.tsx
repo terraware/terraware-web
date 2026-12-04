@@ -408,7 +408,7 @@ describe('PlantMonitoringList', () => {
     expect(within(menu).getAllByLabelText(strings.EXPORT_LOCATIONS_DISABLED_TOOLTIP)).toHaveLength(2);
   });
 
-  it('stops completed observations from being ended in a language other than English', async () => {
+  it('still allows exporting completed observations in a language other than English', async () => {
     const { user } = renderList(
       {},
       {
@@ -419,18 +419,15 @@ describe('PlantMonitoringList', () => {
 
     const menu = await openRowMenu(user, /2026/);
 
-    expect(within(menu).getByRole('menuitem', { name: strings.END_OBSERVATION })).toHaveAttribute(
-      'aria-disabled',
-      'true'
-    );
     expect(within(menu).getByRole('menuitem', { name: EXPORT_LOCATIONS_CSV() })).not.toHaveAttribute('aria-disabled');
   });
 
-  it('does not offer rescheduling from the row menu', async () => {
+  it('does not offer scheduling actions from the row menu', async () => {
     const { user } = renderList({});
 
     const menu = await openRowMenu(user, PLANT_ROW);
 
     expect(within(menu).queryByRole('menuitem', { name: strings.RESCHEDULE })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitem', { name: strings.END_OBSERVATION })).not.toBeInTheDocument();
   });
 });
