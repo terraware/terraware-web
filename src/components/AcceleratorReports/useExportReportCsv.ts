@@ -3,6 +3,11 @@ import { useCallback, useMemo } from 'react';
 import { ColumnHeader } from 'export-to-csv';
 
 import {
+  ReportExportSelection,
+  getExportProgressIndicators,
+  includesReportExportSection,
+} from 'src/components/AcceleratorReports/reportExportSelection';
+import {
   IndicatorCategory,
   IndicatorClass,
   IndicatorLevel,
@@ -50,6 +55,7 @@ export type ReportCsvParams = {
   indicators: ProgressIndicator[];
   projectName?: string;
   report: AcceleratorReportPayload | PublishedReportPayload;
+  selection?: ReportExportSelection;
 };
 
 /**
@@ -78,7 +84,6 @@ export type ReportCsvField =
   | 'feedback'
   | 'financialSummaries'
   | 'highlights'
-  | 'internalComment'
   | 'project'
   | 'report'
   | 'startDate'
@@ -91,7 +96,7 @@ export type ReportCsvRow = { field: ReportCsvField; value: ReportCsvValue };
  * The report as a single-record sheet, so its long-form narrative fields stay readable in a
  * spreadsheet. Fields the audience cannot see on screen are left out entirely.
  */
-export const makeReportCsvRows = ({ audience, projectName, report }: ReportCsvParams): ReportCsvRow[] => {
+export const makeReportCsvRows = ({ audience, projectName, report, selection }: ReportCsvParams): ReportCsvRow[] => {
   const acceleratorReport = isAcceleratorReport(report) ? report : undefined;
   // the funder-facing views never show the working report's review state, even when rendering one
   const reviewFields = audience !== 'funder' ? acceleratorReport : undefined;
@@ -109,13 +114,12 @@ export const makeReportCsvRows = ({ audience, projectName, report }: ReportCsvPa
           },
         ]
       : []),
-    { field: 'highlights' as const, value: report.highlights },
-    { field: 'financialSummaries' as const, value: report.financialSummaries },
-    { field: 'additionalComments' as const, value: report.additionalComments },
-    ...(reviewFields ? [{ field: 'feedback' as const, value: reviewFields.feedback }] : []),
-    ...(audience === 'console' && acceleratorReport
+    ...(['highlights', 'financialSummaries', 'additionalComments'] as const)
+      .filter((section) => includesReportExportSection(selection, section))
+      .map((section) => ({ field: section, value: report[section] })),
+    ...(!selection && reviewFields ? [{ field: 'feedback' as const, value: reviewFields.feedback }] : []),
+    ...(!selection && audience === 'console' && acceleratorReport
       ? [
-          { field: 'internalComment' as const, value: acceleratorReport.internalComment },
           {
             field: 'unpublishedChanges' as const,
             value: { kind: 'reportSections' as const, value: acceleratorReport.unpublishedProperties },
@@ -201,8 +205,8 @@ const indicatorNumber = (value: number | undefined, precision: number | undefine
 };
 
 /** One row per indicator, in the order the progress section renders them. */
-export const makeIndicatorCsvRows = ({ indicators }: ReportCsvParams): IndicatorCsvRow[] =>
-  indicators.map((indicator) => {
+export const makeIndicatorCsvRows = ({ indicators, selection }: ReportCsvParams): IndicatorCsvRow[] =>
+  getExportProgressIndicators(indicators, selection).map((indicator) => {
     const asNumber = (value?: number) => indicatorNumber(value, indicator.precision);
 
     const quarterValues = Object.fromEntries(
@@ -242,12 +246,14 @@ export type ExportAcceleratorReportParams = {
   /** the deal name in the console, the project name for a participant */
   projectName?: string;
   reportId: number;
+  selection?: ReportExportSelection;
 };
 
 export type ExportFunderReportParams = {
   /** the published report endpoint is project scoped, so it takes the project as well as the report */
   projectId: number;
   reportId: number;
+  selection?: ReportExportSelection;
 };
 
 /**
@@ -322,7 +328,6 @@ const useExportReportCsv = () => {
       feedback: strings.FEEDBACK,
       financialSummaries: strings.FINANCIAL_SUMMARIES,
       highlights: strings.HIGHLIGHTS,
-      internalComment: strings.INTERNAL_COMMENT,
       project: strings.PROJECT,
       report: strings.REPORT,
       startDate: strings.START_DATE,
@@ -402,24 +407,34 @@ const useExportReportCsv = () => {
               reportRows as CsvData[]
             ),
           },
-          {
-            fileName: `${strings.ACHIEVEMENTS}.csv`,
-            content: makeCsv(
-              [{ key: 'achievement', displayLabel: strings.ACHIEVEMENT }],
-              makeAchievementCsvRows(params)
-            ),
-          },
-          {
-            fileName: `${strings.CHALLENGES_AND_MITIGATION_PLAN}.csv`,
-            content: makeCsv(
-              [
-                { key: 'challenge', displayLabel: strings.CHALLENGE },
-                { key: 'mitigationPlan', displayLabel: strings.MITIGATION_PLAN },
-              ],
-              makeChallengeCsvRows(params)
-            ),
-          },
-          { fileName: `${strings.INDICATORS}.csv`, content: makeIndicatorsCsv(params) },
+          ...(includesReportExportSection(params.selection, 'achievements')
+            ? [
+                {
+                  fileName: `${strings.ACHIEVEMENTS}.csv`,
+                  content: makeCsv(
+                    [{ key: 'achievement', displayLabel: strings.ACHIEVEMENT }],
+                    makeAchievementCsvRows(params)
+                  ),
+                },
+              ]
+            : []),
+          ...(includesReportExportSection(params.selection, 'challenges')
+            ? [
+                {
+                  fileName: `${strings.CHALLENGES_AND_MITIGATION_PLAN}.csv`,
+                  content: makeCsv(
+                    [
+                      { key: 'challenge', displayLabel: strings.CHALLENGE },
+                      { key: 'mitigationPlan', displayLabel: strings.MITIGATION_PLAN },
+                    ],
+                    makeChallengeCsvRows(params)
+                  ),
+                },
+              ]
+            : []),
+          ...(includesReportExportSection(params.selection, 'progress')
+            ? [{ fileName: `${strings.INDICATORS}.csv`, content: makeIndicatorsCsv(params) }]
+            : []),
         ],
       });
     },
@@ -427,7 +442,7 @@ const useExportReportCsv = () => {
   );
 
   const exportAcceleratorReport = useCallback(
-    async ({ projectName, reportId }: ExportAcceleratorReportParams) => {
+    async ({ projectName, reportId, selection }: ExportAcceleratorReportParams) => {
       try {
         const { report } = await getAcceleratorReport({ reportId, includeIndicators: true }, true).unwrap();
 
@@ -436,23 +451,26 @@ const useExportReportCsv = () => {
           indicators: getProgressIndicators(report),
           projectName,
           report,
+          selection,
         });
+        return true;
       } catch {
         snackbar.toastError();
+        return false;
       }
     },
     [downloadCsvZip, getAcceleratorReport, isAcceleratorRoute, snackbar]
   );
 
   const exportFunderReport = useCallback(
-    async ({ projectId, reportId }: ExportFunderReportParams) => {
+    async ({ projectId, reportId, selection }: ExportFunderReportParams) => {
       try {
         const { reports } = await listPublishedReports(projectId, true).unwrap();
         const report = reports.find((publishedReport) => publishedReport.reportId === reportId);
 
         if (report === undefined) {
           snackbar.toastError();
-          return;
+          return false;
         }
 
         await downloadCsvZip({
@@ -460,9 +478,12 @@ const useExportReportCsv = () => {
           indicators: getPublishedProgressIndicators(report),
           projectName: report.projectName,
           report,
+          selection,
         });
+        return true;
       } catch {
         snackbar.toastError();
+        return false;
       }
     },
     [downloadCsvZip, listPublishedReports, snackbar]
