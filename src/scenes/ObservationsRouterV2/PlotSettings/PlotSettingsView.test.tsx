@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router';
 
 import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw/http';
 
 import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';
@@ -15,6 +16,7 @@ import {
   mockGet,
   mockPost,
   renderWithProviders,
+  server,
 } from 'src/test-utils';
 import { Organization } from 'src/types/Organization';
 
@@ -445,13 +447,27 @@ describe('Assigned Plot Settings', () => {
     const proposed = { numPermanentPlots: 16, numTemporaryPlots: 6, expectedPrecision: 14 };
     const preview = { observationType: 'Monitoring', current, precisionLevels: [], proposed };
     const response = { strata: [{ ...base, settings: [preview] }] };
-    mockPost(`${settingsUrl}/preview`, response);
+    const pendingPreview = Promise.withResolvers<void>();
+    server.use(
+      http.post(`${settingsUrl}/preview`, async ({ request }) => {
+        const body = (await request.json()) as { strata?: unknown[] };
+        if (body.strata?.length) {
+          await pendingPreview.promise;
+        }
+        return HttpResponse.json({ status: 'ok', ...response });
+      })
+    );
     const { user } = renderFlow(settingsPath, 'Admin');
     await user.click(await screen.findByRole('radio', { name: strings.EDIT_PER_STRATUM }));
     const row = within(screen.getByRole('row', { name: new RegExp(stratum.name) }));
     await user.click(row.getByRole('button', { name: strings.EDIT_PRECISION }));
     let picker = within(await screen.findByRole('dialog'));
     expect(await picker.findByRole('radio', { name: strings.CUSTOM_STATISTICAL_INPUTS })).toBeChecked();
+    try {
+      expect(await picker.findByRole('progressbar', { name: strings.LOADING })).toBeVisible();
+    } finally {
+      pendingPreview.resolve();
+    }
     expect(await picker.findByText('22 plots')).toBeVisible();
     const hint = strings.formatString(strings.LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS, '21.5', '15.7', '35.4', '10');
     expect(picker.getByText(hint.toString(), { exact: false })).toBeVisible();
