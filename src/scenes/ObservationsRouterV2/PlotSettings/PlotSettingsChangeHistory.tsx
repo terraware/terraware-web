@@ -22,8 +22,6 @@ import { formatExpectedPrecision, percentFormatter, roundEventPercent } from './
 
 const recommendationWidths = [260, 244, 244];
 const recommendationGap = 32;
-const expectedPrecisionOffset = recommendationWidths[0] + recommendationWidths[1] + 2 * recommendationGap;
-const recommendationRowWidth = expectedPrecisionOffset + recommendationWidths[2];
 
 const HistoryDetails = ({
   fields,
@@ -128,7 +126,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }:
         />
       </Box>
       {expanded && (
-        <Box mt={3} sx={{ containerType: 'inline-size' }}>
+        <Box mt={3}>
           {history.map((entry) => {
             const { confidence, eventId, permanentPlots, precision, previousPrecision, subject, temporaryPlots } =
               entry;
@@ -204,18 +202,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }:
                   <RecommendationDetails {...subject} expectedPrecision={expectedPrecision} timeZone={timeZone} />
                 ) : (
                   expectedPrecision !== undefined && (
-                    <Box
-                      sx={{
-                        [`@container (min-width: ${recommendationRowWidth}px)`]: {
-                          paddingInlineStart: `${expectedPrecisionOffset}px`,
-                        },
-                      }}
-                    >
-                      <HistoryDetails
-                        widths={[recommendationWidths[2]]}
-                        fields={{ [strings.EXPECTED_PRECISION]: expectedPrecision }}
-                      />
-                    </Box>
+                    <HistoryDetails widths={[244]} fields={{ [strings.EXPECTED_PRECISION]: expectedPrecision }} />
                   )
                 )}
                 <HistoryDetails
