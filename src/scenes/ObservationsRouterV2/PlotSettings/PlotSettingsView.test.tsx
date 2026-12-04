@@ -479,6 +479,8 @@ describe('Assigned Plot Settings', () => {
     picker = within(await screen.findByRole('dialog'));
     await picker.findByText('22 plots');
     const margin = picker.getByRole('textbox', { name: strings.MARGIN_OF_ERROR_PERCENT });
+    const directOption = picker.getByRole('radio', { name: strings.SET_PLOT_COUNTS_DIRECTLY });
+    expect(margin.compareDocumentPosition(directOption)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await user.clear(margin);
     await user.type(margin, '4.9');
     expect(picker.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
@@ -537,5 +539,62 @@ describe('Assigned Plot Settings', () => {
     await user.click(confidence);
     await user.click(picker.getByText('95%'));
     await waitFor(() => expect(picker.getByRole('button', { name: strings.SELECT_BUTTON })).toBeEnabled());
+  });
+
+  it('validates Direct counts and reviews the expected precision before saving the entered split', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId }) });
+    const base = { name: 'Pond Conversion', stratumId: 3 };
+    const current = { numPermanentPlots: 8, numTemporaryPlots: 3 };
+    const saved = { mode: 'Direct', observationType: 'Monitoring', ...current };
+    const baseline = { ...saved, observationType: 'Baseline Survey', numPermanentPlots: 0, numTemporaryPlots: 11 };
+    mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'Medium', strata: [{ ...base, settings: [saved, baseline] }] });
+    const preview = { observationType: 'Monitoring', current, precisionLevels: [], proposed: current };
+    mockPost(`${settingsUrl}/preview`, { strata: [{ ...base, settings: [preview] }] });
+    const writes = captureRequests('put', settingsUrl, {});
+    const { user } = renderFlow(settingsPath, 'Owner');
+    await user.click(await screen.findByRole('radio', { name: strings.EDIT_PER_STRATUM }));
+    const row = within(screen.getByRole('row', { name: /Pond Conversion/ }));
+    const edit = row.getByRole('button', { name: strings.EDIT_PRECISION });
+    await user.click(edit);
+    const picker = within(await screen.findByRole('dialog'));
+    expect(await picker.findByRole('radio', { name: strings.SET_PLOT_COUNTS_DIRECTLY })).toBeChecked();
+    await picker.findByText('11 plots');
+    await waitFor(() => expect(picker.getByRole('button', { name: strings.SELECT_BUTTON })).toBeEnabled());
+    await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
+    const save = screen.getByRole('button', { name: strings.SAVE });
+    expect(save).toBeDisabled();
+    await user.click(edit);
+
+    const editor = within(await screen.findByRole('dialog'));
+    const temporary = await editor.findByRole('textbox', { name: strings.TEMPORARY_PLOTS });
+    const proposed = { numPermanentPlots: 8, numTemporaryPlots: 0, expectedPrecision: 18 };
+    const previews = captureRequests('post', `${settingsUrl}/preview`, {
+      strata: [{ ...base, settings: [{ ...preview, proposed }] }],
+    });
+    await user.clear(temporary);
+    await user.type(temporary, '10000');
+    expect(editor.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
+    expect(editor.getByText(strings.TOTAL_PLOTS_CANNOT_EXCEED_X.replace('{0}', '10,000'))).toBeVisible();
+
+    await user.clear(temporary);
+    await user.type(temporary, '0');
+    expect(editor.getByText('8 plots')).toBeVisible();
+    expect(editor.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
+    expect(await editor.findByText(strings.EXPECTED_PRECISION_X.replace('{0}', '±18%'))).toBeVisible();
+    expect(previews).toHaveLength(1);
+    await user.click(editor.getByRole('button', { name: strings.SELECT_BUTTON }));
+    await user.click(save);
+    const review = within(await screen.findByRole('dialog', { name: strings.REVIEW_PRECISION_CHANGES }));
+    expect(await review.findByText('8')).toBeVisible();
+    expect(writes).toHaveLength(0);
+    await user.click(review.getByRole('button', { name: strings.CONFIRM }));
+    await waitFor(() => expect(writes).toHaveLength(1));
+    const request = {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: [{ stratumId: 3, mode: 'Direct', numPermanentPlots: 8, numTemporaryPlots: 0 }],
+    };
+    expect(await previews.at(-1)?.json()).toEqual(request);
+    expect(await writes[0].json()).toEqual(request);
   });
 });
