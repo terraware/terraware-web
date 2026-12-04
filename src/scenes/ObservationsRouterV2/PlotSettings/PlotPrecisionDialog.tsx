@@ -392,7 +392,13 @@ const PlotPrecisionDialog = ({
           />
           <Typography sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
             {livePending ? (
-              <Box component='span' display='flex' role='progressbar' aria-label={strings.LOADING}>
+              <Box
+                component='span'
+                display='flex'
+                role='progressbar'
+                aria-label={strings.LOADING}
+                sx={{ animation: 'Spin 1s infinite linear' }}
+              >
                 <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
               </Box>
             ) : typeof liveCounts?.expectedPrecision === 'number' ? (

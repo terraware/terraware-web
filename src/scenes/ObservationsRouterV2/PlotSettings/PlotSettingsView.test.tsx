@@ -498,6 +498,7 @@ describe('Assigned Plot Settings', () => {
     await user.clear(margin);
     await user.type(margin, '12.5');
     expect(await picker.findByText(strings.EXPECTED_PRECISION_X.replace('{0}', '±14%'))).toBeVisible();
+    expect(requests).toHaveLength(1);
     expect(await requests.at(-1)?.json()).toEqual({
       defaultPlotPrecisionLevel: 'Medium',
       strata: [{ stratumId: 3, mode: 'Custom', confidenceLevel: 95, targetMarginOfError: 12.5, variability: 21.5 }],
