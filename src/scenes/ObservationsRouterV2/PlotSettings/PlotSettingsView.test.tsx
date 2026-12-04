@@ -395,7 +395,7 @@ describe('Assigned Plot Settings', () => {
     const calculation = picker.getByText(strings.HOW_IS_THIS_CALCULATED);
     expect(calculation.closest('details')).not.toHaveAttribute('open');
     await user.click(calculation);
-    expect(picker.getByText(strings.WHY_PLOT_COUNT_MATTERS)).toBeVisible();
+    expect(picker.getByText(/High aims for results.*±14%.*25 plots/)).toBeVisible();
     await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
     expect(edited.getByText('25')).toBeVisible();
     expect(untouched.getByText('11')).toBeVisible();

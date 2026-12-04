@@ -67,7 +67,7 @@ const StratumPlotSettingsRow = ({ stratum, draft, onEdit, siteDefault }: RowProp
           ) : (
             setting?.mode === 'Precision Level' &&
             setting.plotPrecisionLevel === siteDefault &&
-            strings.SITE_WIDE_DEFAULT
+            strings.SITE_HYPHEN_WIDE_DEFAULT
           )}
         </TableCell>
       )}

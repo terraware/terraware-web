@@ -2330,6 +2330,7 @@ SITE_EXCLUSION_AREAS_TUTORIAL,[Regardez un tutoriel] sur la création de zones d
 SITE_EXCLUSION_ERRORS,Il y a des erreurs dans la limite d’exclusion.,dc334f43
 SITE_GOALS,Objectifs du site,345a7c04
 SITE_GOALS_DESCRIPTION,Gérer les objectifs du site pour les densités de plantation et les espèces.,29421088
+SITE_HYPHEN_WIDE_DEFAULT,Paramètre par défaut du site,31a0c871
 SITE_LOCATION,Emplacement du site,e0a85b19
 SITE_MAP,Carte du site,df2fc60a
 SITE_PLANT_DENSITY,Densité de plantation du site,a449ddcc
@@ -3038,6 +3039,7 @@ WORKSHOPS,Ateliers,1a6fc46c
 WOULD_YOU_LIKE_TO_CONTINUE,Souhaitez-vous continuer ?,9ca4c77f
 X_ACCESSION,{0} accession,cfd54196
 X_ACCESSIONS,{0} accessions,e8ccdbc4
+X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} vise des résultats fiables dans 9 cas sur 10. Nous partons d'une estimation de la variation de la densité d'arbres au sein d'un stratum (30 % par défaut), puis nous déterminons combien de parcelles sont nécessaires pour que votre estimation reste dans une marge d’environ ±{1} de la valeur réelle. Pour ce stratum, cela correspond à {2}.",4ccaeb88
 X_AND_N_MORE,{0} et {1} de plus,582a270c
 X_BATCH,{0} lot,9d74cde8
 X_BATCHES,{0} lots,a7a1d48d

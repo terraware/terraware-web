@@ -2331,6 +2331,7 @@ SITE_EXCLUSION_AREAS_TUTORIAL,[Vea un tutorial] sobre cómo dibujar áreas de ex
 SITE_EXCLUSION_ERRORS,Hay errores en el límite de exclusión.,dc334f43
 SITE_GOALS,Objetivos del Sitio,345a7c04
 SITE_GOALS_DESCRIPTION,Gestione los objetivos del sitio para densidades de plantación y especies.,29421088
+SITE_HYPHEN_WIDE_DEFAULT,Predeterminado para todo el sitio,31a0c871
 SITE_LOCATION,Ubicación del sitio,e0a85b19
 SITE_MAP,Mapa del sitio,df2fc60a
 SITE_PLANT_DENSITY,Densidad de plantas del sitio,a449ddcc
@@ -3039,6 +3040,7 @@ WORKSHOPS,Talleres,1a6fc46c
 WOULD_YOU_LIKE_TO_CONTINUE,¿Desea continuar?,9ca4c77f
 X_ACCESSION,{0} Accesión,cfd54196
 X_ACCESSIONS,{0} Accesiones,e8ccdbc4
+X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} busca obtener resultados en los que pueda confiar 9 de cada 10 veces. Partimos de una estimación de cuánto varía la densidad de árboles en un estrato (30% por defecto), y luego calculamos cuántas parcelas necesita para mantener su estimación dentro de aproximadamente ±{1} del valor real. Para este estrato, eso es {2}.",4ccaeb88
 X_AND_N_MORE,{0} y {1} más,582a270c
 X_BATCH,{0} lote,9d74cde8
 X_BATCHES,{0} lotes,a7a1d48d

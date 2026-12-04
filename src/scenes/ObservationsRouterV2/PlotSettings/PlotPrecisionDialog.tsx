@@ -185,11 +185,26 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
                         <Icon name='chevronDown' size='medium' fillColor='currentColor' />
                       </Box>
                     </Box>
-                    {calculationDetails.map(([heading, body]) => (
-                      <Typography key={heading} marginTop={1}>
-                        <strong>{heading}</strong> {body}
+                    {stratumId !== undefined &&
+                    total !== undefined &&
+                    typeof selectedCounts?.expectedPrecision === 'number' ? (
+                      <Typography>
+                        {strings.formatString(
+                          strings.X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,
+                          labels[option],
+                          percent.format(selectedCounts.expectedPrecision / 100),
+                          strings
+                            .formatString(total === 1 ? strings.X_PLOT : strings.X_PLOTS, total.toLocaleString(locale))
+                            .toString()
+                        )}
                       </Typography>
-                    ))}
+                    ) : (
+                      calculationDetails.map(([heading, body]) => (
+                        <Typography key={heading} marginTop={1}>
+                          <strong>{heading}</strong> {body}
+                        </Typography>
+                      ))
+                    )}
                   </Box>
                 )}
               </Box>
