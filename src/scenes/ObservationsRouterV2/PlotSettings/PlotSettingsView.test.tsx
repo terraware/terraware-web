@@ -307,6 +307,13 @@ describe('Assigned Plot Settings', () => {
     const save = screen.getByRole('button', { name: strings.SAVE });
     expect(perStratum).toBeChecked();
     expect(save).toBeDisabled();
+    const scopeCards = within(screen.getByRole('radiogroup', { name: strings.PRECISION }));
+    await user.click(scopeCards.getByText(siteName));
+    expect(siteWide).toBeChecked();
+    expect(save).toBeEnabled();
+    await user.click(scopeCards.getByText(strings.SET_PRECISION_INDIVIDUALLY));
+    expect(perStratum).toBeChecked();
+    expect(save).toBeDisabled();
     await user.click(siteWide);
     expect(save).toBeEnabled();
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
