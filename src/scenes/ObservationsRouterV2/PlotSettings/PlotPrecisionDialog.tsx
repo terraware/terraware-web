@@ -176,14 +176,14 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
                       if (!hasPlotCounts(counts) || typeof expected !== 'number') {
                         return null;
                       }
-                      const plotCount = counts.numPermanentPlots + counts.numTemporaryPlots;
-                      return plotCount > 1 ? (
+                      const rowPlotCount = counts.numPermanentPlots + counts.numTemporaryPlots;
+                      return rowPlotCount > 1 ? (
                         <Typography component='span' display='block' key={rowId}>
                           {strings.formatString(
                             strings.FOR_X_DENSITY_ESTIMATE_WILL_USUALLY_BE_WITHIN_Y_USING_Z_PLOTS,
                             rowName,
                             percent.format(expected / 100),
-                            plotCount.toLocaleString(locale)
+                            rowPlotCount.toLocaleString(locale)
                           )}
                         </Typography>
                       ) : null;
