@@ -214,7 +214,9 @@ describe('Assigned Plot Settings', () => {
     expect(screen.getAllByText('Temporary plots')).toHaveLength(4);
     expect(screen.getAllByText(strings.EXPECTED_PRECISION)).toHaveLength(hasChange ? 3 : 2);
     expect(screen.getByText('– → ±16%')).toBeInTheDocument();
-    expect(screen.getByText('±16.1% → ±16.4%')).toBeInTheDocument();
+    const manualPrecisionDetails = screen.getByText('±16.1% → ±16.4%').closest('dl')!;
+    expect(within(manualPrecisionDetails).getByText(strings.EXPECTED_PRECISION)).toBeInTheDocument();
+    expect(within(manualPrecisionDetails).getAllByRole('term')).toHaveLength(1);
     if (hasChange) {
       expect(screen.getByText('±16% → ±13%')).toBeInTheDocument();
     }

@@ -18,6 +18,11 @@ import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import plotSettingsHistory from './plotSettingsHistory';
 
+const recommendationWidths = [260, 244, 244];
+const recommendationGap = 32;
+const expectedPrecisionOffset = recommendationWidths[0] + recommendationWidths[1] + 2 * recommendationGap;
+const recommendationRowWidth = expectedPrecisionOffset + recommendationWidths[2];
+
 const HistoryDetails = ({
   fields,
   widths,
@@ -25,7 +30,7 @@ const HistoryDetails = ({
 }: {
   fields: Record<string, ReactNode>;
   widths: number[];
-  gap?: number;
+  gap?: number | string;
 }) => (
   <Box component='dl' display='flex' flexWrap='wrap' gap={gap} margin={0}>
     {Object.entries(fields).map(([label, value], index) => (
@@ -88,8 +93,8 @@ const RecommendationDetails = ({
 
   return (
     <HistoryDetails
-      widths={[260, 244, 244]}
-      gap={4}
+      widths={recommendationWidths}
+      gap={`${recommendationGap}px`}
       fields={{
         [strings.SOURCE_OBSERVATION]:
           observationId === undefined ? undefined : (
@@ -148,7 +153,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }:
         />
       </Box>
       {expanded && (
-        <Box mt={3}>
+        <Box mt={3} sx={{ containerType: 'inline-size' }}>
           {history.map((entry) => {
             const { confidence, eventId, permanentPlots, precision, previousPrecision, subject, temporaryPlots } =
               entry;
@@ -158,7 +163,6 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }:
             const expectedPrecision = entry.expectedPrecision
               ? formatExpectedPrecision(entry.expectedPrecision, locale)
               : undefined;
-            const showExpectedPrecision = !isRecommendation && expectedPrecision !== undefined;
             const precisionTo = (
               <Box component='span' color='TwClrBaseLightGreen500' fontWeight={600}>
                 {precision}
@@ -221,16 +225,30 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }:
                     {summary}
                   </Typography>
                 </Box>
-                {isRecommendation && (
+                {isRecommendation ? (
                   <RecommendationDetails {...subject} expectedPrecision={expectedPrecision} timeZone={timeZone} />
+                ) : (
+                  expectedPrecision !== undefined && (
+                    <Box
+                      sx={{
+                        [`@container (min-width: ${recommendationRowWidth}px)`]: {
+                          paddingInlineStart: `${expectedPrecisionOffset}px`,
+                        },
+                      }}
+                    >
+                      <HistoryDetails
+                        widths={[recommendationWidths[2]]}
+                        fields={{ [strings.EXPECTED_PRECISION]: expectedPrecision }}
+                      />
+                    </Box>
+                  )
                 )}
                 <HistoryDetails
-                  widths={showExpectedPrecision ? [128, 128, 128, 156, 126, 126] : [128, 128, 128, 126, 126]}
+                  widths={[128, 128, 128, 126, 126]}
                   fields={{
                     [strings.PRECISION_LEVEL]: precision,
                     [strings.CONFIDENCE_LEVEL]: confidence,
                     [strings.VARIABILITY_CV]: roundEventPercent(entry.variability, locale),
-                    ...(showExpectedPrecision && { [strings.EXPECTED_PRECISION]: expectedPrecision }),
                     [capitalize(strings.PERMANENT_PLOTS.toLocaleLowerCase(locale))]: permanentPlots,
                     [capitalize(strings.TEMPORARY_PLOTS.toLocaleLowerCase(locale))]: temporaryPlots,
                   }}
