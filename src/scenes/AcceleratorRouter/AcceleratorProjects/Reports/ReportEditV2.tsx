@@ -165,7 +165,12 @@ const ReportEditV2 = (): JSX.Element => {
           </Box>
 
           {report && (
-            <ReportInternalComment onEditedChange={setInternalCommentEdited} projectId={projectId} report={report} />
+            <ReportInternalComment
+              hidden={blocker.state === 'blocked'}
+              onEditedChange={setInternalCommentEdited}
+              projectId={projectId}
+              report={report}
+            />
           )}
 
           {record && (
