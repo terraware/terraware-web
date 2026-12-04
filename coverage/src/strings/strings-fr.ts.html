@@ -3631,8 +3631,26 @@
 <a name='L3566'></a><a href='#L3566'>3566</a>
 <a name='L3567'></a><a href='#L3567'>3567</a>
 <a name='L3568'></a><a href='#L3568'>3568</a>
-<a name='L3569'></a><a href='#L3569'>3569</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L3569'></a><a href='#L3569'>3569</a>
+<a name='L3570'></a><a href='#L3570'>3570</a>
+<a name='L3571'></a><a href='#L3571'>3571</a>
+<a name='L3572'></a><a href='#L3572'>3572</a>
+<a name='L3573'></a><a href='#L3573'>3573</a>
+<a name='L3574'></a><a href='#L3574'>3574</a>
+<a name='L3575'></a><a href='#L3575'>3575</a>
+<a name='L3576'></a><a href='#L3576'>3576</a>
+<a name='L3577'></a><a href='#L3577'>3577</a>
+<a name='L3578'></a><a href='#L3578'>3578</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">221x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7828,6 +7846,7 @@ export const strings = {
   DELETE_FUNDING_ENTITY: 'Supprimer l’entité de financement',
   DELETE_FUNDING_ENTITY_FUNDERS_MESSAGE: 'Tous les financeurs associés à cette entité de financement seront supprimés.',
   DELETE_FUNDING_ENTITY_MESSAGE: 'Vous êtes sur le point de supprimer {0}.',
+  DELETE_OBSERVATION: "Supprimer l'observation",
   DELETE_OBSERVATION_ACTIVITY_PHOTO_MESSAGE:
     'Vous êtes sur le point de modifier les photos et vidéos associées à une Observation dans {0} pour {1}.\n\nÊtes-vous sûr de vouloir effectuer ces modifications ?',
   DELETE_OBSERVATION_PHOTO_MESSAGE:
@@ -7859,6 +7878,8 @@ export const strings = {
   DELETE_SPECIES_TARGET_CONFIRM:
     "Vous êtes sur le point de supprimer l'espèce {0} en tant qu'objectif pour ce substrat. La quantité sera retirée de l'objectif total de plantation pour cette saison, et la pépinière sera informée afin d'ajuster les plants alloués, si nécessaire.",
   DELETE_THIS_DRAFT: 'Supprimer ce brouillon ?',
+  DELETE_UPCOMING_OBSERVATION_MESSAGE:
+    "L'observation {0} n'a pas encore commencé. La supprimer l'enlèvera du calendrier, et cette action est irréversible.",
   DELETE_VIABILITY_TEST: 'Supprimer le test de viabilité',
   DELETE_VIABILITY_TEST_MESSAGE: 'Vous vous apprêtez à supprimer le test de viabilité {0}.',
   DELETE_VIEW: 'Supprimer la vue',
@@ -8046,13 +8067,15 @@ export const strings = {
   END: 'Fin',
   END_DATE: 'Date de fin',
   END_DATE_ERROR: 'La date de fin doit être postérieure à la date de début',
+  END_DATE_MUST_BE_AFTER_START_DATE: 'La date de fin doit être postérieure à la date de début.',
   END_DATE_REQUIRED: 'Date de fin *',
   END_DRYING_REMINDER: 'Rappel de fin de séchage',
   END_DRYING_REMINDER_OFF: 'Rappel de fin de séchage désactivé',
   END_OBSERVATION: "Terminer l'observation",
-  END_OBSERVATION_MODAL_MESSAGE:
-    "Mettre fin à une observation lorsqu'il n'y a pas de parcelles observées ou partiellement observées entraînera une distorsion des données récapitulatives.",
-  END_OBSERVATION_MODAL_QUESTION: "Voulez-vous vraiment mettre fin prématurément à l'observation {0} ?",
+  END_OBSERVATION_NO_COMPLETED_PLOTS:
+    "Aucune parcelle de cette observation n'a été complétée, donc la terminer entraînera sa suppression. Elle n'apparaîtra plus dans la liste des observations, et cette action est irréversible.",
+  END_OBSERVATION_WITH_COMPLETED_PLOTS:
+    '{0} sur {1} parcelles ont été complétées. Terminer cette observation maintenant la marquera comme Terminée. Ses résultats incluront uniquement les parcelles complétées, et les autres ne seront pas observées.',
   END_OF_PROJECT_TARGET: 'Objectif de fin de projet',
   END_TIME: 'Heure de fin',
   ENDS_IN_X: 'se termine dans {0}',
@@ -8911,8 +8934,9 @@ export const strings = {
     "Cette activité a été créée automatiquement à partir de l'observation {0}. Les données extraites de l'observation ne peuvent pas être modifiées ici.",
   OBSERVATION_DATA: 'Données d’observation',
   OBSERVATION_DATE: 'Date de l’observation',
+  OBSERVATION_DATE_RANGE_TYPE_SITE: '{0} · {1} · {2}',
+  OBSERVATION_DELETED_MESSAGE: "L'observation {0} a été supprimée.",
   OBSERVATION_END_DATE: "Date de fin de l'observation",
-  OBSERVATION_ENDED: 'Observation terminée',
   OBSERVATION_ENDED_MESSAGE: "L'observation {0} est terminée.",
   OBSERVATION_EVENTS: "Événements d'observation",
   OBSERVATION_EVENTS_TOOLTIP: 'Les observations antérieures apparaissent avec une opacité décroissante.',
@@ -8927,6 +8951,7 @@ export const strings = {
     "Vous planifiez une observation pour un site potentiellement trop petit pour l'attribution de parcelles de surveillance. Vous serez averti·e si l'attribution de parcelles de surveillance et le début de l'observation posent des problèmes. Vous pouvez également effectuer une observation ad hoc des parcelles pour ce site.",
   OBSERVATION_START_DATE: "Date de début de l'observation",
   OBSERVATIONS: 'Observations',
+  OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS: "Les observations peuvent durer jusqu'à 2 mois.",
   OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION:
     'Vous aurez besoin de l’application mobile Terraware pour compléter vos observations.\n\nScannez les codes QR avec votre appareil pour télécharger sur l’App Store ou Google Play.',
   OBSERVED: 'Observé',
@@ -10058,6 +10083,8 @@ export const strings = {
   STANDARD_DEVIATION: 'Écart type',
   START: 'Début',
   START_DATE: 'Date de début',
+  START_DATE_CANT_BE_IN_THE_PAST: 'La date de début ne peut pas être dans le passé.',
+  START_DATE_MUST_BE_WITHIN_1_YEAR_OF_TODAY: "La date de début doit être dans l'année suivant aujourd'hui.",
   START_DATE_REQUIRED: 'Date de début *',
   START_NEW_APPLICATION: 'Commencer une nouvelle candidature',
   START_OVER: 'Recommencer',
@@ -10774,7 +10801,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T18:26:23.751Z
+                at 2026-12-04T19:00:45.598Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

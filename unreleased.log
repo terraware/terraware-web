@@ -1,3 +1,7 @@
+4c3ece4d SW-9407 Limit dates available when rescheduling observations (#7386)
+645ed3a6 SW-9407 Explain what ending each observation does (#7385)
+02221323 Explain invalid dates when rescheduling observations (#7384)
+442e3c6d SW-9407 Move End Observation into Scheduled Observations (#7383)
 cd667d1a SW-9455 Edit report settings in a dialog, including in Forestry View (#7379)
 4dbdd735 SW-9443 Update biomass plant count tooltips (#7401)
 593e0dad Remove unused strings (#7398)

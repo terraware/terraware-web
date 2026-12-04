@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">86.84% </span>
+                <span class="strong">87.67% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>66/76</span>
+                <span class='fraction'>64/73</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">77.08% </span>
+                <span class="strong">76.08% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>37/48</span>
+                <span class='fraction'>35/46</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">81.25% </span>
+                <span class="strong">83.87% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>26/32</span>
+                <span class='fraction'>26/31</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">86.66% </span>
+                <span class="strong">87.5% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>65/75</span>
+                <span class='fraction'>63/72</span>
             </div>
         
             
@@ -514,18 +514,7 @@
 <a name='L449'></a><a href='#L449'>449</a>
 <a name='L450'></a><a href='#L450'>450</a>
 <a name='L451'></a><a href='#L451'>451</a>
-<a name='L452'></a><a href='#L452'>452</a>
-<a name='L453'></a><a href='#L453'>453</a>
-<a name='L454'></a><a href='#L454'>454</a>
-<a name='L455'></a><a href='#L455'>455</a>
-<a name='L456'></a><a href='#L456'>456</a>
-<a name='L457'></a><a href='#L457'>457</a>
-<a name='L458'></a><a href='#L458'>458</a>
-<a name='L459'></a><a href='#L459'>459</a>
-<a name='L460'></a><a href='#L460'>460</a>
-<a name='L461'></a><a href='#L461'>461</a>
-<a name='L462'></a><a href='#L462'>462</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L452'></a><a href='#L452'>452</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -626,7 +615,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">111x</span>
-<span class="cline-any cline-yes">111x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -634,7 +622,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">111x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">111x</span>
 <span class="cline-any cline-yes">111x</span>
 <span class="cline-any cline-yes">111x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -664,13 +651,6 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -947,7 +927,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">627x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">77x</span>
+<span class="cline-any cline-yes">76x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1030,7 +1010,6 @@ import { hasObservationData, hasPendingResults } from 'src/utils/observation';
 import { isAdmin } from 'src/utils/organization';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 &nbsp;
-import { useAbandonObservationModal } from '../Abandon';
 import { useObservationFilters } from '../ObservationFiltersProvider';
 import useFilteredObservationResults from '../useFilteredObservationResults';
 import useObservationExports from '../useObservationExports';
@@ -1087,7 +1066,6 @@ type PlantMonitoringActionsMenuContentProps = {
 &nbsp;
 const PlantMonitoringActionsMenuContent = ({ row }: PlantMonitoringActionsMenuContentProps) =&gt; {
   const { strings } = useLocalization();
-  const { openAbandonObservationModal } = useAbandonObservationModal();
   const {
     downloadBiomassObservationDetails,
     downloadObservationCsv,
@@ -1097,7 +1075,6 @@ const PlantMonitoringActionsMenuContent = ({ row }: PlantMonitoringActionsMenuCo
 &nbsp;
   const { hasData, hasPlots, observationId, observationState, observationType } = row;
   const exportLocationsDisabled = observationState === 'Upcoming' &amp;&amp; !hasPlots;
-  const isFinished = observationState === 'Completed' || observationState === 'Abandoned';
 &nbsp;
   return (
     &lt;TableRowPopupMenu
@@ -1125,13 +1102,6 @@ const PlantMonitoringActionsMenuContent = ({ row }: PlantMonitoringActionsMenuCo
             void (observationType === 'Biomass Measurements' || observationType === 'Baseline Survey'
               ? downloadBiomassObservationDetails(observationId)
               : <span class="branch-1 cbranch-no" title="branch not covered" >downloadObservationResults(observationId))</span>;
-          },
-        },
-        {
-          disabled: isFinished,
-          label: strings.END_OBSERVATION,
-          onClick: <span class="fstat-no" title="function not covered" >() =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >            openAbandonObservationModal(observationId);</span>
           },
         },
       ]}
@@ -1453,7 +1423,7 @@ export default PlantMonitoringList;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T18:26:23.751Z
+                at 2026-12-04T19:00:45.598Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

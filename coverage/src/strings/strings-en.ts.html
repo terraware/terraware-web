@@ -3532,8 +3532,26 @@
 <a name='L3467'></a><a href='#L3467'>3467</a>
 <a name='L3468'></a><a href='#L3468'>3468</a>
 <a name='L3469'></a><a href='#L3469'>3469</a>
-<a name='L3470'></a><a href='#L3470'>3470</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L3470'></a><a href='#L3470'>3470</a>
+<a name='L3471'></a><a href='#L3471'>3471</a>
+<a name='L3472'></a><a href='#L3472'>3472</a>
+<a name='L3473'></a><a href='#L3473'>3473</a>
+<a name='L3474'></a><a href='#L3474'>3474</a>
+<a name='L3475'></a><a href='#L3475'>3475</a>
+<a name='L3476'></a><a href='#L3476'>3476</a>
+<a name='L3477'></a><a href='#L3477'>3477</a>
+<a name='L3478'></a><a href='#L3478'>3478</a>
+<a name='L3479'></a><a href='#L3479'>3479</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">221x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7614,6 +7632,7 @@ export const strings = {
   DELETE_FUNDING_ENTITY: 'Delete Funding Entity',
   DELETE_FUNDING_ENTITY_FUNDERS_MESSAGE: 'All Funders associated with this Funding Entity will be deleted.',
   DELETE_FUNDING_ENTITY_MESSAGE: 'You’re about to delete {0}.',
+  DELETE_OBSERVATION: 'Delete Observation',
   DELETE_OBSERVATION_ACTIVITY_PHOTO_MESSAGE:
     'You are about to make changes to photos and videos associated with an Observation in {0} for {1}.\n\nAre you sure you want to make these changes?',
   DELETE_OBSERVATION_PHOTO_MESSAGE:
@@ -7644,6 +7663,8 @@ export const strings = {
   DELETE_SPECIES_TARGET_CONFIRM:
     'You are about to delete the species {0} as a target for this substratum. The quantity will be removed from total planting goal for this season, and the nursery will be notified to adjust allocated plants, as needed.',
   DELETE_THIS_DRAFT: 'Delete this draft?',
+  DELETE_UPCOMING_OBSERVATION_MESSAGE:
+    "The {0} observation hasn't started yet. Deleting it removes it from the schedule, and this can't be undone.",
   DELETE_VIABILITY_TEST: 'Delete Viability Test',
   DELETE_VIABILITY_TEST_MESSAGE: 'You’re about to delete viability test {0}.',
   DELETE_VIEW: 'Delete view',
@@ -7829,13 +7850,15 @@ export const strings = {
   END: 'End',
   END_DATE: 'End Date',
   END_DATE_ERROR: 'End Date must be later than Start Date',
+  END_DATE_MUST_BE_AFTER_START_DATE: 'End date must be after the start date',
   END_DATE_REQUIRED: 'End Date *',
   END_DRYING_REMINDER: 'End-Drying Reminder',
   END_DRYING_REMINDER_OFF: 'End-drying Reminder Off',
   END_OBSERVATION: 'End Observation',
-  END_OBSERVATION_MODAL_MESSAGE:
-    'Ending an observation when there are no observed or partially observed plots will result in skewed summary data.',
-  END_OBSERVATION_MODAL_QUESTION: 'Are you sure you want to end the {0} observation early?',
+  END_OBSERVATION_NO_COMPLETED_PLOTS:
+    "No plots in this Observation have been completed, so ending it will delete it. It won't appear in the Observations list, and this can't be undone.",
+  END_OBSERVATION_WITH_COMPLETED_PLOTS:
+    "{0} of {1} plots have been completed. Ending this observation now marks it Completed (Ended). Its results include only the completed plots, and the remaining plots won't be observed.",
   END_OF_PROJECT_TARGET: 'End of Project Target',
   END_TIME: 'End Time',
   ENDS_IN_X: 'ends in {0}',
@@ -8658,8 +8681,9 @@ export const strings = {
     'This activity was auto-created from the {0} Observation. Data pulled from the observation cannot be edited here.',
   OBSERVATION_DATA: 'Observation Data',
   OBSERVATION_DATE: 'Observation Date',
+  OBSERVATION_DATE_RANGE_TYPE_SITE: '{0} · {1} · {2}',
+  OBSERVATION_DELETED_MESSAGE: 'The {0} observation has been deleted.',
   OBSERVATION_END_DATE: 'Observation End Date',
-  OBSERVATION_ENDED: 'Observation Ended',
   OBSERVATION_ENDED_MESSAGE: 'The {0} observation has been ended.',
   OBSERVATION_EVENTS: 'Observation Events',
   OBSERVATION_EVENTS_TOOLTIP: 'Previous Observations are shown in decreased opacity.',
@@ -8673,6 +8697,7 @@ export const strings = {
     'You are scheduling an Observation for a site that is potentially too small for the assignment of monitoring plots. You will be notified if there are problems with assigning the monitoring plots and starting the Observation. Alternatively, you can conduct an Ad Hoc Plot Observation for this site.',
   OBSERVATION_START_DATE: 'Observation Start Date',
   OBSERVATIONS: 'Observations',
+  OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS: 'Observations can last up to 2 months',
   OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION:
     'You will need the Terraware Mobile App to complete your observations.\n\nScan the QR codes with your device to download on the App Store or Google Play.',
   OBSERVED: 'Observed',
@@ -9769,6 +9794,8 @@ export const strings = {
   STANDARD_DEVIATION: 'Standard Deviation',
   START: 'Start',
   START_DATE: 'Start Date',
+  START_DATE_CANT_BE_IN_THE_PAST: "Start date can't be in the past",
+  START_DATE_MUST_BE_WITHIN_1_YEAR_OF_TODAY: 'Start date must be within 1 year of today',
   START_DATE_REQUIRED: 'Start Date *',
   START_NEW_APPLICATION: 'Start New Application',
   START_OVER: 'Start Over',
@@ -10477,7 +10504,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T18:26:23.751Z
+                at 2026-12-04T19:00:45.598Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

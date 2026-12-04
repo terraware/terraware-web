@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>26/26</span>
+                <span class='fraction'>28/28</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">75% </span>
+                <span class="strong">72.72% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>15/20</span>
+                <span class='fraction'>16/22</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>26/26</span>
+                <span class='fraction'>28/28</span>
             </div>
         
             
@@ -193,7 +193,16 @@
 <a name='L128'></a><a href='#L128'>128</a>
 <a name='L129'></a><a href='#L129'>129</a>
 <a name='L130'></a><a href='#L130'>130</a>
-<a name='L131'></a><a href='#L131'>131</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -224,16 +233,18 @@
 <span class="cline-any cline-yes">48x</span>
 <span class="cline-any cline-yes">48x</span>
 <span class="cline-any cline-yes">48x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">48x</span>
 <span class="cline-any cline-yes">48x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">48x</span>
-<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">48x</span>
+<span class="cline-any cline-yes">29x</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">28x</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">27x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -241,8 +252,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -262,7 +273,7 @@
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-yes">10x</span>
-<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -270,6 +281,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">48x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -336,6 +350,8 @@ import { useLocalization } from 'src/providers';
 import { ObservationPayload, useRescheduleObservationMutation } from 'src/queries/generated/observations';
 import getObservationDateErrors, {
   type ObservationDateErrors,
+  getObservationEndDateBounds,
+  getObservationStartDateBounds,
 } from 'src/scenes/ObservationsRouterV2/Schedule/getObservationDateErrors';
 import { daysBetween } from 'src/utils/dateUtils';
 import useSnackbar from 'src/utils/useSnackbar';
@@ -354,6 +370,8 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
   const [startDate, setStartDate] = useState&lt;string | undefined&gt;(observation.startDate);
   const [endDate, setEndDate] = useState&lt;string | undefined&gt;(observation.endDate);
   const [errors, setErrors] = useState&lt;ObservationDateErrors&gt;({});
+  const startBounds = getObservationStartDateBounds();
+  const endBounds = startDate ? getObservationEndDateBounds(DateTime.fromISO(startDate)) : <span class="branch-1 cbranch-no" title="branch not covered" >undefined;</span>
 &nbsp;
   const [reschedule, rescheduleResponse] = useRescheduleObservationMutation();
 &nbsp;
@@ -389,7 +407,7 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
   const onEndDateChange = useCallback((value?: DateTime) =&gt; setEndDate(value?.toISODate() || <span class="branch-1 cbranch-no" title="branch not covered" >undefined)</span>, []);
 &nbsp;
   const onSave = useCallback(() =&gt; {
-    const dateErrors = getObservationDateErrors(startDate, endDate);
+    const dateErrors = getObservationDateErrors(startDate, endDate, true);
     setErrors(dateErrors);
     if (startDate &amp;&amp; endDate &amp;&amp; !dateErrors.startDateError &amp;&amp; !dateErrors.endDateError) {
       void reschedule({
@@ -408,7 +426,8 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
             errorText={errors.startDateError}
             id={`reschedule-start-date-${observation.id}`}
             label={strings.START_DATE}
-            minDate={DateTime.now().toISODate()}
+            maxDate={startBounds.max.toISODate()}
+            minDate={startBounds.min.toISODate()}
             onDateChange={onStartDateChange}
             value={startDate ?? <span class="branch-1 cbranch-no" title="branch not covered" >''}</span>
           /&gt;
@@ -419,6 +438,8 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
             errorText={errors.endDateError}
             id={`reschedule-end-date-${observation.id}`}
             label={strings.END_DATE}
+            maxDate={endBounds?.max.toISODate()}
+            minDate={endBounds?.min.toISODate()}
             onDateChange={onEndDateChange}
             value={endDate ?? <span class="branch-1 cbranch-no" title="branch not covered" >''}</span>
           /&gt;
@@ -460,7 +481,7 @@ export default InlineRescheduleForm;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T18:26:23.751Z
+                at 2026-12-04T19:00:45.598Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

@@ -3657,8 +3657,26 @@
 <a name='L3592'></a><a href='#L3592'>3592</a>
 <a name='L3593'></a><a href='#L3593'>3593</a>
 <a name='L3594'></a><a href='#L3594'>3594</a>
-<a name='L3595'></a><a href='#L3595'>3595</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L3595'></a><a href='#L3595'>3595</a>
+<a name='L3596'></a><a href='#L3596'>3596</a>
+<a name='L3597'></a><a href='#L3597'>3597</a>
+<a name='L3598'></a><a href='#L3598'>3598</a>
+<a name='L3599'></a><a href='#L3599'>3599</a>
+<a name='L3600'></a><a href='#L3600'>3600</a>
+<a name='L3601'></a><a href='#L3601'>3601</a>
+<a name='L3602'></a><a href='#L3602'>3602</a>
+<a name='L3603'></a><a href='#L3603'>3603</a>
+<a name='L3604'></a><a href='#L3604'>3604</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">221x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7884,6 +7902,7 @@ export const strings = {
   DELETE_FUNDING_ENTITY_FUNDERS_MESSAGE:
     'ZGVsZXRlZC4 YmU d2lsbA RW50aXR5 RnVuZGluZw dGhpcw d2l0aA YXNzb2NpYXRlZA RnVuZGVycw QWxs',
   DELETE_FUNDING_ENTITY_MESSAGE: '{0}. ZGVsZXRl dG8 YWJvdXQ WW914oCZcmU',
+  DELETE_OBSERVATION: 'T2JzZXJ2YXRpb24 RGVsZXRl',
   DELETE_OBSERVATION_ACTIVITY_PHOTO_MESSAGE:
     'Y2hhbmdlcz8 dGhlc2U bWFrZQ dG8 d2FudA eW91 c3VyZQ eW91 {1}.\n\nAre Zm9y {0} aW4 T2JzZXJ2YXRpb24 YW4 d2l0aA YXNzb2NpYXRlZA dmlkZW9z YW5k cGhvdG9z dG8 Y2hhbmdlcw bWFrZQ dG8 YWJvdXQ YXJl WW91',
   DELETE_OBSERVATION_PHOTO_MESSAGE:
@@ -7915,6 +7934,8 @@ export const strings = {
   DELETE_SPECIES_TARGET_CONFIRM:
     'bmVlZGVkLg YXM cGxhbnRzLA YWxsb2NhdGVk YWRqdXN0 dG8 bm90aWZpZWQ YmU d2lsbA bnVyc2VyeQ dGhl YW5k c2Vhc29uLA dGhpcw Zm9y Z29hbA cGxhbnRpbmc dG90YWw ZnJvbQ cmVtb3ZlZA YmU d2lsbA cXVhbnRpdHk VGhl c3Vic3RyYXR1bS4 dGhpcw Zm9y dGFyZ2V0 YQ YXM {0} c3BlY2llcw dGhl ZGVsZXRl dG8 YWJvdXQ YXJl WW91',
   DELETE_THIS_DRAFT: 'ZHJhZnQ/ dGhpcw RGVsZXRl',
+  DELETE_UPCOMING_OBSERVATION_MESSAGE:
+    'dW5kb25lLg YmU Y2FuJ3Q dGhpcw YW5k c2NoZWR1bGUs dGhl ZnJvbQ aXQ cmVtb3Zlcw aXQ RGVsZXRpbmc eWV0Lg c3RhcnRlZA aGFzbid0 b2JzZXJ2YXRpb24 {0} VGhl',
   DELETE_VIABILITY_TEST: 'VGVzdA VmlhYmlsaXR5 RGVsZXRl',
   DELETE_VIABILITY_TEST_MESSAGE: '{0}. dGVzdA dmlhYmlsaXR5 ZGVsZXRl dG8 YWJvdXQ WW914oCZcmU',
   DELETE_VIEW: 'dmlldw RGVsZXRl',
@@ -8107,13 +8128,15 @@ export const strings = {
   END: 'RW5k',
   END_DATE: 'RGF0ZQ RW5k',
   END_DATE_ERROR: 'RGF0ZQ U3RhcnQ dGhhbg bGF0ZXI YmU bXVzdA RGF0ZQ RW5k',
+  END_DATE_MUST_BE_AFTER_START_DATE: 'ZGF0ZQ c3RhcnQ dGhl YWZ0ZXI YmU bXVzdA ZGF0ZQ RW5k',
   END_DATE_REQUIRED: 'Kg RGF0ZQ RW5k',
   END_DRYING_REMINDER: 'UmVtaW5kZXI RW5kLURyeWluZw',
   END_DRYING_REMINDER_OFF: 'T2Zm UmVtaW5kZXI RW5kLWRyeWluZw',
   END_OBSERVATION: 'T2JzZXJ2YXRpb24 RW5k',
-  END_OBSERVATION_MODAL_MESSAGE:
-    'ZGF0YS4 c3VtbWFyeQ c2tld2Vk aW4 cmVzdWx0 d2lsbA cGxvdHM b2JzZXJ2ZWQ cGFydGlhbGx5 b3I b2JzZXJ2ZWQ bm8 YXJl dGhlcmU d2hlbg b2JzZXJ2YXRpb24 YW4 RW5kaW5n',
-  END_OBSERVATION_MODAL_QUESTION: 'ZWFybHk/ b2JzZXJ2YXRpb24 {0} dGhl ZW5k dG8 d2FudA eW91 c3VyZQ eW91 QXJl',
+  END_OBSERVATION_NO_COMPLETED_PLOTS:
+    'dW5kb25lLg YmU Y2FuJ3Q dGhpcw YW5k bGlzdCw T2JzZXJ2YXRpb25z dGhl aW4 YXBwZWFy d29uJ3Q SXQ aXQu ZGVsZXRl d2lsbA aXQ ZW5kaW5n c28 Y29tcGxldGVkLA YmVlbg aGF2ZQ T2JzZXJ2YXRpb24 dGhpcw aW4 cGxvdHM Tm8',
+  END_OBSERVATION_WITH_COMPLETED_PLOTS:
+    'b2JzZXJ2ZWQu YmU d29uJ3Q cGxvdHM cmVtYWluaW5n dGhl YW5k cGxvdHMs Y29tcGxldGVk dGhl b25seQ aW5jbHVkZQ cmVzdWx0cw SXRz KEVuZGVkKS4 Q29tcGxldGVk aXQ bWFya3M bm93 b2JzZXJ2YXRpb24 dGhpcw RW5kaW5n Y29tcGxldGVkLg YmVlbg aGF2ZQ cGxvdHM {1} b2Y {0}',
   END_OF_PROJECT_TARGET: 'VGFyZ2V0 UHJvamVjdA b2Y RW5k',
   END_TIME: 'VGltZQ RW5k',
   ENDS_IN_X: '{0} aW4 ZW5kcw',
@@ -8972,8 +8995,9 @@ export const strings = {
     'aGVyZS4 ZWRpdGVk YmU Y2Fubm90 b2JzZXJ2YXRpb24 dGhl ZnJvbQ cHVsbGVk RGF0YQ T2JzZXJ2YXRpb24u {0} dGhl ZnJvbQ YXV0by1jcmVhdGVk d2Fz YWN0aXZpdHk VGhpcw',
   OBSERVATION_DATA: 'RGF0YQ T2JzZXJ2YXRpb24',
   OBSERVATION_DATE: 'RGF0ZQ T2JzZXJ2YXRpb24',
+  OBSERVATION_DATE_RANGE_TYPE_SITE: '{2} wrc {1} wrc {0}',
+  OBSERVATION_DELETED_MESSAGE: 'ZGVsZXRlZC4 YmVlbg aGFz b2JzZXJ2YXRpb24 {0} VGhl',
   OBSERVATION_END_DATE: 'RGF0ZQ RW5k T2JzZXJ2YXRpb24',
-  OBSERVATION_ENDED: 'RW5kZWQ T2JzZXJ2YXRpb24',
   OBSERVATION_ENDED_MESSAGE: 'ZW5kZWQu YmVlbg aGFz b2JzZXJ2YXRpb24 {0} VGhl',
   OBSERVATION_EVENTS: 'RXZlbnRz T2JzZXJ2YXRpb24',
   OBSERVATION_EVENTS_TOOLTIP: 'b3BhY2l0eS4 ZGVjcmVhc2Vk aW4 c2hvd24 YXJl T2JzZXJ2YXRpb25z UHJldmlvdXM',
@@ -8988,6 +9012,7 @@ export const strings = {
     'c2l0ZS4 dGhpcw Zm9y T2JzZXJ2YXRpb24 UGxvdA SG9j QWQ YW4 Y29uZHVjdA Y2Fu eW91 QWx0ZXJuYXRpdmVseSw T2JzZXJ2YXRpb24u dGhl c3RhcnRpbmc YW5k cGxvdHM bW9uaXRvcmluZw dGhl YXNzaWduaW5n d2l0aA cHJvYmxlbXM YXJl dGhlcmU aWY bm90aWZpZWQ YmU d2lsbA WW91 cGxvdHMu bW9uaXRvcmluZw b2Y YXNzaWdubWVudA dGhl Zm9y c21hbGw dG9v cG90ZW50aWFsbHk aXM dGhhdA c2l0ZQ YQ Zm9y T2JzZXJ2YXRpb24 YW4 c2NoZWR1bGluZw YXJl WW91',
   OBSERVATION_START_DATE: 'RGF0ZQ U3RhcnQ T2JzZXJ2YXRpb24',
   OBSERVATIONS: 'T2JzZXJ2YXRpb25z',
+  OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS: 'bW9udGhz Mg dG8 dXA bGFzdA Y2Fu T2JzZXJ2YXRpb25z',
   OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION:
     'UGxheS4 R29vZ2xl b3I U3RvcmU QXBw dGhl b24 ZG93bmxvYWQ dG8 ZGV2aWNl eW91cg d2l0aA Y29kZXM UVI dGhl b2JzZXJ2YXRpb25zLgoKU2Nhbg eW91cg Y29tcGxldGU dG8 QXBw TW9iaWxl VGVycmF3YXJl dGhl bmVlZA d2lsbA WW91',
   OBSERVED: 'T2JzZXJ2ZWQ',
@@ -10120,6 +10145,8 @@ export const strings = {
   STANDARD_DEVIATION: 'RGV2aWF0aW9u U3RhbmRhcmQ',
   START: 'U3RhcnQ',
   START_DATE: 'RGF0ZQ U3RhcnQ',
+  START_DATE_CANT_BE_IN_THE_PAST: 'cGFzdA dGhl aW4 YmU Y2FuJ3Q ZGF0ZQ U3RhcnQ',
+  START_DATE_MUST_BE_WITHIN_1_YEAR_OF_TODAY: 'dG9kYXk b2Y eWVhcg MQ d2l0aGlu YmU bXVzdA ZGF0ZQ U3RhcnQ',
   START_DATE_REQUIRED: 'Kg RGF0ZQ U3RhcnQ',
   START_NEW_APPLICATION: 'QXBwbGljYXRpb24 TmV3 U3RhcnQ',
   START_OVER: 'T3Zlcg U3RhcnQ',
@@ -10852,7 +10879,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T18:26:23.751Z
+                at 2026-12-04T19:00:45.598Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
