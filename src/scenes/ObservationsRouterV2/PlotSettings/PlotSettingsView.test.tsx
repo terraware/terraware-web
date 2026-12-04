@@ -159,14 +159,16 @@ describe('Assigned Plot Settings', () => {
     expect(await dialog.findByText('2 plots')).toBeInTheDocument();
     expect(dialog.getAllByText(strings.PLOT_COUNT_UNAVAILABLE)).toHaveLength(3);
     expect(dialog.queryByText('9 plots')).not.toBeInTheDocument();
-    await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
-    expect(dialog.queryByText(/±97%/)).not.toBeInTheDocument();
+    await user.click(dialog.getByText(strings.HOW_WE_CALCULATE_THIS));
+    expect(dialog.queryByText(/within about 97%/)).not.toBeInTheDocument();
 
     await user.click(dialog.getByText('24 plots'));
     expect(dialog.getByRole('radio', { name: strings.HIGH })).toBeChecked();
     expect(dialog.getByText('24 plots')).toBeInTheDocument();
-    await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
-    expect(dialog.getByText(/±14%/)).toBeVisible();
+    expect(dialog.getByText(strings.CLOSE_TO_THE_STANDARD_TERRAFORMATION_USES_FOR_ITS_CARBON_PROJECTS)).toBeVisible();
+    expect(dialog.getByText(/Pond Conversion.*within about 14%.*using 18 plots/)).toBeVisible();
+    await user.click(dialog.getByText(strings.HOW_WE_CALCULATE_THIS));
+    expect(dialog.getByText(strings.WHY_PLOT_COUNT_MATTERS)).toBeVisible();
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
     expect(writes).toHaveLength(0);
   });

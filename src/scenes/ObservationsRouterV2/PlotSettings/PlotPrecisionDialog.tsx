@@ -35,6 +35,20 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = usePlotPrecisionLabels();
+  const descriptions: Record<PlotPrecisionLevel, string> = {
+    'Very Low': strings.GOOD_FOR_A_QUICK_CHECK_THAT_PLANTS_ARE_ESTABLISHING,
+    Low: strings.GOOD_FOR_SPOTTING_MAJOR_PROBLEMS,
+    Medium: strings.GOOD_FOR_TRACKING_TRENDS_AND_SPOTTING_PROBLEM_AREAS,
+    High: strings.CLOSE_TO_THE_STANDARD_TERRAFORMATION_USES_FOR_ITS_CARBON_PROJECTS,
+    'Very High': strings.GOOD_WHEN_YOU_NEED_THE_MOST_RELIABLE_NUMBERS,
+  };
+  const calculationDetails = [
+    [strings.WHAT_USUALLY_MEANS, strings.NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE],
+    [strings.WHY_PLOT_COUNT_MATTERS, strings.EACH_PLOT_IS_A_SAMPLE_OF_YOUR_STRATUM],
+    [strings.WHY_VARIABILITY_MATTERS, strings.VARIABILITY_IS_HOW_MUCH_PLANT_DENSITY_DIFFERS_FROM_PLOT_TO_PLOT],
+    [strings.WHAT_THIS_COVERS, strings.THESE_FIGURES_ARE_FOR_PLANT_DENSITY],
+    [strings.THE_MATH, strings.PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE],
+  ];
   const radioId = useId();
   const [level, setLevel] = useState(settings.defaultPlotPrecisionLevel);
   const selectLevel = useCallback((_event: React.ChangeEvent<HTMLInputElement>, value: string) => {
@@ -123,6 +137,28 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                           total.toLocaleString(locale)
                         )}
                   </Typography>
+                  <Box component='span' flexBasis='100%' textAlign='start'>
+                    <Typography component='span' display='block'>
+                      {descriptions[option]}
+                    </Typography>
+                    {strata.map(({ stratumId, name, counts }) => {
+                      const expected = counts?.expectedPrecision;
+                      if (!hasPlotCounts(counts) || typeof expected !== 'number') {
+                        return null;
+                      }
+                      const plotCount = counts.numPermanentPlots + counts.numTemporaryPlots;
+                      return plotCount > 1 ? (
+                        <Typography component='span' display='block' key={stratumId}>
+                          {strings.formatString(
+                            strings.FOR_X_DENSITY_ESTIMATE_WILL_USUALLY_BE_WITHIN_Y_USING_Z_PLOTS,
+                            name,
+                            percent.format(expected / 100),
+                            plotCount.toLocaleString(locale)
+                          )}
+                        </Typography>
+                      ) : null;
+                    })}
+                  </Box>
                 </Box>
                 {selected && (
                   <Box
@@ -144,25 +180,16 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                         'details[open] &': { marginBottom: 1 },
                       }}
                     >
-                      {strings.HOW_IS_THIS_CALCULATED}
+                      {strings.HOW_WE_CALCULATE_THIS}
                       <Box component='span' aria-hidden='true' display='flex'>
                         <Icon name='chevronDown' size='medium' fillColor='currentColor' />
                       </Box>
                     </Box>
-                    <Typography>{strings.PRECISION_USES_ESTIMATED_TREE_DENSITY_VARIABILITY}</Typography>
-                    {strata.map(({ stratumId, name, counts }) => {
-                      const expected = counts?.expectedPrecision;
-                      return typeof expected === 'number' &&
-                        (counts?.numPermanentPlots ?? 0) + (counts?.numTemporaryPlots ?? 0) > 1 ? (
-                        <Typography key={stratumId}>
-                          {strings.formatString(
-                            strings.X_DENSITY_ESTIMATE_IS_WITHIN_ABOUT_Y_NINE_TIMES_OUT_OF_TEN,
-                            name,
-                            `±${percent.format(expected / 100)}`
-                          )}
-                        </Typography>
-                      ) : null;
-                    })}
+                    {calculationDetails.map(([heading, body]) => (
+                      <Typography key={heading} marginTop={1}>
+                        <strong>{heading}</strong> {body}
+                      </Typography>
+                    ))}
                   </Box>
                 )}
               </Box>

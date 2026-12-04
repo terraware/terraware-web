@@ -393,6 +393,7 @@ CLOSE_PLANTING_SEASON_CONFIRM,"Está a punto de cerrar {0}. Al cerrar, la tempor
 CLOSE_SEASON,Cerrar temporada,72b4448a
 CLOSE_SITE_EDITOR,¿Cerrar el editor de sitios?,b12bdd39
 CLOSE_SITE_EDITOR_MESSAGE,Sus cambios en {0} no se han guardado. Continúe editando o descártelos.,2ebd3a7b
+CLOSE_TO_THE_STANDARD_TERRAFORMATION_USES_FOR_ITS_CARBON_PROJECTS,Cercano al estándar que Terraformation utiliza para sus proyectos de carbono.,bba668b8
 CLOSED,Cerrado,7b8d0429
 COLLECTED_FROM,Recolectado de,ffc6ad60
 COLLECTING_SITE,Lugar de recolección,7491b42b
@@ -642,6 +643,7 @@ DUE_DATE_PREFIX,Fecha de vencimiento: {0},812dc111
 DUPLICATED_ACCESSION_NUMBER,Encontramos {0} números de acceso duplicados:,80193537
 DUPLICATED_INVENTORY,Encontramos {0} inventario duplicado:,15aac11d
 DUPLICATED_SPECIES,Encontramos {0} especies duplicadas:,2aaaba90
+EACH_PLOT_IS_A_SAMPLE_OF_YOUR_STRATUM,"Cada parcela es una muestra de su estrato. Más parcelas proporcionan una estimación más confiable, pero con rendimientos decrecientes: reducir el error a la mitad requiere aproximadamente cuatro veces más parcelas.",d07e76c9
 ECOLOGICAL_ROLE_KNOWN,Función ecológica conocida,6070c087
 ECOLOGICAL_ROLE_KNOWN_TOOLTIP,"Enumere las funciones ecológicas, como el grupo funcional de la especie, los servicios ecosistémicos que presta, su papel como especie clave, etc.",24e19617
 ECOSYSTEM_BOREAL_FOREST_TAIGA,Bosques boreales/Taiga,5beef0f6
@@ -858,6 +860,7 @@ FOR_A_FULL_OVERVIEW,"Para consultar todos nuestros programas, visite la [Página
 FOR_LAB_AND_NURSERY_GERMINATION,Para laboratorio y germinación en vivero,a6d186f2
 FOR_LAB_GERMINATION,Para germinación en laboratorio,401f658e
 FOR_NURSERY_GERMINATION,Para germinación en vivero,ec2b91cc
+FOR_X_DENSITY_ESTIMATE_WILL_USUALLY_BE_WITHIN_Y_USING_Z_PLOTS,"Para {0}, su estimación de densidad generalmente estará dentro de aproximadamente {1} del valor real, utilizando {2} parcelas.",4eabd839
 FORB,Hierba de hoja ancha,98c76e90
 FOREST_TYPE,Tipo de bosque,1e916fd0
 FREEZER_1,Congelador 1,953b9b90
@@ -924,6 +927,10 @@ GO_TO_PLANTING_SITES,Ir a Sitios de plantación,63065313
 GO_TO_PROFILE,Ir al perfil,c8eef2e3
 GO_TO_SEED_BANKS,Ir a los bancos de semilla,3b56bf2a
 GO_TO_SPECIES,Ir a las especies,a7f17ef4
+GOOD_FOR_A_QUICK_CHECK_THAT_PLANTS_ARE_ESTABLISHING,Útil para una verificación rápida de que las plantas se están estableciendo.,ac41c085
+GOOD_FOR_SPOTTING_MAJOR_PROBLEMS,Útil para detectar problemas importantes.,7ccebefd
+GOOD_FOR_TRACKING_TRENDS_AND_SPOTTING_PROBLEM_AREAS,Útil para seguir tendencias y detectar áreas problemáticas.,abdd760f
+GOOD_WHEN_YOU_NEED_THE_MOST_RELIABLE_NUMBERS,"Útil cuando necesita los datos más confiables, como para investigaciones o verificaciones formales.",c24dbe1a
 GOT_IT,¡Entendido!,f797a865
 GPS_COORDINATES,Coordenadas GPS,106ca85a
 GPX_FILE,Archivo GPX,16b83a81
@@ -962,8 +969,8 @@ HIGHLIGHTS,Destacados,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un breve resumen de los acontecimientos más importantes de este trimestre.,a5d37f54
 HISTORY,Historial,fe7205b3
 HOME,Inicio,8e2553bd
-HOW_IS_THIS_CALCULATED,¿Cómo se calcula esto?,f171d3fd
 HOW_TO_RECORD_A_GREAT_VIDEO,Cómo grabar un excelente video:,1602c046
+HOW_WE_CALCULATE_THIS,Cómo calculamos esto,b661e2f8
 HUBSPOT,HubSpot,94ba94f4
 HUBSPOT_LINK,Enlace HubSpot,93adbf60
 I_AM_THE_ONLY_PERSON,Soy la única persona,7add78fd
@@ -1353,6 +1360,7 @@ NEXT_PHASE,Siguiente fase,d6968246
 NEXT_STEPS_INSTRUCTIONS,Resuma las siguientes fases de su proyecto. (Un cuarto de página como máximo.),23af199f
 NEXT_STEPS_REQUIRED,Próximos pasos *,33f00368
 NICE,¡Muy bien!,d5008f62
+NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE,"9 de cada 10 veces, su estimación estará dentro del rango indicado de la verdadera densidad de plantas de su sitio. Ocasionalmente, estará fuera de ese rango.",0e6a98c0
 NO,No,3c5beb81
 NO_ACHIEVEMENTS_ADDED,No se han agregado logros,d69c8f4b
 NO_ACTIVE_PLANTING_SEASONS_FOR_FILTERS,No hay Temporadas de Plantación activas para el Sitio de Plantación seleccionado.,2f97b045
@@ -1787,7 +1795,7 @@ POSITION,Posición,3eb30313
 POUNDS,Libras,d760b127
 PRECISION,Precisión,1196a341
 PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La precisión determina cuántas parcelas de monitoreo necesita cada estrato. Una mayor precisión implica más parcelas y resultados más cercanos al valor real. Los cambios se aplican a las observaciones que aún no han comenzado. Las observaciones en curso no se ven afectadas.,590ed860
-PRECISION_USES_ESTIMATED_TREE_DENSITY_VARIABILITY,Utilizamos una estimación de cuánto varía la densidad de árboles en cada estrato (30% por defecto) para calcular cuántas parcelas necesita.,1c81ba81
+PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE,"Precisión = t × variabilidad ÷ √(número de parcelas), donde t es un factor estadístico para un 90% de confianza. Con pocas parcelas, t es mayor, por lo que la precisión disminuye rápidamente con conteos bajos.",4ebba247
 PREEXISTING,Preexistente,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantas preexistentes observadas,9427a885
 PREFERRED_WEIGHT_SYSTEM,Sistema de peso preferido,d1eb86d6
@@ -2626,9 +2634,11 @@ TEXT_REQUIRED_BOTH_FIELDS,El texto es obligatorio en los dos campos.,a4c500b6
 TF_OWNER_REVIEWER,Propietario/Revisor de TF,3627b045
 THANK_YOU_FOR_CONTACTING_SUPPORT,Gracias por ponerse en contacto con el equipo de asistencia técnica de Terraware. Recibimos su solicitud. El identificador de su solicitud es {0}.,733b2c42
 THANK_YOU_FOR_USING_TERRAWARE,¡Muchas gracias por utilizar Terraware!,c6999786
+THE_MATH,Los cálculos.,cb3f4bcf
 THERE_ARE_NO_PLANTING_PLANS,No hay Planes de Plantación.,3c854b17
 THERE_ARE_NO_PLANTING_SEASONS,No hay Temporadas de Plantación.,eff9d3fb
 THERE_ARE_NO_SPECIES_ADDED_TO_THIS_PROJET_YET,Todavía no hay especies agregadas a este Proyecto.,02f58d0e
+THESE_FIGURES_ARE_FOR_PLANT_DENSITY,"Estas cifras corresponden a la densidad de plantas. Otros resultados, como supervivencia o biomasa, pueden ser más o menos precisos con las mismas parcelas.",5d6b6499
 THESE_SUBSTRATA_ARE_ALREADY_INCLUDED_IN_A_COMPLETED_OR_SCHEDULED_BASELINE_SURVEY,Estos sustratos ya están incluidos en una encuesta de línea base completada o programada:,ac5828de
 THIS_ACTION_IS_NON_REVERSIBLE,Este proceso no se puede anular.,aecdef3a
 THIS_CHANGE_APPLIES_TO_ALL_PROJECTS,Este cambio se aplica a TODOS los proyectos.,4230ed72
@@ -2873,6 +2883,7 @@ VALUE,Valor,b8e67ab1
 VALUE_CANT_EXCEED_100,El valor no puede sobrepasar 100%,e78b7737
 VALUE_CHANGED_FROM_TO,{0} cambió de {1} a {2},205532d3
 VALUE_WITH_ESTIMATE,{0} (~{1}),cb750b5e
+VARIABILITY_IS_HOW_MUCH_PLANT_DENSITY_DIFFERS_FROM_PLOT_TO_PLOT,"La variabilidad es cuánto difiere la densidad de plantas de una parcela a otra. Un estrato uniforme requiere menos parcelas que uno heterogéneo para alcanzar la misma precisión. Hasta que complete una observación, asumimos un 30%, que es típico en sitios plantados. Después de cada observación, medimos la variabilidad real de su estrato y podemos recomendar ajustar la cantidad de parcelas.",16920a23
 VARIABLE_DETAILS,Detalles de las variables,48294b19
 VARIABLE_ERROR_NUMBER_DECIMAL_PLACES,El valor ha excedido los decimales máximos de {0},3a248e96
 VARIABLE_ERROR_NUMBER_MAX_LIMIT,El valor es superior al valor máximo de {0},4bb003ef
@@ -2890,8 +2901,8 @@ VERRA_NPRT,Herramienta Verra de riesgo de no permanencia (NPRT),8df572d7
 VERSION,Versión,2228da65
 VERSION_NAME,Nombre de la versión,66c1f794
 VERSION_PREVIEW,Vista previa de la versión,9eb32b2d
-VERY_HIGH,Muy alto,8d1ba165
-VERY_LOW,Muy bajo,84ee90b5
+VERY_HIGH,Muy alta,f7a8d72a
+VERY_LOW,Muy baja,636f53ed
 VIABILITY,Viabilidad,8ea0b3b5
 VIABILITY_NOT_AVAILABLE_BULK,La prueba de viabilidad no está disponible para retiros masivos.,2cc9593b
 VIABILITY_RATE,Tasa de viabilidad,bca4f47d
@@ -2972,7 +2983,11 @@ WEIGHTED_SURVIVAL_RATE_TOOLTIP,"La Tasa de Supervivencia Promedio por Estrato es
 WELCOME,¡Bienvenido!,09fd702c
 WELCOME_PERSON,"¡Bienvenido, {0}!",db783c9d
 WELCOME_TO_TERRAWARE_PERSON,"¡Bienvenido a Terraware, {0}!",0832a4dc
+WHAT_THIS_COVERS,Qué cubre esto.,d4e70ddc
+WHAT_USUALLY_MEANS,"Qué significa ""usualmente"".",d5b43634
 WHAT_WILL_HAPPEN,Qué sucederá,ddd83f60
+WHY_PLOT_COUNT_MATTERS,Por qué importa la cantidad de parcelas.,ac23062d
+WHY_VARIABILITY_MATTERS,Por qué importa la variabilidad.,7282c879
 WILD_IN_SITU,Silvestre (in situ),cf764f76
 WILD_IN_SITU_DESCRIPTION,Las plantas que crecen naturalmente en áreas silvestres y que no fueron sembradas por gente.,9b5b2102
 WITHDRAW,Retirar,3aeae714
@@ -3031,7 +3046,6 @@ X_COMPLETED_Y,{0} (completado el {1}),801c7a02
 X_CUMULATIVE_TARGET,Meta acumulada {0},25c175af
 X_DAY,{0} día,f85a4e0a
 X_DAYS,{0} días,bec81ab4
-X_DENSITY_ESTIMATE_IS_WITHIN_ABOUT_Y_NINE_TIMES_OUT_OF_TEN,"Para {0}, 9 de cada 10 veces su estimación de densidad estará dentro de aproximadamente {1} del valor real.",fc7ee079
 X_HA,{0} hectáreas,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha en la Superficie total de plantación,586af003
 X_HECTARES,{0} hectáreas,6f24cf52
