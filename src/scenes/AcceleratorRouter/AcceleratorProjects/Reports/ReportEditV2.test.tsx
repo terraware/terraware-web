@@ -283,8 +283,8 @@ describe('ReportEditV2', () => {
   });
 
   it('holds the comment save back until the report the request carries is up to date', async () => {
-    const report = (highlights: string) =>
-      buildAcceleratorReport({ highlights, id: REPORT_ID, projectId: PROJECT_ID, status: 'Submitted' });
+    const report = (text: string) =>
+      buildAcceleratorReport({ highlights: text, id: REPORT_ID, projectId: PROJECT_ID, status: 'Submitted' });
 
     let refetched: (() => void) | undefined;
     let reads = 0;
