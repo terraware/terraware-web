@@ -10,6 +10,7 @@ import { APP_PATHS } from 'src/constants';
 import { useLocalization } from 'src/providers';
 import { useGetPlotSettingsQuery } from 'src/queries/generated/plantingSites';
 
+import PlotSettingsChangeHistory from './PlotSettingsChangeHistory';
 import StratumPlotSettingsTable, { PlotPrecisionChip } from './StratumPlotSettingsTable';
 import usePlotSettingsAccess from './usePlotSettingsAccess';
 
@@ -56,6 +57,7 @@ const PlotSettingsView = () => {
               <PlotPrecisionChip level={settings.defaultPlotPrecisionLevel} />
             </Box>
             <StratumPlotSettingsTable strata={settings.strata} />
+            <PlotSettingsChangeHistory key={siteId} organizationId={site.organizationId} plantingSiteId={siteId} />
           </Box>
         ) : (
           <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />
