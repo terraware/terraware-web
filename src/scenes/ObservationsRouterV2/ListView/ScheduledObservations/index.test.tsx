@@ -152,6 +152,26 @@ describe('ScheduledObservationsMenu rescheduling', () => {
     expect(screen.getByLabelText(strings.END_DATE)).toHaveValue(FIRST.endDate);
   });
 
+  it('only lets users pick an end date from the next day through two calendar months after the start', async () => {
+    const start = DateTime.now().plus({ months: 1 }).set({ day: 15 });
+    const { user } = renderMenu(true, [
+      { ...FIRST, startDate: start.toISODate()!, endDate: start.set({ day: 16 }).toISODate()! },
+    ]);
+
+    await openFlyout(user);
+    await startRescheduling(user);
+    await user.click(screen.getAllByRole('button', { name: /^Choose date/ })[1]);
+
+    expect(await screen.findByRole('gridcell', { name: '15' })).toBeDisabled();
+    expect(screen.getByRole('gridcell', { name: '16' })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+
+    await waitFor(() => expect(screen.getByRole('gridcell', { name: '16' })).toBeDisabled());
+    expect(screen.getByRole('gridcell', { name: '15' })).toBeEnabled();
+  });
+
   it('moves the observation to the new dates and closes the form', async () => {
     const requests = captureRequests('put', rescheduleUrl(FIRST.id));
     const { store, user } = renderMenu();

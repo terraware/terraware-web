@@ -11,6 +11,8 @@ import { useLocalization } from 'src/providers';
 import { ObservationPayload, useRescheduleObservationMutation } from 'src/queries/generated/observations';
 import getObservationDateErrors, {
   type ObservationDateErrors,
+  getObservationEndDateBounds,
+  getObservationStartDateBounds,
 } from 'src/scenes/ObservationsRouterV2/Schedule/getObservationDateErrors';
 import { daysBetween } from 'src/utils/dateUtils';
 import useSnackbar from 'src/utils/useSnackbar';
@@ -29,6 +31,8 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
   const [startDate, setStartDate] = useState<string | undefined>(observation.startDate);
   const [endDate, setEndDate] = useState<string | undefined>(observation.endDate);
   const [errors, setErrors] = useState<ObservationDateErrors>({});
+  const startBounds = getObservationStartDateBounds();
+  const endBounds = startDate ? getObservationEndDateBounds(DateTime.fromISO(startDate)) : undefined;
 
   const [reschedule, rescheduleResponse] = useRescheduleObservationMutation();
 
@@ -83,7 +87,8 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
             errorText={errors.startDateError}
             id={`reschedule-start-date-${observation.id}`}
             label={strings.START_DATE}
-            minDate={DateTime.now().toISODate()}
+            maxDate={startBounds.max.toISODate()}
+            minDate={startBounds.min.toISODate()}
             onDateChange={onStartDateChange}
             value={startDate ?? ''}
           />
@@ -94,6 +99,8 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
             errorText={errors.endDateError}
             id={`reschedule-end-date-${observation.id}`}
             label={strings.END_DATE}
+            maxDate={endBounds?.max.toISODate()}
+            minDate={endBounds?.min.toISODate()}
             onDateChange={onEndDateChange}
             value={endDate ?? ''}
           />
