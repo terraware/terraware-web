@@ -7,6 +7,7 @@ import {
   EditableTableToolbarContext,
   Icon,
 } from '@terraware/web-components';
+import { isEqual } from 'lodash';
 import { MRT_ColumnFiltersState, MRT_Row, MRT_RowSelectionState } from 'material-react-table';
 
 import Card from 'src/components/common/Card';
@@ -63,7 +64,10 @@ const removeEmptyRanges = removeEmptyRangeFilters(
   'estimatedWeightPounds',
   'estimatedCount'
 );
-const normalizeColumnFilters = (filters: MRT_ColumnFiltersState) => removeEmptyRanges(normalizeDateBounds(filters));
+const normalizeColumnFilters = (filters: MRT_ColumnFiltersState) => {
+  const normalized = removeEmptyRanges(normalizeDateBounds(filters));
+  return isEqual(normalized, filters) ? filters : normalized;
+};
 
 const DEFAULT_VISIBLE_COLUMNS = [
   'accessionNumber',
