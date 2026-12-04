@@ -240,7 +240,8 @@ describe('MonitoringPlotSpeciesEditableTable', () => {
     await waitFor(() => expect(screen.queryByRole('cell', { name: strings.UNKNOWN })).not.toBeInTheDocument());
   });
 
-  it('keeps a failed count edit open with its entered value for retry', async () => {
+  it.each([false, true])('keeps a failed count edit open with its entered value for retry (V2: %s)', async (flag) => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user, requests, rowFor, releaseFirstUpdate } = setup({ gateFirstUpdate: true, failFirstUpdate: true });
     const row = await rowFor(ACACIA.scientificName);
     await user.dblClick(within(row).getByRole('cell', { name: '4' }));

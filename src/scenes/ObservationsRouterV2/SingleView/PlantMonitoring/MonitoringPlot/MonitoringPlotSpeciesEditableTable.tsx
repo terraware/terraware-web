@@ -586,6 +586,7 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
         enableSorting={true}
         enableTopToolbar={false}
         initialSorting={[{ id: 'speciesScientificName', desc: false }]}
+        tableOptions={{ getRowId: getRowKey }}
         sx={{
           // The remove button is revealed on hover, or kept visible where there is no hover to
           // give, so it can still be reached by tapping the row.
