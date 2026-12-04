@@ -66,13 +66,28 @@ describe('AccessionsTable range filters restored from storage', () => {
     expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
   });
 
-  it('shows accessions without a count when the stored MRT range was cleared', () => {
+  it('shows accessions without a count when the stored MRT range was cleared', async () => {
     rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2');
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'estimatedCount', value: ['', ''] }]));
 
-    renderTable([buildRow()]);
+    const { user } = renderTable([
+      buildRow(),
+      buildRow({ id: '2', accessionNumber: 'ACC-002', 'estimatedCount(raw)': 3, 'estimatedWeightGrams(raw)': 8 }),
+      buildRow({ id: '3', accessionNumber: 'ACC-003', 'estimatedCount(raw)': 5, 'estimatedWeightGrams(raw)': 4 }),
+    ]);
 
     expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+
+    for (const [column, expectedOrder] of [
+      [strings.COUNT, ['ACC-003', 'ACC-002', 'ACC-001']],
+      [strings.WEIGHT_GRAMS, ['ACC-002', 'ACC-003', 'ACC-001']],
+    ] as const) {
+      const sort = screen.getByRole('button', { name: column });
+      await user.click(sort);
+      await user.click(sort);
+      expect(screen.getByRole('columnheader', { name: column })).toHaveAttribute('aria-sort', 'descending');
+      expect(screen.getAllByRole('link', { name: /^ACC-/ }).map((link) => link.textContent)).toEqual(expectedOrder);
+    }
   });
 });
 
