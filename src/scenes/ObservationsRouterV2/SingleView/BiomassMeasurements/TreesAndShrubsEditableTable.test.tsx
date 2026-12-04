@@ -4,13 +4,17 @@ import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildPlantingSite, buildUser, mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import BiomassMeasurementsDetails from './BiomassMeasurementsDetails';
 import TreesAndShrubsEditableTable from './TreesAndShrubsEditableTable';
 
+rstest.mock('src/features', () => ({ useFeatureEnabled: rstest.fn() }));
+
 beforeEach(() => {
+  rstest.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
 });
@@ -600,8 +604,11 @@ describe('TreesAndShrubsEditableTable adding', () => {
     }
   };
 
-  it('adds a tree with its required measurements', async () => {
+  it.each([false, true])('adds a tree with its required measurements (V2: %s)', async (flag) => {
+    rstest.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user, requests } = setupTrunks();
+    const [actionsHeader] = (await screen.findAllByRole('columnheader')).slice(-1);
+    expect(within(actionsHeader).queryByRole('button', { name: /^Column Actions/i })).not.toBeInTheDocument();
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
 
