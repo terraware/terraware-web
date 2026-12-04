@@ -1,6 +1,6 @@
 import React, { useCallback, useId, useMemo, useState } from 'react';
 
-import { Box, CircularProgress, Radio, RadioGroup, TextField, Typography } from '@mui/material';
+import { Box, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-components';
 
@@ -392,7 +392,9 @@ const PlotPrecisionDialog = ({
           />
           <Typography sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
             {livePending ? (
-              <CircularProgress aria-label={strings.LOADING} size='1em' />
+              <Box component='span' display='flex' role='progressbar' aria-label={strings.LOADING}>
+                <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
+              </Box>
             ) : typeof liveCounts?.expectedPrecision === 'number' ? (
               strings.formatString(
                 strings.EXPECTED_PRECISION_X,
