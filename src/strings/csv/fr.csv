@@ -537,6 +537,7 @@ DELETE_DRAFT_MESSAGE,{0} et tout ce qui a été configuré jusqu'à présent ser
 DELETE_FUNDING_ENTITY,Supprimer l’entité de financement,7d8a1f95
 DELETE_FUNDING_ENTITY_FUNDERS_MESSAGE,Tous les financeurs associés à cette entité de financement seront supprimés.,cedce711
 DELETE_FUNDING_ENTITY_MESSAGE,Vous êtes sur le point de supprimer {0}.,4a41e34f
+DELETE_OBSERVATION,Supprimer l'observation,df2339e3
 DELETE_OBSERVATION_ACTIVITY_PHOTO_MESSAGE,"Vous êtes sur le point de modifier les photos et vidéos associées à une Observation dans {0} pour {1}.
 
 Êtes-vous sûr de vouloir effectuer ces modifications ?",b9887b3e
@@ -562,6 +563,7 @@ DELETE_SPECIES,Supprimer l'espèce,b3dd3256
 DELETE_SPECIES_TARGET,Supprimer l'objectif d'espèce,bffd4971
 DELETE_SPECIES_TARGET_CONFIRM,"Vous êtes sur le point de supprimer l'espèce {0} en tant qu'objectif pour ce substrat. La quantité sera retirée de l'objectif total de plantation pour cette saison, et la pépinière sera informée afin d'ajuster les plants alloués, si nécessaire.",93b5a604
 DELETE_THIS_DRAFT,Supprimer ce brouillon ?,9ecf4292
+DELETE_UPCOMING_OBSERVATION_MESSAGE,"L'observation {0} n'a pas encore commencé. La supprimer l'enlèvera du calendrier, et cette action est irréversible.",b601f8b4
 DELETE_VIABILITY_TEST,Supprimer le test de viabilité,db53dffa
 DELETE_VIABILITY_TEST_MESSAGE,Vous vous apprêtez à supprimer le test de viabilité {0}.,ceace778
 DELETE_VIEW,Supprimer la vue,10ce4e6e
@@ -736,8 +738,8 @@ END_DATE_REQUIRED,Date de fin *,aaf37070
 END_DRYING_REMINDER,Rappel de fin de séchage,f62cf150
 END_DRYING_REMINDER_OFF,Rappel de fin de séchage désactivé,dae3f806
 END_OBSERVATION,Terminer l'observation,1492c01e
-END_OBSERVATION_MODAL_MESSAGE,Mettre fin à une observation lorsqu'il n'y a pas de parcelles observées ou partiellement observées entraînera une distorsion des données récapitulatives.,393e8747
-END_OBSERVATION_MODAL_QUESTION,Voulez-vous vraiment mettre fin prématurément à l'observation {0} ?,5b3a4dde
+END_OBSERVATION_NO_COMPLETED_PLOTS,"Aucune parcelle de cette observation n'a été complétée, donc la terminer entraînera sa suppression. Elle n'apparaîtra plus dans la liste des observations, et cette action est irréversible.",ce1138ae
+END_OBSERVATION_WITH_COMPLETED_PLOTS,"{0} sur {1} parcelles ont été complétées. Terminer cette observation maintenant la marquera comme Terminée. Ses résultats incluront uniquement les parcelles complétées, et les autres ne seront pas observées.",7fb0e424
 END_OF_PROJECT_TARGET,Objectif de fin de projet,02dc9d31
 END_TIME,Heure de fin,7c0eb9ca
 ENDS_IN_X,se termine dans {0},0627f086
@@ -1494,8 +1496,9 @@ OBSERVATION,Observation,ac4f24f0
 OBSERVATION_ACTIVITY_AUTO_CREATED_INFO,Cette activité a été créée automatiquement à partir de l'observation {0}. Les données extraites de l'observation ne peuvent pas être modifiées ici.,785c7f71
 OBSERVATION_DATA,Données d’observation,7e9f4079
 OBSERVATION_DATE,Date de l’observation,62a4f110
+OBSERVATION_DATE_RANGE_TYPE_SITE,{0} · {1} · {2},ec127d24
+OBSERVATION_DELETED_MESSAGE,L'observation {0} a été supprimée.,6bbf9e6f
 OBSERVATION_END_DATE,Date de fin de l'observation,7997df5c
-OBSERVATION_ENDED,Observation terminée,dc4f5f65
 OBSERVATION_ENDED_MESSAGE,L'observation {0} est terminée.,95cf320e
 OBSERVATION_EVENTS,Événements d'observation,564648b0
 OBSERVATION_EVENTS_TOOLTIP,Les observations antérieures apparaissent avec une opacité décroissante.,03c6ea26

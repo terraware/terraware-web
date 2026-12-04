@@ -30,8 +30,7 @@ export const useTrackModalAbandonment = (modalName: string, isOpen: boolean): ((
   // the effect originally captured them.
   const trackEventRef = useRef(trackEvent);
   trackEventRef.current = trackEvent;
-  const modalNameRef = useRef(modalName);
-  modalNameRef.current = modalName;
+  const openedModalNameRef = useRef(modalName);
 
   // null = modal is not currently open; number = timestamp of when isOpen became true.
   const openedAtRef = useRef<number | null>(null);
@@ -57,7 +56,7 @@ export const useTrackModalAbandonment = (modalName: string, isOpen: boolean): ((
       return;
     }
     trackEventRef.current(MIXPANEL_EVENTS.MODAL_ABANDONED, {
-      modal_name: modalNameRef.current,
+      modal_name: openedModalNameRef.current,
       time_open_seconds: timeOpenSeconds,
       ...(openedProductArea ? { product_area: openedProductArea } : {}),
     });
@@ -68,13 +67,14 @@ export const useTrackModalAbandonment = (modalName: string, isOpen: boolean): ((
   useEffect(() => {
     if (isOpen && openedAtRef.current === null) {
       openedAtRef.current = Date.now();
+      openedModalNameRef.current = modalName;
       wasSubmittedRef.current = false;
       openedProductAreaRef.current = getProductArea(window.location.pathname);
-      trackEventRef.current(MIXPANEL_EVENTS.MODAL_OPENED, { modal_name: modalNameRef.current });
+      trackEventRef.current(MIXPANEL_EVENTS.MODAL_OPENED, { modal_name: modalName });
     } else if (!isOpen && openedAtRef.current !== null) {
       fireAbandonment();
     }
-  }, [isOpen, fireAbandonment]);
+  }, [isOpen, modalName, fireAbandonment]);
 
   // Catch-all: fire on unmount if the modal was still open at unmount time
   // (e.g., user navigated away with the modal open).

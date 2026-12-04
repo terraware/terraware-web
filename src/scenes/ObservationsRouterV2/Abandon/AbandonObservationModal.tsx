@@ -1,11 +1,13 @@
-import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
+import React, { type JSX, useCallback, useEffect } from 'react';
 
-import { Typography, useTheme } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { BusySpinner, Button, DialogBox } from '@terraware/web-components';
 
-import { useLocalization, useOrganization } from 'src/providers';
-import { useAbandonObservationMutation, useLazyGetObservationQuery } from 'src/queries/generated/observations';
-import { getShortDate } from 'src/utils/dateFormatter';
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
+import { useLocalization } from 'src/providers';
+import { useAbandonObservationMutation, useGetObservationQuery } from 'src/queries/generated/observations';
+import { getObservationTypeLabel } from 'src/types/Observations';
+import { getMediumDateRange } from 'src/utils/dateFormatter';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import { useAbandonObservationModal } from '.';
@@ -14,67 +16,86 @@ export default function AbandonObservationModal(): JSX.Element {
   const { open, observationId, closeAbandonObservationModal } = useAbandonObservationModal();
 
   const { strings, activeLocale } = useLocalization();
-  const { selectedOrganization } = useOrganization();
   const snackbar = useSnackbar();
-  const theme = useTheme();
 
-  const [getObservation, getObservationResults] = useLazyGetObservationQuery();
-  const [abandonObservation, abandonObservationResults] = useAbandonObservationMutation();
-
-  const observation = useMemo(() => getObservationResults.data?.observation, [getObservationResults.data?.observation]);
+  const { currentData, isFetching, isError } = useGetObservationQuery(observationId ?? skipToken, {
+    refetchOnMountOrArgChange: true,
+  });
+  const [abandonObservation, { isLoading: isSaving }] = useAbandonObservationMutation();
+  const observation = currentData?.observation;
+  const isUpcoming = observation?.state === 'Upcoming';
+  const numCompleted = observation ? observation.numPlots - observation.numIncompletePlots : 0;
+  const willDelete = isUpcoming || numCompleted === 0;
+  const title = isUpcoming ? strings.DELETE_OBSERVATION : strings.END_OBSERVATION;
+  const observationName = observation
+    ? (strings.formatString(
+        strings.OBSERVATION_DATE_RANGE_TYPE_SITE,
+        getMediumDateRange(observation.startDate, observation.endDate, activeLocale),
+        getObservationTypeLabel(observation.type, strings),
+        observation.plantingSiteName
+      ) as string)
+    : '';
+  const message = isUpcoming
+    ? (strings.formatString(strings.DELETE_UPCOMING_OBSERVATION_MESSAGE, observationName) as string)
+    : observationName;
+  const endMessage = willDelete
+    ? strings.END_OBSERVATION_NO_COMPLETED_PLOTS
+    : strings.formatString(
+        strings.END_OBSERVATION_WITH_COMPLETED_PLOTS,
+        numCompleted.toLocaleString(activeLocale || undefined),
+        (observation?.numPlots ?? 0).toLocaleString(activeLocale || undefined)
+      );
+  const dialogOpen = open && !!observation;
+  const markSubmitted = useTrackModalAbandonment(isUpcoming ? 'observation_delete' : 'observation_end', dialogOpen);
 
   const stopPropagation = useCallback((e: React.MouseEvent | React.SyntheticEvent) => {
     e.stopPropagation();
   }, []);
 
   useEffect(() => {
-    if (observationId) {
-      void getObservation(observationId, true);
-    }
-  }, [getObservation, observationId]);
-
-  const onSave = useCallback(() => {
-    if (observationId) {
-      void abandonObservation(observationId);
-    }
-  }, [abandonObservation, observationId]);
-
-  useEffect(() => {
-    if (abandonObservationResults.isError) {
+    if (open && isError && !observation) {
       snackbar.toastError();
-    } else if (abandonObservationResults.isSuccess) {
-      if (observation) {
-        snackbar.toastSuccess(
-          strings.formatString(
-            strings.OBSERVATION_ENDED_MESSAGE,
-            getShortDate(observation.endDate, activeLocale),
-            strings.OBSERVATION_ENDED
-          )
-        );
-      }
       closeAbandonObservationModal();
     }
+  }, [closeAbandonObservationModal, isError, observation, open, snackbar]);
+
+  const onSave = useCallback(async () => {
+    if (observation) {
+      try {
+        await abandonObservation(observation.id).unwrap();
+        markSubmitted();
+        snackbar.toastSuccess(
+          strings.formatString(
+            willDelete ? strings.OBSERVATION_DELETED_MESSAGE : strings.OBSERVATION_ENDED_MESSAGE,
+            observationName
+          )
+        );
+        closeAbandonObservationModal();
+      } catch {
+        snackbar.toastError();
+      }
+    }
   }, [
-    selectedOrganization,
-    snackbar,
-    abandonObservationResults.isError,
-    abandonObservationResults.isSuccess,
-    strings,
-    activeLocale,
+    abandonObservation,
     closeAbandonObservationModal,
+    markSubmitted,
     observation,
+    observationName,
+    snackbar,
+    strings,
+    willDelete,
   ]);
 
   return (
     <>
-      {(getObservationResults.isFetching || abandonObservationResults.isLoading) && <BusySpinner withSkrim={true} />}
+      {(isFetching || isSaving) && <BusySpinner withSkrim={true} />}
       <div onClick={stopPropagation} onMouseDown={stopPropagation}>
         <DialogBox
           onClose={closeAbandonObservationModal}
-          open={open}
-          title={strings.END_OBSERVATION}
+          open={dialogOpen}
+          title={title}
           size='medium'
-          message={strings.END_OBSERVATION_MODAL_MESSAGE}
+          message={message}
           middleButtons={[
             <Button
               id='cancel'
@@ -84,18 +105,18 @@ export default function AbandonObservationModal(): JSX.Element {
               priority='secondary'
               key='button-1'
             />,
-            <Button id='end-observation-confirm' onClick={onSave} label={strings.END_OBSERVATION} key='button-2' />,
+            <Button
+              id='end-observation-confirm'
+              onClick={() => void onSave()}
+              disabled={isFetching || isSaving}
+              label={title}
+              type='destructive'
+              key='button-2'
+            />,
           ]}
           scrolled
         >
-          {observation && (
-            <Typography marginTop={3} color={theme.palette.TwClrTxt}>
-              {strings.formatString(
-                strings.END_OBSERVATION_MODAL_QUESTION,
-                getShortDate(observation.endDate, activeLocale)
-              )}
-            </Typography>
-          )}
+          {!isUpcoming && <p>{endMessage}</p>}
         </DialogBox>
       </div>
     </>

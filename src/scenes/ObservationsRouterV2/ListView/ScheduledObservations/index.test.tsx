@@ -381,21 +381,67 @@ describe('ScheduledObservationsMenu sections', () => {
     expect(within(dialog).getByRole('button', { name: strings.END_OBSERVATION })).toBeInTheDocument();
   });
 
-  it('asks for confirmation before a user who cannot reschedule ends an in-progress observation', async () => {
-    const abandonUrl = `${rescheduleUrl(IN_PROGRESS.id)}/abandon`;
-    const requests = captureRequests('post', abandonUrl);
-    mockGet(rescheduleUrl(IN_PROGRESS.id), { observation: IN_PROGRESS });
-    const { user } = renderMenu(false, [FIRST, IN_PROGRESS]);
+  it.each([
+    {
+      observation: FIRST,
+      label: 'deleting an upcoming observation',
+      title: () => strings.DELETE_OBSERVATION,
+      details: () => /hasn't started yet/,
+      success: /has been deleted/,
+      sectionName: () => strings.UPCOMING,
+    },
+    {
+      observation: IN_PROGRESS,
+      label: 'ending an observation with no completed plots',
+      title: () => strings.END_OBSERVATION,
+      details: () => strings.END_OBSERVATION_NO_COMPLETED_PLOTS,
+      success: /has been deleted/,
+      sectionName: () => strings.IN_PROGRESS,
+    },
+    {
+      observation: PARTLY_OBSERVED,
+      label: 'ending an observation with completed plots',
+      title: () => strings.END_OBSERVATION,
+      details: () => '1 of 3 plots have been completed.',
+      success: /has been ended/,
+      sectionName: () => strings.IN_PROGRESS,
+    },
+  ])(
+    'asks a user who cannot reschedule to confirm $label',
+    async ({ observation, title, details, success, sectionName }) => {
+      const abandonUrl = `${rescheduleUrl(observation.id)}/abandon`;
+      const requests = captureRequests('post', abandonUrl);
+      mockGet(rescheduleUrl(observation.id), { observation });
+      const { store, user } = renderMenu(false, observation === FIRST ? [FIRST] : [FIRST, observation]);
 
-    await openFlyout(user);
-    await user.click(section(strings.IN_PROGRESS));
-    await user.click(screen.getByRole('button', { name: strings.END_OBSERVATION }));
-    const dialog = await screen.findByRole('dialog', { name: strings.END_OBSERVATION });
-    expect(requests).toHaveLength(0);
+      await openFlyout(user);
+      if (sectionName() !== strings.UPCOMING) {
+        await user.click(section(sectionName()));
+      }
+      await user.click(screen.getByRole('button', { name: title() }));
+      const dialog = await screen.findByRole('dialog', { name: title() });
+      expect(dialog).toHaveTextContent(observation.plantingSiteName);
+      expect(dialog).toHaveTextContent(strings.PLANT_MONITORING);
+      expect(dialog).toHaveTextContent(/\d\s*[–-]\s*\w*\s*\d/);
+      expect(dialog).toHaveTextContent(details());
+      if (observation.state !== 'Upcoming') {
+        expect(within(dialog).getByText(details(), { exact: false })).not.toHaveTextContent(
+          observation.plantingSiteName
+        );
+      }
+      expect(requests).toHaveLength(0);
 
-    await user.click(within(dialog).getByRole('button', { name: strings.END_OBSERVATION }));
-    await waitFor(() => expect(requests).toHaveLength(1));
-  });
+      await user.click(within(dialog).getByRole('button', { name: title() }));
+      await waitFor(() => expect(requests).toHaveLength(1));
+      await waitFor(() =>
+        expect(store.getState().snackbar.snackbars.toast).toMatchObject({
+          msg: expect.stringMatching(success),
+          priority: 'success',
+        })
+      );
+      expect(store.getState().snackbar.snackbars.toast?.msg).toContain(observation.plantingSiteName);
+    }
+  );
 
   it('cancels rescheduling when the section holding the observation is collapsed', async () => {
     const { user } = renderMenu(true, ALL);
