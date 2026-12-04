@@ -440,7 +440,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     () => (
       <SpeciesSearchSelect id='addTreeSpecies' onChange={updateDraftSpecies} placeholder={strings.SEARCH_SPECIES} />
     ),
-    [strings.SEARCH_SPECIES, updateDraftSpecies]
+    [strings, updateDraftSpecies]
   );
 
   const SpeciesCellEditor = useCallback(
@@ -460,7 +460,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           placeholder={row.original.speciesName ?? strings.SEARCH_SPECIES}
         />
       ),
-    [renderDraftSpecies, strings.SEARCH_SPECIES]
+    [renderDraftSpecies, strings]
   );
 
   const recordedSpeciesFlag = useCallback(
