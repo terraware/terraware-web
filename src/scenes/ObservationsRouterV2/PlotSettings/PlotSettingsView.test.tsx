@@ -377,7 +377,9 @@ describe('Assigned Plot Settings', () => {
             observationType: 'Monitoring',
             current,
             proposed:
-              index === 0 ? { ...changed, numPlaceablePermanentPlots: 15, numPlaceableTemporaryPlots: 5 } : current,
+              index === 0
+                ? { ...changed, numPlaceablePermanentPlots: 15, numPlaceableTemporaryPlots: 5 }
+                : { ...current, numPlaceablePermanentPlots: 8, numPlaceableTemporaryPlots: 0 },
             precisionLevels: [
               { plotPrecisionLevel: 'High', counts: index === 0 ? { ...changed, expectedPrecision: 14 } : null },
             ],
