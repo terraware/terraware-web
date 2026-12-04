@@ -1,15 +1,20 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildUser, mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import { QuadratPosition } from './QuadratNotesComponent';
 import QuadratSpeciesEditableTable from './QuadratSpeciesEditableTable';
 
+rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
+
 beforeEach(() => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
 });
@@ -843,7 +848,8 @@ describe('QuadratSpeciesEditableTable adding', () => {
     expect(requests).toHaveLength(0);
   });
 
-  it('keeps the draft when the species could not be recorded', async () => {
+  it.each([false, true])('keeps the draft when the species could not be recorded (V2: %s)', async (flag) => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { abundanceInput, requests, fillDraft, startAdd, submitAdd } = setupQuadrat({ updateFails: () => true });
     await screen.findByRole('cell', { name: ABUTILON.scientificName });
 

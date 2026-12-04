@@ -1,7 +1,13 @@
 import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
 
 import { Box, IconButton, MenuItem, TextField, useTheme } from '@mui/material';
-import { Button, EditableTableColumn, EditableTableEditContext, Icon } from '@terraware/web-components';
+import {
+  Button,
+  EditableTableColumn,
+  EditableTableDraftCellContextV2,
+  EditableTableEditContext,
+  Icon,
+} from '@terraware/web-components';
 import { MRT_TableInstance, createRow } from 'material-react-table';
 
 import EditableTable from 'src/components/common/EditableTable';
@@ -36,6 +42,10 @@ type SpeciesRow = {
 type TableRow = SpeciesRow & { rowKey: string };
 
 type SpeciesEditContext = EditableTableEditContext<TableRow> & { row: { id: string } };
+type DraftCellContext = EditableTableDraftCellContextV2<TableRow>;
+type SpeciesColumn = EditableTableColumn<TableRow> & {
+  renderDraftCell?: (context: DraftCellContext) => React.ReactNode;
+};
 
 type QuadratSpeciesEditableTableProps = {
   editable: boolean;
@@ -297,20 +307,22 @@ export default function QuadratSpeciesEditableTable({
     return Number.isInteger(abundance) && abundance >= MIN_ABUNDANCE && abundance <= MAX_ABUNDANCE;
   }, [draft, position]);
 
-  const startAdding = useCallback((table: MRT_TableInstance<TableRow>) => {
+  const startAdding = useCallback((table?: MRT_TableInstance<TableRow>) => {
     draftIdRef.current += 1;
     setDraft({ id: draftIdRef.current });
-    table.setCreatingRow(createRow(table));
+    if (table) {
+      table.setCreatingRow(createRow(table));
+    }
   }, []);
 
-  const cancelAdding = useCallback((table: MRT_TableInstance<TableRow>) => {
+  const cancelAdding = useCallback((table?: MRT_TableInstance<TableRow>) => {
     draftIdRef.current += 1;
     setDraft(undefined);
-    table.setCreatingRow(null);
+    table?.setCreatingRow(null);
   }, []);
 
   const submitAdding = useCallback(
-    (table: MRT_TableInstance<TableRow>) => {
+    async (table?: MRT_TableInstance<TableRow>) => {
       const newSpecies = draft?.species;
       if (!newSpecies || !isDraftValid || savingDraftIds.includes(draft.id)) {
         return;
@@ -351,33 +363,31 @@ export default function QuadratSpeciesEditableTable({
         ? flags
         : { isInvasive: draft.isInvasive === 'true', isThreatened: draft.isThreatened === 'true' };
       const draftId = draft.id;
-      void (async () => {
-        setSavingDraftIds((previous) => [...previous, draftId]);
-        const saved = await updateObservation({ updates });
-        setSavingDraftIds((previous) => previous.filter((id) => id !== draftId));
-        if (!saved) {
-          return;
-        }
-        setRowEdits((previous) => ({ ...previous, [addedKey]: addedValues }));
-        setSpeciesFlags((previous) => ({ ...previous, [addedKey]: { ...previous[addedKey], ...addedFlags } }));
-        setRemovedKeys((previous) => previous.filter((key) => key !== addedKey));
-        if (draftIdRef.current === draftId) {
-          setDraft(undefined);
-          table.setCreatingRow(null);
-        }
-      })();
+      setSavingDraftIds((previous) => [...previous, draftId]);
+      const saved = await updateObservation({ updates });
+      setSavingDraftIds((previous) => previous.filter((id) => id !== draftId));
+      if (!saved) {
+        return;
+      }
+      setRowEdits((previous) => ({ ...previous, [addedKey]: addedValues }));
+      setSpeciesFlags((previous) => ({ ...previous, [addedKey]: { ...previous[addedKey], ...addedFlags } }));
+      setRemovedKeys((previous) => previous.filter((key) => key !== addedKey));
+      if (draftIdRef.current === draftId) {
+        setDraft(undefined);
+        table?.setCreatingRow(null);
+      }
     },
     [draft, isDraftValid, position, savingDraftIds, updateObservation]
   );
 
   const renderAddSpeciesActions = useCallback(
-    ({ table }: { table: MRT_TableInstance<TableRow> }) =>
+    (onStart: () => void, onCancel: () => void, onSave: () => void) =>
       draft === undefined ? (
         <Button
           icon='iconAdd'
           id='addQuadratSpecies'
           label={strings.ADD_SPECIES}
-          onClick={() => startAdding(table)}
+          onClick={onStart}
           priority='ghost'
           type='productive'
         />
@@ -386,7 +396,7 @@ export default function QuadratSpeciesEditableTable({
           <Button
             id='cancelAddQuadratSpecies'
             label={strings.CANCEL}
-            onClick={() => cancelAdding(table)}
+            onClick={onCancel}
             priority='secondary'
             size='medium'
             type='passive'
@@ -395,12 +405,12 @@ export default function QuadratSpeciesEditableTable({
             disabled={!isDraftValid || savingDraftIds.includes(draft.id)}
             id='confirmAddQuadratSpecies'
             label={strings.ADD_SPECIES}
-            onClick={() => submitAdding(table)}
+            onClick={onSave}
             size='medium'
           />
         </Box>
       ),
-    [cancelAdding, draft, isDraftValid, savingDraftIds, startAdding, strings.ADD_SPECIES, strings.CANCEL, submitAdding]
+    [draft, isDraftValid, savingDraftIds, strings.ADD_SPECIES, strings.CANCEL]
   );
 
   const rowPropsWithDropdownOnTop = useCallback(
@@ -425,8 +435,8 @@ export default function QuadratSpeciesEditableTable({
   );
 
   const SpeciesCellEditor = useCallback(
-    ({ row, cancel }: SpeciesEditContext) =>
-      row.id === DRAFT_ROW_ID ? (
+    (context: SpeciesEditContext | DraftCellContext) =>
+      context.row.id === DRAFT_ROW_ID ? (
         <SpeciesSearchSelect
           id='addQuadratSpecies'
           onChange={(picked) => updateDraft({ species: picked })}
@@ -435,26 +445,31 @@ export default function QuadratSpeciesEditableTable({
           unavailableSpeciesIds={recordedSpeciesIds}
         />
       ) : (
-        <SpeciesSearchSelect
-          excludedSpeciesIds={row.original.speciesId === undefined ? undefined : [row.original.speciesId]}
-          id={`changeQuadratSpecies-${row.original.rowKey}`}
-          onChange={(picked) => {
-            if (picked) {
-              setPendingSpeciesChange({ row: row.original, species: picked });
-              cancel();
+        'cancel' in context && (
+          <SpeciesSearchSelect
+            excludedSpeciesIds={
+              context.row.original.speciesId === undefined ? undefined : [context.row.original.speciesId]
             }
-          }}
-          placeholder={row.original.speciesName ?? strings.SEARCH_SPECIES}
-          unavailableLabel={strings.ALREADY_IN_THIS_TABLE}
-          unavailableSpeciesIds={recordedSpeciesIds}
-        />
+            id={`changeQuadratSpecies-${context.row.original.rowKey}`}
+            onChange={(picked) => {
+              if (picked) {
+                setPendingSpeciesChange({ row: context.row.original, species: picked });
+                context.cancel();
+              }
+            }}
+            placeholder={context.row.original.speciesName ?? strings.SEARCH_SPECIES}
+            unavailableLabel={strings.ALREADY_IN_THIS_TABLE}
+            unavailableSpeciesIds={recordedSpeciesIds}
+          />
+        )
       ),
     [recordedSpeciesIds, strings.ALREADY_IN_THIS_TABLE, strings.SEARCH_SPECIES, updateDraft]
   );
 
   const FlagCellEditor = useCallback(
     (fieldId: 'isInvasive' | 'isThreatened') => {
-      const FlagEditor = ({ row, save, isSaving }: SpeciesEditContext) => {
+      const FlagEditor = (context: SpeciesEditContext | DraftCellContext) => {
+        const { row, isSaving } = context;
         const isDraftRow = row.id === DRAFT_ROW_ID;
         return (
           <TextField
@@ -465,8 +480,8 @@ export default function QuadratSpeciesEditableTable({
               const value = event.target.value;
               if (isDraftRow) {
                 updateDraft({ [fieldId]: value });
-              } else {
-                void save(value).catch(() => undefined);
+              } else if ('save' in context) {
+                void context.save(value).catch(() => undefined);
               }
             }}
             select
@@ -506,7 +521,7 @@ export default function QuadratSpeciesEditableTable({
     [strings.YES, strings.NO]
   );
 
-  const abundanceColumns = useMemo<EditableTableColumn<TableRow>[]>(
+  const abundanceColumns = useMemo<SpeciesColumn[]>(
     () =>
       position
         ? [
@@ -514,56 +529,66 @@ export default function QuadratSpeciesEditableTable({
               id: 'abundanceCount',
               accessorKey: 'abundanceCount',
               header: strings.HERBACEOUS_ABUNDANCE_SQUARE_COUNT,
-              editConfig: {
-                editVariant: 'custom',
-                customEditComponent: ({ row, save, cancel, isSaving }) => (
-                  <TextField
-                    disabled={isSaving}
-                    type='number'
-                    defaultValue={row.original.abundanceCount ?? ''}
-                    id={row.id === DRAFT_ROW_ID ? 'addQuadratSpeciesAbundance' : undefined}
-                    inputProps={{ min: MIN_ABUNDANCE, max: MAX_ABUNDANCE }}
-                    placeholder={row.id === DRAFT_ROW_ID ? '1–25' : undefined}
-                    onChange={(event) => {
-                      const val = event.target.value;
-                      if (val.length > 2) {
-                        event.target.value = val.slice(0, 2);
-                      }
-                      if (Number(event.target.value) > MAX_ABUNDANCE) {
-                        event.target.value = String(MAX_ABUNDANCE);
-                      }
-                      if (row.id === DRAFT_ROW_ID) {
-                        updateDraft({ abundanceCount: event.target.value });
-                      }
-                    }}
-                    onBlur={(event) => {
-                      if (row.id === DRAFT_ROW_ID) {
-                        return;
-                      }
-                      const numValue = Number(event.target.value);
-                      if (
-                        Number.isInteger(numValue) &&
-                        numValue >= MIN_ABUNDANCE &&
-                        numValue <= MAX_ABUNDANCE &&
-                        (row.original.speciesId || row.original.scientificName || row.original.speciesName)
-                      ) {
-                        void save(numValue).catch(() => undefined);
-                      } else {
-                        cancel();
-                      }
-                    }}
-                    size='small'
-                    fullWidth
-                  />
-                ),
-                onSave: (row, value) => saveAbundance(row, Number(value)),
-              },
+              ...(() => {
+                const renderAbundance = (context: SpeciesEditContext | DraftCellContext) => {
+                  const { row, isSaving } = context;
+                  return (
+                    <TextField
+                      disabled={isSaving}
+                      type='number'
+                      defaultValue={row.original.abundanceCount ?? ''}
+                      id={row.id === DRAFT_ROW_ID ? 'addQuadratSpeciesAbundance' : undefined}
+                      inputProps={{ min: MIN_ABUNDANCE, max: MAX_ABUNDANCE }}
+                      placeholder={row.id === DRAFT_ROW_ID ? '1–25' : undefined}
+                      onChange={(event) => {
+                        const val = event.target.value;
+                        if (val.length > 2) {
+                          event.target.value = val.slice(0, 2);
+                        }
+                        if (Number(event.target.value) > MAX_ABUNDANCE) {
+                          event.target.value = String(MAX_ABUNDANCE);
+                        }
+                        if (row.id === DRAFT_ROW_ID) {
+                          updateDraft({ abundanceCount: event.target.value });
+                        }
+                      }}
+                      onBlur={(event) => {
+                        if (row.id === DRAFT_ROW_ID || !('save' in context)) {
+                          return;
+                        }
+                        const numValue = Number(event.target.value);
+                        if (
+                          Number.isInteger(numValue) &&
+                          numValue >= MIN_ABUNDANCE &&
+                          numValue <= MAX_ABUNDANCE &&
+                          (row.original.speciesId || row.original.scientificName || row.original.speciesName)
+                        ) {
+                          void context.save(numValue).catch(() => undefined);
+                        } else {
+                          context.cancel();
+                        }
+                      }}
+                      size='small'
+                      fullWidth
+                    />
+                  );
+                };
+                return {
+                  renderDraftCell: renderAbundance,
+                  editConfig: {
+                    editVariant: 'custom' as const,
+                    customEditComponent: renderAbundance,
+                    onSave: (row: TableRow, value: unknown) => saveAbundance(row, Number(value)),
+                  },
+                };
+              })(),
             },
             {
               id: 'abundancePercentCalculated',
               accessorFn: (row) => (row.abundanceCount !== undefined ? row.abundanceCount * 4 : undefined),
               header: strings.HERBACEOUS_ABUNDANCE_PERCENT,
               Cell: AbundancePercentCell,
+              renderDraftCell: () => '–',
               enableEditing: false,
             },
           ]
@@ -571,14 +596,19 @@ export default function QuadratSpeciesEditableTable({
     [AbundancePercentCell, position, strings, saveAbundance, updateDraft]
   );
 
-  const columns = useMemo<EditableTableColumn<TableRow>[]>(
+  const columns = useMemo<SpeciesColumn[]>(
     () => [
       {
         id: 'speciesName',
         accessorKey: 'speciesName',
         header: strings.SPECIES,
         enableEditing: canManageSpecies,
-        ...(canManageSpecies ? { editConfig: { editVariant: 'custom', customEditComponent: SpeciesCellEditor } } : {}),
+        ...(canManageSpecies
+          ? {
+              renderDraftCell: SpeciesCellEditor,
+              editConfig: { editVariant: 'custom', customEditComponent: SpeciesCellEditor },
+            }
+          : {}),
       },
       ...abundanceColumns,
       {
@@ -586,6 +616,7 @@ export default function QuadratSpeciesEditableTable({
         accessorFn: (row) => (row.isInvasive ? 'true' : 'false'),
         header: strings.INVASIVE,
         Cell: IsInvasiveCell,
+        renderDraftCell: invasiveEditor,
         editConfig: {
           editVariant: 'custom',
           customEditComponent: invasiveEditor,
@@ -597,12 +628,26 @@ export default function QuadratSpeciesEditableTable({
         accessorFn: (row) => (row.isThreatened ? 'true' : 'false'),
         header: strings.THREATENED,
         Cell: IsThreatenedCell,
+        renderDraftCell: threatenedEditor,
         editConfig: {
           editVariant: 'custom',
           customEditComponent: threatenedEditor,
           onSave: (row, value) => saveBiomassSpecies('isThreatened', row, value),
         },
       },
+      ...(canManageSpecies
+        ? [
+            {
+              id: 'mrt-row-actions',
+              header: '',
+              size: 60,
+              enableEditing: false,
+              enableSorting: false,
+              enableHiding: false,
+              Cell: RemoveCell,
+            },
+          ]
+        : []),
     ],
     [
       strings,
@@ -612,6 +657,7 @@ export default function QuadratSpeciesEditableTable({
       invasiveEditor,
       threatenedEditor,
       SpeciesCellEditor,
+      RemoveCell,
       IsInvasiveCell,
       IsThreatenedCell,
     ]
@@ -648,10 +694,23 @@ export default function QuadratSpeciesEditableTable({
           title={strings.formatString(strings.REMOVE_SPECIES_CONFIRMATION, pendingRemoval.speciesName ?? '') as string}
         />
       )}
-      <EditableTable
+      <EditableTable<TableRow>
+        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
         data={speciesWithData ?? []}
+        creatingRow={canManageSpecies && draft ? { rowKey: DRAFT_ROW_ID } : null}
+        enableBottomToolbar={canManageSpecies}
+        renderBottomToolbarCustomActions={
+          canManageSpecies
+            ? () =>
+                renderAddSpeciesActions(
+                  () => startAdding(),
+                  () => cancelAdding(),
+                  () => void submitAdding()
+                )
+            : undefined
+        }
         enableEditing={editable}
         enableSorting={true}
         enablePagination={false}
@@ -666,21 +725,25 @@ export default function QuadratSpeciesEditableTable({
               }
             : undefined
         }
-        tableOptions={
+        mrtDraftOptions={
           canManageSpecies
             ? {
                 createDisplayMode: 'row',
                 positionCreatingRow: 'bottom',
-                enableBottomToolbar: true,
-                renderBottomToolbarCustomActions: renderAddSpeciesActions,
-                muiTableBodyRowProps: rowPropsWithDropdownOnTop,
                 enableRowActions: true,
                 positionActionsColumn: 'last',
                 displayColumnDefOptions: {
                   'mrt-row-actions': { Cell: RemoveCell, enableHiding: false, header: '', size: 60 },
                 },
+                renderBottomToolbarCustomActions: ({ table }) =>
+                  renderAddSpeciesActions(
+                    () => startAdding(table),
+                    () => cancelAdding(table),
+                    () => void submitAdding(table)
+                  ),
+                muiTableBodyRowProps: rowPropsWithDropdownOnTop,
               }
-            : { enableBottomToolbar: false }
+            : undefined
         }
       />
     </>
