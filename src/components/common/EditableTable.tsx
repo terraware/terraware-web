@@ -99,7 +99,13 @@ export type SharedEditableTableProps<TData extends MRT_RowData> = Omit<
     renderMrtToolbarInternalActions?: (context: EditableTableToolbarContext<TData>) => React.ReactNode;
     mrtDraftOptions?: Pick<
       MRT_TableOptions<TData>,
-      'createDisplayMode' | 'positionCreatingRow' | 'renderBottomToolbarCustomActions' | 'muiTableBodyRowProps'
+      | 'createDisplayMode'
+      | 'positionCreatingRow'
+      | 'renderBottomToolbarCustomActions'
+      | 'muiTableBodyRowProps'
+      | 'enableRowActions'
+      | 'positionActionsColumn'
+      | 'displayColumnDefOptions'
     >;
     enableFilterByColumnMenuItem?: boolean;
     enableShowAllColumnsMenuItem?: boolean;
@@ -305,6 +311,11 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
   return (
     <WebEditableTable
       {...props}
+      columns={
+        props.supportsV2 && props.mrtDraftOptions?.enableRowActions
+          ? props.columns.filter((column) => column.id !== 'mrt-row-actions')
+          : props.columns
+      }
       positionGlobalFilter={positionGlobalFilter}
       renderBottomToolbarCustomActions={
         props.supportsV2
