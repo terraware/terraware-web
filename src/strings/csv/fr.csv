@@ -3059,6 +3059,7 @@ X_ACCESSIONS,{0} accessions,e8ccdbc4
 X_AND_N_MORE,{0} et {1} de plus,582a270c
 X_BATCH,{0} lot,9d74cde8
 X_BATCHES,{0} lots,a7a1d48d
+X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} ne peut accueillir que {1} parcelles sur {2}, donc seules {1} seront placées.",84241a00
 X_COLON_Y,{0} : {1},25d9c81c
 X_COMPLETED_Y,{0} (terminé le {1}),801c7a02
 X_CUMULATIVE_TARGET,Objectif cumulatif {0},25c175af

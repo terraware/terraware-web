@@ -17,6 +17,7 @@ import {
 } from 'src/queries/generated/plotSettings';
 import useDebounce from 'src/utils/useDebounce';
 
+import PlotPlacementWarning from './PlotPlacementWarning';
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
 const levels: PlotPrecisionLevel[] = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
@@ -173,6 +174,19 @@ const PlotPrecisionDialog = ({
         }
       : skipToken
   );
+  const { currentData: presetData } = usePreviewPlotSettingsQuery(
+    presetSelected
+      ? {
+          id: siteId,
+          updatePlotSettingsRequestPayload: {
+            defaultPlotPrecisionLevel: stratumId === undefined ? selectedOption : settings.defaultPlotPrecisionLevel,
+            strata: (stratumId === undefined ? settings.strata.map((stratum) => stratum.stratumId) : [stratumId]).map(
+              (id) => ({ stratumId: id, mode: 'Precision Level', plotPrecisionLevel: selectedOption })
+            ),
+          },
+        }
+      : skipToken
+  );
   const loadPreview = useCallback(() => {
     void refetch();
   }, [refetch]);
@@ -192,6 +206,12 @@ const PlotPrecisionDialog = ({
   const liveCounts = liveData?.strata
     .find((stratum) => stratum.stratumId === stratumId)
     ?.settings.find(({ observationType }) => observationType === 'Monitoring')?.proposed;
+  const placementStrata = (presetSelected ? presetData : liveSetting && !liveFetching ? liveData : undefined)?.strata
+    .filter((stratum) => stratumId === undefined || stratum.stratumId === stratumId)
+    .map(({ name: stratumName, settings: previewSettings }) => ({
+      name: stratumName,
+      counts: previewSettings.find(({ observationType }) => observationType === 'Monitoring')?.proposed,
+    }));
   const livePending = !!liveSetting && (liveSetting !== debouncedSetting || liveFetching);
   const hasAvailableCounts = presetSelected
     ? scopedStrata &&
@@ -437,6 +457,9 @@ const PlotPrecisionDialog = ({
                   </Box>
                 )}
                 {selected && option === 'Custom' && customInputs}
+                {selected && placementStrata && (
+                  <PlotPlacementWarning strata={placementStrata} sx={{ padding: 2, paddingTop: 0 }} />
+                )}
               </Box>
             );
           })}

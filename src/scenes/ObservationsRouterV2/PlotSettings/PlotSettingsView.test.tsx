@@ -224,13 +224,13 @@ describe('Assigned Plot Settings', () => {
     await user.click(await dialog.findByRole('radio', { name: strings.VERY_HIGH }));
     const select = dialog.getByRole('button', { name: strings.SELECT_BUTTON });
     expect(select).toBeDisabled();
-    expect(previews).toHaveLength(1);
+    expect(previews).toHaveLength(3);
 
     await user.click(dialog.getByRole('radio', { name: strings.HIGH }));
     await user.click(select);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText(strings.HIGH)).toBeVisible();
-    expect(previews).toHaveLength(1);
+    expect(previews).toHaveLength(4);
     expect(failedWrites).toHaveLength(0);
 
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
@@ -241,7 +241,7 @@ describe('Assigned Plot Settings', () => {
     const picker = within(await screen.findByRole('dialog'));
     await user.click(await picker.findByRole('radio', { name: strings.HIGH }));
     await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
-    expect(previews).toHaveLength(1);
+    expect(previews).toHaveLength(4);
 
     await user.click(save);
     const review = within(await screen.findByRole('dialog'));
@@ -253,6 +253,7 @@ describe('Assigned Plot Settings', () => {
       expect(row.getByText('7')).toBeVisible();
       expect(row.getByText('18')).toBeVisible();
     }
+    expect(previews).toHaveLength(4);
     expect(failedWrites).toHaveLength(0);
 
     await user.click(review.getByRole('button', { name: strings.CONFIRM }));
@@ -375,7 +376,10 @@ describe('Assigned Plot Settings', () => {
           {
             observationType: 'Monitoring',
             current,
-            proposed: index === 0 ? changed : current,
+            proposed:
+              index === 0
+                ? { ...changed, numPlaceablePermanentPlots: 15, numPlaceableTemporaryPlots: 5 }
+                : { ...current, numPlaceablePermanentPlots: 8, numPlaceableTemporaryPlots: 0 },
             precisionLevels: [
               { plotPrecisionLevel: 'High', counts: index === 0 ? { ...changed, expectedPrecision: 14 } : null },
             ],
@@ -395,6 +399,8 @@ describe('Assigned Plot Settings', () => {
     await user.click(await picker.findByRole('radio', { name: strings.HIGH }));
     expect(picker.getByText('25 plots')).toBeVisible();
     expect(picker.getByText(/Pond Conversion.*within about 14%.*using 25 plots/)).toBeVisible();
+    const shortfall = strings.formatString(strings.X_CAN_ONLY_FIT_Y_OF_Z_PLOTS, names[0], '20', '25').toString();
+    expect(await picker.findByText(shortfall)).toBeVisible();
     const calculation = picker.getByText(strings.HOW_WE_CALCULATE_THIS);
     expect(calculation.closest('details')).not.toHaveAttribute('open');
     await user.click(calculation);
@@ -407,6 +413,8 @@ describe('Assigned Plot Settings', () => {
     const review = within(await screen.findByRole('dialog'));
     const summary = within(await review.findByRole('table', { name: strings.PLANT_MONITORING }));
     expect(review.getByText(strings.THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS)).toBeVisible();
+    expect(review.getByText(shortfall)).toBeVisible();
+    expect(review.queryByText(new RegExp(`${names[1]} can only fit`))).not.toBeInTheDocument();
     expect(within(summary.getByRole('row', { name: new RegExp(names[0]) })).getByText('25')).toBeVisible();
     expect(within(summary.getByRole('row', { name: new RegExp(names[1]) })).getAllByText('11')).toHaveLength(2);
     expect(writes).toHaveLength(0);
@@ -568,7 +576,14 @@ describe('Assigned Plot Settings', () => {
 
     const editor = within(await screen.findByRole('dialog'));
     const temporary = await editor.findByRole('textbox', { name: strings.TEMPORARY_PLOTS });
-    const proposed = { numPermanentPlots: 8, numTemporaryPlots: 0, expectedPrecision: 18 };
+    const proposed = {
+      numPermanentPlots: 8,
+      numTemporaryPlots: 0,
+      expectedPrecision: 18,
+      numPlaceablePermanentPlots: 6,
+      numPlaceableTemporaryPlots: 0,
+    };
+    const shortfall = strings.formatString(strings.X_CAN_ONLY_FIT_Y_OF_Z_PLOTS, base.name, '6', '8').toString();
     const previews = captureRequests('post', `${settingsUrl}/preview`, {
       strata: [{ ...base, settings: [{ ...preview, proposed }] }],
     });
@@ -582,11 +597,13 @@ describe('Assigned Plot Settings', () => {
     expect(editor.getByText('8 plots')).toBeVisible();
     expect(editor.getByRole('button', { name: strings.SELECT_BUTTON })).toBeDisabled();
     expect(await editor.findByText(strings.EXPECTED_PRECISION_X.replace('{0}', '±18%'))).toBeVisible();
+    expect(editor.getByText(shortfall)).toBeVisible();
     expect(previews).toHaveLength(1);
     await user.click(editor.getByRole('button', { name: strings.SELECT_BUTTON }));
     await user.click(save);
     const review = within(await screen.findByRole('dialog', { name: strings.REVIEW_PRECISION_CHANGES }));
     expect(await review.findByText('8')).toBeVisible();
+    expect(review.getByText(shortfall)).toBeVisible();
     expect(writes).toHaveLength(0);
     await user.click(review.getByRole('button', { name: strings.CONFIRM }));
     await waitFor(() => expect(writes).toHaveLength(1));
