@@ -1,16 +1,6 @@
 import { api } from '../generated/plantingSites';
 import { QueryTagTypes } from '../tags';
 
-const plotSettingsTags = (id: number) => [
-  { type: QueryTagTypes.PlotSelectionParams, id },
-  { type: QueryTagTypes.PlantingSites, id },
-];
-
-const recommendationTags = (id: number, observationId: number) => [
-  ...plotSettingsTags(id),
-  { type: QueryTagTypes.Observation, id: observationId },
-];
-
 api.enhanceEndpoints({
   endpoints: {
     listPlantingSites: {
@@ -37,20 +27,6 @@ api.enhanceEndpoints({
     getPlantingSite: {
       providesTags: (_result, _error, siteApiArg) => [{ type: QueryTagTypes.PlantingSites, id: siteApiArg.id }],
     },
-    getPlotSettings: {
-      providesTags: (_result, _error, siteId) => [{ type: QueryTagTypes.PlotSelectionParams, id: siteId }],
-    },
-    updatePlotSettings: {
-      invalidatesTags: (result, _error, { id }) => (result ? plotSettingsTags(id) : []),
-    },
-    acceptPlotCountRecommendation: {
-      invalidatesTags: (result, _error, { id, resolvePlotCountRecommendationRequestPayload: { observationId } }) =>
-        result ? recommendationTags(id, observationId) : [],
-    },
-    dismissPlotCountRecommendation: {
-      invalidatesTags: (result, _error, { id, resolvePlotCountRecommendationRequestPayload: { observationId } }) =>
-        result ? recommendationTags(id, observationId) : [],
-    },
     updatePlantingSite: {
       invalidatesTags: (_result, _error, siteApiArg) => [
         { type: QueryTagTypes.PlantingSites, id: siteApiArg.id },
@@ -62,7 +38,8 @@ api.enhanceEndpoints({
     },
     updatePlantingSiteMap: {
       invalidatesTags: (_result, _error, siteApiArg) => [
-        ...plotSettingsTags(siteApiArg.id),
+        { type: QueryTagTypes.PlotSelectionParams, id: siteApiArg.id },
+        { type: QueryTagTypes.PlantingSites, id: siteApiArg.id },
         { type: QueryTagTypes.PlantingSites, id: 'LIST' },
         { type: QueryTagTypes.T0, id: siteApiArg.id },
         { type: QueryTagTypes.TrackingStats },

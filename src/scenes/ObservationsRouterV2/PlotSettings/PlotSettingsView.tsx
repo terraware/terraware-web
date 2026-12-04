@@ -1,15 +1,16 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { Navigate, generatePath, useParams } from 'react-router';
 
 import { Box, Typography } from '@mui/material';
-import { Message } from '@terraware/web-components';
+import { Button, Message } from '@terraware/web-components';
 
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
-import { useLocalization } from 'src/providers';
-import { useGetPlotSettingsQuery } from 'src/queries/generated/plantingSites';
+import { useLocalization, useOrganization } from 'src/providers';
+import { useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
 
+import PlotPrecisionDialog from './PlotPrecisionDialog';
 import StratumPlotSettingsTable, { PlotPrecisionChip } from './StratumPlotSettingsTable';
 import usePlotSettingsAccess from './usePlotSettingsAccess';
 
@@ -19,6 +20,14 @@ const PlotSettingsView = () => {
   const { site, canView, isLoading } = usePlotSettingsAccess(siteId);
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
   const { strings } = useLocalization();
+  const { selectedOrganization } = useOrganization();
+  const [editingSiteId, setEditingSiteId] = useState<number>();
+  const openEditor = useCallback(() => setEditingSiteId(siteId), [siteId]);
+  const closeEditor = useCallback(() => setEditingSiteId(undefined), []);
+  const canEdit =
+    canView &&
+    selectedOrganization?.id === site?.organizationId &&
+    (selectedOrganization?.role === 'Admin' || selectedOrganization?.role === 'Owner');
 
   if (isLoading) {
     return <Page isLoading />;
@@ -54,8 +63,16 @@ const PlotSettingsView = () => {
                 {strings.SITE_WIDE_DEFAULT}
               </Typography>
               <PlotPrecisionChip level={settings.defaultPlotPrecisionLevel} />
+              {canEdit && (
+                <Box marginLeft='auto'>
+                  <Button icon='iconEdit' label={strings.EDIT_PRECISION} onClick={openEditor} priority='secondary' />
+                </Box>
+              )}
             </Box>
             <StratumPlotSettingsTable strata={settings.strata} />
+            {canEdit && editingSiteId === siteId && (
+              <PlotPrecisionDialog siteId={siteId} siteName={site.name} settings={settings} onClose={closeEditor} />
+            )}
           </Box>
         ) : (
           <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />
