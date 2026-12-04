@@ -2055,6 +2055,7 @@ REPORT_TOTAL_WOMEN_PAID_WORKERS_INFO,"Sur l'ensemble des travailleurs énuméré
 REPORT_VIEW_ANNUAL,Voir le rapport annuel,74f6464d
 REPORT_VIEW_QUARTERLY,Voir le rapport trimestriel,d1831026
 REPORTED_PLANTS_PER_SPECIES_CARD_TITLE,Quel est le nombre de plantes plantées par espèce ?,9a7f8419
+REPORTING_END_DATE_TOO_LATE,La date de fin de rapport ne peut pas dépasser 100 ans après la date de début.,b565bcd8
 REPORTS,Rapports,0b88c5d0
 REPORTS_PRE_SETUP_SUBTITLE,"Les rapports sont générés tous les trimestres (trois mois) afin que nous puissions examiner vos progrès. Vous pouvez soumettre des rapports au niveau de l'organisation, au niveau du projet, ou les deux.",38b98254
 REPORTS_PRE_SETUP_SUBTITLE_2,Allez dans les paramètres des rapports pour définir les rapports qui seront générés.,7008e7cc

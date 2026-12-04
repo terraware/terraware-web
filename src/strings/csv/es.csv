@@ -2056,6 +2056,7 @@ REPORT_TOTAL_WOMEN_PAID_WORKERS_INFO,"Del total de trabajadores indicados, ¿cu�
 REPORT_VIEW_ANNUAL,Ver informe anual,74f6464d
 REPORT_VIEW_QUARTERLY,Ver informe trimestral,d1831026
 REPORTED_PLANTS_PER_SPECIES_CARD_TITLE,¿Qué cantidad de plantas sembradas por especie se reportó?,9a7f8419
+REPORTING_END_DATE_TOO_LATE,La fecha de finalización del informe no puede ser más de 100 años después de la fecha de inicio.,b565bcd8
 REPORTS,Informes,0b88c5d0
 REPORTS_PRE_SETUP_SUBTITLE,"Los informes se generan cada trimestre (3 meses) para que podamos revisar su progreso. Puede presentar informes a nivel de la organización, a nivel del proyecto o ambos.",38b98254
 REPORTS_PRE_SETUP_SUBTITLE_2,Vaya a configuración de informes para configurar cuáles informes se generan.,7008e7cc
