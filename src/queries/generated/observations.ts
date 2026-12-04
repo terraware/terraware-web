@@ -415,8 +415,6 @@ export type ScheduleObservationResponsePayload = {
   status: SuccessOrError;
 };
 export type ScheduleObservationRequestPayload = {
-  /** If true, assign monitoring plots now instead of when the observation starts. */
-  assignPlots?: boolean;
   /** The end date for this observation, should be limited to 2 months from the start date. */
   endDate: string;
   /** Which type of observation to schedule. */
