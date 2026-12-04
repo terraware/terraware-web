@@ -8,9 +8,23 @@ import { useLocalization } from 'src/providers';
 import { useListEventLogEntriesMutation } from 'src/queries/generated/events';
 
 import plotSettingsHistory from './plotSettingsHistory';
+import { formatExpectedPrecision, roundEventPercent } from './plotSettingsPercent';
 
-const HistoryDetails = ({ fields, widths }: { fields: Record<string, ReactNode>; widths: number[] }) => (
-  <Box component='dl' display='flex' flexWrap='wrap' gap={2} margin={0}>
+const recommendationWidths = [260, 244, 244];
+const recommendationGap = 32;
+const expectedPrecisionOffset = recommendationWidths[0] + recommendationWidths[1] + 2 * recommendationGap;
+const recommendationRowWidth = expectedPrecisionOffset + recommendationWidths[2];
+
+const HistoryDetails = ({
+  fields,
+  widths,
+  gap = 2,
+}: {
+  fields: Record<string, ReactNode>;
+  widths: number[];
+  gap?: number | string;
+}) => (
+  <Box component='dl' display='flex' flexWrap='wrap' gap={gap} margin={0}>
     {Object.entries(fields).map(([label, value], index) => (
       <Box key={label} display='flex' flexDirection='column' gap={0.5} sx={{ maxWidth: '100%', width: widths[index] }}>
         <Typography component='dt' color='TwClrTxtSecondary' fontSize={14} lineHeight='20px'>
@@ -60,12 +74,15 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId }: Props) =>
         />
       </Box>
       {expanded && (
-        <Box mt={3}>
+        <Box mt={3} sx={{ containerType: 'inline-size' }}>
           {history.map((entry) => {
             const { confidence, eventId, permanentPlots, precision, previousPrecision, subject, temporaryPlots } =
               entry;
             const { stratumName } = subject;
             const userName = author(entry);
+            const expectedPrecision = entry.expectedPrecision
+              ? formatExpectedPrecision(entry.expectedPrecision, locale)
+              : undefined;
             const precisionTo = (
               <Box component='span' color='TwClrBaseLightGreen500' fontWeight={600}>
                 {precision}
@@ -128,12 +145,26 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId }: Props) =>
                     {summary}
                   </Typography>
                 </Box>
+                {expectedPrecision !== undefined && (
+                  <Box
+                    sx={{
+                      [`@container (min-width: ${recommendationRowWidth}px)`]: {
+                        paddingInlineStart: `${expectedPrecisionOffset}px`,
+                      },
+                    }}
+                  >
+                    <HistoryDetails
+                      widths={[recommendationWidths[2]]}
+                      fields={{ [strings.EXPECTED_PRECISION]: expectedPrecision }}
+                    />
+                  </Box>
+                )}
                 <HistoryDetails
                   widths={[128, 128, 128, 126, 126]}
                   fields={{
                     [strings.PRECISION_LEVEL]: precision,
                     [strings.CONFIDENCE_LEVEL]: confidence,
-                    [strings.VARIABILITY_CV]: entry.variability,
+                    [strings.VARIABILITY_CV]: roundEventPercent(entry.variability, locale),
                     [capitalize(strings.PERMANENT_PLOTS.toLocaleLowerCase(locale))]: permanentPlots,
                     [capitalize(strings.TEMPORARY_PLOTS.toLocaleLowerCase(locale))]: temporaryPlots,
                   }}

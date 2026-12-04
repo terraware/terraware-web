@@ -16,6 +16,7 @@ type HistoryEntry = Omit<PlotSettingsEvent, 'action'> & {
   variability?: string;
   permanentPlots?: string;
   temporaryPlots?: string;
+  expectedPrecision?: FieldUpdatedActionPayload;
 };
 
 const isMonitoringUpdate = (entry: EventLogEntryPayload): entry is PlotSettingsEvent =>
@@ -79,6 +80,7 @@ const plotSettingsHistory = (events: EventLogEntryPayload[] = [], locale = 'en')
       variability: settings.get('variability'),
       permanentPlots: counts?.find(({ fieldKey }) => fieldKey === 'numPermanentPlots')?.value[0],
       temporaryPlots: counts?.find(({ fieldKey }) => fieldKey === 'numTemporaryPlots')?.value[0],
+      expectedPrecision: actions.find(({ fieldKey }) => fieldKey === 'expectedPrecision'),
     };
   }).reverse();
 };

@@ -31,13 +31,17 @@ const siteName = 'Sertão Recovery Site';
 const siteUrl = `/api/v1/tracking/sites/${siteId}`;
 const settingsPath = `/observations/plot-settings/${siteId}`;
 
-const renderFlow = (route = settingsPath) =>
+const renderFlow = (route = settingsPath, locale?: 'fr') =>
   renderWithProviders(
     <Routes>
       <Route path={APP_PATHS.OBSERVATIONS} element={<ObservationsSettingsMenu plantingSiteId={siteId} />} />
       <Route path={APP_PATHS.PLOT_SETTINGS} element={<PlotSettingsView />} />
     </Routes>,
-    { route, organization: { selectedOrganization: buildOrganization({ role: 'Contributor' }) } }
+    {
+      route,
+      organization: { selectedOrganization: buildOrganization({ role: 'Contributor' }) },
+      ...(locale && { localization: { activeLocale: locale, selectedLocale: locale } }),
+    }
   );
 
 beforeEach(() => {
@@ -143,6 +147,7 @@ describe('Assigned Plot Settings', () => {
         { ...initial, action: update('studentsT', '1.7') },
         { ...initial, action: update('errorMargin', '7%') },
         { ...initial, action: update('variability', '29.155%') },
+        { ...initial, action: update('expectedPrecision', '16.1%') },
         {
           ...initial,
           eventId: 2,
@@ -153,6 +158,7 @@ describe('Assigned Plot Settings', () => {
         },
         { ...edit, action: update('variability', '37.6%', '29.155%') },
         { ...edit, action: update('plotPrecisionLevel', 'High', 'Medium') },
+        { ...edit, action: update('expectedPrecision', '16.4%', '16.1%') },
         {
           ...initial,
           eventId: 4,
@@ -186,11 +192,51 @@ describe('Assigned Plot Settings', () => {
     expect(screen.getAllByText('90%')).toHaveLength(2);
     expect(screen.getAllByText('30')).toHaveLength(3);
     expect(screen.getAllByText('10')).toHaveLength(3);
-    expect(screen.getAllByText('29.155%')).toHaveLength(2);
-    expect(screen.getByText('37.6%')).toBeInTheDocument();
+    expect(screen.getAllByText('29%')).toHaveLength(2);
+    expect(screen.getByText('38%')).toBeInTheDocument();
     expect(screen.getAllByText('Permanent plots')).toHaveLength(3);
     expect(screen.getAllByText('Temporary plots')).toHaveLength(3);
+    expect(screen.getAllByText(strings.EXPECTED_PRECISION)).toHaveLength(2);
+    expect(screen.getByText('– → ±16%')).toBeInTheDocument();
+    const manualPrecisionDetails = screen.getByText('±16.1% → ±16.4%').closest('dl')!;
+    expect(within(manualPrecisionDetails).getByText(strings.EXPECTED_PRECISION)).toBeInTheDocument();
+    expect(within(manualPrecisionDetails).getAllByRole('term')).toHaveLength(1);
     expect(screen.queryByText('Monitoring')).not.toBeInTheDocument();
     expect(screen.queryByText(/Biomass only|7%|margin of error/i)).not.toBeInTheDocument();
+  });
+
+  it('rounds French expected precision with non-breaking spaces', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName, organizationId: 1 }) });
+    mockGet(`${siteUrl}/plotSettings`, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
+    const event: EventLogEntryPayload = {
+      eventId: 1,
+      timestamp: '2026-10-22T12:00:00Z',
+      userId: 1,
+      userName: 'Clara',
+      subject: {
+        type: 'StratumPlotSelectionSettings',
+        fullText: 'Pond Conversion',
+        shortText: 'Pond Conversion',
+        plantingSiteId: siteId,
+        stratumId: 3,
+        stratumName: 'Pond Conversion',
+        observationType: 'Monitoring',
+        source: 'UserEdit',
+      },
+      action: {
+        type: 'FieldUpdated',
+        fieldKey: 'expectedPrecision',
+        fieldName: 'précision attendue',
+        changedFrom: ['1\u00a0234,4\u202f%'],
+        changedTo: ['29,2\u00a0%'],
+      },
+    };
+    mockPost('/api/v1/events/list', { events: [event] });
+
+    const { user } = renderFlow(settingsPath, 'fr');
+    await user.click(await screen.findByRole('button', { name: strings.CHANGE_HISTORY }));
+
+    expect(screen.getByText('±1 234 % → ±29 %')).toBeInTheDocument();
   });
 });
