@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect } from 'react';
+import React, { type JSX, useCallback } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Divider, Grid, Typography, useTheme } from '@mui/material';
@@ -12,6 +12,7 @@ import {
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
 import Button from 'src/components/common/button/Button';
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
 import {
   ProjectAutoCalculatedIndicatorPayload,
@@ -24,6 +25,7 @@ import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { useTrackIndicatorUpdate } from './reportAnalytics';
 
 export interface EditAutoCalculatedIndicatorModalProps {
   onClose: () => void;
@@ -48,6 +50,8 @@ export default function EditAutoCalculatedIndicatorModal({
   const fieldTooltip = useIndicatorFieldTooltip();
 
   const [updateIndicator, updateIndicatorResponse] = useUpdateProjectAutoCalculatedIndicatorMutation();
+  const markSubmitted = useTrackModalAbandonment('indicator_auto_calculated_edit', true);
+  const trackUpdate = useTrackIndicatorUpdate(projectId, isParticipant, 'auto_calculated');
   const [record, , , onChangeCallback] = useForm<ProjectAutoCalculatedIndicatorSettingsPayload>({
     active: autoCalculatedIndicator.active,
     isPublishable: autoCalculatedIndicator.isPublishable,
@@ -55,24 +59,33 @@ export default function EditAutoCalculatedIndicatorModal({
     refId: autoCalculatedIndicator.refId,
   });
 
-  useEffect(() => {
-    if (updateIndicatorResponse.isError) {
+  const save = useCallback(async () => {
+    const indicator = { ...record, refId: record.refId?.trim() ? record.refId : undefined };
+    const result = await updateIndicator({
+      projectId,
+      indicatorId: autoCalculatedIndicator.indicator,
+      updateProjectAutoCalculatedIndicatorRequestPayload: { indicator },
+    });
+    if ('error' in result) {
       snackbar.toastError();
-    } else if (updateIndicatorResponse.isSuccess) {
+    } else {
+      markSubmitted();
+      trackUpdate(autoCalculatedIndicator, indicator);
       onClose();
       snackbar.toastSuccess(strings.INDICATOR_SAVED);
     }
-  }, [updateIndicatorResponse, snackbar, onClose, strings.INDICATOR_SAVED]);
-
-  const save = useCallback(() => {
-    void updateIndicator({
-      projectId,
-      indicatorId: autoCalculatedIndicator.indicator,
-      updateProjectAutoCalculatedIndicatorRequestPayload: {
-        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
-      },
-    });
-  }, [projectId, autoCalculatedIndicator.indicator, record, updateIndicator]);
+  }, [
+    projectId,
+    autoCalculatedIndicator,
+    record,
+    updateIndicator,
+    snackbar,
+    markSubmitted,
+    trackUpdate,
+    onClose,
+    strings.INDICATOR_SAVED,
+  ]);
+  const onSave = useCallback(() => void save(), [save]);
 
   return (
     <DialogBox
@@ -95,7 +108,7 @@ export default function EditAutoCalculatedIndicatorModal({
           id='save'
           key='button-2'
           label={strings.SAVE}
-          onClick={save}
+          onClick={onSave}
         />,
       ]}
     >

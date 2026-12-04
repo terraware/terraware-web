@@ -2083,7 +2083,6 @@ RESET_BOUNDARY_SETUP,Réinitialiser la configuration des limites,ef1aee2b
 RESET_COLUMNS,Réinitialiser les colonnes,871d2d56
 RESET_INDICATOR,Réinitialiser l'indicateur,bb1f7ec8
 RESET_INDICATOR_CONFIRM,Êtes-vous sûr de vouloir réinitialiser cet indicateur ? Il sera remplacé par les données de suivi actuelles de Terraware.,9d1f1dfb
-RESET_ORDER,Réinitialiser l'ordre,a30cc4ed
 RESET_STATUS,Réinitialiser le statut,75db6b41
 RESET_STATUS_BODY,L’ajout de cette espèce au(x) projet(s) sélectionné(s) réinitialisera le statut du produit livrable. Vous devrez soumettre à nouveau le produit à approuver pour : {0},357adbe0
 RESTART_PRESCREEN,Recommencer la présélection,6dba93aa
@@ -2808,7 +2807,6 @@ UNFAVORABLE_WEATHER,Météo défavorable,a11232d3
 UNIT,Unité,48d10134
 UNITS,Unités,ce3e3f06
 UNKNOWN,Inconnu,97ccc176
-UNPIN_ALL,Désépingler tout,97a06369
 UNPIN_COLUMN,Désépingler la colonne,36b80da4
 UNPUBLISHED_CHANGES,Modifications non publiées,44cc10b0
 UNPUBLISHED_CHANGES_WARNING,Ce rapport ne correspond PAS au rapport publié. Cela peut être dû à des modifications non publiées dans ce rapport.,f7c6bf21

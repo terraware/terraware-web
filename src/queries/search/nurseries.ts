@@ -1,5 +1,6 @@
 import { Point } from 'src/queries/generated/nurseryWithdrawals';
 import {
+  FieldValuesPayload,
   PrefixedSearch,
   SearchCountApiResponse,
   SearchRequestPayload,
@@ -315,13 +316,15 @@ const injectedRtkApi = api.injectEndpoints({
       }),
       providesTags: [{ type: QueryTagTypes.NurseryWithdrawals }],
       transformResponse: (result: SearchNurseryWithdrawalFilterOptionsApiResponse) => ({
-        nurseryNames: result.results.facility_name.values,
+        nurseryNames: result.results.facility_name.values.filter((value) => value !== null),
         destinationNames: result.results.destinationName.values.filter(
-          (value) => typeof value === 'string' && value.trim() !== ''
+          (value): value is string => typeof value === 'string' && value.trim() !== ''
         ),
-        stratumNames: result.results.stratumNames.values,
-        substratumNames: result.results.substratumShortNames.values,
-        speciesNames: result.results.batchWithdrawals_batch_species_scientificName.values,
+        stratumNames: result.results.stratumNames.values.filter((value) => value !== null),
+        substratumNames: result.results.substratumShortNames.values.filter((value) => value !== null),
+        speciesNames: result.results.batchWithdrawals_batch_species_scientificName.values.filter(
+          (value) => value !== null
+        ),
       }),
     }),
 
@@ -474,13 +477,14 @@ const injectedRtkApi = api.injectEndpoints({
 });
 
 type SearchNurseryWithdrawalFilterOptionsApiResponse = {
-  results: {
-    facility_name: { values: string[] };
-    destinationName: { values: string[] };
-    stratumNames: { values: string[] };
-    substratumShortNames: { values: string[] };
-    batchWithdrawals_batch_species_scientificName: { values: string[] };
-  };
+  results: Record<
+    | 'facility_name'
+    | 'destinationName'
+    | 'stratumNames'
+    | 'substratumShortNames'
+    | 'batchWithdrawals_batch_species_scientificName',
+    Pick<FieldValuesPayload, 'values'>
+  >;
 };
 
 type NurseryWithdrawalFilterOptions = {

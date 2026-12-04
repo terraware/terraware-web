@@ -29,6 +29,7 @@ const seededIndicator: ExistingProjectIndicatorPayload = {
 
 const renderModal = (projectIndicator = seededIndicator) => {
   mockGet('/build-version.txt');
+  mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, organizationId: 12 } });
   return renderWithProviders(
     <EditProjectIndicatorModal projectIndicator={projectIndicator} onClose={() => undefined} />,
     {

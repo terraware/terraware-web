@@ -4,12 +4,17 @@ import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
 import strings from 'src/strings';
 import { mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import EditSettings from './EditSettings';
 
+const mixpanel = { track: rs.fn() };
+rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+
 it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (%s)', async (mode) => {
+  mixpanel.track.mockClear();
   mockGet('/build-version.txt');
   const url = '/api/v1/accelerator/projects/7/reports/configs';
   const config = {
@@ -32,8 +37,14 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
     })
   );
   const onClose = rs.fn();
+  const analytics: ReportEventContext = { location: 'console', project_id: 7, org_id: 12, user_id: 11 };
   const { user, store } = renderWithProviders(
-    <EditSettings projectId={7} config={mode === 'update' ? config : undefined} onClose={onClose} />
+    <EditSettings
+      analytics={analytics}
+      projectId={7}
+      config={mode === 'update' ? config : undefined}
+      onClose={onClose}
+    />
   );
   const save = screen.getByRole('button', { name: strings.SAVE });
   const cancel = screen.getByRole('button', { name: strings.CANCEL });
@@ -69,6 +80,17 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
     expect(onClose).not.toHaveBeenCalled();
   } else {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  }
+  const updates = mixpanel.track.mock.calls.filter(([event]) => event === MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED);
+  if (mode === 'create') {
+    expect(updates).toEqual([
+      [
+        MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED,
+        expect.objectContaining({ ...analytics, changed_fields: ['start_date', 'end_date'] }),
+      ],
+    ]);
+  } else {
+    expect(updates).toHaveLength(0);
   }
   expect(requests).toHaveLength(1);
 });

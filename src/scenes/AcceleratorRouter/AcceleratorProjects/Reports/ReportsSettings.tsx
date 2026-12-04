@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode, useCallback, useMemo, useState } from 'react';
+import React, { type JSX, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
@@ -10,6 +10,8 @@ import Card from 'src/components/common/Card';
 import EditableTable from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import useBoolean from 'src/hooks/useBoolean';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization, useUser } from 'src/providers';
 import { useListAcceleratorReportConfigQuery } from 'src/queries/generated/acceleratorReports';
 import {
@@ -28,6 +30,7 @@ import EditAutoCalculatedIndicatorModal from './EditAutoCalculatedIndicatorModal
 import EditCommonIndicatorModal from './EditCommonIndicatorModal';
 import EditProjectIndicatorModal from './EditProjectIndicatorModal';
 import EditSettings from './EditSettings';
+import { useReportEventContext } from './reportAnalytics';
 
 type IndicatorRow = {
   id: string;
@@ -84,6 +87,15 @@ export default function ReportsSettings({
     (!!(project || acceleratorProject) && !isReportingPartner(project?.phase ?? acceleratorProject?.phase));
   const isParticipant = participantProjectId !== undefined;
   const projectId = participantProjectId ?? Number(pathParams.projectId);
+  const trackEvent = useTrackEvent();
+  const analytics = useReportEventContext(projectId, isParticipant);
+  const viewedProject = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (analytics.org_id !== undefined && viewedProject.current !== projectId) {
+      viewedProject.current = projectId;
+      trackEvent(MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED, analytics);
+    }
+  }, [analytics, projectId, trackEvent]);
 
   const [editSettingsOpened, , openEditSettings, closeEditSettings] = useBoolean(false);
   const [selectedProjectIndicator, setSelectedProjectIndicator] = useState<ExistingProjectIndicatorPayload>();
@@ -441,6 +453,7 @@ export default function ReportsSettings({
     <>
       {canEditSettings && editSettingsOpened && (
         <EditSettings
+          analytics={analytics}
           config={projectReportConfig}
           dateOnly={dateOnly}
           onClose={closeEditSettings}
