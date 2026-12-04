@@ -55,6 +55,26 @@ const renderEdit = ({ warnOnUnsavedChanges = false } = {}) => {
 const textfield = (container: HTMLElement, label: string) =>
   within(within(container).getByText(label).parentElement!).getByRole('textbox');
 
+// the only prompt a browser allows for a tab close or a reload is its own, asked for by cancelling
+const closeTab = () => {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event;
+};
+
+const openInternalComments = async (user: ReturnType<typeof renderEdit>['user']) => {
+  const heading = await screen.findByText(strings.INTERNAL_COMMENTS);
+  await user.click(within(heading.parentElement!).getByRole('button'));
+
+  const dialog = screen.getByRole('dialog');
+  // the status dropdown is a text box of its own, and neither field is tied to its label
+  const comment = within(dialog)
+    .getAllByRole('textbox')
+    .find((field) => field.tagName === 'TEXTAREA')!;
+
+  return { comment, dialog };
+};
+
 describe('ReportEditV2', () => {
   it('saves the report review and indicator entries, then returns to the project reports', async () => {
     mockGet(REPORT_URL, {
@@ -145,6 +165,52 @@ describe('ReportEditV2', () => {
         `/accelerator/projects/${PROJECT_ID}?tab=reports&reportId=${REPORT_ID}`
       )
     );
+    expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('warns about an internal comment the report has not been given yet', async () => {
+    mockGet(REPORT_URL, {
+      report: buildAcceleratorReport({
+        highlights: 'Old highlights',
+        id: REPORT_ID,
+        projectId: PROJECT_ID,
+        status: 'Submitted',
+      }),
+    });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await screen.findByDisplayValue('Old highlights');
+    expect(closeTab().defaultPrevented).toBe(false);
+
+    const { comment } = await openInternalComments(user);
+    await user.type(comment, 'Needs another look');
+
+    expect(closeTab().defaultPrevented).toBe(true);
+  });
+
+  it('stops warning once the internal comment dialog is cancelled', async () => {
+    mockGet(REPORT_URL, {
+      report: buildAcceleratorReport({
+        highlights: 'Old highlights',
+        id: REPORT_ID,
+        projectId: PROJECT_ID,
+        status: 'Submitted',
+      }),
+    });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await screen.findByDisplayValue('Old highlights');
+    const { comment, dialog } = await openInternalComments(user);
+    await user.type(comment, 'Needs another look');
+    await user.click(within(dialog).getByRole('button', { name: strings.CANCEL }));
+
+    expect(closeTab().defaultPrevented).toBe(false);
+
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent('/home'));
     expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
   });
 
