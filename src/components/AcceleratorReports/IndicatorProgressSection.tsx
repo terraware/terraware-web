@@ -4,6 +4,7 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { Icon } from '@terraware/web-components';
 
 import IndicatorProgressRow from 'src/components/AcceleratorReports/IndicatorProgressRow';
+import ReportExportCheckbox, { reportExportUncheckedSx } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import { ProgressIndicator, getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import { useLocalization } from 'src/providers';
@@ -38,10 +39,18 @@ export const IndicatorProgressSectionContent = ({
 
   return (
     <Box marginBottom={theme.spacing(3)} padding={theme.spacing(2)}>
-      <Box alignItems='center' display='flex' justifyContent='space-between' marginBottom={theme.spacing(2)}>
-        <Typography fontSize='20px' fontWeight={600}>
-          {strings.PROGRESS}
-        </Typography>
+      <Box
+        alignItems='center'
+        display='flex'
+        justifyContent='space-between'
+        marginBottom={theme.spacing(2)}
+        sx={reportExportUncheckedSx}
+      >
+        <ReportExportCheckbox section='progress'>
+          <Typography component='span' fontSize='20px' fontWeight={600}>
+            {strings.PROGRESS}
+          </Typography>
+        </ReportExportCheckbox>
 
         {isConsoleView && (
           <Box alignItems='center' columnGap={theme.spacing(2)} display='flex'>
