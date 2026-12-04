@@ -239,17 +239,23 @@ describe('Schedule observation page', () => {
     expect(requests).toHaveLength(0);
   });
 
-  it('accepts an observation starting today', async () => {
-    mockSites([{ site: RIDGE }]);
-    const requests = captureRequests('post', OBSERVATIONS_URL, { id: 100 });
-    const { user } = renderSchedulePage();
+  it('accepts an observation starting today at the planting site, even when it is yesterday in the browser', async () => {
+    const now = rs.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-01-10T09:00:00Z'));
+    try {
+      mockSites([{ site: { ...RIDGE, timeZone: 'Pacific/Honolulu' } }]);
+      const requests = captureRequests('post', OBSERVATIONS_URL, { id: 100 });
+      const { user } = renderSchedulePage();
 
-    await screen.findByLabelText(strings.SELECT_ALL);
-    await enterDates(user, isoDaysFromNow(0), isoDaysFromNow(30));
-    await save(user);
+      await screen.findByLabelText(strings.SELECT_ALL);
+      expect(screen.getByText('Time zone: Pacific/Honolulu')).toBeInTheDocument();
+      await enterDates(user, '2027-01-09', '2027-02-08');
+      await save(user);
 
-    await waitFor(() => expect(requests).toHaveLength(1));
-    expect(screen.queryByText(strings.INVALID_DATE)).not.toBeInTheDocument();
+      await waitFor(() => expect(requests).toHaveLength(1));
+      expect(screen.queryByText(strings.INVALID_DATE)).not.toBeInTheDocument();
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it('stays on the form and reports the failure when scheduling fails', async () => {

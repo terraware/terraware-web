@@ -14,6 +14,7 @@ import ScheduledObservationsMenu, {
 } from 'src/scenes/ObservationsRouterV2/ListView/ScheduledObservations';
 import strings from 'src/strings';
 import { buildObservation, buildUser, captureRequests, mockError, mockGet, renderWithProviders } from 'src/test-utils';
+import { PlantingSite } from 'src/types/Tracking';
 
 const { trackEvent } = rs.hoisted(() => ({ trackEvent: rs.fn() }));
 rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => trackEvent }));
@@ -75,13 +76,15 @@ const MORE_OVERDUE = [10, 11].map((id) =>
 );
 
 const rescheduleUrl = (id: number) => `/api/v1/tracking/observations/${id}`;
+const PLANTING_SITES = [{ id: 1 }, { id: 2 }];
 
 type MenuWithButtonProps = {
   canReschedule: boolean;
   menuRef: React.RefObject<ScheduledObservationsMenuHandle | null>;
+  plantingSites: Pick<PlantingSite, 'id' | 'timeZone'>[];
 };
 
-const MenuWithButton = ({ canReschedule, menuRef }: MenuWithButtonProps) => {
+const MenuWithButton = ({ canReschedule, menuRef, plantingSites }: MenuWithButtonProps) => {
   const [flyoutOpen, setFlyoutOpen] = useState(false);
   const open = useCallback(() => menuRef.current?.open(), [menuRef]);
 
@@ -92,20 +95,29 @@ const MenuWithButton = ({ canReschedule, menuRef }: MenuWithButtonProps) => {
         canReschedule={canReschedule}
         onFlyoutOpenChange={setFlyoutOpen}
         plantingSiteId={ALL_PLANTING_SITES}
+        plantingSites={plantingSites}
         ref={menuRef}
       />
     </>
   );
 };
 
-const renderMenu = (canReschedule = true, observations = [SECOND, FIRST]) => {
+const renderMenu = (
+  canReschedule = true,
+  observations = [SECOND, FIRST],
+  plantingSites: MenuWithButtonProps['plantingSites'] = PLANTING_SITES
+) => {
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/tracking/observations', { observations });
 
   return renderWithProviders(
     <AbandonObservationModalProvider>
-      <MenuWithButton canReschedule={canReschedule} menuRef={createRef<ScheduledObservationsMenuHandle>()} />
+      <MenuWithButton
+        canReschedule={canReschedule}
+        menuRef={createRef<ScheduledObservationsMenuHandle>()}
+        plantingSites={plantingSites}
+      />
     </AbandonObservationModalProvider>
   );
 };
@@ -227,6 +239,29 @@ describe('ScheduledObservationsMenu rescheduling', () => {
 
     expect(await screen.findByText(message())).toBeInTheDocument();
     expect(requests).toHaveLength(0);
+  });
+
+  it('refuses to reschedule to browser today when the planting site is already on the next day', async () => {
+    const now = rs.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-01-10T02:00:00Z'));
+    try {
+      const requests = captureRequests('put', rescheduleUrl(FIRST.id));
+      const { user } = renderMenu(
+        true,
+        [{ ...FIRST, startDate: '2027-01-15', endDate: '2027-02-01' }],
+        [{ id: FIRST.plantingSiteId, timeZone: 'Asia/Tokyo' }]
+      );
+
+      await openFlyout(user);
+      await startRescheduling(user);
+      expect(screen.getByText('Time zone: Asia/Tokyo')).toBeInTheDocument();
+      await enterDate(user, strings.START_DATE, '2027-01-09');
+      await save(user);
+
+      expect(await screen.findByText(strings.START_DATE_CANT_BE_IN_THE_PAST)).toBeInTheDocument();
+      expect(requests).toHaveLength(0);
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it('keeps the form open and reports the failure when rescheduling fails', async () => {
@@ -357,7 +392,11 @@ describe('ScheduledObservationsMenu sections', () => {
     mockGet('/api/v1/users/me', { user: profile });
     mockGet('/api/v1/tracking/observations', { observations: [FIRST, endingSoon] });
     const { user } = renderWithProviders(
-      <MenuWithButton canReschedule menuRef={createRef<ScheduledObservationsMenuHandle>()} />,
+      <MenuWithButton
+        canReschedule
+        menuRef={createRef<ScheduledObservationsMenuHandle>()}
+        plantingSites={PLANTING_SITES}
+      />,
       {
         currentUser: { user: profile },
         localization: { supportedTimeZones: [{ id: timeZone, longName: 'Line Islands Time' }] },

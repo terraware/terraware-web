@@ -9,6 +9,7 @@ import { useFeatureEnabled } from 'src/features';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
 import { getObservationTypeLabel } from 'src/types/Observations';
+import { Location } from 'src/types/Tracking';
 import { getMediumDateRange } from 'src/utils/dateFormatter';
 import { useUserTimeZone } from 'src/utils/useTimeZoneUtils';
 
@@ -29,6 +30,7 @@ type ScheduledObservationItemProps = {
   onEndObservation: (observationId: number) => void;
   onRescheduleEnd: () => void;
   onRescheduleStart: (observationId: number) => void;
+  plantingSite?: Location;
   showSiteName: boolean;
 };
 
@@ -39,6 +41,7 @@ const ScheduledObservationItem = ({
   onEndObservation,
   onRescheduleEnd,
   onRescheduleStart,
+  plantingSite,
   showSiteName,
 }: ScheduledObservationItemProps): JSX.Element => {
   const { activeLocale, strings } = useLocalization();
@@ -129,7 +132,9 @@ const ScheduledObservationItem = ({
           {monitoringType}
         </Typography>
       )}
-      {showRescheduleForm && <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} />}
+      {showRescheduleForm && (
+        <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} plantingSite={plantingSite} />
+      )}
       {showSiteName && !showRescheduleForm && (
         <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' lineHeight='20px'>
           {dateRange}
