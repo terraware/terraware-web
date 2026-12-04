@@ -91,6 +91,8 @@ export type SharedEditableTableProps<TData extends MRT_RowData> = Omit<
 > &
   SharedCallbacks<TData> & {
     supportsV2: true;
+    columns: (EditableTableProps<TData>['columns'][number] &
+      Pick<EditableTablePropsV2<TData>['columns'][number], 'sortUndefined'>)[];
     tableOptions?: SharedOptions<TData>;
     renderMrtToolbarInternalActions?: (context: EditableTableToolbarContext<TData>) => React.ReactNode;
     enableFilterByColumnMenuItem?: boolean;
@@ -212,6 +214,7 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
 
   if (props.supportsV2 && useV2) {
     const {
+      defaultColumn,
       state,
       initialState,
       enableColumnPinning,
@@ -252,13 +255,15 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
         renderToolbarAlertBannerContent={renderToolbarAlertBannerContent}
         tableOptions={{
           ...omit(options, [
-            'defaultColumn',
             'displayColumnDefOptions',
             'enableGlobalFilterRankedResults',
             'enableGrouping',
             'muiTablePaperProps',
             'muiTableProps',
           ]),
+          ...(defaultColumn?.sortUndefined !== undefined && {
+            defaultColumn: { sortUndefined: defaultColumn.sortUndefined },
+          }),
           globalFilterFn: (row, columnId, value, addMeta) => {
             const cellValue = row.getValue(columnId);
             if (cellValue === null || cellValue === undefined) {
