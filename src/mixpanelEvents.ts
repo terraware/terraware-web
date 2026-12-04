@@ -45,6 +45,10 @@ export enum MIXPANEL_EVENTS {
   // --- Reporting & exports ---
   REPORT_VIEWED = 'Report Viewed',
   REPORT_DOWNLOADED = 'Report Downloaded',
+  INDICATORS_TAB_VIEWED = 'Indicators Tab Viewed',
+  INDICATOR_CREATED = 'Indicator Created',
+  INDICATOR_UPDATED = 'Indicator Updated',
+  REPORT_SETTINGS_UPDATED = 'Report Settings Updated',
 
   // --- Accelerator program (top-level CTAs and module interactions) ---
   ACCELERATOR_APPLY_BUTTON_CLICKED = 'Accelerator Apply Button Clicked',
@@ -120,6 +124,16 @@ export type TableViewEventContext = {
 
 export type TableViewSaveSource = 'save_button' | 'menu';
 
+export type ReportEventContext = {
+  location: 'console' | 'forestry_view';
+  project_id: number;
+  org_id?: number;
+  user_id?: number;
+  user_role?: string;
+};
+
+export type ReportIndicatorType = 'project_specific' | 'common' | 'auto_calculated';
+
 export type SpeciesIntelligenceBannerType = 'set_location' | 'species_added';
 
 // Shape of the user profile written via mixpanel.people.set(). Keys prefixed with
@@ -144,6 +158,13 @@ export type MixpanelUserProfile = {
 // while a new event is being designed. When instrumenting a Phase 1 event for the
 // first time, add its shape to this map.
 export type MixpanelEventPropertyMap = {
+  [MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED]: ReportEventContext;
+  [MIXPANEL_EVENTS.INDICATOR_CREATED]: ReportEventContext;
+  [MIXPANEL_EVENTS.INDICATOR_UPDATED]: ReportEventContext & {
+    indicator_type: ReportIndicatorType;
+    changed_fields: string[];
+  };
+  [MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED]: ReportEventContext & { changed_fields: string[] };
   [MIXPANEL_EVENTS.ACCESSION_CREATED]: {
     species_id?: number;
     initial_state?: string;

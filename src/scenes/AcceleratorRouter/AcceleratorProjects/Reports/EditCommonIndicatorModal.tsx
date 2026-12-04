@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { type JSX, useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Divider, Grid, Typography, useTheme } from '@mui/material';
@@ -8,7 +8,7 @@ import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
 import Button from 'src/components/common/button/Button';
 import useBoolean from 'src/hooks/useBoolean';
-import { useLocalization } from 'src/providers';
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import {
   ExistingCommonIndicatorPayload,
   useUpdateProjectCommonIndicatorMutation,
@@ -20,6 +20,7 @@ import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { useTrackIndicatorUpdate } from './reportAnalytics';
 
 export const indicatorComponentOptions = () => {
   return [
@@ -92,34 +93,33 @@ export default function EditCommonIndicatorModal({
   const [record, , , onChangeCallback] = useForm<ExistingCommonIndicatorPayload>(commonIndicator);
   const [validate, setValidate] = useState(false);
   const [confirmDialogOpen, , openConfirmDialog, closeConfirmDialog] = useBoolean(false);
-  const { activeLocale } = useLocalization();
   const fieldTooltip = useIndicatorFieldTooltip();
 
   const [updateCommonIndicator, updateCommonIndicatorResponse] = useUpdateProjectCommonIndicatorMutation();
-
-  useEffect(() => {
-    if (updateCommonIndicatorResponse.isError && activeLocale) {
-      snackbar.toastError();
-    } else if (updateCommonIndicatorResponse.isSuccess) {
-      onClose();
-      snackbar.toastSuccess(strings.COMMON_INDICATOR_SAVED);
-    }
-  }, [updateCommonIndicatorResponse, snackbar, onClose, activeLocale]);
+  const markSubmitted = useTrackModalAbandonment('indicator_common_edit', true);
+  const trackUpdate = useTrackIndicatorUpdate(projectId, isParticipant, 'common');
 
   const changedSharedFields = useMemo(
     () => sharedFields.filter(({ key }) => (record[key] ?? '') !== (commonIndicator[key] ?? '')),
     [record, commonIndicator]
   );
 
-  const submit = useCallback(() => {
-    void updateCommonIndicator({
+  const submit = useCallback(async () => {
+    const indicator = { ...record, refId: record.refId?.trim() ? record.refId : undefined };
+    const result = await updateCommonIndicator({
       projectId,
       indicatorId: commonIndicator.id,
-      updateCommonIndicatorRequestPayload: {
-        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
-      },
+      updateCommonIndicatorRequestPayload: { indicator },
     });
-  }, [updateCommonIndicator, projectId, commonIndicator.id, record]);
+    if ('error' in result) {
+      snackbar.toastError();
+    } else {
+      markSubmitted();
+      trackUpdate(commonIndicator, indicator);
+      onClose();
+      snackbar.toastSuccess(strings.COMMON_INDICATOR_SAVED);
+    }
+  }, [updateCommonIndicator, projectId, commonIndicator, record, snackbar, markSubmitted, trackUpdate, onClose]);
 
   const save = useCallback(() => {
     if (!record.name) {
@@ -128,7 +128,7 @@ export default function EditCommonIndicatorModal({
     }
     // Project-level edits only touch this project, so they need no warning.
     if (changedSharedFields.length === 0) {
-      submit();
+      void submit();
       return;
     }
     openConfirmDialog();
@@ -136,7 +136,7 @@ export default function EditCommonIndicatorModal({
 
   const confirmSave = useCallback(() => {
     closeConfirmDialog();
-    submit();
+    void submit();
   }, [closeConfirmDialog, submit]);
 
   return (
