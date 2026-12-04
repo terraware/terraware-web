@@ -91,11 +91,17 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
   );
 
   const { reportingStartDate, reportingEndDate } = newConfig;
-  const minEndDate = reportingStartDate
-    ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }).plus({ days: 1 }).toISODate()
-    : undefined;
+  const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
+  const minEndDate = startDate?.plus({ days: 1 }).toISODate();
+  const maxEndDate = startDate?.plus({ years: 100 }).toISODate();
   const endDateBeforeOrEqualToStart =
     !!reportingStartDate && !!reportingEndDate && reportingEndDate <= reportingStartDate;
+  const endDateTooLate = !!maxEndDate && !!reportingEndDate && reportingEndDate > maxEndDate;
+  const endDateError = endDateBeforeOrEqualToStart
+    ? strings.END_DATE_ERROR
+    : endDateTooLate
+      ? strings.REPORTING_END_DATE_TOO_LATE
+      : undefined;
 
   return (
     <DialogBox
@@ -116,7 +122,7 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
           type='passive'
         />,
         <Button
-          disabled={isSaving || !reportingStartDate || !reportingEndDate || endDateBeforeOrEqualToStart}
+          disabled={isSaving || !reportingStartDate || !reportingEndDate || !!endDateError}
           id='saveReportConfig'
           key='save'
           label={confirmDateChange ? strings.CONTINUE : strings.SAVE}
@@ -144,7 +150,8 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
                 onDateChange={onDateChangeCallback('reportingEndDate')}
                 value={newConfig.reportingEndDate}
                 minDate={minEndDate}
-                errorText={endDateBeforeOrEqualToStart ? strings.END_DATE_ERROR : dateError}
+                maxDate={maxEndDate}
+                errorText={endDateError ?? dateError}
               />
             </ThemeProvider>
           </Grid>

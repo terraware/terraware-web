@@ -9,6 +9,32 @@ import { mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import EditSettings from './EditSettings';
 
+it('allows exactly 100 reporting years and blocks later end dates', async () => {
+  mockGet('/build-version.txt');
+  const config = {
+    configId: 1,
+    projectId: 7,
+    reportingStartDate: '2000-02-29',
+    reportingEndDate: '2100-02-28',
+  };
+  const { user } = renderWithProviders(<EditSettings projectId={7} config={config} onClose={rs.fn()} />);
+
+  const save = screen.getByRole('button', { name: strings.SAVE });
+  expect(save).toBeEnabled();
+  await user.click(screen.getByRole('button', { name: /Choose date, selected date is Feb 28/ }));
+  expect(screen.getByRole('gridcell', { name: '28' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+  await user.keyboard('{Escape}');
+
+  await user.click(screen.getByRole('textbox', { name: strings.END_DATE_REQUIRED }));
+  await user.keyboard('{Control>}a{/Control}');
+  await user.paste('2100-03-01');
+  await user.tab();
+
+  expect(screen.getByText(strings.REPORTING_END_DATE_TOO_LATE)).toBeVisible();
+  expect(save).toBeDisabled();
+});
+
 it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (%s)', async (mode) => {
   mockGet('/build-version.txt');
   const url = '/api/v1/accelerator/projects/7/reports/configs';
