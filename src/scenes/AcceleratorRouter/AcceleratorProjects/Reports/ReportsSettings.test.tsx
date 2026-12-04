@@ -1,11 +1,16 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { api as reportsApi } from 'src/queries/generated/acceleratorReports';
-import { captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
+import { buildUser, captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
 
 import ReportsSettings from './ReportsSettings';
+
+const mixpanel = { track: rs.fn() };
+rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
 
 const PROJECT_ID = 7;
 const indicatorsPath = `/api/v1/indicators/projects/${PROJECT_ID}`;
@@ -16,6 +21,7 @@ it('shows the common indicators seeded by the first reporting configuration', as
   mockGet('/build-version.txt');
   mockGet('/api/v1/users/me');
   mockGet('/api/v1/users/me/preferences');
+  mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, organizationId: 12 } });
   mockGet(configsPath, { configs: [] });
   mockGet(`${indicatorsPath}/project`, { indicators: [] });
   mockGet(`${indicatorsPath}/autoCalculated`, { indicators: [] });
@@ -24,11 +30,24 @@ it('shows the common indicators seeded by the first reporting configuration', as
   mockPut(configsPath, {});
 
   const { store } = renderWithProviders(<ReportsSettings />, {
+    currentUser: { user: buildUser({ id: 11, globalRoles: ['Read Only', 'Accelerator Admin'] }) },
     route: `/accelerator/projects/${PROJECT_ID}/reports`,
     path: '/accelerator/projects/:projectId/*',
   });
 
   await waitFor(() => expect(commonRequests).toHaveLength(1));
+  await waitFor(() =>
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED,
+      expect.objectContaining({
+        location: 'console',
+        project_id: PROJECT_ID,
+        org_id: 12,
+        user_id: 11,
+        user_role: 'Accelerator Admin',
+      })
+    )
+  );
   expect(screen.queryByText('Seeds Collected')).toBeNull();
 
   // Saving the first configuration is what creates the project's settings rows.
