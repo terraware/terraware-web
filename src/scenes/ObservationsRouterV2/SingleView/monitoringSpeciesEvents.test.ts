@@ -37,8 +37,10 @@ const countEntry = (
   timestamp: string,
   userId: number
 ): EventLogEntryPayload => ({
+  eventId: 1,
   action: {
     type: 'FieldUpdated',
+    fieldKey: fieldName,
     fieldName,
     changedFrom: [String(changedFrom)],
     changedTo: [String(changedTo)],
@@ -70,7 +72,8 @@ const speciesEdit = ({ from, speciesName, to, userId = 1 }: Edit): EventLogEntry
 };
 
 const otherEntry = (): EventLogEntryPayload => ({
-  action: { type: 'FieldUpdated', fieldName: 'notes', changedFrom: ['a'], changedTo: ['b'] },
+  eventId: 1,
+  action: { type: 'FieldUpdated', fieldKey: 'notes', fieldName: 'notes', changedFrom: ['a'], changedTo: ['b'] },
   subject: {
     type: 'ObservationPlot',
     monitoringPlotId: 9,
