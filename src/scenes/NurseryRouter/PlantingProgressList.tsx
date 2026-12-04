@@ -351,6 +351,7 @@ export default function PlantingProgressList(): JSX.Element {
         enableSorting={true}
         enableGlobalFilter={true}
         enableColumnFilters={true}
+        enableFilterByColumnMenuItem
         enableColumnOrdering={true}
         stickyFilters={true}
         storageKey={tableStateStorageKey}

@@ -58,6 +58,14 @@ it.each([false, true])('marks only the selected substratum complete (V2: %s)', a
   const requests = captureRequests('put', '/api/v1/tracking/substrata/:id');
 
   const { user } = renderWithProviders(<PlantingProgressList />);
+  await user.click(
+    within(await screen.findByRole('columnheader', { name: new RegExp(strings.PLANTING_SITE) })).getByRole('button', {
+      name: /^Column Actions/i,
+    })
+  );
+  expect(screen.getByRole('menuitem', { name: `Filter by ${strings.PLANTING_SITE}` })).toBeEnabled();
+  await user.keyboard('{Escape}');
+
   await user.click(within(await screen.findByRole('row', { name: /West Basin/ })).getByRole('checkbox'));
   await user.click(screen.getByRole('button', { name: strings.SET_PLANTING_COMPLETE }));
 
