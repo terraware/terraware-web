@@ -13,13 +13,68 @@ import {
   MRT_ColumnFiltersState,
   MRT_ColumnOrderState,
   MRT_ColumnPinningState,
+  MRT_ColumnSizingState,
   MRT_RowData,
 } from 'material-react-table';
 
+import { TABLES } from 'src/types/Tables';
 import normalizePersistedColumnFilters from 'src/utils/tableColumnFilters';
 
 export type { TableSettings } from '@terraware/web-components';
 export { getTableSettings, isDataColumnId } from '@terraware/web-components';
+
+type SavedTableSettings = Partial<TableSettings> & { columnSizing?: MRT_ColumnSizingState };
+
+const previousDensityId = 'targetPlantingDensity';
+const densityId = 'initialPlantingDensity';
+
+const renameDensityId = (id: string) => (id === previousDensityId ? densityId : id);
+const renameDensityInList = (ids: string[]) =>
+  ids.includes(densityId) ? ids.filter((id) => id !== previousDensityId) : ids.map(renameDensityId);
+
+const renameDensityInRecord = <T>(record: Record<string, T>) => {
+  if (!Object.hasOwn(record, previousDensityId)) {
+    return record;
+  }
+  const { [previousDensityId]: value, ...rest } = record;
+  return { [densityId]: value, ...rest };
+};
+
+export const getSavedViewSettings = (tableName: string, savedSettings: SavedTableSettings): SavedTableSettings => {
+  if (tableName !== TABLES.plantingProgressWithStrata.stableId) {
+    return savedSettings;
+  }
+  const { columnOrder, columnPinning, columnSizing, columnVisibility, columnFilters, sorting } = savedSettings;
+  return {
+    ...savedSettings,
+    ...(columnOrder && { columnOrder: renameDensityInList(columnOrder) }),
+    ...(columnPinning && {
+      columnPinning: {
+        left: columnPinning.left && renameDensityInList(columnPinning.left),
+        right: columnPinning.right && renameDensityInList(columnPinning.right),
+      },
+    }),
+    ...(columnSizing && { columnSizing: renameDensityInRecord(columnSizing) }),
+    ...(columnVisibility && { columnVisibility: renameDensityInRecord(columnVisibility) }),
+    ...(columnFilters && {
+      columnFilters: columnFilters.map((filter) => ({ ...filter, id: renameDensityId(filter.id) })),
+    }),
+    ...(sorting && { sorting: sorting.map((sort) => ({ ...sort, id: renameDensityId(sort.id) })) }),
+  };
+};
+
+export const applySavedViewSettings = <TData extends MRT_RowData>(
+  table: EditableTableInstance<TData>,
+  tableName: string,
+  savedSettings: SavedTableSettings,
+  defaults: TableSettings
+) => {
+  const settings = getSavedViewSettings(tableName, savedSettings);
+  applyTableSettings(table, settings, defaults);
+  if (tableName === TABLES.plantingProgressWithStrata.stableId && settings.columnSizing) {
+    table.setColumnSizing(settings.columnSizing);
+  }
+};
 
 export const getDefaultTableSettings = <TData extends MRT_RowData>(
   table: EditableTableInstance<TData>,

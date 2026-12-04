@@ -18,8 +18,10 @@ import useSnackbar from 'src/utils/useSnackbar';
 import CurrentViewSelect, { DEFAULT_VIEW, ViewOption, sortViewsByLabel } from './CurrentViewSelect';
 import {
   TableSettings,
+  applySavedViewSettings,
   applyTableSettings,
   getDefaultTableSettings,
+  getSavedViewSettings,
   getTableSettings,
   isTableModified,
 } from './tableSettings';
@@ -74,6 +76,7 @@ const CurrentView = <TData extends MRT_RowData>({
   const { user } = useUser();
   const { selectedOrganization } = useOrganization();
   const [updateSavedTableView] = useUpdateSavedTableViewMutation();
+  const tableName = tableDefinition.stableId;
   const storageKey = `${tableDefinition.storageKey}-currentView`;
   const [preset, setPreset] = useState(() => {
     const storedPreset = loadStoredView(storageKey).preset;
@@ -104,14 +107,14 @@ const CurrentView = <TData extends MRT_RowData>({
         savedTableViewsData?.views.map((view) => ({
           description: getViewSummary(
             table,
-            { ...getDefaultTableSettings(table, defaultSettings), ...(view.settings as Partial<TableSettings>) },
+            { ...getDefaultTableSettings(table, defaultSettings), ...getSavedViewSettings(tableName, view.settings) },
             getBaseViewLabel(view.baseView)
           ),
           label: view.name,
           value: `${view.id}`,
         }))
       ) ?? [],
-    [defaultSettings, getBaseViewLabel, savedTableViewsData, table]
+    [defaultSettings, getBaseViewLabel, savedTableViewsData, table, tableName]
   );
   const isSavedViewAvailable = savedTableViewsData
     ? savedTableViewsData.views.some((view) => `${view.id}` === savedViewId)
@@ -167,14 +170,14 @@ const CurrentView = <TData extends MRT_RowData>({
         ) {
           changePreset(savedView.baseView as string);
         }
-        applyTableSettings(table, savedView.settings as Partial<TableSettings>, defaults);
+        applySavedViewSettings(table, tableName, savedView.settings, defaults);
       } else {
         setSavedViewId(undefined);
         changePreset(value);
         applyTableSettings(table, {}, defaults);
       }
     },
-    [changePreset, defaultSettings, presetViews, savedTableViewsData, table]
+    [changePreset, defaultSettings, presetViews, savedTableViewsData, table, tableName]
   );
 
   const handleSelect = useCallback(
@@ -201,13 +204,9 @@ const CurrentView = <TData extends MRT_RowData>({
     hasAppliedStoredView.current = true;
     const storedView = savedTableViewsData.views.find((view) => `${view.id}` === activeSavedViewId);
     if (storedView) {
-      applyTableSettings(
-        table,
-        storedView.settings as Partial<TableSettings>,
-        getDefaultTableSettings(table, defaultSettings)
-      );
+      applySavedViewSettings(table, tableName, storedView.settings, getDefaultTableSettings(table, defaultSettings));
     }
-  }, [activeSavedViewId, defaultSettings, savedTableViewsData, table]);
+  }, [activeSavedViewId, defaultSettings, savedTableViewsData, table, tableName]);
 
   const handleRename = useCallback(
     async (value: string, name: string) => {
@@ -258,7 +257,7 @@ const CurrentView = <TData extends MRT_RowData>({
   const selectedSavedView = savedTableViewsData?.views.find((view) => `${view.id}` === activeSavedViewId);
   const isModified = isTableModified(
     table,
-    (selectedSavedView?.settings ?? {}) as Partial<TableSettings>,
+    getSavedViewSettings(tableName, selectedSavedView?.settings ?? {}),
     getDefaultTableSettings(table, defaultSettings)
   );
 

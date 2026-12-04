@@ -51,10 +51,27 @@ const savedView = {
   tableName: TABLE_DEFINITION.stableId,
 };
 
-type HarnessProps = { onPresetChange?: (preset: string) => void; presetViews?: ViewOption[] };
+type HarnessProps = {
+  onPresetChange?: (preset: string) => void;
+  presetViews?: ViewOption[];
+  tableDefinition?: typeof TABLES.species | typeof TABLES.plantingProgressWithStrata;
+};
 
-const TableWithCurrentView = ({ onPresetChange, presetViews }: HarnessProps = {}) => {
-  const table = useMaterialReactTable({ columns, data: rows });
+const plantingProgressColumns: MRT_ColumnDef<Row>[] = [
+  { id: 'initialPlantingDensity', header: 'Initial Planting Density', accessorKey: 'name' },
+  { id: 'totalSeedlingsSent', header: 'Total Seedlings Sent', accessorKey: 'status' },
+];
+
+const TableWithCurrentView = ({
+  onPresetChange,
+  presetViews,
+  tableDefinition = TABLE_DEFINITION,
+}: HarnessProps = {}) => {
+  const plantingProgress = tableDefinition === TABLES.plantingProgressWithStrata;
+  const table = useMaterialReactTable({
+    columns: plantingProgress ? plantingProgressColumns : columns,
+    data: rows,
+  });
   return (
     <>
       <CurrentView
@@ -62,7 +79,7 @@ const TableWithCurrentView = ({ onPresetChange, presetViews }: HarnessProps = {}
         organizationId={ORG_ID}
         presetViews={presetViews}
         table={table}
-        tableDefinition={TABLE_DEFINITION}
+        tableDefinition={tableDefinition}
       />
       <MaterialReactTable table={table} />
     </>
@@ -120,6 +137,40 @@ afterEach(() => {
 });
 
 describe('CurrentView restoring a saved view after reload', () => {
+  it('restores a legacy Planting Progress density column in the saved position with its saved size', async () => {
+    const tableDefinition = TABLES.plantingProgressWithStrata;
+    const key = `${tableDefinition.storageKey}-currentView`;
+    localStorage.setItem(key, JSON.stringify({ preset: 'default', savedViewId: '42' }));
+    mockGet(SAVED_VIEWS_PATH, {
+      views: [
+        {
+          ...savedView,
+          name: 'Saved planting density',
+          settings: {
+            columnOrder: ['targetPlantingDensity', 'totalSeedlingsSent'],
+            columnSizing: { targetPlantingDensity: 220 },
+          },
+          tableName: tableDefinition.stableId,
+        },
+      ],
+    });
+
+    try {
+      renderWithProviders(<TableWithCurrentView tableDefinition={tableDefinition} />);
+
+      await waitFor(() => {
+        expect(currentViewSelect()).toHaveTextContent('Saved planting density');
+        const [firstHeader, secondHeader] = screen.getAllByRole('columnheader');
+        expect(firstHeader).toHaveTextContent('Initial Planting Density');
+        expect(secondHeader).toHaveTextContent('Total Seedlings Sent');
+        expect(screen.getByRole('table').style.getPropertyValue('--header-initialPlantingDensity-size')).toBe('220');
+        expectUnmodified();
+      });
+    } finally {
+      localStorage.removeItem(key);
+    }
+  });
+
   it("applies the stored saved view's sorting and filters to the table", async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ preset: 'default', savedViewId: '42' }));
     mockGet(SAVED_VIEWS_PATH, { views: [savedView] });
