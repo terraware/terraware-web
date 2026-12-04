@@ -415,6 +415,7 @@ export default function AccessionsBySpeciesTable({
         enableEditing={false}
         enableGlobalFilter={true}
         enableColumnFilters={true}
+        enableFilterByColumnMenuItem
         enableColumnOrdering={true}
         storageKey={TABLE.storageKey}
         enableColumnActions={true}
