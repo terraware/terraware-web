@@ -60,10 +60,12 @@ const ReportEditV2 = (): JSX.Element => {
   );
 
   const goToReport = useCallback(() => {
-    allowNavigation();
+    if (!internalCommentEdited) {
+      allowNavigation();
+    }
     remember();
     exitReportsEdit('reports', reportId);
-  }, [allowNavigation, exitReportsEdit, remember, reportId]);
+  }, [allowNavigation, exitReportsEdit, internalCommentEdited, remember, reportId]);
 
   const onChangeCallback = useCallback(
     (id: string) => (value: unknown) => setEdits((previous) => ({ ...previous, [id]: value })),

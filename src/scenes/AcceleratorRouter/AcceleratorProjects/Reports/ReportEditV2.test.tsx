@@ -241,6 +241,45 @@ describe('ReportEditV2', () => {
     expect(within(reopened).getByDisplayValue('Needs another look')).toBeVisible();
   });
 
+  it('still warns about a dismissed comment draft when the report itself is saved', async () => {
+    mockGet(REPORT_URL, {
+      report: buildAcceleratorReport({
+        highlights: 'Old highlights',
+        id: REPORT_ID,
+        projectId: PROJECT_ID,
+        status: 'Submitted',
+      }),
+    });
+    const reviews = captureRequests('post', `${REPORT_URL}/review`);
+    captureRequests('post', `${REPORT_URL}/indicators/review`);
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await screen.findByDisplayValue('Old highlights');
+    const { comment } = await openInternalComments(user);
+    await user.type(comment, 'Needs another look');
+    await user.click(document.querySelector('.dialog-box--opened')!);
+
+    await user.type(screen.getByDisplayValue('Old highlights'), ' and more');
+    await user.click(screen.getByRole('button', { name: strings.SAVE }));
+
+    await waitFor(() => expect(reviews).toHaveLength(1));
+
+    const warning = await screen.findByRole('dialog');
+    expect(within(warning).getByText(strings.UNSAVED_CHANGES_WARNING)).toBeVisible();
+    expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(
+      `/accelerator/projects/${PROJECT_ID}/reports/${REPORT_ID}/edit`
+    );
+
+    await user.click(within(warning).getByRole('button', { name: strings.LEAVE_WITHOUT_SAVING }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(
+        `/accelerator/projects/${PROJECT_ID}?tab=reports&reportId=${REPORT_ID}`
+      )
+    );
+  });
+
   it('stops warning once the internal comment dialog is cancelled', async () => {
     mockGet(REPORT_URL, {
       report: buildAcceleratorReport({
