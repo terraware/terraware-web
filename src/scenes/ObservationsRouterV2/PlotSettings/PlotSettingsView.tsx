@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useId, useState } from 'react';
 import { Navigate, generatePath, useParams } from 'react-router';
 
 import { Box, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material';
@@ -16,6 +16,11 @@ import PlotPrecisionReview from './PlotPrecisionReview';
 import StratumPlotSettingsTable, { PlotPrecisionChip, PlotPrecisionLevel } from './StratumPlotSettingsTable';
 import usePlotSettingsAccess from './usePlotSettingsAccess';
 
+const scopeCardLabelSx = {
+  cursor: 'pointer',
+  '&::after': { content: '""', position: 'absolute', inset: 0 },
+};
+
 const PlotSettingsView = () => {
   const { plantingSiteId } = useParams<{ plantingSiteId: string }>();
   const siteId = Number(plantingSiteId);
@@ -23,6 +28,7 @@ const PlotSettingsView = () => {
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
+  const scopeId = useId();
   const [scope, setScope] = useState<{ siteId: number; perStratum: boolean }>();
   const hasOverrides = settings?.strata.some((stratum) =>
     stratum.settings.some(
@@ -156,20 +162,38 @@ const PlotSettingsView = () => {
                 borderColor='TwClrBrdrTertiary'
                 borderRadius={2}
                 padding={2}
+                position='relative'
                 bgcolor={canEdit && !perStratum ? 'TwClrBgSecondary' : undefined}
               >
                 {canEdit ? (
-                  <FormControlLabel value='site' control={<Radio />} label={strings.SITE_WIDE_DEFAULT} />
+                  <FormControlLabel
+                    value='site'
+                    control={
+                      <Radio
+                        slotProps={{ input: { id: `${scopeId}-site`, 'aria-labelledby': `${scopeId}-site-title` } }}
+                      />
+                    }
+                    label={<span id={`${scopeId}-site-title`}>{strings.SITE_WIDE_DEFAULT}</span>}
+                  />
                 ) : (
                   <Typography component='h2' fontWeight={600}>
                     {strings.SITE_WIDE_DEFAULT}
                   </Typography>
                 )}
                 <Box display='flex' flexWrap='wrap' alignItems='center' gap={2}>
-                  {canEdit && <Typography>{site.name}</Typography>}
+                  {canEdit && (
+                    <Typography component='label' htmlFor={`${scopeId}-site`} sx={scopeCardLabelSx}>
+                      {site.name}
+                    </Typography>
+                  )}
                   <PlotPrecisionChip level={(!perStratum && level) || settings.defaultPlotPrecisionLevel} />
                   {canEdit && (
-                    <Box marginInlineStart='auto'>
+                    <Box
+                      marginInlineStart='auto'
+                      position='relative'
+                      zIndex={1}
+                      sx={{ pointerEvents: perStratum ? 'none' : undefined }}
+                    >
                       <Button
                         icon='iconEdit'
                         label={strings.EDIT_PRECISION}
@@ -187,10 +211,33 @@ const PlotSettingsView = () => {
                   borderColor='TwClrBrdrTertiary'
                   borderRadius={2}
                   padding={2}
+                  position='relative'
                   bgcolor={perStratum ? 'TwClrBgSecondary' : undefined}
                 >
-                  <FormControlLabel value='stratum' control={<Radio />} label={strings.EDIT_PER_STRATUM} />
-                  <Typography>{strings.SET_PRECISION_INDIVIDUALLY}</Typography>
+                  <FormControlLabel
+                    value='stratum'
+                    control={
+                      <Radio
+                        slotProps={{
+                          input: {
+                            id: `${scopeId}-stratum`,
+                            'aria-labelledby': `${scopeId}-stratum-title`,
+                            'aria-describedby': `${scopeId}-stratum-description`,
+                          },
+                        }}
+                      />
+                    }
+                    label={<span id={`${scopeId}-stratum-title`}>{strings.EDIT_PER_STRATUM}</span>}
+                  />
+                  <Typography
+                    component='label'
+                    display='block'
+                    htmlFor={`${scopeId}-stratum`}
+                    id={`${scopeId}-stratum-description`}
+                    sx={scopeCardLabelSx}
+                  >
+                    {strings.SET_PRECISION_INDIVIDUALLY}
+                  </Typography>
                 </Box>
               )}
             </RadioGroup>
