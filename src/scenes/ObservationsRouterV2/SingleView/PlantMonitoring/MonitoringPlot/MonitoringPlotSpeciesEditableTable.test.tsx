@@ -244,6 +244,8 @@ describe('MonitoringPlotSpeciesEditableTable', () => {
     rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user, requests, rowFor, releaseFirstUpdate } = setup({ gateFirstUpdate: true, failFirstUpdate: true });
     const row = await rowFor(ACACIA.scientificName);
+    const [actionsHeader] = screen.getAllByRole('columnheader').slice(-1);
+    expect(within(actionsHeader).queryByRole('button', { name: /^Column Actions/i })).not.toBeInTheDocument();
     await user.dblClick(within(row).getByRole('cell', { name: '4' }));
     const count = screen.getByRole('spinbutton');
     await user.clear(count);

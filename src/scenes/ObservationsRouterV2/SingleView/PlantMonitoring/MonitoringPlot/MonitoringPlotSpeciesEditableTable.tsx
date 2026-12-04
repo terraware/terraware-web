@@ -437,6 +437,7 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
         enableEditing: false,
         enableSorting: false,
         enableHiding: false,
+        enableColumnActions: false,
         Cell: ({ row }) => <RemoveCell row={{ ...row, id: getRowKey(row.original) }} />,
       },
     ],
