@@ -154,10 +154,12 @@ api.enhanceEndpoints({
       invalidatesTags: (_results, _error, reportId) => [acceleratorReportTag(reportId)],
     },
     markComplete: {
-      invalidatesTags: (result, _error, reportId) => (result ? [acceleratorReportTag(reportId)] : []),
+      invalidatesTags: (result, _error, reportId) =>
+        result ? [acceleratorReportTag(reportId), { type: QueryTagTypes.ProjectAcceleratorReport }] : [],
     },
     markIncomplete: {
-      invalidatesTags: (result, _error, reportId) => (result ? [acceleratorReportTag(reportId)] : []),
+      invalidatesTags: (result, _error, reportId) =>
+        result ? [acceleratorReportTag(reportId), { type: QueryTagTypes.ProjectAcceleratorReport }] : [],
     },
 
     publishAcceleratorReport: {
