@@ -64,6 +64,7 @@ type SharedOptions<TData extends MRT_RowData> = Pick<
     | 'displayColumnDefOptions'
     | 'enableGlobalFilterRankedResults'
     | 'enableGrouping'
+    | 'localization'
     | 'muiTablePaperProps'
     | 'muiTableProps'
     | 'onShowColumnFiltersChange'
@@ -222,6 +223,7 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
       muiTableBodyProps,
       muiTableBodyRowProps,
       muiToolbarAlertBannerProps,
+      localization: tableLocalization,
       positionToolbarAlertBanner,
       renderEmptyRowsFallback,
       renderToolbarAlertBannerContent,
@@ -251,7 +253,11 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
         muiToolbarAlertBannerProps={muiToolbarAlertBannerProps}
         positionToolbarAlertBanner={positionToolbarAlertBanner}
         renderBottomToolbarCustomActions={undefined}
-        renderEmptyRowsFallback={props.renderEmptyRowsFallback ?? renderEmptyRowsFallback}
+        renderEmptyRowsFallback={
+          props.renderEmptyRowsFallback ??
+          renderEmptyRowsFallback ??
+          (tableLocalization?.noRecordsToDisplay ? () => tableLocalization.noRecordsToDisplay : undefined)
+        }
         renderToolbarAlertBannerContent={renderToolbarAlertBannerContent}
         tableOptions={{
           ...omit(options, [
@@ -298,7 +304,7 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
           ? { renderEmptyRowsFallback: props.renderEmptyRowsFallback }
           : {}),
         ...(hideShowAllColumns && { renderColumnActionsMenuItems }),
-        localization: { ...localization, ...(!props.supportsV2 ? props.tableOptions?.localization : undefined) },
+        localization: { ...localization, ...props.tableOptions?.localization },
       }}
     />
   );
