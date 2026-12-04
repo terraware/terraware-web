@@ -136,7 +136,8 @@ const PlotPrecisionDialog = ({
   const presetSelected = isPreset(selectedOption);
   const permanent = parsePlotCount(inputs.permanent, 1);
   const temporary = parsePlotCount(inputs.temporary, 0);
-  const overLimit = permanent !== undefined && temporary !== undefined && permanent + temporary > maxTotalPlots;
+  const directTotal = permanent !== undefined && temporary !== undefined ? permanent + temporary : undefined;
+  const overLimit = directTotal !== undefined && directTotal > maxTotalPlots;
   const liveSetting = useMemo<PlotPrecisionSelection['setting'] | undefined>(() => {
     if (custom && confidence !== undefined && margin !== undefined && variability !== undefined) {
       return { mode: 'Custom', confidenceLevel: confidence, targetMarginOfError: margin, variability };
@@ -228,6 +229,66 @@ const PlotPrecisionDialog = ({
       variabilitySnapshot.sampledPlotCount.toLocaleString(locale)
     );
 
+  const expectedPrecision = (
+    <Typography marginTop={2} sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
+      {livePending ? (
+        <Box
+          component='span'
+          display='flex'
+          role='progressbar'
+          aria-label={strings.LOADING}
+          sx={{ animation: 'Spin 1s infinite linear' }}
+        >
+          <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
+        </Box>
+      ) : (
+        liveCounts &&
+        strings.formatString(
+          strings.EXPECTED_PRECISION_X,
+          typeof liveCounts.expectedPrecision === 'number'
+            ? `±${percent.format(liveCounts.expectedPrecision / 100)}`
+            : strings.NOT_AVAILABLE
+        )
+      )}
+    </Typography>
+  );
+  const customInputs = (
+    <Box display='flex' flexDirection='column' gap={2} padding={2} paddingTop={0}>
+      <Dropdown
+        id={`${radioId}-confidence`}
+        label={strings.CONFIDENCE_LEVEL}
+        onChange={changeConfidence}
+        options={confidenceLevels.map((value) => ({ value: String(value), label: percent.format(value / 100) }))}
+        selectedValue={confidence === undefined ? undefined : String(confidence)}
+        sx={{ textAlign: 'start' }}
+      />
+      <TextField
+        label={strings.MARGIN_OF_ERROR_PERCENT}
+        name='margin'
+        value={inputs.margin}
+        onChange={changeInput}
+        error={margin === undefined}
+        helperText={strings.formatString(strings.BETWEEN_X_AND_Y, decimal.format(5), decimal.format(25))}
+        slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+      />
+      <TextField
+        label={strings.VARIABILITY_PERCENT}
+        name='variability'
+        value={inputs.variability}
+        onChange={changeInput}
+        error={variability === undefined}
+        helperText={
+          <>
+            {strings.formatString(strings.BETWEEN_X_AND_Y, decimal.format(1), decimal.format(200))}
+            {variabilityHint && <> {variabilityHint}</>}
+          </>
+        }
+        slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+      />
+      {expectedPrecision}
+    </Box>
+  );
+
   return (
     <DialogBox
       onClose={onClose}
@@ -266,13 +327,14 @@ const PlotPrecisionDialog = ({
               return { ...stratum, counts };
             });
             const availableCounts = strata.map((stratum) => stratum.counts).filter(hasPlotCounts);
-            const total =
+            const previewTotal =
               (preset || selected) && availableCounts.length === strata.length
                 ? availableCounts.reduce(
                     (sum, { numPermanentPlots, numTemporaryPlots }) => sum + numPermanentPlots + numTemporaryPlots,
                     0
                   )
                 : undefined;
+            const total = option === 'Direct' ? (selected && !overLimit ? directTotal : undefined) : previewTotal;
 
             return (
               <Box
@@ -337,7 +399,6 @@ const PlotPrecisionDialog = ({
                 {selected && (
                   <Box
                     component='details'
-                    open={stratumId === undefined ? undefined : true}
                     padding={2}
                     paddingTop={0}
                     sx={{ textAlign: 'start', '&[open] summary svg': { transform: 'rotate(180deg)' } }}
@@ -375,45 +436,11 @@ const PlotPrecisionDialog = ({
                     )}
                   </Box>
                 )}
+                {selected && option === 'Custom' && customInputs}
               </Box>
             );
           })}
         </RadioGroup>
-      )}
-      {!isError && scopedStrata && custom && (
-        <Box display='flex' flexDirection='column' gap={2} marginTop={2}>
-          <Dropdown
-            id={`${radioId}-confidence`}
-            label={strings.CONFIDENCE_LEVEL}
-            onChange={changeConfidence}
-            options={confidenceLevels.map((value) => ({ value: String(value), label: percent.format(value / 100) }))}
-            selectedValue={confidence === undefined ? undefined : String(confidence)}
-            sx={{ textAlign: 'start' }}
-          />
-          <TextField
-            label={strings.MARGIN_OF_ERROR_PERCENT}
-            name='margin'
-            value={inputs.margin}
-            onChange={changeInput}
-            error={margin === undefined}
-            helperText={strings.formatString(strings.BETWEEN_X_AND_Y, decimal.format(5), decimal.format(25))}
-            slotProps={{ htmlInput: { inputMode: 'decimal' } }}
-          />
-          <TextField
-            label={strings.VARIABILITY_PERCENT}
-            name='variability'
-            value={inputs.variability}
-            onChange={changeInput}
-            error={variability === undefined}
-            helperText={
-              <>
-                {strings.formatString(strings.BETWEEN_X_AND_Y, decimal.format(1), decimal.format(200))}
-                {variabilityHint && <> {variabilityHint}</>}
-              </>
-            }
-            slotProps={{ htmlInput: { inputMode: 'decimal' } }}
-          />
-        </Box>
       )}
       {!isError && scopedStrata && direct && (
         <Box display='flex' flexDirection='column' gap={2} marginTop={2}>
@@ -441,29 +468,7 @@ const PlotPrecisionDialog = ({
           />
         </Box>
       )}
-      {!isError && scopedStrata && (custom || direct) && (
-        <Typography marginTop={2} sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
-          {livePending ? (
-            <Box
-                component='span'
-                display='flex'
-                role='progressbar'
-                aria-label={strings.LOADING}
-                sx={{ animation: 'Spin 1s infinite linear' }}
-              >
-                <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
-              </Box>
-          ) : (
-            liveCounts &&
-            strings.formatString(
-              strings.EXPECTED_PRECISION_X,
-              typeof liveCounts.expectedPrecision === 'number'
-                ? `±${percent.format(liveCounts.expectedPrecision / 100)}`
-                : strings.NOT_AVAILABLE
-            )
-          )}
-        </Typography>
-      )}
+      {!isError && scopedStrata && direct && expectedPrecision}
       {liveError && !isError && (
         <Message
           body={
