@@ -187,19 +187,13 @@ const PlotSettingsView = () => {
                     </Typography>
                   )}
                   <PlotPrecisionChip level={(!perStratum && level) || settings.defaultPlotPrecisionLevel} />
-                  {canEdit && (
-                    <Box
-                      marginInlineStart='auto'
-                      position='relative'
-                      zIndex={1}
-                      sx={{ pointerEvents: perStratum ? 'none' : undefined }}
-                    >
+                  {canEdit && !perStratum && (
+                    <Box marginInlineStart='auto' position='relative' zIndex={1}>
                       <Button
                         icon='iconEdit'
                         label={strings.EDIT_PRECISION}
                         onClick={openEditor}
                         priority='secondary'
-                        disabled={perStratum}
                       />
                     </Box>
                   )}
