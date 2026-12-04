@@ -644,6 +644,7 @@ export default function QuadratSpeciesEditableTable({
               enableEditing: false,
               enableSorting: false,
               enableHiding: false,
+              enableColumnActions: false,
               Cell: RemoveCell,
             },
           ]

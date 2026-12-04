@@ -852,6 +852,8 @@ describe('QuadratSpeciesEditableTable adding', () => {
     rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { abundanceInput, requests, fillDraft, startAdd, submitAdd } = setupQuadrat({ updateFails: () => true });
     await screen.findByRole('cell', { name: ABUTILON.scientificName });
+    const [actionsHeader] = screen.getAllByRole('columnheader').slice(-1);
+    expect(within(actionsHeader).queryByRole('button', { name: /^Column Actions/i })).not.toBeInTheDocument();
 
     await startAdd();
     await fillDraft(ACACIA.scientificName, '3');
