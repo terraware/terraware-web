@@ -690,6 +690,7 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                 enableSorting={true}
                 enableGlobalFilter={true}
                 enableColumnFilters={true}
+                enableFilterByColumnMenuItem
                 stickyFilters={true}
                 storageKey={tableDefinition.storageKey}
                 enablePagination={true}

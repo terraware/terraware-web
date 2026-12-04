@@ -123,6 +123,23 @@ describe('InventoryTable empty-row preset view', () => {
 });
 
 describe('InventoryTable By Species nursery column filter', () => {
+  it.each([false, true])('offers the Filter by action in the nursery column menu (V2: %s)', async (flag) => {
+    rstest.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+    const { user } = renderTable(
+      'Species',
+      [{ id: '1', scientificName: 'Acacia koa', facilityInventories: 'Nursery A' }],
+      [
+        { key: 'scientificName', name: strings.SPECIES, type: 'string' },
+        { key: 'facilityInventories', name: strings.NURSERY, type: 'string' },
+      ]
+    );
+    const header = screen.getByRole('columnheader', { name: new RegExp(strings.NURSERY) });
+
+    await user.click(within(header).getByRole('button', { name: /^Column Actions/i }));
+
+    expect(screen.getByRole('menuitem', { name: `Filter by ${strings.NURSERY}` })).toBeEnabled();
+  });
+
   it.each([false, true])('shows species stocked at any of the selected nurseries (V2: %s)', async (flag) => {
     rstest.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user, setFilters } = renderTable(

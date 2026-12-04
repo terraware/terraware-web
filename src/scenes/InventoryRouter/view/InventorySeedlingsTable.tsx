@@ -497,6 +497,7 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
             enableSorting={true}
             enableGlobalFilter={true}
             enableColumnFilters={true}
+            enableFilterByColumnMenuItem
             stickyFilters={true}
             storageKey={tableDefinition.storageKey}
             enablePagination={true}
