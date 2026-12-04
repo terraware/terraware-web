@@ -1,7 +1,8 @@
-import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
+import React, { type JSX, ReactNode, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, useTheme } from '@mui/material';
+import { Box, Typography, useTheme } from '@mui/material';
+import { Button } from '@terraware/web-components';
 
 import AcceleratorReportStatusBadge from 'src/components/AcceleratorReports/AcceleratorReportStatusBadge';
 import AchievementsBox from 'src/components/AcceleratorReports/AchievementsBox';
@@ -22,15 +23,25 @@ import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { useLocalization } from 'src/providers';
 import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
 import { useLazyListAcceleratorReportsQuery } from 'src/queries/generated/acceleratorReports';
 
 type AcceleratorReportTabV2Props = {
   active?: boolean;
+  exportActions?: ReactNode;
+  onClearAll: () => void;
+  onSelectAll: () => void;
 };
 
-const AcceleratorReportTabV2 = ({ active }: AcceleratorReportTabV2Props): JSX.Element => {
+const AcceleratorReportTabV2 = ({
+  active,
+  exportActions,
+  onClearAll,
+  onSelectAll,
+}: AcceleratorReportTabV2Props): JSX.Element => {
   const theme = useTheme();
+  const { strings } = useLocalization();
   const trackEvent = useTrackEvent();
   const { allAcceleratorProjects, currentAcceleratorProject, setCurrentAcceleratorProject } = useParticipantData();
   const navigate = useSyncNavigate();
@@ -110,10 +121,44 @@ const AcceleratorReportTabV2 = ({ active }: AcceleratorReportTabV2Props): JSX.El
             marginBottom={theme.spacing(3)}
             {...{ [SCROLL_ANCHOR]: 'reportTitle' }}
           >
-            <ReportDropdown onChange={selectReport} reports={reports} selectedReportId={resolvedReportId} />
-
-            {selectedReport && <AcceleratorReportStatusBadge status={selectedReport.status} />}
+            {exportActions && selectedReport ? (
+              <>
+                <Typography fontSize='24px' fontWeight={600}>
+                  {getReportName(selectedReport)}
+                </Typography>
+                {exportActions}
+              </>
+            ) : (
+              <>
+                <ReportDropdown onChange={selectReport} reports={reports} selectedReportId={resolvedReportId} />
+                {selectedReport && <AcceleratorReportStatusBadge status={selectedReport.status} />}
+              </>
+            )}
           </Box>
+
+          {exportActions && (
+            <Box
+              alignItems='center'
+              bgcolor={theme.palette.TwClrBgSuccessTertiary}
+              border={`1px solid ${theme.palette.TwClrBrdrBrand}`}
+              borderRadius={1}
+              display='flex'
+              flexWrap='wrap'
+              gap={1}
+              justifyContent='space-between'
+              marginBottom={3}
+              padding={2}
+            >
+              <Typography>
+                <strong>{strings.SELECT_WHAT_TO_EXPORT}.</strong>{' '}
+                {strings.ONLY_CHECKED_SECTIONS_AND_INDICATORS_ARE_INCLUDED}
+              </Typography>
+              <Box display='flex' gap={1}>
+                <Button label={strings.SELECT_ALL} onClick={onSelectAll} priority='ghost' size='small' />
+                <Button label={strings.CLEAR_ALL} onClick={onClearAll} priority='ghost' size='small' />
+              </Box>
+            </Box>
+          )}
 
           {resolvedReportId !== undefined && <ReportMessages reportId={resolvedReportId} />}
 

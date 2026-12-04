@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, useTheme } from '@mui/material';
@@ -7,8 +7,12 @@ import Tabs from '@terraware/web-components/components/Tabs';
 
 import AcceleratorReportPrint from 'src/components/AcceleratorReports/AcceleratorReportPrint';
 import AcceleratorReportTargetsTable from 'src/components/AcceleratorReports/AcceleratorReportTargetsTable';
+import { ReportExportContext } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import ReportExportMenu from 'src/components/AcceleratorReports/ReportExportMenu';
+import { ReportExportSelection } from 'src/components/AcceleratorReports/reportExportSelection';
 import useExportReportCsv from 'src/components/AcceleratorReports/useExportReportCsv';
+import { useReportExportSelection } from 'src/components/AcceleratorReports/useReportExportSelection';
+import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import Page from 'src/components/Page';
 import PageHeaderProjectFilter from 'src/components/PageHeader/PageHeaderProjectFilter';
 import { APP_PATHS } from 'src/constants';
@@ -42,11 +46,66 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
   )?.id;
   const { exportAcceleratorReport } = useExportReportCsv();
 
-  const [projectFilter, setProjectFilter] = useState<{ projectId?: number | string }>({});
-  const [printing, setPrinting] = useState(false);
+  const selectedReportId = Number(pathParams.reportId) || undefined;
+  const { report } = useOneAcceleratorReport(selectedReportId);
+  const indicators = useMemo(() => getProgressIndicators(report), [report]);
+  const { cancelSelection, clearAll, exportContext, selectAll, selection } = useReportExportSelection(
+    report,
+    indicators,
+    selectedReportId
+  );
 
-  const startPrinting = useCallback(() => setPrinting(true), []);
-  const stopPrinting = useCallback(() => setPrinting(false), []);
+  const [projectFilter, setProjectFilter] = useState<{ projectId?: number | string }>({});
+  const nextPrintRequestId = useRef(0);
+  const [printing, setPrinting] = useState<{
+    requestId: number;
+    reportId: number;
+    selection?: ReportExportSelection;
+  }>();
+  const startPrinting = useCallback(() => {
+    if (selectedReportId !== undefined) {
+      setPrinting({ requestId: ++nextPrintRequestId.current, reportId: selectedReportId, selection });
+      cancelSelection();
+    }
+  }, [cancelSelection, selectedReportId, selection]);
+  const stopPrinting = useCallback(
+    () => setPrinting((request) => (request?.requestId === printing?.requestId ? undefined : request)),
+    [printing?.requestId]
+  );
+
+  const exportCsv = useCallback(() => {
+    if (selectedReportId !== undefined) {
+      void exportAcceleratorReport({
+        projectName: currentAcceleratorProject?.name,
+        reportId: selectedReportId,
+        selection,
+      });
+      cancelSelection();
+    }
+  }, [cancelSelection, currentAcceleratorProject?.name, exportAcceleratorReport, selectedReportId, selection]);
+
+  const exportActions = useMemo(
+    () =>
+      selection && (
+        <Box display='flex' flexWrap='wrap' gap={1} justifyContent='flex-end'>
+          <Button label={strings.CANCEL} onClick={cancelSelection} priority='secondary' size='medium' />
+          <Button
+            disabled={!selection.sections.size}
+            label={strings.EXPORT_CSV}
+            onClick={exportCsv}
+            priority='secondary'
+            size='medium'
+          />
+          <Button
+            disabled={!selection.sections.size}
+            label={strings.PRINT_REPORT}
+            onClick={startPrinting}
+            size='medium'
+          />
+        </Box>
+      ),
+    [selection, cancelSelection, exportCsv, startPrinting, strings]
+  );
 
   const activeTab = tab ?? 'reports';
 
@@ -55,7 +114,14 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
       {
         id: 'reports',
         label: strings.REPORTS,
-        children: <AcceleratorReportTabV2 active={activeTab === 'reports'} />,
+        children: (
+          <AcceleratorReportTabV2
+            active={activeTab === 'reports'}
+            exportActions={exportActions}
+            onSelectAll={selectAll}
+            onClearAll={clearAll}
+          />
+        ),
       },
       {
         id: 'targets',
@@ -75,16 +141,15 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
           ]
         : []),
     ];
-  }, [activeTab, indicatorProjectId, showIndicators, strings]);
+  }, [activeTab, clearAll, exportActions, indicatorProjectId, selectAll, showIndicators, strings]);
 
   const onChangeTab = useCallback(
-    (newTab: string) => navigate(newTab === 'reports' ? APP_PATHS.REPORTS : `${APP_PATHS.REPORTS}/${newTab}`),
-    [navigate]
+    (newTab: string) => {
+      cancelSelection();
+      navigate(newTab === 'reports' ? APP_PATHS.REPORTS : `${APP_PATHS.REPORTS}/${newTab}`);
+    },
+    [cancelSelection, navigate]
   );
-
-  const selectedReportId = Number(pathParams.reportId) || undefined;
-
-  const { report } = useOneAcceleratorReport(selectedReportId);
 
   const { isLoading } = useAcceleratorReportActions(selectedReportId);
 
@@ -103,7 +168,7 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
 
   const rightComponent = useMemo(
     () =>
-      activeTab === 'reports' && selectedReportId !== undefined ? (
+      !selection && activeTab === 'reports' && selectedReportId !== undefined ? (
         <Box display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
           <Button
             disabled={!canEdit || isLoading}
@@ -117,24 +182,22 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
           <ReportSubmitButton reportId={selectedReportId} />
 
           <ReportExportMenu
-            onExport={() =>
-              void exportAcceleratorReport({
-                projectName: currentAcceleratorProject?.name,
-                reportId: selectedReportId,
-              })
-            }
+            onExport={exportCsv}
             onPrint={startPrinting}
+            onSelectWhatToExport={report ? selectAll : undefined}
           />
         </Box>
       ) : undefined,
     [
       activeTab,
       canEdit,
-      currentAcceleratorProject?.name,
-      exportAcceleratorReport,
+      exportCsv,
       goToEdit,
       isLoading,
+      report,
+      selectAll,
       selectedReportId,
+      selection,
       startPrinting,
       strings.EDIT,
       theme,
@@ -162,16 +225,20 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
       stickyHeader
       title={strings.REPORTS}
     >
-      {printing && selectedReportId !== undefined && (
+      {printing && (
         <AcceleratorReportPrint
+          key={printing.requestId}
           onClose={stopPrinting}
           projectName={currentAcceleratorProject?.name}
-          reportId={selectedReportId}
+          reportId={printing.reportId}
+          selection={printing.selection}
         />
       )}
 
       <Box display='flex' flexDirection='column' flexGrow={1} width={'100%'}>
-        <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
+        <ReportExportContext.Provider value={exportContext}>
+          <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
+        </ReportExportContext.Provider>
       </Box>
     </Page>
   );
