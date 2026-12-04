@@ -34,7 +34,13 @@ type EditSettingsProps = {
   projectId: number;
 };
 
-export default function EditSettings({ analytics, config, dateOnly, onClose, projectId }: EditSettingsProps): JSX.Element {
+export default function EditSettings({
+  analytics,
+  config,
+  dateOnly,
+  onClose,
+  projectId,
+}: EditSettingsProps): JSX.Element {
   const { strings } = useLocalization();
   const snackbar = useSnackbar();
   const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
