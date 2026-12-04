@@ -16,6 +16,7 @@ type ReportInternalCommentProps = {
   report: AcceleratorReportPayload;
   onEditedChange?: (edited: boolean) => void;
   hidden?: boolean;
+  busy?: boolean;
 };
 
 const ReportInternalComment = ({
@@ -23,6 +24,7 @@ const ReportInternalComment = ({
   report,
   onEditedChange,
   hidden,
+  busy,
 }: ReportInternalCommentProps): JSX.Element => {
   const theme = useTheme();
   const { strings } = useLocalization();
@@ -67,6 +69,7 @@ const ReportInternalComment = ({
       <Box alignItems='flex-start' display='flex' gap={theme.spacing(2)} justifyContent='space-between'>
         <Box flexGrow={1}>
           <InternalComment
+            busy={busy}
             disabled={!isAllowed('EDIT_REPORTS')}
             entity={report}
             hidden={hidden}
