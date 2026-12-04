@@ -37,7 +37,7 @@ const PublishedFunderReportV2 = (): JSX.Element => {
               .toString()
           : undefined
       }
-      onExport={() => void exportFunderReport({ projectId, reportId })}
+      onExport={(selection) => void exportFunderReport({ projectId, reportId, selection })}
       projectId={projectId}
       report={report}
       reportId={reportId}

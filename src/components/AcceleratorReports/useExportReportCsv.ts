@@ -253,6 +253,7 @@ export type ExportFunderReportParams = {
   /** the published report endpoint is project scoped, so it takes the project as well as the report */
   projectId: number;
   reportId: number;
+  selection?: ReportExportSelection;
 };
 
 /**
@@ -460,7 +461,7 @@ const useExportReportCsv = () => {
   );
 
   const exportFunderReport = useCallback(
-    async ({ projectId, reportId }: ExportFunderReportParams) => {
+    async ({ projectId, reportId, selection }: ExportFunderReportParams) => {
       try {
         const { reports } = await listPublishedReports(projectId, true).unwrap();
         const report = reports.find((publishedReport) => publishedReport.reportId === reportId);
@@ -475,6 +476,7 @@ const useExportReportCsv = () => {
           indicators: getPublishedProgressIndicators(report),
           projectName: report.projectName,
           report,
+          selection,
         });
       } catch {
         snackbar.toastError();

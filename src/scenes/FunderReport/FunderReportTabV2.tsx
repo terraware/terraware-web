@@ -1,17 +1,26 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Box, useTheme } from '@mui/material';
+import { Box, Typography, useTheme } from '@mui/material';
 
 import FunderReportContentV2 from 'src/components/AcceleratorReports/FunderReportContentV2';
-import ReportDropdown, { ReportOption } from 'src/components/AcceleratorReports/ReportDropdown';
+import ReportDropdown, { REPORT_TITLE_STYLE, ReportOption } from 'src/components/AcceleratorReports/ReportDropdown';
 import ReportEmptyState from 'src/components/AcceleratorReports/ReportEmptyState';
+import { ReportExportContext } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import ReportExportMenu from 'src/components/AcceleratorReports/ReportExportMenu';
+import {
+  ReportExportActions,
+  ReportExportBanner,
+} from 'src/components/AcceleratorReports/ReportExportSelectionControls';
 import ReportPrint from 'src/components/AcceleratorReports/ReportPrint';
+import { ReportExportSelection } from 'src/components/AcceleratorReports/reportExportSelection';
 import useExportReportCsv from 'src/components/AcceleratorReports/useExportReportCsv';
+import { useReportExport } from 'src/components/AcceleratorReports/useReportExport';
+import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
 import { getPublishedProgressIndicators, getReportName } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { useGetProjectQuery } from 'src/queries/generated/projects';
 import { useListPublishedReportsQuery } from 'src/queries/generated/publishedReports';
 import useQuery from 'src/utils/useQuery';
 
@@ -34,12 +43,8 @@ const FunderReportTabV2 = ({
   const [selectedReportId, setSelectedReportId] = useState<number | undefined>(
     Number(query.get('reportId')) || undefined
   );
-  const [printing, setPrinting] = useState(false);
-
-  const startPrinting = useCallback(() => setPrinting(true), []);
-  const stopPrinting = useCallback(() => setPrinting(false), []);
-
   const { currentData: listPublishedReportsData } = useListPublishedReportsQuery(selectedProjectId);
+  const { currentData: projectData } = useGetProjectQuery(selectedProjectId);
 
   const reports = useMemo<ReportOption[]>(
     () =>
@@ -67,6 +72,24 @@ const FunderReportTabV2 = ({
   );
 
   const indicators = useMemo(() => getPublishedProgressIndicators(selectedReport), [selectedReport]);
+  const onCsv = useCallback(
+    (csvSelection?: ReportExportSelection) => {
+      if (resolvedReportId !== undefined) {
+        void exportFunderReport({ projectId: selectedProjectId, reportId: resolvedReportId, selection: csvSelection });
+      }
+    },
+    [exportFunderReport, resolvedReportId, selectedProjectId]
+  );
+  const exporting = useReportExport(
+    'funder_portal',
+    selectedReport,
+    indicators,
+    resolvedReportId,
+    projectData?.project.organizationId,
+    onCsv,
+    getReportPartnerStatus(projectData?.project)
+  );
+  const { printing, selection } = exporting;
 
   const isEmpty = listPublishedReportsData !== undefined && reports.length === 0;
 
@@ -82,35 +105,60 @@ const FunderReportTabV2 = ({
     <>
       {printing && (
         <ReportPrint
+          key={printing.id}
           funderReportView
-          indicators={indicators}
-          onClose={stopPrinting}
+          indicators={printing.indicators}
+          onClose={exporting.stopPrinting}
           projectName={selectedReport?.projectName}
-          report={selectedReport}
+          report={printing.report}
+          selection={printing.selection}
         />
       )}
 
-      <FunderReportContentV2
-        header={
-          <Box alignItems='center' display='flex' justifyContent='space-between'>
-            <ReportDropdown onChange={setSelectedReportId} reports={reports} selectedReportId={resolvedReportId} />
-
-            <ReportExportMenu
-              disabled={resolvedReportId === undefined}
-              onExport={() =>
-                resolvedReportId !== undefined &&
-                void exportFunderReport({ projectId: selectedProjectId, reportId: resolvedReportId })
-              }
-              onPrint={startPrinting}
-            />
-          </Box>
-        }
-        indicators={indicators}
-        onViewQuarterlyHighlights={onViewQuarterlyHighlights}
-        projectHighlightPhotoValueId={projectHighlightPhotoValueId}
-        projectId={selectedProjectId}
-        report={selectedReport}
-      />
+      <ReportExportContext.Provider value={exporting.exportContext}>
+        <FunderReportContentV2
+          header={
+            <>
+              <Box alignItems='center' display='flex' justifyContent='space-between'>
+                {selection && selectedReport ? (
+                  <Typography sx={REPORT_TITLE_STYLE}>{getReportName(selectedReport)}</Typography>
+                ) : (
+                  <ReportDropdown
+                    onChange={setSelectedReportId}
+                    reports={reports}
+                    selectedReportId={resolvedReportId}
+                  />
+                )}
+                {selection ? (
+                  <ReportExportActions
+                    disabled={!selection.sections.size}
+                    onCancel={exporting.cancelSelection}
+                    onCsv={exporting.exportCsv}
+                    onPrint={exporting.startPrinting}
+                  />
+                ) : (
+                  <ReportExportMenu
+                    disabled={!selectedReport}
+                    onExport={exporting.exportCsv}
+                    onPrint={exporting.startPrinting}
+                    onSelectWhatToExport={exporting.beginSelection}
+                  />
+                )}
+              </Box>
+              {selection && (
+                <Box marginTop={3}>
+                  <ReportExportBanner onSelectAll={exporting.selectAll} onClearAll={exporting.clearAll} />
+                </Box>
+              )}
+            </>
+          }
+          indicators={indicators}
+          onViewQuarterlyHighlights={onViewQuarterlyHighlights}
+          projectHighlightPhotoValueId={projectHighlightPhotoValueId}
+          projectId={selectedProjectId}
+          report={selectedReport}
+        />
+      </ReportExportContext.Provider>
     </>
   );
 };
