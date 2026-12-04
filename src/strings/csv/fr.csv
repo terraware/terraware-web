@@ -382,7 +382,6 @@ CHECK_IN_MESSAGE,De nouvelles accessions ont été déposées à la banque de se
 CHECK_THAT_ALL_REQUIRED_QUESTIONS_ARE_FILLED_OUT_BEFORE_SUBMITTING,Vérifiez que toutes les questions requises sont renseignées avant de soumettre le document,04ee0048
 CHECKIN_ACCESSIONS,Vérifier les accessions,3046e6fd
 CHEMICAL,Chimique,7363e596
-CHOOSE_A_LEVEL_CUSTOM_INPUTS_OR_PLOT_COUNTS,"Choisissez un niveau de précision, saisissez des paramètres statistiques personnalisés ou définissez directement les nombres de placettes permanentes et temporaires. Les autres strates conservent leurs paramètres actuels. Avant d’enregistrer, vérifiez le nombre de placettes de chaque strate avant et après les modifications.",98d742da
 CHOOSE_FILES,Choisir des fichiers...,c5167691
 CITATION,Citation,772afe77
 CITY,Ville,27557cbb
@@ -491,6 +490,8 @@ CULTIVATED_EX_SITU_DESCRIPTION,"Plantes qui ont été cultivées dans une pépin
 CUMULATIVE_PROGRESS,Progrès cumulé,fd7ffcac
 CUMULATIVE_TARGET,Objectif cumulatif,82b48c14
 CURRENT_NEXT_OBSERVATION,Observation actuelle/prochaine,50735263
+CURRENT_PRECISION_APPLIES_TO_ALL_X_STRATA,La précision actuelle s'applique à tous les {0} strates.,4442c976
+CURRENT_PRECISION_APPLIES_TO_THE_ONLY_STRATUM,La précision actuelle s'applique à la seule strate.,13e4e000
 CURRENT_TIMELINE,Étapes,2dcbaeeb
 CURRENT_VIEW,Vue actuelle,8b3a3d54
 CUSTOM,Personnalisé,07db64c2
@@ -651,6 +652,7 @@ DUPLICATED_ACCESSION_NUMBER,Nous avons trouvé {0} numéros d'accession en doubl
 DUPLICATED_INVENTORY,Nous avons trouvé {0} inventaires en double :,15aac11d
 DUPLICATED_SPECIES,Nous avons trouvé {0} espèces dupliquées :,2aaaba90
 EACH_PLOT_IS_A_SAMPLE_OF_YOUR_STRATUM,"Chaque parcelle est un échantillon de votre strate. Plus vous avez de parcelles, plus l’estimation est fiable, mais avec des rendements décroissants : pour diviser l’erreur par deux, il faut environ quatre fois plus de parcelles.",d07e76c9
+EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS,"Chaque strate peut avoir ses propres paramètres. Sélectionnez Modifier la précision sur une strate pour : choisir un niveau de précision (Très faible à Très élevé), saisir des valeurs personnalisées pour le niveau de confiance, la marge d’erreur et la variabilité, ou définir directement le nombre de placettes permanentes et temporaires. Les autres strates conservent leurs paramètres actuels. Avant d’enregistrer quoi que ce soit, vous pourrez vérifier le nombre de placettes de chaque strate avant et après la modification.",62d67d6b
 ECOLOGICAL_ROLE_KNOWN,Rôle écologique connu,6070c087
 ECOLOGICAL_ROLE_KNOWN_TOOLTIP,"Indiquez les rôles écologiques tels que le groupe fonctionnel de l'espèce, les services écosystémiques fournis, le rôle en tant qu'espèce clé, etc.",24e19617
 ECOSYSTEM_BOREAL_FOREST_TAIGA,Forêts boréales/Taïga,5beef0f6

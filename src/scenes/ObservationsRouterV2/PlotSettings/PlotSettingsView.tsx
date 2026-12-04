@@ -55,7 +55,7 @@ const PlotSettingsView = () => {
   const siteId = Number(plantingSiteId);
   const { site, canView, isLoading } = usePlotSettingsAccess(siteId);
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
-  const { strings, activeLocale } = useLocalization();
+  const { activeLocale, strings } = useLocalization();
   const precisionLabels = usePlotPrecisionLabels();
   const { selectedOrganization } = useOrganization();
   const scopeId = useId();
@@ -247,7 +247,22 @@ const PlotSettingsView = () => {
                     {strings.SITE_WIDE_DEFAULT}
                   </Typography>
                 )}
-                {canEdit && <Typography>{strings.APPLY_THE_SITE_PRECISION_TO_ALL_STRATA}</Typography>}
+                {canEdit && (
+                  <Typography>
+                    {strings.APPLY_THE_SITE_PRECISION_TO_ALL_STRATA}
+                    {!hasOverrides && settings.strata.length > 0 && (
+                      <>
+                        {' '}
+                        {settings.strata.length === 1
+                          ? strings.CURRENT_PRECISION_APPLIES_TO_THE_ONLY_STRATUM
+                          : strings.formatString(
+                              strings.CURRENT_PRECISION_APPLIES_TO_ALL_X_STRATA,
+                              settings.strata.length.toLocaleString(activeLocale ?? undefined)
+                            )}
+                      </>
+                    )}
+                  </Typography>
+                )}
                 <Box display='flex' flexWrap='wrap' alignItems='center' gap={2}>
                   {canEdit && (
                     <Typography component='label' htmlFor={`${scopeId}-site`} sx={scopeCardLabelSx}>
@@ -307,7 +322,7 @@ const PlotSettingsView = () => {
                     {strings.SET_PRECISION_INDIVIDUALLY}
                   </Typography>
                   {perStratum && (
-                    <Typography marginTop={1}>{strings.CHOOSE_A_LEVEL_CUSTOM_INPUTS_OR_PLOT_COUNTS}</Typography>
+                    <Typography marginTop={1}>{strings.EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS}</Typography>
                   )}
                 </Box>
               )}
