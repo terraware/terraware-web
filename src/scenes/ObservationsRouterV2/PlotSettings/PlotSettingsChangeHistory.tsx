@@ -1,11 +1,12 @@
 import React, { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { Link, generatePath } from 'react-router';
+import { generatePath } from 'react-router';
 
-import { Box, Link as MuiLink, Typography, capitalize } from '@mui/material';
+import { Box, Typography, capitalize } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 
+import Link from 'src/components/common/Link';
 import { APP_PATHS } from 'src/constants';
 import { useLocalization } from 'src/providers';
 import {
@@ -13,6 +14,7 @@ import {
   useListEventLogEntriesMutation,
 } from 'src/queries/generated/events';
 import { useGetObservationResultsQuery } from 'src/queries/generated/observations';
+import { getShortDate } from 'src/utils/dateFormatter';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import plotSettingsHistory from './plotSettingsHistory';
@@ -55,7 +57,7 @@ const RecommendationDetails = ({
   expectedPrecision?: string;
   timeZone?: string;
 }) => {
-  const { selectedLocale, strings } = useLocalization();
+  const { activeLocale, selectedLocale, strings } = useLocalization();
   const defaultTimeZone = useDefaultTimeZone().get().id;
   const { currentData } = useGetObservationResultsQuery(
     observationId === undefined ? skipToken : { observationId, depth: 'Site' }
@@ -73,16 +75,14 @@ const RecommendationDetails = ({
       fields={{
         [strings.SOURCE_OBSERVATION]:
           observationId === undefined ? undefined : (
-            <MuiLink
-              component={Link}
-              color='TwClrTxtBrand'
+            <Link
+              fontSize='16px'
               to={generatePath(APP_PATHS.OBSERVATION_DETAILS_V2, { observationId: String(observationId) })}
-              underline='hover'
             >
               {date
-                ? strings.formatString(strings.OBSERVATION_X_WITH_DATE, String(observationId), date)
+                ? getShortDate(date, activeLocale)
                 : strings.formatString(strings.OBSERVATION_X, String(observationId))}
-            </MuiLink>
+            </Link>
           ),
         [strings.MEASURED_VARIABILITY_CV]:
           measuredVariability === undefined ? undefined : percentFormatter(locale).format(measuredVariability / 100),

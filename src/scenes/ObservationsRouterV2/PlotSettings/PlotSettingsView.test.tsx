@@ -115,7 +115,7 @@ describe('Assigned Plot Settings', () => {
     });
     mockGet(`${siteUrl}/plotSettings`, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
     mockGet('/api/v1/tracking/observations/12/results', {
-      observation: { startDate: '2026-10-18', completedTime: hasChange ? '2026-10-21T01:00:00Z' : undefined },
+      observation: { startDate: '2026-08-31', completedTime: hasChange ? '2026-10-01T01:00:00Z' : undefined },
     });
     const subject: StratumPlotSelectionSettingsSubjectPayload = {
       type: 'StratumPlotSelectionSettings',
@@ -222,7 +222,7 @@ describe('Assigned Plot Settings', () => {
     }
     expect(
       await screen.findByRole('link', {
-        name: hasChange ? 'Observation 12 · 2026-10-20' : 'Observation 12 · 2026-10-18',
+        name: hasChange ? 'September 2026' : 'August 2026',
       })
     ).toHaveAttribute('href', '/observations/12');
     expect(screen.queryByText('Monitoring')).not.toBeInTheDocument();
