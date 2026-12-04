@@ -22,7 +22,7 @@ import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
 import { useLazyListPlantingSeasonsQuery } from 'src/queries/generated/plantingSeasons';
 import { useLazyCountNurseryWithdrawalsQuery } from 'src/queries/search/nurseries';
 import { useLazyCountSeedWithdrawalsQuery } from 'src/queries/search/seedWithdrawals';
-import { useReportingProjects } from 'src/scenes/Reports/useReportingProjects';
+import { isReportingPartner, useReportingProjects } from 'src/scenes/Reports/useReportingProjects';
 import { isAdmin, isManagerOrHigher } from 'src/utils/organization';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 
@@ -48,7 +48,9 @@ export default function NavBar({
 
   const orgFeatures = useOrganizationFeatures();
   const { canReportAsNonPartner, hasPartnerProjects, projects: reportingProjects } = useReportingProjects();
-  const showNonPartnerReports = !hasPartnerProjects && canReportAsNonPartner && !!reportingProjects?.length;
+  const canSetUpNonPartnerReports =
+    canReportAsNonPartner && !!reportingProjects?.some((project) => !isReportingPartner(project.phase));
+  const showNonPartnerReports = !hasPartnerProjects && canSetUpNonPartnerReports;
 
   const { isAllowedViewConsole } = useAcceleratorConsole();
   const { strings } = useLocalization();
@@ -250,7 +252,7 @@ export default function NavBar({
   const reportsMenu = useMemo<JSX.Element | null>(
     () =>
       isAllowed('READ_REPORTS', { organization: selectedOrganization }) &&
-      (showNonPartnerReports || (hasPartnerProjects && !!orgFeatures?.reports?.enabled)) ? (
+      (canSetUpNonPartnerReports || (hasPartnerProjects && !!orgFeatures?.reports?.enabled)) ? (
         <NavItem
           icon='iconGraphReport'
           label={strings.REPORTS}
@@ -262,13 +264,13 @@ export default function NavBar({
         />
       ) : null,
     [
+      canSetUpNonPartnerReports,
       closeAndNavigateTo,
       hasPartnerProjects,
       isAllowed,
       isReportsRoute,
       orgFeatures,
       selectedOrganization,
-      showNonPartnerReports,
       strings.REPORTS,
     ]
   );

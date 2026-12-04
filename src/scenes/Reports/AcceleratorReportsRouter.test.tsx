@@ -5,8 +5,9 @@ import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 
 import { useFeatureEnabled } from 'src/features';
+import NavBar from 'src/scenes/OrgRouter/NavBar';
 import strings from 'src/strings';
-import { buildOrganization, captureRequests, mockGet, renderWithProviders } from 'src/test-utils';
+import { buildOrganization, captureRequests, mockGet, mockPost, renderWithProviders } from 'src/test-utils';
 import { Project } from 'src/types/Project';
 
 import AcceleratorReportsRouter from '.';
@@ -62,6 +63,24 @@ it('keeps Indicators unavailable even from a direct link when the flag is off', 
 
   expect(await screen.findByRole('tab', { name: strings.TARGETS })).toBeVisible();
   expect(screen.queryByRole('tab', { name: strings.INDICATORS })).not.toBeInTheDocument();
+});
+
+it('lets an admin in a mixed organization open Reports before any reports exist', async () => {
+  rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
+  mockGet('/api/v1/projects', { projects: [project, { ...project, id: 8, phase: 'Application' }] });
+  mockGet(`/api/v1/organizations/${organization.id}/features`, { reports: { enabled: false } });
+  mockGet('/api/v1/planting-seasons', { seasons: [] });
+  mockPost('/api/v1/search/count', { count: 0 });
+
+  const { user } = renderWithProviders(
+    <>
+      <NavBar setShowNavBar={rs.fn()} />
+      <Location />
+    </>,
+    { route: '/home', organization: { selectedOrganization: organization } }
+  );
+  await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
+  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
 });
 
 const indicators = {
