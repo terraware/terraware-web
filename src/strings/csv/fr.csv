@@ -940,6 +940,7 @@ HARDENING_OFF_QUANTITY_REQUIRED,Quantité à acclimater *,8bda8f0f
 HARDENING_OFF_SENTENCE_CASE,Acclimatation,5b744226
 HAS_PLANTINGS,Plantations présentes,fba8ffe7
 HECTARES,Hectares,316902d7
+HECTARES_PLANTED_DEFINITION,Superficie totale plantée sur les sites de plantation attribués à ce projet.,cf7dca47
 HEIGHT_AT_MATURITY,Hauteur à maturité (cm),f8025719
 HEIGHT_M,Hauteur (m),fe61fc34
 HELP_SUPPORT,Aide et assistance,477f3e22
@@ -2215,11 +2216,13 @@ SEEDLINGS_BY_STAGE,Semis par étape,64e5e1c8
 SEEDLINGS_DASHBOARD,Tableau de bord des plants,3324256a
 SEEDLINGS_DASHBOARD_MESSAGE,Votre tableau de bord des plants se remplira automatiquement de données à mesure que vous ajoutez de l’inventaire.,b84296e3
 SEEDLINGS_DASHBOARD_MESSAGE_TITLE,Ajoutez de l’inventaire pour voir les données,fad88503
+SEEDLINGS_DEFINITION,Nombre total de semis dans les lots de pépinière attribués à ce projet et ajoutés pendant la période de rapport. Inclut les semis qui ont depuis été retirés de la pépinière.,4b8f63fd
 SEEDLINGS_PLURAL,semis,8c6852cb
 SEEDLINGS_SINGULAR,semis,16e3be66
 SEEDLINGS_WITHDRAWALS,Retraits de plants,057e5418
 SEEDLINGS_WITHDRAWN_FOR_PLANTING,Semis retirés pour la plantation,5207ff63
 SEEDS,Semences,f6362924
+SEEDS_COLLECTED_DEFINITION,Nombre total de semences dans les accessions attribuées à ce projet et collectées pendant la période de rapport. Inclut les semences qui ont depuis été retirées.,bc14440f
 SEEDS_DASHBOARD,Tableau de bord des semis,1d59654c
 SEEDS_SOWN_DATE,Date du semis,91bf20b1
 SEEDS_SOWN_DATE_AFTER,Date de semis des semences (après),9d99c1d1
@@ -2424,6 +2427,7 @@ SPECIES_NOT_ACCEPTED,Espèces non acceptées,5383ef6c
 SPECIES_OBSERVED,Espèces observées,1759de27
 SPECIES_OVERRIDE_BY,Remplacé par {0} le {1},eb21f83f
 SPECIES_OVERRIDE_JUSTIFICATION,Justification : {0},10799196
+SPECIES_PLANTED_DEFINITION,Nombre d'espèces différentes plantées sur les sites de plantation de ce projet pendant la période de rapport.,2b7dffde
 SPECIES_PROBLEM_NAME_IS_SYNONYM,Le nom est un synonyme,c38f5499
 SPECIES_PROBLEM_NAME_MISSPELLED,Nom mal orthographié,58f35a8c
 SPECIES_PROBLEM_NAME_NOT_FOUND,Nom introuvable,6f1d18da
@@ -2545,6 +2549,7 @@ SUPPLEMENTAL_FILES,Fichiers supplémentaires,b655103c
 SURVIVAL_RATE,Taux de survie,b1a831cf
 SURVIVAL_RATE_CALCULATION_IN_PROGRESS_TOOLTIP,Le calcul du taux de survie est en cours.,601b07f4
 SURVIVAL_RATE_COLUMN_TOOLTIP,"Les taux de survie sont calculés en fonction des densités initiales de plants. Si les densités initiales de plants ne sont pas définies pour un site de plantation, le taux de survie ne sera pas disponible.",426f186d
+SURVIVAL_RATE_DEFINITION,"Pourcentage d'arbres plantés encore vivants, basé sur les observations de Surveillance des végétaux sur les sites de plantation attribués à ce projet.",11a66f16
 SURVIVAL_RATE_IS_NOT_APPLICABLE_FOR_AD_HOC_PLOTS,Le taux de survie n'est pas applicable aux parcelles ad hoc,819c62f0
 SURVIVAL_RATE_NOT_CALCULATED_FOR_TEMPORARY_PLOTS,Le taux de survie n'est pas calculé pour les parcelles temporaires.,2d32c87c
 SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION,Taux de survie par espèce à la date de cette observation,76a96a8d
@@ -2773,6 +2778,7 @@ TREATMENT_BEFORE,Traitement (avant),311905d8
 TREE,Arbre,786d8845
 TREES_AND_SHRUBS,Arbres et arbustes,28bb0333
 TREES_AND_SHRUBS_TABLE_INSTRUCTIONS,Cliquez sur une valeur dans le tableau pour la modifier.,68f6f90b
+TREES_PLANTED_DEFINITION,Nombre total de semis retirés pour plantation sur les sites de ce projet pendant la période de rapport. Les retraits annulés ne sont pas comptabilisés.,86ce4a17
 TREES_STEMS,Arbres/Tiges,1925e3b8
 TRUNCATED_TEXT_MORE_LINK,plus,9c3efa68
 TRY_AGAIN,Réessayer,1e18e638

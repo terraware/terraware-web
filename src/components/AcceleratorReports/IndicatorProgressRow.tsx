@@ -7,6 +7,7 @@ import EmptyFieldPlaceholder from 'src/components/AcceleratorReports/EmptyFieldP
 import IndicatorStatusBadge from 'src/components/AcceleratorReports/IndicatorStatusBadge';
 import LifetimeProgressBar from 'src/components/AcceleratorReports/LifetimeProgressBar';
 import ResetIndicatorModal from 'src/components/AcceleratorReports/ResetIndicatorModal';
+import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
 import {
   ProgressIndicator,
   getIndicatorCumulativeValue,
@@ -64,6 +65,11 @@ const IndicatorProgressRow = ({
   const previousYearLabel = year !== undefined ? String(year - 1) : '';
 
   const enteredValue = isAutoCalculated ? (indicator.overrideValue ?? indicator.systemValue) : indicator.value;
+
+  const autoCalculatedDefinition = useAutoCalculatedIndicatorDefinition();
+  const description = isAutoCalculated
+    ? autoCalculatedDefinition(indicator.name, indicator.description)
+    : indicator.description;
 
   const currentYearProgress = useMemo(() => {
     const progress = indicator.currentYearProgress ?? [];
@@ -260,7 +266,7 @@ const IndicatorProgressRow = ({
               {indicator.name}
             </Typography>
 
-            {indicator.description && !printMode && <IconTooltip title={indicator.description} />}
+            {description && !printMode && <IconTooltip title={description} />}
           </Box>
 
           <Box columnGap={theme.spacing(1)} display='flex' flexWrap='wrap' marginTop={theme.spacing(1)} rowGap={1}>

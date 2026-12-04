@@ -1,11 +1,11 @@
 import React from 'react';
 
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import IndicatorProgressRow from 'src/components/AcceleratorReports/IndicatorProgressRow';
 import { ProgressIndicator } from 'src/components/AcceleratorReports/utils';
 import strings from 'src/strings';
-import { renderWithProviders } from 'src/test-utils';
+import { captureRequests, mockGet, renderWithProviders } from 'src/test-utils';
 
 const PERCENT_COMPLETE = '49%';
 const PROJECTS_COMMENT = 'Second nursery came online in March.';
@@ -77,6 +77,18 @@ const decimalIndicator: ProgressIndicator = {
   value: 84.7,
 };
 
+const SERVER_DESCRIPTION = 'Number of seeds collected, as counted by the server.';
+
+const seedsCollectedIndicator: ProgressIndicator = {
+  classId: 'Not Cumulative',
+  description: SERVER_DESCRIPTION,
+  name: 'Seeds Collected',
+  refId: '1.7',
+  systemValue: 40,
+  target: 100,
+  type: 'autoCalculated',
+};
+
 const yearlyIndicator: ProgressIndicator = {
   classId: 'Yearly Cumulative',
   currentYearProgress: [{ quarter: 'Q1', value: 49 }],
@@ -96,6 +108,12 @@ const targetCaption = (label: string, target: string) => {
 };
 
 describe('IndicatorProgressRow', () => {
+  beforeEach(() => {
+    // the row asks whether the clearer auto-calculated definitions are opted into
+    mockGet('/api/v1/users/me');
+    mockGet('/api/v1/users/me/preferences');
+  });
+
   it('leaves the target completion percentage out of the collapsed row', () => {
     renderWithProviders(<IndicatorProgressRow indicator={indicator} />);
 
@@ -300,6 +318,35 @@ describe('IndicatorProgressRow', () => {
 
     expect(screen.getByText('85')).toBeVisible();
     expect(screen.queryByText('84.7')).not.toBeInTheDocument();
+  });
+
+  it("replaces the server's wording for a known auto-calculated indicator once the clearer definitions are opted into", async () => {
+    mockGet('/api/v1/users/me/preferences', { preferences: { reportingUsabilityImprovements: true } });
+
+    renderWithProviders(<IndicatorProgressRow indicator={seedsCollectedIndicator} />);
+
+    expect(await screen.findByLabelText(strings.SEEDS_COLLECTED_DEFINITION)).toBeInTheDocument();
+    expect(screen.queryByLabelText(SERVER_DESCRIPTION)).not.toBeInTheDocument();
+  });
+
+  it("keeps the server's wording for an auto-calculated indicator until the clearer definitions are opted into", async () => {
+    const preferences = captureRequests('get', '/api/v1/users/me/preferences');
+
+    renderWithProviders(<IndicatorProgressRow indicator={seedsCollectedIndicator} />);
+
+    await waitFor(() => expect(preferences).toHaveLength(1));
+
+    expect(await screen.findByLabelText(SERVER_DESCRIPTION)).toBeInTheDocument();
+    expect(screen.queryByLabelText(strings.SEEDS_COLLECTED_DEFINITION)).not.toBeInTheDocument();
+  });
+
+  it("keeps the server's wording for an indicator Terraware does not calculate itself", async () => {
+    mockGet('/api/v1/users/me/preferences', { preferences: { reportingUsabilityImprovements: true } });
+
+    renderWithProviders(<IndicatorProgressRow indicator={{ ...seedsCollectedIndicator, type: 'common' }} />);
+
+    expect(await screen.findByLabelText(SERVER_DESCRIPTION)).toBeInTheDocument();
+    expect(screen.queryByLabelText(strings.SEEDS_COLLECTED_DEFINITION)).not.toBeInTheDocument();
   });
 
   it('gives a row with no reference id the same scroll anchor when viewing and editing', () => {
