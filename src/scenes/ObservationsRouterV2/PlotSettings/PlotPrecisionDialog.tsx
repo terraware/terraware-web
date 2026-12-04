@@ -1,6 +1,6 @@
 import React, { useCallback, useId, useMemo, useState } from 'react';
 
-import { Box, Radio, RadioGroup, TextField, Typography } from '@mui/material';
+import { Box, CircularProgress, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-components';
 
@@ -162,6 +162,7 @@ const PlotPrecisionDialog = ({
   const liveCounts = liveData?.strata
     .find((stratum) => stratum.stratumId === stratumId)
     ?.settings.find(({ observationType }) => observationType === 'Monitoring')?.proposed;
+  const livePending = !!liveSetting && (liveSetting !== debouncedSetting || liveFetching);
   const hasAvailableCounts = custom
     ? !!liveSetting && !liveFetching && !liveError && hasPlotCounts(liveCounts)
     : scopedStrata &&
@@ -345,6 +346,7 @@ const PlotPrecisionDialog = ({
             onChange={changeConfidence}
             options={confidenceLevels.map((value) => ({ value: String(value), label: percent.format(value / 100) }))}
             selectedValue={confidence === undefined ? undefined : String(confidence)}
+            sx={{ textAlign: 'start' }}
           />
           <TextField
             label={strings.MARGIN_OF_ERROR_PERCENT}
@@ -369,14 +371,16 @@ const PlotPrecisionDialog = ({
             }
             slotProps={{ htmlInput: { inputMode: 'decimal' } }}
           />
-          {typeof liveCounts?.expectedPrecision === 'number' && (
-            <Typography>
-              {strings.formatString(
+          <Typography sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
+            {livePending ? (
+              <CircularProgress aria-label={strings.LOADING} size='1em' />
+            ) : typeof liveCounts?.expectedPrecision === 'number' ? (
+              strings.formatString(
                 strings.EXPECTED_PRECISION_X,
                 `±${percent.format(liveCounts.expectedPrecision / 100)}`
-              )}
-            </Typography>
-          )}
+              )
+            ) : null}
+          </Typography>
           {liveError && (
             <Message
               body={
