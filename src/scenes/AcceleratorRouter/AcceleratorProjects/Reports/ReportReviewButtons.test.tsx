@@ -1,8 +1,9 @@
 import React from 'react';
 
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
+import { api as acceleratorProjectsApi } from 'src/queries/generated/acceleratorProjects';
 import { useGetProjectQuery } from 'src/queries/generated/projects';
 import strings from 'src/strings';
 import {
@@ -13,6 +14,7 @@ import {
   dialogTitled,
   mockError,
   mockGet,
+  mockPut,
   renderWithProviders,
 } from 'src/test-utils';
 
@@ -97,9 +99,9 @@ describe('ReportReviewButtons', () => {
     expect(screen.queryByRole('button', { name: strings.REQUEST_UPDATE_ACTION })).not.toBeInTheDocument();
   });
 
-  it('hides review actions for a completed Application project report', async () => {
+  it('hides review actions until the project is promoted out of Application', async () => {
     mockGet(PROJECT_URL, { project: { ...project, phase: 'Application' } });
-    renderWithProviders(
+    const { store } = renderWithProviders(
       <>
         <LoadedStatus />
         <LoadedPhase />
@@ -112,6 +114,23 @@ describe('ReportReviewButtons', () => {
     await waitFor(() => expect(screen.getByRole('status', { name: 'Loaded status' })).toHaveTextContent('Submitted'));
     expect(screen.queryByRole('button', { name: strings.APPROVE })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: strings.REQUEST_UPDATE_ACTION })).not.toBeInTheDocument();
+
+    const phase = 'Phase 0 - Due Diligence';
+    mockPut(`/api/v1/accelerator/projects/${PROJECT_ID}`);
+    mockGet(PROJECT_URL, { project: { ...project, phase } });
+    await act(async () => {
+      await store
+        .dispatch(
+          acceleratorProjectsApi.endpoints.updateProjectAcceleratorDetails.initiate({
+            projectId: PROJECT_ID,
+            updateProjectAcceleratorDetailsRequestPayload: { phase, landUseModelTypes: [] },
+          })
+        )
+        .unwrap();
+    });
+
+    await waitFor(() => expect(approveButton()).toBeEnabled());
+    expect(requestUpdateButton()).toBeEnabled();
   });
 
   it.each([
