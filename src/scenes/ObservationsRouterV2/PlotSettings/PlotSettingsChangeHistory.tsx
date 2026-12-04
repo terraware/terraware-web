@@ -17,7 +17,7 @@ import { useGetObservationResultsQuery } from 'src/queries/generated/observation
 import { getShortDate } from 'src/utils/dateFormatter';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
-import plotSettingsHistory from './plotSettingsHistory';
+import plotSettingsHistory, { groupPlotSettingsSaves } from './plotSettingsHistory';
 import { formatExpectedPrecision, percentFormatter, roundEventPercent } from './plotSettingsPercent';
 
 const recommendationWidths = [260, 244, 244];
@@ -92,6 +92,42 @@ const RecommendationDetails = ({
 
 type Props = { organizationId: number; plantingSiteId: number; timeZone?: string };
 
+const HistoryHeading = ({ children }: { children: ReactNode }) => (
+  <Typography component='h3' color='black' fontSize={16} lineHeight='24px' sx={{ overflowWrap: 'anywhere' }}>
+    {children}
+  </Typography>
+);
+
+const HistoryHeader = ({
+  timestamp,
+  userName,
+  by,
+  children,
+}: {
+  timestamp: string;
+  userName: string;
+  by: string;
+  children: ReactNode;
+}) => (
+  <Box display='grid' gap={{ xs: 0.5, sm: 2 }} gridTemplateColumns={{ xs: '1fr', sm: '280px minmax(0, 1fr)' }}>
+    <Typography
+      component='div'
+      color='TwClrTxtSecondary'
+      fontSize={16}
+      lineHeight='24px'
+      sx={{ display: 'flex', gap: 1, minWidth: 0 }}
+    >
+      <Box component='span' whiteSpace='nowrap'>
+        {getDateDisplayValue(timestamp)}
+      </Box>
+      <Typography component='span' noWrap title={userName} variant='inherit'>
+        {by} {userName}
+      </Typography>
+    </Typography>
+    <HistoryHeading>{children}</HistoryHeading>
+  </Box>
+);
+
 const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }: Props) => {
   const { selectedLocale, strings } = useLocalization();
   const [expanded, setExpanded] = useState(false);
@@ -101,9 +137,12 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }:
     void listEvents({ organizationId, plantingSiteId, subjects: ['StratumPlotSelectionSettings'] });
   }, [listEvents, organizationId, plantingSiteId, selectedLocale]);
 
-  const history = useMemo(() => plotSettingsHistory(data?.events, selectedLocale ?? undefined), [data, selectedLocale]);
-  const latest = history[0];
-  const author = (entry: (typeof history)[number]) =>
+  const saves = useMemo(
+    () => groupPlotSettingsSaves(plotSettingsHistory(data?.events, selectedLocale ?? undefined)),
+    [data, selectedLocale]
+  );
+  const latest = saves[0]?.[0];
+  const author = (entry: (typeof saves)[number][number]) =>
     entry.subject.source === 'Terraformation' ? strings.LEARN_MORE_CTA_TERRAFORMATION : entry.userName;
   const locale = selectedLocale ?? undefined;
 
@@ -127,94 +166,86 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }:
       </Box>
       {expanded && (
         <Box mt={3}>
-          {history.map((entry) => {
-            const { confidence, eventId, permanentPlots, precision, previousPrecision, subject, temporaryPlots } =
-              entry;
-            const { stratumName } = subject;
-            const userName = author(entry);
-            const isRecommendation = subject.source === 'AcceptedRecommendation';
-            const expectedPrecision = entry.expectedPrecision
-              ? formatExpectedPrecision(entry.expectedPrecision, locale)
-              : undefined;
-            const precisionTo = (
-              <Box component='span' color='TwClrBaseLightGreen500' fontWeight={600}>
-                {precision}
-              </Box>
-            );
-            const summary =
-              precision && previousPrecision && precision !== previousPrecision
-                ? strings.formatString<string | React.JSX.Element>(
-                    strings.X_PRECISION_CHANGED_FROM_TO,
-                    stratumName,
-                    <Box component='span' color='#a36a2d' fontWeight={600}>
-                      {previousPrecision}
-                    </Box>,
-                    precisionTo
-                  )
-                : precision && !previousPrecision
-                  ? strings.formatString<string | React.JSX.Element>(
-                      strings.X_PRECISION_SET_TO,
-                      stratumName,
-                      precisionTo
-                    )
-                  : strings.formatString(strings.X_PLOT_SETTINGS_CHANGED, stratumName);
-
+          {saves.map((save, index) => {
+            const first = save[0];
+            const grouped = save.length > 1;
+            const by = strings.BY.toLocaleLowerCase(locale);
             return (
               <Box
-                key={eventId}
-                borderBottom={1}
+                key={first.eventId}
+                borderBottom={index < saves.length - 1 ? 1 : 0}
                 borderColor='TwClrBrdrTertiary'
                 display='flex'
                 flexDirection='column'
                 gap={2}
                 py={2}
               >
-                <Box
-                  display='grid'
-                  gap={{ xs: 0.5, sm: 2 }}
-                  gridTemplateColumns={{ xs: '1fr', sm: '280px minmax(0, 1fr)' }}
-                >
-                  <Typography
-                    component='div'
-                    color='TwClrTxtSecondary'
-                    fontSize={16}
-                    lineHeight='24px'
-                    sx={{ display: 'flex', gap: 1, minWidth: 0 }}
-                  >
-                    <Box component='span' whiteSpace='nowrap'>
-                      {getDateDisplayValue(entry.timestamp)}
-                    </Box>
-                    <Typography component='span' noWrap title={userName} variant='inherit'>
-                      {strings.BY.toLocaleLowerCase(locale)} {userName}
-                    </Typography>
-                  </Typography>
-                  <Typography
-                    component='h3'
-                    color='black'
-                    fontSize={16}
-                    lineHeight='24px'
-                    sx={{ overflowWrap: 'anywhere' }}
-                  >
-                    {summary}
-                  </Typography>
-                </Box>
-                {isRecommendation ? (
-                  <RecommendationDetails {...subject} expectedPrecision={expectedPrecision} timeZone={timeZone} />
-                ) : (
-                  expectedPrecision !== undefined && (
-                    <HistoryDetails widths={[244]} fields={{ [strings.EXPECTED_PRECISION]: expectedPrecision }} />
-                  )
+                {grouped && (
+                  <HistoryHeader timestamp={first.timestamp} userName={author(first)} by={by}>
+                    {strings.formatString(strings.X_STRATA_WERE_UPDATED, save.length.toLocaleString(locale))}
+                  </HistoryHeader>
                 )}
-                <HistoryDetails
-                  widths={[128, 128, 128, 126, 126]}
-                  fields={{
-                    [strings.PRECISION_LEVEL]: precision,
-                    [strings.CONFIDENCE_LEVEL]: confidence,
-                    [strings.VARIABILITY_CV]: roundEventPercent(entry.variability, locale),
-                    [capitalize(strings.PERMANENT_PLOTS.toLocaleLowerCase(locale))]: permanentPlots,
-                    [capitalize(strings.TEMPORARY_PLOTS.toLocaleLowerCase(locale))]: temporaryPlots,
-                  }}
-                />
+                {save.map((entry) => {
+                  const { confidence, eventId, permanentPlots, precision, previousPrecision, subject, temporaryPlots } =
+                    entry;
+                  const { stratumName } = subject;
+                  const userName = author(entry);
+                  const isRecommendation = subject.source === 'AcceptedRecommendation';
+                  const expectedPrecision = entry.expectedPrecision
+                    ? formatExpectedPrecision(entry.expectedPrecision, locale)
+                    : undefined;
+                  const precisionTo = (
+                    <Box component='span' color='TwClrBaseLightGreen500' fontWeight={600}>
+                      {precision}
+                    </Box>
+                  );
+                  const summary =
+                    precision && previousPrecision && precision !== previousPrecision
+                      ? strings.formatString<string | React.JSX.Element>(
+                          strings.X_PRECISION_CHANGED_FROM_TO,
+                          stratumName,
+                          <Box component='span' color='#a36a2d' fontWeight={600}>
+                            {previousPrecision}
+                          </Box>,
+                          precisionTo
+                        )
+                      : precision && !previousPrecision
+                        ? strings.formatString<string | React.JSX.Element>(
+                            strings.X_PRECISION_SET_TO,
+                            stratumName,
+                            precisionTo
+                          )
+                        : strings.formatString(strings.X_PLOT_SETTINGS_CHANGED, stratumName);
+
+                  return (
+                    <Box key={eventId} display='flex' flexDirection='column' gap={2}>
+                      {grouped ? (
+                        <HistoryHeading>{summary}</HistoryHeading>
+                      ) : (
+                        <HistoryHeader timestamp={entry.timestamp} userName={userName} by={by}>
+                          {summary}
+                        </HistoryHeader>
+                      )}
+                      {isRecommendation ? (
+                        <RecommendationDetails {...subject} expectedPrecision={expectedPrecision} timeZone={timeZone} />
+                      ) : (
+                        expectedPrecision !== undefined && (
+                          <HistoryDetails widths={[244]} fields={{ [strings.EXPECTED_PRECISION]: expectedPrecision }} />
+                        )
+                      )}
+                      <HistoryDetails
+                        widths={[128, 128, 128, 126, 126]}
+                        fields={{
+                          [strings.PRECISION_LEVEL]: precision,
+                          [strings.CONFIDENCE_LEVEL]: confidence,
+                          [strings.VARIABILITY_CV]: roundEventPercent(entry.variability, locale),
+                          [capitalize(strings.PERMANENT_PLOTS.toLocaleLowerCase(locale))]: permanentPlots,
+                          [capitalize(strings.TEMPORARY_PLOTS.toLocaleLowerCase(locale))]: temporaryPlots,
+                        }}
+                      />
+                    </Box>
+                  );
+                })}
               </Box>
             );
           })}

@@ -3055,6 +3055,7 @@ X_SCHEDULED_Y,{0} (scheduled {1}),{0} is a substratum name and {1} is a date
 X_SPECIES,{0} species,
 X_SPECIES_Y_PLANTS,"{0} species, {1} plants",
 X_STILL_IN_THIS_STAGE,{0} still in this stage,
+X_STRATA_WERE_UPDATED,{0} Strata were updated,Number of strata changed in a single plot settings save
 X_TARGET,{0} Target,{0} is the year of the indicator
 X_THIS_QUARTER,{0} this quarter,
 X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS,{0} will be assigned for the selected areas.,{0} is an approximate plot count such as “~17 plots”
