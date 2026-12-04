@@ -310,10 +310,10 @@ const PlotPrecisionDialog = ({
                       </Box>
                     </Box>
                     {option === 'Custom' ? (
-                      <Typography>{strings.YOUR_INPUTS_DETERMINE_HOW_MANY_PLOTS_YOU_NEED}</Typography>
+                      <Typography>{strings.CUSTOM_STATISTICAL_INPUTS_LETS_YOU_SET_THE_STATISTICS}</Typography>
                     ) : stratumId !== undefined &&
-                    total !== undefined &&
-                    typeof selectedCounts?.expectedPrecision === 'number' ? (
+                      total !== undefined &&
+                      typeof selectedCounts?.expectedPrecision === 'number' ? (
                       <Typography>
                         {strings.formatString(
                           strings.X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,
@@ -354,7 +354,7 @@ const PlotPrecisionDialog = ({
             value={inputs.margin}
             onChange={changeInput}
             error={margin === undefined}
-            helperText={strings.formatString(strings.BETWEEN_X_AND_Y, decimal.format(5), decimal.format(25))}
+            helperText={strings.formatString(strings.BETWEEN_X_AND_Y_NO_PERIOD, decimal.format(5), decimal.format(25))}
             slotProps={{ htmlInput: { inputMode: 'decimal' } }}
           />
           <TextField
@@ -365,7 +365,11 @@ const PlotPrecisionDialog = ({
             error={variability === undefined}
             helperText={
               <>
-                {strings.formatString(strings.BETWEEN_X_AND_Y, decimal.format(1), decimal.format(200))}
+                {strings.formatString(
+                  variabilityHint ? strings.BETWEEN_X_AND_Y : strings.BETWEEN_X_AND_Y_NO_PERIOD,
+                  decimal.format(1),
+                  decimal.format(200)
+                )}
                 {variabilityHint && <> {variabilityHint}</>}
               </>
             }

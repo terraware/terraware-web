@@ -490,6 +490,8 @@ describe('Assigned Plot Settings', () => {
       pendingPreview.resolve();
     }
     expect(await picker.findByText('22 plots')).toBeVisible();
+    await user.click(picker.getByText(strings.HOW_IS_THIS_CALCULATED));
+    expect(picker.getByText(strings.CUSTOM_STATISTICAL_INPUTS_LETS_YOU_SET_THE_STATISTICS)).toBeVisible();
     const hint = strings.formatString(strings.LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS, '21.5', '15.7', '35.4', '10');
     expect(picker.getByText(hint.toString(), { exact: false })).toBeVisible();
     await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));

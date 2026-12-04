@@ -294,6 +294,7 @@ BEST_MONTHS_FOR_OBSERVATIONS,Mejores meses para las observaciones,99083629
 BEST_MONTHS_FOR_OBSERVATIONS_INSTRUCTIONS,Estás serían las estaciones en las que tiene más sentido desde el punto de vista de la capacidad del equipo y también toma en cuenta factores medioambientales como la ausencia de nieve y la habilidad para identificar con facilidad la supervivencia de los plantado. Seleccionar todos los meses que correspondan.,efb1c93a
 BEST_MONTHS_FOR_OBSERVATIONS_VALIDATION_ERROR,"Por favor, seleccionar al menos un mes.",999b9492
 BETWEEN_X_AND_Y,Entre {0} y {1}.,c639cd5f
+BETWEEN_X_AND_Y_NO_PERIOD,Entre {0} y {1},7941368b
 BI_ANNUAL,Bianual,76d69272
 BIODIVERSITY,Biodiversidad,fa436482
 BIOMASS_MONITORING,Monitoreo de biomasa,c249c88e
@@ -494,6 +495,7 @@ CURRENT_VIEW,Vista actual,8b3a3d54
 CUSTOM,Personalizado,07db64c2
 CUSTOM_PURPOSE_NAME_EXISTS,Ya existe un propósito con este nombre.,00c704f7
 CUSTOM_STATISTICAL_INPUTS,Entradas estadísticas personalizadas,14fbb9ec
+CUSTOM_STATISTICAL_INPUTS_LETS_YOU_SET_THE_STATISTICS,"Las entradas estadísticas personalizadas le permiten establecer las estadísticas usted mismo. Indíquenos el nivel de confianza que desea, cuán precisa quiere que sea su estimación (margen de error) y cuánto varía la densidad de un lote a otro (variabilidad). Usamos esos tres datos para calcular cuántos lotes necesita.",f45d4a51
 CUT_TEST,Prueba de corte,4501b398
 DASHBOARD,Panel de control,a9d0682e
 DASHBOARD_HEADER_TEXT_SINGLE_OBSERVATION,Los datos de observación en este tablero se basan en una muestra de {0} de la/el {1} para este sitio de plantación.,bdce81df
@@ -1102,7 +1104,7 @@ LANGUAGE_AND_REGION,Idioma y región,36cf8094
 LAST_CHANGES_MADE_ON,Últimos cambios realizados el {0},201170f7
 LAST_EDITED,Última edición,df1e9e1d
 LAST_EDITED_BY,Última edición por,0b49c0a8
-LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Última medición {0}% (probablemente {1}%–{2}%, de {3} parcelas).",14ce416a
+LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Última medición: {0}% (probablemente entre {1}% y {2}%, de {3} lotes)",45826504
 LAST_MODIFIED_ON,Modificado por última vez el,93d681f9
 LAST_MODIFIED_ON_BY,Última modificación el {0} por {1},afd4b34c
 LAST_NAME,Apellido,84595f78
@@ -3100,5 +3102,4 @@ YOU_HAVE_NOT_UPLOADED_ANY_PLOT_CORNER_PHOTOS,No ha subido ninguna foto de las es
 YOU_HAVE_UNPUBLISHED_CHANGES,Tiene cambios no publicados,1825c403
 YOU_HAVE_X_VIRTUAL_WALKTHROUGHS,Tiene {0} Recorridos Virtuales,566e4d75
 YOUR_APPLICATIONS,Tus solicitudes,7da0f423
-YOUR_INPUTS_DETERMINE_HOW_MANY_PLOTS_YOU_NEED,"Su nivel de confianza, margen de error y variabilidad determinan cuántas parcelas necesita.",286c3171
 YOUR_VIDEO_IS_PROCESSING,Su video se está procesando y aparecerá en breve.,fb65d59c

@@ -293,6 +293,7 @@ BEST_MONTHS_FOR_OBSERVATIONS,Les meilleurs mois pour les observations,99083629
 BEST_MONTHS_FOR_OBSERVATIONS_INSTRUCTIONS,Il s'agit des saisons où cela a le plus de sens du point de vue de la capacité de votre équipe et prend également en compte des facteurs environnementaux tels que l'absence de neige et la possibilité d'identifier facilement la survie des plantations. Veuillez sélectionner tous les mois qui s'appliquent.,efb1c93a
 BEST_MONTHS_FOR_OBSERVATIONS_VALIDATION_ERROR,Veuillez sélectionner au moins un mois.,999b9492
 BETWEEN_X_AND_Y,Entre {0} et {1}.,c639cd5f
+BETWEEN_X_AND_Y_NO_PERIOD,Entre {0} et {1},7941368b
 BI_ANNUAL,Semestriel,76d69272
 BIODIVERSITY,Biodiversité,fa436482
 BIOMASS_MONITORING,Suivi de la biomasse,c249c88e
@@ -493,6 +494,7 @@ CURRENT_VIEW,Vue actuelle,8b3a3d54
 CUSTOM,Personnalisé,07db64c2
 CUSTOM_PURPOSE_NAME_EXISTS,Une finalité portant ce nom existe déjà.,00c704f7
 CUSTOM_STATISTICAL_INPUTS,Entrées statistiques personnalisées,14fbb9ec
+CUSTOM_STATISTICAL_INPUTS_LETS_YOU_SET_THE_STATISTICS,"Les entrées statistiques personnalisées vous permettent de définir vous-même les statistiques. Indiquez-nous le niveau de confiance souhaité, la précision désirée de votre estimation (marge d’erreur), et la variabilité de la densité d’une parcelle à l’autre. Nous utilisons ces trois éléments pour déterminer le nombre de parcelles nécessaires.",f45d4a51
 CUT_TEST,Test de coupe,4501b398
 DASHBOARD,Tableau de bord,a9d0682e
 DASHBOARD_HEADER_TEXT_SINGLE_OBSERVATION,Les données d'observation sur ce tableau de bord sont fondées sur un échantillon de {0} parmi les {1} pour ce site de plantation.,bdce81df
@@ -1101,7 +1103,7 @@ LANGUAGE_AND_REGION,Langue et région,36cf8094
 LAST_CHANGES_MADE_ON,Dernières modifications effectuées le {0},201170f7
 LAST_EDITED,Dernière édition,df1e9e1d
 LAST_EDITED_BY,Dernière modification,0b49c0a8
-LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Dernière mesure : {0}% (probablement entre {1}% et {2}%, à partir de {3} parcelles).",14ce416a
+LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Dernière mesure : {0}% (probablement entre {1}% et {2}%, à partir de {3} parcelles)",45826504
 LAST_MODIFIED_ON,Dernière modification effectuée le,93d681f9
 LAST_MODIFIED_ON_BY,Dernière modification le {0} par {1},afd4b34c
 LAST_NAME,Nom de famille,84595f78
@@ -3099,5 +3101,4 @@ YOU_HAVE_NOT_UPLOADED_ANY_PLOT_CORNER_PHOTOS,Vous n'avez téléchargé aucune ph
 YOU_HAVE_UNPUBLISHED_CHANGES,Vous avez des modifications non publiées,1825c403
 YOU_HAVE_X_VIRTUAL_WALKTHROUGHS,Vous avez {0} visites virtuelles,566e4d75
 YOUR_APPLICATIONS,Vos candidatures,7da0f423
-YOUR_INPUTS_DETERMINE_HOW_MANY_PLOTS_YOU_NEED,"Votre niveau de confiance, votre marge d’erreur et votre variabilité déterminent le nombre de parcelles nécessaires.",286c3171
 YOUR_VIDEO_IS_PROCESSING,Votre vidéo est en cours de traitement et apparaîtra sous peu.,fb65d59c
