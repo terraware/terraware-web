@@ -969,8 +969,8 @@ HIGHLIGHTS,Destacados,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un breve resumen de los acontecimientos más importantes de este trimestre.,a5d37f54
 HISTORY,Historial,fe7205b3
 HOME,Inicio,8e2553bd
+HOW_IS_THIS_CALCULATED,¿Cómo se calcula esto?,f171d3fd
 HOW_TO_RECORD_A_GREAT_VIDEO,Cómo grabar un excelente video:,1602c046
-HOW_WE_CALCULATE_THIS,Cómo calculamos esto,b661e2f8
 HUBSPOT,HubSpot,94ba94f4
 HUBSPOT_LINK,Enlace HubSpot,93adbf60
 I_AM_THE_ONLY_PERSON,Soy la única persona,7add78fd
@@ -1794,7 +1794,7 @@ POM_M,MOP (m),279348dc
 POSITION,Posición,3eb30313
 POUNDS,Libras,d760b127
 PRECISION,Precisión,1196a341
-PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La precisión determina cuántas parcelas de monitoreo necesita cada estrato. Una mayor precisión implica más parcelas y resultados más cercanos al valor real. Los cambios se aplican a las observaciones que aún no han comenzado. Las observaciones en curso no se ven afectadas.,590ed860
+PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La precisión determina cuántas parcelas de monitoreo necesita cada estrato. Una mayor precisión significa más parcelas y resultados más cercanos al valor real. Los cambios se aplican a las observaciones que aún no han comenzado. Las observaciones en curso no se ven afectadas.,74d9d373
 PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE,"Precisión = t × variabilidad ÷ √(número de parcelas), donde t es un factor estadístico para un 90% de confianza. Con pocas parcelas, t es mayor, por lo que la precisión disminuye rápidamente con conteos bajos.",4ebba247
 PREEXISTING,Preexistente,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantas preexistentes observadas,9427a885
@@ -2901,8 +2901,8 @@ VERRA_NPRT,Herramienta Verra de riesgo de no permanencia (NPRT),8df572d7
 VERSION,Versión,2228da65
 VERSION_NAME,Nombre de la versión,66c1f794
 VERSION_PREVIEW,Vista previa de la versión,9eb32b2d
-VERY_HIGH,Muy alta,f7a8d72a
-VERY_LOW,Muy baja,636f53ed
+VERY_HIGH,Muy alto,8d1ba165
+VERY_LOW,Muy bajo,84ee90b5
 VIABILITY,Viabilidad,8ea0b3b5
 VIABILITY_NOT_AVAILABLE_BULK,La prueba de viabilidad no está disponible para retiros masivos.,2cc9593b
 VIABILITY_RATE,Tasa de viabilidad,bca4f47d

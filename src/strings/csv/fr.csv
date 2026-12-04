@@ -968,8 +968,8 @@ HIGHLIGHTS,Points forts,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un court résumé des faits les plus importants survenus ce trimestre.,a5d37f54
 HISTORY,Historique,fe7205b3
 HOME,Accueil,8e2553bd
+HOW_IS_THIS_CALCULATED,Comment cela est-il calculé ?,f171d3fd
 HOW_TO_RECORD_A_GREAT_VIDEO,Comment enregistrer une excellente vidéo :,1602c046
-HOW_WE_CALCULATE_THIS,Comment nous calculons cela,b661e2f8
 HUBSPOT,HubSpot,94ba94f4
 HUBSPOT_LINK,Lien HubSpot,93adbf60
 I_AM_THE_ONLY_PERSON,Je suis la seule personne,7add78fd
@@ -1793,7 +1793,7 @@ POM_M,PDM (m),279348dc
 POSITION,Position,3eb30313
 POUNDS,Livres,d760b127
 PRECISION,Précision,1196a341
-PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La précision détermine le nombre de parcelles de suivi nécessaires pour chaque strate. Une précision plus élevée implique plus de parcelles et des résultats plus proches de la valeur réelle. Les modifications s'appliquent uniquement aux observations qui n'ont pas encore commencé. Les observations en cours ne sont pas affectées.,590ed860
+PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La précision détermine le nombre de placettes de suivi nécessaires pour chaque strate. Une précision plus élevée signifie plus de placettes et des résultats plus proches de la valeur réelle. Les modifications s’appliquent uniquement aux observations qui n’ont pas encore commencé. Les observations en cours ne sont pas affectées.,74d9d373
 PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE,"Précision = t × variabilité ÷ √(nombre de parcelles), où t est un facteur statistique pour une confiance de 90 %. Avec peu de parcelles, t est plus élevé, ce qui explique pourquoi la précision diminue rapidement avec un faible nombre de parcelles.",4ebba247
 PREEXISTING,Préexistant,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantes préexistantes observées,9427a885
@@ -2900,8 +2900,8 @@ VERRA_NPRT,Outil Verra pour le risque de non-permanence (NPRT),8df572d7
 VERSION,Version,2228da65
 VERSION_NAME,Nom de la version,66c1f794
 VERSION_PREVIEW,Aperçu de la version,9eb32b2d
-VERY_HIGH,Très élevée,f7a8d72a
-VERY_LOW,Très faible,636f53ed
+VERY_HIGH,Très élevé,8d1ba165
+VERY_LOW,Très faible,84ee90b5
 VIABILITY,Viabilité,8ea0b3b5
 VIABILITY_NOT_AVAILABLE_BULK,Le test de viabilité n'est pas disponible pour les retraits en vrac.,2cc9593b
 VIABILITY_RATE,Taux de viabilité,bca4f47d

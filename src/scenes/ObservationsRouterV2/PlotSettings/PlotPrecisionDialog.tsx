@@ -180,7 +180,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                         'details[open] &': { marginBottom: 1 },
                       }}
                     >
-                      {strings.HOW_WE_CALCULATE_THIS}
+                      {strings.HOW_IS_THIS_CALCULATED}
                       <Box component='span' aria-hidden='true' display='flex'>
                         <Icon name='chevronDown' size='medium' fillColor='currentColor' />
                       </Box>
