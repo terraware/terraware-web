@@ -1,0 +1,60 @@
+import React, { ReactNode, createContext, useCallback, useContext, useMemo } from 'react';
+
+import { ReportExportContext } from 'src/components/AcceleratorReports/ReportExportCheckbox';
+import ReportPrint from 'src/components/AcceleratorReports/ReportPrint';
+import { ReportExportSelection } from 'src/components/AcceleratorReports/reportExportSelection';
+import useExportReportCsv from 'src/components/AcceleratorReports/useExportReportCsv';
+import { useReportExport } from 'src/components/AcceleratorReports/useReportExport';
+import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
+import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
+import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
+
+import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
+
+const ConsoleReportExportContext = createContext<ReturnType<typeof useReportExport> | undefined>(undefined);
+
+export const useConsoleReportExport = () => useContext(ConsoleReportExportContext);
+
+export const ConsoleReportExportProvider = ({ children, reportId }: { children: ReactNode; reportId?: number }) => {
+  const { report } = useOneAcceleratorReport(reportId);
+  const { acceleratorProject, project } = useAcceleratorProjectData();
+  const projectName = acceleratorProject?.dealName || project?.name;
+  const indicators = useMemo(() => getProgressIndicators(report), [report]);
+  const { exportAcceleratorReport } = useExportReportCsv();
+  const onCsv = useCallback(
+    (selection?: ReportExportSelection) => {
+      if (reportId !== undefined) {
+        void exportAcceleratorReport({ projectName, reportId, selection });
+      }
+    },
+    [exportAcceleratorReport, projectName, reportId]
+  );
+  const reportProject = project?.id === report?.projectId ? project : undefined;
+  const reportAcceleratorProject = acceleratorProject?.projectId === report?.projectId ? acceleratorProject : undefined;
+  const state = useReportExport(
+    'console',
+    report,
+    indicators,
+    reportId,
+    reportProject?.organizationId,
+    onCsv,
+    getReportPartnerStatus(reportProject ?? reportAcceleratorProject)
+  );
+
+  return (
+    <ConsoleReportExportContext.Provider value={state}>
+      {state.printing && (
+        <ReportPrint
+          key={state.printing.id}
+          indicators={state.printing.indicators}
+          isConsoleView
+          onClose={state.stopPrinting}
+          projectName={projectName}
+          report={state.printing.report}
+          selection={state.printing.selection}
+        />
+      )}
+      <ReportExportContext.Provider value={state.exportContext}>{children}</ReportExportContext.Provider>
+    </ConsoleReportExportContext.Provider>
+  );
+};
