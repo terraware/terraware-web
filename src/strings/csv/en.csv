@@ -1931,7 +1931,6 @@ REASSIGNMENT_REQUEST_OBSERVATION_DELETED,This observation was deleted because no
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_ADDED,Permanent plot {0} was added permanently.,
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_LONG_TERM,Permanent plot {0} was removed permanently.,
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_TEMPORARY,Permanent plot {0} was removed for this observation only.,
-REASSIGNMENT_REQUEST_SENT,Reassignment Request Sent,
 REASSIGNMENT_REQUEST_STATUS,Reassignment Request Status,
 REASSIGNMENT_REQUEST_TEMPORARY_PLOT_ADDED,Temporary plot {0} was added for this observation only.,
 REASSIGNMENT_REQUEST_TEMPORARY_PLOT_REMOVED_LONG_TERM,Temporary plot {0} was removed permanently.,
