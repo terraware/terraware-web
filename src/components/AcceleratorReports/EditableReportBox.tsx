@@ -6,9 +6,12 @@ import Button from 'src/components/common/button/Button';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import strings from 'src/strings';
 
+import ReportExportCheckbox, { reportExportUncheckedSx } from './ReportExportCheckbox';
+import { ReportExportSection } from './reportExportSelection';
+
 type EditableReportBoxProps = {
   /** a stable id, so scroll restoration can bring the reader back to this section */
-  anchorId?: string;
+  anchorId?: ReportExportSection;
   name: string;
   description?: string;
   canEdit: boolean;
@@ -37,12 +40,18 @@ const EditableReportBox = ({
   onSave,
 }: EditableReportBoxProps): JSX.Element => {
   const theme = useTheme();
+  const heading = (
+    <Typography component='span' fontWeight={600} fontSize='20px'>
+      {name}
+    </Typography>
+  );
 
   return (
     <>
       <Box {...(anchorId === undefined ? {} : { [SCROLL_ANCHOR]: anchorId })}>
         <Box
           sx={{
+            ...reportExportUncheckedSx,
             borderRadius: 2,
             '&:hover': {
               background:
@@ -83,9 +92,7 @@ const EditableReportBox = ({
                   marginBottom: theme.spacing(2),
                 }}
               >
-                <Typography fontWeight={600} fontSize={'20px'}>
-                  {name}
-                </Typography>
+                {anchorId ? <ReportExportCheckbox section={anchorId}>{heading}</ReportExportCheckbox> : heading}
                 {visibleToFunder !== undefined && (
                   <Typography
                     fontWeight={500}
