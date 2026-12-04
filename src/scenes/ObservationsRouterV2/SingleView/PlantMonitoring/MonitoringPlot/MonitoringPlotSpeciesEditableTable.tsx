@@ -290,7 +290,7 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
         placeholder={strings.SEARCH_SPECIES}
       />
     ),
-    [recordedSpeciesIds, strings.SEARCH_SPECIES]
+    [recordedSpeciesIds, strings]
   );
 
   const SpeciesCellEditor = useCallback(
@@ -327,7 +327,7 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
         value={draft?.[fieldId] ?? ''}
       />
     ),
-    [draft, strings.REQUIRED]
+    [draft, strings]
   );
 
   const countCellEditor = useCallback(
@@ -497,7 +497,7 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
           />
         </Box>
       ),
-    [draft, isDraftValid, strings.ADD_SPECIES, strings.CANCEL]
+    [draft, isDraftValid, strings]
   );
 
   /**
