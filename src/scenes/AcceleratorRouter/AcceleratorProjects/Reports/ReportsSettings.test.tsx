@@ -1,11 +1,16 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { api as reportsApi } from 'src/queries/generated/acceleratorReports';
-import { captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
+import { buildAcceleratorAdmin, captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
 
 import ReportsSettings from './ReportsSettings';
+
+const { track } = rs.hoisted(() => ({ track: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
 
 const PROJECT_ID = 7;
 const indicatorsPath = `/api/v1/indicators/projects/${PROJECT_ID}`;
@@ -14,6 +19,7 @@ const metadata = { category: 'Climate', level: 'Outcome', classId: 'Lifetime Cum
 
 it('shows the common indicators seeded by the first reporting configuration', async () => {
   mockGet('/build-version.txt');
+  mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, organizationId: 14 } });
   mockGet('/api/v1/users/me');
   mockGet('/api/v1/users/me/preferences');
   mockGet(configsPath, { configs: [] });
@@ -23,9 +29,11 @@ it('shows the common indicators seeded by the first reporting configuration', as
   const commonRequests = captureRequests('get', `${indicatorsPath}/common`, { indicators: [] });
   mockPut(configsPath, {});
 
+  const admin = buildAcceleratorAdmin();
   const { store } = renderWithProviders(<ReportsSettings />, {
     route: `/accelerator/projects/${PROJECT_ID}/reports`,
     path: '/accelerator/projects/:projectId/*',
+    currentUser: { user: admin },
   });
 
   await waitFor(() => expect(commonRequests).toHaveLength(1));
@@ -45,4 +53,16 @@ it('shows the common indicators seeded by the first reporting configuration', as
   );
 
   expect(await screen.findByText('Seeds Collected')).toBeVisible();
+  expect(track.mock.calls.filter(([event]) => event === MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED)).toEqual([
+    [
+      MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED,
+      {
+        location: 'console',
+        project_id: PROJECT_ID,
+        org_id: 14,
+        user_id: admin.id,
+        user_role: 'Accelerator Admin',
+      },
+    ],
+  ]);
 });

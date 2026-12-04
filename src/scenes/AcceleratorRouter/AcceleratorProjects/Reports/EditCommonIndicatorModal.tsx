@@ -8,6 +8,7 @@ import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
 import Button from 'src/components/common/button/Button';
 import useBoolean from 'src/hooks/useBoolean';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   ExistingCommonIndicatorPayload,
@@ -20,6 +21,7 @@ import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { getChangedFields, useReportIndicatorsAnalytics } from './useReportIndicatorsAnalytics';
 
 export const indicatorComponentOptions = () => {
   return [
@@ -85,6 +87,7 @@ export default function EditCommonIndicatorModal({
   const pathParams = useParams<{ projectId: string }>();
   const isParticipant = participantProjectId !== undefined;
   const projectId = participantProjectId ?? Number(pathParams.projectId);
+  const { context, trackEvent } = useReportIndicatorsAnalytics(projectId, isParticipant);
 
   const { data: projectResponse } = useGetProjectQuery(projectId);
   const projectName = projectResponse?.project.name ?? '';
@@ -111,15 +114,22 @@ export default function EditCommonIndicatorModal({
     [record, commonIndicator]
   );
 
-  const submit = useCallback(() => {
-    void updateCommonIndicator({
+  const submit = useCallback(async () => {
+    const indicator = { ...record, refId: record.refId?.trim() ? record.refId : undefined };
+    const changedFields = getChangedFields(commonIndicator, indicator);
+    const result = await updateCommonIndicator({
       projectId,
       indicatorId: commonIndicator.id,
-      updateCommonIndicatorRequestPayload: {
-        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
-      },
+      updateCommonIndicatorRequestPayload: { indicator },
     });
-  }, [updateCommonIndicator, projectId, commonIndicator.id, record]);
+    if (!('error' in result) && changedFields.length > 0) {
+      trackEvent(MIXPANEL_EVENTS.INDICATOR_UPDATED, {
+        ...context,
+        indicator_type: 'common',
+        changed_fields: changedFields,
+      });
+    }
+  }, [projectId, commonIndicator, record, updateCommonIndicator, context, trackEvent]);
 
   const save = useCallback(() => {
     if (!record.name) {
@@ -128,7 +138,7 @@ export default function EditCommonIndicatorModal({
     }
     // Project-level edits only touch this project, so they need no warning.
     if (changedSharedFields.length === 0) {
-      submit();
+      void submit();
       return;
     }
     openConfirmDialog();
@@ -136,7 +146,7 @@ export default function EditCommonIndicatorModal({
 
   const confirmSave = useCallback(() => {
     closeConfirmDialog();
-    submit();
+    void submit();
   }, [closeConfirmDialog, submit]);
 
   return (

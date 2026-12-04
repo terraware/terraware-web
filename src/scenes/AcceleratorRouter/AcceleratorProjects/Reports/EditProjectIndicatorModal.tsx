@@ -7,6 +7,7 @@ import { Dropdown } from '@terraware/web-components';
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
 import Button from 'src/components/common/button/Button';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   ExistingProjectIndicatorPayload,
@@ -23,6 +24,7 @@ import {
 } from './EditCommonIndicatorModal';
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { getChangedFields, useReportIndicatorsAnalytics } from './useReportIndicatorsAnalytics';
 
 export interface EditProjectIndicatorModalProps {
   onClose: () => void;
@@ -39,6 +41,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
   const pathParams = useParams<{ projectId: string }>();
   const isParticipant = participantProjectId !== undefined;
   const projectId = participantProjectId ?? Number(pathParams.projectId);
+  const { context, trackEvent } = useReportIndicatorsAnalytics(projectId, isParticipant);
   const [validate, setValidate] = useState(false);
   const fieldTooltip = useIndicatorFieldTooltip();
 
@@ -54,20 +57,27 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
     }
   }, [updateProjectIndicatorResponse, snackbar, onClose, strings.PROJECT_INDICATOR_SAVED]);
 
-  const save = useCallback(() => {
+  const save = useCallback(async () => {
     if (!record.name) {
       setValidate(true);
       return;
     }
 
-    void updateProjectIndicator({
+    const indicator = { ...record, refId: record.refId?.trim() ? record.refId : undefined };
+    const changedFields = getChangedFields(projectIndicator, indicator);
+    const result = await updateProjectIndicator({
       projectId,
       indicatorId: projectIndicator.id,
-      updateProjectIndicatorRequestPayload: {
-        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
-      },
+      updateProjectIndicatorRequestPayload: { indicator },
     });
-  }, [projectId, projectIndicator.id, record, updateProjectIndicator]);
+    if (!('error' in result) && changedFields.length > 0) {
+      trackEvent(MIXPANEL_EVENTS.INDICATOR_UPDATED, {
+        ...context,
+        indicator_type: 'project_specific',
+        changed_fields: changedFields,
+      });
+    }
+  }, [projectId, projectIndicator, record, updateProjectIndicator, context, trackEvent]);
 
   return (
     <DialogBox
@@ -84,7 +94,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
           priority='secondary'
           key='button-1'
         />,
-        <Button id='save' onClick={save} label={strings.SAVE} key='button-2' />,
+        <Button id='save' onClick={() => void save()} label={strings.SAVE} key='button-2' />,
       ]}
       scrolled
     >

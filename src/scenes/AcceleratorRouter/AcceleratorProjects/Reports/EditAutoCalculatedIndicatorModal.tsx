@@ -12,6 +12,7 @@ import {
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import TextField from 'src/components/common/Textfield/Textfield';
 import Button from 'src/components/common/button/Button';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   ProjectAutoCalculatedIndicatorPayload,
@@ -24,6 +25,7 @@ import useSnackbar from 'src/utils/useSnackbar';
 
 import IndicatorPublishableCheckbox from './IndicatorPublishableCheckbox';
 import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldTooltips';
+import { getChangedFields, useReportIndicatorsAnalytics } from './useReportIndicatorsAnalytics';
 
 export interface EditAutoCalculatedIndicatorModalProps {
   onClose: () => void;
@@ -42,6 +44,7 @@ export default function EditAutoCalculatedIndicatorModal({
   const pathParams = useParams<{ projectId: string }>();
   const isParticipant = participantProjectId !== undefined;
   const projectId = participantProjectId ?? Number(pathParams.projectId);
+  const { context, trackEvent } = useReportIndicatorsAnalytics(projectId, isParticipant);
 
   const { data: projectResponse } = useGetProjectQuery(projectId);
   const projectName = projectResponse?.project.name ?? '';
@@ -64,15 +67,22 @@ export default function EditAutoCalculatedIndicatorModal({
     }
   }, [updateIndicatorResponse, snackbar, onClose, strings.INDICATOR_SAVED]);
 
-  const save = useCallback(() => {
-    void updateIndicator({
+  const save = useCallback(async () => {
+    const indicator = { ...record, refId: record.refId?.trim() ? record.refId : undefined };
+    const changedFields = getChangedFields(autoCalculatedIndicator, indicator);
+    const result = await updateIndicator({
       projectId,
       indicatorId: autoCalculatedIndicator.indicator,
-      updateProjectAutoCalculatedIndicatorRequestPayload: {
-        indicator: { ...record, refId: record.refId?.trim() ? record.refId : undefined },
-      },
+      updateProjectAutoCalculatedIndicatorRequestPayload: { indicator },
     });
-  }, [projectId, autoCalculatedIndicator.indicator, record, updateIndicator]);
+    if (!('error' in result) && changedFields.length > 0) {
+      trackEvent(MIXPANEL_EVENTS.INDICATOR_UPDATED, {
+        ...context,
+        indicator_type: 'auto_calculated',
+        changed_fields: changedFields,
+      });
+    }
+  }, [projectId, autoCalculatedIndicator, record, updateIndicator, context, trackEvent]);
 
   return (
     <DialogBox
@@ -95,7 +105,7 @@ export default function EditAutoCalculatedIndicatorModal({
           id='save'
           key='button-2'
           label={strings.SAVE}
-          onClick={save}
+          onClick={() => void save()}
         />,
       ]}
     >

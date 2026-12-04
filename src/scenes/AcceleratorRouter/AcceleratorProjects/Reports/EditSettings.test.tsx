@@ -4,13 +4,19 @@ import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import strings from 'src/strings';
 import { mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import EditSettings from './EditSettings';
 
+const { track } = rs.hoisted(() => ({ track: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
+
 it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (%s)', async (mode) => {
+  track.mockClear();
   mockGet('/build-version.txt');
+  mockGet('/api/v1/projects/7', { project: { id: 7, organizationId: 14 } });
   const url = '/api/v1/accelerator/projects/7/reports/configs';
   const config = {
     configId: 1,
@@ -54,6 +60,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(save).toBeDisabled();
   expect(cancel).toBeDisabled();
+  expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED, expect.anything());
   save.click();
   expect(requests).toHaveLength(1);
   release();
@@ -71,4 +78,16 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   }
   expect(requests).toHaveLength(1);
+  if (mode === 'create') {
+    expect(track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED,
+      expect.objectContaining({
+        location: 'console',
+        org_id: 14,
+        changed_fields: ['start_date', 'end_date'],
+      })
+    );
+  } else {
+    expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED, expect.anything());
+  }
 });

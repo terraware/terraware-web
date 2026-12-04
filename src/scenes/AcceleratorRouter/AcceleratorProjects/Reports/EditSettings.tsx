@@ -7,6 +7,7 @@ import { DateTime } from 'luxon';
 import DatePicker from 'src/components/common/DatePicker';
 import TextField from 'src/components/common/Textfield/Textfield';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   ExistingAcceleratorReportConfigPayload,
@@ -17,6 +18,8 @@ import { NewAcceleratorReportConfig } from 'src/types/AcceleratorReport';
 import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
+import { useReportIndicatorsAnalytics } from './useReportIndicatorsAnalytics';
+
 const endDateTheme = (theme: Theme) =>
   createTheme(theme, {
     components: { MuiFormHelperText: { defaultProps: { component: 'div' } } },
@@ -26,15 +29,22 @@ type EditSettingsProps = {
   config?: ExistingAcceleratorReportConfigPayload;
   onClose: () => void;
   projectId: number;
+  isParticipant?: boolean;
 };
 
-export default function EditSettings({ config, onClose, projectId }: EditSettingsProps): JSX.Element {
+export default function EditSettings({
+  config,
+  onClose,
+  projectId,
+  isParticipant = false,
+}: EditSettingsProps): JSX.Element {
   const { strings } = useLocalization();
   const snackbar = useSnackbar();
   const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
   const [updateReportConfig, updateResult] = useUpdateProjectAcceleratorReportConfigMutation();
   const isSaving = createResult.isLoading || updateResult.isLoading;
   const markSubmitted = useTrackModalAbandonment('report_settings_edit', true);
+  const { context, trackEvent } = useReportIndicatorsAnalytics(projectId, isParticipant);
   const [confirmDateChange, setConfirmDateChange] = useState(false);
   const [dateError, setDateError] = useState<string>();
   const [newConfig, , onChange, onChangeCallback] = useForm<NewAcceleratorReportConfig>({
@@ -65,10 +75,29 @@ export default function EditSettings({ config, onClose, projectId }: EditSetting
       }
       snackbar.toastError();
     } else {
+      const changedFields = [
+        (config?.reportingStartDate ?? '') !== newConfig.reportingStartDate && 'start_date',
+        (config?.reportingEndDate ?? '') !== newConfig.reportingEndDate && 'end_date',
+        (config?.logframeUrl ?? '') !== (newConfig.logframeUrl ?? '') && 'logframe_url',
+      ].filter((field) => typeof field === 'string');
+      if (changedFields.length > 0) {
+        trackEvent(MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED, { ...context, changed_fields: changedFields });
+      }
       markSubmitted();
       onClose();
     }
-  }, [config, createReportConfig, markSubmitted, newConfig, onClose, projectId, snackbar, updateReportConfig]);
+  }, [
+    config,
+    createReportConfig,
+    markSubmitted,
+    newConfig,
+    onClose,
+    projectId,
+    snackbar,
+    updateReportConfig,
+    context,
+    trackEvent,
+  ]);
 
   const onSave = useCallback(() => {
     if (

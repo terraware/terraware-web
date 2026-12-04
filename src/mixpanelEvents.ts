@@ -45,6 +45,10 @@ export enum MIXPANEL_EVENTS {
   // --- Reporting & exports ---
   REPORT_VIEWED = 'Report Viewed',
   REPORT_DOWNLOADED = 'Report Downloaded',
+  INDICATORS_TAB_VIEWED = 'Indicators Tab Viewed',
+  INDICATOR_CREATED = 'Indicator Created',
+  INDICATOR_UPDATED = 'Indicator Updated',
+  REPORT_SETTINGS_UPDATED = 'Report Settings Updated',
 
   // --- Accelerator program (top-level CTAs and module interactions) ---
   ACCELERATOR_APPLY_BUTTON_CLICKED = 'Accelerator Apply Button Clicked',
@@ -119,6 +123,14 @@ export type TableViewEventContext = {
 };
 
 export type TableViewSaveSource = 'save_button' | 'menu';
+
+export type ReportIndicatorsEventContext = {
+  location: 'console' | 'forestry_view';
+  project_id: number;
+  org_id?: number;
+  user_id?: number;
+  user_role?: string;
+};
 
 export type SpeciesIntelligenceBannerType = 'set_location' | 'species_added';
 
@@ -237,6 +249,15 @@ export type MixpanelEventPropertyMap = {
     report_type: string;
     format: string;
     row_count?: number;
+  };
+  [MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED]: ReportIndicatorsEventContext;
+  [MIXPANEL_EVENTS.INDICATOR_CREATED]: ReportIndicatorsEventContext;
+  [MIXPANEL_EVENTS.INDICATOR_UPDATED]: ReportIndicatorsEventContext & {
+    indicator_type: 'project_specific' | 'common' | 'auto_calculated';
+    changed_fields: string[];
+  };
+  [MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED]: ReportIndicatorsEventContext & {
+    changed_fields: string[];
   };
   [MIXPANEL_EVENTS.FORM_VALIDATION_FAILED]: {
     form_name: string;

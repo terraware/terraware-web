@@ -4,10 +4,14 @@ import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import strings from 'src/strings';
 import { mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import AddIndicatorModal from './AddIndicatorModal';
+
+const { track } = rs.hoisted(() => ({ track: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
 
 const renderModal = (onClose = () => undefined) =>
   renderWithProviders(<AddIndicatorModal onClose={onClose} />, {
@@ -16,6 +20,7 @@ const renderModal = (onClose = () => undefined) =>
   });
 
 beforeEach(() => {
+  track.mockClear();
   mockGet('/build-version.txt');
   // the indicator fields ask whether the reporting usability improvements are opted into
   mockGet('/api/v1/users/me');
@@ -76,6 +81,18 @@ it.each([
     expect(body.indicator).not.toHaveProperty('active');
   }
   await waitFor(() => expect(onClose).toHaveBeenCalled());
+  if (kind === 'project') {
+    expect(track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.INDICATOR_CREATED,
+      expect.objectContaining({
+        location: 'console',
+        project_id: 7,
+        org_id: 1,
+      })
+    );
+  } else {
+    expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.INDICATOR_CREATED, expect.anything());
+  }
 });
 
 it.each([
@@ -148,6 +165,7 @@ it('blocks cancelling and dismissing while the create request is in flight', asy
   await waitFor(() => expect(cancel).toBeDisabled());
   expect(screen.getByRole('button', { name: strings.ADD_INDICATOR })).toBeDisabled();
   expect(onClose).not.toHaveBeenCalled();
+  expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.INDICATOR_CREATED, expect.anything());
 
   release();
   await waitFor(() => expect(onClose).toHaveBeenCalled());

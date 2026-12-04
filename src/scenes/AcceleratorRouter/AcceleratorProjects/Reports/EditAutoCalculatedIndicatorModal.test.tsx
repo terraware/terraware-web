@@ -1,7 +1,9 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import {
   ProjectAutoCalculatedIndicatorPayload,
   ProjectAutoCalculatedIndicatorSettingsPayload,
@@ -10,6 +12,10 @@ import strings from 'src/strings';
 import { captureRequests, mockGet, renderWithProviders } from 'src/test-utils';
 
 import EditAutoCalculatedIndicatorModal from './EditAutoCalculatedIndicatorModal';
+
+const { track } = rs.hoisted(() => ({ track: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
+beforeEach(() => track.mockClear());
 
 const PROJECT_ID = 7;
 const updateUrl = `/api/v1/indicators/projects/${PROJECT_ID}/autoCalculated/Trees%20Planted`;
@@ -67,6 +73,15 @@ it('saves the other settings when the Ref ID is blank', async () => {
     indicator: ProjectAutoCalculatedIndicatorSettingsPayload;
   };
   expect(saved.notes).toBe('Checked with the field team');
+  await waitFor(() =>
+    expect(track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.INDICATOR_UPDATED,
+      expect.objectContaining({
+        indicator_type: 'auto_calculated',
+        changed_fields: ['notes'],
+      })
+    )
+  );
   expect(saved.refId).toBeUndefined();
 });
 

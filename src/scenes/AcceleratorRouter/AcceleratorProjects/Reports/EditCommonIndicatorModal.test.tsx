@@ -1,12 +1,18 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { ExistingCommonIndicatorPayload } from 'src/queries/generated/indicators';
 import strings from 'src/strings';
 import { captureRequests, mockGet, renderWithProviders } from 'src/test-utils';
 
 import EditCommonIndicatorModal from './EditCommonIndicatorModal';
+
+const { track } = rs.hoisted(() => ({ track: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
+beforeEach(() => track.mockClear());
 
 const PROJECT_ID = 7;
 
@@ -98,6 +104,15 @@ it('saves a project-level-only edit without confirming', async () => {
 
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(screen.queryByText(strings.THIS_CHANGE_APPLIES_TO_ALL_PROJECTS)).toBeNull();
+  await waitFor(() =>
+    expect(track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.INDICATOR_UPDATED,
+      expect.objectContaining({
+        indicator_type: 'common',
+        changed_fields: ['notes'],
+      })
+    )
+  );
 });
 
 it('confirms before saving a shared-field edit, naming each changed field', async () => {
