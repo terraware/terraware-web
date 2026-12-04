@@ -17,6 +17,7 @@ export type ReportPrintProps = {
    */
   indicators: ProgressIndicator[];
   isConsoleView?: boolean;
+  nonPartner?: boolean;
   onClose: () => void;
   projectName?: string;
   report?: AcceleratorReportPayload | PublishedReportPayload;
@@ -27,6 +28,7 @@ const ReportPrint = ({
   funderReportView,
   indicators,
   isConsoleView,
+  nonPartner,
   onClose,
   projectName,
   report,
@@ -47,6 +49,7 @@ const ReportPrint = ({
           funderReportView={funderReportView}
           indicators={indicators}
           isConsoleView={isConsoleView}
+          nonPartner={nonPartner}
           projectId={report.projectId}
           projectName={projectName}
           report={report}

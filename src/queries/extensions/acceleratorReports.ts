@@ -153,6 +153,12 @@ api.enhanceEndpoints({
     submitOneAcceleratorReport: {
       invalidatesTags: (_results, _error, reportId) => [acceleratorReportTag(reportId)],
     },
+    markComplete: {
+      invalidatesTags: (result, _error, reportId) => (result ? [acceleratorReportTag(reportId)] : []),
+    },
+    markIncomplete: {
+      invalidatesTags: (result, _error, reportId) => (result ? [acceleratorReportTag(reportId)] : []),
+    },
 
     publishAcceleratorReport: {
       invalidatesTags: (_results, _error, args) => [

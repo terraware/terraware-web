@@ -18,17 +18,23 @@ import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useLocalization } from 'src/providers';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
+import { Project } from 'src/types/Project';
 import useSnackbar from 'src/utils/useSnackbar';
 
-const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: number[] }): JSX.Element => {
+import { canEditReport, isReportingPartner } from './useReportingProjects';
+
+const AcceleratorReportEditV2 = ({ projects }: { projects?: Project[] }): JSX.Element => {
   const theme = useTheme();
   const { strings } = useLocalization();
   const pathParams = useParams<{ reportId: string }>();
   const reportId = Number(pathParams.reportId);
 
   const { report: requestedReport } = useOneAcceleratorReport(reportId);
-  const ineligible = requestedReport && eligibleProjectIds && !eligibleProjectIds.includes(requestedReport.projectId);
+  const project = projects?.find(({ id }) => id === requestedReport?.projectId);
+  const ineligible = requestedReport && projects && !project;
   const report = ineligible ? undefined : requestedReport;
+  const nonPartner = !!project && !isReportingPartner(project.phase);
+  const editable = canEditReport(report?.status, nonPartner);
 
   const { goToAcceleratorReport } = useNavigateTo();
   const snackbar = useSnackbar();
@@ -41,12 +47,11 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
     goToAcceleratorReport(reportId);
   }, [goToAcceleratorReport, remember, reportId]);
 
-  // the form is reachable by typing the path, and a report stops being editable once it is submitted
   useEffect(() => {
-    if (report && report.status !== 'Not Submitted' && report.status !== 'Needs Update') {
+    if (report && !editable) {
       goToReport();
     }
-  }, [goToReport, report]);
+  }, [editable, goToReport, report]);
 
   const [edits, setEdits] = useState<Partial<AcceleratorReportPayload>>({});
   const [validate, setValidate] = useState(false);
@@ -59,7 +64,7 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
   );
 
   const onSave = useCallback(() => {
-    if (!record) {
+    if (!editable || !record) {
       return;
     }
 
@@ -76,7 +81,7 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
     }
 
     void updateReportValues(toUpdateReportValuesPayload(record));
-  }, [record, updateReportValues]);
+  }, [editable, record, updateReportValues]);
 
   useEffect(() => {
     if (updateReportValuesResponse.isError) {
@@ -103,7 +108,7 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
         />
 
         <Button
-          disabled={isLoading}
+          disabled={!editable || isLoading}
           id='saveEditAcceleratorReport'
           label={strings.SAVE}
           onClick={onSave}
@@ -111,7 +116,7 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
         />
       </Box>
     ),
-    [goToReport, isLoading, onSave, strings, theme]
+    [editable, goToReport, isLoading, onSave, strings, theme]
   );
 
   return ineligible ? (
@@ -129,10 +134,12 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
           >
             <Typography sx={REPORT_TITLE_STYLE}>{report ? getReportName(report) : ''}</Typography>
 
-            {report && <AcceleratorReportStatusBadge status={report.status} />}
+            {report && <AcceleratorReportStatusBadge status={report.status} nonPartner={nonPartner} />}
           </Box>
 
-          {record && <ReportEditFields onChangeCallback={onChangeCallback} record={record} validate={validate} />}
+          {editable && record && (
+            <ReportEditFields onChangeCallback={onChangeCallback} record={record} validate={validate} />
+          )}
         </Card>
       </Box>
     </Page>

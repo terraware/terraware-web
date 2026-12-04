@@ -6,12 +6,18 @@ import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 
 export type AcceleratorReportPrintProps = {
+  nonPartner?: boolean;
   onClose: () => void;
   projectName?: string;
   reportId: number;
 };
 
-const AcceleratorReportPrint = ({ onClose, projectName, reportId }: AcceleratorReportPrintProps): JSX.Element => {
+const AcceleratorReportPrint = ({
+  nonPartner,
+  onClose,
+  projectName,
+  reportId,
+}: AcceleratorReportPrintProps): JSX.Element => {
   const { report } = useOneAcceleratorReport(reportId);
   // the same working report prints for Console and for the project, and only Console reads the notes
   const { isAcceleratorRoute } = useAcceleratorConsole();
@@ -22,6 +28,7 @@ const AcceleratorReportPrint = ({ onClose, projectName, reportId }: AcceleratorR
     <ReportPrint
       indicators={indicators}
       isConsoleView={isAcceleratorRoute}
+      nonPartner={nonPartner}
       onClose={onClose}
       projectName={projectName}
       report={report}

@@ -3,10 +3,18 @@ import { Route, Routes, useLocation } from 'react-router';
 
 import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
 
 import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
-import { buildOrganization, captureRequests, mockGet, renderWithProviders } from 'src/test-utils';
+import {
+  buildAcceleratorReport,
+  buildOrganization,
+  captureRequests,
+  mockGet,
+  renderWithProviders,
+} from 'src/test-utils';
+import { server } from 'src/test-utils/msw/server';
 import { Project } from 'src/types/Project';
 
 import AcceleratorReportsRouter from '.';
@@ -217,6 +225,53 @@ it('shows date-only settings for an Application project and preserves its saved 
       logframeUrl: 'https://example.org/logframe',
     },
   });
+});
+
+it('completes and reopens a non-partner report without locking its editor', async () => {
+  using resizeObserver = rs.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = rs.fn();
+      disconnect = rs.fn();
+    }
+  );
+  void resizeObserver;
+  let report = buildAcceleratorReport({ projectId: project.id, highlights: 'This quarter', status: 'Needs Update' });
+  const reportPath = `/api/v1/accelerator/reports/${report.id}`;
+  const route = `/reports/${report.id}`;
+  server.use(
+    http.get(reportsPath, () => HttpResponse.json({ reports: [report] })),
+    http.get(reportPath, () => HttpResponse.json({ report })),
+    http.post(`${reportPath}/markComplete`, () => {
+      report = { ...report, status: 'Submitted' };
+      return HttpResponse.json({ status: 'ok' });
+    }),
+    http.post(`${reportPath}/markIncomplete`, () => {
+      report = { ...report, status: 'Not Submitted' };
+      return HttpResponse.json({ status: 'ok' });
+    })
+  );
+  const { user } = renderReports(route, [
+    { ...project, id: project.id + 1 },
+    { ...project, phase: 'Application' },
+  ]);
+
+  expect(await screen.findByText(strings.NOT_COMPLETE)).toBeVisible();
+  expect(screen.queryByRole('button', { name: strings.SUBMIT_FOR_APPROVAL })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: strings.MARK_COMPLETE }));
+  expect(await screen.findByText(strings.COMPLETE)).toBeVisible();
+  expect(screen.queryByRole('button', { name: strings.MARK_COMPLETE })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: strings.EDIT }));
+  expect(await screen.findByDisplayValue('This quarter')).toBeVisible();
+  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`${route}/edit`);
+  await user.click(screen.getByRole('button', { name: strings.CANCEL }));
+
+  await screen.findByText(strings.COMPLETE);
+  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+  await user.click(screen.getByText(strings.MARK_NOT_COMPLETE));
+  expect(await screen.findByText(strings.NOT_COMPLETE)).toBeVisible();
+  expect(screen.getByRole('button', { name: strings.MARK_COMPLETE })).toBeEnabled();
 });
 
 it('lets a mixed organization switch from a partner project to a non-partner project', async () => {

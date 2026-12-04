@@ -153,19 +153,20 @@ export const unpublishedPropertyList = (unpublishedProperties: string[], strings
 export const acceleratorReportStatusLabel = (
   status: AcceleratorReportStatus | undefined,
   strings: ILocalizedStrings,
-  isConsoleView?: boolean
+  isConsoleView?: boolean,
+  nonPartner?: boolean
 ): string => {
   switch (status) {
     case 'Approved':
       return strings.APPROVED;
     case 'Needs Update':
-      return isConsoleView ? strings.UPDATE_REQUESTED : strings.UPDATE_NEEDED;
+      return nonPartner ? strings.NOT_COMPLETE : isConsoleView ? strings.UPDATE_REQUESTED : strings.UPDATE_NEEDED;
     case 'Not Needed':
       return strings.NOT_NEEDED;
     case 'Not Submitted':
-      return strings.NOT_SUBMITTED;
+      return nonPartner ? strings.NOT_COMPLETE : strings.NOT_SUBMITTED;
     case 'Submitted':
-      return strings.SUBMITTED;
+      return nonPartner ? strings.COMPLETE : strings.SUBMITTED;
     default:
       return '';
   }

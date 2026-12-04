@@ -7,16 +7,27 @@ import { useLocalization } from 'src/providers';
 
 export type ReportExportMenuProps = {
   disabled?: boolean;
+  markIncompleteDisabled?: boolean;
   /** each action is left out of the menu unless the view supports it */
   onExport?: () => void;
+  onMarkIncomplete?: () => void;
   onPrint?: () => void;
 };
 
-const ReportExportMenu = ({ disabled, onExport, onPrint }: ReportExportMenuProps): JSX.Element => {
+const ReportExportMenu = ({
+  disabled,
+  markIncompleteDisabled,
+  onExport,
+  onMarkIncomplete,
+  onPrint,
+}: ReportExportMenuProps): JSX.Element => {
   const { strings } = useLocalization();
 
   const optionItems = useMemo(
     (): DropdownItem[] => [
+      ...(onMarkIncomplete
+        ? [{ disabled: disabled || markIncompleteDisabled, label: strings.MARK_NOT_COMPLETE, value: 'markIncomplete' }]
+        : []),
       ...(onExport
         ? [
             {
@@ -36,7 +47,7 @@ const ReportExportMenu = ({ disabled, onExport, onPrint }: ReportExportMenuProps
           ]
         : []),
     ],
-    [disabled, onExport, onPrint, strings]
+    [disabled, markIncompleteDisabled, onExport, onMarkIncomplete, onPrint, strings]
   );
 
   const onOptionItemClick = useCallback(
@@ -45,9 +56,11 @@ const ReportExportMenu = ({ disabled, onExport, onPrint }: ReportExportMenuProps
         onExport?.();
       } else if (optionItem.value === 'print') {
         onPrint?.();
+      } else if (optionItem.value === 'markIncomplete') {
+        onMarkIncomplete?.();
       }
     },
-    [onExport, onPrint]
+    [onExport, onMarkIncomplete, onPrint]
   );
 
   return (
