@@ -14,6 +14,10 @@ import ProjectHealthBar from 'src/components/AcceleratorReports/ProjectHealthBar
 import QuarterlyHighlightsBox from 'src/components/AcceleratorReports/QuarterlyHighlightsBox';
 import ReportDropdown, { ReportOption } from 'src/components/AcceleratorReports/ReportDropdown';
 import ReportEmptyState from 'src/components/AcceleratorReports/ReportEmptyState';
+import {
+  ReportExportActions,
+  ReportExportBanner,
+} from 'src/components/AcceleratorReports/ReportExportSelectionControls';
 import ReportMessages from 'src/components/AcceleratorReports/ReportMessages';
 import { getReportName } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
@@ -28,6 +32,7 @@ import { useListPublishedReportsQuery } from 'src/queries/generated/publishedRep
 import useStateLocation, { getLocation } from 'src/utils/useStateLocation';
 
 import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
+import { useConsoleReportExport } from './ConsoleReportExport';
 import ReportInternalComment from './ReportInternalComment';
 import useResolvedReportId from './useResolvedReportId';
 
@@ -47,6 +52,7 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
 
   const location = useStateLocation();
   const { acceleratorProject } = useAcceleratorProjectData();
+  const exporting = useConsoleReportExport();
 
   const projectId = Number(pathParams.projectId);
   const currentReportId = onSelectReport ? selectedReportId : Number(pathParams.reportId) || undefined;
@@ -143,7 +149,21 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
         <>
           <Box marginBottom={theme.spacing(3)} {...{ [SCROLL_ANCHOR]: 'reportTitle' }}>
             <Box alignItems='center' display='flex' justifyContent='space-between'>
-              <ReportDropdown onChange={selectReport} reports={reports} selectedReportId={resolvedReportId} />
+              {exporting?.selection && selectedReport ? (
+                <>
+                  <Typography fontSize='24px' fontWeight={600}>
+                    {getReportName(selectedReport)}
+                  </Typography>
+                  <ReportExportActions
+                    disabled={!exporting.selection.sections.size}
+                    onCancel={exporting.cancelSelection}
+                    onCsv={exporting.exportCsv}
+                    onPrint={exporting.startPrinting}
+                  />
+                </>
+              ) : (
+                <ReportDropdown onChange={selectReport} reports={reports} selectedReportId={resolvedReportId} />
+              )}
             </Box>
 
             {lastPublished && (
@@ -152,6 +172,10 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
               </Typography>
             )}
           </Box>
+
+          {exporting?.selection && (
+            <ReportExportBanner onSelectAll={exporting.selectAll} onClearAll={exporting.clearAll} />
+          )}
 
           {resolvedReportId !== undefined && <ReportMessages isConsoleView reportId={resolvedReportId} />}
 

@@ -7,6 +7,7 @@ import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization } from 'src/providers';
 
 import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
+import { ConsoleReportExportProvider } from './ConsoleReportExport';
 import ReportActions from './ReportActions';
 import ReportsContent, { ReportsSegment, SEGMENT_PATHS } from './ReportsContent';
 import useResolvedReportId from './useResolvedReportId';
@@ -47,21 +48,23 @@ const ReportsSegmentedView = ({ tab }: ReportsSegmentedViewProps) => {
   );
 
   return (
-    <Page
-      hierarchicalCrumbs={false}
-      crumbs={pageCrumbs}
-      rightComponent={
-        segment === 'reports' && resolvedReportId !== undefined ? (
-          <ReportActions projectId={projectId} reportId={resolvedReportId} />
-        ) : undefined
-      }
-      rightComponentGridSize={6}
-      stickyHeader
-      title={strings.REPORTS}
-      titleStyle={{ paddingTop: '16px' }}
-    >
-      <ReportsContent onChangeSegment={onChangeSegment} segment={segment} />
-    </Page>
+    <ConsoleReportExportProvider reportId={segment === 'reports' ? resolvedReportId : undefined}>
+      <Page
+        hierarchicalCrumbs={false}
+        crumbs={pageCrumbs}
+        rightComponent={
+          segment === 'reports' && resolvedReportId !== undefined ? (
+            <ReportActions projectId={projectId} reportId={resolvedReportId} />
+          ) : undefined
+        }
+        rightComponentGridSize={6}
+        stickyHeader
+        title={strings.REPORTS}
+        titleStyle={{ paddingTop: '16px' }}
+      >
+        <ReportsContent onChangeSegment={onChangeSegment} segment={segment} />
+      </Page>
+    </ConsoleReportExportProvider>
   );
 };
 

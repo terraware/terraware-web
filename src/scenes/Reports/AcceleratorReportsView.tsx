@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, useTheme } from '@mui/material';
@@ -6,17 +6,15 @@ import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';
 import Tabs from '@terraware/web-components/components/Tabs';
 
-import AcceleratorReportPrint from 'src/components/AcceleratorReports/AcceleratorReportPrint';
 import AcceleratorReportTargetsTable from 'src/components/AcceleratorReports/AcceleratorReportTargetsTable';
 import { ReportExportContext } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import ReportExportMenu from 'src/components/AcceleratorReports/ReportExportMenu';
+import { ReportExportActions } from 'src/components/AcceleratorReports/ReportExportSelectionControls';
+import ReportPrint from 'src/components/AcceleratorReports/ReportPrint';
 import { ReportExportSelection } from 'src/components/AcceleratorReports/reportExportSelection';
 import useExportReportCsv from 'src/components/AcceleratorReports/useExportReportCsv';
-import {
-  getReportPartnerStatus,
-  useReportExportAnalytics,
-} from 'src/components/AcceleratorReports/useReportExportAnalytics';
-import { useReportExportSelection } from 'src/components/AcceleratorReports/useReportExportSelection';
+import { useReportExport } from 'src/components/AcceleratorReports/useReportExport';
+import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
 import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import Page from 'src/components/Page';
 import PageHeaderProjectFilter from 'src/components/PageHeader/PageHeaderProjectFilter';
@@ -60,83 +58,51 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
   );
   const reportProject = participantProject ?? reportProjectData?.project;
   const indicators = useMemo(() => getProgressIndicators(report), [report]);
-  const { trackExport, trackSelectionStarted } = useReportExportAnalytics(
+  const [projectFilter, setProjectFilter] = useState<{ projectId?: number | string }>({});
+  const onCsv = useCallback(
+    (csvSelection?: ReportExportSelection) => {
+      if (selectedReportId !== undefined) {
+        void exportAcceleratorReport({
+          projectName: currentAcceleratorProject?.name,
+          reportId: selectedReportId,
+          selection: csvSelection,
+        });
+      }
+    },
+    [currentAcceleratorProject?.name, exportAcceleratorReport, selectedReportId]
+  );
+  const {
+    beginSelection,
+    cancelSelection,
+    clearAll,
+    exportContext,
+    exportCsv,
+    printing,
+    selectAll,
+    selection,
+    startPrinting,
+    stopPrinting,
+  } = useReportExport(
     'forestry_view',
     report,
-    indicators.length,
+    indicators,
+    selectedReportId,
     reportProject?.organizationId ?? selectedOrganization?.id,
+    onCsv,
     getReportPartnerStatus(reportProject)
   );
-  const { cancelSelection, clearAll, exportContext, selectAll, selection } = useReportExportSelection(
-    report,
-    indicators,
-    selectedReportId
-  );
-
-  const [projectFilter, setProjectFilter] = useState<{ projectId?: number | string }>({});
-  const nextPrintRequestId = useRef(0);
-  const [printing, setPrinting] = useState<{
-    requestId: number;
-    reportId: number;
-    selection?: ReportExportSelection;
-  }>();
-  const beginSelection = useCallback(() => {
-    trackSelectionStarted();
-    selectAll();
-  }, [selectAll, trackSelectionStarted]);
-
-  const startPrinting = useCallback(() => {
-    if (selectedReportId !== undefined) {
-      setPrinting({ requestId: ++nextPrintRequestId.current, reportId: selectedReportId, selection });
-      trackExport('pdf', selection);
-      cancelSelection();
-    }
-  }, [cancelSelection, selectedReportId, selection, trackExport]);
-  const stopPrinting = useCallback(
-    () => setPrinting((request) => (request?.requestId === printing?.requestId ? undefined : request)),
-    [printing?.requestId]
-  );
-
-  const exportCsv = useCallback(() => {
-    if (selectedReportId !== undefined) {
-      void exportAcceleratorReport({
-        projectName: currentAcceleratorProject?.name,
-        reportId: selectedReportId,
-        selection,
-      });
-      trackExport('csv', selection);
-      cancelSelection();
-    }
-  }, [
-    cancelSelection,
-    currentAcceleratorProject?.name,
-    exportAcceleratorReport,
-    selectedReportId,
-    selection,
-    trackExport,
-  ]);
 
   const exportActions = useMemo(
     () =>
       selection && (
-        <Box display='flex' flexWrap='wrap' gap={1} justifyContent='flex-end'>
-          <Button label={strings.CANCEL} onClick={cancelSelection} priority='secondary' size='medium' />
-          <Button
-            disabled={!selection.sections.size}
-            label={strings.EXPORT_CSV}
-            onClick={exportCsv}
-            priority='secondary'
-            size='medium'
-          />
-          <Button
-            disabled={!selection.sections.size}
-            label={strings.PRINT_REPORT}
-            onClick={startPrinting}
-            size='medium'
-          />
-        </Box>
+        <ReportExportActions
+          disabled={!selection.sections.size}
+          onCancel={cancelSelection}
+          onCsv={exportCsv}
+          onPrint={startPrinting}
+        />
       ),
-    [selection, cancelSelection, exportCsv, startPrinting, strings]
+    [cancelSelection, exportCsv, selection, startPrinting]
   );
 
   const activeTab = tab ?? 'reports';
@@ -258,11 +224,12 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
       title={strings.REPORTS}
     >
       {printing && (
-        <AcceleratorReportPrint
-          key={printing.requestId}
+        <ReportPrint
+          key={printing.id}
+          indicators={printing.indicators}
           onClose={stopPrinting}
           projectName={currentAcceleratorProject?.name}
-          reportId={printing.reportId}
+          report={printing.report}
           selection={printing.selection}
         />
       )}

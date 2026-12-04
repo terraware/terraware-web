@@ -2,8 +2,6 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 
 import { DropdownItem } from '@terraware/web-components';
 
-import AcceleratorReportPrint from 'src/components/AcceleratorReports/AcceleratorReportPrint';
-import useExportReportCsv from 'src/components/AcceleratorReports/useExportReportCsv';
 import OptionsMenu from 'src/components/common/OptionsMenu';
 import { APP_PATHS } from 'src/constants';
 import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
@@ -13,7 +11,7 @@ import { useLocalization, useUser } from 'src/providers';
 import { useListPublishedReportsQuery } from 'src/queries/generated/publishedReports';
 import useSnackbar from 'src/utils/useSnackbar';
 
-import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
+import { useConsoleReportExport } from './ConsoleReportExport';
 import PublishModal from './PublishModal';
 
 type ReportOptionsMenuProps = {
@@ -26,15 +24,11 @@ const ReportOptionsMenu = ({ projectId, reportId }: ReportOptionsMenuProps): JSX
   const { isAllowed } = useUser();
   const navigate = useSyncNavigate();
   const snackbar = useSnackbar();
-  const { acceleratorProject, project } = useAcceleratorProjectData();
-  const { exportAcceleratorReport } = useExportReportCsv();
+  const { beginSelection, exportCsv, startPrinting } = useConsoleReportExport()!;
 
   const canPublish = isAllowed('PUBLISH_REPORTS');
 
   const [showPublishModal, setShowPublishModal] = useState(false);
-  const [printing, setPrinting] = useState(false);
-
-  const projectName = acceleratorProject?.dealName || project?.name;
 
   const { report } = useOneAcceleratorReport(reportId);
 
@@ -81,15 +75,22 @@ const ReportOptionsMenu = ({ projectId, reportId }: ReportOptionsMenuProps): JSX
         value: 'published',
       },
       {
+        disabled: !report,
         label: strings.EXPORT_CSV,
         value: 'exportCsv',
       },
       {
+        disabled: !report,
         label: strings.PRINT_REPORT,
         value: 'print',
       },
+      {
+        disabled: !report,
+        label: strings.SELECT_WHAT_TO_EXPORT,
+        value: 'select',
+      },
     ],
-    [canPublish, isLoading, isPublished, report?.status, strings]
+    [canPublish, isLoading, isPublished, report, strings]
   );
 
   const onOptionItemClick = useCallback(
@@ -101,19 +102,19 @@ const ReportOptionsMenu = ({ projectId, reportId }: ReportOptionsMenuProps): JSX
           `${APP_PATHS.ACCELERATOR_PROJECT_REPORTS.replace(':projectId', `${projectId}`)}/${reportId}/published`
         );
       } else if (optionItem.value === 'exportCsv') {
-        void exportAcceleratorReport({ projectName, reportId });
+        exportCsv();
       } else if (optionItem.value === 'print') {
-        setPrinting(true);
+        startPrinting();
+      } else if (optionItem.value === 'select') {
+        beginSelection();
       } else if (optionItem.value === 'publish') {
         setShowPublishModal(true);
       }
     },
-    [exportAcceleratorReport, navigate, projectId, projectName, reportId]
+    [beginSelection, exportCsv, navigate, projectId, reportId, startPrinting]
   );
 
   const closePublishModal = useCallback(() => setShowPublishModal(false), []);
-
-  const stopPrinting = useCallback(() => setPrinting(false), []);
 
   const publish = useCallback(() => void publishReport(), [publishReport]);
 
@@ -122,8 +123,6 @@ const ReportOptionsMenu = ({ projectId, reportId }: ReportOptionsMenuProps): JSX
       {showPublishModal && (
         <PublishModal disabled={publishReportResponse.isLoading} onClose={closePublishModal} onSubmit={publish} />
       )}
-
-      {printing && <AcceleratorReportPrint onClose={stopPrinting} projectName={projectName} reportId={reportId} />}
 
       <OptionsMenu
         onOptionItemClick={onOptionItemClick}
