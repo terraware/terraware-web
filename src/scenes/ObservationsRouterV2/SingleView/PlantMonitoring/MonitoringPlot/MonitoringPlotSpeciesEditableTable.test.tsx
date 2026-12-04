@@ -1,15 +1,20 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
+import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildUser, mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import MonitoringPlotSpeciesEditableTable from './MonitoringPlotSpeciesEditableTable';
 
+rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
+
 beforeEach(() => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
 });
@@ -128,8 +133,9 @@ const setup = ({ gateFirstUpdate = false, failFirstUpdate = false } = {}) => {
 };
 
 describe('MonitoringPlotSpeciesEditableTable', () => {
-  it('adds a species with the counts entered in the inline row', async () => {
-    const { user, requests, openSpeciesList, pickSpecies } = setup();
+  it.each([false, true])('adds a species and closes the draft before saving (V2: %s)', async (flag) => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+    const { user, requests, openSpeciesList, pickSpecies, releaseFirstUpdate } = setup({ gateFirstUpdate: true });
 
     await user.click(await screen.findByRole('button', { name: strings.ADD_SPECIES }));
     await openSpeciesList(screen.getByPlaceholderText(strings.SEARCH_SPECIES));
@@ -143,6 +149,8 @@ describe('MonitoringPlotSpeciesEditableTable', () => {
 
     await user.click(screen.getByRole('button', { name: strings.ADD_SPECIES }));
     await waitFor(() => expect(requests).toHaveLength(1));
+    expect(screen.queryByPlaceholderText(strings.SEARCH_SPECIES)).not.toBeInTheDocument();
+    releaseFirstUpdate();
     expect(await requests[0].json()).toEqual({
       updates: [
         {

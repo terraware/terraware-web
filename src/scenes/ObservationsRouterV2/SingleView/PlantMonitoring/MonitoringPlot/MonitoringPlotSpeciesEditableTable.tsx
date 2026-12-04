@@ -2,7 +2,13 @@ import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, IconButton, TextField, useTheme } from '@mui/material';
-import { Button, EditableTableColumn, EditableTableEditContext, Icon } from '@terraware/web-components';
+import {
+  Button,
+  EditableTableColumn,
+  EditableTableColumnV2,
+  EditableTableEditContext,
+  Icon,
+} from '@terraware/web-components';
 import { MRT_Row, MRT_TableInstance, createRow } from 'material-react-table';
 
 import EditableTable from 'src/components/common/EditableTable';
@@ -30,6 +36,8 @@ const REMOVE_BUTTON_CLASS = 'monitoringPlotSpeciesRemove';
 type CountFieldId = 'totalExisting' | 'totalLive' | 'totalDead';
 
 type SpeciesEditContext = EditableTableEditContext<ObservationSpeciesResults> & { row: { id: string } };
+type SpeciesColumn = EditableTableColumn<ObservationSpeciesResults> &
+  Pick<EditableTableColumnV2<ObservationSpeciesResults>, 'renderDraftCell'>;
 
 /** A species being added. Counts stay as strings so a half-typed value isn't coerced to 0. */
 type DraftSpecies = {
@@ -237,24 +245,26 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
     return values.some((value) => Number(value) > 0);
   }, [draft, draftCountFields]);
 
-  const startAdding = useCallback((table: MRT_TableInstance<ObservationSpeciesResults>) => {
+  const startAdding = useCallback((table?: MRT_TableInstance<ObservationSpeciesResults>) => {
     setDraft({});
-    table.setCreatingRow(createRow(table));
+    if (table) {
+      table.setCreatingRow(createRow(table));
+    }
   }, []);
 
-  const cancelAdding = useCallback((table: MRT_TableInstance<ObservationSpeciesResults>) => {
+  const cancelAdding = useCallback((table?: MRT_TableInstance<ObservationSpeciesResults>) => {
     setDraft(undefined);
-    table.setCreatingRow(null);
+    table?.setCreatingRow(null);
   }, []);
 
   const submitAdding = useCallback(
-    async (table: MRT_TableInstance<ObservationSpeciesResults>) => {
+    async (table?: MRT_TableInstance<ObservationSpeciesResults>) => {
       const species = draft?.species;
       if (!species || !isDraftValid) {
         return;
       }
       setDraft(undefined);
-      table.setCreatingRow(null);
+      table?.setCreatingRow(null);
       await updateObservation([
         {
           type: 'MonitoringSpecies',
@@ -271,15 +281,22 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
     [clearOptimisticValues, draft, isDraftValid, updateObservation]
   );
 
+  const renderDraftSpecies = useCallback(
+    () => (
+      <SpeciesSearchSelect
+        excludedSpeciesIds={recordedSpeciesIds}
+        id='addSpeciesName'
+        onChange={(species) => setDraft((previous) => ({ ...previous, species }))}
+        placeholder={strings.SEARCH_SPECIES}
+      />
+    ),
+    [recordedSpeciesIds, strings.SEARCH_SPECIES]
+  );
+
   const SpeciesCellEditor = useCallback(
     ({ row, cancel }: SpeciesEditContext) =>
       row.id === DRAFT_ROW_ID ? (
-        <SpeciesSearchSelect
-          excludedSpeciesIds={recordedSpeciesIds}
-          id='addSpeciesName'
-          onChange={(species) => setDraft((previous) => ({ ...previous, species }))}
-          placeholder={strings.SEARCH_SPECIES}
-        />
+        renderDraftSpecies()
       ) : (
         <SpeciesSearchSelect
           excludedSpeciesIds={recordedSpeciesIds}
@@ -294,23 +311,30 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
           placeholder={row.original.speciesScientificName}
         />
       ),
-    [recordedSpeciesIds, strings.SEARCH_SPECIES]
+    [recordedSpeciesIds, renderDraftSpecies]
+  );
+
+  const renderDraftCount = useCallback(
+    (fieldId: CountFieldId) => (
+      <TextField
+        fullWidth
+        id={`add-${fieldId}`}
+        inputProps={{ min: 0 }}
+        onChange={(event) => setDraft((previous) => ({ ...previous, [fieldId]: event.target.value }))}
+        placeholder={strings.REQUIRED}
+        size='small'
+        type='number'
+        value={draft?.[fieldId] ?? ''}
+      />
+    ),
+    [draft, strings.REQUIRED]
   );
 
   const countCellEditor = useCallback(
     (fieldId: CountFieldId) => {
       const CountCellEditor = ({ cell, row, save, cancel, isSaving }: SpeciesEditContext) =>
         row.id === DRAFT_ROW_ID ? (
-          <TextField
-            fullWidth
-            id={`add-${fieldId}`}
-            inputProps={{ min: 0 }}
-            onChange={(event) => setDraft((previous) => ({ ...previous, [fieldId]: event.target.value }))}
-            placeholder={strings.REQUIRED}
-            size='small'
-            type='number'
-            value={draft?.[fieldId] ?? ''}
-          />
+          renderDraftCount(fieldId)
         ) : (
           <TextField
             autoFocus
@@ -339,11 +363,11 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
         );
       return CountCellEditor;
     },
-    [draft, strings.REQUIRED]
+    [renderDraftCount]
   );
 
   const RemoveCell = useCallback(
-    ({ row }: { row: MRT_Row<ObservationSpeciesResults> }) =>
+    ({ row }: { row: { id: string; original: ObservationSpeciesResults } }) =>
       row.id === DRAFT_ROW_ID ? null : (
         <IconButton
           aria-label={strings.formatString(strings.REMOVE_SPECIES_NAMED, row.original.speciesScientificName) as string}
@@ -357,12 +381,13 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
     [strings, theme.palette.TwClrIcn]
   );
 
-  const columns = useMemo<EditableTableColumn<ObservationSpeciesResults>[]>(
+  const columns = useMemo<SpeciesColumn[]>(
     () => [
       {
         id: 'speciesScientificName',
         accessorKey: 'speciesScientificName',
         header: strings.SPECIES,
+        renderDraftCell: renderDraftSpecies,
         editConfig: {
           editVariant: 'custom',
           customEditComponent: SpeciesCellEditor,
@@ -374,18 +399,20 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
               id: 'totalExisting',
               accessorKey: 'totalExisting' as keyof ObservationSpeciesResults,
               header: strings.PREEXISTING,
+              renderDraftCell: () => renderDraftCount('totalExisting'),
               editConfig: {
                 editVariant: 'custom' as const,
                 customEditComponent: countCellEditor('totalExisting'),
                 onSave: (row, value) => saveSpeciesCount('totalExisting', row, value),
               },
-            } as EditableTableColumn<ObservationSpeciesResults>,
+            } as SpeciesColumn,
           ]
         : []),
       {
         id: 'totalLive',
         accessorKey: 'totalLive',
         header: strings.LIVE_PLANTS,
+        renderDraftCell: () => renderDraftCount('totalLive'),
         editConfig: {
           editVariant: 'custom',
           customEditComponent: countCellEditor('totalLive'),
@@ -396,11 +423,21 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
         id: 'totalDead',
         accessorKey: 'totalDead',
         header: strings.DEAD_PLANTS,
+        renderDraftCell: () => renderDraftCount('totalDead'),
         editConfig: {
           editVariant: 'custom',
           customEditComponent: countCellEditor('totalDead'),
           onSave: (row, value) => saveSpeciesCount('totalDead', row, value),
         },
+      },
+      {
+        id: 'mrt-row-actions',
+        header: '',
+        size: 60,
+        enableEditing: false,
+        enableSorting: false,
+        enableHiding: false,
+        Cell: ({ row }) => <RemoveCell row={{ ...row, id: getRowKey(row.original) }} />,
       },
     ],
     [
@@ -411,6 +448,9 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
       isAdHoc,
       SpeciesCellEditor,
       countCellEditor,
+      renderDraftSpecies,
+      renderDraftCount,
+      RemoveCell,
       saveSpeciesCount,
     ]
   );
@@ -427,13 +467,13 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
   );
 
   const renderAddSpeciesActions = useCallback(
-    ({ table }: { table: MRT_TableInstance<ObservationSpeciesResults> }) =>
+    (onStart: () => void, onCancel: () => void, onSave: () => void) =>
       draft === undefined ? (
         <Button
           icon='iconAdd'
           id='addSpecies'
           label={strings.ADD_SPECIES}
-          onClick={() => startAdding(table)}
+          onClick={onStart}
           priority='ghost'
           type='productive'
         />
@@ -442,7 +482,7 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
           <Button
             id='cancelAddSpecies'
             label={strings.CANCEL}
-            onClick={() => cancelAdding(table)}
+            onClick={onCancel}
             priority='secondary'
             size='medium'
             type='passive'
@@ -451,12 +491,12 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
             disabled={!isDraftValid}
             id='confirmAddSpecies'
             label={strings.ADD_SPECIES}
-            onClick={() => void submitAdding(table)}
+            onClick={onSave}
             size='medium'
           />
         </Box>
       ),
-    [cancelAdding, draft, isDraftValid, startAdding, strings.ADD_SPECIES, strings.CANCEL, submitAdding]
+    [draft, isDraftValid, strings.ADD_SPECIES, strings.CANCEL]
   );
 
   /**
@@ -510,10 +550,37 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
           speciesName={pendingRemoval.speciesScientificName}
         />
       )}
-      <EditableTable
+      <EditableTable<ObservationSpeciesResults>
+        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
         data={monitoringPlotSpecies}
+        creatingRow={
+          draft === undefined
+            ? null
+            : {
+                certainty: 'Unknown',
+                speciesScientificName: '',
+                permanentLive: 0,
+                totalDead: 0,
+                totalExisting: 0,
+                totalLive: 0,
+                totalPlants: 0,
+              }
+        }
+        onCreatingRowCancel={() => cancelAdding()}
+        onCreatingRowSave={() => submitAdding()}
+        canSaveCreatingRow={isDraftValid}
+        renderBottomToolbarCustomActions={
+          isObserved
+            ? ({ draft: draftActions }) =>
+                renderAddSpeciesActions(
+                  () => startAdding(),
+                  () => draftActions?.cancel(),
+                  () => void draftActions?.save()
+                )
+            : undefined
+        }
         enableEditing={true}
         enablePagination={false}
         enableSorting={true}
@@ -526,7 +593,7 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
           [`& tr:hover .${REMOVE_BUTTON_CLASS}, & tr:focus-within .${REMOVE_BUTTON_CLASS}`]: { opacity: 1 },
           '@media (hover: none)': { [`& .${REMOVE_BUTTON_CLASS}`]: { opacity: 1 } },
         }}
-        tableOptions={{
+        mrtDraftOptions={{
           createDisplayMode: 'row',
           // Injected after sorting, so the row being added stays at the bottom of the table.
           positionCreatingRow: 'bottom',
@@ -535,8 +602,16 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
           displayColumnDefOptions: {
             'mrt-row-actions': { Cell: RemoveCell, enableHiding: false, header: '', size: 60 },
           },
-          enableBottomToolbar: true,
-          ...(isObserved ? { renderBottomToolbarCustomActions: renderAddSpeciesActions } : {}),
+          ...(isObserved
+            ? {
+                renderBottomToolbarCustomActions: ({ table }) =>
+                  renderAddSpeciesActions(
+                    () => startAdding(table),
+                    () => cancelAdding(table),
+                    () => void submitAdding(table)
+                  ),
+              }
+            : {}),
           muiTableBodyRowProps: rowPropsWithDropdownOnTop,
         }}
       />
