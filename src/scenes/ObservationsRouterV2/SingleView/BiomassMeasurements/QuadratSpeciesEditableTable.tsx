@@ -410,7 +410,7 @@ export default function QuadratSpeciesEditableTable({
           />
         </Box>
       ),
-    [draft, isDraftValid, savingDraftIds, strings.ADD_SPECIES, strings.CANCEL]
+    [draft, isDraftValid, savingDraftIds, strings]
   );
 
   const rowPropsWithDropdownOnTop = useCallback(
