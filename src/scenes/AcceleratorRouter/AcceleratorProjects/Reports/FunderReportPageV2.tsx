@@ -1,12 +1,20 @@
-import React, { type JSX, useCallback, useMemo, useState } from 'react';
+import React, { type JSX, useMemo } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import { Message } from '@terraware/web-components';
 
 import FunderReportContentV2 from 'src/components/AcceleratorReports/FunderReportContentV2';
 import { REPORT_TITLE_STYLE } from 'src/components/AcceleratorReports/ReportDropdown';
+import { ReportExportContext } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import ReportExportMenu from 'src/components/AcceleratorReports/ReportExportMenu';
+import {
+  ReportExportActions,
+  ReportExportBanner,
+} from 'src/components/AcceleratorReports/ReportExportSelectionControls';
 import ReportPrint from 'src/components/AcceleratorReports/ReportPrint';
+import { ReportExportSelection } from 'src/components/AcceleratorReports/reportExportSelection';
+import { useReportExport } from 'src/components/AcceleratorReports/useReportExport';
+import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
 import { ProgressIndicator, getReportName } from 'src/components/AcceleratorReports/utils';
 import { Crumb } from 'src/components/BreadCrumbs';
 import Page from 'src/components/Page';
@@ -24,7 +32,7 @@ type FunderReportPageV2Props = {
   /** shown under the report name, e.g. when the report was last published */
   note?: string;
   /** omitted where the page has nothing to export; printing is offered on every one of them */
-  onExport?: () => void;
+  onExport?: (selection?: ReportExportSelection) => void;
   projectId: number;
   report?: AcceleratorReportPayload | PublishedReportPayload;
   reportId: number;
@@ -45,10 +53,18 @@ const FunderReportPageV2 = ({
   const { strings } = useLocalization();
   const { crumbs, acceleratorProject, project } = useAcceleratorProjectData();
 
-  const [printing, setPrinting] = useState(false);
-
-  const startPrinting = useCallback(() => setPrinting(true), []);
-  const stopPrinting = useCallback(() => setPrinting(false), []);
+  const reportProject = project?.id === report?.projectId ? project : undefined;
+  const reportAcceleratorProject = acceleratorProject?.projectId === report?.projectId ? acceleratorProject : undefined;
+  const exporting = useReportExport(
+    'console',
+    report,
+    indicators,
+    reportId,
+    reportProject?.organizationId,
+    onExport,
+    getReportPartnerStatus(reportProject ?? reportAcceleratorProject)
+  );
+  const { printing, selection } = exporting;
 
   const reportName = report ? getReportName(report) : '';
   const projectName = acceleratorProject?.dealName || project?.name;
@@ -84,17 +100,35 @@ const FunderReportPageV2 = ({
     <Page
       crumbs={pageCrumbs}
       hierarchicalCrumbs={false}
-      rightComponent={<ReportExportMenu disabled={report === undefined} onExport={onExport} onPrint={startPrinting} />}
+      rightComponent={
+        selection ? (
+          <ReportExportActions
+            disabled={!selection.sections.size}
+            onCancel={exporting.cancelSelection}
+            onCsv={onExport ? exporting.exportCsv : undefined}
+            onPrint={exporting.startPrinting}
+          />
+        ) : (
+          <ReportExportMenu
+            disabled={!report}
+            onExport={onExport ? exporting.exportCsv : undefined}
+            onPrint={exporting.startPrinting}
+            onSelectWhatToExport={exporting.beginSelection}
+          />
+        )
+      }
       title={title}
       titleStyle={{ paddingTop: '16px' }}
     >
       {printing && (
         <ReportPrint
+          key={printing.id}
           funderReportView
-          indicators={indicators}
-          onClose={stopPrinting}
+          indicators={printing.indicators}
+          onClose={exporting.stopPrinting}
           projectName={projectName}
-          report={report}
+          report={printing.report}
+          selection={printing.selection}
         />
       )}
 
@@ -104,22 +138,29 @@ const FunderReportPageV2 = ({
         </Box>
 
         {report && (
-          <FunderReportContentV2
-            header={
-              <>
-                <Typography sx={REPORT_TITLE_STYLE}>{reportName}</Typography>
+          <ReportExportContext.Provider value={exporting.exportContext}>
+            <FunderReportContentV2
+              header={
+                <>
+                  <Typography sx={REPORT_TITLE_STYLE}>{reportName}</Typography>
 
-                {note && (
-                  <Typography color={theme.palette.TwClrTxt} fontSize='14px' lineHeight='20px'>
-                    {note}
-                  </Typography>
-                )}
-              </>
-            }
-            indicators={indicators}
-            projectId={projectId}
-            report={report}
-          />
+                  {note && (
+                    <Typography color={theme.palette.TwClrTxt} fontSize='14px' lineHeight='20px'>
+                      {note}
+                    </Typography>
+                  )}
+                  {selection && (
+                    <Box marginTop={3}>
+                      <ReportExportBanner onSelectAll={exporting.selectAll} onClearAll={exporting.clearAll} />
+                    </Box>
+                  )}
+                </>
+              }
+              indicators={indicators}
+              projectId={projectId}
+              report={report}
+            />
+          </ReportExportContext.Provider>
         )}
       </Box>
     </Page>

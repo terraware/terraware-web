@@ -18,7 +18,9 @@ export type ReportExportSelection = {
 };
 
 export const reportExportIndicatorKey = (indicator: ProgressIndicator): string =>
-  `${indicator.type}:${indicator.id ?? indicator.name}`;
+  indicator.publishedPosition === undefined
+    ? `${indicator.type}:${indicator.id ?? indicator.name}`
+    : `published:${indicator.type}:${indicator.publishedPosition}`;
 
 export const includesReportExportSection = (
   selection: ReportExportSelection | undefined,
