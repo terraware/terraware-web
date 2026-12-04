@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router';
 
 import { screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http } from 'msw/http';
 
 import { APP_PATHS } from 'src/constants';
 import strings from 'src/strings';
@@ -14,6 +15,7 @@ import {
   mockGet,
   renderWithProviders,
 } from 'src/test-utils';
+import { server } from 'src/test-utils/msw/server';
 
 import ReportEditV2 from './ReportEditV2';
 
@@ -278,6 +280,58 @@ describe('ReportEditV2', () => {
         `/accelerator/projects/${PROJECT_ID}?tab=reports&reportId=${REPORT_ID}`
       )
     );
+  });
+
+  it('holds the comment save back until the report the request carries is up to date', async () => {
+    const report = (highlights: string) =>
+      buildAcceleratorReport({ highlights, id: REPORT_ID, projectId: PROJECT_ID, status: 'Submitted' });
+
+    let refetched: (() => void) | undefined;
+    let reads = 0;
+    server.use(
+      http.get(REPORT_URL, async () => {
+        reads += 1;
+        if (reads > 1) {
+          // hold the report the save asked for, so the dialog still has the one it was given
+          await new Promise<void>((resolve) => (refetched = resolve));
+        }
+        return HttpResponse.json({ status: 'ok', report: report(reads > 1 ? 'New highlights' : 'Old highlights') });
+      })
+    );
+    const reviews = captureRequests('post', `${REPORT_URL}/review`);
+    captureRequests('post', `${REPORT_URL}/indicators/review`);
+    // the dialog saves through the project-scoped endpoint, with the whole report in the payload
+    const commentSaves = captureRequests(
+      'post',
+      `/api/v1/accelerator/projects/${PROJECT_ID}/reports/${REPORT_ID}/review`
+    );
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    const highlights = await screen.findByDisplayValue('Old highlights');
+    const { comment } = await openInternalComments(user);
+    await user.type(comment, 'Needs another look');
+    await user.click(document.querySelector('.dialog-box--opened')!);
+
+    await user.clear(highlights);
+    await user.type(highlights, 'New highlights');
+    await user.click(screen.getByRole('button', { name: strings.SAVE }));
+
+    await waitFor(() => expect(reviews).toHaveLength(1));
+    await user.click(await screen.findByRole('button', { name: strings.STAY_ON_PAGE }));
+
+    const { dialog } = await openInternalComments(user);
+    expect(within(dialog).getByRole('button', { name: strings.SAVE })).toBeDisabled();
+
+    refetched?.();
+
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: strings.SAVE })).toBeEnabled());
+    await user.click(within(dialog).getByRole('button', { name: strings.SAVE }));
+
+    await waitFor(() => expect(commentSaves).toHaveLength(1));
+    expect(await commentSaves[0].json()).toMatchObject({
+      review: { highlights: 'New highlights', internalComment: 'Needs another look' },
+    });
   });
 
   it('stops warning once the internal comment dialog is cancelled', async () => {

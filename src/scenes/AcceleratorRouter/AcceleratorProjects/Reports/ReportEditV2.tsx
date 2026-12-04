@@ -40,7 +40,7 @@ const ReportEditV2 = (): JSX.Element => {
   const projectId = Number(pathParams.projectId);
   const reportId = Number(pathParams.reportId);
 
-  const { report } = useOneAcceleratorReport(reportId);
+  const { isFetching, report } = useOneAcceleratorReport(reportId);
 
   const snackbar = useSnackbar();
   const { isLoading: saving, reviewIndicators, reviewReport } = useAcceleratorReportActions(reportId);
@@ -168,6 +168,7 @@ const ReportEditV2 = (): JSX.Element => {
 
           {report && (
             <ReportInternalComment
+              busy={isFetching}
               hidden={blocker.state === 'blocked'}
               onEditedChange={setInternalCommentEdited}
               projectId={projectId}

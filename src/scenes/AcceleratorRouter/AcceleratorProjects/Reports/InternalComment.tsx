@@ -16,9 +16,11 @@ interface InternalCommentProps {
   disabled?: boolean;
   onEditedChange?: (edited: boolean) => void;
   hidden?: boolean;
+  /** Holds the save back: the request carries the whole report, so it must not send a stale one. */
+  busy?: boolean;
 }
 
-function InternalComment({ entity, update, disabled, onEditedChange, hidden }: InternalCommentProps) {
+function InternalComment({ entity, update, disabled, onEditedChange, hidden, busy }: InternalCommentProps) {
   const { strings } = useLocalization();
   const theme = useTheme();
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
@@ -123,7 +125,13 @@ function InternalComment({ entity, update, disabled, onEditedChange, hidden }: I
             onClick={cancel}
             key='button-1'
           />,
-          <Button id='updateInternalComment' label={strings.SAVE} onClick={handleUpdate} key='button-2' />,
+          <Button
+            disabled={busy}
+            id='updateInternalComment'
+            label={strings.SAVE}
+            onClick={handleUpdate}
+            key='button-2'
+          />,
         ]}
       >
         <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
