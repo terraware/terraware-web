@@ -22,7 +22,9 @@ import {
   useListProjectCommonIndicatorsQuery,
   useListProjectSpecificIndicatorsQuery,
 } from 'src/queries/generated/indicators';
+import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 
+import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
 import AddIndicatorModal from './AddIndicatorModal';
 import EditAutoCalculatedIndicatorModal from './EditAutoCalculatedIndicatorModal';
 import EditCommonIndicatorModal from './EditCommonIndicatorModal';
@@ -65,15 +67,24 @@ const refIdSortingFn = (rowA: SortableRow, rowB: SortableRow, columnId: string) 
 };
 
 type ReportsSettingsProps = {
+  dateOnly?: boolean;
   header?: ReactNode;
   participantProjectId?: number;
 };
 
-export default function ReportsSettings({ header, participantProjectId }: ReportsSettingsProps): JSX.Element {
+export default function ReportsSettings({
+  dateOnly: participantDateOnly,
+  header,
+  participantProjectId,
+}: ReportsSettingsProps): JSX.Element {
   const { isMobile } = useDeviceInfo();
   const { strings } = useLocalization();
   const theme = useTheme();
   const pathParams = useParams<{ projectId: string }>();
+  const { project, acceleratorProject } = useAcceleratorProjectData();
+  const dateOnly =
+    participantDateOnly ??
+    (!!(project || acceleratorProject) && !isReportingPartner(project?.phase ?? acceleratorProject?.phase));
   const isParticipant = participantProjectId !== undefined;
   const projectId = participantProjectId ?? Number(pathParams.projectId);
   const trackEvent = useTrackEvent();
@@ -444,6 +455,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
         <EditSettings
           analytics={analytics}
           config={projectReportConfig}
+          dateOnly={dateOnly}
           onClose={closeEditSettings}
           projectId={projectId}
         />
@@ -498,21 +510,23 @@ export default function ReportsSettings({ header, participantProjectId }: Report
                 />
               </Grid>
             ))}
-            <Grid marginTop={2} size={gridSize}>
-              <Box sx={{ overflowWrap: 'anywhere' }}>
-                <Typography
-                  fontSize={'14px'}
-                  color={theme.palette.TwClrTxtSecondary}
-                  paddingBottom={'12px'}
-                  lineHeight={'20px'}
-                >
-                  {strings.LOG_FRAME_AND_ME_PLAN_URL}
-                </Typography>
-                <Link to={projectReportConfig?.logframeUrl} target='_blank' fontSize={'16px'}>
-                  {projectReportConfig?.logframeUrl}
-                </Link>
-              </Box>
-            </Grid>
+            {!dateOnly && (
+              <Grid marginTop={2} size={gridSize}>
+                <Box sx={{ overflowWrap: 'anywhere' }}>
+                  <Typography
+                    fontSize={'14px'}
+                    color={theme.palette.TwClrTxtSecondary}
+                    paddingBottom={'12px'}
+                    lineHeight={'20px'}
+                  >
+                    {strings.LOG_FRAME_AND_ME_PLAN_URL}
+                  </Typography>
+                  <Link to={projectReportConfig?.logframeUrl} target='_blank' fontSize={'16px'}>
+                    {projectReportConfig?.logframeUrl}
+                  </Link>
+                </Box>
+              </Grid>
+            )}
             {editSettingsButton && (
               <Grid marginTop={2} size={gridSize} textAlign={isMobile ? 'left' : 'right'}>
                 {editSettingsButton}

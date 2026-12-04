@@ -22,6 +22,7 @@ import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
 import { useLazyListPlantingSeasonsQuery } from 'src/queries/generated/plantingSeasons';
 import { useLazyCountNurseryWithdrawalsQuery } from 'src/queries/search/nurseries';
 import { useLazyCountSeedWithdrawalsQuery } from 'src/queries/search/seedWithdrawals';
+import { isReportingPartner, useReportingProjects } from 'src/scenes/Reports/useReportingProjects';
 import { isAdmin, isManagerOrHigher } from 'src/utils/organization';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 
@@ -46,6 +47,10 @@ export default function NavBar({
   const trackEvent = useTrackEvent();
 
   const orgFeatures = useOrganizationFeatures();
+  const { canReportAsNonPartner, hasPartnerProjects, projects: reportingProjects } = useReportingProjects();
+  const canSetUpNonPartnerReports =
+    canReportAsNonPartner && !!reportingProjects?.some((project) => !isReportingPartner(project.phase));
+  const showNonPartnerReports = !hasPartnerProjects && canSetUpNonPartnerReports;
 
   const { isAllowedViewConsole } = useAcceleratorConsole();
   const { strings } = useLocalization();
@@ -247,8 +252,7 @@ export default function NavBar({
   const reportsMenu = useMemo<JSX.Element | null>(
     () =>
       isAllowed('READ_REPORTS', { organization: selectedOrganization }) &&
-      !!orgFeatures?.reports?.enabled &&
-      allAcceleratorProjects.length > 0 ? (
+      (canSetUpNonPartnerReports || (hasPartnerProjects && !!orgFeatures?.reports?.enabled)) ? (
         <NavItem
           icon='iconGraphReport'
           label={strings.REPORTS}
@@ -260,8 +264,9 @@ export default function NavBar({
         />
       ) : null,
     [
-      allAcceleratorProjects.length,
+      canSetUpNonPartnerReports,
       closeAndNavigateTo,
+      hasPartnerProjects,
       isAllowed,
       isReportsRoute,
       orgFeatures,
@@ -411,11 +416,12 @@ export default function NavBar({
         }}
         id='speciesNb'
       />
+      {showNonPartnerReports && reportsMenu}
       {(applicationMenu ||
         deliverablesMenu ||
         modulesMenu ||
         activityLogMenu ||
-        reportsMenu ||
+        (!showNonPartnerReports && reportsMenu) ||
         seedFundReportsMenu) && (
         <>
           <NavSection title={acceleratorSectionTitle} />
@@ -423,7 +429,7 @@ export default function NavBar({
           {deliverablesMenu}
           {modulesMenu}
           {activityLogMenu}
-          {reportsMenu}
+          {!showNonPartnerReports && reportsMenu}
           {seedFundReportsMenu}
         </>
       )}

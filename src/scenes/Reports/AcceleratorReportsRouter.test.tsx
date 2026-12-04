@@ -1,12 +1,14 @@
 import React from 'react';
+import { Route, Routes, useLocation } from 'react-router';
 
 import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 
 import { useFeatureEnabled } from 'src/features';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import NavBar from 'src/scenes/OrgRouter/NavBar';
 import strings from 'src/strings';
-import { buildOrganization, buildUser, captureRequests, mockGet, renderWithProviders } from 'src/test-utils';
+import { buildOrganization, buildUser, captureRequests, mockGet, mockPost, renderWithProviders } from 'src/test-utils';
 import { Project } from 'src/types/Project';
 
 import AcceleratorReportsRouter from '.';
@@ -33,14 +35,26 @@ const analytics = {
   user_role: 'Admin',
 };
 
-const renderReports = (route = '/reports') =>
-  renderWithProviders(<AcceleratorReportsRouter />, {
-    route,
-    path: '/reports/*',
-    organization: { selectedOrganization: organization },
-    currentUser: { user: currentUser },
-    participant: { allAcceleratorProjects: [project], currentAcceleratorProject: project },
-  });
+const Location = () => <output aria-label='Location'>{useLocation().pathname}</output>;
+
+const renderReports = (route = '/reports', projects = [project]) => {
+  mockGet('/api/v1/projects', { projects });
+  return renderWithProviders(
+    <>
+      <Routes>
+        <Route path='/reports/*' element={<AcceleratorReportsRouter />} />
+        <Route path='/home' element={null} />
+      </Routes>
+      <Location />
+    </>,
+    {
+      route,
+      organization: { selectedOrganization: organization },
+      currentUser: { user: currentUser },
+      participant: { allAcceleratorProjects: [project], currentAcceleratorProject: project },
+    }
+  );
+};
 
 beforeEach(() => {
   mixpanel.track.mockClear();
@@ -48,14 +62,39 @@ beforeEach(() => {
   mockGet(reportsPath, { reports: [] });
 });
 
-it('keeps Indicators unavailable even from a direct link when the flag is off', () => {
+it('redirects non-partner organizations from a direct Reports link when the flag is off', async () => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(false);
+  renderReports('/reports/indicators', [{ ...project, phase: 'Pre-Screen' }]);
+  await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent('/home'));
+  expect(screen.queryByRole('tab', { name: strings.INDICATORS })).not.toBeInTheDocument();
+});
+
+it('keeps Indicators unavailable even from a direct link when the flag is off', async () => {
   rs.mocked(useFeatureEnabled).mockReturnValue(false);
 
   renderReports('/reports/indicators');
 
-  expect(screen.getByRole('tab', { name: strings.TARGETS })).toBeVisible();
+  expect(await screen.findByRole('tab', { name: strings.TARGETS })).toBeVisible();
   expect(screen.queryByRole('tab', { name: strings.INDICATORS })).not.toBeInTheDocument();
   expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED, expect.anything());
+});
+
+it('lets an admin in a mixed organization open Reports before any reports exist', async () => {
+  rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
+  mockGet('/api/v1/projects', { projects: [project, { ...project, id: 8, phase: 'Application' }] });
+  mockGet(`/api/v1/organizations/${organization.id}/features`, { reports: { enabled: false } });
+  mockGet('/api/v1/planting-seasons', { seasons: [] });
+  mockPost('/api/v1/search/count', { count: 0 });
+
+  const { user } = renderWithProviders(
+    <>
+      <NavBar setShowNavBar={rs.fn()} />
+      <Location />
+    </>,
+    { route: '/home', organization: { selectedOrganization: organization } }
+  );
+  await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
+  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
 });
 
 const indicators = {
@@ -95,7 +134,7 @@ it('shows report settings and only creates project indicators', async () => {
   const requests = captureRequests('post', `${indicatorsPath}/project`, { indicatorId: 3 });
   const { user } = renderReports();
   expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED, expect.anything());
-  await user.click(screen.getByRole('tab', { name: strings.INDICATORS }));
+  await user.click(await screen.findByRole('tab', { name: strings.INDICATORS }));
 
   expect(await screen.findByText(indicators.project.name)).toBeVisible();
   expect(mixpanel.track).toHaveBeenCalledWith(
@@ -203,6 +242,50 @@ it('creates report settings when the project has no configuration', async () => 
   await user.click(dialog.getByRole('button', { name: strings.SAVE }));
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(await requests[0].json()).toEqual({ config });
+});
+
+it('shows date-only settings for an Application project and preserves its saved URL', async () => {
+  const requests = captureRequests('post', `${reportsPath}/configs`);
+  const { user } = renderReports('/reports/indicators', [{ ...project, phase: 'Application' }]);
+  await user.click(await screen.findByRole('button', { name: strings.EDIT_SETTINGS }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(screen.queryByText(strings.LOG_FRAME_AND_ME_PLAN_URL)).not.toBeInTheDocument();
+  const endDate = dialog.getByRole('textbox', { name: strings.END_DATE_REQUIRED });
+  await user.click(endDate);
+  await user.keyboard('{Control>}a{/Control}');
+  await user.paste('2027-02-01');
+  await user.click(dialog.getByRole('button', { name: strings.SAVE }));
+  expect(dialog.getByText(strings.CHANGE_NON_PARTNER_REPORT_DATES_WARNING)).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: strings.CONTINUE }));
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(await requests[0].json()).toEqual({
+    config: {
+      reportingStartDate: '2026-01-01',
+      reportingEndDate: '2027-02-01',
+      logframeUrl: 'https://example.org/logframe',
+    },
+  });
+  await waitFor(() =>
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED,
+      expect.objectContaining({ ...analytics, changed_fields: ['end_date'] })
+    )
+  );
+});
+
+it('lets a mixed organization switch from a partner project to a non-partner project', async () => {
+  const otherProject = { ...project, id: 8, name: 'Woodland', phase: undefined };
+  mockGet('/api/v1/accelerator/projects/8/reports/configs', { configs: [] });
+  for (const kind of Object.keys(indicators)) {
+    mockGet(`/api/v1/indicators/projects/8/${kind}`, { indicators: [] });
+  }
+
+  const { user } = renderReports('/reports/indicators', [project, otherProject]);
+  expect(await screen.findByRole('link', { name: 'https://example.org/logframe' })).toBeVisible();
+  await user.click(screen.getByDisplayValue(project.name));
+  await user.click(await screen.findByText(otherProject.name));
+  expect(await screen.findByRole('button', { name: strings.EDIT_SETTINGS })).toBeVisible();
+  expect(screen.queryByText(strings.LOG_FRAME_AND_ME_PLAN_URL)).not.toBeInTheDocument();
 });
 
 it.each([

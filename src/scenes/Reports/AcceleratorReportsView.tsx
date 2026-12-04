@@ -1,7 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Navigate, useParams } from 'react-router';
 
 import { Box, useTheme } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';
 import Tabs from '@terraware/web-components/components/Tabs';
 
@@ -10,57 +11,95 @@ import AcceleratorReportTargetsTable from 'src/components/AcceleratorReports/Acc
 import ReportExportMenu from 'src/components/AcceleratorReports/ReportExportMenu';
 import useExportReportCsv from 'src/components/AcceleratorReports/useExportReportCsv';
 import Page from 'src/components/Page';
-import PageHeaderProjectFilter from 'src/components/PageHeader/PageHeaderProjectFilter';
+import ProjectsDropdown from 'src/components/ProjectsDropdown';
 import { APP_PATHS } from 'src/constants';
 import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
 import useNavigateTo from 'src/hooks/useNavigateTo';
-import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
-import { useLocalization, useOrganization } from 'src/providers';
-import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
+import { useLocalization } from 'src/providers';
+import { useGetOneAcceleratorReportQuery } from 'src/queries/generated/acceleratorReports';
 import ReportsSettings from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/ReportsSettings';
+import { Project } from 'src/types/Project';
 
 import AcceleratorReportTabV2 from './AcceleratorReportTabV2';
 import ReportSubmitButton from './ReportSubmitButton';
+import { isReportingPartner } from './useReportingProjects';
 
 type AcceleratorReportsViewProps = {
   showIndicators: boolean;
+  projects: Project[];
+  projectId?: number;
+  setProjectId: (id: number) => void;
   tab?: string;
 };
 
-const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewProps) => {
+const AcceleratorReportsView = ({
+  projectId,
+  projects,
+  setProjectId,
+  showIndicators,
+  tab,
+}: AcceleratorReportsViewProps) => {
   const { strings } = useLocalization();
-  const { selectedOrganization } = useOrganization();
   const theme = useTheme();
   const navigate = useSyncNavigate();
   const pathParams = useParams<{ reportId?: string }>();
   const { goToAcceleratorReportEdit } = useNavigateTo();
-  const { currentAcceleratorProject, allAcceleratorProjects, setCurrentAcceleratorProject } = useParticipantData();
-  const indicatorProjectId = allAcceleratorProjects.find(
-    (project) => project.id === currentAcceleratorProject?.id && project.organizationId === selectedOrganization?.id
-  )?.id;
   const { exportAcceleratorReport } = useExportReportCsv();
 
-  const [projectFilter, setProjectFilter] = useState<{ projectId?: number | string }>({});
   const [printing, setPrinting] = useState(false);
 
   const startPrinting = useCallback(() => setPrinting(true), []);
   const stopPrinting = useCallback(() => setPrinting(false), []);
 
   const activeTab = tab ?? 'reports';
+  const selectedReportId = Number(pathParams.reportId) || undefined;
+  const { currentData, isError } = useGetOneAcceleratorReportQuery(
+    selectedReportId === undefined ? skipToken : { reportId: selectedReportId, includeIndicators: true }
+  );
+  const requestedReport = currentData?.report;
+  const linkedProject = projects.find((project) => project.id === requestedReport?.projectId);
+  const selectedProject = linkedProject ?? projects.find((project) => project.id === projectId) ?? projects[0];
+  const report = linkedProject ? requestedReport : undefined;
+  const isPartner = isReportingPartner(selectedProject?.phase);
+
+  useEffect(() => {
+    if (linkedProject) {
+      setProjectId(linkedProject.id);
+    }
+  }, [linkedProject, setProjectId]);
+
+  const setProjectFilter = useCallback(
+    (update: (previous: { projectId?: number | string }) => { projectId?: number | string }) => {
+      const nextId = Number(update({ projectId: selectedProject?.id }).projectId);
+      if (nextId && nextId !== selectedProject?.id) {
+        setProjectId(nextId);
+        if (selectedReportId !== undefined) {
+          navigate(APP_PATHS.REPORTS);
+        }
+      }
+    },
+    [navigate, selectedProject?.id, selectedReportId, setProjectId]
+  );
 
   const tabs = useMemo(() => {
     return [
       {
         id: 'reports',
         label: strings.REPORTS,
-        children: <AcceleratorReportTabV2 active={activeTab === 'reports'} />,
+        children: (
+          <AcceleratorReportTabV2
+            active={activeTab === 'reports'}
+            projectId={selectedReportId === undefined || linkedProject || isError ? selectedProject?.id : undefined}
+            report={report}
+          />
+        ),
       },
       {
         id: 'targets',
         label: strings.TARGETS,
-        children: <AcceleratorReportTargetsTable />,
+        children: <AcceleratorReportTargetsTable reportingProjectId={selectedProject?.id} />,
       },
       ...(showIndicators
         ? [
@@ -68,23 +107,33 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
               id: 'indicators',
               label: strings.INDICATORS,
               children:
-                indicatorProjectId !== undefined ? (
-                  <ReportsSettings key={indicatorProjectId} participantProjectId={indicatorProjectId} />
+                selectedProject !== undefined ? (
+                  <ReportsSettings
+                    key={selectedProject.id}
+                    participantProjectId={selectedProject.id}
+                    dateOnly={!isPartner}
+                  />
                 ) : null,
             },
           ]
         : []),
     ];
-  }, [activeTab, indicatorProjectId, showIndicators, strings]);
+  }, [
+    activeTab,
+    isError,
+    isPartner,
+    linkedProject,
+    report,
+    selectedProject,
+    selectedReportId,
+    showIndicators,
+    strings,
+  ]);
 
   const onChangeTab = useCallback(
     (newTab: string) => navigate(newTab === 'reports' ? APP_PATHS.REPORTS : `${APP_PATHS.REPORTS}/${newTab}`),
     [navigate]
   );
-
-  const selectedReportId = Number(pathParams.reportId) || undefined;
-
-  const { report } = useOneAcceleratorReport(selectedReportId);
 
   const { isLoading } = useAcceleratorReportActions(selectedReportId);
 
@@ -103,7 +152,7 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
 
   const rightComponent = useMemo(
     () =>
-      activeTab === 'reports' && selectedReportId !== undefined ? (
+      activeTab === 'reports' && report && selectedReportId !== undefined ? (
         <Box display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
           <Button
             disabled={!canEdit || isLoading}
@@ -114,12 +163,12 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
             size='medium'
           />
 
-          <ReportSubmitButton reportId={selectedReportId} />
+          {isPartner && <ReportSubmitButton reportId={selectedReportId} />}
 
           <ReportExportMenu
             onExport={() =>
               void exportAcceleratorReport({
-                projectName: currentAcceleratorProject?.name,
+                projectName: selectedProject?.name,
                 reportId: selectedReportId,
               })
             }
@@ -130,10 +179,12 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
     [
       activeTab,
       canEdit,
-      currentAcceleratorProject?.name,
       exportAcceleratorReport,
       goToEdit,
       isLoading,
+      isPartner,
+      report,
+      selectedProject?.name,
       selectedReportId,
       startPrinting,
       strings.EDIT,
@@ -141,23 +192,24 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
     ]
   );
 
-  const PageHeaderLeftComponent = useMemo(
-    () => (
-      <PageHeaderProjectFilter
-        currentAcceleratorProject={currentAcceleratorProject}
-        projectFilter={projectFilter}
-        projects={allAcceleratorProjects}
-        setCurrentAcceleratorProject={setCurrentAcceleratorProject}
-        setProjectFilter={setProjectFilter}
-      />
-    ),
-    [allAcceleratorProjects, currentAcceleratorProject, projectFilter, setCurrentAcceleratorProject, setProjectFilter]
-  );
+  if (requestedReport && !linkedProject) {
+    return <Navigate replace to={APP_PATHS.REPORTS} />;
+  }
 
   return (
     <Page
       hierarchicalCrumbs={false}
-      leftComponent={PageHeaderLeftComponent}
+      leftComponent={
+        projects.length > 1 ? (
+          <ProjectsDropdown
+            availableProjects={projects}
+            record={{ projectId: selectedProject?.id }}
+            setRecord={setProjectFilter}
+          />
+        ) : selectedProject ? (
+          <span>{selectedProject.name}</span>
+        ) : undefined
+      }
       rightComponent={rightComponent}
       stickyHeader
       title={strings.REPORTS}
@@ -165,7 +217,7 @@ const AcceleratorReportsView = ({ showIndicators, tab }: AcceleratorReportsViewP
       {printing && selectedReportId !== undefined && (
         <AcceleratorReportPrint
           onClose={stopPrinting}
-          projectName={currentAcceleratorProject?.name}
+          projectName={selectedProject?.name}
           reportId={selectedReportId}
         />
       )}

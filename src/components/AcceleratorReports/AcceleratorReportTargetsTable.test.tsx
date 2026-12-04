@@ -96,6 +96,28 @@ it('does not allow editing without target-update permission', async () => {
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 });
 
+it('discards the previous project’s rows and active editor when the selected project changes', async () => {
+  const { rerender, user } = renderWithProviders(<AcceleratorReportTargetsTable reportingProjectId={1} />, {
+    route: '/reports/targets',
+    organization: { selectedOrganization: buildOrganization({ role: 'Owner' }) },
+  });
+  const row = await screen.findByRole('row', { name: /Project indicator/ });
+  const cell = within(row).getAllByRole('cell')[1];
+  await waitFor(() => expect(cell).toHaveTextContent('1.25'));
+  await user.dblClick(cell);
+  expect(within(cell).getByRole('textbox')).toBeVisible();
+
+  mockGet('/api/v1/accelerator/projects/2/reports/years', { years: {} });
+  for (const type of ['project', 'common', 'autoCalculated']) {
+    mockGet(`/api/v1/indicators/projects/2/${type}`, { indicators: [] });
+    mockGet(`/api/v1/accelerator/projects/2/reports/${type}IndicatorTargets`, { targets: [] });
+  }
+  rerender(<AcceleratorReportTargetsTable reportingProjectId={2} />);
+
+  expect(screen.queryByRole('row', { name: /Project indicator/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+
 it('reports a failed V2 save without changing the displayed target', async () => {
   mockError('post', `${projectPath}/projectIndicatorTarget/baseline`);
   const { user, store } = renderTable();

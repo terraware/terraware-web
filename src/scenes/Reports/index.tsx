@@ -1,22 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 
 import { APP_PATHS } from 'src/constants';
-import { useFeatureEnabled } from 'src/features';
 import { useOrganization, useUser } from 'src/providers';
 
 import AcceleratorReportEditV2 from './AcceleratorReportEditV2';
 import AcceleratorReportsView from './AcceleratorReportsView';
+import { useReportingProjects } from './useReportingProjects';
 
 const AcceleratorReportsRouter = () => {
   const { isAllowed } = useUser();
   const { selectedOrganization } = useOrganization();
   const isAllowedReadReports = isAllowed('READ_REPORTS', { organization: selectedOrganization });
-  const nonPartnerReportsEnabled = useFeatureEnabled('Non-Partner Reports');
-  const role = selectedOrganization?.role;
-  const showIndicators = nonPartnerReportsEnabled && (role === 'Owner' || role === 'Admin');
+  const { canReportAsNonPartner: showIndicators, projects } = useReportingProjects();
+  const [projectId, setProjectId] = useState<number>();
 
-  if (!isAllowedReadReports) {
+  if (!isAllowedReadReports || projects?.length === 0) {
     return (
       <Routes>
         <Route path='*' element={<Navigate to={APP_PATHS.HOME} />} />
@@ -24,22 +23,31 @@ const AcceleratorReportsRouter = () => {
     );
   }
 
+  if (!projects) {
+    return null;
+  }
+
+  const viewProps = { showIndicators, projects, projectId, setProjectId };
+
   return (
     <Routes>
       <Route
         path='/indicators'
         element={
           showIndicators ? (
-            <AcceleratorReportsView showIndicators tab='indicators' />
+            <AcceleratorReportsView {...viewProps} tab='indicators' />
           ) : (
             <Navigate replace to={APP_PATHS.REPORTS} />
           )
         }
       />
-      <Route path={'/targets'} element={<AcceleratorReportsView showIndicators={showIndicators} tab='targets' />} />
-      <Route path={'/:reportId/edit'} element={<AcceleratorReportEditV2 />} />
-      <Route path={'/:reportId'} element={<AcceleratorReportsView showIndicators={showIndicators} tab='reports' />} />
-      <Route path='/*' element={<AcceleratorReportsView showIndicators={showIndicators} tab='reports' />} />
+      <Route path={'/targets'} element={<AcceleratorReportsView {...viewProps} tab='targets' />} />
+      <Route
+        path={'/:reportId/edit'}
+        element={<AcceleratorReportEditV2 eligibleProjectIds={projects.map((project) => project.id)} />}
+      />
+      <Route path={'/:reportId'} element={<AcceleratorReportsView {...viewProps} tab='reports' />} />
+      <Route path='/*' element={<AcceleratorReportsView {...viewProps} tab='reports' />} />
     </Routes>
   );
 };
