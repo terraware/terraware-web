@@ -64,7 +64,7 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
   const onEndDateChange = useCallback((value?: DateTime) => setEndDate(value?.toISODate() || undefined), []);
 
   const onSave = useCallback(() => {
-    const dateErrors = getObservationDateErrors(startDate, endDate);
+    const dateErrors = getObservationDateErrors(startDate, endDate, true);
     setErrors(dateErrors);
     if (startDate && endDate && !dateErrors.startDateError && !dateErrors.endDateError) {
       void reschedule({

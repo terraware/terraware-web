@@ -732,6 +732,7 @@ EMPTY_BATCHES_AFTER_WITHDRAW,"Uno o más lotes ahora están vacíos y no aparece
 END,Fin,43bef655
 END_DATE,Fecha de finalización,bfc71620
 END_DATE_ERROR,La fecha de finalización debe ser posterior a la fecha de inicio,055a3a36
+END_DATE_MUST_BE_AFTER_START_DATE,La fecha de finalización debe ser posterior a la fecha de inicio.,e7ccc359
 END_DATE_REQUIRED,Fecha de finalización *,aaf37070
 END_DRYING_REMINDER,Recordatorio de final de secado,f62cf150
 END_DRYING_REMINDER_OFF,Recordatorio de final de secado desactivado,dae3f806
@@ -1508,6 +1509,7 @@ OBSERVATION_SCHEDULED,Observación programada,2022ad09
 OBSERVATION_SMALL_SITE_WARNING,Está programando una Observación para un lugar que posiblemente sea demasiado pequeño para la asignación de zonas de seguimiento. Se le notificará si hay problemas con la asignación de las zonas de seguimiento y el inicio de la Observación. También puede realizar una Observación de zona ad hoc para este lugar.,5fa79765
 OBSERVATION_START_DATE,Fecha de inicio de la observación,b1807781
 OBSERVATIONS,Observaciones,8169f17c
+OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,Las observaciones pueden durar hasta 2 meses.,f479b21a
 OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION,"Necesitará la aplicación móvil de Terraware para completar sus observaciones.
 
 Escanee los códigos QR con su dispositivo para descargarla en App Store o Google Play.",13be06be
@@ -2464,6 +2466,8 @@ STANDARD,Estándar,88d7d08c
 STANDARD_DEVIATION,Desviación estándar,f2864fab
 START,Iniciar,85c0e4d4
 START_DATE,Fecha de inicio,892f6912
+START_DATE_CANT_BE_IN_THE_PAST,La fecha de inicio no puede estar en el pasado.,bff4c57d
+START_DATE_MUST_BE_WITHIN_1_YEAR_OF_TODAY,La fecha de inicio debe estar dentro de 1 año a partir de hoy.,0831d50b
 START_DATE_REQUIRED,Fecha de inicio *,f4309372
 START_NEW_APPLICATION,Iniciar nueva solicitud,94edbd44
 START_OVER,Volver a empezar,9a3b31d8

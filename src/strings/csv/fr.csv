@@ -731,6 +731,7 @@ EMPTY_BATCHES_AFTER_WITHDRAW,"Un ou plusieurs lots sont maintenant vides et n’
 END,Fin,43bef655
 END_DATE,Date de fin,bfc71620
 END_DATE_ERROR,La date de fin doit être postérieure à la date de début,055a3a36
+END_DATE_MUST_BE_AFTER_START_DATE,La date de fin doit être postérieure à la date de début.,e7ccc359
 END_DATE_REQUIRED,Date de fin *,aaf37070
 END_DRYING_REMINDER,Rappel de fin de séchage,f62cf150
 END_DRYING_REMINDER_OFF,Rappel de fin de séchage désactivé,dae3f806
@@ -1507,6 +1508,7 @@ OBSERVATION_SCHEDULED,Observation programmée !,2022ad09
 OBSERVATION_SMALL_SITE_WARNING,Vous planifiez une observation pour un site potentiellement trop petit pour l'attribution de parcelles de surveillance. Vous serez averti·e si l'attribution de parcelles de surveillance et le début de l'observation posent des problèmes. Vous pouvez également effectuer une observation ad hoc des parcelles pour ce site.,5fa79765
 OBSERVATION_START_DATE,Date de début de l'observation,b1807781
 OBSERVATIONS,Observations,8169f17c
+OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,Les observations peuvent durer jusqu'à 2 mois.,f479b21a
 OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION,"Vous aurez besoin de l’application mobile Terraware pour compléter vos observations.
 
 Scannez les codes QR avec votre appareil pour télécharger sur l’App Store ou Google Play.",13be06be
@@ -2463,6 +2465,8 @@ STANDARD,Norme,88d7d08c
 STANDARD_DEVIATION,Écart type,f2864fab
 START,Début,85c0e4d4
 START_DATE,Date de début,892f6912
+START_DATE_CANT_BE_IN_THE_PAST,La date de début ne peut pas être dans le passé.,bff4c57d
+START_DATE_MUST_BE_WITHIN_1_YEAR_OF_TODAY,La date de début doit être dans l'année suivant aujourd'hui.,0831d50b
 START_DATE_REQUIRED,Date de début *,f4309372
 START_NEW_APPLICATION,Commencer une nouvelle candidature,94edbd44
 START_OVER,Recommencer,9a3b31d8
