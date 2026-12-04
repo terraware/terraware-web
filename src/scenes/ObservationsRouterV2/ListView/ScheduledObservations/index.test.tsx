@@ -499,7 +499,21 @@ describe('ScheduledObservationsMenu sections', () => {
     const [reschedule, disabledReschedule] = screen.getAllByRole('button', { name: strings.RESCHEDULE });
     expect(disabledReschedule).toBeDisabled();
 
-    await user.hover(screen.getByTitle(strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA));
+    await user.hover(disabledReschedule.parentElement!);
+    expect(
+      await screen.findByRole('tooltip', { name: strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA })
+    ).toBeVisible();
+    await user.unhover(disabledReschedule.parentElement!);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('tooltip', { name: strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA })
+      ).not.toBeInTheDocument()
+    );
+
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole('button', { name: strings.MORE_INFO })).toHaveFocus();
     expect(
       await screen.findByRole('tooltip', { name: strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA })
     ).toBeVisible();

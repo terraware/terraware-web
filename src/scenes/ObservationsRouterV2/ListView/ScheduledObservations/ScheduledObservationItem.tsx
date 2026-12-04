@@ -1,8 +1,7 @@
 import React, { type JSX, type ReactNode, useMemo } from 'react';
 
-import { Box, Tooltip, Typography, useTheme } from '@mui/material';
-import { Icon, IconTooltip } from '@terraware/web-components';
-import { useDeviceInfo } from '@terraware/web-components/utils';
+import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
+import { Icon } from '@terraware/web-components';
 import { DateTime, Duration } from 'luxon';
 
 import Link from 'src/components/common/Link';
@@ -45,7 +44,6 @@ const ScheduledObservationItem = ({
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
   const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
-  const { isMobile } = useDeviceInfo();
   const rescheduleDisabled = observation.numPlots > observation.numIncompletePlots;
   const rescheduleHelp = strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA;
   const showRescheduleForm = isRescheduling && canReschedule && !rescheduleDisabled;
@@ -149,20 +147,11 @@ const ScheduledObservationItem = ({
                     </Link>
                   </span>
                 </Tooltip>
-                <Box sx={{ display: 'none', '@media (any-pointer: coarse)': { display: 'flex' } }}>
-                  {isMobile ? (
-                    <IconTooltip disableRightMargin title={rescheduleHelp} />
-                  ) : (
-                    <Tooltip enterTouchDelay={0} title={rescheduleHelp}>
-                      <span>
-                        <Icon
-                          name='info'
-                          style={{ fill: theme.palette.TwClrIcnSecondary, verticalAlign: 'text-top' }}
-                        />
-                      </span>
-                    </Tooltip>
-                  )}
-                </Box>
+                <Tooltip describeChild enterTouchDelay={0} title={rescheduleHelp}>
+                  <IconButton aria-label={strings.MORE_INFO} size='small'>
+                    <Icon name='info' style={{ fill: theme.palette.TwClrIcnSecondary }} />
+                  </IconButton>
+                </Tooltip>
               </Box>
             ) : (
               <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
