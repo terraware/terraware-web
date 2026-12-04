@@ -189,6 +189,58 @@ describe('ReportEditV2', () => {
     expect(closeTab().defaultPrevented).toBe(true);
   });
 
+  it('keeps an internal comment draft when the dialog is dismissed rather than cancelled', async () => {
+    mockGet(REPORT_URL, {
+      report: buildAcceleratorReport({
+        highlights: 'Old highlights',
+        id: REPORT_ID,
+        projectId: PROJECT_ID,
+        status: 'Submitted',
+      }),
+    });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await screen.findByDisplayValue('Old highlights');
+    const { comment } = await openInternalComments(user);
+    await user.type(comment, 'Needs another look');
+
+    await user.click(document.querySelector('.dialog-box--opened')!);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(closeTab().defaultPrevented).toBe(true);
+    expect((await openInternalComments(user)).comment).toHaveValue('Needs another look');
+  });
+
+  it('puts the internal comment dialog away while the leave warning is up, then brings it back', async () => {
+    mockGet(REPORT_URL, {
+      report: buildAcceleratorReport({
+        highlights: 'Old highlights',
+        id: REPORT_ID,
+        projectId: PROJECT_ID,
+        status: 'Submitted',
+      }),
+    });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await screen.findByDisplayValue('Old highlights');
+    const { comment } = await openInternalComments(user);
+    await user.type(comment, 'Needs another look');
+
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+
+    // only the warning is on screen, since each dialog traps focus for itself
+    const warning = await screen.findByRole('dialog');
+    expect(within(warning).getByText(strings.UNSAVED_CHANGES_WARNING)).toBeVisible();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+
+    await user.click(within(warning).getByRole('button', { name: strings.STAY_ON_PAGE }));
+
+    const reopened = await screen.findByRole('dialog');
+    expect(within(reopened).getByDisplayValue('Needs another look')).toBeVisible();
+  });
+
   it('stops warning once the internal comment dialog is cancelled', async () => {
     mockGet(REPORT_URL, {
       report: buildAcceleratorReport({

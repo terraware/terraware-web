@@ -15,9 +15,10 @@ interface InternalCommentProps {
   update: (internalComment: string, status: AcceleratorReportStatus) => void;
   disabled?: boolean;
   onEditedChange?: (edited: boolean) => void;
+  hidden?: boolean;
 }
 
-function InternalComment({ entity, update, disabled, onEditedChange }: InternalCommentProps) {
+function InternalComment({ entity, update, disabled, onEditedChange, hidden }: InternalCommentProps) {
   const { strings } = useLocalization();
   const theme = useTheme();
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
@@ -26,6 +27,10 @@ function InternalComment({ entity, update, disabled, onEditedChange }: InternalC
 
   const openDialog = useCallback(() => {
     setIsDialogOpen(true);
+  }, []);
+
+  const dismiss = useCallback(() => {
+    setIsDialogOpen(false);
   }, []);
 
   const cancel = useCallback(() => {
@@ -105,8 +110,8 @@ function InternalComment({ entity, update, disabled, onEditedChange }: InternalC
         </Typography>
       )}
       <DialogBox
-        onClose={cancel}
-        open={isDialogOpen}
+        onClose={dismiss}
+        open={isDialogOpen && !hidden}
         title={strings.DOCUMENT_STATUS}
         size='large'
         middleButtons={[

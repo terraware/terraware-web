@@ -15,9 +15,15 @@ type ReportInternalCommentProps = {
   projectId: number;
   report: AcceleratorReportPayload;
   onEditedChange?: (edited: boolean) => void;
+  hidden?: boolean;
 };
 
-const ReportInternalComment = ({ projectId, report, onEditedChange }: ReportInternalCommentProps): JSX.Element => {
+const ReportInternalComment = ({
+  projectId,
+  report,
+  onEditedChange,
+  hidden,
+}: ReportInternalCommentProps): JSX.Element => {
   const theme = useTheme();
   const { strings } = useLocalization();
   const { isAllowed } = useUser();
@@ -63,6 +69,7 @@ const ReportInternalComment = ({ projectId, report, onEditedChange }: ReportInte
           <InternalComment
             disabled={!isAllowed('EDIT_REPORTS')}
             entity={report}
+            hidden={hidden}
             onEditedChange={onEditedChange}
             update={onUpdateInternalComment}
           />
