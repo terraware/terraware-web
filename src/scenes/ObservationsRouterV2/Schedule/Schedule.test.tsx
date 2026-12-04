@@ -123,7 +123,6 @@ describe('Schedule observation page', () => {
 
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).toEqual({
-      assignPlots: true,
       endDate: isoDaysFromNow(30),
       plantingSiteId: RIDGE.id,
       requestedSubstratumIds: [12],
