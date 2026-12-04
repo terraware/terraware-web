@@ -394,7 +394,11 @@ describe('ScheduledObservationsMenu sections', () => {
     expect(await screen.findByText('Overdue Site 10')).toBeInTheDocument();
     expect(screen.getByText('Overdue Site 11')).toBeInTheDocument();
     expect(screen.getByText(OVERDUE_DAYS.plantingSiteName)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: strings.RESCHEDULE })).not.toBeInTheDocument();
+    const reschedule = screen.getAllByRole('button', { name: strings.RESCHEDULE })[0];
+    expect(reschedule).toBeEnabled();
+    await user.click(reschedule);
+    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(OVERDUE_MONTHS.startDate);
+    await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 
     await user.click(screen.getAllByRole('button', { name: strings.END_OBSERVATION })[0]);
     const dialog = await screen.findByRole('dialog', { name: strings.END_OBSERVATION });
@@ -484,7 +488,7 @@ describe('ScheduledObservationsMenu sections', () => {
     expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(FIRST.startDate);
   });
 
-  it('does not offer rescheduling for in-progress observations with or without observed plots', async () => {
+  it('allows rescheduling in-progress observations until a plot has been completed', async () => {
     const { user } = renderMenu(true, [FIRST, IN_PROGRESS, PARTLY_OBSERVED]);
 
     await openFlyout(user);
@@ -492,7 +496,16 @@ describe('ScheduledObservationsMenu sections', () => {
     await user.click(section(strings.IN_PROGRESS));
 
     expect(screen.getByText(PARTLY_OBSERVED.plantingSiteName)).toBeInTheDocument();
-    expect(screen.queryByText(strings.RESCHEDULE)).not.toBeInTheDocument();
+    const [reschedule, disabledReschedule] = screen.getAllByRole('button', { name: strings.RESCHEDULE });
+    expect(disabledReschedule).toBeDisabled();
+
+    await user.hover(screen.getByTitle(strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA));
+    expect(
+      await screen.findByRole('tooltip', { name: strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA })
+    ).toBeVisible();
+
+    await user.click(reschedule);
+    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(IN_PROGRESS.startDate);
   });
 });
 

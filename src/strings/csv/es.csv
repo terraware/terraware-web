@@ -338,6 +338,7 @@ CANNOT_REMOVE,No se puede eliminar,43979d40
 CANNOT_REMOVE_MSG,No puede darse de baja porque no hay nadie más en la organización. ¿Desea eliminar la organización?,731f8780
 CANNOT_REMOVE_TF_CONTACT,Los contactos de Terraformation no pueden ser eliminados de una organización.,463cd4fb
 CANNOT_SAVE_UNTIL_PAGE_IS_FULLY_LOADED,No se puede guardar hasta que la página haya cargado por completo.,83f60504
+CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA,No se puede reprogramar porque ya se han recopilado datos para al menos una parcela.,09ae8ef9
 CAPTION,Leyenda,53faec4e
 CARBON,Carbono,f0d582f6
 CARBON_CERTIFICATIONS,Certificaciones de carbono,7132f9e8

@@ -1,6 +1,8 @@
 import React, { type JSX, type ReactNode, useMemo } from 'react';
 
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, Tooltip, Typography, useTheme } from '@mui/material';
+import { Icon, IconTooltip } from '@terraware/web-components';
+import { useDeviceInfo } from '@terraware/web-components/utils';
 import { DateTime, Duration } from 'luxon';
 
 import Link from 'src/components/common/Link';
@@ -43,7 +45,10 @@ const ScheduledObservationItem = ({
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
   const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
-  const showReschedule = canReschedule && observation.state === 'Upcoming';
+  const { isMobile } = useDeviceInfo();
+  const rescheduleDisabled = observation.numPlots > observation.numIncompletePlots;
+  const rescheduleHelp = strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA;
+  const showRescheduleForm = isRescheduling && canReschedule && !rescheduleDisabled;
   const endActionLabel = observation.state === 'Upcoming' ? strings.DELETE_OBSERVATION : strings.END_OBSERVATION;
   const timeZoneId = useUserTimeZone()?.id;
   const dateRange = getMediumDateRange(observation.startDate, observation.endDate, activeLocale);
@@ -126,19 +131,44 @@ const ScheduledObservationItem = ({
           {monitoringType}
         </Typography>
       )}
-      {isRescheduling && showReschedule && <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} />}
-      {showSiteName && !isRescheduling && (
+      {showRescheduleForm && <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} />}
+      {showSiteName && !showRescheduleForm && (
         <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' lineHeight='20px'>
           {dateRange}
         </Typography>
       )}
-      {!isRescheduling && (
+      {!showRescheduleForm && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing(2), marginTop: theme.spacing(0.5) }}>
-          {showReschedule && (
-            <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
-              {strings.RESCHEDULE}
-            </Link>
-          )}
+          {canReschedule &&
+            (rescheduleDisabled ? (
+              <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
+                <Tooltip describeChild disableTouchListener title={rescheduleHelp}>
+                  <span>
+                    <Link disabled style={{ pointerEvents: 'none' }}>
+                      {strings.RESCHEDULE}
+                    </Link>
+                  </span>
+                </Tooltip>
+                <Box sx={{ display: 'none', '@media (any-pointer: coarse)': { display: 'flex' } }}>
+                  {isMobile ? (
+                    <IconTooltip disableRightMargin title={rescheduleHelp} />
+                  ) : (
+                    <Tooltip enterTouchDelay={0} title={rescheduleHelp}>
+                      <span>
+                        <Icon
+                          name='info'
+                          style={{ fill: theme.palette.TwClrIcnSecondary, verticalAlign: 'text-top' }}
+                        />
+                      </span>
+                    </Tooltip>
+                  )}
+                </Box>
+              </Box>
+            ) : (
+              <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
+                {strings.RESCHEDULE}
+              </Link>
+            ))}
           <Link fontSize='14px' onClick={() => onEndObservation(observation.id)}>
             {endActionLabel}
           </Link>
