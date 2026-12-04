@@ -1,3 +1,5 @@
+import { isEqual } from 'lodash';
+
 import {
   AcceleratorReportPayload,
   ReportCommonIndicatorPayload,
@@ -78,6 +80,17 @@ export const compareRefIds = (a: string | undefined, b: string | undefined) => {
 // the v2 views read indicators in reference id order, so every list of them arrives that way
 const sortedByRefId = (indicators: ProgressIndicator[]): ProgressIndicator[] =>
   [...indicators].sort((a, b) => compareRefIds(a.refId, b.refId));
+
+/**
+ * Whether an edited report still differs from the one the server holds. A field the form wrote
+ * back unchanged, such as one the user typed in and undid, doesn't count as unsaved work.
+ */
+export const hasUnsavedReportEdits = (
+  report: AcceleratorReportPayload | undefined,
+  edits: Partial<AcceleratorReportPayload>
+): boolean =>
+  report !== undefined &&
+  Object.entries(edits).some(([field, value]) => !isEqual(value, report[field as keyof AcceleratorReportPayload]));
 
 export const getProgressIndicators = (report?: AcceleratorReportPayload): ProgressIndicator[] =>
   sortedByRefId([

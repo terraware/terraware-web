@@ -1151,6 +1151,7 @@ LEARN_MORE_STAT_SEEDS_LABEL,Semences en banque,aa86476e
 LEARN_MORE_STRATA,"Pour en savoir plus sur la stratification des sites, cliquez ici",ba9a7d77
 LEAVE_AND_SAVE,Laissez et conservez,900e4d74
 LEAVE_ORGANIZATION,Quitter l'organisation,ce40fab6
+LEAVE_WITHOUT_SAVING,Quitter sans enregistrer,e4ac3b33
 LEAVING_SURVIVAL_RATE_EDIT_SCREEN_PERMANENT_PLOTS,Vous quittez l’écran de modification des Parcelles Permanentes. Toute modification non enregistrée des Parcelles Permanentes ne sera pas sauvegardée. Êtes-vous sûr de vouloir quitter ?,3df033ef
 LEAVING_SURVIVAL_RATE_EDIT_SCREEN_TEMPORARY_PLOTS,Vous quittez l’écran de modification des Parcelles Temporaires. Toute modification non enregistrée des Parcelles Temporaires ne sera pas sauvegardée. Êtes-vous sûr de vouloir quitter ?,a4409ad0
 LEFT_TO_PLANT,Restant à transplanter,30af8cf9
@@ -2479,6 +2480,7 @@ STATE_REQUIRED,État *,917ddf08
 STATUS,Statut,213765a6
 STATUS_DETAILS,Détails du statut,bcb04832
 STATUS_WITH_STATUS,Statut : {0},67587035
+STAY_ON_PAGE,Rester sur la page,ad2ae684
 STEEP_SLOPE,Pente raide,5bde8271
 STORED,Stocké,f74eae19
 STRATA,Strates,3149f6f8
@@ -2814,6 +2816,7 @@ UNPUBLISHED_CHANGES_WARNING_SECTION,Modifications non publiées :,c2b6b281
 UNRECOGNIZED_SPECIES,Espèces non reconnues,74b081bb
 UNRECOGNIZED_SPECIES_MESSAGE,Associez les entrées suivantes aux espèces déjà présentes dans Terraware :,d9fc89e5
 UNSAVED_CHANGES,Modifications non enregistrées,8580851b
+UNSAVED_CHANGES_WARNING,Vous avez des modifications non enregistrées. Êtes-vous sûr de vouloir quitter ? Vos modifications seront perdues.,a7aaabd4
 UNSPECIFIED,Non spécifié,be62b890
 UPCOMING,À venir,fa1930e2
 UPDATE,Mettre à jour,c4c30980

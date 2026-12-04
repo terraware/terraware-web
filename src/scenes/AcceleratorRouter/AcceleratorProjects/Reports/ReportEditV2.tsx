@@ -9,16 +9,20 @@ import { REPORT_TITLE_STYLE } from 'src/components/AcceleratorReports/ReportDrop
 import ReportEditFields from 'src/components/AcceleratorReports/ReportEditFields';
 import {
   getReportName,
+  hasUnsavedReportEdits,
   toIndicatorEntriesPayload,
   toReportReviewPayload,
 } from 'src/components/AcceleratorReports/utils';
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
+import UnsavedChangesDialog from 'src/components/common/UnsavedChangesDialog';
 import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
+import useUnsavedChangesWarning from 'src/hooks/useUnsavedChangesWarning';
 import { useLocalization } from 'src/providers';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import useSnackbar from 'src/utils/useSnackbar';
@@ -44,13 +48,19 @@ const ReportEditV2 = (): JSX.Element => {
   const { remember } = useScrollRestoration(reportId, report !== undefined);
   const exitReportsEdit = useExitReportsEdit(projectId);
 
-  const goToReport = useCallback(() => {
-    remember();
-    exitReportsEdit('reports', reportId);
-  }, [exitReportsEdit, remember, reportId]);
-
   const [edits, setEdits] = useState<Partial<AcceleratorReportPayload>>({});
   const [validate, setValidate] = useState(false);
+
+  const warnOnUnsavedChanges = useFeatureEnabled('Reporting Usability Improvements');
+  const { allowNavigation, blocker } = useUnsavedChangesWarning(
+    warnOnUnsavedChanges && hasUnsavedReportEdits(report, edits)
+  );
+
+  const goToReport = useCallback(() => {
+    allowNavigation();
+    remember();
+    exitReportsEdit('reports', reportId);
+  }, [allowNavigation, exitReportsEdit, remember, reportId]);
 
   const record = useMemo(() => (report ? { ...report, ...edits } : undefined), [edits, report]);
 
@@ -160,6 +170,8 @@ const ReportEditV2 = (): JSX.Element => {
           )}
         </Card>
       </Box>
+
+      {blocker.state === 'blocked' && <UnsavedChangesDialog onLeave={blocker.proceed} onStay={blocker.reset} />}
     </Page>
   );
 };

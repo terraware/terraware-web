@@ -1,5 +1,5 @@
 import React from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { Link, Route, Routes, useLocation } from 'react-router';
 
 import { screen, waitFor, within } from '@testing-library/react';
 
@@ -27,10 +27,12 @@ const Location = () => {
   return <output aria-label='Location'>{`${location.pathname}${location.search}`}</output>;
 };
 
-const renderEdit = () => {
+const renderEdit = ({ warnOnUnsavedChanges = false } = {}) => {
   // the report sections ask whether the reporting usability improvements are opted into
   mockGet('/api/v1/users/me');
-  mockGet('/api/v1/users/me/preferences');
+  mockGet('/api/v1/users/me/preferences', {
+    preferences: { reportingUsabilityImprovements: warnOnUnsavedChanges },
+  });
 
   return renderWithProviders(
     <>
@@ -38,10 +40,13 @@ const renderEdit = () => {
         <Route path={EDIT_PATH} element={<ReportEditV2 />} />
         <Route path='*' element={null} />
       </Routes>
+      <Link to='/home'>Home</Link>
       <Location />
     </>,
     {
       currentUser: { user: buildAcceleratorAdmin() },
+      // the page warns before a navigation leaves unsaved edits behind, which needs a data router
+      dataRouter: true,
       route: EDIT_PATH.replace(':projectId', `${PROJECT_ID}`).replace(':reportId', `${REPORT_ID}`),
     }
   );
@@ -93,6 +98,54 @@ describe('ReportEditV2', () => {
       priority: 'success',
       msg: strings.CHANGES_SAVED,
     });
+  });
+
+  it('warns before a navigation leaves unsaved changes behind', async () => {
+    mockGet(REPORT_URL, {
+      report: buildAcceleratorReport({
+        highlights: 'Old highlights',
+        id: REPORT_ID,
+        projectId: PROJECT_ID,
+        status: 'Submitted',
+      }),
+    });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await user.type(await screen.findByDisplayValue('Old highlights'), ' and more');
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+
+    expect(await screen.findByText(strings.UNSAVED_CHANGES_WARNING)).toBeVisible();
+    expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(
+      `/accelerator/projects/${PROJECT_ID}/reports/${REPORT_ID}/edit`
+    );
+
+    await user.click(screen.getByRole('button', { name: strings.LEAVE_WITHOUT_SAVING }));
+
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent('/home'));
+  });
+
+  it('returns to the project reports without warning when the edits are cancelled', async () => {
+    mockGet(REPORT_URL, {
+      report: buildAcceleratorReport({
+        highlights: 'Old highlights',
+        id: REPORT_ID,
+        projectId: PROJECT_ID,
+        status: 'Submitted',
+      }),
+    });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await user.type(await screen.findByDisplayValue('Old highlights'), ' and more');
+    await user.click(screen.getByRole('button', { name: strings.CANCEL }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(
+        `/accelerator/projects/${PROJECT_ID}?tab=reports&reportId=${REPORT_ID}`
+      )
+    );
+    expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
   });
 
   it('stays in the editor and shows an error when saving the indicator entries fails', async () => {
