@@ -48,7 +48,6 @@ const ScheduledObservationItem = ({
   const theme = useTheme();
   const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
   const rescheduleDisabled = observation.numPlots > observation.numIncompletePlots;
-  const rescheduleHelp = strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA;
   const showRescheduleForm = isRescheduling && canReschedule && !rescheduleDisabled;
   const endActionLabel = observation.state === 'Upcoming' ? strings.DELETE_OBSERVATION : strings.END_OBSERVATION;
   const timeZoneId = useUserTimeZone()?.id;
@@ -145,14 +144,14 @@ const ScheduledObservationItem = ({
           {canReschedule &&
             (rescheduleDisabled ? (
               <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
-                <Tooltip describeChild disableTouchListener title={rescheduleHelp}>
+                <Tooltip describeChild disableTouchListener title={strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA}>
                   <span>
                     <Link disabled style={{ pointerEvents: 'none' }}>
                       {strings.RESCHEDULE}
                     </Link>
                   </span>
                 </Tooltip>
-                <Tooltip describeChild enterTouchDelay={0} title={rescheduleHelp}>
+                <Tooltip describeChild enterTouchDelay={0} title={strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA}>
                   <IconButton aria-label={strings.MORE_INFO} size='small'>
                     <Icon name='info' style={{ fill: theme.palette.TwClrIcnSecondary }} />
                   </IconButton>
