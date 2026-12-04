@@ -1,14 +1,27 @@
 import React, { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { generatePath } from 'react-router';
 
 import { Box, Typography, capitalize } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 
+import Link from 'src/components/common/Link';
+import { APP_PATHS } from 'src/constants';
 import { useLocalization } from 'src/providers';
-import { useListEventLogEntriesMutation } from 'src/queries/generated/events';
+import {
+  type StratumPlotSelectionSettingsSubjectPayload,
+  useListEventLogEntriesMutation,
+} from 'src/queries/generated/events';
+import { useGetObservationResultsQuery } from 'src/queries/generated/observations';
+import { getShortDate } from 'src/utils/dateFormatter';
+import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import plotSettingsHistory from './plotSettingsHistory';
-import { formatExpectedPrecision, roundEventPercent } from './plotSettingsPercent';
+import { formatExpectedPrecision, percentFormatter, roundEventPercent } from './plotSettingsPercent';
+
+const recommendationWidths = [260, 244, 244];
+const recommendationGap = 32;
 
 const HistoryDetails = ({
   fields,
@@ -33,9 +46,53 @@ const HistoryDetails = ({
   </Box>
 );
 
-type Props = { organizationId: number; plantingSiteId: number };
+const RecommendationDetails = ({
+  measuredVariability,
+  observationId,
+  expectedPrecision,
+  timeZone,
+}: Pick<StratumPlotSelectionSettingsSubjectPayload, 'measuredVariability' | 'observationId'> & {
+  expectedPrecision?: string;
+  timeZone?: string;
+}) => {
+  const { activeLocale, selectedLocale, strings } = useLocalization();
+  const defaultTimeZone = useDefaultTimeZone().get().id;
+  const { currentData } = useGetObservationResultsQuery(
+    observationId === undefined ? skipToken : { observationId, depth: 'Site' }
+  );
+  const locale = selectedLocale ?? undefined;
+  const observation = currentData?.observation;
+  const date = observation?.completedTime
+    ? getDateDisplayValue(observation.completedTime, timeZone ?? defaultTimeZone)
+    : observation?.startDate;
 
-const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId }: Props) => {
+  return (
+    <HistoryDetails
+      widths={recommendationWidths}
+      gap={`${recommendationGap}px`}
+      fields={{
+        [strings.SOURCE_OBSERVATION]:
+          observationId === undefined ? undefined : (
+            <Link
+              fontSize='16px'
+              to={generatePath(APP_PATHS.OBSERVATION_DETAILS_V2, { observationId: String(observationId) })}
+            >
+              {date
+                ? getShortDate(date, activeLocale)
+                : strings.formatString(strings.OBSERVATION_X, String(observationId))}
+            </Link>
+          ),
+        [strings.MEASURED_VARIABILITY_CV]:
+          measuredVariability === undefined ? undefined : percentFormatter(locale).format(measuredVariability / 100),
+        ...(expectedPrecision && { [strings.EXPECTED_PRECISION]: expectedPrecision }),
+      }}
+    />
+  );
+};
+
+type Props = { organizationId: number; plantingSiteId: number; timeZone?: string };
+
+const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, timeZone }: Props) => {
   const { selectedLocale, strings } = useLocalization();
   const [expanded, setExpanded] = useState(false);
   const [listEvents, { data, isError }] = useListEventLogEntriesMutation();
@@ -75,6 +132,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId }: Props) =>
               entry;
             const { stratumName } = subject;
             const userName = author(entry);
+            const isRecommendation = subject.source === 'AcceptedRecommendation';
             const expectedPrecision = entry.expectedPrecision
               ? formatExpectedPrecision(entry.expectedPrecision, locale)
               : undefined;
@@ -140,8 +198,12 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId }: Props) =>
                     {summary}
                   </Typography>
                 </Box>
-                {expectedPrecision !== undefined && (
-                  <HistoryDetails widths={[244]} fields={{ [strings.EXPECTED_PRECISION]: expectedPrecision }} />
+                {isRecommendation ? (
+                  <RecommendationDetails {...subject} expectedPrecision={expectedPrecision} timeZone={timeZone} />
+                ) : (
+                  expectedPrecision !== undefined && (
+                    <HistoryDetails widths={[244]} fields={{ [strings.EXPECTED_PRECISION]: expectedPrecision }} />
+                  )
                 )}
                 <HistoryDetails
                   widths={[128, 128, 128, 126, 126]}

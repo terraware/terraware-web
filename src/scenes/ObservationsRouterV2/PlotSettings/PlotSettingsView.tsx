@@ -57,7 +57,12 @@ const PlotSettingsView = () => {
               <PlotPrecisionChip level={settings.defaultPlotPrecisionLevel} />
             </Box>
             <StratumPlotSettingsTable strata={settings.strata} />
-            <PlotSettingsChangeHistory key={siteId} organizationId={site.organizationId} plantingSiteId={siteId} />
+            <PlotSettingsChangeHistory
+              key={siteId}
+              organizationId={site.organizationId}
+              plantingSiteId={siteId}
+              timeZone={site.timeZone}
+            />
           </Box>
         ) : (
           <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />
