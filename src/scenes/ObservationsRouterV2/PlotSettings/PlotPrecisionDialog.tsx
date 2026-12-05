@@ -33,15 +33,7 @@ type Props = {
 const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
-  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = usePlotPrecisionLabels();
-  const descriptions: Record<PlotPrecisionLevel, string> = {
-    'Very Low': strings.GOOD_FOR_A_QUICK_CHECK_THAT_PLANTS_ARE_ESTABLISHING,
-    Low: strings.GOOD_FOR_SPOTTING_MAJOR_PROBLEMS,
-    Medium: strings.GOOD_FOR_TRACKING_TRENDS_AND_SPOTTING_PROBLEM_AREAS,
-    High: strings.CLOSE_TO_THE_STANDARD_TERRAFORMATION_USES_FOR_ITS_CARBON_PROJECTS,
-    'Very High': strings.GOOD_WHEN_YOU_NEED_THE_MOST_RELIABLE_NUMBERS,
-  };
   const calculationDetails = [
     [strings.WHAT_USUALLY_MEANS, strings.NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE],
     [strings.WHY_PLOT_COUNT_MATTERS, strings.EACH_PLOT_IS_A_SAMPLE_OF_YOUR_STRATUM],
@@ -137,28 +129,6 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
                           total.toLocaleString(locale)
                         )}
                   </Typography>
-                  <Box component='span' flexBasis='100%' textAlign='start'>
-                    <Typography component='span' display='block'>
-                      {descriptions[option]}
-                    </Typography>
-                    {strata.map(({ stratumId, name, counts }) => {
-                      const expected = counts?.expectedPrecision;
-                      if (!hasPlotCounts(counts) || typeof expected !== 'number') {
-                        return null;
-                      }
-                      const plotCount = counts.numPermanentPlots + counts.numTemporaryPlots;
-                      return plotCount > 1 ? (
-                        <Typography component='span' display='block' key={stratumId}>
-                          {strings.formatString(
-                            strings.FOR_X_DENSITY_ESTIMATE_WILL_USUALLY_BE_WITHIN_Y_USING_Z_PLOTS,
-                            name,
-                            percent.format(expected / 100),
-                            plotCount.toLocaleString(locale)
-                          )}
-                        </Typography>
-                      ) : null;
-                    })}
-                  </Box>
                 </Box>
                 {selected && (
                   <Box

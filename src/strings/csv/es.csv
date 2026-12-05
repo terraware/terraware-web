@@ -393,7 +393,6 @@ CLOSE_PLANTING_SEASON_CONFIRM,"Está a punto de cerrar {0}. Al cerrar, la tempor
 CLOSE_SEASON,Cerrar temporada,72b4448a
 CLOSE_SITE_EDITOR,¿Cerrar el editor de sitios?,b12bdd39
 CLOSE_SITE_EDITOR_MESSAGE,Sus cambios en {0} no se han guardado. Continúe editando o descártelos.,2ebd3a7b
-CLOSE_TO_THE_STANDARD_TERRAFORMATION_USES_FOR_ITS_CARBON_PROJECTS,Cercano al estándar que Terraformation utiliza para sus proyectos de carbono.,bba668b8
 CLOSED,Cerrado,7b8d0429
 COLLECTED_FROM,Recolectado de,ffc6ad60
 COLLECTING_SITE,Lugar de recolección,7491b42b
@@ -860,7 +859,6 @@ FOR_A_FULL_OVERVIEW,"Para consultar todos nuestros programas, visite la [Página
 FOR_LAB_AND_NURSERY_GERMINATION,Para laboratorio y germinación en vivero,a6d186f2
 FOR_LAB_GERMINATION,Para germinación en laboratorio,401f658e
 FOR_NURSERY_GERMINATION,Para germinación en vivero,ec2b91cc
-FOR_X_DENSITY_ESTIMATE_WILL_USUALLY_BE_WITHIN_Y_USING_Z_PLOTS,"Para {0}, su estimación de densidad generalmente estará dentro de aproximadamente {1} del valor real, utilizando {2} parcelas.",4eabd839
 FORB,Hierba de hoja ancha,98c76e90
 FOREST_TYPE,Tipo de bosque,1e916fd0
 FREEZER_1,Congelador 1,953b9b90
@@ -927,10 +925,6 @@ GO_TO_PLANTING_SITES,Ir a Sitios de plantación,63065313
 GO_TO_PROFILE,Ir al perfil,c8eef2e3
 GO_TO_SEED_BANKS,Ir a los bancos de semilla,3b56bf2a
 GO_TO_SPECIES,Ir a las especies,a7f17ef4
-GOOD_FOR_A_QUICK_CHECK_THAT_PLANTS_ARE_ESTABLISHING,Útil para una verificación rápida de que las plantas se están estableciendo.,ac41c085
-GOOD_FOR_SPOTTING_MAJOR_PROBLEMS,Útil para detectar problemas importantes.,7ccebefd
-GOOD_FOR_TRACKING_TRENDS_AND_SPOTTING_PROBLEM_AREAS,Útil para seguir tendencias y detectar áreas problemáticas.,abdd760f
-GOOD_WHEN_YOU_NEED_THE_MOST_RELIABLE_NUMBERS,"Útil cuando necesita los datos más confiables, como para investigaciones o verificaciones formales.",c24dbe1a
 GOT_IT,¡Entendido!,f797a865
 GPS_COORDINATES,Coordenadas GPS,106ca85a
 GPX_FILE,Archivo GPX,16b83a81

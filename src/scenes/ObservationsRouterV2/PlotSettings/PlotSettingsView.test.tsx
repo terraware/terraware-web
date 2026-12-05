@@ -165,8 +165,8 @@ describe('Assigned Plot Settings', () => {
     await user.click(dialog.getByText('24 plots'));
     expect(dialog.getByRole('radio', { name: strings.HIGH })).toBeChecked();
     expect(dialog.getByText('24 plots')).toBeInTheDocument();
-    expect(dialog.getByText(strings.CLOSE_TO_THE_STANDARD_TERRAFORMATION_USES_FOR_ITS_CARBON_PROJECTS)).toBeVisible();
-    expect(dialog.getByText(/Pond Conversion.*within about 14%.*using 18 plots/)).toBeVisible();
+    expect(dialog.queryByText(/close to the standard Terraformation uses/i)).not.toBeInTheDocument();
+    expect(dialog.queryByText(/usually be within/)).not.toBeInTheDocument();
     await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
     expect(dialog.getByText(strings.WHY_PLOT_COUNT_MATTERS)).toBeVisible();
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));

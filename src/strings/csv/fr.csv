@@ -392,7 +392,6 @@ CLOSE_PLANTING_SEASON_CONFIRM,Vous êtes sur le point de clore {0}. La clôture 
 CLOSE_SEASON,Clore la saison,72b4448a
 CLOSE_SITE_EDITOR,Fermer l’éditeur de site ?,b12bdd39
 CLOSE_SITE_EDITOR_MESSAGE,Vos modifications apportées à {0} n’ont pas été enregistrées. Continuez la modification ou abandonnez-les.,2ebd3a7b
-CLOSE_TO_THE_STANDARD_TERRAFORMATION_USES_FOR_ITS_CARBON_PROJECTS,Proche de la norme utilisée par Terraformation pour ses projets carbone.,bba668b8
 CLOSED,Fermé,7b8d0429
 COLLECTED_FROM,Collecté à partir de,ffc6ad60
 COLLECTING_SITE,Site de collecte,7491b42b
@@ -859,7 +858,6 @@ FOR_A_FULL_OVERVIEW,"Pour une vue d'ensemble de tous nos logiciels, visitez la [
 FOR_LAB_AND_NURSERY_GERMINATION,Pour la germination en laboratoire et en pépinière,a6d186f2
 FOR_LAB_GERMINATION,Pour la germination en laboratoire,401f658e
 FOR_NURSERY_GERMINATION,Pour la germination en pépinière,ec2b91cc
-FOR_X_DENSITY_ESTIMATE_WILL_USUALLY_BE_WITHIN_Y_USING_Z_PLOTS,"Pour {0}, votre estimation de densité sera généralement à environ {1} de la valeur réelle, en utilisant {2} parcelles.",4eabd839
 FORB,Phorbe,98c76e90
 FOREST_TYPE,Type de forêt,1e916fd0
 FREEZER_1,Congélateur 1,953b9b90
@@ -926,10 +924,6 @@ GO_TO_PLANTING_SITES,Aller à Sites de plantation,63065313
 GO_TO_PROFILE,Aller au profil,c8eef2e3
 GO_TO_SEED_BANKS,Aller aux banques de semences,3b56bf2a
 GO_TO_SPECIES,Aller à espèces,a7f17ef4
-GOOD_FOR_A_QUICK_CHECK_THAT_PLANTS_ARE_ESTABLISHING,Utile pour vérifier rapidement que les plantes s’établissent.,ac41c085
-GOOD_FOR_SPOTTING_MAJOR_PROBLEMS,Utile pour repérer les problèmes majeurs.,7ccebefd
-GOOD_FOR_TRACKING_TRENDS_AND_SPOTTING_PROBLEM_AREAS,Utile pour suivre les tendances et identifier les zones problématiques.,abdd760f
-GOOD_WHEN_YOU_NEED_THE_MOST_RELIABLE_NUMBERS,"Utile lorsque vous avez besoin des chiffres les plus fiables, par exemple pour la recherche ou une vérification formelle.",c24dbe1a
 GOT_IT,Compris !,f797a865
 GPS_COORDINATES,Coordonnées GPS,106ca85a
 GPX_FILE,Fichier GPX,16b83a81
