@@ -383,6 +383,7 @@ CHECK_IN_MESSAGE,"Se han entregado nuevas accesiones en el banco de semillas. Po
 CHECK_THAT_ALL_REQUIRED_QUESTIONS_ARE_FILLED_OUT_BEFORE_SUBMITTING,Verifique que todas las preguntas obligatorias estén rellenadas antes de enviar,04ee0048
 CHECKIN_ACCESSIONS,Registro de accesiones,3046e6fd
 CHEMICAL,Química,7363e596
+CHOOSE_A_PRECISION_LEVEL_VERY_LOW_TO_VERY_HIGH,"elija un nivel de precisión (Muy bajo a Muy alto),",419312ae
 CHOOSE_FILES,Seleccionar archivos...,c5167691
 CITATION,Cita,772afe77
 CITY,Ciudad,27557cbb
@@ -653,7 +654,7 @@ DUPLICATED_ACCESSION_NUMBER,Encontramos {0} números de acceso duplicados:,80193
 DUPLICATED_INVENTORY,Encontramos {0} inventario duplicado:,15aac11d
 DUPLICATED_SPECIES,Encontramos {0} especies duplicadas:,2aaaba90
 EACH_PLOT_IS_A_SAMPLE_OF_YOUR_STRATUM,"Cada parcela es una muestra de su estrato. Más parcelas proporcionan una estimación más confiable, pero con rendimientos decrecientes: reducir el error a la mitad requiere aproximadamente cuatro veces más parcelas.",d07e76c9
-EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS,"Cada estrato puede tener su propia configuración. Seleccione Editar Precisión en un estrato para: elegir un nivel de precisión (Muy baja a Muy alta), ingresar valores personalizados para el nivel de confianza, el margen de error y la variabilidad, o establecer directamente el número de parcelas permanentes y temporales. Los demás estratos mantienen su configuración actual. Antes de guardar cualquier cambio, podrá revisar la cantidad de parcelas de cada estrato antes y después de la modificación.",62d67d6b
+EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS,Cada estrato puede tener su propia configuración. Seleccione {0} en un estrato para:,ca8964f7
 ECOLOGICAL_ROLE_KNOWN,Función ecológica conocida,6070c087
 ECOLOGICAL_ROLE_KNOWN_TOOLTIP,"Enumere las funciones ecológicas, como el grupo funcional de la especie, los servicios ecosistémicos que presta, su papel como especie clave, etc.",24e19617
 ECOSYSTEM_BOREAL_FOREST_TAIGA,Bosques boreales/Taiga,5beef0f6
@@ -754,6 +755,7 @@ END_OF_PROJECT_TARGET,Meta al final del proyecto,02dc9d31
 END_TIME,Hora de finalización,7c0eb9ca
 ENDS_IN_X,termina en {0},0627f086
 ENDS_TODAY,termina hoy,9a86e192
+ENTER_CUSTOM_VALUES_FOR_CONFIDENCE_LEVEL,"ingresar valores personalizados para el nivel de confianza, margen de error y variabilidad, o",af6f0082
 ENTER_LOCATION,Introducir ubicación,dfde68fa
 ENTER_OR_SELECT,Ingresar o seleccionar...,2a1585fb
 ENTER_SUBSET_WEIGHT_AND_COUNT,"Introduzca el peso del subconjunto y la proporción de recuento para determinar el recuento de semillas aproximado al extraer por peso de una cantidad de recuento. (Inversamente, la proporción determinará la cantidad restante aproximada cuando se extraiga por recuento de una cantidad en peso). Estos campos son útiles cuando contar semillas muy pequeñas no es práctico y solo se requieren si planea extraer de esta accesión a un vivero.",c02303ee
@@ -1583,6 +1585,7 @@ OTHER_CONTACTS,Otros contactos,18906a13
 OTHER_FACTS,Otros datos,548f89be
 OTHER_LAND_USE_MODEL,Otro modelo del uso de la tierra,b89ac507
 OTHER_SPECIES,Otras especies,b19f20cd
+OTHER_STRATA_KEEP_THEIR_CURRENT_SETTINGS,"Los demás estratos mantienen su configuración actual. Antes de guardar cualquier cambio, revisará la cantidad de parcelas de cada estrato antes y después de la modificación.",0f7b78a1
 OTHER_TIMBER,Otros tipos de madera,e68c3ffe
 OTHER_VALUE,Otro - {0},9072d8e6
 OTHERS,Otros,9a598a95
@@ -2294,6 +2297,7 @@ SET_PRECISION_INDIVIDUALLY,Establecer precisión individualmente cuando diferent
 SET_REMINDER,Establecer recordatorio,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Establezca objetivos por sustrato del sitio. Las especies y cantidades pueden actualizarse en cualquier momento y son visibles en la Planificación de Inventario.,7619cbee
 SET_T0_DATA_IN_THE,Ver {0},194994e4
+SET_THE_NUMBER_OF_PERMANENT_AND_TEMPORARY_PLOTS,establecer directamente la cantidad de parcelas permanentes y temporales.,b5b78cf0
 SET_UP_NURSERY,Establecer vivero,25ab7370
 SET_UP_SEED_BANK,Establecer banco de semillas,6f047a89
 SETTINGS,Ajustes,38560978
