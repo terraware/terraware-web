@@ -238,6 +238,7 @@ ASSIGNED_PLOT_SETTINGS,Paramètres de parcelle attribuée,83e0cb5a
 ASSIGNED_PLOT_SETTINGS_FOR,Paramètres de parcelle attribuée pour {0},58f1071e
 ASSIGNED_PLOTS,Parcelles attribuées,f3fc5925
 AT_RISK,À risque,b2f3373a
+AT_X_YOUR_PLANT_DENSITY_ESTIMATE,"À {0}, 9 fois sur 10, votre estimation de densité de plants sera comprise dans une marge d’environ ±{1} par rapport à la valeur réelle. Cela nécessite {2} placettes par strate, basé sur une estimation de variabilité de {3}.",cd452025
 ATTACH_IMAGES_OR_VIDEOS,Joindre une (des) image(s) ou une (des) vidéo(s),c229aa87
 ATTACHMENT_DESCRIPTION,Joindre jusqu'à {0} fichiers. Chaque fichier a une taille maximale de {1}MB.,8ba18a63
 ATTACHMENT_LIMIT_REACHED,Limite de pièces jointes atteinte,9f9323bc
@@ -682,6 +683,7 @@ EDIT_NURSERY,Modifier la pépinière,8813669e
 EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED,Vous devez être membre de cette organisation pour modifier une activité liée à une observation.,cc65b664
 EDIT_OBSERVATION_DATA,Modifier les données d'observation,49681fee
 EDIT_ORGANIZATION,Modifier l'organisation,56332548
+EDIT_PER_STRATUM,Modifier par strate,7b718e4c
 EDIT_PERMANENT_PLOTS,Modifier les parcelles permanentes,b78a9922
 EDIT_PERSON,Modifier la personne,5ec719a6
 EDIT_PHOTOS_AND_VIDEOS,Modifier les photos et vidéos,d87a88ba
@@ -2266,6 +2268,7 @@ SELECT_VOTE,Sélectionner le vote,5114a633
 SELECTED_COLUMNS,Colonnes sélectionnées,ca9dc436
 SELECTED_SPECIES_IN_USE,"L'espèce sélectionnée pour suppression est utilisée (dans une Accession, un Inventaire et/ou une Observation) et ne peut pas être supprimée.",cdd9b0e1
 SELECTED_SPECIES_UNUSED,"L'espèce sélectionnée pour suppression n'est pas utilisée (dans une Accession, un Inventaire et/ou une Observation) et peut être supprimée.",f1a6c153
+SELECTING_EDIT_PRECISION_LETS_YOU_CHOOSE_A_DIFFERENT_LEVEL,Sélectionner Modifier la précision vous permet de choisir un niveau différent pour l’ensemble du site.,cc17a8d5
 SEND,Envoyer,ac09e66e
 SEND_REQUEST,Envoyer la demande,9ac4c080
 SENSITIVE_QUESTION_MARK,Sensible ?,1d6d97f6
@@ -2280,6 +2283,7 @@ SET_LOCATION,Définir l’emplacement,262e6b39
 SET_LOCATIONS,Définir les emplacements,68884a84
 SET_PLANTING_COMPLETE,Plantation terminée,3bea077e
 SET_PRECISION_FOR,Définir la précision pour {0},2baf6988
+SET_PRECISION_INDIVIDUALLY,Définir la précision individuellement lorsque différentes strates nécessitent des objectifs différents.,3aa3ef88
 SET_REMINDER,Définir un rappel,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Définir des objectifs par substrat de site. Les espèces et quantités peuvent être modifiées à tout moment et sont visibles dans la Planification de l’inventaire.,7619cbee
 SET_T0_DATA_IN_THE,Voir {0},194994e4
@@ -2335,6 +2339,7 @@ SITE_EXCLUSION_AREAS_TUTORIAL,[Regardez un tutoriel] sur la création de zones d
 SITE_EXCLUSION_ERRORS,Il y a des erreurs dans la limite d’exclusion.,dc334f43
 SITE_GOALS,Objectifs du site,345a7c04
 SITE_GOALS_DESCRIPTION,Gérer les objectifs du site pour les densités de plantation et les espèces.,29421088
+SITE_HYPHEN_WIDE_DEFAULT,Paramètre par défaut du site,31a0c871
 SITE_LOCATION,Emplacement du site,e0a85b19
 SITE_MAP,Carte du site,df2fc60a
 SITE_PLANT_DENSITY,Densité de plantation du site,a449ddcc
@@ -3044,6 +3049,7 @@ WORKSHOPS,Ateliers,1a6fc46c
 WOULD_YOU_LIKE_TO_CONTINUE,Souhaitez-vous continuer ?,9ca4c77f
 X_ACCESSION,{0} accession,cfd54196
 X_ACCESSIONS,{0} accessions,e8ccdbc4
+X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} vise des résultats fiables dans 9 cas sur 10. Nous partons d'une estimation de la variation de la densité d'arbres au sein d'un stratum (30 % par défaut), puis nous déterminons combien de parcelles sont nécessaires pour que votre estimation reste dans une marge d’environ ±{1} de la valeur réelle. Pour ce stratum, cela correspond à {2}.",4ccaeb88
 X_AND_N_MORE,{0} et {1} de plus,582a270c
 X_BATCH,{0} lot,9d74cde8
 X_BATCHES,{0} lots,a7a1d48d
