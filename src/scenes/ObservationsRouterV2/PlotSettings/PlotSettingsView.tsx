@@ -321,9 +321,20 @@ const PlotSettingsView = () => {
                   >
                     {strings.SET_PRECISION_INDIVIDUALLY}
                   </Typography>
-                  {perStratum && (
-                    <Typography marginTop={1}>{strings.EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS}</Typography>
-                  )}
+                  <Box marginTop={1} color={perStratum ? undefined : 'TwClrTxtSecondary'}>
+                    <Typography>
+                      {strings.formatString(
+                        strings.EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS,
+                        <strong key='edit'>{strings.EDIT_PRECISION}</strong>
+                      )}
+                    </Typography>
+                    <Box component='ul' margin={0} sx={{ paddingInlineStart: 2.5 }}>
+                      <Typography component='li'>{strings.CHOOSE_A_PRECISION_LEVEL_VERY_LOW_TO_VERY_HIGH}</Typography>
+                      <Typography component='li'>{strings.ENTER_CUSTOM_VALUES_FOR_CONFIDENCE_LEVEL}</Typography>
+                      <Typography component='li'>{strings.SET_THE_NUMBER_OF_PERMANENT_AND_TEMPORARY_PLOTS}</Typography>
+                    </Box>
+                    <Typography>{strings.OTHER_STRATA_KEEP_THEIR_CURRENT_SETTINGS}</Typography>
+                  </Box>
                 </Box>
               )}
             </RadioGroup>

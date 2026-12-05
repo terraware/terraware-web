@@ -333,6 +333,7 @@ describe('Assigned Plot Settings', () => {
     expect(save).toBeDisabled();
     const scopeCards = within(screen.getByRole('radiogroup', { name: strings.PRECISION }));
     expect(scopeCards.getByText(/Each stratum can have its own settings/)).toBeVisible();
+    expect(within(scopeCards.getByRole('list')).getAllByRole('listitem')).toHaveLength(3);
     expect(scopeCards.queryByText(/Current precision applies to all/)).not.toBeInTheDocument();
     expect(scopeCards.queryByRole('button', { name: strings.EDIT_PRECISION })).not.toBeInTheDocument();
     await user.click(scopeCards.getByText(siteName));
