@@ -293,6 +293,8 @@ BATCHES_SINGULAR,lote,a3a42fdb
 BEST_MONTHS_FOR_OBSERVATIONS,Mejores meses para las observaciones,99083629
 BEST_MONTHS_FOR_OBSERVATIONS_INSTRUCTIONS,Estás serían las estaciones en las que tiene más sentido desde el punto de vista de la capacidad del equipo y también toma en cuenta factores medioambientales como la ausencia de nieve y la habilidad para identificar con facilidad la supervivencia de los plantado. Seleccionar todos los meses que correspondan.,efb1c93a
 BEST_MONTHS_FOR_OBSERVATIONS_VALIDATION_ERROR,"Por favor, seleccionar al menos un mes.",999b9492
+BETWEEN_X_AND_Y,Entre {0} y {1}.,c639cd5f
+BETWEEN_X_AND_Y_NO_PERIOD,Entre {0} y {1},7941368b
 BI_ANNUAL,Bianual,76d69272
 BIODIVERSITY,Biodiversidad,fa436482
 BIOMASS_MONITORING,Monitoreo de biomasa,c249c88e
@@ -427,6 +429,7 @@ COMPLETED_ENDED,Completado (Finalizado),cf806b11
 COMPLETED_ON,completado el,891d4056
 COMPLIANCE,Cumplimiento,a255a475
 CONDITIONAL,Condicional,605c68a6
+CONFIDENCE_LEVEL,Nivel de confianza,53937a3c
 CONFIRM,Confirmar,fe564422
 CONFIRM_WITHDRAWAL,Confirmar retiro,827db4bd
 CONSERVATION_CATEGORY,Categoría de lista roja de la UICN,115916f3
@@ -494,6 +497,8 @@ CURRENT_TIMELINE,Cronología actual,2dcbaeeb
 CURRENT_VIEW,Vista actual,8b3a3d54
 CUSTOM,Personalizado,07db64c2
 CUSTOM_PURPOSE_NAME_EXISTS,Ya existe un propósito con este nombre.,00c704f7
+CUSTOM_STATISTICAL_INPUTS,Entradas estadísticas personalizadas,14fbb9ec
+CUSTOM_STATISTICAL_INPUTS_LETS_YOU_SET_THE_STATISTICS,"Las entradas estadísticas personalizadas le permiten establecer las estadísticas usted mismo. Indíquenos el nivel de confianza que desea, cuán precisa quiere que sea su estimación (margen de error) y cuánto varía la densidad de un lote a otro (variabilidad). Usamos esos tres datos para calcular cuántos lotes necesita.",f45d4a51
 CUT_TEST,Prueba de corte,4501b398
 DASHBOARD,Panel de control,a9d0682e
 DASHBOARD_HEADER_TEXT_SINGLE_OBSERVATION,Los datos de observación en este tablero se basan en una muestra de {0} de la/el {1} para este sitio de plantación.,bdce81df
@@ -811,6 +816,7 @@ EXPAND,Expandir,2ecfd856
 EXPANSION_POTENTIAL,Potencial de expansión,cfcbb501
 EXPANSION_POTENTIAL_DESCRIPTION,"Terrenos elegibles aún no protegidos mediante acuerdos, pero se cree que pueden protegerse.",60ac9586
 EXPANSION_POTENTIAL_HA,Potencial de expansión (ha),eb119de5
+EXPECTED_PRECISION_X,Precisión esperada: {0},9a36ee4e
 EXPORT,Exportar,54546641
 EXPORT_CSV,Exportar CSV,7070c8c7
 EXPORT_DATA,Exportar datos,3fc16ad5
@@ -1104,6 +1110,7 @@ LANGUAGE_AND_REGION,Idioma y región,36cf8094
 LAST_CHANGES_MADE_ON,Últimos cambios realizados el {0},201170f7
 LAST_EDITED,Última edición,df1e9e1d
 LAST_EDITED_BY,Última edición por,0b49c0a8
+LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Última medición: {0}% (probablemente entre {1}% y {2}%, de {3} lotes)",45826504
 LAST_MODIFIED_ON,Modificado por última vez el,93d681f9
 LAST_MODIFIED_ON_BY,Última modificación el {0} por {1},afd4b34c
 LAST_NAME,Apellido,84595f78
@@ -1244,6 +1251,7 @@ MAP_VERSION_INCOMPLETE,Esta versión del mapa está incompleta y no se puede des
 MAPS,Mapas,367c1e39
 MAPS_FOR,Mapas para,31f1ee6a
 MAPS_GIS_DESCRIPTION,Los mapas que se muestran aquí pertenecen a la base de datos GIS. Vea el mapa Terraware del proyecto en el Panel de plantas del mismo.,27749df5
+MARGIN_OF_ERROR_PERCENT,Margen de error (%),1dadbbc2
 MARK_ALL_AS_READ,Marcar todo como leído,aad72628
 MARK_AS_COMPLETE,Marcar como completo,63a2256e
 MARK_AS_INCOMPLETE,Marcar como incompleto,3baf97ae
@@ -2681,6 +2689,7 @@ TITLE_OVERVIEW,{0} Descripción,df4e964c
 TITLE_WELCOME,Bienvenido a Terraware,66882ae5
 TITLE_WELCOME_EXCLAIM,¡Le damos la bienvenida a Terraware!,6da26087
 TO,A,0ec3d25a
+TO_BE_CALCULATED,Por calcular,a9c4e1de
 TO_NURSERY,Para: vivero,ef613421
 TO_NURSERY_REQUIRED,Para: Guardería *,e9bd2c95
 TO_PLANT,a plantar,13c6274a
@@ -2763,6 +2772,7 @@ TOTAL_PLANTS_PLANTED_HELPER_TEXT,"Especies no clasificadas como ""árboles"" en 
 TOTAL_PLANTS_PLANTED_REQUIRED,Plantas plantadas en total*,4ab67968
 TOTAL_PLANTS_PLANTED_ROLLED_UP_TOOLTIP,Número total de plantas sembradas en todos los lugares de plantación relacionados con el proyecto,4b0af1bf
 TOTAL_PLANTS_PLANTED_TOOLTIP,Las plantas plantadas en total son el número total de plantas registradas como plantadas desde la última recogida.,f7574f5a
+TOTAL_PLOTS_CANNOT_EXCEED_X,El conteo total de parcelas no puede exceder {0}.,9ac897b1
 TOTAL_QUANTITY,Cantidad total,cdf71c19
 TOTAL_QUANTITY_MOVED,Cantidad total de movidos,692dd6b4
 TOTAL_READY_TO_PLANT_QUANTITY,Cantidad total lista para plantar,e0ffa330
@@ -2896,6 +2906,7 @@ VALUE_CANT_EXCEED_100,El valor no puede sobrepasar 100%,e78b7737
 VALUE_CHANGED_FROM_TO,{0} cambió de {1} a {2},205532d3
 VALUE_WITH_ESTIMATE,{0} (~{1}),cb750b5e
 VARIABILITY_IS_HOW_MUCH_PLANT_DENSITY_DIFFERS_FROM_PLOT_TO_PLOT,"La variabilidad es cuánto difiere la densidad de plantas de una parcela a otra. Un estrato uniforme requiere menos parcelas que uno heterogéneo para alcanzar la misma precisión. Hasta que complete una observación, asumimos un 30%, que es típico en sitios plantados. Después de cada observación, medimos la variabilidad real de su estrato y podemos recomendar ajustar la cantidad de parcelas.",16920a23
+VARIABILITY_PERCENT,Variabilidad (%),61559f70
 VARIABLE_DETAILS,Detalles de las variables,48294b19
 VARIABLE_ERROR_NUMBER_DECIMAL_PLACES,El valor ha excedido los decimales máximos de {0},3a248e96
 VARIABLE_ERROR_NUMBER_MAX_LIMIT,El valor es superior al valor máximo de {0},4bb003ef
