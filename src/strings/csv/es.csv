@@ -372,6 +372,7 @@ CHANGE_TREE_SPECIES_MESSAGE,El árbol {0} se registrará como {1}. Sus medicione
 CHANGE_TREE_SPECIES_MESSAGE_TRUNKS,El árbol {0} se registrará como {1}. Esto se aplica a todos los {2} troncos del árbol. Sus mediciones permanecerán iguales.,41f4c47d
 CHANGES,Cambios,47809a57
 CHANGES_SAVED,¡Cambios guardados!,709a9559
+CHANGES_START_WITH_THE_NEXT_OBSERVATION,Los cambios comenzarán con la próxima observación. Las observaciones en curso no se verán afectadas.,c30137fd
 CHECK_DATE,Fecha de evaluación,2e9f3043
 CHECK_DATE_REQUIRED,Fecha de evaluación *,f21d44e5
 CHECK_IN,Comprobar,1b4b654e
@@ -1789,6 +1790,8 @@ PLOT_TOTAL_PLANTS_TOOLTIP,"Plantas totales es el número de todas las plantas ob
 PLOT_TYPE,Tipo de parcela,4b579233
 PLOTS,Parcelas,1137d7eb
 PLOTS_AD_HOC,Parcelas ad hoc,104e30b2
+PLOTS_AFTER,Parcelas posteriores,d0bfb6b4
+PLOTS_BEFORE,Parcelas anteriores,6cddae1e
 PLOTS_PERMANENT,Parcelas fijas,d06e9f3a
 PLOTS_SIZE_NOTE,*Datos recopilados con parcelas de 25x25 m,1c6249f4
 PLOTS_TEMPORARY,Parcelas temporales,7d9bceab
@@ -2104,6 +2107,7 @@ REVIEW_APPLICATION_COMPLETE,"Por favor, revisa todas tus preguntas antes de envi
 REVIEW_APPLICATION_INCOMPLETE,Debes completar todas las secciones antes de poder enviar tu solicitud a nuestro equipo de aceleración.,72dfa69f
 REVIEW_APPLICATION_STATUS_TEXT,Los requisitos para {0} son {1},c2e62252
 REVIEW_PENDING_REQUESTS_DESCRIPTION,Revise las solicitudes pendientes para Fechas de Plantación y registre los retiros para cumplirlas.,a1dc2166
+REVIEW_PRECISION_CHANGES,Revisar cambios de precisión,84739691
 REVIEW_YOUR_ACCOUNT_SETTING,Revise la configuración de su cuenta,26593a52
 REVIEW_YOUR_APPLICATION,Revisa tu solicitud,a364de57
 REVIEW_YOUR_ORGANIZATION_SETTING,Revise la configuración de su organización,49991b07
@@ -2652,6 +2656,7 @@ THIS_MODULE_CONTAINS,Este módulo contiene:,7982e848
 THIS_PERSON,esta persona,7e1c4412
 THIS_PROJECT_HAS_NO_ACTIVITIES,Este proyecto no tiene actividades,cb693792
 THIS_PROJECT_HAS_NO_REPORTS,Este proyecto no tiene informes,97212b08
+THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS,Esto reemplaza cualquier configuración personalizada o directa de parcelas con el nivel de precisión seleccionado.,91b77955
 THIS_REPORT_HAS_BEEN_APPROVED,Se aprobó este informe.,030064cb
 THIS_VIEW_SAVES,Esta vista guarda,85bfa1dc
 THREATENED,Amenazada,57ca76f3

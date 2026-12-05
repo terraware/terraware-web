@@ -27,10 +27,12 @@ type Props = {
   siteId: number;
   siteName: string;
   settings: PlotSettingsResponsePayload;
+  initialLevel: PlotPrecisionLevel;
   onClose: () => void;
+  onSelect: (level: PlotPrecisionLevel) => void;
 };
 
-const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => {
+const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, onClose, onSelect }: Props) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
   const labels = usePlotPrecisionLabels();
@@ -42,7 +44,7 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
     [strings.THE_MATH, strings.PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE],
   ];
   const radioId = useId();
-  const [level, setLevel] = useState(settings.defaultPlotPrecisionLevel);
+  const [level, setLevel] = useState(initialLevel);
   const selectLevel = useCallback((_event: React.ChangeEvent<HTMLInputElement>, value: string) => {
     const selectedLevel = levels.find((option) => option === value);
     if (selectedLevel) {
@@ -61,6 +63,10 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
     void refetch();
   }, [refetch]);
 
+  const hasAvailableCounts = data?.strata.every((stratum) =>
+    stratum.settings.every((setting) => hasPlotCounts(getLevelCounts(setting, level)))
+  );
+  const applyLevel = useCallback(() => onSelect(level), [level, onSelect]);
   const title = strings.formatString(strings.SET_PRECISION_FOR, siteName).toString();
 
   return (
@@ -72,7 +78,11 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, onClose }: Props) => 
       title={title}
       middleButtons={[
         <Button key='cancel' label={strings.CANCEL} onClick={onClose} priority='secondary' />,
-        ...(isError ? [<Button key='retry' label={strings.RETRY} onClick={loadPreview} />] : []),
+        isError ? (
+          <Button key='retry' label={strings.RETRY} onClick={loadPreview} />
+        ) : (
+          <Button key='select' label={strings.SELECT_BUTTON} onClick={applyLevel} disabled={!hasAvailableCounts} />
+        ),
       ]}
     >
       {isError ? (
