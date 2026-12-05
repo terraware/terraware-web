@@ -13,7 +13,11 @@ import { PreviewPlotSettingsApiArg, useGetPlotSettingsQuery } from 'src/queries/
 
 import PlotPrecisionDialog, { PlotPrecisionSelection } from './PlotPrecisionDialog';
 import PlotPrecisionReview from './PlotPrecisionReview';
-import StratumPlotSettingsTable, { PlotPrecisionChip, PlotPrecisionLevel } from './StratumPlotSettingsTable';
+import StratumPlotSettingsTable, {
+  PlotPrecisionChip,
+  PlotPrecisionLevel,
+  usePlotPrecisionLabels,
+} from './StratumPlotSettingsTable';
 import usePlotSettingsAccess from './usePlotSettingsAccess';
 
 const scopeCardLabelSx = {
@@ -26,7 +30,8 @@ const PlotSettingsView = () => {
   const siteId = Number(plantingSiteId);
   const { site, canView, isLoading } = usePlotSettingsAccess(siteId);
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
-  const { strings } = useLocalization();
+  const { strings, activeLocale } = useLocalization();
+  const precisionLabels = usePlotPrecisionLabels();
   const { selectedOrganization } = useOrganization();
   const scopeId = useId();
   const [scope, setScope] = useState<{ siteId: number; perStratum: boolean }>();
@@ -44,6 +49,38 @@ const PlotSettingsView = () => {
   const [reviewingSiteId, setReviewingSiteId] = useState<number>();
   const level = draft?.siteId === siteId ? draft.level : undefined;
   const siteLevel = level ?? settings?.defaultPlotPrecisionLevel;
+  const displayedSiteLevel = (!perStratum && level) || settings?.defaultPlotPrecisionLevel;
+  const monitoringSettings = settings?.strata.map((stratum) =>
+    stratum.settings.find(({ observationType }) => observationType === 'Monitoring')
+  );
+  const firstMonitoring = monitoringSettings?.[0];
+  const countPlots = (setting: NonNullable<typeof firstMonitoring>) =>
+    setting.numPermanentPlots + setting.numTemporaryPlots;
+  const siteWideCalculation =
+    displayedSiteLevel &&
+    firstMonitoring &&
+    typeof firstMonitoring.expectedPrecision === 'number' &&
+    monitoringSettings?.every(
+      (setting) =>
+        setting?.mode === 'Precision Level' &&
+        setting.plotPrecisionLevel === displayedSiteLevel &&
+        setting.confidenceLevel === 90 &&
+        setting.expectedPrecision === firstMonitoring.expectedPrecision &&
+        setting.variability === firstMonitoring.variability &&
+        countPlots(setting) === countPlots(firstMonitoring)
+    )
+      ? strings.formatString(
+          strings.AT_X_YOUR_PLANT_DENSITY_ESTIMATE,
+          precisionLabels[displayedSiteLevel],
+          new Intl.NumberFormat(activeLocale ?? undefined, { style: 'percent' }).format(
+            firstMonitoring.expectedPrecision / 100
+          ),
+          countPlots(firstMonitoring).toLocaleString(activeLocale ?? undefined),
+          new Intl.NumberFormat(activeLocale ?? undefined, { style: 'percent', maximumFractionDigits: 1 }).format(
+            firstMonitoring.variability / 100
+          )
+        )
+      : undefined;
   const edits = stratumDraft?.siteId === siteId ? stratumDraft.edits : undefined;
   const editedStratum = settings?.strata.find(({ stratumId }) => stratumId === activeEditor?.stratumId);
   const stratumChanges = settings?.strata.flatMap(({ stratumId, settings: saved }) => {
@@ -198,6 +235,12 @@ const PlotSettingsView = () => {
                     </Box>
                   )}
                 </Box>
+                {canEdit && (
+                  <Typography marginTop={1} color={perStratum ? 'TwClrTxtSecondary' : undefined}>
+                    {siteWideCalculation && <>{siteWideCalculation} </>}
+                    {strings.SELECTING_EDIT_PRECISION_LETS_YOU_CHOOSE_A_DIFFERENT_LEVEL}
+                  </Typography>
+                )}
               </Box>
               {canEdit && (
                 <Box

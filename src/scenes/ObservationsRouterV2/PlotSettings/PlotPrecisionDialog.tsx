@@ -42,6 +42,7 @@ type Props = {
 const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratumId, onClose, onSelect }: Props) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
+  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = usePlotPrecisionLabels();
   const calculationDetails = [
     [strings.WHAT_USUALLY_MEANS, strings.NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE],

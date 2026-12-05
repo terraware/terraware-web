@@ -106,7 +106,27 @@ describe('Assigned Plot Settings', () => {
   it('previews site-wide Monitoring totals and expected precision without saving', async () => {
     rstest.mocked(useFeatureEnabled).mockReturnValue(true);
     mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName }) });
-    mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
+    mockGet(settingsUrl, {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: [
+        {
+          stratumId: 3,
+          name: 'Pond Conversion',
+          settings: [
+            {
+              observationType: 'Monitoring',
+              mode: 'Precision Level',
+              plotPrecisionLevel: 'Medium',
+              confidenceLevel: 90,
+              variability: 30,
+              expectedPrecision: 16,
+              numPermanentPlots: 8,
+              numTemporaryPlots: 3,
+            },
+          ],
+        },
+      ],
+    });
     mockPost(`${settingsUrl}/preview`, {
       strata: [
         {
@@ -155,6 +175,7 @@ describe('Assigned Plot Settings', () => {
     });
     const writes = captureRequests('put', settingsUrl);
     const { user } = renderFlow(settingsPath, 'Owner');
+    expect(await screen.findByText(/At Medium.*±16%.*11 plots per stratum.*30%/)).toBeVisible();
     await user.click(await screen.findByRole('button', { name: strings.EDIT_PRECISION }));
     const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText('2 plots')).toBeInTheDocument();
@@ -391,7 +412,7 @@ describe('Assigned Plot Settings', () => {
     );
     await user.click(await picker.findByRole('radio', { name: strings.HIGH }));
     expect(picker.getByText('25 plots')).toBeVisible();
-    expect(picker.getByText(/Pond Conversion.*within about 14%.*using 25 plots/)).toBeVisible();
+    expect(picker.queryByText(/Pond Conversion.*within about 14%.*using 25 plots/)).not.toBeInTheDocument();
     const calculation = picker.getByText(strings.HOW_IS_THIS_CALCULATED);
     expect(calculation.closest('details')).not.toHaveAttribute('open');
     await user.click(calculation);

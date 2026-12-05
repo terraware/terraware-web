@@ -239,6 +239,7 @@ ASSIGNED_PLOT_SETTINGS,Configuración de parcelas asignadas,83e0cb5a
 ASSIGNED_PLOT_SETTINGS_FOR,Configuración de parcelas asignadas para {0},58f1071e
 ASSIGNED_PLOTS,Parcelas asignadas,f3fc5925
 AT_RISK,En riesgo,b2f3373a
+AT_X_YOUR_PLANT_DENSITY_ESTIMATE,"En {0}, 9 de cada 10 veces su estimación de densidad de plantas estará dentro de aproximadamente ±{1} del valor real. Esto requiere {2} parcelas por estrato, basado en una estimación de variabilidad de {3}.",cd452025
 ATTACH_IMAGES_OR_VIDEOS,Adjunte imágenes o videos,c229aa87
 ATTACHMENT_DESCRIPTION,Adjunte hasta {0} archivos. Cada archivo tiene un tamaño máximo de {1} MB.,8ba18a63
 ATTACHMENT_LIMIT_REACHED,Se alcanzó el límite de archivos adjuntos,9f9323bc
@@ -2261,6 +2262,7 @@ SELECT_VOTE,Seleccionar voto,5114a633
 SELECTED_COLUMNS,Columnas seleccionadas,ca9dc436
 SELECTED_SPECIES_IN_USE,"La especie seleccionada para eliminar está en uso (en una Accesión, Inventario y/o Observación) y no puede ser eliminada.",cdd9b0e1
 SELECTED_SPECIES_UNUSED,"La especie seleccionada para eliminar no está en uso (en una Accesión, Inventario y/o Observación) y puede ser eliminada.",f1a6c153
+SELECTING_EDIT_PRECISION_LETS_YOU_CHOOSE_A_DIFFERENT_LEVEL,Seleccionar Editar Precisión le permite elegir un nivel diferente para todo el sitio.,cc17a8d5
 SEND,Enviar,ac09e66e
 SEND_REQUEST,Enviar solicitud,9ac4c080
 SENSITIVE_QUESTION_MARK,¿Es confidencial?,1d6d97f6
