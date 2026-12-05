@@ -1416,6 +1416,7 @@ NO_QUANTITY_SET,No se ha establecido una cantidad.,5922c859
 NO_REASSIGNMENTS_TEXT,Seleccione un sustrato y una cantidad para reasignar para cada especie.,ff65d8d2
 NO_REQUESTS_FOR_SELECTED_FILTERS,No hay solicitudes para los filtros seleccionados.,a6a641ac
 NO_ROOM_FOR_MONITORING_PLOTS,No hay espacio para parcelas de monitoreo en este sitio de plantación.,e28cb2d2
+NO_ROOM_FOR_MONITORING_PLOTS_LABEL,No hay espacio para parcelas de monitoreo,9147a587
 NO_SEASON,Sin temporada,a3ee8976
 NO_SEEDBANKS_NON_ADMIN_MSG,"Antes de poder agregar y administrar sus accesiones, necesitará contar con un banco de semillas y especies dentro de Terraware. Solo los administradores pueden agregar bancos de semillas; contáctese con el suyo para obtener ayuda.",814348fe
 NO_SITE_BOUNDARY_YET,Aún no hay límite del sitio,48cfe15e

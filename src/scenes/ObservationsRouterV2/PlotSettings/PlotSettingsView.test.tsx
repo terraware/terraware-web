@@ -580,10 +580,12 @@ describe('Assigned Plot Settings', () => {
       numPermanentPlots: 8,
       numTemporaryPlots: 0,
       expectedPrecision: 18,
-      numPlaceablePermanentPlots: 6,
+      numPlaceablePermanentPlots: 0,
       numPlaceableTemporaryPlots: 0,
     };
-    const shortfall = strings.formatString(strings.X_CAN_ONLY_FIT_Y_OF_Z_PLOTS, base.name, '6', '8').toString();
+    const shortfall = strings
+      .formatString(strings.X_COLON_Y, base.name, strings.NO_ROOM_FOR_MONITORING_PLOTS_LABEL)
+      .toString();
     const previews = captureRequests('post', `${settingsUrl}/preview`, {
       strata: [{ ...base, settings: [{ ...preview, proposed }] }],
     });

@@ -26,12 +26,14 @@ const PlotPlacementWarning = ({ strata, sx }: Props) => {
     return placeable < requested
       ? [
           <div key={name}>
-            {strings.formatString(
-              strings.X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,
-              name,
-              placeable.toLocaleString(locale),
-              requested.toLocaleString(locale)
-            )}
+            {placeable === 0
+              ? strings.formatString(strings.X_COLON_Y, name, strings.NO_ROOM_FOR_MONITORING_PLOTS_LABEL)
+              : strings.formatString(
+                  strings.X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,
+                  name,
+                  placeable.toLocaleString(locale),
+                  requested.toLocaleString(locale)
+                )}
           </div>,
         ]
       : [];
