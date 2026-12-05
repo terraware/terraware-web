@@ -646,6 +646,7 @@ DUE_DATE_PREFIX,Date d’échéance : {0},812dc111
 DUPLICATED_ACCESSION_NUMBER,Nous avons trouvé {0} numéros d'accession en double :,80193537
 DUPLICATED_INVENTORY,Nous avons trouvé {0} inventaires en double :,15aac11d
 DUPLICATED_SPECIES,Nous avons trouvé {0} espèces dupliquées :,2aaaba90
+EACH_PLOT_IS_A_SAMPLE_OF_YOUR_STRATUM,"Chaque parcelle est un échantillon de votre strate. Plus vous avez de parcelles, plus l’estimation est fiable, mais avec des rendements décroissants : pour diviser l’erreur par deux, il faut environ quatre fois plus de parcelles.",d07e76c9
 ECOLOGICAL_ROLE_KNOWN,Rôle écologique connu,6070c087
 ECOLOGICAL_ROLE_KNOWN_TOOLTIP,"Indiquez les rôles écologiques tels que le groupe fonctionnel de l'espèce, les services écosystémiques fournis, le rôle en tant qu'espèce clé, etc.",24e19617
 ECOSYSTEM_BOREAL_FOREST_TAIGA,Forêts boréales/Taïga,5beef0f6
@@ -685,6 +686,7 @@ EDIT_PERSON,Modifier la personne,5ec719a6
 EDIT_PHOTOS_AND_VIDEOS,Modifier les photos et vidéos,d87a88ba
 EDIT_PLANTING_SEASON,Modifier la saison de plantation,b9eeb92a
 EDIT_PLANTING_SITE,Modifier le site de plantation,71f7ea28
+EDIT_PRECISION,Modifier la précision,7cc50c42
 EDIT_PROJECT,Modifier le projet,88eb63cb
 EDIT_QUANTITY,Modifier la quantité,1d60ca38
 EDIT_QUANTITY_DISABLED,La quantité ne peut pas être modifiée lorsque le statut est « Épuisé ».,e04bdf0b
@@ -966,6 +968,7 @@ HIGHLIGHTS,Points forts,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un court résumé des faits les plus importants survenus ce trimestre.,a5d37f54
 HISTORY,Historique,fe7205b3
 HOME,Accueil,8e2553bd
+HOW_IS_THIS_CALCULATED,Comment cela est-il calculé ?,f171d3fd
 HOW_TO_RECORD_A_GREAT_VIDEO,Comment enregistrer une excellente vidéo :,1602c046
 HUBSPOT,HubSpot,94ba94f4
 HUBSPOT_LINK,Lien HubSpot,93adbf60
@@ -1356,6 +1359,7 @@ NEXT_PHASE,Prochaine phase,d6968246
 NEXT_STEPS_INSTRUCTIONS,Résumez les phases suivantes de votre projet. (Un quart de page maximum.),23af199f
 NEXT_STEPS_REQUIRED,Prochaines étapes *,33f00368
 NICE,Génial !,d5008f62
+NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE,"Dans 9 cas sur 10, votre estimation se situera dans la plage indiquée de la densité réelle de votre site. Il arrive parfois qu’elle soit en dehors de cette plage.",0e6a98c0
 NO,Non,3c5beb81
 NO_ACHIEVEMENTS_ADDED,Aucun accomplissement ajouté,d69c8f4b
 NO_ACTIVE_PLANTING_SEASONS_FOR_FILTERS,Il n’y a aucune saison de plantation active pour le site de plantation sélectionné.,2f97b045
@@ -1771,6 +1775,7 @@ PLOT_COMPLETED_TIME,Heure de fin de la parcelle,e615ae45
 PLOT_CONDITIONS,Conditions de la parcelle,2b615357
 PLOT_CORNER_PHOTOS,Photos des coins de la parcelle,330ffad8
 PLOT_CORNER_PHOTOS_CANNOT_BE_DELETED,Les photos des coins de la parcelle ne peuvent pas être supprimées,f2f48bb3
+PLOT_COUNT_UNAVAILABLE,Nombre de placettes indisponible,5c90e904
 PLOT_DEAD_PLANTS_TOOLTIP,Plantes mortes correspond au nombre de plantes observées enregistrées comme mortes.,7d7e8860
 PLOT_DESCRIPTION,Description de la parcelle,67e5afa5
 PLOT_INFO,Informations sur la parcelle,38a9b59d
@@ -1790,7 +1795,8 @@ POM_M,PDM (m),279348dc
 POSITION,Position,3eb30313
 POUNDS,Livres,d760b127
 PRECISION,Précision,1196a341
-PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La précision détermine le nombre de parcelles de suivi nécessaires pour chaque strate. Une précision plus élevée implique plus de parcelles et des résultats plus proches de la valeur réelle. Les modifications s'appliquent uniquement aux observations qui n'ont pas encore commencé. Les observations en cours ne sont pas affectées.,590ed860
+PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La précision détermine le nombre de placettes de suivi nécessaires pour chaque strate. Une précision plus élevée signifie plus de placettes et des résultats plus proches de la valeur réelle. Les modifications s’appliquent uniquement aux observations qui n’ont pas encore commencé. Les observations en cours ne sont pas affectées.,74d9d373
+PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE,"Précision = t × variabilité ÷ √(nombre de parcelles), où t est un facteur statistique pour une confiance de 90 %. Avec peu de parcelles, t est plus élevé, ce qui explique pourquoi la précision diminue rapidement avec un faible nombre de parcelles.",4ebba247
 PREEXISTING,Préexistant,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantes préexistantes observées,9427a885
 PREFERRED_WEIGHT_SYSTEM,Choix du système d’unités,d1eb86d6
@@ -2269,6 +2275,7 @@ SET_INITIAL_DENSITY_DESCRIPTION,Définissez les densités de plantation initiale
 SET_LOCATION,Définir l’emplacement,262e6b39
 SET_LOCATIONS,Définir les emplacements,68884a84
 SET_PLANTING_COMPLETE,Plantation terminée,3bea077e
+SET_PRECISION_FOR,Définir la précision pour {0},2baf6988
 SET_REMINDER,Définir un rappel,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Définir des objectifs par substrat de site. Les espèces et quantités peuvent être modifiées à tout moment et sont visibles dans la Planification de l’inventaire.,7619cbee
 SET_T0_DATA_IN_THE,Voir {0},194994e4
@@ -2629,9 +2636,11 @@ TEXT_REQUIRED_BOTH_FIELDS,Le texte est obligatoire pour les deux champs.,a4c500b
 TF_OWNER_REVIEWER,Propriétaire / Réviseur TF,3627b045
 THANK_YOU_FOR_CONTACTING_SUPPORT,Merci d'avoir contacté le service d'assistance de Terraware. Votre demande a été reçue. L'ID de votre demande est {0}.,733b2c42
 THANK_YOU_FOR_USING_TERRAWARE,Merci d'utiliser Terraware !,c6999786
+THE_MATH,Les calculs.,cb3f4bcf
 THERE_ARE_NO_PLANTING_PLANS,Il n'y a aucun plan de plantation.,3c854b17
 THERE_ARE_NO_PLANTING_SEASONS,Il n'y a pas de Saisons de plantation.,eff9d3fb
 THERE_ARE_NO_SPECIES_ADDED_TO_THIS_PROJET_YET,Aucune espèce n'a encore été ajoutée à ce projet.,02f58d0e
+THESE_FIGURES_ARE_FOR_PLANT_DENSITY,"Ces chiffres concernent la densité de plantation. D’autres résultats, comme la survie ou la biomasse, peuvent être plus ou moins précis avec le même nombre de parcelles.",5d6b6499
 THESE_SUBSTRATA_ARE_ALREADY_INCLUDED_IN_A_COMPLETED_OR_SCHEDULED_BASELINE_SURVEY,Ces substrats sont déjà inclus dans une enquête de ligne de base terminée ou planifiée :,ac5828de
 THIS_ACTION_IS_NON_REVERSIBLE,Cette action n'est pas réversible.,aecdef3a
 THIS_CHANGE_APPLIES_TO_ALL_PROJECTS,Cette modification s’applique à TOUS les projets.,4230ed72
@@ -2875,6 +2884,7 @@ VALUE,Valeur,b8e67ab1
 VALUE_CANT_EXCEED_100,La valeur ne peut pas dépasser 100 %,e78b7737
 VALUE_CHANGED_FROM_TO,{0} a été modifié de {1} à {2},205532d3
 VALUE_WITH_ESTIMATE,{0} (~{1}),cb750b5e
+VARIABILITY_IS_HOW_MUCH_PLANT_DENSITY_DIFFERS_FROM_PLOT_TO_PLOT,"La variabilité correspond à l’écart de densité de plantation d’une parcelle à l’autre. Une strate homogène nécessite moins de parcelles qu’une strate hétérogène pour atteindre la même précision. Tant qu’aucune observation n’est réalisée, nous supposons 30 %, ce qui est typique pour les sites plantés. Après chaque observation, nous mesurons la variabilité réelle de votre strate et pouvons recommander d’ajuster le nombre de parcelles.",16920a23
 VARIABLE_DETAILS,Détails de la variable,48294b19
 VARIABLE_ERROR_NUMBER_DECIMAL_PLACES,La valeur a dépassé le nombre maximum de décimales de {0},3a248e96
 VARIABLE_ERROR_NUMBER_MAX_LIMIT,La valeur est supérieure à la valeur maximale de {0},4bb003ef
@@ -2974,7 +2984,11 @@ WEIGHTED_SURVIVAL_RATE_TOOLTIP,"Le taux de survie moyen pondéré par strate est
 WELCOME,Bienvenue !,09fd702c
 WELCOME_PERSON,"Bienvenue, {0} !",db783c9d
 WELCOME_TO_TERRAWARE_PERSON,"Bienvenue à Terraware, {0} !",0832a4dc
+WHAT_THIS_COVERS,Ce que cela couvre.,d4e70ddc
+WHAT_USUALLY_MEANS,Ce que signifie « habituellement ».,d5b43634
 WHAT_WILL_HAPPEN,Ce qui va se passer,ddd83f60
+WHY_PLOT_COUNT_MATTERS,Pourquoi le nombre de parcelles est important.,ac23062d
+WHY_VARIABILITY_MATTERS,Pourquoi la variabilité est importante.,7282c879
 WILD_IN_SITU,Sauvage (sur place),cf764f76
 WILD_IN_SITU_DESCRIPTION,Plantes qui se trouvent naturellement dans des zones sauvages et qui n'ont pas été plantées par l'homme.,9b5b2102
 WITHDRAW,Retirer,3aeae714
