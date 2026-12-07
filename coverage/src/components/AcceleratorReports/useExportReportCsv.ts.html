@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">52.5% </span>
+                <span class="strong">52.43% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>42/80</span>
+                <span class='fraction'>43/82</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">58% </span>
+                <span class="strong">55.76% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>29/50</span>
+                <span class='fraction'>29/52</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">59.25% </span>
+                <span class="strong">57.14% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>16/27</span>
+                <span class='fraction'>16/28</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">50% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>37/74</span>
+                <span class='fraction'>38/76</span>
             </div>
         
             
@@ -537,7 +537,17 @@
 <a name='L472'></a><a href='#L472'>472</a>
 <a name='L473'></a><a href='#L473'>473</a>
 <a name='L474'></a><a href='#L474'>474</a>
-<a name='L475'></a><a href='#L475'>475</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L475'></a><a href='#L475'>475</a>
+<a name='L476'></a><a href='#L476'>476</a>
+<a name='L477'></a><a href='#L477'>477</a>
+<a name='L478'></a><a href='#L478'>478</a>
+<a name='L479'></a><a href='#L479'>479</a>
+<a name='L480'></a><a href='#L480'>480</a>
+<a name='L481'></a><a href='#L481'>481</a>
+<a name='L482'></a><a href='#L482'>482</a>
+<a name='L483'></a><a href='#L483'>483</a>
+<a name='L484'></a><a href='#L484'>484</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -804,6 +814,7 @@
 <span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-yes">15x</span>
@@ -906,6 +917,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1015,6 +1033,7 @@
 &nbsp;
 import { ColumnHeader } from 'export-to-csv';
 &nbsp;
+import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
 import {
   IndicatorCategory,
   IndicatorClass,
@@ -1278,6 +1297,7 @@ const useExportReportCsv = () =&gt; {
   const { activeLocale, strings } = useLocalization();
   const snackbar = useSnackbar();
   const { isAcceleratorRoute } = useAcceleratorConsole();
+  const autoCalculatedDefinition = useAutoCalculatedIndicatorDefinition();
 &nbsp;
   const [getAcceleratorReport] = useLazyGetOneAcceleratorReportQuery();
   const [listPublishedReports] = useLazyListPublishedReportsQuery();
@@ -1381,13 +1401,20 @@ const useExportReportCsv = () =&gt; {
       const columnKeys = <span class="cstat-no" title="statement not covered" >getIndicatorCsvColumns(params.audience);</span>
       const columns: ColumnHeader[] = columnKeys.map(<span class="fstat-no" title="function not covered" >(key) =&gt; <span class="cstat-no" title="statement not covered" >({ key, displayLabel: indicatorColumnLabels[key] }))</span></span>;
 &nbsp;
-      const rows = makeIndicatorCsvRows(params).map(<span class="fstat-no" title="function not covered" >(row) =&gt;</span>
+      // The export carries the same definitions the report shows, rather than the server's wording.
+      const indicators = params.indicators.map(<span class="fstat-no" title="function not covered" >(indicator) =&gt;</span>
+<span class="cstat-no" title="statement not covered" >        indicator.type === 'autoCalculated'</span>
+          ? { ...indicator, description: autoCalculatedDefinition(indicator.name, indicator.description) }
+          : indicator
+      );
+&nbsp;
+      const rows = makeIndicatorCsvRows({ ...params, indicators }).map(<span class="fstat-no" title="function not covered" >(row) =&gt;</span>
 <span class="cstat-no" title="statement not covered" >        Object.fromEntries(columnKeys.map(<span class="fstat-no" title="function not covered" >(key) =&gt; <span class="cstat-no" title="statement not covered" >[key, localizeValue(row[key])])</span></span>)</span>
       );
 &nbsp;
 <span class="cstat-no" title="statement not covered" >      return makeCsv(columns, rows as CsvData[]);</span>
     },
-    [indicatorColumnLabels, localizeValue]
+    [autoCalculatedDefinition, indicatorColumnLabels, localizeValue]
   );
 &nbsp;
   const downloadCsvZip = useCallback(
@@ -1492,7 +1519,7 @@ export default useExportReportCsv;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-04T23:21:31.797Z
+                at 2026-12-07T15:21:05.832Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
