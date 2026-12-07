@@ -23,16 +23,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90.9% </span>
+                <span class="strong">92.3% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>10/11</span>
+                <span class='fraction'>12/13</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">66.66% </span>
+                <span class="strong">72.22% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>8/12</span>
+                <span class='fraction'>13/18</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90.9% </span>
+                <span class="strong">92.3% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>10/11</span>
+                <span class='fraction'>12/13</span>
             </div>
         
             
@@ -135,7 +135,18 @@
 <a name='L70'></a><a href='#L70'>70</a>
 <a name='L71'></a><a href='#L71'>71</a>
 <a name='L72'></a><a href='#L72'>72</a>
-<a name='L73'></a><a href='#L73'>73</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -156,15 +167,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -183,12 +191,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">11x</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">9x</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -196,7 +214,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-yes">20x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -216,15 +234,19 @@ import { useLocalization } from 'src/providers';
 &nbsp;
 export type ReportExportMenuProps = {
   disabled?: boolean;
+  markIncompleteDisabled?: boolean;
   /** each action is left out of the menu unless the view supports it */
   onExport?: () =&gt; void;
+  onMarkIncomplete?: () =&gt; void;
   onPrint?: () =&gt; void;
   onSelectWhatToExport?: () =&gt; void;
 };
 &nbsp;
 const ReportExportMenu = ({
   disabled,
+  markIncompleteDisabled,
   onExport,
+  onMarkIncomplete,
   onPrint,
   onSelectWhatToExport,
 }: ReportExportMenuProps): JSX.Element =&gt; {
@@ -232,6 +254,9 @@ const ReportExportMenu = ({
 &nbsp;
   const optionItems = useMemo(
     (): DropdownItem[] =&gt; [
+      ...(onMarkIncomplete
+        ? [{ disabled: disabled || markIncompleteDisabled, label: strings.MARK_NOT_COMPLETE, value: 'markIncomplete' }]
+        : []),
       ...(onExport
         ? [
             {
@@ -250,9 +275,9 @@ const ReportExportMenu = ({
             },
           ]
         : <span class="branch-1 cbranch-no" title="branch not covered" >[])</span>,
-      ...(onSelectWhatToExport ? [{ disabled, label: strings.SELECT_WHAT_TO_EXPORT, value: 'selectExport' }] : []),
+      ...(onSelectWhatToExport ? [{ disabled, label: strings.SELECT_WHAT_TO_EXPORT, value: 'selectExport' }] : <span class="branch-1 cbranch-no" title="branch not covered" >[])</span>,
     ],
-    [disabled, onExport, onPrint, onSelectWhatToExport, strings]
+    [disabled, markIncompleteDisabled, onExport, onMarkIncomplete, onPrint, onSelectWhatToExport, strings]
   );
 &nbsp;
   const onOptionItemClick = useCallback(
@@ -261,11 +286,13 @@ const ReportExportMenu = ({
         onExport?.();
       } else <span class="missing-if-branch" title="if path not taken" >I</span>if (optionItem.value === 'print') {
 <span class="cstat-no" title="statement not covered" >        onPrint?.();</span>
+      } else if (optionItem.value === 'markIncomplete') {
+        onMarkIncomplete?.();
       } else <span class="missing-if-branch" title="else path not taken" >E</span>if (optionItem.value === 'selectExport') {
         onSelectWhatToExport?.();
       }
     },
-    [onExport, onPrint, onSelectWhatToExport]
+    [onExport, onMarkIncomplete, onPrint, onSelectWhatToExport]
   );
 &nbsp;
   return (
@@ -286,7 +313,7 @@ export default ReportExportMenu;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-07T19:02:31.479Z
+                at 2026-12-07T19:29:47.540Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

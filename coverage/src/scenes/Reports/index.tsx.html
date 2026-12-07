@@ -23,16 +23,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>9/10</span>
+                <span class='fraction'>12/12</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">85.71% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>6/7</span>
+                <span class='fraction'>8/8</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>9/10</span>
+                <span class='fraction'>12/12</span>
             </div>
         
             
@@ -110,7 +110,12 @@
 <a name='L45'></a><a href='#L45'>45</a>
 <a name='L46'></a><a href='#L46'>46</a>
 <a name='L47'></a><a href='#L47'>47</a>
-<a name='L48'></a><a href='#L48'>48</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -121,29 +126,27 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">11x</span>
-<span class="cline-any cline-yes">11x</span>
-<span class="cline-any cline-yes">11x</span>
-<span class="cline-any cline-yes">11x</span>
-<span class="cline-any cline-yes">11x</span>
-<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">65x</span>
+<span class="cline-any cline-yes">65x</span>
+<span class="cline-any cline-yes">65x</span>
+<span class="cline-any cline-yes">65x</span>
+<span class="cline-any cline-yes">65x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">11x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">65x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">64x</span>
+<span class="cline-any cline-yes">28x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">36x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">36x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -157,31 +160,43 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React from 'react';
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 &nbsp;
 import { APP_PATHS } from 'src/constants';
-import { useFeatureEnabled } from 'src/features';
 import { useOrganization, useUser } from 'src/providers';
 &nbsp;
 import AcceleratorReportEditV2 from './AcceleratorReportEditV2';
 import AcceleratorReportsView from './AcceleratorReportsView';
+import { useReportingProjects } from './useReportingProjects';
 &nbsp;
 const AcceleratorReportsRouter = () =&gt; {
   const { isAllowed } = useUser();
   const { selectedOrganization } = useOrganization();
   const isAllowedReadReports = isAllowed('READ_REPORTS', { organization: selectedOrganization });
-  const nonPartnerReportsEnabled = useFeatureEnabled('Non-Partner Reports');
-  const role = selectedOrganization?.role;
-  const showIndicators = nonPartnerReportsEnabled &amp;&amp; (role === 'Owner' || role === 'Admin');
+  const { canReportAsNonPartner: showIndicators, projects } = useReportingProjects();
+  const [projectId, setProjectId] = useState&lt;number&gt;();
 &nbsp;
-  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isAllowedReadReports) {
-<span class="cstat-no" title="statement not covered" >    return (</span>
+  if (!isAllowedReadReports || projects?.length === 0) {
+    return (
       &lt;Routes&gt;
         &lt;Route path='*' element={&lt;Navigate to={APP_PATHS.HOME} /&gt;} /&gt;
       &lt;/Routes&gt;
     );
   }
+&nbsp;
+  if (!projects) {
+    return null;
+  }
+&nbsp;
+  const viewProps = { showIndicators, projects, projectId, setProjectId };
 &nbsp;
   return (
     &lt;Routes&gt;
@@ -189,16 +204,16 @@ const AcceleratorReportsRouter = () =&gt; {
         path='/indicators'
         element={
           showIndicators ? (
-            &lt;AcceleratorReportsView showIndicators tab='indicators' /&gt;
+            &lt;AcceleratorReportsView {...viewProps} tab='indicators' /&gt;
           ) : (
             &lt;Navigate replace to={APP_PATHS.REPORTS} /&gt;
           )
         }
       /&gt;
-      &lt;Route path={'/targets'} element={&lt;AcceleratorReportsView showIndicators={showIndicators} tab='targets' /&gt;} /&gt;
-      &lt;Route path={'/:reportId/edit'} element={&lt;AcceleratorReportEditV2 /&gt;} /&gt;
-      &lt;Route path={'/:reportId'} element={&lt;AcceleratorReportsView showIndicators={showIndicators} tab='reports' /&gt;} /&gt;
-      &lt;Route path='/*' element={&lt;AcceleratorReportsView showIndicators={showIndicators} tab='reports' /&gt;} /&gt;
+      &lt;Route path={'/targets'} element={&lt;AcceleratorReportsView {...viewProps} tab='targets' /&gt;} /&gt;
+      &lt;Route path={'/:reportId/edit'} element={&lt;AcceleratorReportEditV2 projects={projects} /&gt;} /&gt;
+      &lt;Route path={'/:reportId'} element={&lt;AcceleratorReportsView {...viewProps} tab='reports' /&gt;} /&gt;
+      &lt;Route path='/*' element={&lt;AcceleratorReportsView {...viewProps} tab='reports' /&gt;} /&gt;
     &lt;/Routes&gt;
   );
 };
@@ -211,7 +226,7 @@ export default AcceleratorReportsRouter;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-07T19:02:31.479Z
+                at 2026-12-07T19:29:47.540Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
