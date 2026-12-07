@@ -82,6 +82,16 @@ export const compareRefIds = (a: string | undefined, b: string | undefined) => {
 const sortedByRefId = (indicators: ProgressIndicator[]): ProgressIndicator[] =>
   [...indicators].sort((a, b) => compareRefIds(a.refId, b.refId));
 
+/**
+ * The report's achievements as one block of text. A report written before they were one field
+ * holds an item per achievement, which becomes a bullet each so that none of them is lost; one
+ * already written as a block is left exactly as it is, so opening and saving changes nothing.
+ */
+export const achievementsAsText = (achievements: string[]): string =>
+  achievements.length > 1 ? achievements.map((achievement) => `- ${achievement}`).join('\n') : (achievements[0] ?? '');
+
+export const textAsAchievements = (text: string): string[] => (text.trim() === '' ? [] : [text]);
+
 export const getProgressIndicators = (report?: AcceleratorReportPayload): ProgressIndicator[] =>
   sortedByRefId([
     ...(report?.commonIndicators ?? []).map((indicator) => ({ ...indicator, type: 'common' as const })),
