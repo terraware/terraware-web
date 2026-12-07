@@ -207,7 +207,6 @@ export type ListObservationsApiArg = {
   plantingSiteId?: number;
   /** If true, return ad-hoc observations instead of scheduled ones. */
   isAdHoc?: boolean;
-  /** Observation type to list. May be specified more than once to list multiple observation types. */
   observationType?: ('Monitoring' | 'Biomass Measurements' | 'Baseline Survey')[];
 };
 export type ScheduleObservationApiResponse = /** status 200 OK */ ScheduleObservationResponsePayload;
@@ -607,9 +606,9 @@ export type BiomassTreeSpeciesResultsPayload = {
   speciesId?: number;
   /** Scientific name of the species. Only set for species that were recorded by name rather than by species ID. */
   speciesName?: string;
-  /** Number of dead recorded trees, trunks, and shrubs of this species. */
+  /** Number of dead recorded trees and shrubs of this species. A multi-trunk tree counts as one dead tree only if all of its trunks are dead. */
   totalDead: number;
-  /** Number of live recorded trees, trunks, and shrubs of this species. */
+  /** Number of live recorded trees and shrubs of this species. A multi-trunk tree counts as one tree if any of its trunks is live. */
   totalLive: number;
 };
 export type ExistingTreePayload = {
@@ -668,9 +667,9 @@ export type ExistingBiomassMeasurementPayload = {
   tide?: 'Low' | 'High';
   /** Time when tide is observed. Only valid for Mangrove forests. A null value indicates that there was no water. */
   tideTime?: string;
-  /** Number of dead recorded trees, trunks, and shrubs across all species. */
+  /** Number of dead recorded trees and shrubs across all species. A multi-trunk tree counts as one dead tree only if all of its trunks are dead. */
   totalDead: number;
-  /** Number of live recorded trees, trunks, and shrubs across all species. */
+  /** Number of live recorded trees and shrubs across all species. A multi-trunk tree counts as one tree if any of its trunks is live. */
   totalLive: number;
   /** Live and dead plant counts per recorded species. */
   treeSpecies: BiomassTreeSpeciesResultsPayload[];
@@ -678,6 +677,38 @@ export type ExistingBiomassMeasurementPayload = {
   trees: ExistingTreePayload[];
   /** Measured in centimeters. Only valid for Mangrove forests. A null value indicates that there was no water. */
   waterDepth?: number;
+};
+export type BiomassStatsPayload = {
+  /** Maximum diameter at breast height in centimeters of a live tree. */
+  maxTreeDbhCm?: number;
+  /** Maximum height in meters of a live tree. */
+  maxTreeHeightM?: number;
+  /** Herbaceous cover percentage. For strata, the mean of the observed plots' values, skipping plots without a value. */
+  meanHerbaceousCoverPercent?: number;
+  /** Mean diameter at breast height in centimeters of live trees. For strata, the mean of the observed plots' means. */
+  meanTreeDbhCm?: number;
+  /** Mean height in meters of live trees. For strata, the mean of the observed plots' means. */
+  meanTreeHeightM?: number;
+  /** Minimum diameter at breast height in centimeters of a live tree. */
+  minTreeDbhCm?: number;
+  /** Minimum height in meters of a live tree. */
+  minTreeHeightM?: number;
+  /** Number of live trees with a trunk DBH of at least 70 cm. Multi-trunk trees count once. */
+  numLargeTrees?: number;
+  /** Number of plots the values were computed from. Always 1 for a completed plot. */
+  numPlotsObserved?: number;
+  /** Number of distinct biomass species among the live shrubs. */
+  numShrubSpecies?: number;
+  /** Number of live shrubs. */
+  numShrubs?: number;
+  /** Number of distinct biomass species among the live trees. */
+  numTreeSpecies?: number;
+  /** Number of live trees. Multi-trunk trees count once. */
+  numTrees?: number;
+  /** Live shrubs per hectare. For strata, the mean of the observed plots' values. */
+  shrubsPerHectare?: number;
+  /** Live trees per hectare. Multi-trunk trees count once. For strata, the mean of the observed plots' values. */
+  treesPerHectare?: number;
 };
 export type Polygon = {
   type: 'Polygon';
@@ -720,6 +751,8 @@ export type ObservationSpeciesResultsPayload = {
 };
 export type ObservationMonitoringPlotResultsPayload = {
   biomassMeasurements?: ExistingBiomassMeasurementPayload;
+  /** Biomass statistics for this plot. Null for plant monitoring observations. */
+  biomassStats?: BiomassStatsPayload;
   boundary: Polygon;
   claimedByName?: string;
   claimedByUserId?: number;
@@ -850,6 +883,8 @@ export type ObservationStratumVariabilityPayload = {
 export type ObservationStratumResultsPayload = {
   /** Area of this stratum in hectares. */
   areaHa: number;
+  /** Biomass statistics for this stratum. Null for plant monitoring and ad hoc observations. */
+  biomassStats?: BiomassStatsPayload;
   completedTime?: string;
   /** Estimated number of plants in stratum based on estimated planting density and stratum area. Only present if all the substrata in the stratum have been marked as having completed planting. */
   estimatedPlants?: number;
