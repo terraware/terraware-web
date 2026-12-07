@@ -8,9 +8,12 @@ import { useFeatureEnabled } from 'src/features';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import strings from 'src/strings';
 
+import ReportExportCheckbox, { reportExportUncheckedSx } from './ReportExportCheckbox';
+import { ReportExportSection } from './reportExportSelection';
+
 type EditableReportBoxProps = {
   /** a stable id, so scroll restoration can bring the reader back to this section */
-  anchorId?: string;
+  anchorId?: ReportExportSection;
   name: string;
   description?: string;
   /** short explanation of the section, shown in an info tooltip beside the name */
@@ -47,12 +50,18 @@ const EditableReportBox = ({
   const usabilityImprovementsEnabled = useFeatureEnabled('Reporting Usability Improvements');
 
   const showTooltip = usabilityImprovementsEnabled && !!tooltipTitle && !!name && !printMode;
+  const heading = (
+    <Typography component='span' fontWeight={600} fontSize='20px'>
+      {name}
+    </Typography>
+  );
 
   return (
     <>
       <Box {...(anchorId === undefined ? {} : { [SCROLL_ANCHOR]: anchorId })}>
         <Box
           sx={{
+            ...reportExportUncheckedSx,
             borderRadius: 2,
             '&:hover': {
               background:
@@ -93,9 +102,7 @@ const EditableReportBox = ({
                   marginBottom: theme.spacing(2),
                 }}
               >
-                <Typography fontWeight={600} fontSize={'20px'}>
-                  {name}
-                </Typography>
+                {anchorId ? <ReportExportCheckbox section={anchorId}>{heading}</ReportExportCheckbox> : heading}
                 {showTooltip && <IconTooltip title={tooltipTitle} />}
                 {visibleToFunder !== undefined && (
                   <Typography
