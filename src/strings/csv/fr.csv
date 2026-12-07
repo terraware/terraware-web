@@ -337,6 +337,7 @@ CANNOT_REMOVE,Impossible de supprimer,43979d40
 CANNOT_REMOVE_MSG,"Vous ne pouvez pas vous supprimer vous-même, car il n'y a personne d'autre que vous au sein de l'organisation. Souhaitez-vous plutôt supprimer l'organisation ?",731f8780
 CANNOT_REMOVE_TF_CONTACT,Les contacts Terraformation ne peuvent pas être retirés d'une organisation.,463cd4fb
 CANNOT_SAVE_UNTIL_PAGE_IS_FULLY_LOADED,Impossible de sauvegarder tant que la page n'est pas entièrement chargée.,83f60504
+CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA,Impossible de reprogrammer car des données ont déjà été collectées pour au moins une parcelle.,09ae8ef9
 CAPTION,Légende,53faec4e
 CARBON,Carbone,f0d582f6
 CARBON_CERTIFICATIONS,Certifications carbone,7132f9e8
@@ -946,6 +947,7 @@ HARDENING_OFF_QUANTITY_REQUIRED,Quantité à acclimater *,8bda8f0f
 HARDENING_OFF_SENTENCE_CASE,Acclimatation,5b744226
 HAS_PLANTINGS,Plantations présentes,fba8ffe7
 HECTARES,Hectares,316902d7
+HECTARES_PLANTED_DEFINITION,Superficie totale plantée sur les sites de plantation attribués à ce projet.,cf7dca47
 HEIGHT_AT_MATURITY,Hauteur à maturité (cm),f8025719
 HEIGHT_M,Hauteur (m),fe61fc34
 HELP_SUPPORT,Aide et assistance,477f3e22
@@ -1156,6 +1158,7 @@ LEARN_MORE_STAT_SEEDS_LABEL,Semences en banque,aa86476e
 LEARN_MORE_STRATA,"Pour en savoir plus sur la stratification des sites, cliquez ici",ba9a7d77
 LEAVE_AND_SAVE,Laissez et conservez,900e4d74
 LEAVE_ORGANIZATION,Quitter l'organisation,ce40fab6
+LEAVE_WITHOUT_SAVING,Quitter sans enregistrer,e4ac3b33
 LEAVING_SURVIVAL_RATE_EDIT_SCREEN_PERMANENT_PLOTS,Vous quittez l’écran de modification des Parcelles Permanentes. Toute modification non enregistrée des Parcelles Permanentes ne sera pas sauvegardée. Êtes-vous sûr de vouloir quitter ?,3df033ef
 LEAVING_SURVIVAL_RATE_EDIT_SCREEN_TEMPORARY_PLOTS,Vous quittez l’écran de modification des Parcelles Temporaires. Toute modification non enregistrée des Parcelles Temporaires ne sera pas sauvegardée. Êtes-vous sûr de vouloir quitter ?,a4409ad0
 LEFT_TO_PLANT,Restant à transplanter,30af8cf9
@@ -2058,6 +2061,7 @@ REPORT_TOTAL_WOMEN_PAID_WORKERS_INFO,"Sur l'ensemble des travailleurs énuméré
 REPORT_VIEW_ANNUAL,Voir le rapport annuel,74f6464d
 REPORT_VIEW_QUARTERLY,Voir le rapport trimestriel,d1831026
 REPORTED_PLANTS_PER_SPECIES_CARD_TITLE,Quel est le nombre de plantes plantées par espèce ?,9a7f8419
+REPORTING_END_DATE_TOO_LATE,La date de fin de rapport ne peut pas dépasser 100 ans après la date de début.,b565bcd8
 REPORTS,Rapports,0b88c5d0
 REPORTS_PRE_SETUP_SUBTITLE,"Les rapports sont générés tous les trimestres (trois mois) afin que nous puissions examiner vos progrès. Vous pouvez soumettre des rapports au niveau de l'organisation, au niveau du projet, ou les deux.",38b98254
 REPORTS_PRE_SETUP_SUBTITLE_2,Allez dans les paramètres des rapports pour définir les rapports qui seront générés.,7008e7cc
@@ -2223,11 +2227,13 @@ SEEDLINGS_BY_STAGE,Semis par étape,64e5e1c8
 SEEDLINGS_DASHBOARD,Tableau de bord des plants,3324256a
 SEEDLINGS_DASHBOARD_MESSAGE,Votre tableau de bord des plants se remplira automatiquement de données à mesure que vous ajoutez de l’inventaire.,b84296e3
 SEEDLINGS_DASHBOARD_MESSAGE_TITLE,Ajoutez de l’inventaire pour voir les données,fad88503
+SEEDLINGS_DEFINITION,Nombre total de semis dans les lots de pépinière attribués à ce projet et ajoutés pendant la période de rapport. Inclut les semis qui ont depuis été retirés de la pépinière.,4b8f63fd
 SEEDLINGS_PLURAL,semis,8c6852cb
 SEEDLINGS_SINGULAR,semis,16e3be66
 SEEDLINGS_WITHDRAWALS,Retraits de plants,057e5418
 SEEDLINGS_WITHDRAWN_FOR_PLANTING,Semis retirés pour la plantation,5207ff63
 SEEDS,Semences,f6362924
+SEEDS_COLLECTED_DEFINITION,Nombre total de semences dans les accessions attribuées à ce projet et collectées pendant la période de rapport. Inclut les semences qui ont depuis été retirées.,bc14440f
 SEEDS_DASHBOARD,Tableau de bord des semis,1d59654c
 SEEDS_SOWN_DATE,Date du semis,91bf20b1
 SEEDS_SOWN_DATE_AFTER,Date de semis des semences (après),9d99c1d1
@@ -2432,6 +2438,7 @@ SPECIES_NOT_ACCEPTED,Espèces non acceptées,5383ef6c
 SPECIES_OBSERVED,Espèces observées,1759de27
 SPECIES_OVERRIDE_BY,Remplacé par {0} le {1},eb21f83f
 SPECIES_OVERRIDE_JUSTIFICATION,Justification : {0},10799196
+SPECIES_PLANTED_DEFINITION,Nombre d'espèces différentes plantées sur les sites de plantation de ce projet pendant la période de rapport.,2b7dffde
 SPECIES_PROBLEM_NAME_IS_SYNONYM,Le nom est un synonyme,c38f5499
 SPECIES_PROBLEM_NAME_MISSPELLED,Nom mal orthographié,58f35a8c
 SPECIES_PROBLEM_NAME_NOT_FOUND,Nom introuvable,6f1d18da
@@ -2485,6 +2492,7 @@ STATE_REQUIRED,État *,917ddf08
 STATUS,Statut,213765a6
 STATUS_DETAILS,Détails du statut,bcb04832
 STATUS_WITH_STATUS,Statut : {0},67587035
+STAY_ON_PAGE,Rester sur la page,ad2ae684
 STEEP_SLOPE,Pente raide,5bde8271
 STORED,Stocké,f74eae19
 STRATA,Strates,3149f6f8
@@ -2555,6 +2563,7 @@ SUPPLEMENTAL_FILES,Fichiers supplémentaires,b655103c
 SURVIVAL_RATE,Taux de survie,b1a831cf
 SURVIVAL_RATE_CALCULATION_IN_PROGRESS_TOOLTIP,Le calcul du taux de survie est en cours.,601b07f4
 SURVIVAL_RATE_COLUMN_TOOLTIP,"Les taux de survie sont calculés en fonction des densités initiales de plants. Si les densités initiales de plants ne sont pas définies pour un site de plantation, le taux de survie ne sera pas disponible.",426f186d
+SURVIVAL_RATE_DEFINITION,"Pourcentage d'arbres plantés encore vivants, basé sur les observations de Surveillance des végétaux sur les sites de plantation attribués à ce projet.",11a66f16
 SURVIVAL_RATE_IS_NOT_APPLICABLE_FOR_AD_HOC_PLOTS,Le taux de survie n'est pas applicable aux parcelles ad hoc,819c62f0
 SURVIVAL_RATE_NOT_CALCULATED_FOR_TEMPORARY_PLOTS,Le taux de survie n'est pas calculé pour les parcelles temporaires.,2d32c87c
 SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION,Taux de survie par espèce à la date de cette observation,76a96a8d
@@ -2592,7 +2601,7 @@ T0_PLANT_DENSITY_WARNING,"Indiquez les densités de plants pour toutes les espè
 T0_SET_FOR_PERMANENT_PLOTS,t0 défini pour les Placettes permanentes,da47223f
 T0_SET_FOR_TEMPORARY_PLOTS,t0 défini pour les Placettes temporaires,e844cb70
 TABLE_OF_CONTENTS,Table des matières,c4c6df6c
-TABLE_SELECT_ALL_ROWS,Sélectionnez toutes les {0} lignes.,b2db09d4
+TABLE_SELECT_ALL_X_ROWS,Sélectionnez toutes les {0} lignes.,b2db09d4
 TABLE_SELECT_NONE,Effacer la sélection.,37fe7c91
 TABLE_SELECTED_ROW,{0} ligne sélectionnée.,ba665f0c
 TABLE_SELECTED_ROW_ACROSS_PAGES,{0} ligne sélectionnée sur {1} pages.,c6d7a60e
@@ -2783,6 +2792,7 @@ TREATMENT_BEFORE,Traitement (avant),311905d8
 TREE,Arbre,786d8845
 TREES_AND_SHRUBS,Arbres et arbustes,28bb0333
 TREES_AND_SHRUBS_TABLE_INSTRUCTIONS,Cliquez sur une valeur dans le tableau pour la modifier.,68f6f90b
+TREES_PLANTED_DEFINITION,Nombre total de semis retirés pour plantation sur les sites de ce projet pendant la période de rapport. Les retraits annulés ne sont pas comptabilisés.,86ce4a17
 TREES_STEMS,Arbres/Tiges,1925e3b8
 TRUNCATED_TEXT_MORE_LINK,plus,9c3efa68
 TRY_AGAIN,Réessayer,1e18e638
@@ -2817,6 +2827,7 @@ UNPUBLISHED_CHANGES_WARNING_SECTION,Modifications non publiées :,c2b6b281
 UNRECOGNIZED_SPECIES,Espèces non reconnues,74b081bb
 UNRECOGNIZED_SPECIES_MESSAGE,Associez les entrées suivantes aux espèces déjà présentes dans Terraware :,d9fc89e5
 UNSAVED_CHANGES,Modifications non enregistrées,8580851b
+UNSAVED_CHANGES_WARNING,Vous avez des modifications non enregistrées. Êtes-vous sûr de vouloir quitter ? Vos modifications seront perdues.,a7aaabd4
 UNSPECIFIED,Non spécifié,be62b890
 UPCOMING,À venir,fa1930e2
 UPDATE,Mettre à jour,c4c30980

@@ -9,6 +9,8 @@ import {
   getPublishedProgressIndicators,
   getReportName,
   reportExportPrefix,
+  reportReviewDiffers,
+  reportValuesDiffer,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
@@ -288,5 +290,100 @@ describe('unpublishedPropertyList', () => {
 
   test('is empty when nothing is unpublished', () => {
     expect(unpublishedPropertyList([], strings)).toBe('');
+  });
+});
+
+describe('reportValuesDiffer and reportReviewDiffers', () => {
+  const autoCalculated = (overrides: Record<string, unknown> = {}) => ({
+    category: 'Climate',
+    classId: 'Not Cumulative',
+    indicator: 'Trees Planted',
+    isPublishable: true,
+    level: 'Output',
+    precision: 0,
+    unit: 'Trees',
+    ...overrides,
+  });
+
+  const saved = acceleratorReport({
+    achievements: ['Nursery opened'],
+    challenges: [{ challenge: 'Late rains', mitigationPlan: 'Irrigate' }],
+    highlights: 'Old highlights',
+    internalComment: 'Looks fine',
+    status: 'Needs Update',
+  });
+
+  const edited = (overrides: Partial<AcceleratorReportPayload>) => ({ ...saved, ...overrides });
+
+  test('is false before anything is edited', () => {
+    expect(reportValuesDiffer(saved, edited({}))).toBe(false);
+    expect(reportReviewDiffers(saved, edited({}))).toBe(false);
+  });
+
+  test('is true for a field the form changed', () => {
+    expect(reportValuesDiffer(saved, edited({ highlights: 'New highlights' }))).toBe(true);
+    expect(reportReviewDiffers(saved, edited({ highlights: 'New highlights' }))).toBe(true);
+  });
+
+  // the form rebuilds these lists on every keystroke, so a fresh list of unchanged entries is not an edit
+  test('is false for a rebuilt list whose entries still match the report', () => {
+    const rebuilt = edited({ challenges: [{ challenge: 'Late rains', mitigationPlan: 'Irrigate' }] });
+
+    expect(reportValuesDiffer(saved, rebuilt)).toBe(false);
+    expect(reportReviewDiffers(saved, rebuilt)).toBe(false);
+  });
+
+  test('is true when an entry inside a list differs', () => {
+    const changed = edited({ challenges: [{ challenge: 'Late rains', mitigationPlan: 'Drill a well' }] });
+
+    expect(reportValuesDiffer(saved, changed)).toBe(true);
+    expect(reportReviewDiffers(saved, changed)).toBe(true);
+  });
+
+  // the payloads trim this text, so the save would send what the report already holds
+  test('is false for whitespace the saved payload trims away', () => {
+    const padded = edited({
+      achievements: ['Nursery opened  '],
+      challenges: [{ challenge: 'Late rains ', mitigationPlan: ' Irrigate' }],
+    });
+
+    expect(reportValuesDiffer(saved, padded)).toBe(false);
+    expect(reportReviewDiffers(saved, padded)).toBe(false);
+  });
+
+  // resetting an override writes the field as undefined, where the report never had the field at all
+  test('is false for an override reset to the value the report was given', () => {
+    const withIndicator = { ...saved, autoCalculatedIndicators: [autoCalculated()] } as AcceleratorReportPayload;
+    const reset = {
+      ...withIndicator,
+      autoCalculatedIndicators: [autoCalculated({ overrideValue: undefined })],
+    } as AcceleratorReportPayload;
+
+    expect(reportValuesDiffer(withIndicator, reset)).toBe(false);
+    expect(reportReviewDiffers(withIndicator, reset)).toBe(false);
+  });
+
+  test('is true for an override the report does not hold', () => {
+    const withIndicator = { ...saved, autoCalculatedIndicators: [autoCalculated()] } as AcceleratorReportPayload;
+    const overridden = {
+      ...withIndicator,
+      autoCalculatedIndicators: [autoCalculated({ overrideValue: 45 })],
+    } as AcceleratorReportPayload;
+
+    expect(reportValuesDiffer(withIndicator, overridden)).toBe(true);
+    expect(reportReviewDiffers(withIndicator, overridden)).toBe(true);
+  });
+
+  // only a reviewer saves these, so only their half of the comparison looks at them
+  test('counts a changed internal comment or status as a review edit alone', () => {
+    const reviewed = edited({ internalComment: 'Needs another look', status: 'Approved' });
+
+    expect(reportReviewDiffers(saved, reviewed)).toBe(true);
+    expect(reportValuesDiffer(saved, reviewed)).toBe(false);
+  });
+
+  test('is false while the report has not loaded, since there is nothing to compare against', () => {
+    expect(reportValuesDiffer(undefined, edited({ highlights: 'New highlights' }))).toBe(false);
+    expect(reportReviewDiffers(undefined, edited({ highlights: 'New highlights' }))).toBe(false);
   });
 });

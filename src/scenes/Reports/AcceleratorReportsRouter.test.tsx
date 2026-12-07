@@ -59,6 +59,7 @@ const renderReports = (route = '/reports', projects = [project]) => {
     </>,
     {
       route,
+      dataRouter: true,
       organization: { selectedOrganization: organization },
       currentUser: { user: currentUser },
       participant: { allAcceleratorProjects: [project], currentAcceleratorProject: project },

@@ -1,3 +1,5 @@
+import { isEqual } from 'lodash';
+
 import {
   AcceleratorReportPayload,
   ReportCommonIndicatorPayload,
@@ -334,3 +336,20 @@ export const toReportReviewPayload = (report: AcceleratorReportPayload): ReportR
   internalComment: report.internalComment,
   status: report.status,
 });
+
+const differsAsSaved = <T>(
+  report: AcceleratorReportPayload | undefined,
+  record: AcceleratorReportPayload | undefined,
+  toPayload: (report: AcceleratorReportPayload) => T
+): boolean => report !== undefined && record !== undefined && !isEqual(toPayload(record), toPayload(report));
+
+export const reportValuesDiffer = (
+  report: AcceleratorReportPayload | undefined,
+  record: AcceleratorReportPayload | undefined
+): boolean => differsAsSaved(report, record, toUpdateReportValuesPayload);
+
+export const reportReviewDiffers = (
+  report: AcceleratorReportPayload | undefined,
+  record: AcceleratorReportPayload | undefined
+): boolean =>
+  differsAsSaved(report, record, toReportReviewPayload) || differsAsSaved(report, record, toIndicatorEntriesPayload);

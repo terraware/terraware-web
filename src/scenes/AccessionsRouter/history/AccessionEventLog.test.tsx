@@ -43,6 +43,7 @@ const withdrawalEvent = (
   action: EventLogEntryPayload['action'],
   subjectDeleted?: true
 ): EventLogEntryPayload => ({
+  eventId: 1,
   action,
   subject: {
     type: 'Withdrawal',

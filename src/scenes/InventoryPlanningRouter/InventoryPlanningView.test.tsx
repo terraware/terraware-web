@@ -438,6 +438,7 @@ const allocationEvent = ({
   speciesId,
   userName = EVENT_USER,
 }: AllocationEventOptions): EventLogEntryPayload => ({
+  eventId: 1,
   action,
   subject: {
     type: 'PlantingSeasonAllocatedSpecies',
@@ -464,7 +465,13 @@ const koaAllocationCreated = (): EventLogEntryPayload =>
 
 const ohiaAllocationChanged = (): EventLogEntryPayload =>
   allocationEvent({
-    action: { type: 'FieldUpdated', fieldName: 'quantity', changedFrom: ['100'], changedTo: ['250'] },
+    action: {
+      type: 'FieldUpdated',
+      fieldKey: 'quantity',
+      fieldName: 'quantity',
+      changedFrom: ['100'],
+      changedTo: ['250'],
+    },
     plantingSeasonId: AUTUMN_ID,
     plantingSiteId: SOUTH_SITE_ID,
     scientificName: OHIA,

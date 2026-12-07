@@ -80,7 +80,7 @@ test.describe('ObservationsTests', () => {
     const overdue = page.locator('#scheduled-observations-overdue');
     const endObservation = overdue.getByRole('button', { name: 'End Observation', exact: true }).first();
     await expect(endObservation).toBeVisible();
-    await expect(overdue.getByRole('button', { name: 'Reschedule', exact: true })).toHaveCount(0);
+    await expect(overdue.getByRole('button', { name: 'Reschedule', exact: true }).first()).toBeVisible();
     await endObservation.click();
 
     const dialog = page.getByRole('dialog', { name: 'End Observation', exact: true });

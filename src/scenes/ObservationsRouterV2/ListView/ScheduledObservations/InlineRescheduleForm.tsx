@@ -1,28 +1,31 @@
 import React, { type JSX, useCallback, useEffect, useState } from 'react';
 
-import { Box, Grid, useTheme } from '@mui/material';
+import { Box, Grid, Typography, useTheme } from '@mui/material';
 import { Button } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 
 import DatePicker from 'src/components/common/DatePicker';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS, MONITORING_TYPE_LABELS } from 'src/mixpanelEvents';
-import { useLocalization } from 'src/providers';
+import { useLocalization, useTimeZones } from 'src/providers';
 import { ObservationPayload, useRescheduleObservationMutation } from 'src/queries/generated/observations';
 import getObservationDateErrors, {
   type ObservationDateErrors,
   getObservationEndDateBounds,
   getObservationStartDateBounds,
 } from 'src/scenes/ObservationsRouterV2/Schedule/getObservationDateErrors';
+import { Location } from 'src/types/Tracking';
 import { daysBetween } from 'src/utils/dateUtils';
 import useSnackbar from 'src/utils/useSnackbar';
+import { getTimeZone, useLocationTimeZoneId } from 'src/utils/useTimeZoneUtils';
 
 type InlineRescheduleFormProps = {
   observation: ObservationPayload;
   onClose: () => void;
+  plantingSite?: Location;
 };
 
-const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProps): JSX.Element => {
+const InlineRescheduleForm = ({ observation, onClose, plantingSite }: InlineRescheduleFormProps): JSX.Element => {
   const { strings } = useLocalization();
   const theme = useTheme();
   const snackbar = useSnackbar();
@@ -31,8 +34,10 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
   const [startDate, setStartDate] = useState<string | undefined>(observation.startDate);
   const [endDate, setEndDate] = useState<string | undefined>(observation.endDate);
   const [errors, setErrors] = useState<ObservationDateErrors>({});
-  const startBounds = getObservationStartDateBounds();
-  const endBounds = startDate ? getObservationEndDateBounds(DateTime.fromISO(startDate)) : undefined;
+  const timeZone = useLocationTimeZoneId(plantingSite);
+  const timeZoneName = getTimeZone(useTimeZones(), timeZone)?.longName ?? timeZone;
+  const startBounds = getObservationStartDateBounds(timeZone);
+  const endBounds = startDate ? getObservationEndDateBounds(startDate) : undefined;
 
   const [reschedule, rescheduleResponse] = useRescheduleObservationMutation();
 
@@ -68,7 +73,7 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
   const onEndDateChange = useCallback((value?: DateTime) => setEndDate(value?.toISODate() || undefined), []);
 
   const onSave = useCallback(() => {
-    const dateErrors = getObservationDateErrors(startDate, endDate, true);
+    const dateErrors = getObservationDateErrors(startDate, endDate, timeZone, true);
     setErrors(dateErrors);
     if (startDate && endDate && !dateErrors.startDateError && !dateErrors.endDateError) {
       void reschedule({
@@ -76,7 +81,7 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
         rescheduleObservationRequestPayload: { startDate, endDate },
       });
     }
-  }, [endDate, observation.id, reschedule, startDate]);
+  }, [endDate, observation.id, reschedule, startDate, timeZone]);
 
   return (
     <Box marginTop={theme.spacing(1)}>
@@ -84,6 +89,7 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
         <Grid size={6}>
           <DatePicker
             aria-label='date-picker'
+            defaultTimeZone={timeZone}
             errorText={errors.startDateError}
             id={`reschedule-start-date-${observation.id}`}
             label={strings.START_DATE}
@@ -96,6 +102,7 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
         <Grid size={6}>
           <DatePicker
             aria-label='date-picker'
+            defaultTimeZone={timeZone}
             errorText={errors.endDateError}
             id={`reschedule-end-date-${observation.id}`}
             label={strings.END_DATE}
@@ -106,6 +113,9 @@ const InlineRescheduleForm = ({ observation, onClose }: InlineRescheduleFormProp
           />
         </Grid>
       </Grid>
+      <Typography color={theme.palette.TwClrTxtSecondary} marginTop={1} variant='body2'>
+        {strings.formatString(strings.TIME_ZONE_SELECTED, timeZoneName)}
+      </Typography>
       <Box
         sx={{
           display: 'flex',

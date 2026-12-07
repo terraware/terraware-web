@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import { ColumnHeader } from 'export-to-csv';
 
+import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
 import {
   IndicatorCategory,
   IndicatorClass,
@@ -272,6 +273,7 @@ const useExportReportCsv = () => {
   const { activeLocale, strings } = useLocalization();
   const snackbar = useSnackbar();
   const { isAcceleratorRoute } = useAcceleratorConsole();
+  const autoCalculatedDefinition = useAutoCalculatedIndicatorDefinition();
 
   const [getAcceleratorReport] = useLazyGetOneAcceleratorReportQuery();
   const [listPublishedReports] = useLazyListPublishedReportsQuery();
@@ -375,13 +377,20 @@ const useExportReportCsv = () => {
       const columnKeys = getIndicatorCsvColumns(params.audience);
       const columns: ColumnHeader[] = columnKeys.map((key) => ({ key, displayLabel: indicatorColumnLabels[key] }));
 
-      const rows = makeIndicatorCsvRows(params).map((row) =>
+      // The export carries the same definitions the report shows, rather than the server's wording.
+      const indicators = params.indicators.map((indicator) =>
+        indicator.type === 'autoCalculated'
+          ? { ...indicator, description: autoCalculatedDefinition(indicator.name, indicator.description) }
+          : indicator
+      );
+
+      const rows = makeIndicatorCsvRows({ ...params, indicators }).map((row) =>
         Object.fromEntries(columnKeys.map((key) => [key, localizeValue(row[key])]))
       );
 
       return makeCsv(columns, rows as CsvData[]);
     },
-    [indicatorColumnLabels, localizeValue]
+    [autoCalculatedDefinition, indicatorColumnLabels, localizeValue]
   );
 
   const downloadCsvZip = useCallback(

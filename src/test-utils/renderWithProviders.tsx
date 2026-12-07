@@ -1,6 +1,6 @@
-import React, { type JSX, type ReactElement, type ReactNode } from 'react';
+import React, { type JSX, type ReactElement, type ReactNode, useState } from 'react';
 import { Provider } from 'react-redux';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, RouterProvider, Routes, createMemoryRouter } from 'react-router';
 
 import { ThemeProvider } from '@mui/material';
 import { LocalizationProvider as MuiLocalizationProvider } from '@mui/x-date-pickers';
@@ -53,6 +53,12 @@ export type RenderWithProvidersOptions = {
   route?: string;
   /** Route pattern, e.g. `/species/:speciesId`, so `useParams()` resolves against `route`. */
   path?: string;
+  /**
+   * Render inside a data router, which is what the application itself uses. Router hooks that need
+   * one, such as `useBlocker`, throw without it. The component is fixed when the router is built,
+   * so `rerender` with different UI has no effect under this option.
+   */
+  dataRouter?: boolean;
   /** Passed through to React Testing Library. */
   renderOptions?: Omit<RenderOptions, 'wrapper'>;
 };
@@ -145,6 +151,35 @@ const buildParticipantContext = (overrides: Partial<ParticipantData> = {}): Part
  * await user.click(screen.getByRole('button', { name: 'Add Species' }));
  * ```
  */
+type TestRouterProps = {
+  children?: ReactNode;
+  dataRouter?: boolean;
+  path?: string;
+  route: string;
+};
+
+const TestRouter = ({ children, dataRouter, path, route }: TestRouterProps): JSX.Element => {
+  // A data router is built once and then owns its own navigation, so rebuilding it on a re-render
+  // would send the test back to where it started.
+  const [router] = useState(() =>
+    dataRouter
+      ? // It matches a route rather than rendering children directly, so a render that names no
+        // path goes under a catch-all, leaving any `<Routes>` of its own to do the matching.
+        createMemoryRouter([{ path: path ?? '*', element: children }], { initialEntries: [route] })
+      : undefined
+  );
+
+  if (router) {
+    return <RouterProvider router={router} />;
+  }
+
+  return (
+    <MemoryRouter initialEntries={[route]}>
+      {path ? <Routes>{<Route path={path} element={children} />}</Routes> : children}
+    </MemoryRouter>
+  );
+};
+
 export const renderWithProviders = (
   ui: ReactElement,
   options: RenderWithProvidersOptions = {}
@@ -159,6 +194,7 @@ export const renderWithProviders = (
     store = makeStore(preloadedState),
     route = '/',
     path,
+    dataRouter,
     renderOptions,
   } = options;
 
@@ -182,9 +218,9 @@ export const renderWithProviders = (
               <LocalizationContext.Provider value={localizationContext}>
                 <ThemeProvider theme={theme}>
                   <MuiLocalizationProvider dateAdapter={AdapterDayjs}>
-                    <MemoryRouter initialEntries={[route]}>
-                      {path ? <Routes>{<Route path={path} element={children} />}</Routes> : children}
-                    </MemoryRouter>
+                    <TestRouter dataRouter={dataRouter} path={path} route={route}>
+                      {children}
+                    </TestRouter>
                   </MuiLocalizationProvider>
                 </ThemeProvider>
               </LocalizationContext.Provider>

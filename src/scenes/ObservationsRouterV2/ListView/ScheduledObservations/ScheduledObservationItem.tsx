@@ -1,6 +1,7 @@
 import React, { type JSX, type ReactNode, useMemo } from 'react';
 
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
+import { Icon } from '@terraware/web-components';
 import { DateTime, Duration } from 'luxon';
 
 import Link from 'src/components/common/Link';
@@ -8,6 +9,7 @@ import { useFeatureEnabled } from 'src/features';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
 import { getObservationTypeLabel } from 'src/types/Observations';
+import { Location } from 'src/types/Tracking';
 import { getMediumDateRange } from 'src/utils/dateFormatter';
 import { useUserTimeZone } from 'src/utils/useTimeZoneUtils';
 
@@ -28,6 +30,7 @@ type ScheduledObservationItemProps = {
   onEndObservation: (observationId: number) => void;
   onRescheduleEnd: () => void;
   onRescheduleStart: (observationId: number) => void;
+  plantingSite?: Location;
   showSiteName: boolean;
 };
 
@@ -38,12 +41,14 @@ const ScheduledObservationItem = ({
   onEndObservation,
   onRescheduleEnd,
   onRescheduleStart,
+  plantingSite,
   showSiteName,
 }: ScheduledObservationItemProps): JSX.Element => {
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
   const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
-  const showReschedule = canReschedule && observation.state === 'Upcoming';
+  const rescheduleDisabled = observation.numPlots > observation.numIncompletePlots;
+  const showRescheduleForm = isRescheduling && canReschedule && !rescheduleDisabled;
   const endActionLabel = observation.state === 'Upcoming' ? strings.DELETE_OBSERVATION : strings.END_OBSERVATION;
   const timeZoneId = useUserTimeZone()?.id;
   const dateRange = getMediumDateRange(observation.startDate, observation.endDate, activeLocale);
@@ -126,19 +131,45 @@ const ScheduledObservationItem = ({
           {monitoringType}
         </Typography>
       )}
-      {isRescheduling && showReschedule && <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} />}
-      {showSiteName && !isRescheduling && (
+      {showRescheduleForm && (
+        <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} plantingSite={plantingSite} />
+      )}
+      {showSiteName && !showRescheduleForm && (
         <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' lineHeight='20px'>
           {dateRange}
         </Typography>
       )}
-      {!isRescheduling && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing(2), marginTop: theme.spacing(0.5) }}>
-          {showReschedule && (
-            <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
-              {strings.RESCHEDULE}
-            </Link>
-          )}
+      {!showRescheduleForm && (
+        <Box
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: theme.spacing(2),
+            marginTop: theme.spacing(0.5),
+          }}
+        >
+          {canReschedule &&
+            (rescheduleDisabled ? (
+              <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
+                <Tooltip describeChild disableTouchListener title={strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA}>
+                  <span style={{ display: 'inline-flex' }}>
+                    <Link disabled style={{ pointerEvents: 'none' }}>
+                      {strings.RESCHEDULE}
+                    </Link>
+                  </span>
+                </Tooltip>
+                <Tooltip describeChild enterTouchDelay={0} title={strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA}>
+                  <IconButton aria-label={strings.MORE_INFO} size='small'>
+                    <Icon name='info' style={{ fill: theme.palette.TwClrIcnSecondary }} />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            ) : (
+              <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
+                {strings.RESCHEDULE}
+              </Link>
+            ))}
           <Link fontSize='14px' onClick={() => onEndObservation(observation.id)}>
             {endActionLabel}
           </Link>
