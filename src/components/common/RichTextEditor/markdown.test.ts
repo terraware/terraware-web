@@ -195,6 +195,22 @@ describe('slateToMarkdown', () => {
   });
 });
 
+describe('empty list items', () => {
+  test('writes an item with nothing in it as its marker alone', () => {
+    expect(
+      slateToMarkdown([
+        {
+          type: 'numbered-list',
+          children: [
+            { type: 'list-item', children: [{ text: '' }] },
+            { type: 'list-item', children: [{ text: 'Record losses' }] },
+          ],
+        },
+      ])
+    ).toBe('1.\n2. Record losses');
+  });
+});
+
 describe('text that would read as Markdown', () => {
   const serialize = (text: string) => slateToMarkdown([{ type: 'paragraph', children: [{ text }] }]);
 

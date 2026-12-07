@@ -239,7 +239,9 @@ const serializeBlock = (block: RichTextBlock): string => {
     return items
       .map((item, index) => {
         const bullet = block.type === 'numbered-list' ? `${index + 1}.` : '-';
-        return `${bullet} ${serializeInline(item.children as (RichTextText | RichTextLink)[])}`;
+        const line = serializeInline(item.children as (RichTextText | RichTextLink)[]);
+        // an item with nothing in it is still an item, but it isn't a line with a space on the end
+        return line === '' ? bullet : `${bullet} ${line}`;
       })
       .join('\n');
   }
