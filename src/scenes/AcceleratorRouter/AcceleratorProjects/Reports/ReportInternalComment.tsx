@@ -3,6 +3,7 @@ import React, { type JSX, useCallback, useEffect } from 'react';
 import { Box, useTheme } from '@mui/material';
 
 import AcceleratorReportStatusBadge from 'src/components/AcceleratorReports/AcceleratorReportStatusBadge';
+import { reportExportDimmedSx } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import { useLocalization, useUser } from 'src/providers';
 import { AcceleratorReportPayload, useReviewAcceleratorReportMutation } from 'src/queries/generated/acceleratorReports';
@@ -17,6 +18,7 @@ type ReportInternalCommentProps = {
   onEditedChange?: (edited: boolean) => void;
   hidden?: boolean;
   busy?: boolean;
+  selectingExport?: boolean;
 };
 
 const ReportInternalComment = ({
@@ -25,6 +27,7 @@ const ReportInternalComment = ({
   onEditedChange,
   hidden,
   busy,
+  selectingExport,
 }: ReportInternalCommentProps): JSX.Element => {
   const theme = useTheme();
   const { strings } = useLocalization();
@@ -67,10 +70,11 @@ const ReportInternalComment = ({
       {...{ [SCROLL_ANCHOR]: 'internalComment' }}
     >
       <Box alignItems='flex-start' display='flex' gap={theme.spacing(2)} justifyContent='space-between'>
-        <Box flexGrow={1}>
+        <Box flexGrow={1} sx={selectingExport ? reportExportDimmedSx : undefined}>
           <InternalComment
             busy={busy}
             disabled={!isAllowed('EDIT_REPORTS')}
+            editDisabled={selectingExport}
             entity={report}
             hidden={hidden}
             onEditedChange={onEditedChange}

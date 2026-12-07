@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
-import { Box, Grid, Typography, useTheme } from '@mui/material';
-import { Dropdown, DropdownItem } from '@terraware/web-components';
+import { Box, Grid, IconButton, Typography, useTheme } from '@mui/material';
+import { Dropdown, DropdownItem, Icon } from '@terraware/web-components';
 import TextField from '@terraware/web-components/components/Textfield/Textfield';
 
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
@@ -14,13 +14,22 @@ interface InternalCommentProps {
   entity: AcceleratorReportPayload;
   update: (internalComment: string, status: AcceleratorReportStatus) => void;
   disabled?: boolean;
+  editDisabled?: boolean;
   onEditedChange?: (edited: boolean) => void;
   hidden?: boolean;
   /** Holds the save back: the request carries the whole report, so it must not send a stale one. */
   busy?: boolean;
 }
 
-function InternalComment({ entity, update, disabled, onEditedChange, hidden, busy }: InternalCommentProps) {
+function InternalComment({
+  entity,
+  update,
+  disabled,
+  editDisabled,
+  onEditedChange,
+  hidden,
+  busy,
+}: InternalCommentProps) {
   const { strings } = useLocalization();
   const theme = useTheme();
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
@@ -83,17 +92,14 @@ function InternalComment({ entity, update, disabled, onEditedChange, hidden, bus
       <Box display='flex' alignItems='center'>
         <strong>{strings.INTERNAL_COMMENTS}</strong>
         {!disabled && (
-          <Button
-            icon='iconEdit'
+          <IconButton
+            aria-label={`${strings.EDIT}: ${strings.INTERNAL_COMMENTS}`}
+            disabled={editDisabled}
             onClick={openDialog}
-            priority='ghost'
             size='small'
-            type='passive'
-            style={{
-              marginLeft: '-1px',
-              marginTop: '-1px',
-            }}
-          />
+          >
+            <Icon name='iconEdit' size='small' />
+          </IconButton>
         )}
       </Box>
       {entity.internalComment ? (

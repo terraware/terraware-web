@@ -18,7 +18,7 @@ export const useReportExport = (
   partnerStatus?: ReportExportEventContext['partner_status']
 ) => {
   const mode = useReportExportSelection(report, indicators, reportId);
-  const { cancelSelection, selectAll, selection } = mode;
+  const { selectAll, selection } = mode;
   const { trackExport, trackSelectionStarted } = useReportExportAnalytics(
     location,
     report,
@@ -45,16 +45,14 @@ export const useReportExport = (
           trackExport('csv', selection);
         }
       });
-      cancelSelection();
     }
-  }, [cancelSelection, onCsv, selection, trackExport]);
+  }, [onCsv, selection, trackExport]);
   const startPrinting = useCallback(() => {
     if (report) {
       setPrinting({ id: ++nextPrintRequest.current, indicators, report, selection });
       trackExport('pdf', selection);
-      cancelSelection();
     }
-  }, [cancelSelection, indicators, report, selection, trackExport]);
+  }, [indicators, report, selection, trackExport]);
   const stopPrinting = useCallback(
     () => setPrinting((request) => (request?.id === printing?.id ? undefined : request)),
     [printing?.id]

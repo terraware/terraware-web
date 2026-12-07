@@ -179,7 +179,13 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
 
           {resolvedReportId !== undefined && <ReportMessages isConsoleView reportId={resolvedReportId} />}
 
-          {selectedReport && <ReportInternalComment projectId={projectId} report={selectedReport} />}
+          {selectedReport && (
+            <ReportInternalComment
+              projectId={projectId}
+              report={selectedReport}
+              selectingExport={!!exporting?.selection}
+            />
+          )}
 
           <ProjectHealthBar reportId={resolvedReportId} />
 

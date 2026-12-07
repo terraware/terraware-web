@@ -176,7 +176,8 @@ it('lets a forester choose sections and indicators before exporting and cancel b
     )
   );
 
-  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(forestCover).toBeChecked();
+  expect(treesPlanted).not.toBeChecked();
   expect(mixpanel.track).toHaveBeenCalledWith(
     MIXPANEL_EVENTS.REPORT_DOWNLOADED,
     expect.objectContaining({
@@ -190,8 +191,6 @@ it('lets a forester choose sections and indicators before exporting and cancel b
       sections_included: ['Progress'],
     })
   );
-  await selectWhatToExport(user);
-  expect(screen.getByRole('checkbox', { name: 'Trees Planted' })).toBeChecked();
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   expect(screen.getByText('Forest Cover')).toBeVisible();
@@ -283,9 +282,10 @@ it('opens another print dialog for a revised selection when the first preview is
     expect(first.document.body.textContent).toContain(achievement);
     expect(first.document.body.textContent).toContain('1 At Risk');
 
-    await selectWhatToExport(user);
     await user.click(screen.getByRole('checkbox', { name: strings.ACHIEVEMENTS }));
     await user.click(screen.getByRole('checkbox', { name: 'Training' }));
+    await user.click(screen.getByRole('button', { name: strings.EXPORT_CSV }));
+    expect(screen.getByRole('checkbox', { name: 'Training' })).not.toBeChecked();
     await user.click(screen.getByRole('button', { name: strings.PRINT_REPORT }));
     await waitFor(() => expect(revised.print).toHaveBeenCalled());
     expect(revised.document.body.textContent).not.toContain(achievement);

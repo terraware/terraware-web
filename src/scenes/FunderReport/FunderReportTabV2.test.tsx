@@ -90,8 +90,6 @@ it('exports only checked published content with funder attribution and the proje
   await waitFor(() => expect(store.getState().snackbar.snackbars.toast?.msg).toBe(strings.GENERIC_ERROR));
   expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.REPORT_DOWNLOADED, expect.anything());
   rs.mocked(downloadZipFile).mockClear();
-  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
-  await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
 
   await user.click(screen.getByRole('checkbox', { name: strings.PROGRESS }));
   await user.click(screen.getByRole('checkbox', { name: strings.HIGHLIGHTS }));
@@ -112,12 +110,12 @@ it('exports only checked published content with funder attribution and the proje
     indicators_total_count: 2,
   });
 
-  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
-  await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
-  const [reopenedNorthPlot, reopenedSouthPlot] = screen.getAllByRole('checkbox', { name: 'Trees Planted' });
-  await user.click(reopenedNorthPlot);
-  expect(reopenedNorthPlot).not.toBeChecked();
-  expect(reopenedSouthPlot).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: strings.HIGHLIGHTS })).not.toBeChecked();
+  expect(northPlot).not.toBeChecked();
+  expect(southPlot).not.toBeChecked();
+  await user.click(southPlot);
+  expect(northPlot).not.toBeChecked();
+  expect(southPlot).toBeChecked();
   await user.click(screen.getByRole('button', { name: strings.EXPORT_CSV }));
   await waitFor(() => expect(downloadZipFile).toHaveBeenCalledTimes(2));
 
