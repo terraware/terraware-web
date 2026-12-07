@@ -40,6 +40,7 @@ it('selects and exports only checked report sections with Console attribution', 
   mockGet('/build-version.txt');
   mockGet('/api/v1/users/me');
   mockGet('/api/v1/users/me/preferences');
+  mockGet('/api/v1/projects/2', { project: { id: 2, organizationId: 14, name: 'Nursery' } });
   mockGet('/api/v1/accelerator/projects/2/reports', { reports: [report] });
   mockGet('/api/v1/accelerator/reports/3', { report });
   mockGet('/api/v1/funder/reports/projects/2', { reports: [] });

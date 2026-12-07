@@ -82,6 +82,19 @@ describe('accelerator report cache invalidation', () => {
     await waitFor(() => expect(tracker.countFor(2)).toBe(2));
   });
 
+  it.each(['markComplete', 'markIncomplete'] as const)('refetches later quarters after %s', async (action) => {
+    const tracker = trackReportFetches({ 1: buildReport(1), 2: buildReport(2, { quarter: 'Q3' }) });
+    const store = makeStore();
+    server.use(http.post(`/api/v1/accelerator/reports/1/${action}`, () => HttpResponse.json({ status: 'ok' })));
+
+    await store.dispatch(api.endpoints.getOneAcceleratorReport.initiate({ reportId: 2, includeIndicators: true }));
+    expect(tracker.countFor(2)).toBe(1);
+
+    await store.dispatch(api.endpoints[action].initiate(1)).unwrap();
+
+    await waitFor(() => expect(tracker.countFor(2)).toBe(2));
+  });
+
   it("refetches the project's other reports when one report's indicators are reviewed", async () => {
     const tracker = trackReportFetches({ 1: buildReport(1), 2: buildReport(2, { quarter: 'Q3' }) });
     const store = makeStore();

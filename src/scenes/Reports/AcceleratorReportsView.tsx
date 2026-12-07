@@ -23,13 +23,18 @@ import useNavigateTo from 'src/hooks/useNavigateTo';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization } from 'src/providers';
-import { useGetOneAcceleratorReportQuery } from 'src/queries/generated/acceleratorReports';
+import {
+  useGetOneAcceleratorReportQuery,
+  useMarkCompleteMutation,
+  useMarkIncompleteMutation,
+} from 'src/queries/generated/acceleratorReports';
 import ReportsSettings from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/ReportsSettings';
 import { Project } from 'src/types/Project';
+import useSnackbar from 'src/utils/useSnackbar';
 
 import AcceleratorReportTabV2 from './AcceleratorReportTabV2';
 import ReportSubmitButton from './ReportSubmitButton';
-import { isReportingPartner } from './useReportingProjects';
+import { canEditReport, isReportingPartner } from './useReportingProjects';
 
 type AcceleratorReportsViewProps = {
   showIndicators: boolean;
@@ -49,13 +54,14 @@ const AcceleratorReportsView = ({
   const { strings } = useLocalization();
   const theme = useTheme();
   const navigate = useSyncNavigate();
+  const snackbar = useSnackbar();
   const pathParams = useParams<{ reportId?: string }>();
   const { goToAcceleratorReportEdit } = useNavigateTo();
   const { exportAcceleratorReport } = useExportReportCsv();
 
   const activeTab = tab ?? 'reports';
   const selectedReportId = Number(pathParams.reportId) || undefined;
-  const { currentData, isError } = useGetOneAcceleratorReportQuery(
+  const { currentData, isError, isFetching } = useGetOneAcceleratorReportQuery(
     selectedReportId === undefined ? skipToken : { reportId: selectedReportId, includeIndicators: true }
   );
   const requestedReport = currentData?.report;
@@ -68,6 +74,7 @@ const AcceleratorReportsView = ({
     async (csvSelection?: ReportExportSelection) => {
       if (report) {
         return exportAcceleratorReport({
+          nonPartner: !isPartner,
           projectName: linkedProject?.name,
           reportId: report.id,
           selection: csvSelection,
@@ -75,7 +82,7 @@ const AcceleratorReportsView = ({
       }
       return false;
     },
-    [exportAcceleratorReport, linkedProject?.name, report]
+    [exportAcceleratorReport, isPartner, linkedProject?.name, report]
   );
   const {
     beginSelection,
@@ -139,6 +146,7 @@ const AcceleratorReportsView = ({
           <AcceleratorReportTabV2
             active={activeTab === 'reports'}
             exportActions={exportActions}
+            nonPartner={!isPartner}
             onSelectAll={selectAll}
             onClearAll={clearAll}
             projectId={selectedReportId === undefined || linkedProject || isError ? selectedProject?.id : undefined}
@@ -202,9 +210,23 @@ const AcceleratorReportsView = ({
     }
   }, [goToAcceleratorReportEdit, remember, selectedReportId]);
 
-  // a report can only be edited before it has been accepted
   const reportStatus = report?.status;
-  const canEdit = reportStatus === 'Not Submitted' || reportStatus === 'Needs Update';
+  const canEdit = canEditReport(reportStatus, !isPartner);
+  const canMarkComplete = !isPartner && (reportStatus === 'Not Submitted' || reportStatus === 'Needs Update');
+  const canMarkIncomplete = !isPartner && reportStatus === 'Submitted';
+  const [markComplete, { isLoading: isMarkingComplete }] = useMarkCompleteMutation();
+  const [markIncomplete, { isLoading: isMarkingIncomplete }] = useMarkIncompleteMutation();
+  const completionPending = isFetching || isMarkingComplete || isMarkingIncomplete;
+
+  const changeCompletion = useCallback(() => {
+    if (selectedReportId === undefined || completionPending || (!canMarkComplete && !canMarkIncomplete)) {
+      return;
+    }
+    const mutate = canMarkComplete ? markComplete : markIncomplete;
+    void mutate(selectedReportId)
+      .unwrap()
+      .catch(() => snackbar.toastError());
+  }, [canMarkComplete, canMarkIncomplete, completionPending, markComplete, markIncomplete, selectedReportId, snackbar]);
 
   const rightComponent = useMemo(
     () =>
@@ -220,8 +242,18 @@ const AcceleratorReportsView = ({
           />
 
           {isPartner && <ReportSubmitButton reportId={selectedReportId} />}
+          {canMarkComplete && (
+            <Button
+              disabled={completionPending}
+              label={strings.MARK_COMPLETE}
+              onClick={changeCompletion}
+              size='medium'
+            />
+          )}
 
           <ReportExportMenu
+            onMarkIncomplete={canMarkIncomplete ? changeCompletion : undefined}
+            markIncompleteDisabled={completionPending}
             onExport={exportCsv}
             onPrint={startPrinting}
             onSelectWhatToExport={report ? beginSelection : undefined}
@@ -232,6 +264,10 @@ const AcceleratorReportsView = ({
       activeTab,
       beginSelection,
       canEdit,
+      canMarkComplete,
+      canMarkIncomplete,
+      changeCompletion,
+      completionPending,
       exportCsv,
       goToEdit,
       isLoading,
@@ -241,6 +277,7 @@ const AcceleratorReportsView = ({
       selection,
       startPrinting,
       strings.EDIT,
+      strings.MARK_COMPLETE,
       theme,
     ]
   );
@@ -271,6 +308,7 @@ const AcceleratorReportsView = ({
         <ReportPrint
           key={printing.id}
           indicators={printing.indicators}
+          nonPartner={!isReportingPartner(projects.find((project) => project.id === printing.report.projectId)?.phase)}
           onClose={stopPrinting}
           projectName={projects.find((project) => project.id === printing.report.projectId)?.name}
           report={printing.report}

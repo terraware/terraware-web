@@ -28,6 +28,7 @@ import { AcceleratorReportPayload, useListAcceleratorReportsQuery } from 'src/qu
 type AcceleratorReportTabV2Props = {
   active?: boolean;
   exportActions?: ReactNode;
+  nonPartner?: boolean;
   onClearAll: () => void;
   onSelectAll: () => void;
   projectId?: number;
@@ -37,6 +38,7 @@ type AcceleratorReportTabV2Props = {
 const AcceleratorReportTabV2 = ({
   active,
   exportActions,
+  nonPartner,
   onClearAll,
   onSelectAll,
   projectId,
@@ -108,7 +110,9 @@ const AcceleratorReportTabV2 = ({
             ) : (
               <>
                 <ReportDropdown onChange={selectReport} reports={reports} selectedReportId={resolvedReportId} />
-                {selectedReport && <AcceleratorReportStatusBadge status={selectedReport.status} />}
+                {selectedReport && (
+                  <AcceleratorReportStatusBadge status={selectedReport.status} nonPartner={nonPartner} />
+                )}
               </>
             )}
           </Box>

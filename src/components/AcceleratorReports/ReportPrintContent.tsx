@@ -24,6 +24,7 @@ export type ReportPrintContentProps = {
   funderReportView?: boolean;
   indicators: ProgressIndicator[];
   isConsoleView?: boolean;
+  nonPartner?: boolean;
   projectId: number;
   projectName?: string;
   report: AcceleratorReportPayload | PublishedReportPayload;
@@ -34,6 +35,7 @@ const ReportPrintContent = ({
   funderReportView,
   indicators,
   isConsoleView,
+  nonPartner,
   projectId,
   projectName,
   report,
@@ -68,7 +70,7 @@ const ReportPrintContent = ({
         </Box>
 
         {/* a published report has no review status; it is by definition approved */}
-        {isAcceleratorReport(report) && <AcceleratorReportStatusBadge status={report.status} />}
+        {isAcceleratorReport(report) && <AcceleratorReportStatusBadge status={report.status} nonPartner={nonPartner} />}
       </Box>
 
       {includesReportExportSection(selection, 'projectHealth') && (
