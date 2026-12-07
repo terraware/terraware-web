@@ -49,7 +49,7 @@ const enhancedTopBarSelectionConfig = {
     return '';
   },
   renderSelectAllText: (rowsCount: number): string =>
-    strings.formatString(strings.TABLE_SELECT_ALL_ROWS, `${rowsCount}`) as string,
+    strings.formatString(strings.TABLE_SELECT_ALL_X_ROWS, `${rowsCount}`) as string,
   renderSelectNoneText: (): string => strings.TABLE_SELECT_NONE,
 };
 

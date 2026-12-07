@@ -2599,7 +2599,7 @@ T0_PLANT_DENSITY_WARNING,"Proporcione las densidades de plantas para todas las e
 T0_SET_FOR_PERMANENT_PLOTS,t0 establecido para Parcelas Permanentes,da47223f
 T0_SET_FOR_TEMPORARY_PLOTS,t0 establecido para Parcelas Temporales,e844cb70
 TABLE_OF_CONTENTS,Índice,c4c6df6c
-TABLE_SELECT_ALL_ROWS,Seleccione todas las {0} filas.,b2db09d4
+TABLE_SELECT_ALL_X_ROWS,Seleccione todas las {0} filas.,b2db09d4
 TABLE_SELECT_NONE,Quite la selección.,37fe7c91
 TABLE_SELECTED_ROW,{0} fila seleccionada.,ba665f0c
 TABLE_SELECTED_ROW_ACROSS_PAGES,{0} fila seleccionada en {1} páginas.,c6d7a60e
