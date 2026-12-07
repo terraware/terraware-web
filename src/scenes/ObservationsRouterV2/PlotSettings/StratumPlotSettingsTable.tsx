@@ -4,19 +4,23 @@ import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, useTh
 import { Badge } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
-import { PlotSettingsResponsePayload, StratumPlotSettingsPayload } from 'src/queries/generated/plantingSites';
+import { PlotSettingsResponsePayload, StratumPlotSettingsPayload } from 'src/queries/generated/plotSettings';
 
-type PlotPrecisionLevel = PlotSettingsResponsePayload['defaultPlotPrecisionLevel'];
+export type PlotPrecisionLevel = PlotSettingsResponsePayload['defaultPlotPrecisionLevel'];
 
-export const PlotPrecisionChip = ({ level }: { level: PlotPrecisionLevel }) => {
+export const usePlotPrecisionLabels = (): Record<PlotPrecisionLevel, string> => {
   const { strings } = useLocalization();
-  const labels: Record<PlotPrecisionLevel, string> = {
+  return {
     'Very Low': strings.VERY_LOW,
     Low: strings.LOW,
     Medium: strings.MEDIUM,
     High: strings.HIGH,
     'Very High': strings.VERY_HIGH,
   };
+};
+
+export const PlotPrecisionChip = ({ level }: { level: PlotPrecisionLevel }) => {
+  const labels = usePlotPrecisionLabels();
   return <PrecisionBadge label={labels[level]} />;
 };
 
