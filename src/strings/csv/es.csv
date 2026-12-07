@@ -947,6 +947,7 @@ HARDENING_OFF_QUANTITY_REQUIRED,Cantidad en aclimatación *,8bda8f0f
 HARDENING_OFF_SENTENCE_CASE,Acondicionamiento,5b744226
 HAS_PLANTINGS,Tiene plantaciones,fba8ffe7
 HECTARES,Hectáreas,316902d7
+HECTARES_PLANTED_DEFINITION,Superficie total plantada en los sitios de plantación asignados a este proyecto.,cf7dca47
 HEIGHT_AT_MATURITY,Altura en la madurez (cm),f8025719
 HEIGHT_M,Altura (m),fe61fc34
 HELP_SUPPORT,Ayuda y soporte,477f3e22
@@ -2223,11 +2224,13 @@ SEEDLINGS_BY_STAGE,Plántulas por etapa,64e5e1c8
 SEEDLINGS_DASHBOARD,Panel de Plántulas,3324256a
 SEEDLINGS_DASHBOARD_MESSAGE,Su panel de plántulas se completará automáticamente con datos a medida que agregue inventario.,b84296e3
 SEEDLINGS_DASHBOARD_MESSAGE_TITLE,Agregue inventario para ver los datos,fad88503
+SEEDLINGS_DEFINITION,Total de plántulas en lotes de vivero asignados a este proyecto que fueron agregadas durante el período de informe. Incluye plántulas que posteriormente han sido retiradas del vivero.,4b8f63fd
 SEEDLINGS_PLURAL,plántulas,8c6852cb
 SEEDLINGS_SINGULAR,plántula,16e3be66
 SEEDLINGS_WITHDRAWALS,Retiros de plántulas,057e5418
 SEEDLINGS_WITHDRAWN_FOR_PLANTING,Plántulas retiradas para plantación,5207ff63
 SEEDS,Semillas,f6362924
+SEEDS_COLLECTED_DEFINITION,Total de semillas en accesiones asignadas a este proyecto que fueron recolectadas durante el período de informe. Incluye semillas que posteriormente han sido retiradas.,bc14440f
 SEEDS_DASHBOARD,Panel de control de semillas,1d59654c
 SEEDS_SOWN_DATE,Fecha de siembra de las semillas,91bf20b1
 SEEDS_SOWN_DATE_AFTER,Fecha de siembra de semillas (después de),9d99c1d1
@@ -2432,6 +2435,7 @@ SPECIES_NOT_ACCEPTED,Especies no aceptadas,5383ef6c
 SPECIES_OBSERVED,Especies observadas,1759de27
 SPECIES_OVERRIDE_BY,Anulado por {0} el {1},eb21f83f
 SPECIES_OVERRIDE_JUSTIFICATION,Justificación: {0},10799196
+SPECIES_PLANTED_DEFINITION,Número de especies diferentes plantadas en los sitios de plantación de este proyecto durante el período de informe.,2b7dffde
 SPECIES_PROBLEM_NAME_IS_SYNONYM,El nombre es un sinónimo,c38f5499
 SPECIES_PROBLEM_NAME_MISSPELLED,El nombre está mal escrito,58f35a8c
 SPECIES_PROBLEM_NAME_NOT_FOUND,No se encontró el nombre,6f1d18da
@@ -2555,6 +2559,7 @@ SUPPLEMENTAL_FILES,Archivos suplementarios,b655103c
 SURVIVAL_RATE,Tasa de supervivencia,b1a831cf
 SURVIVAL_RATE_CALCULATION_IN_PROGRESS_TOOLTIP,Los cálculos de la tasa de supervivencia están en curso.,601b07f4
 SURVIVAL_RATE_COLUMN_TOOLTIP,"Las tasas de supervivencia se calculan en función de las densidades iniciales de plantas. Si no se establecen densidades iniciales de plantas para un Sitio de Plantación, la tasa de supervivencia no estará disponible.",426f186d
+SURVIVAL_RATE_DEFINITION,"Porcentaje de árboles plantados que siguen vivos, basado en observaciones de Monitoreo de Plantas en los sitios de plantación asignados a este proyecto.",11a66f16
 SURVIVAL_RATE_IS_NOT_APPLICABLE_FOR_AD_HOC_PLOTS,La tasa de supervivencia no aplica para parcelas ad hoc,819c62f0
 SURVIVAL_RATE_NOT_CALCULATED_FOR_TEMPORARY_PLOTS,La tasa de supervivencia no se calcula para Parcelas Temporales.,2d32c87c
 SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION,Tasa de supervivencia por especie según esta observación,76a96a8d
@@ -2783,6 +2788,7 @@ TREATMENT_BEFORE,Tratamiento (antes),311905d8
 TREE,Árbol,786d8845
 TREES_AND_SHRUBS,Árboles y arbustos,28bb0333
 TREES_AND_SHRUBS_TABLE_INSTRUCTIONS,Haga clic en un valor de la tabla para editarlo.,68f6f90b
+TREES_PLANTED_DEFINITION,Total de plántulas retiradas para plantación en los sitios de plantación de este proyecto durante el período de informe. Los retiros deshechos no se cuentan.,86ce4a17
 TREES_STEMS,Árboles/Tallos,1925e3b8
 TRUNCATED_TEXT_MORE_LINK,más,9c3efa68
 TRY_AGAIN,Intente otra vez,1e18e638

@@ -5,6 +5,7 @@ import { Box, Grid, Typography, useTheme } from '@mui/material';
 import { Badge, Button, EditableTableCellContext, EditableTableColumn, Textfield } from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
+import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
 import EditableTable from 'src/components/common/EditableTable';
@@ -149,6 +150,8 @@ export default function ReportsSettings({ header, participantProjectId }: Report
     <Button icon='iconEdit' onClick={openEditSettings} priority='secondary' label={strings.EDIT_SETTINGS} />
   );
 
+  const autoCalculatedDefinition = useAutoCalculatedIndicatorDefinition();
+
   const allIndicatorRows = useMemo((): IndicatorRow[] => {
     const projectRows: IndicatorRow[] = projectIndicators.map((ind) => ({
       id: `project-${ind.id}`,
@@ -194,7 +197,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
       id: `auto-${ind.indicator}`,
       name: ind.name,
       unit: ind.unit,
-      description: ind.description,
+      description: autoCalculatedDefinition(ind.indicator, ind.description),
       isCommon: true,
       reference: ind.refId,
       category: ind.category,
@@ -211,7 +214,7 @@ export default function ReportsSettings({ header, participantProjectId }: Report
     }));
 
     return [...autoRows, ...commonRows, ...projectRows];
-  }, [projectIndicators, commonIndicators, autoCalculatedIndicators, strings.TW_DATA]);
+  }, [projectIndicators, commonIndicators, autoCalculatedIndicators, autoCalculatedDefinition, strings.TW_DATA]);
 
   const onClickIndicatorRow = useCallback(
     (row: IndicatorRow) => {

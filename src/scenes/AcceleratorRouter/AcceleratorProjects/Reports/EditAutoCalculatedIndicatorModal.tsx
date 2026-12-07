@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 
 import { Box, Divider, Grid, Typography, useTheme } from '@mui/material';
 
+import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
 import {
   indicatorCategoryLabel,
   indicatorClassLabel,
@@ -48,6 +49,7 @@ export default function EditAutoCalculatedIndicatorModal({
   const { data: projectResponse } = useGetProjectQuery(projectId);
   const projectName = projectResponse?.project.name ?? '';
   const fieldTooltip = useIndicatorFieldTooltip();
+  const autoCalculatedDefinition = useAutoCalculatedIndicatorDefinition();
 
   const [updateIndicator, updateIndicatorResponse] = useUpdateProjectAutoCalculatedIndicatorMutation();
   const markSubmitted = useTrackModalAbandonment('indicator_auto_calculated_edit', true);
@@ -204,7 +206,7 @@ export default function EditAutoCalculatedIndicatorModal({
               label={strings.DEFINITION}
               preserveNewlines
               type='textarea'
-              value={autoCalculatedIndicator.description}
+              value={autoCalculatedDefinition(autoCalculatedIndicator.indicator, autoCalculatedIndicator.description)}
             />
           </Grid>
           <Grid size={4}>
