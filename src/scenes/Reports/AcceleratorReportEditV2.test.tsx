@@ -1,5 +1,5 @@
 import React from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { Link, Route, Routes, useLocation } from 'react-router';
 
 import { screen, waitFor, within } from '@testing-library/react';
 
@@ -24,10 +24,12 @@ const Location = () => {
   return <output aria-label='Location'>{location.pathname}</output>;
 };
 
-const renderEdit = () => {
+const renderEdit = ({ warnOnUnsavedChanges = false } = {}) => {
   // the report sections ask whether the reporting usability improvements are opted into
   mockGet('/api/v1/users/me');
-  mockGet('/api/v1/users/me/preferences');
+  mockGet('/api/v1/users/me/preferences', {
+    preferences: { reportingUsabilityImprovements: warnOnUnsavedChanges },
+  });
 
   return renderWithProviders(
     <>
@@ -35,9 +37,14 @@ const renderEdit = () => {
         <Route path={APP_PATHS.REPORTS_EDIT} element={<AcceleratorReportEditV2 />} />
         <Route path='*' element={null} />
       </Routes>
+      <Link to='/home'>Home</Link>
       <Location />
     </>,
-    { route: APP_PATHS.REPORTS_EDIT.replace(':reportId', `${REPORT_ID}`) }
+    {
+      // the page warns before a navigation leaves unsaved edits behind, which needs a data router
+      dataRouter: true,
+      route: APP_PATHS.REPORTS_EDIT.replace(':reportId', `${REPORT_ID}`),
+    }
   );
 };
 
@@ -49,6 +56,13 @@ const expandIndicator = async (user: ReturnType<typeof renderEdit>['user'], name
 
 const textfield = (container: HTMLElement, label: string) =>
   within(within(container).getByText(label).parentElement!).getByRole('textbox');
+
+// the only prompt a browser allows for a tab close or a reload is its own, asked for by cancelling
+const closeTab = () => {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event;
+};
 
 describe('AcceleratorReportEditV2', () => {
   it('saves the edited highlights and indicator progress, then returns to the report', async () => {
@@ -87,6 +101,114 @@ describe('AcceleratorReportEditV2', () => {
       priority: 'success',
       msg: strings.CHANGES_SAVED,
     });
+  });
+
+  it('warns before a navigation leaves unsaved changes behind', async () => {
+    mockGet(REPORT_URL, { report: buildAcceleratorReport({ id: REPORT_ID, highlights: 'Old highlights' }) });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await user.type(await screen.findByDisplayValue('Old highlights'), ' and more');
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+
+    expect(await screen.findByText(strings.UNSAVED_CHANGES_WARNING)).toBeVisible();
+    expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`/reports/${REPORT_ID}/edit`);
+
+    await user.click(screen.getByRole('button', { name: strings.STAY_ON_PAGE }));
+
+    expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`/reports/${REPORT_ID}/edit`);
+
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+    await user.click(await screen.findByRole('button', { name: strings.LEAVE_WITHOUT_SAVING }));
+
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent('/home'));
+  });
+
+  it('navigates away without warning when nothing has been edited', async () => {
+    mockGet(REPORT_URL, { report: buildAcceleratorReport({ id: REPORT_ID, highlights: 'Old highlights' }) });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await screen.findByDisplayValue('Old highlights');
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent('/home'));
+    expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('navigates away without warning once the edits are undone', async () => {
+    mockGet(REPORT_URL, { report: buildAcceleratorReport({ id: REPORT_ID, highlights: 'Old highlights' }) });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    const highlights = await screen.findByDisplayValue('Old highlights');
+    await user.type(highlights, ' and more');
+    await user.keyboard('{Backspace>9/}');
+    expect(highlights).toHaveValue('Old highlights');
+
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent('/home'));
+    expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('returns to the report without warning when the edits are cancelled', async () => {
+    mockGet(REPORT_URL, { report: buildAcceleratorReport({ id: REPORT_ID, highlights: 'Old highlights' }) });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await user.type(await screen.findByDisplayValue('Old highlights'), ' and more');
+    await user.click(screen.getByRole('button', { name: strings.CANCEL }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(new RegExp(`^/reports/${REPORT_ID}$`))
+    );
+    expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('returns to the report without warning once the edits are saved', async () => {
+    mockGet(REPORT_URL, { report: buildAcceleratorReport({ id: REPORT_ID, highlights: 'Old highlights' }) });
+    const requests = captureRequests('post', REPORT_URL);
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    await user.type(await screen.findByDisplayValue('Old highlights'), ' and more');
+    await user.click(screen.getByRole('button', { name: strings.SAVE }));
+
+    await waitFor(() => expect(requests).toHaveLength(1));
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(new RegExp(`^/reports/${REPORT_ID}$`))
+    );
+    expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('does not warn about unsaved changes when the feature is off', async () => {
+    mockGet(REPORT_URL, { report: buildAcceleratorReport({ id: REPORT_ID, highlights: 'Old highlights' }) });
+
+    const { user } = renderEdit();
+
+    await user.type(await screen.findByDisplayValue('Old highlights'), ' and more');
+
+    expect(closeTab().defaultPrevented).toBe(false);
+
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent('/home'));
+    expect(screen.queryByText(strings.UNSAVED_CHANGES_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('asks the browser to confirm closing the tab only while edits are unsaved', async () => {
+    mockGet(REPORT_URL, { report: buildAcceleratorReport({ id: REPORT_ID, highlights: 'Old highlights' }) });
+
+    const { user } = renderEdit({ warnOnUnsavedChanges: true });
+
+    const highlights = await screen.findByDisplayValue('Old highlights');
+    expect(closeTab().defaultPrevented).toBe(false);
+
+    await user.type(highlights, ' and more');
+
+    expect(closeTab().defaultPrevented).toBe(true);
   });
 
   it('applies indicator edits only to the edited indicator type', async () => {
