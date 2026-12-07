@@ -6,6 +6,8 @@ import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import { useLocalization } from 'src/providers';
 import { ReportIndicatorStatus } from 'src/types/AcceleratorReport';
 
+import ReportExportCheckbox, { reportExportUncheckedSx } from './ReportExportCheckbox';
+
 type ProjectHealthIndicator = {
   status?: ReportIndicatorStatus;
 };
@@ -62,10 +64,13 @@ export const ProjectHealthBarContent = ({ indicators }: ProjectHealthBarContentP
       borderRadius={theme.spacing(1)}
       marginBottom={theme.spacing(3)}
       padding={theme.spacing(2)}
+      sx={reportExportUncheckedSx}
       width='100%'
     >
       <Box display='flex' alignItems='center'>
-        <strong>{strings.PROJECT_HEALTH}</strong>
+        <ReportExportCheckbox section='projectHealth'>
+          <strong>{strings.PROJECT_HEALTH}</strong>
+        </ReportExportCheckbox>
       </Box>
 
       <Box

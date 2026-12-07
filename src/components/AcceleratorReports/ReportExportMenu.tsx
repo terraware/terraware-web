@@ -10,9 +10,15 @@ export type ReportExportMenuProps = {
   /** each action is left out of the menu unless the view supports it */
   onExport?: () => void;
   onPrint?: () => void;
+  onSelectWhatToExport?: () => void;
 };
 
-const ReportExportMenu = ({ disabled, onExport, onPrint }: ReportExportMenuProps): JSX.Element => {
+const ReportExportMenu = ({
+  disabled,
+  onExport,
+  onPrint,
+  onSelectWhatToExport,
+}: ReportExportMenuProps): JSX.Element => {
   const { strings } = useLocalization();
 
   const optionItems = useMemo(
@@ -35,8 +41,9 @@ const ReportExportMenu = ({ disabled, onExport, onPrint }: ReportExportMenuProps
             },
           ]
         : []),
+      ...(onSelectWhatToExport ? [{ disabled, label: strings.SELECT_WHAT_TO_EXPORT, value: 'selectExport' }] : []),
     ],
-    [disabled, onExport, onPrint, strings]
+    [disabled, onExport, onPrint, onSelectWhatToExport, strings]
   );
 
   const onOptionItemClick = useCallback(
@@ -45,9 +52,11 @@ const ReportExportMenu = ({ disabled, onExport, onPrint }: ReportExportMenuProps
         onExport?.();
       } else if (optionItem.value === 'print') {
         onPrint?.();
+      } else if (optionItem.value === 'selectExport') {
+        onSelectWhatToExport?.();
       }
     },
-    [onExport, onPrint]
+    [onExport, onPrint, onSelectWhatToExport]
   );
 
   return (

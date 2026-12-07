@@ -42,6 +42,7 @@ export type ProgressIndicator = {
   precision?: number;
   previousYearCumulativeTotal?: number;
   progressNotes?: string;
+  publishedPosition?: number;
   projectsComments?: string;
   refId?: string;
   status?: ReportIndicatorStatus;
@@ -98,9 +99,21 @@ export const getFunderVisibleIndicators = (report?: AcceleratorReportPayload): P
 
 export const getPublishedProgressIndicators = (report?: PublishedReportPayload): ProgressIndicator[] =>
   sortedByRefId([
-    ...(report?.autoCalculatedIndicators ?? []).map((indicator) => ({ ...indicator, type: 'autoCalculated' as const })),
-    ...(report?.commonIndicators ?? []).map((indicator) => ({ ...indicator, type: 'common' as const })),
-    ...(report?.projectIndicators ?? []).map((indicator) => ({ ...indicator, type: 'project' as const })),
+    ...(report?.autoCalculatedIndicators ?? []).map((indicator, publishedPosition) => ({
+      ...indicator,
+      publishedPosition,
+      type: 'autoCalculated' as const,
+    })),
+    ...(report?.commonIndicators ?? []).map((indicator, publishedPosition) => ({
+      ...indicator,
+      publishedPosition,
+      type: 'common' as const,
+    })),
+    ...(report?.projectIndicators ?? []).map((indicator, publishedPosition) => ({
+      ...indicator,
+      publishedPosition,
+      type: 'project' as const,
+    })),
   ]);
 
 /**
