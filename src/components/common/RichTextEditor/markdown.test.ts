@@ -195,19 +195,26 @@ describe('slateToMarkdown', () => {
   });
 });
 
-describe('empty list items', () => {
-  test('writes an item with nothing in it as its marker alone', () => {
-    expect(
-      slateToMarkdown([
-        {
-          type: 'numbered-list',
-          children: [
-            { type: 'list-item', children: [{ text: '' }] },
-            { type: 'list-item', children: [{ text: 'Record losses' }] },
-          ],
-        },
-      ])
-    ).toBe('1.\n2. Record losses');
+describe('text a save must not reword', () => {
+  test.each([
+    ['a hard break written with two spaces', 'Planted: 410 ha  \nSurvival: 92%'],
+    ['a hard break written with a backslash', 'Planted: 410 ha\\\nSurvival: 92%'],
+    ['inline code, backticks and all', 'Use `&amp;` for an ampersand.'],
+    ['a list whose item holds a heading', '- ### Budget\n  Approved'],
+    [
+      'a list whose item holds a second paragraph',
+      '1. Inspect seedlings\n\n   Check the roots first.\n2. Record losses',
+    ],
+    ['a list whose item holds a paragraph after a nested list', '- First\n  - Second\n\n  Third'],
+    ['a list with an item written empty', '1.\n2. Record losses'],
+  ])('leaves %s exactly as it was', (_name, markdown) => {
+    expect(roundTrip(markdown)).toBe(markdown);
+    expect(roundTrip(roundTrip(markdown))).toBe(markdown);
+  });
+
+  // the nesting goes, since the editor has one level of list, but nothing may change places
+  test('brings the items of a nested list up into the list around them', () => {
+    expect(roundTrip('- outer\n  - inner')).toBe('- outer\n- inner');
   });
 });
 
