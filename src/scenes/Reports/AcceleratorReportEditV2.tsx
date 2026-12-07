@@ -7,15 +7,22 @@ import { Button } from '@terraware/web-components';
 import AcceleratorReportStatusBadge from 'src/components/AcceleratorReports/AcceleratorReportStatusBadge';
 import { REPORT_TITLE_STYLE } from 'src/components/AcceleratorReports/ReportDropdown';
 import ReportEditFields from 'src/components/AcceleratorReports/ReportEditFields';
-import { getReportName, toUpdateReportValuesPayload } from 'src/components/AcceleratorReports/utils';
+import {
+  getReportName,
+  reportValuesDiffer,
+  toUpdateReportValuesPayload,
+} from 'src/components/AcceleratorReports/utils';
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
+import UnsavedChangesDialog from 'src/components/common/UnsavedChangesDialog';
 import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
 import useNavigateTo from 'src/hooks/useNavigateTo';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
+import useUnsavedChangesWarning from 'src/hooks/useUnsavedChangesWarning';
 import { useLocalization } from 'src/providers';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import useSnackbar from 'src/utils/useSnackbar';
@@ -36,10 +43,21 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
 
   const { remember } = useScrollRestoration(reportId, report !== undefined);
 
+  const [edits, setEdits] = useState<Partial<AcceleratorReportPayload>>({});
+  const [validate, setValidate] = useState(false);
+
+  const record = useMemo(() => (report ? { ...report, ...edits } : undefined), [edits, report]);
+
+  const warnOnUnsavedChanges = useFeatureEnabled('Reporting Usability Improvements');
+  const { allowNavigation, blocker } = useUnsavedChangesWarning(
+    warnOnUnsavedChanges && reportValuesDiffer(report, record)
+  );
+
   const goToReport = useCallback(() => {
+    allowNavigation();
     remember();
     goToAcceleratorReport(reportId);
-  }, [goToAcceleratorReport, remember, reportId]);
+  }, [allowNavigation, goToAcceleratorReport, remember, reportId]);
 
   // the form is reachable by typing the path, and a report stops being editable once it is submitted
   useEffect(() => {
@@ -47,11 +65,6 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
       goToReport();
     }
   }, [goToReport, report]);
-
-  const [edits, setEdits] = useState<Partial<AcceleratorReportPayload>>({});
-  const [validate, setValidate] = useState(false);
-
-  const record = useMemo(() => (report ? { ...report, ...edits } : undefined), [edits, report]);
 
   const onChangeCallback = useCallback(
     (id: string) => (value: unknown) => setEdits((previous) => ({ ...previous, [id]: value })),
@@ -135,6 +148,8 @@ const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: 
           {record && <ReportEditFields onChangeCallback={onChangeCallback} record={record} validate={validate} />}
         </Card>
       </Box>
+
+      {blocker.state === 'blocked' && <UnsavedChangesDialog onLeave={blocker.proceed} onStay={blocker.reset} />}
     </Page>
   );
 };

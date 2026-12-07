@@ -311,6 +311,7 @@ const ObservationListViewContent = (): JSX.Element => {
         canReschedule={isAdmin(selectedOrganization)}
         onFlyoutOpenChange={setScheduledFlyoutOpen}
         plantingSiteId={selectedPlantingSiteId}
+        plantingSites={plantingSites}
         ref={scheduledObservationsMenuRef}
       />
     </Page>

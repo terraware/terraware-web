@@ -1,5 +1,6 @@
 import React, { ReactNode, useCallback } from 'react';
 
+import { AlertProps } from '@mui/material';
 import {
   EditableTableOptionsV2,
   EditableTablePropsV2,
@@ -52,12 +53,18 @@ type SharedOptions<TData extends MRT_RowData> = Pick<
   | 'autoResetPageIndex'
   | 'getRowId'
   | 'enableColumnPinning'
+  | 'enableMultiRowSelection'
+  | 'enableSelectAll'
+  | 'onRowSelectionChange'
+  | 'selectAllMode'
 > &
   Pick<
     NonNullable<EditableTableProps<TData>['tableOptions']>,
     | 'defaultColumn'
+    | 'displayColumnDefOptions'
     | 'enableGlobalFilterRankedResults'
     | 'enableGrouping'
+    | 'localization'
     | 'muiTablePaperProps'
     | 'muiTableProps'
     | 'onShowColumnFiltersChange'
@@ -67,21 +74,54 @@ type SharedOptions<TData extends MRT_RowData> = Pick<
   Pick<
     EditableTablePropsV2<TData>,
     'muiTopToolbarProps' | 'muiTableBodyProps' | 'muiTableBodyRowProps' | 'renderEmptyRowsFallback'
-  >;
+  > & {
+    enableRowSelection?: boolean | ((row: { original: TData }) => boolean);
+    positionToolbarAlertBanner?: EditableTablePropsV2<TData>['positionToolbarAlertBanner'];
+    renderToolbarAlertBannerContent?: (
+      context: EditableTableToolbarContext<TData> & {
+        groupedAlert: ReactNode;
+        selectedAlert: ReactNode;
+      }
+    ) => ReactNode;
+    muiToolbarAlertBannerProps?: AlertProps | ((context: EditableTableToolbarContext<TData>) => AlertProps);
+  };
 
 export type SharedEditableTableProps<TData extends MRT_RowData> = Omit<
   EditableTableProps<TData>,
-  'tableOptions' | keyof SharedCallbacks<TData>
+  'tableOptions' | keyof SharedCallbacks<TData> | keyof SharedDraftProps<TData>
 > &
-  SharedCallbacks<TData> & {
+  SharedCallbacks<TData> &
+  SharedDraftProps<TData> & {
     supportsV2: true;
+    columns: (EditableTableProps<TData>['columns'][number] &
+      Pick<EditableTablePropsV2<TData>['columns'][number], 'sortUndefined'>)[];
     tableOptions?: SharedOptions<TData>;
     renderMrtToolbarInternalActions?: (context: EditableTableToolbarContext<TData>) => React.ReactNode;
+    mrtDraftOptions?: Pick<
+      MRT_TableOptions<TData>,
+      | 'createDisplayMode'
+      | 'positionCreatingRow'
+      | 'renderBottomToolbarCustomActions'
+      | 'muiTableBodyRowProps'
+      | 'enableRowActions'
+      | 'positionActionsColumn'
+      | 'displayColumnDefOptions'
+    >;
     enableFilterByColumnMenuItem?: boolean;
     enableShowAllColumnsMenuItem?: boolean;
     showColumnFiltersButton?: boolean;
     renderEmptyRowsFallback?: EditableTablePropsV2<TData>['renderEmptyRowsFallback'];
+    renderRowSelectionCheckbox?: EditableTablePropsV2<TData>['renderRowSelectionCheckbox'];
   };
+
+type SharedDraftProps<TData extends MRT_RowData> = Pick<
+  EditableTablePropsV2<TData>,
+  | 'creatingRow'
+  | 'canSaveCreatingRow'
+  | 'onCreatingRowSave'
+  | 'onCreatingRowCancel'
+  | 'renderBottomToolbarCustomActions'
+>;
 
 type SharedCallbacks<TData extends MRT_RowData> = Pick<
   EditableTablePropsV2<TData>,
@@ -195,13 +235,18 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
 
   if (props.supportsV2 && useV2) {
     const {
+      defaultColumn,
       state,
       initialState,
       enableColumnPinning,
       muiTopToolbarProps,
       muiTableBodyProps,
       muiTableBodyRowProps,
+      muiToolbarAlertBannerProps,
+      localization: tableLocalization,
+      positionToolbarAlertBanner,
       renderEmptyRowsFallback,
+      renderToolbarAlertBannerContent,
       onShowColumnFiltersChange,
       onShowGlobalFilterChange,
       onDensityChange,
@@ -225,15 +270,25 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
         muiTopToolbarProps={muiTopToolbarProps}
         muiTableBodyProps={muiTableBodyProps}
         muiTableBodyRowProps={muiTableBodyRowProps}
-        renderEmptyRowsFallback={props.renderEmptyRowsFallback ?? renderEmptyRowsFallback}
+        muiToolbarAlertBannerProps={muiToolbarAlertBannerProps}
+        positionToolbarAlertBanner={positionToolbarAlertBanner}
+        renderEmptyRowsFallback={
+          props.renderEmptyRowsFallback ??
+          renderEmptyRowsFallback ??
+          (tableLocalization?.noRecordsToDisplay ? () => tableLocalization.noRecordsToDisplay : undefined)
+        }
+        renderToolbarAlertBannerContent={renderToolbarAlertBannerContent}
         tableOptions={{
           ...omit(options, [
-            'defaultColumn',
+            'displayColumnDefOptions',
             'enableGlobalFilterRankedResults',
             'enableGrouping',
             'muiTablePaperProps',
             'muiTableProps',
           ]),
+          ...(defaultColumn?.sortUndefined !== undefined && {
+            defaultColumn: { sortUndefined: defaultColumn.sortUndefined },
+          }),
           globalFilterFn: (row, columnId, value, addMeta) => {
             const cellValue = row.getValue(columnId);
             if (cellValue === null || cellValue === undefined) {
@@ -256,7 +311,17 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
   return (
     <WebEditableTable
       {...props}
+      columns={
+        props.supportsV2 && props.mrtDraftOptions?.enableRowActions
+          ? props.columns.filter((column) => column.id !== 'mrt-row-actions')
+          : props.columns
+      }
       positionGlobalFilter={positionGlobalFilter}
+      renderBottomToolbarCustomActions={
+        props.supportsV2
+          ? props.mrtDraftOptions?.renderBottomToolbarCustomActions
+          : props.renderBottomToolbarCustomActions
+      }
       renderToolbarInternalActions={
         (props.supportsV2 ? props.renderMrtToolbarInternalActions : undefined) ??
         props.renderToolbarInternalActions ??
@@ -264,11 +329,12 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
       }
       tableOptions={{
         ...props.tableOptions,
+        ...(props.supportsV2 ? props.mrtDraftOptions : undefined),
         ...(props.supportsV2 && props.renderEmptyRowsFallback
           ? { renderEmptyRowsFallback: props.renderEmptyRowsFallback }
           : {}),
         ...(hideShowAllColumns && { renderColumnActionsMenuItems }),
-        localization: { ...localization, ...(!props.supportsV2 ? props.tableOptions?.localization : undefined) },
+        localization: { ...localization, ...props.tableOptions?.localization },
       }}
     />
   );

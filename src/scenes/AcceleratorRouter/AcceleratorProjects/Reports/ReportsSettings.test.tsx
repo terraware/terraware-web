@@ -5,6 +5,7 @@ import { screen, waitFor } from '@testing-library/react';
 
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { api as reportsApi } from 'src/queries/generated/acceleratorReports';
+import strings from 'src/strings';
 import { buildUser, captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
 
 import ReportsSettings from './ReportsSettings';
@@ -64,4 +65,36 @@ it('shows the common indicators seeded by the first reporting configuration', as
   );
 
   expect(await screen.findByText('Seeds Collected')).toBeVisible();
+});
+
+it('shows the clearer definition of an auto-calculated indicator once it is opted into', async () => {
+  const serverDescription = 'Seeds collected, as the server words it.';
+
+  mockGet('/build-version.txt');
+  mockGet('/api/v1/users/me');
+  mockGet('/api/v1/users/me/preferences', { preferences: { reportingUsabilityImprovements: true } });
+  mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, organizationId: 12 } });
+  mockGet(configsPath, { configs: [] });
+  mockGet(`${indicatorsPath}/project`, { indicators: [] });
+  mockGet(`${indicatorsPath}/common`, { indicators: [] });
+  mockGet(`${indicatorsPath}/autoCalculated`, {
+    indicators: [
+      {
+        ...metadata,
+        active: true,
+        description: serverDescription,
+        indicator: 'Seeds Collected',
+        isPublishable: false,
+        name: 'Seeds Collected',
+      },
+    ],
+  });
+
+  renderWithProviders(<ReportsSettings />, {
+    route: `/accelerator/projects/${PROJECT_ID}/reports`,
+    path: '/accelerator/projects/:projectId/*',
+  });
+
+  expect(await screen.findByText(strings.SEEDS_COLLECTED_DEFINITION)).toBeVisible();
+  expect(screen.queryByText(serverDescription)).not.toBeInTheDocument();
 });

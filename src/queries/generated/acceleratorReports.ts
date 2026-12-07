@@ -261,6 +261,12 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.reviewAcceleratorReportIndicatorsRequestPayload,
       }),
     }),
+    markComplete: build.mutation<MarkCompleteApiResponse, MarkCompleteApiArg>({
+      query: (queryArg) => ({ url: `/api/v1/accelerator/reports/${queryArg}/markComplete`, method: 'POST' }),
+    }),
+    markIncomplete: build.mutation<MarkIncompleteApiResponse, MarkIncompleteApiArg>({
+      query: (queryArg) => ({ url: `/api/v1/accelerator/reports/${queryArg}/markIncomplete`, method: 'POST' }),
+    }),
     uploadOneAcceleratorReportPhoto: build.mutation<
       UploadOneAcceleratorReportPhotoApiResponse,
       UploadOneAcceleratorReportPhotoApiArg
@@ -514,6 +520,11 @@ export type ReviewOneAcceleratorReportIndicatorsApiArg = {
   reportId: number;
   reviewAcceleratorReportIndicatorsRequestPayload: ReviewAcceleratorReportIndicatorsRequestPayload;
 };
+export type MarkCompleteApiResponse = /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
+export type MarkCompleteApiArg = number;
+export type MarkIncompleteApiResponse =
+  /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
+export type MarkIncompleteApiArg = number;
 export type UploadOneAcceleratorReportPhotoApiResponse =
   /** status 200 OK */ UploadAcceleratorReportPhotoResponsePayload;
 export type UploadOneAcceleratorReportPhotoApiArg = {
@@ -907,6 +918,8 @@ export const {
   useUpdateOneAcceleratorReportValuesMutation,
   useRefreshOneAcceleratorReportAutoCalculatedIndicatorsMutation,
   useReviewOneAcceleratorReportIndicatorsMutation,
+  useMarkCompleteMutation,
+  useMarkIncompleteMutation,
   useUploadOneAcceleratorReportPhotoMutation,
   useDeleteOneAcceleratorReportPhotoMutation,
   useGetOneAcceleratorReportPhotoQuery,

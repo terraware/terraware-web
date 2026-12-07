@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { rs } from '@rstest/core';
 import { EditableTableColumn, EditableTableToolbarContext, getStrings, isMrtTable } from '@terraware/web-components';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { MRT_ToggleFiltersButton } from 'material-react-table';
 import { MRT_Localization_EN } from 'material-react-table/locales/en';
 import { MRT_Localization_ES } from 'material-react-table/locales/es';
@@ -107,6 +107,38 @@ it.each([false, true])('filters through the shared toolbar (V2: %s)', async (fla
   expect(screen.getByRole('button', { name: 'Clear filters' })).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Clear filters' }));
   expect(await screen.findByRole('cell', { name: 'Other species' })).toBeVisible();
+});
+
+it.each([false, true])('offers bulk actions only for an eligible selected row (V2: %s)', async (flag) => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(flag);
+  const SelectableTable = () => {
+    const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
+    return (
+      <EditableTable
+        supportsV2
+        columns={columns}
+        data={data}
+        clearAllFiltersLabel='Clear filters'
+        tableOptions={{
+          enableRowSelection: ({ original }) => original.name === 'Acacia koa',
+          getRowId: (row) => row.name,
+          onRowSelectionChange: setRowSelection,
+          state: { rowSelection },
+          renderToolbarAlertBannerContent: ({ selectedAlert }) => (
+            <>
+              {selectedAlert}
+              {rowSelection['Acacia koa'] && <button type='button'>Withdraw</button>}
+            </>
+          ),
+        }}
+      />
+    );
+  };
+  const { user } = renderWithProviders(<SelectableTable />);
+  expect(within(screen.getByRole('row', { name: /Other species/ })).getByRole('checkbox')).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Withdraw' })).not.toBeInTheDocument();
+  await user.click(within(screen.getByRole('row', { name: /Acacia koa/ })).getByRole('checkbox'));
+  expect(await screen.findByRole('button', { name: 'Withdraw' })).toBeVisible();
 });
 
 it.each([false, true])('hides only the show-all column action (V2: %s)', async (flag) => {

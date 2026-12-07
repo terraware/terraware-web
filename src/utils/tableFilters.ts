@@ -55,7 +55,8 @@ const exactMultiSelectFilterFn = <T>(row: T, columnId: string, filterValue: unkn
     return true;
   }
 
-  const cellValue = (row as unknown as { getValue: (id: string) => unknown }).getValue(columnId);
+  const tableRow = row as unknown as { getValue?: (id: string) => unknown };
+  const cellValue = tableRow.getValue ? tableRow.getValue(columnId) : (row as Record<string, unknown>)[columnId];
   const rowValue = cellValue === null || cellValue === undefined ? '' : String(cellValue);
 
   return filterValue.some((value) => String(value) === rowValue);

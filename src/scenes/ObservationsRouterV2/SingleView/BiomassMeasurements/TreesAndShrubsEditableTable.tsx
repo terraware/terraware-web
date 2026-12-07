@@ -1,7 +1,14 @@
 import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
 
 import { Box, IconButton, MenuItem, TextField, useTheme } from '@mui/material';
-import { Button, DialogBox, EditableTableColumn, EditableTableEditContext, Icon } from '@terraware/web-components';
+import {
+  Button,
+  DialogBox,
+  EditableTableColumn,
+  EditableTableDraftCellContextV2,
+  EditableTableEditContext,
+  Icon,
+} from '@terraware/web-components';
 import { MRT_TableInstance, createRow } from 'material-react-table';
 
 import EditableTable from 'src/components/common/EditableTable';
@@ -29,6 +36,8 @@ type TreeRow = ExistingTreePayload & {
 };
 
 type TreeEditContext = EditableTableEditContext<TreeRow> & { row: { id: string } };
+type DraftCellContext = EditableTableDraftCellContextV2<TreeRow>;
+type TreeColumn = EditableTableColumn<TreeRow> & { renderDraftCell?: (context: DraftCellContext) => React.ReactNode };
 
 const REMOVE_BUTTON_CLASS = 'recordedTreeRemove';
 
@@ -289,20 +298,22 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     );
   }, [draft, draftFields]);
 
-  const startAdding = useCallback((table: MRT_TableInstance<TreeRow>) => {
+  const startAdding = useCallback((table?: MRT_TableInstance<TreeRow>) => {
     draftIdRef.current += 1;
     setDraft({ id: draftIdRef.current });
-    table.setCreatingRow(createRow(table));
+    if (table) {
+      table.setCreatingRow(createRow(table));
+    }
   }, []);
 
-  const cancelAdding = useCallback((table: MRT_TableInstance<TreeRow>) => {
+  const cancelAdding = useCallback((table?: MRT_TableInstance<TreeRow>) => {
     draftIdRef.current += 1;
     setDraft(undefined);
-    table.setCreatingRow(null);
+    table?.setCreatingRow(null);
   }, []);
 
   const submitAdding = useCallback(
-    (table: MRT_TableInstance<TreeRow>) => {
+    (table?: MRT_TableInstance<TreeRow>) => {
       const species = draft?.species;
       if (!species || !draft?.treeGrowthForm || !isDraftValid || savingDraftIds.includes(draft.id)) {
         return;
@@ -347,7 +358,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         setSavingDraftIds((previous) => previous.filter((id) => id !== draftId));
         if (saved && draftIdRef.current === draftId) {
           setDraft(undefined);
-          table.setCreatingRow(null);
+          table?.setCreatingRow(null);
         }
       };
 
@@ -425,10 +436,17 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     []
   );
 
+  const renderDraftSpecies = useCallback(
+    () => (
+      <SpeciesSearchSelect id='addTreeSpecies' onChange={updateDraftSpecies} placeholder={strings.SEARCH_SPECIES} />
+    ),
+    [strings, updateDraftSpecies]
+  );
+
   const SpeciesCellEditor = useCallback(
     ({ row, cancel }: TreeEditContext) =>
       row.id === DRAFT_ROW_ID ? (
-        <SpeciesSearchSelect id='addTreeSpecies' onChange={updateDraftSpecies} placeholder={strings.SEARCH_SPECIES} />
+        renderDraftSpecies()
       ) : (
         <SpeciesSearchSelect
           id={`changeTreeSpecies-${row.original.id}`}
@@ -442,7 +460,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           placeholder={row.original.speciesName ?? strings.SEARCH_SPECIES}
         />
       ),
-    [strings.SEARCH_SPECIES, updateDraftSpecies]
+    [renderDraftSpecies, strings]
   );
 
   const recordedSpeciesFlag = useCallback(
@@ -469,7 +487,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
 
   const FlagCellEditor = useCallback(
     (fieldId: DraftFlagField) => {
-      const FlagEditor = ({ row, save, isSaving }: TreeEditContext) => {
+      const FlagEditor = (context: TreeEditContext | DraftCellContext) => {
+        const { row, isSaving } = context;
         const isDraftRow = row.id === DRAFT_ROW_ID;
         const draftValue =
           fieldId === 'isDead'
@@ -486,7 +505,9 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
                 updateDraft({ [fieldId]: value });
                 return;
               }
-              void save(value).catch(() => undefined);
+              if ('save' in context) {
+                void context.save(value).catch(() => undefined);
+              }
             }}
             select
             size='small'
@@ -669,7 +690,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     [theme.palette.TwClrIcn]
   );
 
-  const columns = useMemo<EditableTableColumn<TreeRow>[]>(
+  const columns = useMemo<TreeColumn[]>(
     () => [
       {
         id: 'treeNumber',
@@ -682,6 +703,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         id: 'speciesName',
         accessorKey: 'speciesName',
         header: strings.SPECIES,
+        renderDraftCell: renderDraftSpecies,
         editConfig: {
           editVariant: 'custom',
           customEditComponent: SpeciesCellEditor,
@@ -693,12 +715,14 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         header: strings.GROWTH_FORM,
         enableEditing: (row) => row.id === DRAFT_ROW_ID,
         Cell: GrowthFormCell,
+        renderDraftCell: GrowthFormEditor,
         editConfig: { editVariant: 'custom', customEditComponent: GrowthFormEditor },
       },
       {
         id: 'diameterAtBreastHeight',
         accessorKey: 'diameterAtBreastHeight',
         header: strings.DBH_CM,
+        renderDraftCell: () => renderDraftMeasurement('diameterAtBreastHeight'),
         enableEditing: (row) => row.id === DRAFT_ROW_ID || row.original.treeGrowthForm !== 'Shrub',
         editConfig: measurementEditor('diameterAtBreastHeight', () => 'diameterAtBreastHeight'),
       },
@@ -706,6 +730,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         id: 'pointOfMeasurement',
         accessorKey: 'pointOfMeasurement',
         header: strings.POM_M,
+        renderDraftCell: () => renderDraftMeasurement('pointOfMeasurement'),
         enableEditing: (row) => row.id === DRAFT_ROW_ID || row.original.treeGrowthForm !== 'Shrub',
         editConfig: measurementEditor('pointOfMeasurement', () => 'pointOfMeasurement'),
       },
@@ -713,6 +738,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         id: 'height',
         accessorKey: 'height',
         header: strings.HEIGHT_M,
+        renderDraftCell: () => renderDraftMeasurement('height'),
         enableEditing: (row) => row.id === DRAFT_ROW_ID || row.original.treeGrowthForm !== 'Shrub',
         editConfig: measurementEditor('height', () => 'height'),
       },
@@ -721,6 +747,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         accessorFn: (row) => (row.treeGrowthForm === 'Shrub' ? row.shrubDiameter : row.treeCrownDiameter),
         header: strings.CROWN_DIAMETER_CM,
         Cell: CrownDiameterCell,
+        renderDraftCell: () =>
+          renderDraftMeasurement(draft?.treeGrowthForm === 'Shrub' ? 'shrubDiameter' : 'treeCrownDiameter'),
         enableEditing: (row) =>
           row.id === DRAFT_ROW_ID || row.original.treeGrowthForm === 'Shrub' || forestType === 'Mangrove',
         editConfig: measurementEditor(
@@ -746,6 +774,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         accessorFn: (row) => (row.isInvasive ? 'true' : 'false'),
         header: strings.INVASIVE,
         Cell: IsInvasiveCell,
+        renderDraftCell: invasiveEditor,
         editConfig: {
           editVariant: 'custom',
           customEditComponent: invasiveEditor,
@@ -757,6 +786,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         accessorFn: (row) => (row.isThreatened ? 'true' : 'false'),
         header: strings.THREATENED,
         Cell: IsThreatenedCell,
+        renderDraftCell: threatenedEditor,
         editConfig: {
           editVariant: 'custom',
           customEditComponent: threatenedEditor,
@@ -768,6 +798,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         accessorFn: (row) => (row.isDead ? 'true' : 'false'),
         header: strings.DEAD,
         Cell: IsDeadCell,
+        renderDraftCell: deadEditor,
         editConfig: {
           editVariant: 'custom',
           customEditComponent: deadEditor,
@@ -784,11 +815,24 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           onSave: (row, value) => saveRecordedTree('description', row, value).catch(() => undefined),
         },
       },
+      {
+        id: 'mrt-row-actions',
+        header: '',
+        size: 60,
+        enableEditing: false,
+        enableSorting: false,
+        enableHiding: false,
+        enableColumnActions: false,
+        Cell: RemoveCell,
+      },
     ],
     [
       saveRecordedTree,
       saveBiomassSpecies,
       SpeciesCellEditor,
+      renderDraftSpecies,
+      renderDraftMeasurement,
+      RemoveCell,
       GrowthFormEditor,
       invasiveEditor,
       threatenedEditor,
@@ -849,7 +893,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   );
 
   const renderAddActions = useCallback(
-    ({ table }: { table: MRT_TableInstance<TreeRow> }) =>
+    (table?: MRT_TableInstance<TreeRow>) =>
       draft === undefined ? (
         <Button
           icon='iconAdd'
@@ -978,10 +1022,26 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           }}
         />
       )}
-      <EditableTable
+      <EditableTable<TreeRow>
+        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
         data={treesWithData ?? []}
+        creatingRow={
+          isObserved && draft
+            ? {
+                id: draft.id,
+                isDead: draft.isDead === 'true',
+                isInvasive: draft.isInvasive === 'true',
+                isThreatened: draft.isThreatened === 'true',
+                treeGrowthForm: draft.treeGrowthForm ?? 'Tree',
+                treeNumber: 0,
+                trunkNumber: 0,
+              }
+            : null
+        }
+        enableBottomToolbar
+        renderBottomToolbarCustomActions={isObserved ? () => renderAddActions() : undefined}
         enableColumnPinning={true}
         enableEditing={true}
         enableSorting={true}
@@ -994,19 +1054,20 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           '@media (hover: none)': { [`& .${REMOVE_BUTTON_CLASS}`]: { opacity: 1 } },
         }}
         tableOptions={{
+          initialState: {
+            columnPinning: { right: ['mrt-row-actions'] },
+            sorting: [{ id: 'speciesName', desc: false }],
+          },
+        }}
+        mrtDraftOptions={{
           createDisplayMode: 'row',
           positionCreatingRow: 'bottom',
-          enableBottomToolbar: true,
-          ...(isObserved ? { renderBottomToolbarCustomActions: renderAddActions } : {}),
+          ...(isObserved ? { renderBottomToolbarCustomActions: ({ table }) => renderAddActions(table) } : {}),
           muiTableBodyRowProps: rowPropsWithDropdownOnTop,
           enableRowActions: true,
           positionActionsColumn: 'last',
           displayColumnDefOptions: {
             'mrt-row-actions': { Cell: RemoveCell, enableHiding: false, header: '', size: 60 },
-          },
-          initialState: {
-            columnPinning: { right: ['mrt-row-actions'] },
-            sorting: [{ id: 'speciesName', desc: false }],
           },
         }}
       />
