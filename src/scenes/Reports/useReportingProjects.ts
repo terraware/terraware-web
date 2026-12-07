@@ -15,9 +15,9 @@ export const canEditReport = (status: AcceleratorReportStatus | undefined, nonPa
 export const useReportingProjects = () => {
   const { selectedOrganization } = useOrganization();
   const { availableProjects } = useProjects();
-  const enabled = useFeatureEnabled('Non-Partner Reports');
+  const isNonPartnerReportsEnabled = useFeatureEnabled('Non-Partner Reports');
   const canReportAsNonPartner =
-    enabled && (selectedOrganization?.role === 'Owner' || selectedOrganization?.role === 'Admin');
+    isNonPartnerReportsEnabled && (selectedOrganization?.role === 'Owner' || selectedOrganization?.role === 'Admin');
 
   const projects = useMemo(
     () => availableProjects?.filter((project) => project.organizationId === selectedOrganization?.id),
@@ -28,6 +28,7 @@ export const useReportingProjects = () => {
   return {
     canReportAsNonPartner,
     hasPartnerProjects: !!partnerProjects?.length,
+    isNonPartnerReportsEnabled,
     projects: canReportAsNonPartner ? projects : partnerProjects,
   };
 };

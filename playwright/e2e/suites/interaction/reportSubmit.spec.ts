@@ -53,8 +53,6 @@ test.describe('ReportSubmitTests', () => {
   });
 
   test('Navigate to Reports and view a Not Submitted report', async ({ page }) => {
-    // The Reports nav item is shown only when the org feature is enabled and
-    // there are accelerator projects. Guard against the nav item not being visible.
     await expect(page.getByRole('button', { name: 'Reports', ...exactOptions })).toBeVisible({ timeout: 10000 });
     await page.getByRole('button', { name: 'Reports', ...exactOptions }).click();
 
