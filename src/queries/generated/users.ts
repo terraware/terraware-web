@@ -16,6 +16,9 @@ const injectedRtkApi = api.injectEndpoints({
     getMyself: build.query<GetMyselfApiResponse, GetMyselfApiArg>({
       query: () => ({ url: `/api/v1/users/me` }),
     }),
+    getMySecurity: build.query<GetMySecurityApiResponse, GetMySecurityApiArg>({
+      query: () => ({ url: `/api/v1/users/me/security` }),
+    }),
     updateMyself: build.mutation<UpdateMyselfApiResponse, UpdateMyselfApiArg>({
       query: (queryArg) => ({ url: `/api/v1/users/me`, method: 'PUT', body: queryArg }),
     }),
@@ -32,6 +35,10 @@ export type DeleteMyselfApiResponse = /** status 200 OK */ SimpleSuccessResponse
 export type DeleteMyselfApiArg = void;
 export type GetMyselfApiResponse = /** status 200 OK */ GetUserResponsePayload;
 export type GetMyselfApiArg = void;
+export type GetMySecurityApiResponse = /** status 200 OK */ GetUserSecurityResponsePayload;
+export type GetMySecurityApiArg = void;
+export type ChangeMyPasswordApiResponse = /** status 200 OK */ SimpleSuccessResponsePayload;
+export type ChangeMyPasswordApiArg = ChangeUserPasswordRequestPayload;
 export type UpdateMyselfApiResponse = /** status 200 OK */ SimpleSuccessResponsePayload;
 export type UpdateMyselfApiArg = UpdateUserRequestPayload;
 export type GetUserApiResponse = /** status 200 The requested operation succeeded. */ GetUserResponsePayload;
@@ -61,6 +68,14 @@ export type GetUserResponsePayload = {
   status: SuccessOrError;
   user: UserProfilePayload;
 };
+export type GetUserSecurityResponsePayload = {
+  canChangePassword: boolean;
+  reauthenticationRequired: boolean;
+  status: SuccessOrError;
+};
+export type ChangeUserPasswordRequestPayload = {
+  newPassword: string;
+};
 export type ErrorDetails = {
   message: string;
 };
@@ -87,6 +102,8 @@ export const {
   useDeleteMyselfMutation,
   useGetMyselfQuery,
   useLazyGetMyselfQuery,
+  useGetMySecurityQuery,
+  useLazyGetMySecurityQuery,
   useUpdateMyselfMutation,
   useGetUserQuery,
   useLazyGetUserQuery,
