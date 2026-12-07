@@ -385,6 +385,7 @@ CHOOSE_FILES,Choisir des fichiers...,c5167691
 CITATION,Citation,772afe77
 CITY,Ville,27557cbb
 CLAIMED,Réclamé,5813de3e
+CLEAR_ALL,Tout effacer,cecc853c
 CLEAR_ALL_FILTERS,Effacer tous les filtres,72298dbd
 CLICK_UP,ClickUp,1ea256c3
 CLICK_UP_LINK,Lien ClickUp,787363a6
@@ -1536,6 +1537,7 @@ ONBOARDING_NON_ADMINS_MESSAGE,"Avant de pouvoir gérer les accessions et l'inven
 ONE_ON_ONE_SESSION,Session 1:1,30dd4c46
 ONE_ON_ONE_SESSIONS,Sessions en tête-à-tête,6b99a693
 ONE_OR_MORE_ANSWERS_NEEDED_UPDATES,Une ou plusieurs réponses nécessitent des mises à jour. Consultez-les ci-dessous pour voir les commentaires de chaque réponse.,13444528
+ONLY_CHECKED_SECTIONS_AND_INDICATORS_ARE_INCLUDED,Seules les sections et les indicateurs cochés sont inclus.,c87a6ab7
 ONLY_FOR_X,Uniquement pour {0},073160d9
 OPPORTUNITIES_INSTRUCTIONS,"Il peut s'agir des possibilités de développement de projet, de nouveaux marchés, de recommandations, de formation d'autres organisations, etc. (un quart de page au maximum.)",98ba6999
 OPPORTUNITIES_REQUIRED,Opportunités *,8d418e65
@@ -2260,6 +2262,7 @@ SELECT_SEEDLINGS_BATCHES_FOR_PROJECT_DESCRIPTION,Utilisez la colonne des cases �
 SELECT_SPECIES,Sélectionner les espèces,d19ac8ee
 SELECT_SPECIES_TO_PLANT_DESCRIPTION,"Sélectionnez les espèces à planter sur le site. Si des nombres cibles sont définis, le nombre total de plants peut différer du nombre basé sur les densités de plantation.",aa4b4832
 SELECT_VOTE,Sélectionner le vote,5114a633
+SELECT_WHAT_TO_EXPORT,Sélectionnez ce que vous souhaitez exporter,e898c1e5
 SELECTED_COLUMNS,Colonnes sélectionnées,ca9dc436
 SELECTED_SPECIES_IN_USE,"L'espèce sélectionnée pour suppression est utilisée (dans une Accession, un Inventaire et/ou une Observation) et ne peut pas être supprimée.",cdd9b0e1
 SELECTED_SPECIES_UNUSED,"L'espèce sélectionnée pour suppression n'est pas utilisée (dans une Accession, un Inventaire et/ou une Observation) et peut être supprimée.",f1a6c153

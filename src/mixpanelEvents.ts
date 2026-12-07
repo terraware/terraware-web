@@ -49,6 +49,7 @@ export enum MIXPANEL_EVENTS {
   INDICATOR_CREATED = 'Indicator Created',
   INDICATOR_UPDATED = 'Indicator Updated',
   REPORT_SETTINGS_UPDATED = 'Report Settings Updated',
+  REPORT_EXPORT_SELECTION_STARTED = 'Report Export Selection Started',
 
   // --- Accelerator program (top-level CTAs and module interactions) ---
   ACCELERATOR_APPLY_BUTTON_CLICKED = 'Accelerator Apply Button Clicked',
@@ -133,6 +134,23 @@ export type ReportEventContext = {
 };
 
 export type ReportIndicatorType = 'project_specific' | 'common' | 'auto_calculated';
+
+export type ReportExportEventContext = {
+  location: 'console' | 'forestry_view' | 'funder_portal';
+  partner_status?: 'partner' | 'non_partner';
+  project_id: number;
+  org_id?: number;
+  user_id?: number;
+  user_role?: string;
+};
+
+export type ReportExportEventProperties = ReportExportEventContext & {
+  report_status: string;
+  export_type: 'all' | 'selected';
+  sections_included?: string[];
+  indicators_selected_count: number;
+  indicators_total_count: number;
+};
 
 export type SpeciesIntelligenceBannerType = 'set_location' | 'species_added';
 
@@ -258,7 +276,8 @@ export type MixpanelEventPropertyMap = {
     report_type: string;
     format: string;
     row_count?: number;
-  };
+  } & Partial<ReportExportEventProperties>;
+  [MIXPANEL_EVENTS.REPORT_EXPORT_SELECTION_STARTED]: ReportExportEventContext;
   [MIXPANEL_EVENTS.FORM_VALIDATION_FAILED]: {
     form_name: string;
     error_count: number;

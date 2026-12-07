@@ -1,7 +1,7 @@
-import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
+import React, { type JSX, ReactNode, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, useTheme } from '@mui/material';
+import { Box, Typography, useTheme } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import AcceleratorReportStatusBadge from 'src/components/AcceleratorReports/AcceleratorReportStatusBadge';
@@ -14,6 +14,7 @@ import IndicatorProgressSection from 'src/components/AcceleratorReports/Indicato
 import ProjectHealthBar from 'src/components/AcceleratorReports/ProjectHealthBar';
 import ReportDropdown, { ReportOption } from 'src/components/AcceleratorReports/ReportDropdown';
 import ReportEmptyState from 'src/components/AcceleratorReports/ReportEmptyState';
+import { ReportExportBanner } from 'src/components/AcceleratorReports/ReportExportSelectionControls';
 import ReportMessages from 'src/components/AcceleratorReports/ReportMessages';
 import { getReportName } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
@@ -26,14 +27,20 @@ import { AcceleratorReportPayload, useListAcceleratorReportsQuery } from 'src/qu
 
 type AcceleratorReportTabV2Props = {
   active?: boolean;
+  exportActions?: ReactNode;
   nonPartner?: boolean;
+  onClearAll: () => void;
+  onSelectAll: () => void;
   projectId?: number;
   report?: AcceleratorReportPayload;
 };
 
 const AcceleratorReportTabV2 = ({
   active,
+  exportActions,
   nonPartner,
+  onClearAll,
+  onSelectAll,
   projectId,
   report: selectedReport,
 }: AcceleratorReportTabV2Props): JSX.Element => {
@@ -93,10 +100,24 @@ const AcceleratorReportTabV2 = ({
             marginBottom={theme.spacing(3)}
             {...{ [SCROLL_ANCHOR]: 'reportTitle' }}
           >
-            <ReportDropdown onChange={selectReport} reports={reports} selectedReportId={resolvedReportId} />
-
-            {selectedReport && <AcceleratorReportStatusBadge status={selectedReport.status} nonPartner={nonPartner} />}
+            {exportActions && selectedReport ? (
+              <>
+                <Typography fontSize='24px' fontWeight={600}>
+                  {getReportName(selectedReport)}
+                </Typography>
+                {exportActions}
+              </>
+            ) : (
+              <>
+                <ReportDropdown onChange={selectReport} reports={reports} selectedReportId={resolvedReportId} />
+                {selectedReport && (
+                  <AcceleratorReportStatusBadge status={selectedReport.status} nonPartner={nonPartner} />
+                )}
+              </>
+            )}
           </Box>
+
+          {exportActions && <ReportExportBanner onSelectAll={onSelectAll} onClearAll={onClearAll} />}
 
           {resolvedReportId !== undefined && <ReportMessages reportId={resolvedReportId} />}
 

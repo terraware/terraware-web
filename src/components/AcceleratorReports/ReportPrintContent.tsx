@@ -10,6 +10,11 @@ import FinancialSummariesBox from 'src/components/AcceleratorReports/FinancialSu
 import HighlightsBox from 'src/components/AcceleratorReports/HighlightsBox';
 import { IndicatorProgressSectionContent } from 'src/components/AcceleratorReports/IndicatorProgressSection';
 import { ProjectHealthBarContent } from 'src/components/AcceleratorReports/ProjectHealthBar';
+import {
+  ReportExportSelection,
+  getExportProgressIndicators,
+  includesReportExportSection,
+} from 'src/components/AcceleratorReports/reportExportSelection';
 import { type ProgressIndicator, getReportName } from 'src/components/AcceleratorReports/utils';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
@@ -23,6 +28,7 @@ export type ReportPrintContentProps = {
   projectId: number;
   projectName?: string;
   report: AcceleratorReportPayload | PublishedReportPayload;
+  selection?: ReportExportSelection;
 };
 
 const ReportPrintContent = ({
@@ -33,12 +39,14 @@ const ReportPrintContent = ({
   projectId,
   projectName,
   report,
+  selection,
 }: ReportPrintContentProps): JSX.Element => {
   const theme = useTheme();
 
   const year = report.startDate ? Number(report.startDate.split('-')[0]) : undefined;
 
   const sectionProps = { canEdit: false, printMode: true, projectId, report } as const;
+  const exportedIndicators = getExportProgressIndicators(indicators, selection);
 
   return (
     <Box padding={theme.spacing(0, 3, 3)}>
@@ -65,39 +73,51 @@ const ReportPrintContent = ({
         {isAcceleratorReport(report) && <AcceleratorReportStatusBadge status={report.status} nonPartner={nonPartner} />}
       </Box>
 
-      <Box className='print-section'>
-        <ProjectHealthBarContent indicators={indicators} />
-      </Box>
+      {includesReportExportSection(selection, 'projectHealth') && (
+        <Box className='print-section'>
+          <ProjectHealthBarContent indicators={exportedIndicators} />
+        </Box>
+      )}
 
-      <Box className='print-section'>
-        <HighlightsBox {...sectionProps} />
-      </Box>
+      {includesReportExportSection(selection, 'highlights') && (
+        <Box className='print-section'>
+          <HighlightsBox {...sectionProps} />
+        </Box>
+      )}
 
       {/* each row marks itself as unbreakable, so the section as a whole is free to span pages */}
       <IndicatorProgressSectionContent
         funderReportView={funderReportView}
-        indicators={indicators}
+        indicators={exportedIndicators}
         isConsoleView={isConsoleView}
         printMode
         quarter={report.quarter}
         year={year}
       />
 
-      <Box className='print-section'>
-        <AchievementsBox {...sectionProps} />
-      </Box>
+      {includesReportExportSection(selection, 'achievements') && (
+        <Box className='print-section'>
+          <AchievementsBox {...sectionProps} />
+        </Box>
+      )}
 
-      <Box className='print-section'>
-        <ChallengesMitigationBox {...sectionProps} />
-      </Box>
+      {includesReportExportSection(selection, 'challenges') && (
+        <Box className='print-section'>
+          <ChallengesMitigationBox {...sectionProps} />
+        </Box>
+      )}
 
-      <Box className='print-section'>
-        <FinancialSummariesBox {...sectionProps} />
-      </Box>
+      {includesReportExportSection(selection, 'financialSummaries') && (
+        <Box className='print-section'>
+          <FinancialSummariesBox {...sectionProps} />
+        </Box>
+      )}
 
-      <Box className='print-section'>
-        <AdditionalCommentsBox {...sectionProps} />
-      </Box>
+      {includesReportExportSection(selection, 'additionalComments') && (
+        <Box className='print-section'>
+          <AdditionalCommentsBox {...sectionProps} />
+        </Box>
+      )}
     </Box>
   );
 };

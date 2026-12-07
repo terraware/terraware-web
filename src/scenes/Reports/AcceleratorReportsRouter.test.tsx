@@ -12,6 +12,7 @@ import strings from 'src/strings';
 import {
   buildAcceleratorReport,
   buildOrganization,
+  buildReportIndicator,
   buildUser,
   captureRequests,
   mockGet,
@@ -20,12 +21,14 @@ import {
 } from 'src/test-utils';
 import { server } from 'src/test-utils/msw/server';
 import { Project } from 'src/types/Project';
+import downloadZipFile from 'src/utils/downloadZipFile';
 
 import AcceleratorReportsRouter from '.';
 
 rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
 const mixpanel = { track: rs.fn() };
 rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+rs.mock('src/utils/downloadZipFile', () => ({ default: rs.fn().mockResolvedValue(undefined) }));
 
 const organization = buildOrganization({ role: 'Admin' });
 const currentUser = buildUser({ id: 11 });
@@ -67,6 +70,11 @@ const renderReports = (route = '/reports', projects = [project]) => {
   );
 };
 
+const selectWhatToExport = async (user: ReturnType<typeof renderReports>['user']) => {
+  await user.click(within(await screen.findByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+  await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
+};
+
 beforeEach(() => {
   mixpanel.track.mockClear();
   mockGet('/build-version.txt');
@@ -106,6 +114,222 @@ it('lets an admin in a mixed organization open Reports before any reports exist'
   );
   await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
   expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
+});
+
+it('lets a forester choose sections and indicators before exporting and cancel back to the report', async () => {
+  const report = buildAcceleratorReport({
+    projectId: project.id,
+    projectIndicators: [
+      buildReportIndicator({ name: 'Forest Cover' }),
+      buildReportIndicator({ id: 2, name: 'Trees Planted' }),
+    ],
+  });
+  mockGet(reportsPath, { reports: [report] });
+  mockGet(`/api/v1/accelerator/reports/${report.id}`, { report });
+
+  const { user, store } = renderReports(`/reports/${report.id}`);
+  await screen.findByText('Forest Cover');
+  await selectWhatToExport(user);
+
+  const exportEventContext = {
+    ...analytics,
+    partner_status: 'partner',
+  };
+  expect(mixpanel.track).toHaveBeenCalledWith(
+    MIXPANEL_EVENTS.REPORT_EXPORT_SELECTION_STARTED,
+    expect.objectContaining(exportEventContext)
+  );
+  expect(screen.getByText(strings.ONLY_CHECKED_SECTIONS_AND_INDICATORS_ARE_INCLUDED)).toBeVisible();
+  expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(4);
+  const emptyComments = screen.getByRole('checkbox', { name: strings.ADDITIONAL_COMMENTS });
+  expect(emptyComments).toBeDisabled();
+  expect(emptyComments).not.toBeChecked();
+  const progress = screen.getByRole('checkbox', { name: strings.PROGRESS });
+  const health = screen.getByRole('checkbox', { name: strings.PROJECT_HEALTH });
+  const forestCover = screen.getByRole('checkbox', { name: 'Forest Cover' });
+  const treesPlanted = screen.getByRole('checkbox', { name: 'Trees Planted' });
+  await user.click(progress);
+  expect(forestCover).not.toBeChecked();
+  expect(treesPlanted).not.toBeChecked();
+  expect(health).toBeDisabled();
+  expect(health).not.toBeChecked();
+
+  await user.click(screen.getByRole('button', { name: strings.SELECT_ALL }));
+  expect(treesPlanted).toBeChecked();
+  expect(emptyComments).not.toBeChecked();
+  await user.click(screen.getByRole('button', { name: strings.CLEAR_ALL }));
+  expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
+  expect(screen.getByRole('button', { name: strings.EXPORT_CSV })).toBeDisabled();
+  expect(screen.getByRole('button', { name: strings.PRINT_REPORT })).toBeDisabled();
+  await user.click(forestCover);
+  expect(treesPlanted).not.toBeChecked();
+  expect(health).toBeEnabled();
+  await user.click(screen.getByRole('button', { name: strings.EXPORT_CSV }));
+  await waitFor(() =>
+    expect(downloadZipFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        files: [
+          expect.objectContaining({ fileName: `${strings.REPORT}.csv` }),
+          expect.objectContaining({ fileName: `${strings.INDICATORS}.csv` }),
+        ],
+      })
+    )
+  );
+
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(mixpanel.track).toHaveBeenCalledWith(
+    MIXPANEL_EVENTS.REPORT_DOWNLOADED,
+    expect.objectContaining({
+      ...exportEventContext,
+      export_type: 'selected',
+      format: 'csv',
+      indicators_selected_count: 1,
+      indicators_total_count: 2,
+      report_status: report.status,
+      report_type: 'accelerator_report',
+      sections_included: ['Progress'],
+    })
+  );
+  await selectWhatToExport(user);
+  expect(screen.getByRole('checkbox', { name: 'Trees Planted' })).toBeChecked();
+  await user.click(screen.getByRole('button', { name: strings.CANCEL }));
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(screen.getByText('Forest Cover')).toBeVisible();
+  rs.mocked(downloadZipFile).mockRejectedValueOnce(new Error('CSV download failed'));
+  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+  await user.click(await screen.findByRole('menuitem', { name: strings.EXPORT_CSV }));
+  await waitFor(() => expect(store.getState().snackbar.snackbars.toast?.msg).toBe(strings.GENERIC_ERROR));
+  expect(mixpanel.track).not.toHaveBeenCalledWith(
+    MIXPANEL_EVENTS.REPORT_DOWNLOADED,
+    expect.objectContaining({ export_type: 'all', format: 'csv' })
+  );
+  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+  await user.click(await screen.findByRole('menuitem', { name: strings.EXPORT_CSV }));
+  await waitFor(() =>
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.REPORT_DOWNLOADED,
+      expect.objectContaining({
+        ...exportEventContext,
+        export_type: 'all',
+        format: 'csv',
+        indicators_selected_count: 2,
+        indicators_total_count: 2,
+        report_status: report.status,
+        report_type: 'accelerator_report',
+      })
+    )
+  );
+});
+
+class TestResizeObserver {
+  observe = rs.fn();
+  unobserve = rs.fn();
+  disconnect = rs.fn();
+}
+
+it('opens another print dialog for a revised selection when the first preview is still open', async () => {
+  using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
+  void resizeObserver;
+  const otherProject = { ...project, id: 8, name: 'Coastal site' };
+  const projects = [project, otherProject];
+  for (const item of projects) {
+    const path = `/api/v1/accelerator/projects/${item.id}/reports`;
+    mockGet(path, { reports: [] });
+    mockGet(`${path}/years`);
+    for (const kind of ['project', 'common', 'autoCalculated']) {
+      mockGet(`/api/v1/indicators/projects/${item.id}/${kind}`);
+      mockGet(`${path}/${kind}IndicatorTargets`);
+    }
+  }
+
+  const achievement = 'Restored the upper watershed';
+  const report = buildAcceleratorReport({
+    projectId: project.id,
+    achievements: [achievement],
+    projectIndicators: [
+      buildReportIndicator({ name: 'Restoration', status: 'On-Track' }),
+      buildReportIndicator({ id: 2, name: 'Training', status: 'At Risk' }),
+    ],
+  });
+  mockGet(reportsPath, { reports: [report] });
+  mockGet(`/api/v1/accelerator/reports/${report.id}`, { report });
+
+  const createPreview = () => {
+    const events = new EventTarget();
+    const preview = document.implementation.createHTMLDocument();
+    Object.defineProperty(preview, 'fonts', { value: { ready: Promise.resolve() } });
+    return {
+      addEventListener: events.addEventListener.bind(events),
+      close: () => events.dispatchEvent(new Event('beforeunload')),
+      document: preview,
+      print: rs.fn(),
+      requestAnimationFrame: window.requestAnimationFrame.bind(window),
+    };
+  };
+  const first = createPreview();
+  const revised = createPreview();
+  const open = rs
+    .spyOn(window, 'open')
+    .mockReturnValueOnce(first as unknown as Window)
+    .mockReturnValueOnce(revised as unknown as Window);
+
+  try {
+    const { user } = renderReports(`/reports/${report.id}`, projects);
+    await screen.findByText(achievement);
+    await selectWhatToExport(user);
+
+    await user.click(screen.getByRole('button', { name: strings.PRINT_REPORT }));
+    await waitFor(() => expect(first.print).toHaveBeenCalled());
+    expect(first.document.body.textContent).toContain(achievement);
+    expect(first.document.body.textContent).toContain('1 At Risk');
+
+    await selectWhatToExport(user);
+    await user.click(screen.getByRole('checkbox', { name: strings.ACHIEVEMENTS }));
+    await user.click(screen.getByRole('checkbox', { name: 'Training' }));
+    await user.click(screen.getByRole('button', { name: strings.PRINT_REPORT }));
+    await waitFor(() => expect(revised.print).toHaveBeenCalled());
+    expect(revised.document.body.textContent).not.toContain(achievement);
+    expect(revised.document.body.textContent).toContain('0 At Risk');
+
+    await user.click(screen.getByRole('tab', { name: strings.TARGETS }));
+    await user.click(screen.getByDisplayValue(project.name));
+    await user.click(await screen.findByText(otherProject.name));
+    expect(revised.document.title).toContain(project.name);
+  } finally {
+    open.mockRestore();
+  }
+});
+
+it('does not export Health or Progress when the report has no indicators to choose', async () => {
+  const report = buildAcceleratorReport({ projectId: project.id, achievements: ['Planted the upper watershed'] });
+  mockGet(reportsPath, { reports: [report] });
+  mockGet(`/api/v1/accelerator/reports/${report.id}`, { report });
+
+  const { user } = renderReports(`/reports/${report.id}`);
+  await selectWhatToExport(user);
+  expect(screen.queryByRole('checkbox', { name: strings.PROGRESS })).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox', { name: strings.PROJECT_HEALTH })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: strings.EXPORT_CSV }));
+  await waitFor(() =>
+    expect(downloadZipFile).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        files: [
+          expect.objectContaining({ fileName: `${strings.REPORT}.csv` }),
+          expect.objectContaining({ fileName: `${strings.ACHIEVEMENTS}.csv` }),
+        ],
+      })
+    )
+  );
+  const files = rs.mocked(downloadZipFile).mock.calls.at(-1)![0].files;
+  const reportCsv = files.find(({ fileName }) => fileName === `${strings.REPORT}.csv`)?.content as Blob;
+  const csv = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsText(reportCsv);
+  });
+  expect(csv).not.toContain(strings.PROJECT_HEALTH);
 });
 
 const indicators = {
@@ -285,13 +509,7 @@ it('shows date-only settings for an Application project and preserves its saved 
 });
 
 it('completes and reopens a non-partner report without locking its editor', async () => {
-  using resizeObserver = rs.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe = rs.fn();
-      disconnect = rs.fn();
-    }
-  );
+  using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
   void resizeObserver;
   let report = buildAcceleratorReport({ projectId: project.id, highlights: 'This quarter', status: 'Needs Update' });
   const reportPath = `/api/v1/accelerator/reports/${report.id}`;

@@ -386,6 +386,7 @@ CHOOSE_FILES,Seleccionar archivos...,c5167691
 CITATION,Cita,772afe77
 CITY,Ciudad,27557cbb
 CLAIMED,Reclamado,5813de3e
+CLEAR_ALL,Borrar todo,cecc853c
 CLEAR_ALL_FILTERS,Borrar todos los filtros,72298dbd
 CLICK_UP,ClickUp,1ea256c3
 CLICK_UP_LINK,Enlace de ClickUp,787363a6
@@ -1537,6 +1538,7 @@ ONBOARDING_NON_ADMINS_MESSAGE,"Antes de administrar el inventario de accesiones 
 ONE_ON_ONE_SESSION,Sesión individual,30dd4c46
 ONE_ON_ONE_SESSIONS,Sesiones individuales,6b99a693
 ONE_OR_MORE_ANSWERS_NEEDED_UPDATES,Una o más respuestas necesitan actualizaciones. Revise los comentarios para cada respuesta a continuación.,13444528
+ONLY_CHECKED_SECTIONS_AND_INDICATORS_ARE_INCLUDED,Solo se incluyen las secciones e indicadores seleccionados.,c87a6ab7
 ONLY_FOR_X,Solo para {0},073160d9
 OPPORTUNITIES_INSTRUCTIONS,"Puede incluir oportunidades de expansión del proyecto, nuevos mercados, referencias, formación a otras organizaciones, etc. (Máximo un cuarto de página.)",98ba6999
 OPPORTUNITIES_REQUIRED,Oportunidades *,8d418e65
@@ -2261,6 +2263,7 @@ SELECT_SEEDLINGS_BATCHES_FOR_PROJECT_DESCRIPTION,Use la columna de la casilla de
 SELECT_SPECIES,Seleccionar especies,d19ac8ee
 SELECT_SPECIES_TO_PLANT_DESCRIPTION,"Seleccione las especies a plantar en el sitio. Si se establecen números objetivo, el número total de plantas puede diferir del número basado en las densidades de plantas.",aa4b4832
 SELECT_VOTE,Seleccionar voto,5114a633
+SELECT_WHAT_TO_EXPORT,Seleccione qué exportar,e898c1e5
 SELECTED_COLUMNS,Columnas seleccionadas,ca9dc436
 SELECTED_SPECIES_IN_USE,"La especie seleccionada para eliminar está en uso (en una Accesión, Inventario y/o Observación) y no puede ser eliminada.",cdd9b0e1
 SELECTED_SPECIES_UNUSED,"La especie seleccionada para eliminar no está en uso (en una Accesión, Inventario y/o Observación) y puede ser eliminada.",f1a6c153

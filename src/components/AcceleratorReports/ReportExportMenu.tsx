@@ -12,6 +12,7 @@ export type ReportExportMenuProps = {
   onExport?: () => void;
   onMarkIncomplete?: () => void;
   onPrint?: () => void;
+  onSelectWhatToExport?: () => void;
 };
 
 const ReportExportMenu = ({
@@ -20,6 +21,7 @@ const ReportExportMenu = ({
   onExport,
   onMarkIncomplete,
   onPrint,
+  onSelectWhatToExport,
 }: ReportExportMenuProps): JSX.Element => {
   const { strings } = useLocalization();
 
@@ -46,8 +48,9 @@ const ReportExportMenu = ({
             },
           ]
         : []),
+      ...(onSelectWhatToExport ? [{ disabled, label: strings.SELECT_WHAT_TO_EXPORT, value: 'selectExport' }] : []),
     ],
-    [disabled, markIncompleteDisabled, onExport, onMarkIncomplete, onPrint, strings]
+    [disabled, markIncompleteDisabled, onExport, onMarkIncomplete, onPrint, onSelectWhatToExport, strings]
   );
 
   const onOptionItemClick = useCallback(
@@ -58,9 +61,11 @@ const ReportExportMenu = ({
         onPrint?.();
       } else if (optionItem.value === 'markIncomplete') {
         onMarkIncomplete?.();
+      } else if (optionItem.value === 'selectExport') {
+        onSelectWhatToExport?.();
       }
     },
-    [onExport, onMarkIncomplete, onPrint]
+    [onExport, onMarkIncomplete, onPrint, onSelectWhatToExport]
   );
 
   return (
