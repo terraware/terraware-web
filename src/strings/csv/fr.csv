@@ -209,6 +209,7 @@ APPLICATIONS,Demandes,97e75e41
 APPLY,Appliquer,6c0f6e36
 APPLY_RESULT,Appliquer le résultat,f9c062f6
 APPLY_RESULT_QUESTION,Voulez-vous appliquer ce résultat à l'adhésion ?,36949b1c
+APPLY_THE_SITE_PRECISION_TO_ALL_STRATA,Appliquer la précision du site à toutes les strates.,e2f5a93f
 APPROVE,Approuver,913a9927
 APPROVE_DELIVERABLE,Approuver le livrable,7efd4b07
 APPROVED,Approuvé,b279ed0b
@@ -385,6 +386,7 @@ CHECK_IN_MESSAGE,De nouvelles accessions ont été déposées à la banque de se
 CHECK_THAT_ALL_REQUIRED_QUESTIONS_ARE_FILLED_OUT_BEFORE_SUBMITTING,Vérifiez que toutes les questions requises sont renseignées avant de soumettre le document,04ee0048
 CHECKIN_ACCESSIONS,Vérifier les accessions,3046e6fd
 CHEMICAL,Chimique,7363e596
+CHOOSE_A_PRECISION_LEVEL_VERY_LOW_TO_VERY_HIGH,"choisissez un niveau de précision (Très faible à Très élevé),",419312ae
 CHOOSE_FILES,Choisir des fichiers...,c5167691
 CITATION,Citation,772afe77
 CITY,Ville,27557cbb
@@ -494,6 +496,8 @@ CULTIVATED_EX_SITU_DESCRIPTION,"Plantes qui ont été cultivées dans une pépin
 CUMULATIVE_PROGRESS,Progrès cumulé,fd7ffcac
 CUMULATIVE_TARGET,Objectif cumulatif,82b48c14
 CURRENT_NEXT_OBSERVATION,Observation actuelle/prochaine,50735263
+CURRENT_PRECISION_APPLIES_TO_ALL_X_STRATA,La précision actuelle s'applique à tous les {0} strates.,4442c976
+CURRENT_PRECISION_APPLIES_TO_THE_ONLY_STRATUM,La précision actuelle s'applique à la seule strate.,13e4e000
 CURRENT_TIMELINE,Étapes,2dcbaeeb
 CURRENT_VIEW,Vue actuelle,8b3a3d54
 CUSTOM,Personnalisé,07db64c2
@@ -656,6 +660,7 @@ DUPLICATED_ACCESSION_NUMBER,Nous avons trouvé {0} numéros d'accession en doubl
 DUPLICATED_INVENTORY,Nous avons trouvé {0} inventaires en double :,15aac11d
 DUPLICATED_SPECIES,Nous avons trouvé {0} espèces dupliquées :,2aaaba90
 EACH_PLOT_IS_A_SAMPLE_OF_YOUR_STRATUM,"Chaque parcelle est un échantillon de votre strate. Plus vous avez de parcelles, plus l’estimation est fiable, mais avec des rendements décroissants : pour diviser l’erreur par deux, il faut environ quatre fois plus de parcelles.",d07e76c9
+EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS,Chaque strate peut avoir ses propres paramètres. Sélectionnez {0} sur une strate pour :,ca8964f7
 ECOLOGICAL_ROLE_KNOWN,Rôle écologique connu,6070c087
 ECOLOGICAL_ROLE_KNOWN_TOOLTIP,"Indiquez les rôles écologiques tels que le groupe fonctionnel de l'espèce, les services écosystémiques fournis, le rôle en tant qu'espèce clé, etc.",24e19617
 ECOSYSTEM_BOREAL_FOREST_TAIGA,Forêts boréales/Taïga,5beef0f6
@@ -757,6 +762,7 @@ END_OF_PROJECT_TARGET,Objectif de fin de projet,02dc9d31
 END_TIME,Heure de fin,7c0eb9ca
 ENDS_IN_X,se termine dans {0},0627f086
 ENDS_TODAY,se termine aujourd'hui,9a86e192
+ENTER_CUSTOM_VALUES_FOR_CONFIDENCE_LEVEL,"saisir des valeurs personnalisées pour le niveau de confiance, la marge d’erreur et la variabilité, ou",af6f0082
 ENTER_LOCATION,Saisir l'emplacement,dfde68fa
 ENTER_OR_SELECT,Saisir ou sélectionner...,2a1585fb
 ENTER_SUBSET_WEIGHT_AND_COUNT,"Saisissez le rapport entre le poids et le nombre de sous-ensembles pour déterminer le nombre approximatif de semences lors d'un prélèvement par poids à partir d'une quantité de comptage. (Inversement, le ratio déterminera la quantité restante approximative lors d'un prélèvement par comptage à partir d'une quantité pondérale.) Ces champs sont utiles lorsque le comptage de semences minuscules n'est pas pratique et ne sont nécessaires que si vous avez l'intention de prélever cette accession dans une pépinière.",c02303ee
@@ -1593,6 +1599,7 @@ OTHER_CONTACTS,Autres contacts,18906a13
 OTHER_FACTS,Autres faits,548f89be
 OTHER_LAND_USE_MODEL,Autre modèle d'utilisation des sols,b89ac507
 OTHER_SPECIES,Autres espèces,b19f20cd
+OTHER_STRATA_KEEP_THEIR_CURRENT_SETTINGS,"Les autres strates conservent leurs paramètres actuels. Avant que quoi que ce soit ne soit enregistré, vous examinerez le nombre de placettes de chaque strate avant et après la modification.",0f7b78a1
 OTHER_TIMBER,Autres bois,e68c3ffe
 OTHER_VALUE,Autre : {0},9072d8e6
 OTHERS,Autres,9a598a95
@@ -2300,11 +2307,13 @@ SET_INITIAL_DENSITY_DESCRIPTION,Définissez les densités de plantation initiale
 SET_LOCATION,Définir l’emplacement,262e6b39
 SET_LOCATIONS,Définir les emplacements,68884a84
 SET_PLANTING_COMPLETE,Plantation terminée,3bea077e
+SET_PLOT_COUNTS_DIRECTLY,Définir directement le nombre de placettes,e7714b0a
 SET_PRECISION_FOR,Définir la précision pour {0},2baf6988
 SET_PRECISION_INDIVIDUALLY,Définir la précision individuellement lorsque différentes strates nécessitent des objectifs différents.,3aa3ef88
 SET_REMINDER,Définir un rappel,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Définir des objectifs par substrat de site. Les espèces et quantités peuvent être modifiées à tout moment et sont visibles dans la Planification de l’inventaire.,7619cbee
 SET_T0_DATA_IN_THE,Voir {0},194994e4
+SET_THE_NUMBER_OF_PERMANENT_AND_TEMPORARY_PLOTS,définir directement le nombre de placettes permanentes et temporaires.,b5b78cf0
 SET_UP_NURSERY,Créer une pépinière,25ab7370
 SET_UP_SEED_BANK,Créer une banque de semences,6f047a89
 SETTINGS,Paramètres,38560978
@@ -2667,6 +2676,7 @@ TF_OWNER_REVIEWER,Propriétaire / Réviseur TF,3627b045
 THANK_YOU_FOR_CONTACTING_SUPPORT,Merci d'avoir contacté le service d'assistance de Terraware. Votre demande a été reçue. L'ID de votre demande est {0}.,733b2c42
 THANK_YOU_FOR_USING_TERRAWARE,Merci d'utiliser Terraware !,c6999786
 THE_MATH,Les calculs.,cb3f4bcf
+THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS,"Les nombres de placettes que vous saisissez remplacent les valeurs calculées. Nous utilisons vos nombres, le niveau de confiance et la variabilité pour estimer la précision attendue.",9b15368b
 THERE_ARE_NO_PLANTING_PLANS,Il n'y a aucun plan de plantation.,3c854b17
 THERE_ARE_NO_PLANTING_SEASONS,Il n'y a pas de Saisons de plantation.,eff9d3fb
 THERE_ARE_NO_SPECIES_ADDED_TO_THIS_PROJET_YET,Aucune espèce n'a encore été ajoutée à ce projet.,02f58d0e

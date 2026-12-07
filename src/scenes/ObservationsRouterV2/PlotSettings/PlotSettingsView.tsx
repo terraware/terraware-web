@@ -1,15 +1,19 @@
 import React, { useCallback, useId, useState } from 'react';
 import { Navigate, generatePath, useParams } from 'react-router';
 
-import { Box, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material';
-import { Button, Message } from '@terraware/web-components';
+import { Box, FormControlLabel, Radio, RadioGroup, Typography, useTheme } from '@mui/material';
+import { Button, Icon, Message } from '@terraware/web-components';
 
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization, useOrganization } from 'src/providers';
-import { PreviewPlotSettingsApiArg, useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
+import {
+  PlotSelectionSettingPayload,
+  PreviewPlotSettingsApiArg,
+  useGetPlotSettingsQuery,
+} from 'src/queries/generated/plotSettings';
 
 import PlotPrecisionDialog, { PlotPrecisionSelection } from './PlotPrecisionDialog';
 import PlotPrecisionReview from './PlotPrecisionReview';
@@ -25,12 +29,34 @@ const scopeCardLabelSx = {
   '&::after': { content: '""', position: 'absolute', inset: 0 },
 };
 
+const matchesStratumDraft = (saved: PlotSelectionSettingPayload, edit: PlotPrecisionSelection['setting']) => {
+  if (saved.mode !== edit.mode) {
+    return false;
+  }
+  switch (edit.mode) {
+    case 'Precision Level':
+      return saved.plotPrecisionLevel === edit.plotPrecisionLevel;
+    case 'Custom':
+      return (
+        saved.confidenceLevel === edit.confidenceLevel &&
+        saved.targetMarginOfError === edit.targetMarginOfError &&
+        saved.variability === edit.variability
+      );
+    case 'Direct':
+      return saved.observationType === 'Baseline Survey'
+        ? saved.numPermanentPlots === 0 &&
+            saved.numTemporaryPlots === (edit.numPermanentPlots ?? 0) + (edit.numTemporaryPlots ?? 0)
+        : saved.numPermanentPlots === edit.numPermanentPlots && saved.numTemporaryPlots === edit.numTemporaryPlots;
+  }
+};
+
 const PlotSettingsView = () => {
   const { plantingSiteId } = useParams<{ plantingSiteId: string }>();
   const siteId = Number(plantingSiteId);
   const { site, canView, isLoading } = usePlotSettingsAccess(siteId);
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
-  const { strings, activeLocale } = useLocalization();
+  const { activeLocale, strings } = useLocalization();
+  const theme = useTheme();
   const precisionLabels = usePlotPrecisionLabels();
   const { selectedOrganization } = useOrganization();
   const scopeId = useId();
@@ -89,16 +115,7 @@ const PlotSettingsView = () => {
   };
   const stratumChanges = settings?.strata.flatMap(({ stratumId, settings: saved }) => {
     const selection = edits?.[stratumId]?.setting;
-    return selection &&
-      !saved.every(
-        (setting) =>
-          setting.mode === selection.mode &&
-          (selection.mode === 'Custom'
-            ? setting.confidenceLevel === selection.confidenceLevel &&
-              setting.targetMarginOfError === selection.targetMarginOfError &&
-              setting.variability === selection.variability
-            : setting.plotPrecisionLevel === selection.plotPrecisionLevel)
-      )
+    return selection && !saved.every((setting) => matchesStratumDraft(setting, selection))
       ? [{ stratumId, ...selection }]
       : [];
   });
@@ -201,7 +218,10 @@ const PlotSettingsView = () => {
       <Card flushMobile radius='8px'>
         {settings ? (
           <Box display='flex' flexDirection='column' gap={2}>
-            <Message body={strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS} priority='info' type='page' />
+            <Box display='flex' alignItems='center' gap={1}>
+              <Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnInfo} />
+              <Typography>{strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS}</Typography>
+            </Box>
             <RadioGroup
               aria-label={strings.PRECISION}
               value={perStratum ? 'stratum' : 'site'}
@@ -229,6 +249,22 @@ const PlotSettingsView = () => {
                 ) : (
                   <Typography component='h2' fontWeight={600}>
                     {strings.SITE_WIDE_DEFAULT}
+                  </Typography>
+                )}
+                {canEdit && (
+                  <Typography>
+                    {strings.APPLY_THE_SITE_PRECISION_TO_ALL_STRATA}
+                    {!hasOverrides && settings.strata.length > 0 && (
+                      <>
+                        {' '}
+                        {settings.strata.length === 1
+                          ? strings.CURRENT_PRECISION_APPLIES_TO_THE_ONLY_STRATUM
+                          : strings.formatString(
+                              strings.CURRENT_PRECISION_APPLIES_TO_ALL_X_STRATA,
+                              settings.strata.length.toLocaleString(activeLocale ?? undefined)
+                            )}
+                      </>
+                    )}
                   </Typography>
                 )}
                 <Box display='flex' flexWrap='wrap' alignItems='center' gap={2}>
@@ -289,6 +325,20 @@ const PlotSettingsView = () => {
                   >
                     {strings.SET_PRECISION_INDIVIDUALLY}
                   </Typography>
+                  <Box marginTop={1} color={perStratum ? undefined : 'TwClrTxtSecondary'}>
+                    <Typography>
+                      {strings.formatString(
+                        strings.EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS,
+                        <strong key='edit'>{strings.EDIT_PRECISION}</strong>
+                      )}
+                    </Typography>
+                    <Box component='ul' margin={0} sx={{ paddingInlineStart: 2.5 }}>
+                      <Typography component='li'>{strings.CHOOSE_A_PRECISION_LEVEL_VERY_LOW_TO_VERY_HIGH}</Typography>
+                      <Typography component='li'>{strings.ENTER_CUSTOM_VALUES_FOR_CONFIDENCE_LEVEL}</Typography>
+                      <Typography component='li'>{strings.SET_THE_NUMBER_OF_PERMANENT_AND_TEMPORARY_PLOTS}</Typography>
+                    </Box>
+                    <Typography>{strings.OTHER_STRATA_KEEP_THEIR_CURRENT_SETTINGS}</Typography>
+                  </Box>
                 </Box>
               )}
             </RadioGroup>
