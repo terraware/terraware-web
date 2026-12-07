@@ -280,3 +280,35 @@ export const slateToMarkdown = (blocks: RichTextBlock[]): string =>
     .join('\n\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+
+const plainInline = (nodes: (RichTextText | RichTextLink)[]): string =>
+  nodes
+    .map((node) => {
+      if (isRichTextLink(node)) {
+        const label = plainInline(node.children);
+        // a spreadsheet can't be clicked, so a link has to say where it goes
+        return label === node.url ? node.url : `${label} (${node.url})`;
+      }
+
+      return node.text;
+    })
+    .join('');
+
+const plainBlock = (block: RichTextBlock): string => {
+  const children = block.children as (RichTextText | RichTextLink)[];
+
+  if (block.type === 'bulleted-list' || block.type === 'numbered-list') {
+    return (block.children as RichTextBlock[])
+      .map((item, index) => {
+        const bullet = block.type === 'numbered-list' ? `${index + 1}.` : '-';
+        return `${bullet} ${plainInline(item.children as (RichTextText | RichTextLink)[])}`;
+      })
+      .join('\n');
+  }
+
+  return plainInline(children);
+};
+
+/** Stored report text as the plain text an export carries, since a spreadsheet has no formatting. */
+export const markdownToPlainText = (markdown: string): string =>
+  markdownToSlate(markdown).map(plainBlock).join('\n\n').trim();

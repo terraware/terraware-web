@@ -14,6 +14,7 @@ import {
   IndicatorLevel,
   ProgressIndicator,
   acceleratorReportStatusLabel,
+  achievementsAsText,
   getIndicatorCumulativeValue,
   getProgressIndicators,
   getPublishedProgressIndicators,
@@ -25,6 +26,7 @@ import {
   reportIndicatorStatusLabel,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
+import { markdownToPlainText } from 'src/components/common/RichTextEditor/markdown';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import { useLocalization } from 'src/providers';
 import {
@@ -94,6 +96,9 @@ export type ReportCsvField =
 
 export type ReportCsvRow = { field: ReportCsvField; value: ReportCsvValue };
 
+const asPlainText = (markdown?: string): string | undefined =>
+  markdown === undefined ? undefined : markdownToPlainText(markdown);
+
 /**
  * The report as a single-record sheet, so its long-form narrative fields stay readable in a
  * spreadsheet. Fields the audience cannot see on screen are left out entirely.
@@ -129,7 +134,7 @@ export const makeReportCsvRows = ({
       : []),
     ...(['highlights', 'financialSummaries', 'additionalComments'] as const)
       .filter((section) => includesReportExportSection(selection, section))
-      .map((section) => ({ field: section, value: report[section] })),
+      .map((section) => ({ field: section, value: asPlainText(report[section]) })),
     ...(!selection && reviewFields ? [{ field: 'feedback' as const, value: reviewFields.feedback }] : []),
     ...(!selection && audience === 'console' && acceleratorReport
       ? [
@@ -144,8 +149,11 @@ export const makeReportCsvRows = ({
 
 export type AchievementCsvRow = { achievement: string };
 
-export const makeAchievementCsvRows = ({ report }: ReportCsvParams): AchievementCsvRow[] =>
-  report.achievements.map((achievement) => ({ achievement }));
+export const makeAchievementCsvRows = ({ report }: ReportCsvParams): AchievementCsvRow[] => {
+  const achievements = markdownToPlainText(achievementsAsText(report.achievements));
+
+  return achievements === '' ? [] : [{ achievement: achievements }];
+};
 
 export type ChallengeCsvRow = { challenge: string; mitigationPlan: string };
 
