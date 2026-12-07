@@ -67,6 +67,8 @@ it('selects and exports only checked report sections with Console attribution', 
   expect(screen.queryByRole('button', editComments)).not.toBeInTheDocument();
   expect(screen.getByText('Sensitive comment')).toBeVisible();
   expect(screen.queryByRole('checkbox', { name: strings.INTERNAL_COMMENTS })).not.toBeInTheDocument();
+  expect(screen.getByRole('checkbox', { name: strings.STATUS })).toBeChecked();
+  expect(screen.getByText(strings.NOT_SUBMITTED, { exact: true })).toBeVisible();
   expect(screen.getByRole('checkbox', { name: 'Trees Planted' })).toBeChecked();
   const context = {
     location: 'console',
@@ -88,7 +90,12 @@ it('selects and exports only checked report sections with Console attribution', 
   await waitFor(() =>
     expect(track).toHaveBeenCalledWith(
       MIXPANEL_EVENTS.REPORT_DOWNLOADED,
-      expect.objectContaining({ ...context, export_type: 'selected', format: 'csv', sections_included: ['Progress'] })
+      expect.objectContaining({
+        ...context,
+        export_type: 'selected',
+        format: 'csv',
+        sections_included: ['status', 'Progress'],
+      })
     )
   );
   expect(screen.getByRole('checkbox', { name: strings.HIGHLIGHTS })).not.toBeChecked();

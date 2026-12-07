@@ -15,9 +15,10 @@ export const useReportExport = (
   reportId: number | undefined,
   organizationId?: number,
   onCsv?: (selection?: ReportExportSelection) => Promise<boolean>,
-  partnerStatus?: ReportExportEventContext['partner_status']
+  partnerStatus?: ReportExportEventContext['partner_status'],
+  { includeStatus = false } = {}
 ) => {
-  const mode = useReportExportSelection(report, indicators, reportId);
+  const mode = useReportExportSelection(report, indicators, reportId, includeStatus);
   const { selectAll, selection } = mode;
   const { trackExport, trackSelectionStarted } = useReportExportAnalytics(
     location,

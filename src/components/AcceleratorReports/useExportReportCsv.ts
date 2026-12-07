@@ -114,7 +114,7 @@ export const makeReportCsvRows = ({
     { field: 'report' as const, value: getReportName(report) },
     { field: 'startDate' as const, value: { kind: 'date' as const, value: report.startDate } },
     { field: 'endDate' as const, value: { kind: 'date' as const, value: report.endDate } },
-    ...(reviewFields
+    ...(reviewFields && includesReportExportSection(selection, 'status')
       ? [
           {
             field: 'status' as const,

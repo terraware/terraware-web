@@ -72,6 +72,7 @@ it('exports only checked published content with funder attribution and the proje
   await screen.findByText('Published highlights');
   await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
   await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
+  expect(screen.queryByRole('checkbox', { name: strings.STATUS })).not.toBeInTheDocument();
   const [northPlot, southPlot] = screen.getAllByRole('checkbox', { name: 'Trees Planted' });
   expect(northPlot).toBeChecked();
   expect(southPlot).toBeChecked();

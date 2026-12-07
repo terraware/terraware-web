@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { AcceleratorReport, PublishedReport } from 'src/types/AcceleratorReport';
+import { AcceleratorReport, PublishedReport, isAcceleratorReport } from 'src/types/AcceleratorReport';
 
 import {
   REPORT_EXPORT_SECTIONS,
@@ -31,11 +31,13 @@ const updateProgress = (sections: ReadonlySet<ReportExportSection>, keys: Readon
 export const useReportExportSelection = (
   report: AcceleratorReport | PublishedReport | undefined,
   indicators: ProgressIndicator[],
-  reportId: number | undefined
+  reportId: number | undefined,
+  includeStatus: boolean
 ) => {
   const indicatorKeys = useMemo(() => indicators.map(reportExportIndicatorKey), [indicators]);
   const availableSections = useMemo(() => {
     const available: Record<ReportExportSection, boolean> = {
+      status: includeStatus && isAcceleratorReport(report),
       projectHealth: indicatorKeys.length > 0,
       highlights: !!report?.highlights?.trim(),
       progress: indicatorKeys.length > 0,
@@ -45,7 +47,7 @@ export const useReportExportSelection = (
       additionalComments: !!report?.additionalComments?.trim(),
     };
     return new Set(REPORT_EXPORT_SECTIONS.filter((section) => available[section]));
-  }, [indicatorKeys.length, report]);
+  }, [includeStatus, indicatorKeys.length, report]);
   const [selection, setSelection] = useState<ReportExportSelection>();
   const [previousReportId, setPreviousReportId] = useState(reportId);
   if (previousReportId !== reportId) {

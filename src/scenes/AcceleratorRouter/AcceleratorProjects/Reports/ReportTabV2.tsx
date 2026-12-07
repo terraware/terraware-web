@@ -19,6 +19,7 @@ import {
   ReportExportBanner,
 } from 'src/components/AcceleratorReports/ReportExportSelectionControls';
 import ReportMessages from 'src/components/AcceleratorReports/ReportMessages';
+import ReportStatusExportRow from 'src/components/AcceleratorReports/ReportStatusExportRow';
 import { getReportName } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
@@ -186,6 +187,8 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
               selectingExport={!!exporting?.selection}
             />
           )}
+
+          {exporting?.selection && selectedReport && <ReportStatusExportRow status={selectedReport.status} />}
 
           <ProjectHealthBar reportId={resolvedReportId} />
 

@@ -39,7 +39,8 @@ export const ConsoleReportExportProvider = ({ children, reportId }: { children: 
     reportId,
     reportProject?.organizationId,
     onCsv,
-    getReportPartnerStatus(reportProject ?? reportAcceleratorProject)
+    getReportPartnerStatus(reportProject ?? reportAcceleratorProject),
+    { includeStatus: true }
   );
 
   return (

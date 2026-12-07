@@ -70,7 +70,9 @@ const ReportPrintContent = ({
         </Box>
 
         {/* a published report has no review status; it is by definition approved */}
-        {isAcceleratorReport(report) && <AcceleratorReportStatusBadge status={report.status} nonPartner={nonPartner} />}
+        {isAcceleratorReport(report) && (funderReportView || includesReportExportSection(selection, 'status')) && (
+          <AcceleratorReportStatusBadge status={report.status} nonPartner={nonPartner} />
+        )}
       </Box>
 
       {includesReportExportSection(selection, 'projectHealth') && (

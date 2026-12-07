@@ -1,6 +1,7 @@
 import { ProgressIndicator } from './utils';
 
 export const REPORT_EXPORT_SECTIONS = [
+  'status',
   'projectHealth',
   'highlights',
   'progress',

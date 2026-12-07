@@ -102,7 +102,8 @@ const AcceleratorReportsView = ({
     selectedReportId,
     linkedProject?.organizationId,
     onCsv,
-    linkedProject ? (isPartner ? 'partner' : 'non_partner') : undefined
+    linkedProject ? (isPartner ? 'partner' : 'non_partner') : undefined,
+    { includeStatus: true }
   );
 
   const exportActions = useMemo(

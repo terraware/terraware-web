@@ -81,7 +81,7 @@ const ReportInternalComment = ({
           />
         </Box>
 
-        <AcceleratorReportStatusBadge status={report.status} />
+        {!selectingExport && <AcceleratorReportStatusBadge status={report.status} />}
       </Box>
     </Box>
   );
