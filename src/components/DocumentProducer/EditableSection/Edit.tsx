@@ -4,8 +4,8 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { Autocomplete, Button, DropdownItem } from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 import { isKeyHotkey } from 'is-hotkey';
-import { BaseEditor, Descendant, Element as SlateElement, Transforms, createEditor } from 'slate';
-import { Editable, ReactEditor, Slate, withReact } from 'slate-react';
+import { Descendant, Transforms, createEditor } from 'slate';
+import { Editable, Slate, withReact } from 'slate-react';
 
 import strings from 'src/strings';
 import { Section, VariableWithValues } from 'src/types/documentProducer/Variable';
