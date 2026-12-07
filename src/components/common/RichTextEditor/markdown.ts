@@ -52,11 +52,15 @@ const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | R
         break;
       }
       case 'br':
-        nodes.push(textNode('\n', active));
+        // a hard break is two spaces or a backslash before the newline; a bare one is only a space
+        nodes.push({ ...textNode((token as Tokens.Br).raw, active), raw: true });
+        break;
+      case 'codespan':
+        // the backticks are what keep the text inside them from being read as Markdown
+        nodes.push({ ...textNode((token as Tokens.Codespan).raw, active), raw: true });
         break;
       case 'text':
-      case 'escape':
-      case 'codespan': {
+      case 'escape': {
         const nested = (token as Tokens.Text).tokens;
         if (nested?.length) {
           nodes.push(...inlineNodes(nested, active));
@@ -78,19 +82,48 @@ const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | R
  * One stored list item as the items it becomes. The editor has a single level of list, so an item
  * holding a nested one gives up the nesting and the inner items join the list around them.
  */
-const listItemBlocks = (item: Tokens.ListItem): RichTextBlock[] => {
-  const inline: Token[] = [];
-  const nested: RichTextBlock[] = [];
+/**
+ * One stored list item as the items it becomes, in the order it was written. The editor has a
+ * single level of list, so an item holding a nested one gives up the nesting and the inner items
+ * take their place in the list around them.
+ *
+ * An item holding something the editor has no block for at all, such as a heading or a quote,
+ * cannot be shown as a list item without losing it, and gives back nothing so that the whole list
+ * is kept as the text it was written as.
+ */
+const listItemBlocks = (item: Tokens.ListItem): RichTextBlock[] | undefined => {
+  const items: RichTextBlock[] = [];
+  let inline: Token[] = [];
 
-  (item.tokens ?? []).forEach((token) => {
-    if (token.type === 'list') {
-      (token as Tokens.List).items.forEach((nestedItem) => nested.push(...listItemBlocks(nestedItem)));
-    } else {
-      inline.push(...((token as Tokens.Text).tokens ?? [token]));
+  const takeInline = () => {
+    if (inline.length > 0) {
+      items.push({ type: 'list-item', children: inlineNodes(inline) });
+      inline = [];
     }
-  });
+  };
 
-  return [{ type: 'list-item', children: inlineNodes(inline) }, ...nested];
+  for (const token of item.tokens ?? []) {
+    if (token.type === 'list') {
+      takeInline();
+
+      for (const nestedItem of (token as Tokens.List).items) {
+        const nested = listItemBlocks(nestedItem);
+        if (!nested) {
+          return undefined;
+        }
+        items.push(...nested);
+      }
+    } else if (token.type === 'text' || token.type === 'paragraph') {
+      inline.push(...((token as Tokens.Text).tokens ?? [token]));
+      takeInline();
+    } else if (token.type !== 'space') {
+      return undefined;
+    }
+  }
+
+  takeInline();
+
+  return items;
 };
 
 const blockFromToken = (token: Token): RichTextBlock | RichTextBlock[] | undefined => {
@@ -111,9 +144,15 @@ const blockFromToken = (token: Token): RichTextBlock | RichTextBlock[] | undefin
       return { type: 'paragraph', children: [{ text: (token as Tokens.HTML).raw.trimEnd() }] };
     case 'list': {
       const list = token as Tokens.List;
+      const items = list.items.map(listItemBlocks);
+
+      if (items.some((item) => item === undefined)) {
+        return { type: 'paragraph', raw: true, children: [{ text: list.raw.trimEnd() }] };
+      }
+
       return {
         type: list.ordered ? 'numbered-list' : 'bulleted-list',
-        children: list.items.flatMap(listItemBlocks),
+        children: items.flatMap((item) => item ?? []),
       };
     }
     case 'text': {
