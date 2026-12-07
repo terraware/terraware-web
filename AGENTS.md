@@ -52,13 +52,14 @@ See `package.json` for the latest list of dependencies and versions.
 - Avoid comments that restate what the code already expresses
 - Prefer `const`-assigned arrow functions over function declarations
 - Prefer imperative present tense in commit titles and in the parts of commit bodies that say what is changing.
--
+- When a hook's dependency array would list individual strings (`strings.FOO`), list `strings` instead.
 
 ## Workflow
 
 Check whether the current repo is using Jujutsu (jj) rather than plain git; if so, prefer jj commands for examining history and checkpointing your work.
 
 - Install dependencies using `yarn` instead of `npm`
+- Don't put ticket numbers (e.g. `SW-1234`) in branch names; link the ticket in the PR description instead.
 - After completing changes:
   - Run `yarn format`
   - Run `yarn ts`
@@ -115,7 +116,7 @@ We use stacked pull requests for changes of significant size. Stacks should be o
 
 A stack of PRs should represent a clear, logical sequence of internally-consistent incremental steps that add up to the desired goal. It is expected for later PRs in a stack to depend on earlier ones. It's also fine for a PR to include small amounts of temporary code that gets rewritten or removed by later PRs, if that helps the earlier PRs stay coherent.
 
-When possible, keep each PR in a stack under 350 lines of changes, but only if you can meet the "each PR is a complete change that leaves the code base in a working state" goal. 350 lines is a maximum, not a minimum; it's fine to split a change into smaller chunks than that.
+When possible, keep each PR in a stack under 350 lines of changes. 350 lines is a maximum, not a minimum; it's fine to split a change into smaller chunks than that. A PR doesn't have to be a user-visible vertical slice to count as complete: a PR that adds the API types and data hooks, followed by one that adds the component and one that puts it on a page, is fine as long as each one builds, passes tests, and leaves the app working. Once the first draft of a change exists, check the size of each PR (e.g., `jj diff --stat -r <rev>` or `git diff --shortstat <base>`) and split any that are over the limit before asking anyone to review it. Check again after reworking a PR. If review fixes push a PR over the limit, move the parts that can stand on their own, such as new tests or follow-up behavior, into a new PR on top instead of growing the reviewed one. If a PR can't be split sensibly (e.g., generated API code, a mechanical rename, or a change whose parts don't work on their own), it's okay to go over the limit; say why in the PR description.
 
 If the repo is using jj, you can use jj commands to manage the stack of revisions, including splitting, combining, and reordering revisions.
 
