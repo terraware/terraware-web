@@ -1,3 +1,8 @@
+24ee63e9 SW-9436 Set permanent and temporary plot counts per stratum (#7382)
+f5764212 SW-9436 Preview custom statistical inputs per stratum (#7381)
+09e25f99 SW-9436 Edit plot precision presets per stratum (#7380)
+b14a5c94 SW-9435 Confirm site-wide plot precision changes (#7374)
+65b97b9f SW-9435 Preview site-wide plot precision levels (#7373)
 ed954fa8 SW-9428 Mark non-partner reports complete (#7413)
 6d306516 SW-9427 Show Reports under Species for non-partner orgs (#7412)
 886de2a4 SW-9429 Enable selection mode in funder reports (#7409)
