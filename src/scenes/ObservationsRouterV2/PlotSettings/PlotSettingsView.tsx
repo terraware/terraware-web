@@ -1,8 +1,8 @@
 import React, { useCallback, useId, useState } from 'react';
 import { Navigate, generatePath, useParams } from 'react-router';
 
-import { Box, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material';
-import { Button, Message } from '@terraware/web-components';
+import { Box, FormControlLabel, Radio, RadioGroup, Typography, useTheme } from '@mui/material';
+import { Button, Icon, Message } from '@terraware/web-components';
 
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
@@ -56,6 +56,7 @@ const PlotSettingsView = () => {
   const { site, canView, isLoading } = usePlotSettingsAccess(siteId);
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
   const { activeLocale, strings } = useLocalization();
+  const theme = useTheme();
   const precisionLabels = usePlotPrecisionLabels();
   const { selectedOrganization } = useOrganization();
   const scopeId = useId();
@@ -217,7 +218,10 @@ const PlotSettingsView = () => {
       <Card flushMobile radius='8px'>
         {settings ? (
           <Box display='flex' flexDirection='column' gap={2}>
-            <Message body={strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS} priority='info' type='page' />
+            <Box display='flex' alignItems='center' gap={1}>
+              <Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnInfo} />
+              <Typography>{strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS}</Typography>
+            </Box>
             <RadioGroup
               aria-label={strings.PRECISION}
               value={perStratum ? 'stratum' : 'site'}
