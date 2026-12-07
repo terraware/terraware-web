@@ -25,7 +25,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>5/5</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>5/5</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
@@ -248,7 +248,14 @@
 <a name='L183'></a><a href='#L183'>183</a>
 <a name='L184'></a><a href='#L184'>184</a>
 <a name='L185'></a><a href='#L185'>185</a>
-<a name='L186'></a><a href='#L186'>186</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -277,7 +284,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -293,13 +303,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1566x</span>
-<span class="cline-any cline-yes">1566x</span>
+<span class="cline-any cline-yes">1823x</span>
+<span class="cline-any cline-yes">1823x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1566x</span>
+<span class="cline-any cline-yes">1823x</span>
+<span class="cline-any cline-yes">1823x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1566x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1823x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -443,9 +457,12 @@ import { useFeatureEnabled } from 'src/features';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import strings from 'src/strings';
 &nbsp;
+import ReportExportCheckbox, { reportExportUncheckedSx } from './ReportExportCheckbox';
+import { ReportExportSection } from './reportExportSelection';
+&nbsp;
 type EditableReportBoxProps = {
   /** a stable id, so scroll restoration can bring the reader back to this section */
-  anchorId?: string;
+  anchorId?: ReportExportSection;
   name: string;
   description?: string;
   /** short explanation of the section, shown in an info tooltip beside the name */
@@ -482,12 +499,18 @@ const EditableReportBox = ({
   const usabilityImprovementsEnabled = useFeatureEnabled('Reporting Usability Improvements');
 &nbsp;
   const showTooltip = usabilityImprovementsEnabled &amp;&amp; !!tooltipTitle &amp;&amp; !!name &amp;&amp; !printMode;
+  const heading = (
+    &lt;Typography component='span' fontWeight={600} fontSize='20px'&gt;
+      {name}
+    &lt;/Typography&gt;
+  );
 &nbsp;
   return (
     &lt;&gt;
       &lt;Box {...(anchorId === undefined ? {} : { [SCROLL_ANCHOR]: anchorId })}&gt;
         &lt;Box
           sx={{
+            ...reportExportUncheckedSx,
             borderRadius: 2,
             '&amp;:hover': {
               background:
@@ -528,9 +551,7 @@ const EditableReportBox = ({
                   marginBottom: theme.spacing(2),
                 }}
               &gt;
-                &lt;Typography fontWeight={600} fontSize={'20px'}&gt;
-                  {name}
-                &lt;/Typography&gt;
+                {anchorId ? &lt;ReportExportCheckbox section={anchorId}&gt;{heading}&lt;/ReportExportCheckbox&gt; : heading}
                 {showTooltip &amp;&amp; &lt;IconTooltip title={tooltipTitle} /&gt;}
                 {visibleToFunder !== undefined &amp;&amp; <span class="branch-5 cbranch-no" title="branch not covered" >(</span>
                   &lt;Typography
@@ -625,7 +646,7 @@ export default EditableReportBox;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-07T17:25:24.876Z
+                at 2026-12-07T19:02:31.479Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

@@ -3,7 +3,7 @@
 <html lang="en">
 
 <head>
-    <title>Code coverage report for src/components/AcceleratorReports/AcceleratorReportPrint.tsx</title>
+    <title>Code coverage report for src/components/AcceleratorReports/reportExportSelection.ts</title>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="../../../prettify.css" />
     <link rel="stylesheet" href="../../../base.css" />
@@ -19,34 +19,34 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
-        <h1><a href="../../../index.html">All files</a> / <a href="index.html">src/components/AcceleratorReports</a> AcceleratorReportPrint.tsx</h1>
+        <h1><a href="../../../index.html">All files</a> / <a href="index.html">src/components/AcceleratorReports</a> reportExportSelection.ts</h1>
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">20% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/5</span>
+                <span class='fraction'>9/9</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/0</span>
+                <span class='fraction'>10/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">20% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/5</span>
+                <span class='fraction'>8/8</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -95,7 +95,15 @@
 <a name='L30'></a><a href='#L30'>30</a>
 <a name='L31'></a><a href='#L31'>31</a>
 <a name='L32'></a><a href='#L32'>32</a>
-<a name='L33'></a><a href='#L33'>33</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -108,57 +116,67 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">284x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">132x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { type JSX, useMemo } from 'react';
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">26x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { ProgressIndicator } from './utils';
 &nbsp;
-import ReportPrint from 'src/components/AcceleratorReports/ReportPrint';
-import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
-import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
-import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
+export const REPORT_EXPORT_SECTIONS = [
+  'projectHealth',
+  'highlights',
+  'progress',
+  'achievements',
+  'challenges',
+  'financialSummaries',
+  'additionalComments',
+] as const;
 &nbsp;
-export type AcceleratorReportPrintProps = {
-  onClose: () =&gt; void;
-  projectName?: string;
-  reportId: number;
+export type ReportExportSection = (typeof REPORT_EXPORT_SECTIONS)[number];
+&nbsp;
+export type ReportExportSelection = {
+  sections: ReadonlySet&lt;ReportExportSection&gt;;
+  indicatorKeys: ReadonlySet&lt;string&gt;;
 };
 &nbsp;
-const AcceleratorReportPrint = <span class="fstat-no" title="function not covered" >({ onClose, projectName, reportId }: AcceleratorReportPrintProps): JSX.Element =&gt; {</span>
-  const { report } = <span class="cstat-no" title="statement not covered" >useOneAcceleratorReport(reportId);</span>
-  // the same working report prints for Console and for the project, and only Console reads the notes
-  const { isAcceleratorRoute } = <span class="cstat-no" title="statement not covered" >useAcceleratorConsole();</span>
+export const reportExportIndicatorKey = (indicator: ProgressIndicator): string =&gt;
+  indicator.publishedPosition === undefined
+    ? `${indicator.type}:${indicator.id ?? indicator.name}`
+    : `published:${indicator.type}:${indicator.publishedPosition}`;
 &nbsp;
-  const indicators = useMemo(<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >getProgressIndicators(report),</span></span> [report]);
+export const includesReportExportSection = (
+  selection: ReportExportSelection | undefined,
+  section: ReportExportSection
+) =&gt; selection?.sections.has(section) ?? true;
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
-    &lt;ReportPrint
-      indicators={indicators}
-      isConsoleView={isAcceleratorRoute}
-      onClose={onClose}
-      projectName={projectName}
-      report={report}
-    /&gt;
-  );
-};
-&nbsp;
-export default AcceleratorReportPrint;
+export const getExportProgressIndicators = (
+  indicators: ProgressIndicator[],
+  selection?: ReportExportSelection
+): ProgressIndicator[] =&gt;
+  !selection
+    ? indicators
+    : selection.sections.has('progress')
+      ? indicators.filter((indicator) =&gt; selection.indicatorKeys.has(reportExportIndicatorKey(indicator)))
+      : [];
 &nbsp;</pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -166,7 +184,7 @@ export default AcceleratorReportPrint;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-07T17:25:24.876Z
+                at 2026-12-07T19:02:31.479Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
