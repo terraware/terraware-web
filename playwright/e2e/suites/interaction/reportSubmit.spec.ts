@@ -15,19 +15,6 @@ test.describe('ReportSubmitTests', () => {
 
   test.beforeEach(async ({ page, context, baseURL }) => {
     await changeToSuperAdmin(context, baseURL);
-    await page.route(
-      (url) => url.pathname === '/api/v1/users/me/preferences' && !url.searchParams.has('organizationId'),
-      async (route) => {
-        if (route.request().method() !== 'GET') {
-          await route.fallback();
-          return;
-        }
-        const response = await route.fetch();
-        const json = await response.json();
-        json.preferences = { ...json.preferences, nonPartnerReports: true };
-        await route.fulfill({ response, json });
-      }
-    );
     await page.goto('/');
     await waitFor(page, '#home');
     await selectOrg(page, 'Terraformation (staging)');

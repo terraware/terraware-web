@@ -128,9 +128,19 @@ it.each([
   expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
 });
 
-it('hides Reports when the flag is off even if the organization has reporting data', async () => {
+it('lets a partner organization with reporting data open Reports when the flag is off', async () => {
   rs.mocked(useFeatureEnabled).mockReturnValue(false);
-  const { store } = renderReportsNav([project], true);
+  const { user } = renderReportsNav([project], true);
+  await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
+  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
+});
+
+it.each([
+  { orgType: 'partner without reporting data', projects: [project], legacyReportsEnabled: false },
+  { orgType: 'non-partner with reporting data', projects: [applicationProject], legacyReportsEnabled: true },
+])('hides Reports for a $orgType organization when the flag is off', async ({ projects, legacyReportsEnabled }) => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(false);
+  const { store } = renderReportsNav(projects, legacyReportsEnabled);
   await waitFor(() => {
     const state = store.getState();
     expect(projectsApi.endpoints.listProjects.select(organization.id)(state).isSuccess).toBe(true);
