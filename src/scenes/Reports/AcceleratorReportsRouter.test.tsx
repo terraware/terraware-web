@@ -175,7 +175,8 @@ it('lets a forester choose sections and indicators before exporting and cancel b
     expect.objectContaining(exportEventContext)
   );
   expect(screen.getByText(strings.ONLY_CHECKED_SECTIONS_AND_INDICATORS_ARE_INCLUDED)).toBeVisible();
-  expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(4);
+  expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(5);
+  const status = screen.getByRole('checkbox', { name: strings.STATUS, checked: true });
   const emptyComments = screen.getByRole('checkbox', { name: strings.ADDITIONAL_COMMENTS });
   expect(emptyComments).toBeDisabled();
   expect(emptyComments).not.toBeChecked();
@@ -189,10 +190,13 @@ it('lets a forester choose sections and indicators before exporting and cancel b
   expect(health).toBeDisabled();
   expect(health).not.toBeChecked();
 
+  await user.click(status);
   await user.click(screen.getByRole('button', { name: strings.SELECT_ALL }));
+  expect(status).toBeChecked();
   expect(treesPlanted).toBeChecked();
   expect(emptyComments).not.toBeChecked();
   await user.click(screen.getByRole('button', { name: strings.CLEAR_ALL }));
+  expect(status).not.toBeChecked();
   expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
   expect(screen.getByRole('button', { name: strings.EXPORT_CSV })).toBeDisabled();
   expect(screen.getByRole('button', { name: strings.PRINT_REPORT })).toBeDisabled();
@@ -211,7 +215,8 @@ it('lets a forester choose sections and indicators before exporting and cancel b
     )
   );
 
-  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(forestCover).toBeChecked();
+  expect(treesPlanted).not.toBeChecked();
   expect(mixpanel.track).toHaveBeenCalledWith(
     MIXPANEL_EVENTS.REPORT_DOWNLOADED,
     expect.objectContaining({
@@ -225,11 +230,12 @@ it('lets a forester choose sections and indicators before exporting and cancel b
       sections_included: ['Progress'],
     })
   );
-  await selectWhatToExport(user);
-  expect(screen.getByRole('checkbox', { name: 'Trees Planted' })).toBeChecked();
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   expect(screen.getByText('Forest Cover')).toBeVisible();
+  await selectWhatToExport(user);
+  expect(screen.getByRole('checkbox', { name: strings.STATUS })).toBeChecked();
+  await user.click(screen.getByRole('button', { name: strings.CANCEL }));
   rs.mocked(downloadZipFile).mockRejectedValueOnce(new Error('CSV download failed'));
   await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
   await user.click(await screen.findByRole('menuitem', { name: strings.EXPORT_CSV }));
@@ -280,6 +286,7 @@ it('opens another print dialog for a revised selection when the first preview is
   const achievement = 'Restored the upper watershed';
   const report = buildAcceleratorReport({
     projectId: project.id,
+    status: 'Approved',
     achievements: [achievement],
     projectIndicators: [
       buildReportIndicator({ name: 'Restoration', status: 'On-Track' }),
@@ -316,14 +323,18 @@ it('opens another print dialog for a revised selection when the first preview is
     await user.click(screen.getByRole('button', { name: strings.PRINT_REPORT }));
     await waitFor(() => expect(first.print).toHaveBeenCalled());
     expect(first.document.body.textContent).toContain(achievement);
+    expect(first.document.body.textContent).toContain(strings.APPROVED);
     expect(first.document.body.textContent).toContain('1 At Risk');
 
-    await selectWhatToExport(user);
     await user.click(screen.getByRole('checkbox', { name: strings.ACHIEVEMENTS }));
+    await user.click(screen.getByRole('checkbox', { name: strings.STATUS }));
     await user.click(screen.getByRole('checkbox', { name: 'Training' }));
+    await user.click(screen.getByRole('button', { name: strings.EXPORT_CSV }));
+    expect(screen.getByRole('checkbox', { name: 'Training' })).not.toBeChecked();
     await user.click(screen.getByRole('button', { name: strings.PRINT_REPORT }));
     await waitFor(() => expect(revised.print).toHaveBeenCalled());
     expect(revised.document.body.textContent).not.toContain(achievement);
+    expect(revised.document.body.textContent).not.toContain(strings.APPROVED);
     expect(revised.document.body.textContent).toContain('0 At Risk');
 
     await user.click(screen.getByRole('tab', { name: strings.TARGETS }));

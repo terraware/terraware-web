@@ -15,9 +15,8 @@ export const ReportExportContext = createContext<
   | undefined
 >(undefined);
 
-export const reportExportUncheckedSx = {
-  '&:has(.report-export-unchecked)': { opacity: 0.45, transition: 'opacity 150ms' },
-};
+export const reportExportDimmedSx = { opacity: 0.45, transition: 'opacity 150ms' };
+export const reportExportUncheckedSx = { '&:has(.report-export-unchecked)': reportExportDimmedSx };
 
 type ReportExportCheckboxProps = { children: ReactNode } & (
   { section: ReportExportSection; indicatorKey?: never } | { indicatorKey: string; section?: never }

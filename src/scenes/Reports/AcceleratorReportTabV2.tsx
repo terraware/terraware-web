@@ -16,6 +16,7 @@ import ReportDropdown, { ReportOption } from 'src/components/AcceleratorReports/
 import ReportEmptyState from 'src/components/AcceleratorReports/ReportEmptyState';
 import { ReportExportBanner } from 'src/components/AcceleratorReports/ReportExportSelectionControls';
 import ReportMessages from 'src/components/AcceleratorReports/ReportMessages';
+import ReportStatusExportRow from 'src/components/AcceleratorReports/ReportStatusExportRow';
 import { getReportName } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
@@ -120,6 +121,10 @@ const AcceleratorReportTabV2 = ({
           {exportActions && <ReportExportBanner onSelectAll={onSelectAll} onClearAll={onClearAll} />}
 
           {resolvedReportId !== undefined && <ReportMessages reportId={resolvedReportId} />}
+
+          {exportActions && selectedReport && (
+            <ReportStatusExportRow status={selectedReport.status} nonPartner={nonPartner} />
+          )}
 
           <ProjectHealthBar reportId={resolvedReportId} />
 

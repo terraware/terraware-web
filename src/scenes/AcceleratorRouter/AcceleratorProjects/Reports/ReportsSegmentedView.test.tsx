@@ -60,9 +60,15 @@ it('selects and exports only checked report sections with Console attribution', 
   );
 
   await screen.findByText('Keep this highlight');
+  const editComments = { name: `${strings.EDIT}: ${strings.INTERNAL_COMMENTS}` };
+  expect(screen.getByRole('button', editComments)).toBeEnabled();
   await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
   await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
+  expect(screen.queryByRole('button', editComments)).not.toBeInTheDocument();
+  expect(screen.getByText('Sensitive comment')).toBeVisible();
   expect(screen.queryByRole('checkbox', { name: strings.INTERNAL_COMMENTS })).not.toBeInTheDocument();
+  expect(screen.getByRole('checkbox', { name: strings.STATUS })).toBeChecked();
+  expect(screen.getByText(strings.NOT_SUBMITTED, { exact: true })).toBeVisible();
   expect(screen.getByRole('checkbox', { name: 'Trees Planted' })).toBeChecked();
   const context = {
     location: 'console',
@@ -79,15 +85,22 @@ it('selects and exports only checked report sections with Console attribution', 
   await waitFor(() => expect(store.getState().snackbar.snackbars.toast?.msg).toBe(strings.GENERIC_ERROR));
   expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.REPORT_DOWNLOADED, expect.anything());
 
-  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
-  await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
-  await user.click(screen.getByRole('checkbox', { name: strings.HIGHLIGHTS }));
+  expect(screen.getByRole('checkbox', { name: strings.HIGHLIGHTS })).not.toBeChecked();
   await user.click(screen.getByRole('button', { name: strings.EXPORT_CSV }));
   await waitFor(() =>
     expect(track).toHaveBeenCalledWith(
       MIXPANEL_EVENTS.REPORT_DOWNLOADED,
-      expect.objectContaining({ ...context, export_type: 'selected', format: 'csv', sections_included: ['Progress'] })
+      expect.objectContaining({
+        ...context,
+        export_type: 'selected',
+        format: 'csv',
+        sections_included: ['status', 'Progress'],
+      })
     )
   );
+  expect(screen.getByRole('checkbox', { name: strings.HIGHLIGHTS })).not.toBeChecked();
+  expect(screen.queryByRole('button', editComments)).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: strings.CANCEL }));
   expect(screen.queryByRole('checkbox', { name: strings.HIGHLIGHTS })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', editComments)).toBeEnabled();
 });

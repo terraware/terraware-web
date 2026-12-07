@@ -91,7 +91,17 @@ describe('makeReportCsvRows', () => {
       })
     );
 
-    expect(fieldsOf(rows)).toEqual(['report', 'startDate', 'endDate', 'status', 'highlights']);
+    expect(fieldsOf(rows)).toEqual(['report', 'startDate', 'endDate', 'highlights']);
+  });
+
+  test('includes the report-level status when it is the only section selected', () => {
+    const rows = makeReportCsvRows(
+      params('console', {
+        selection: { sections: new Set(['status']), indicatorKeys: new Set() },
+      })
+    );
+
+    expect(fieldsOf(rows)).toEqual(['report', 'startDate', 'endDate', 'status']);
   });
 
   test('omits the review fields a funder never sees, even from a working report', () => {

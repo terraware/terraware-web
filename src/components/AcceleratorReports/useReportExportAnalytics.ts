@@ -10,6 +10,7 @@ import { User } from 'src/types/User';
 import { ReportExportSection, ReportExportSelection } from './reportExportSelection';
 
 const sectionNames: Record<ReportExportSection, string> = {
+  status: 'status',
   projectHealth: 'Project Health',
   highlights: 'Highlights',
   progress: 'Progress',
