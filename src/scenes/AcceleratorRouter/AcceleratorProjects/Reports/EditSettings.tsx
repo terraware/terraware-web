@@ -13,6 +13,7 @@ import { useLocalization } from 'src/providers';
 import {
   ExistingAcceleratorReportConfigPayload,
   useCreateAcceleratorReportConfigMutation,
+  useListAcceleratorReportsQuery,
   useUpdateProjectAcceleratorReportConfigMutation,
 } from 'src/queries/generated/acceleratorReports';
 import { NewAcceleratorReportConfig } from 'src/types/AcceleratorReport';
@@ -45,6 +46,10 @@ export default function EditSettings({
   const snackbar = useSnackbar();
   const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
   const [updateReportConfig, updateResult] = useUpdateProjectAcceleratorReportConfigMutation();
+  const { currentData: reportsData } = useListAcceleratorReportsQuery(
+    { projectId, includeFuture: true },
+    { skip: !config }
+  );
   const isSaving = createResult.isLoading || updateResult.isLoading;
   const markSubmitted = useTrackModalAbandonment('report_settings_edit', true);
   const trackEvent = useTrackEvent();
@@ -132,16 +137,28 @@ export default function EditSettings({
 
   const { reportingStartDate, reportingEndDate } = newConfig;
   const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
-  const minEndDate = startDate?.plus({ days: 1 }).toISODate();
+  const lastSubmittedEndDate = reportsData?.reports.reduce(
+    (latest, report) =>
+      (report.status === 'Submitted' || report.status === 'Approved') && report.endDate > latest
+        ? report.endDate
+        : latest,
+    ''
+  );
+  const minEndDate = startDate?.plus({ days: 1 }).toISODate() ?? undefined;
+  const pickerMinEndDate =
+    lastSubmittedEndDate && (!minEndDate || lastSubmittedEndDate > minEndDate) ? lastSubmittedEndDate : minEndDate;
   const maxEndDate = startDate?.plus({ years: 100 }).toISODate();
   const endDateBeforeOrEqualToStart =
     !!reportingStartDate && !!reportingEndDate && reportingEndDate <= reportingStartDate;
   const endDateTooLate = !!maxEndDate && !!reportingEndDate && reportingEndDate > maxEndDate;
-  const endDateError = endDateBeforeOrEqualToStart
-    ? strings.END_DATE_ERROR
-    : endDateTooLate
-      ? strings.REPORTING_END_DATE_TOO_LATE
-      : undefined;
+  const endDateError =
+    lastSubmittedEndDate && reportingEndDate && reportingEndDate < lastSubmittedEndDate
+      ? strings.formatString(strings.END_DATE_CANT_BE_BEFORE_SUBMITTED, lastSubmittedEndDate).toString()
+      : endDateBeforeOrEqualToStart
+        ? strings.END_DATE_ERROR
+        : endDateTooLate
+          ? strings.REPORTING_END_DATE_TOO_LATE
+          : undefined;
 
   return (
     <DialogBox
@@ -195,7 +212,7 @@ export default function EditSettings({
                 aria-label={strings.END_DATE_REQUIRED}
                 onDateChange={onDateChangeCallback('reportingEndDate')}
                 value={newConfig.reportingEndDate}
-                minDate={minEndDate}
+                minDate={pickerMinEndDate}
                 maxDate={maxEndDate}
                 errorText={endDateError ?? dateError}
               />

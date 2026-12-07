@@ -751,6 +751,7 @@ EMPTY_BATCH,Lote vacío,585f2912
 EMPTY_BATCHES_AFTER_WITHDRAW,"Uno o más lotes ahora están vacíos y no aparecerán en las tablas de lotes. Para ver los lotes vacíos, seleccione la vista ""Incluir lotes vacíos"".",bd614ed0
 END,Fin,43bef655
 END_DATE,Fecha de finalización,bfc71620
+END_DATE_CANT_BE_BEFORE_SUBMITTED,"La fecha de finalización no puede ser anterior a {0}, porque ya se han enviado informes hasta esa fecha.",0b1891e2
 END_DATE_ERROR,La fecha de finalización debe ser posterior a la fecha de inicio,055a3a36
 END_DATE_MUST_BE_AFTER_START_DATE,La fecha de finalización debe ser posterior a la fecha de inicio.,e7ccc359
 END_DATE_REQUIRED,Fecha de finalización *,aaf37070

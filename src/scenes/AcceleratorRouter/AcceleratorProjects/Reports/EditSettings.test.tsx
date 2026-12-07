@@ -6,7 +6,7 @@ import { HttpResponse, http } from 'msw/http';
 
 import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
 import strings from 'src/strings';
-import { mockGet, renderWithProviders, server } from 'src/test-utils';
+import { buildAcceleratorReport, mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import EditSettings from './EditSettings';
 
@@ -15,6 +15,7 @@ rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
 
 it('allows exactly 100 reporting years and blocks later end dates', async () => {
   mockGet('/build-version.txt');
+  mockGet('/api/v1/accelerator/projects/7/reports', { reports: [] });
   const config = {
     configId: 1,
     projectId: 7,
@@ -39,9 +40,49 @@ it('allows exactly 100 reporting years and blocks later end dates', async () => 
   expect(save).toBeDisabled();
 });
 
+it('blocks dates before the latest submitted report end date but allows that date', async () => {
+  mockGet('/build-version.txt');
+  mockGet('/api/v1/accelerator/projects/7/reports', {
+    reports: [
+      buildAcceleratorReport({ id: 1, status: 'Approved', endDate: '2026-06-30' }),
+      buildAcceleratorReport({ id: 2, status: 'Submitted', endDate: '2026-09-30' }),
+      buildAcceleratorReport({ id: 3, status: 'Not Submitted', endDate: '2026-12-31' }),
+      buildAcceleratorReport({ id: 4, status: 'Not Needed', endDate: '2027-03-31' }),
+    ],
+  });
+  const config = {
+    configId: 1,
+    projectId: 7,
+    reportingStartDate: '2026-01-01',
+    reportingEndDate: '2026-12-31',
+  };
+  const { user } = renderWithProviders(<EditSettings projectId={7} config={config} onClose={rs.fn()} />);
+  const save = screen.getByRole('button', { name: strings.SAVE });
+  await user.click(screen.getByRole('textbox', { name: strings.END_DATE_REQUIRED }));
+  await user.keyboard('{Control>}a{/Control}');
+  await user.paste('2026-09-29');
+  await user.tab();
+
+  expect(
+    await screen.findByText(
+      "End date can't be before 2026-09-30, because reports up to that date have already been submitted."
+    )
+  ).toBeVisible();
+  expect(save).toBeDisabled();
+
+  await user.click(screen.getByRole('button', { name: /Choose date, selected date is Sep 29/ }));
+  expect(screen.getByRole('gridcell', { name: '29' })).toBeDisabled();
+  await user.click(screen.getByRole('gridcell', { name: '30' }));
+
+  expect(save).toBeEnabled();
+  await user.click(save);
+  expect(screen.getByText(strings.CHANGE_REPORT_DATES_WARNING)).toBeVisible();
+});
+
 it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (%s)', async (mode) => {
   mixpanel.track.mockClear();
   mockGet('/build-version.txt');
+  mockGet('/api/v1/accelerator/projects/7/reports', { reports: [] });
   const url = '/api/v1/accelerator/projects/7/reports/configs';
   const config = {
     configId: 1,

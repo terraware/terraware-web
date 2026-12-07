@@ -750,6 +750,7 @@ EMPTY_BATCH,Lot vide,585f2912
 EMPTY_BATCHES_AFTER_WITHDRAW,"Un ou plusieurs lots sont maintenant vides et n’apparaîtront plus dans les tableaux des lots. Pour voir les lots vides, sélectionnez l’affichage « Inclure les lots vides ».",bd614ed0
 END,Fin,43bef655
 END_DATE,Date de fin,bfc71620
+END_DATE_CANT_BE_BEFORE_SUBMITTED,"La date de fin ne peut pas être antérieure au {0}, car des rapports jusqu'à cette date ont déjà été soumis.",0b1891e2
 END_DATE_ERROR,La date de fin doit être postérieure à la date de début,055a3a36
 END_DATE_MUST_BE_AFTER_START_DATE,La date de fin doit être postérieure à la date de début.,e7ccc359
 END_DATE_REQUIRED,Date de fin *,aaf37070
