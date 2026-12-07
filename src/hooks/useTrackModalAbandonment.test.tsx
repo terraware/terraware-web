@@ -21,8 +21,8 @@ const advanceClock = (ms: number) => rs.mocked(Date.now).mockReturnValue(START +
 
 const markSubmittedRef: { current?: () => void } = {};
 
-const Probe = ({ isOpen }: { isOpen: boolean }) => {
-  markSubmittedRef.current = useTrackModalAbandonment(MODAL_NAME, isOpen);
+const Probe = ({ isOpen, modalName = MODAL_NAME }: { isOpen: boolean; modalName?: string }) => {
+  markSubmittedRef.current = useTrackModalAbandonment(modalName, isOpen);
   return null;
 };
 
@@ -54,12 +54,12 @@ describe('useTrackModalAbandonment', () => {
     ]);
   });
 
-  it('reports an abandonment with the opening page area when the modal is closed without submitting', () => {
+  it('reports an abandonment with the opening name and page area when the modal closes without submitting', () => {
     window.history.pushState({}, '', '/species');
     const { rerender } = renderWithProviders(<Probe isOpen />);
 
     advanceClock(3000);
-    rerender(<Probe isOpen={false} />);
+    rerender(<Probe isOpen={false} modalName='different_modal' />);
 
     expect(trackedEvents(MIXPANEL_EVENTS.MODAL_ABANDONED)).toEqual([
       expect.objectContaining({ modal_name: MODAL_NAME, time_open_seconds: 3, product_area: 'Species' }),

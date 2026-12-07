@@ -3870,10 +3870,17 @@
   resolved "https://registry.yarnpkg.com/@swc/helpers/-/helpers-0.5.24.tgz#b1a41a35fcfb1413564981be1bab04b46168961b"
   integrity sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==
 
-"@tanstack/match-sorter-utils@8.19.4", "@tanstack/match-sorter-utils@^8.19.4":
+"@tanstack/match-sorter-utils@8.19.4":
   version "8.19.4"
   resolved "https://registry.yarnpkg.com/@tanstack/match-sorter-utils/-/match-sorter-utils-8.19.4.tgz#dacf772b5d94f4684f10dbeb2518cf72dccab8a5"
   integrity sha512-Wo1iKt2b9OT7d+YGhvEPD3DXvPv2etTusIMhMUoG7fbhmxcXCtIjJDEygy91Y2JFlwGyjqiBPRozme7UD8hoqg==
+  dependencies:
+    remove-accents "0.5.0"
+
+"@tanstack/match-sorter-utils@^9.2.6":
+  version "9.2.6"
+  resolved "https://registry.yarnpkg.com/@tanstack/match-sorter-utils/-/match-sorter-utils-9.2.6.tgz#a16c9e695111c3659805c1b278a7f205233dbe6e"
+  integrity sha512-DIpUSOhPfQ7u/qfUi/Wgm0wBO56MyBYXGvnlI0NcauDRPqdBUlAZZjW2Dxm92m+k1UWVhKw8YJ4f47+75Aujyw==
   dependencies:
     remove-accents "0.5.0"
 
@@ -3929,16 +3936,16 @@
   resolved "https://registry.yarnpkg.com/@tanstack/virtual-core/-/virtual-core-3.11.2.tgz#00409e743ac4eea9afe5b7708594d5fcebb00212"
   integrity sha512-vTtpNt7mKCiZ1pwU9hfKPhpdVO2sVzFQsxoVBGtOSHxlrRRzYr8iQ2TlwbAcRYCcEiZ9ECAM8kBzH0v2+VzfKw==
 
-"@terraware/web-components@5.3.4":
-  version "5.3.4"
-  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.3.4.tgz#46d13c82612b7be3c3660f0494e4e9ea198fa87e"
-  integrity sha512-vS4eMe80f7SPwX6CbQugJS3x92ujG16msVX9GbTzidfJZw1tt3wrKbeHbSFIr+XFrOJeVBli+VsCmS8xLFO9+w==
+"@terraware/web-components@5.3.7":
+  version "5.3.7"
+  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.3.7.tgz#116c290e383c76ebd1f41548c6c802c105bb17a5"
+  integrity sha512-vCzpZwu+5An5GtmBt0lSvzUIbDdJBLZd1/OAeYJ44FZ92xYizQW4ZbZFqGXpdQCgS31RZOmQ8CcnYym192Hyiw==
   dependencies:
     "@dnd-kit/core" "^6.0.7"
     "@dnd-kit/sortable" "^10.0.0"
     "@mui/lab" "^7.0.1-beta.25"
     "@playcanvas/react" "0.11.7"
-    "@tanstack/match-sorter-utils" "^8.19.4"
+    "@tanstack/match-sorter-utils" "^9.2.6"
     "@tanstack/react-table" "^9.3.1"
     classnames "^2.3.2"
     csv-parse "^7.0.0"
@@ -3946,9 +3953,9 @@
     geojson "^0.5.0"
     highlight-words "2.1.1"
     luxon "^3.3.0"
-    marked "^18.2.1"
+    marked "^18.3.0"
     material-react-table "^3.2.1"
-    playcanvas "2.24.2"
+    playcanvas "2.24.3"
     prettier "^3.10.1"
     react-intersection-observer "^11.0.0"
     react-responsive "^10.0.0"
@@ -8720,10 +8727,10 @@ mapbox-gl@*, mapbox-gl@^3.36.0:
   resolved "https://registry.npmjs.org/mapbox-gl/-/mapbox-gl-3.36.0.tgz#46dd6852d05fe2fa66ef81ff2622f9cc87f0bf8b"
   integrity sha512-hW22K2W+rMsxf2Xbs0RjgpDSC5mmQ2QRQGOVIsEff37wL9g7W0X3aIIPeVAWV/QEbOm/haxTv0mJW+SMDMa+Pw==
 
-marked@^18.2.1:
-  version "18.2.1"
-  resolved "https://registry.yarnpkg.com/marked/-/marked-18.2.1.tgz#636e42a4418333a26356285033dec8b344487f48"
-  integrity sha512-ii4bxCTCqqwpT86XZWgJNs+ZnAIZksmLGYMViWA7PDIXYIeNo1x6cDdX3JOip9NM/cI6p8z57FxliACboTruMA==
+marked@^18.3.0:
+  version "18.4.0"
+  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.0.tgz#047aea549843281a505590b22c2bb5c8ffdda43b"
+  integrity sha512-evbvoaiBPFO2lk2kSkIbrwjPMuX/HjKyefPdZbtwccsJWY91xlLF/SzB5hRsAOwStztmKC09i+IGsUcTYMt//A==
 
 matchmediaquery@^0.4.2:
   version "0.4.2"
@@ -9616,10 +9623,10 @@ pkg-dir@^4.1.0, pkg-dir@^4.2.0:
   dependencies:
     find-up "^4.0.0"
 
-playcanvas@2.24.2:
-  version "2.24.2"
-  resolved "https://registry.yarnpkg.com/playcanvas/-/playcanvas-2.24.2.tgz#174cfdd5303e82139dcefa5410c2aa15ad82fe9a"
-  integrity sha512-kkd+Ru3pGfYAQ72dP+jogR3wZlA9etFb4u4z+f56hsPrwDLi1SepwOL//1ikoJhqlWS49gW7aUi5Un7C+alI0g==
+playcanvas@2.24.3:
+  version "2.24.3"
+  resolved "https://registry.yarnpkg.com/playcanvas/-/playcanvas-2.24.3.tgz#6be2db1b9ea09827d106d964764007b938f691e1"
+  integrity sha512-ai+kWEg3ERFk4ktSmPe/bN+fBb0PObWp1rZI1dixaDbv1NxP6SkwHKVHn9YoKNBNxCJqYs1DCpAicO+HAQ904A==
   dependencies:
     "@types/webxr" "^0.5.24"
     "@webgpu/types" "^0.1.70"

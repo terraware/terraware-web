@@ -55,7 +55,7 @@ export default function ScheduleObservation(): JSX.Element {
   const onSave = useCallback(
     (data: ScheduleObservationRequestPayload, context: ScheduleObservationContext) => {
       scheduleContext.current = context;
-      void schedule({ ...data, assignPlots: true });
+      void schedule(data);
     },
     [schedule]
   );

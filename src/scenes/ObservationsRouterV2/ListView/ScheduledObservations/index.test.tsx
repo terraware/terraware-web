@@ -7,12 +7,14 @@ import { DateTime } from 'luxon';
 
 import { ALL_PLANTING_SITES } from 'src/hooks/useStickyPlantingSiteId';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import AbandonObservationModalProvider from 'src/scenes/ObservationsRouterV2/Abandon';
 import ScheduledObservationsMenu, {
   ScheduledObservationsButton,
   type ScheduledObservationsMenuHandle,
 } from 'src/scenes/ObservationsRouterV2/ListView/ScheduledObservations';
 import strings from 'src/strings';
 import { buildObservation, buildUser, captureRequests, mockError, mockGet, renderWithProviders } from 'src/test-utils';
+import { PlantingSite } from 'src/types/Tracking';
 
 const { trackEvent } = rs.hoisted(() => ({ trackEvent: rs.fn() }));
 rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => trackEvent }));
@@ -74,13 +76,15 @@ const MORE_OVERDUE = [10, 11].map((id) =>
 );
 
 const rescheduleUrl = (id: number) => `/api/v1/tracking/observations/${id}`;
+const PLANTING_SITES = [{ id: 1 }, { id: 2 }];
 
 type MenuWithButtonProps = {
   canReschedule: boolean;
   menuRef: React.RefObject<ScheduledObservationsMenuHandle | null>;
+  plantingSites: Pick<PlantingSite, 'id' | 'timeZone'>[];
 };
 
-const MenuWithButton = ({ canReschedule, menuRef }: MenuWithButtonProps) => {
+const MenuWithButton = ({ canReschedule, menuRef, plantingSites }: MenuWithButtonProps) => {
   const [flyoutOpen, setFlyoutOpen] = useState(false);
   const open = useCallback(() => menuRef.current?.open(), [menuRef]);
 
@@ -91,19 +95,30 @@ const MenuWithButton = ({ canReschedule, menuRef }: MenuWithButtonProps) => {
         canReschedule={canReschedule}
         onFlyoutOpenChange={setFlyoutOpen}
         plantingSiteId={ALL_PLANTING_SITES}
+        plantingSites={plantingSites}
         ref={menuRef}
       />
     </>
   );
 };
 
-const renderMenu = (canReschedule = true, observations = [SECOND, FIRST]) => {
+const renderMenu = (
+  canReschedule = true,
+  observations = [SECOND, FIRST],
+  plantingSites: MenuWithButtonProps['plantingSites'] = PLANTING_SITES
+) => {
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/tracking/observations', { observations });
 
   return renderWithProviders(
-    <MenuWithButton canReschedule={canReschedule} menuRef={createRef<ScheduledObservationsMenuHandle>()} />
+    <AbandonObservationModalProvider>
+      <MenuWithButton
+        canReschedule={canReschedule}
+        menuRef={createRef<ScheduledObservationsMenuHandle>()}
+        plantingSites={plantingSites}
+      />
+    </AbandonObservationModalProvider>
   );
 };
 
@@ -149,6 +164,26 @@ describe('ScheduledObservationsMenu rescheduling', () => {
     expect(screen.getByLabelText(strings.END_DATE)).toHaveValue(FIRST.endDate);
   });
 
+  it('only lets users pick an end date from the next day through two calendar months after the start', async () => {
+    const start = DateTime.now().plus({ months: 1 }).set({ day: 15 });
+    const { user } = renderMenu(true, [
+      { ...FIRST, startDate: start.toISODate()!, endDate: start.set({ day: 16 }).toISODate()! },
+    ]);
+
+    await openFlyout(user);
+    await startRescheduling(user);
+    await user.click(screen.getAllByRole('button', { name: /^Choose date/ })[1]);
+
+    expect(await screen.findByRole('gridcell', { name: '15' })).toBeDisabled();
+    expect(screen.getByRole('gridcell', { name: '16' })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+
+    await waitFor(() => expect(screen.getByRole('gridcell', { name: '16' })).toBeDisabled());
+    expect(screen.getByRole('gridcell', { name: '15' })).toBeEnabled();
+  });
+
   it('moves the observation to the new dates and closes the form', async () => {
     const requests = captureRequests('put', rescheduleUrl(FIRST.id));
     const { store, user } = renderMenu();
@@ -168,10 +203,31 @@ describe('ScheduledObservationsMenu rescheduling', () => {
   });
 
   it.each([
-    { label: 'more than two months long', startDays: 10, endDays: 80 },
-    { label: 'ending before it starts', startDays: 10, endDays: 5 },
-    { label: 'starting more than a year out', startDays: 370, endDays: 380 },
-  ])('refuses an observation $label', async ({ startDays, endDays }) => {
+    {
+      label: 'more than two months long',
+      startDays: 10,
+      endDays: 80,
+      message: () => strings.OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,
+    },
+    {
+      label: 'ending before it starts',
+      startDays: 10,
+      endDays: 5,
+      message: () => strings.END_DATE_MUST_BE_AFTER_START_DATE,
+    },
+    {
+      label: 'starting more than a year out',
+      startDays: 370,
+      endDays: 380,
+      message: () => strings.START_DATE_MUST_BE_WITHIN_1_YEAR_OF_TODAY,
+    },
+    {
+      label: 'starting in the past',
+      startDays: -1,
+      endDays: 10,
+      message: () => strings.START_DATE_CANT_BE_IN_THE_PAST,
+    },
+  ])('explains why it refuses an observation $label', async ({ startDays, endDays, message }) => {
     const requests = captureRequests('put', rescheduleUrl(FIRST.id));
     const { user } = renderMenu();
 
@@ -181,8 +237,31 @@ describe('ScheduledObservationsMenu rescheduling', () => {
     await enterDate(user, strings.END_DATE, isoDaysFromNow(endDays));
     await save(user);
 
-    expect(await screen.findByText(strings.INVALID_DATE)).toBeInTheDocument();
+    expect(await screen.findByText(message())).toBeInTheDocument();
     expect(requests).toHaveLength(0);
+  });
+
+  it('refuses to reschedule to browser today when the planting site is already on the next day', async () => {
+    const now = rs.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-01-10T02:00:00Z'));
+    try {
+      const requests = captureRequests('put', rescheduleUrl(FIRST.id));
+      const { user } = renderMenu(
+        true,
+        [{ ...FIRST, startDate: '2027-01-15', endDate: '2027-02-01' }],
+        [{ id: FIRST.plantingSiteId, timeZone: 'Asia/Tokyo' }]
+      );
+
+      await openFlyout(user);
+      await startRescheduling(user);
+      expect(screen.getByText('Time zone: Asia/Tokyo')).toBeInTheDocument();
+      await enterDate(user, strings.START_DATE, '2027-01-09');
+      await save(user);
+
+      expect(await screen.findByText(strings.START_DATE_CANT_BE_IN_THE_PAST)).toBeInTheDocument();
+      expect(requests).toHaveLength(0);
+    } finally {
+      now.mockRestore();
+    }
   });
 
   it('keeps the form open and reports the failure when rescheduling fails', async () => {
@@ -313,7 +392,11 @@ describe('ScheduledObservationsMenu sections', () => {
     mockGet('/api/v1/users/me', { user: profile });
     mockGet('/api/v1/tracking/observations', { observations: [FIRST, endingSoon] });
     const { user } = renderWithProviders(
-      <MenuWithButton canReschedule menuRef={createRef<ScheduledObservationsMenuHandle>()} />,
+      <MenuWithButton
+        canReschedule
+        menuRef={createRef<ScheduledObservationsMenuHandle>()}
+        plantingSites={PLANTING_SITES}
+      />,
       {
         currentUser: { user: profile },
         localization: { supportedTimeZones: [{ id: timeZone, longName: 'Line Islands Time' }] },
@@ -337,9 +420,11 @@ describe('ScheduledObservationsMenu sections', () => {
   });
 
   it('lists every observation in a section when the user asks to view them all', async () => {
+    mockGet(rescheduleUrl(OVERDUE_MONTHS.id), { observation: OVERDUE_MONTHS });
     const { user } = renderMenu(true, ALL);
 
     await openFlyout(user);
+    await user.click(section(strings.UPCOMING));
     await user.click(section(strings.OVERDUE));
     expect(screen.queryByText('Overdue Site 10')).not.toBeInTheDocument();
 
@@ -348,33 +433,86 @@ describe('ScheduledObservationsMenu sections', () => {
     expect(await screen.findByText('Overdue Site 10')).toBeInTheDocument();
     expect(screen.getByText('Overdue Site 11')).toBeInTheDocument();
     expect(screen.getByText(OVERDUE_DAYS.plantingSiteName)).toBeInTheDocument();
+    const reschedule = screen.getAllByRole('button', { name: strings.RESCHEDULE })[0];
+    expect(reschedule).toBeEnabled();
+    await user.click(reschedule);
+    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(OVERDUE_MONTHS.startDate);
+    await user.click(screen.getByRole('button', { name: strings.CANCEL }));
+
+    await user.click(screen.getAllByRole('button', { name: strings.END_OBSERVATION })[0]);
+    const dialog = await screen.findByRole('dialog', { name: strings.END_OBSERVATION });
+    expect(within(dialog).getByRole('button', { name: strings.END_OBSERVATION })).toBeInTheDocument();
   });
 
-  it('reschedules an overdue observation', async () => {
-    const requests = captureRequests('put', rescheduleUrl(OVERDUE_MONTHS.id));
-    const { user } = renderMenu(true, ALL);
+  it.each([
+    {
+      observation: FIRST,
+      label: 'deleting an upcoming observation',
+      title: () => strings.DELETE_OBSERVATION,
+      details: () => /hasn't started yet/,
+      success: /has been deleted/,
+      sectionName: () => strings.UPCOMING,
+    },
+    {
+      observation: IN_PROGRESS,
+      label: 'ending an observation with no completed plots',
+      title: () => strings.END_OBSERVATION,
+      details: () => strings.END_OBSERVATION_NO_COMPLETED_PLOTS,
+      success: /has been deleted/,
+      sectionName: () => strings.IN_PROGRESS,
+    },
+    {
+      observation: PARTLY_OBSERVED,
+      label: 'ending an observation with completed plots',
+      title: () => strings.END_OBSERVATION,
+      details: () => '1 of 3 plots have been completed.',
+      success: /has been ended/,
+      sectionName: () => strings.IN_PROGRESS,
+    },
+  ])(
+    'asks a user who cannot reschedule to confirm $label',
+    async ({ observation, title, details, success, sectionName }) => {
+      const abandonUrl = `${rescheduleUrl(observation.id)}/abandon`;
+      const requests = captureRequests('post', abandonUrl);
+      mockGet(rescheduleUrl(observation.id), { observation });
+      const { store, user } = renderMenu(false, observation === FIRST ? [FIRST] : [FIRST, observation]);
 
-    await openFlyout(user);
-    await user.click(section(strings.UPCOMING));
-    await user.click(section(strings.OVERDUE));
-    await startRescheduling(user);
-    await enterDate(user, strings.START_DATE, isoDaysFromNow(5));
-    await enterDate(user, strings.END_DATE, isoDaysFromNow(20));
-    await save(user);
+      await openFlyout(user);
+      if (sectionName() !== strings.UPCOMING) {
+        await user.click(section(sectionName()));
+      }
+      await user.click(screen.getByRole('button', { name: title() }));
+      const dialog = await screen.findByRole('dialog', { name: title() });
+      expect(dialog).toHaveTextContent(observation.plantingSiteName);
+      expect(dialog).toHaveTextContent(strings.PLANT_MONITORING);
+      expect(dialog).toHaveTextContent(/\d\s*[–-]\s*\w*\s*\d/);
+      expect(dialog).toHaveTextContent(details());
+      if (observation.state !== 'Upcoming') {
+        expect(within(dialog).getByText(details(), { exact: false })).not.toHaveTextContent(
+          observation.plantingSiteName
+        );
+      }
+      expect(requests).toHaveLength(0);
 
-    await waitFor(() => expect(requests).toHaveLength(1));
-    expect(await requests[0].json()).toEqual({ endDate: isoDaysFromNow(20), startDate: isoDaysFromNow(5) });
-  });
+      await user.click(within(dialog).getByRole('button', { name: title() }));
+      await waitFor(() => expect(requests).toHaveLength(1));
+      await waitFor(() =>
+        expect(store.getState().snackbar.snackbars.toast).toMatchObject({
+          msg: expect.stringMatching(success),
+          priority: 'success',
+        })
+      );
+      expect(store.getState().snackbar.snackbars.toast?.msg).toContain(observation.plantingSiteName);
+    }
+  );
 
   it('cancels rescheduling when the section holding the observation is collapsed', async () => {
     const { user } = renderMenu(true, ALL);
 
     await openFlyout(user);
-    await user.click(section(strings.UPCOMING));
-    await user.click(section(strings.IN_PROGRESS));
     await startRescheduling(user);
-    await user.click(section(strings.IN_PROGRESS));
-    await user.click(section(strings.IN_PROGRESS));
+    await user.click(section(strings.UPCOMING));
+    await user.click(section(strings.UPCOMING));
 
     expect(screen.queryByLabelText(strings.START_DATE)).not.toBeInTheDocument();
   });
@@ -389,7 +527,7 @@ describe('ScheduledObservationsMenu sections', () => {
     expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(FIRST.startDate);
   });
 
-  it('does not offer rescheduling once plots have been observed', async () => {
+  it('allows rescheduling in-progress observations until a plot has been completed', async () => {
     const { user } = renderMenu(true, [FIRST, IN_PROGRESS, PARTLY_OBSERVED]);
 
     await openFlyout(user);
@@ -397,7 +535,30 @@ describe('ScheduledObservationsMenu sections', () => {
     await user.click(section(strings.IN_PROGRESS));
 
     expect(screen.getByText(PARTLY_OBSERVED.plantingSiteName)).toBeInTheDocument();
-    expect(screen.getAllByText(strings.RESCHEDULE)).toHaveLength(1);
+    const [reschedule, disabledReschedule] = screen.getAllByRole('button', { name: strings.RESCHEDULE });
+    expect(disabledReschedule).toBeDisabled();
+
+    await user.hover(disabledReschedule.parentElement!);
+    expect(
+      await screen.findByRole('tooltip', { name: strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA })
+    ).toBeVisible();
+    await user.unhover(disabledReschedule.parentElement!);
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('tooltip', { name: strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA })
+      ).not.toBeInTheDocument()
+    );
+
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole('button', { name: strings.MORE_INFO })).toHaveFocus();
+    expect(
+      await screen.findByRole('tooltip', { name: strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA })
+    ).toBeVisible();
+
+    await user.click(reschedule);
+    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(IN_PROGRESS.startDate);
   });
 });
 

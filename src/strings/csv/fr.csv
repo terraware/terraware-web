@@ -296,10 +296,10 @@ BIODIVERSITY,Biodiversité,fa436482
 BIOMASS_MONITORING,Suivi de la biomasse,c249c88e
 BIOMASS_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP,Le nombre de plants vivants par espèce indique le nombre d'espèces d'arbres et d'arbustes observées et enregistrées comme vivantes.,cb7c376f
 BIOMASS_OBSERVATION_FILENAME_PREFIX,Observation-de-biomasse,15aec1fa
-BIOMASS_PLOT_DEAD_PLANTS_TOOLTIP,Plantes mortes correspond au nombre d’arbres et d’arbustes observés et enregistrés comme morts. Cela n’inclut pas les plantes enregistrées dans les quadrats ni d’autres espèces envahissantes ou menacées supplémentaires.,ea814e7f
-BIOMASS_PLOT_LIVE_PLANTS_TOOLTIP,Plantes vivantes correspond au nombre d’arbres et d’arbustes observés et enregistrés comme vivants. Cela n’inclut pas les plantes enregistrées dans les quadrats ni d’autres espèces envahissantes ou menacées supplémentaires.,d69a1ca7
+BIOMASS_PLOT_DEAD_PLANTS_TOOLTIP,Le nombre de plantes mortes correspond au nombre d’arbres et d’arbustes morts enregistrés comme espèces ligneuses. Les arbres à tiges multiples ne sont comptés qu’une seule fois.,4ef70cf2
+BIOMASS_PLOT_LIVE_PLANTS_TOOLTIP,Le nombre de plantes vivantes correspond au nombre d’arbres et d’arbustes vivants enregistrés comme espèces ligneuses. Les arbres à tiges multiples ne sont comptés qu’une seule fois.,2d2d58fc
 BIOMASS_PLOT_SPECIES_TOOLTIP,Espèces correspond au nombre d’espèces représentées par les arbres et arbustes observés. Cela n’inclut pas les plantes enregistrées dans les quadrats ni d’autres espèces envahissantes ou menacées supplémentaires.,f520363a
-BIOMASS_PLOT_TOTAL_PLANTS_TOOLTIP,"Plantes totales correspond au nombre total d’arbres et d’arbustes observés, y compris les arbres et arbustes vivants et morts. Cela n’inclut pas les plantes enregistrées dans les quadrats ni d’autres espèces envahissantes ou menacées supplémentaires.",d020f12c
+BIOMASS_PLOT_TOTAL_PLANTS_TOOLTIP,Le nombre total de plantes correspond au nombre d’arbres et d’arbustes vivants et morts enregistrés comme espèces ligneuses. Les arbres à tiges multiples ne sont comptés qu’une seule fois.,86776cdb
 BOLE_HEIGHT_M,Hauteur du tronc (m),c0a1fe7f
 BOTANICAL_COUNTRY,Pays botanique,7bd4e8de
 BOUNDARIES,Limites,e40b0600
@@ -337,6 +337,7 @@ CANNOT_REMOVE,Impossible de supprimer,43979d40
 CANNOT_REMOVE_MSG,"Vous ne pouvez pas vous supprimer vous-même, car il n'y a personne d'autre que vous au sein de l'organisation. Souhaitez-vous plutôt supprimer l'organisation ?",731f8780
 CANNOT_REMOVE_TF_CONTACT,Les contacts Terraformation ne peuvent pas être retirés d'une organisation.,463cd4fb
 CANNOT_SAVE_UNTIL_PAGE_IS_FULLY_LOADED,Impossible de sauvegarder tant que la page n'est pas entièrement chargée.,83f60504
+CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA,Impossible de reprogrammer car des données ont déjà été collectées pour au moins une parcelle.,09ae8ef9
 CAPTION,Légende,53faec4e
 CARBON,Carbone,f0d582f6
 CARBON_CERTIFICATIONS,Certifications carbone,7132f9e8
@@ -359,6 +360,8 @@ CHANGE_ACTIVE_GROWTH_STATUS,Modifier l'état de la croissance active,969b83ab
 CHANGE_GERMINATION_ESTABLISHMENT_STATUS,Changer l'état de germination/établissement,61f76f62
 CHANGE_HARDENING_OFF_STATUS,Modifier le statut d’acclimatation,b734dbd7
 CHANGE_HISTORY,Historique des modifications,3aa8d940
+CHANGE_REPORT_DATES,Modifier les dates du rapport ?,fa2806f5
+CHANGE_REPORT_DATES_WARNING,La modification de la date de début ou de fin peut masquer les rapports en dehors des nouvelles dates et réinitialiser les rapports complétés à Non soumis. Le contenu des rapports ne sera pas supprimé. Êtes-vous sûr de vouloir continuer ?,da2c746d
 CHANGE_SHRUB_SPECIES_MESSAGE,L’arbuste {0} sera enregistré comme {1}. Ses mesures restent inchangées.,485c4824
 CHANGE_SPECIES,Changer d'espèce,0c459473
 CHANGE_SPECIES_CONFIRMATION,Changer d'espèce ?,014eca39
@@ -535,6 +538,7 @@ DELETE_DRAFT_MESSAGE,{0} et tout ce qui a été configuré jusqu'à présent ser
 DELETE_FUNDING_ENTITY,Supprimer l’entité de financement,7d8a1f95
 DELETE_FUNDING_ENTITY_FUNDERS_MESSAGE,Tous les financeurs associés à cette entité de financement seront supprimés.,cedce711
 DELETE_FUNDING_ENTITY_MESSAGE,Vous êtes sur le point de supprimer {0}.,4a41e34f
+DELETE_OBSERVATION,Supprimer l'observation,df2339e3
 DELETE_OBSERVATION_ACTIVITY_PHOTO_MESSAGE,"Vous êtes sur le point de modifier les photos et vidéos associées à une Observation dans {0} pour {1}.
 
 Êtes-vous sûr de vouloir effectuer ces modifications ?",b9887b3e
@@ -560,6 +564,7 @@ DELETE_SPECIES,Supprimer l'espèce,b3dd3256
 DELETE_SPECIES_TARGET,Supprimer l'objectif d'espèce,bffd4971
 DELETE_SPECIES_TARGET_CONFIRM,"Vous êtes sur le point de supprimer l'espèce {0} en tant qu'objectif pour ce substrat. La quantité sera retirée de l'objectif total de plantation pour cette saison, et la pépinière sera informée afin d'ajuster les plants alloués, si nécessaire.",93b5a604
 DELETE_THIS_DRAFT,Supprimer ce brouillon ?,9ecf4292
+DELETE_UPCOMING_OBSERVATION_MESSAGE,"L'observation {0} n'a pas encore commencé. La supprimer l'enlèvera du calendrier, et cette action est irréversible.",b601f8b4
 DELETE_VIABILITY_TEST,Supprimer le test de viabilité,db53dffa
 DELETE_VIABILITY_TEST_MESSAGE,Vous vous apprêtez à supprimer le test de viabilité {0}.,ceace778
 DELETE_VIEW,Supprimer la vue,10ce4e6e
@@ -729,12 +734,13 @@ EMPTY_BATCHES_AFTER_WITHDRAW,"Un ou plusieurs lots sont maintenant vides et n’
 END,Fin,43bef655
 END_DATE,Date de fin,bfc71620
 END_DATE_ERROR,La date de fin doit être postérieure à la date de début,055a3a36
+END_DATE_MUST_BE_AFTER_START_DATE,La date de fin doit être postérieure à la date de début.,e7ccc359
 END_DATE_REQUIRED,Date de fin *,aaf37070
 END_DRYING_REMINDER,Rappel de fin de séchage,f62cf150
 END_DRYING_REMINDER_OFF,Rappel de fin de séchage désactivé,dae3f806
 END_OBSERVATION,Terminer l'observation,1492c01e
-END_OBSERVATION_MODAL_MESSAGE,Mettre fin à une observation lorsqu'il n'y a pas de parcelles observées ou partiellement observées entraînera une distorsion des données récapitulatives.,393e8747
-END_OBSERVATION_MODAL_QUESTION,Voulez-vous vraiment mettre fin prématurément à l'observation {0} ?,5b3a4dde
+END_OBSERVATION_NO_COMPLETED_PLOTS,"Aucune parcelle de cette observation n'a été complétée, donc la terminer entraînera sa suppression. Elle n'apparaîtra plus dans la liste des observations, et cette action est irréversible.",ce1138ae
+END_OBSERVATION_WITH_COMPLETED_PLOTS,"{0} sur {1} parcelles ont été complétées. Terminer cette observation maintenant la marquera comme Terminée. Ses résultats incluront uniquement les parcelles complétées, et les autres ne seront pas observées.",7fb0e424
 END_OF_PROJECT_TARGET,Objectif de fin de projet,02dc9d31
 END_TIME,Heure de fin,7c0eb9ca
 ENDS_IN_X,se termine dans {0},0627f086
@@ -1492,8 +1498,9 @@ OBSERVATION,Observation,ac4f24f0
 OBSERVATION_ACTIVITY_AUTO_CREATED_INFO,Cette activité a été créée automatiquement à partir de l'observation {0}. Les données extraites de l'observation ne peuvent pas être modifiées ici.,785c7f71
 OBSERVATION_DATA,Données d’observation,7e9f4079
 OBSERVATION_DATE,Date de l’observation,62a4f110
+OBSERVATION_DATE_RANGE_TYPE_SITE,{0} · {1} · {2},ec127d24
+OBSERVATION_DELETED_MESSAGE,L'observation {0} a été supprimée.,6bbf9e6f
 OBSERVATION_END_DATE,Date de fin de l'observation,7997df5c
-OBSERVATION_ENDED,Observation terminée,dc4f5f65
 OBSERVATION_ENDED_MESSAGE,L'observation {0} est terminée.,95cf320e
 OBSERVATION_EVENTS,Événements d'observation,564648b0
 OBSERVATION_EVENTS_TOOLTIP,Les observations antérieures apparaissent avec une opacité décroissante.,03c6ea26
@@ -1506,6 +1513,7 @@ OBSERVATION_SCHEDULED,Observation programmée !,2022ad09
 OBSERVATION_SMALL_SITE_WARNING,Vous planifiez une observation pour un site potentiellement trop petit pour l'attribution de parcelles de surveillance. Vous serez averti·e si l'attribution de parcelles de surveillance et le début de l'observation posent des problèmes. Vous pouvez également effectuer une observation ad hoc des parcelles pour ce site.,5fa79765
 OBSERVATION_START_DATE,Date de début de l'observation,b1807781
 OBSERVATIONS,Observations,8169f17c
+OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,Les observations peuvent durer jusqu'à 2 mois.,f479b21a
 OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION,"Vous aurez besoin de l’application mobile Terraware pour compléter vos observations.
 
 Scannez les codes QR avec votre appareil pour télécharger sur l’App Store ou Google Play.",13be06be
@@ -1931,7 +1939,6 @@ REASSIGNMENT_REQUEST_OBSERVATION_DELETED,Cette observation a été supprimée ca
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_ADDED,La parcelle permanente {0} a été ajoutée de façon permanente.,1ff9fe21
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_LONG_TERM,La parcelle permanente {0} a été supprimée de façon permanente.,d83a86a5
 REASSIGNMENT_REQUEST_PERMANENT_PLOT_REMOVED_TEMPORARY,La parcelle permanente {0} a été supprimée uniquement pour cette observation.,5fe6197f
-REASSIGNMENT_REQUEST_SENT,Demande de réaffectation envoyée,df60a044
 REASSIGNMENT_REQUEST_STATUS,Statut de la demande de réaffectation,f56ec4a5
 REASSIGNMENT_REQUEST_TEMPORARY_PLOT_ADDED,La parcelle temporaire {0} a été ajoutée uniquement pour cette observation.,87cebad7
 REASSIGNMENT_REQUEST_TEMPORARY_PLOT_REMOVED_LONG_TERM,La parcelle temporaire {0} a été supprimée de façon permanente.,449a68b6
@@ -2050,6 +2057,7 @@ REPORT_TOTAL_WOMEN_PAID_WORKERS_INFO,"Sur l'ensemble des travailleurs énuméré
 REPORT_VIEW_ANNUAL,Voir le rapport annuel,74f6464d
 REPORT_VIEW_QUARTERLY,Voir le rapport trimestriel,d1831026
 REPORTED_PLANTS_PER_SPECIES_CARD_TITLE,Quel est le nombre de plantes plantées par espèce ?,9a7f8419
+REPORTING_END_DATE_TOO_LATE,La date de fin de rapport ne peut pas dépasser 100 ans après la date de début.,b565bcd8
 REPORTS,Rapports,0b88c5d0
 REPORTS_PRE_SETUP_SUBTITLE,"Les rapports sont générés tous les trimestres (trois mois) afin que nous puissions examiner vos progrès. Vous pouvez soumettre des rapports au niveau de l'organisation, au niveau du projet, ou les deux.",38b98254
 REPORTS_PRE_SETUP_SUBTITLE_2,Allez dans les paramètres des rapports pour définir les rapports qui seront générés.,7008e7cc
@@ -2077,7 +2085,6 @@ RESET_BOUNDARY_SETUP,Réinitialiser la configuration des limites,ef1aee2b
 RESET_COLUMNS,Réinitialiser les colonnes,871d2d56
 RESET_INDICATOR,Réinitialiser l'indicateur,bb1f7ec8
 RESET_INDICATOR_CONFIRM,Êtes-vous sûr de vouloir réinitialiser cet indicateur ? Il sera remplacé par les données de suivi actuelles de Terraware.,9d1f1dfb
-RESET_ORDER,Réinitialiser l'ordre,a30cc4ed
 RESET_STATUS,Réinitialiser le statut,75db6b41
 RESET_STATUS_BODY,L’ajout de cette espèce au(x) projet(s) sélectionné(s) réinitialisera le statut du produit livrable. Vous devrez soumettre à nouveau le produit à approuver pour : {0},357adbe0
 RESTART_PRESCREEN,Recommencer la présélection,6dba93aa
@@ -2466,6 +2473,8 @@ STANDARD,Norme,88d7d08c
 STANDARD_DEVIATION,Écart type,f2864fab
 START,Début,85c0e4d4
 START_DATE,Date de début,892f6912
+START_DATE_CANT_BE_IN_THE_PAST,La date de début ne peut pas être dans le passé.,bff4c57d
+START_DATE_MUST_BE_WITHIN_1_YEAR_OF_TODAY,La date de début doit être dans l'année suivant aujourd'hui.,0831d50b
 START_DATE_REQUIRED,Date de début *,f4309372
 START_NEW_APPLICATION,Commencer une nouvelle candidature,94edbd44
 START_OVER,Recommencer,9a3b31d8
@@ -2805,7 +2814,6 @@ UNFAVORABLE_WEATHER,Météo défavorable,a11232d3
 UNIT,Unité,48d10134
 UNITS,Unités,ce3e3f06
 UNKNOWN,Inconnu,97ccc176
-UNPIN_ALL,Désépingler tout,97a06369
 UNPIN_COLUMN,Désépingler la colonne,36b80da4
 UNPUBLISHED_CHANGES,Modifications non publiées,44cc10b0
 UNPUBLISHED_CHANGES_WARNING,Ce rapport ne correspond PAS au rapport publié. Cela peut être dû à des modifications non publiées dans ce rapport.,f7c6bf21

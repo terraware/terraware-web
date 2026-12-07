@@ -6,7 +6,9 @@ import { Button, Icon, Tooltip } from '@terraware/web-components';
 import { type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
+import { PlantingSite } from 'src/types/Tracking';
 
+import { useAbandonObservationModal } from '../../Abandon';
 import ScheduledObservationItem from './ScheduledObservationItem';
 import ScheduledObservationSections from './ScheduledObservationSections';
 import useScheduledObservations, { type ScheduledObservationSection } from './useScheduledObservations';
@@ -23,6 +25,7 @@ type ScheduledObservationsMenuProps = {
   canReschedule: boolean;
   onFlyoutOpenChange?: (open: boolean) => void;
   plantingSiteId: PlantingSiteId;
+  plantingSites: Pick<PlantingSite, 'id' | 'timeZone'>[];
   ref?: Ref<ScheduledObservationsMenuHandle>;
 };
 
@@ -30,9 +33,11 @@ const ScheduledObservationsMenu = ({
   canReschedule,
   onFlyoutOpenChange,
   plantingSiteId,
+  plantingSites,
   ref,
 }: ScheduledObservationsMenuProps): JSX.Element => {
   const { strings } = useLocalization();
+  const { openAbandonObservationModal } = useAbandonObservationModal();
   const theme = useTheme();
   const scheduledObservations = useScheduledObservations(plantingSiteId);
   const observations = useMemo(
@@ -99,6 +104,17 @@ const ScheduledObservationsMenu = ({
     setPanelOpen(false);
     setReschedulingId(undefined);
   }, []);
+  const endObservation = useCallback(
+    (observationId: number) => {
+      if (panelOpen) {
+        closePanel();
+      } else {
+        closeFlyout();
+      }
+      openAbandonObservationModal(observationId);
+    },
+    [closeFlyout, closePanel, openAbandonObservationModal, panelOpen]
+  );
 
   const scrollToPanelSection = useCallback((node: HTMLElement) => {
     node.querySelector(`[data-section="${panelSectionRef.current}"]`)?.scrollIntoView?.({ block: 'start' });
@@ -124,17 +140,22 @@ const ScheduledObservationsMenu = ({
   );
 
   const renderObservation = useCallback(
-    (observation: ObservationPayload) => (
-      <ScheduledObservationItem
-        canReschedule={canReschedule}
-        isRescheduling={reschedulingId === observation.id}
-        observation={observation}
-        onRescheduleEnd={endReschedule}
-        onRescheduleStart={setReschedulingId}
-        showSiteName={showSiteName}
-      />
-    ),
-    [canReschedule, endReschedule, reschedulingId, showSiteName]
+    (observation: ObservationPayload) => {
+      const plantingSite = plantingSites.find(({ id }) => id === observation.plantingSiteId);
+      return (
+        <ScheduledObservationItem
+          canReschedule={canReschedule && !!plantingSite}
+          isRescheduling={reschedulingId === observation.id}
+          observation={observation}
+          onEndObservation={endObservation}
+          onRescheduleEnd={endReschedule}
+          onRescheduleStart={setReschedulingId}
+          plantingSite={plantingSite}
+          showSiteName={showSiteName}
+        />
+      );
+    },
+    [canReschedule, endObservation, endReschedule, plantingSites, reschedulingId, showSiteName]
   );
 
   const sections = (paddingX: number, limit?: number) =>

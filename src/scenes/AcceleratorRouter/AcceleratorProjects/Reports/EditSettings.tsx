@@ -1,173 +1,203 @@
-import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
-import { useParams } from 'react-router';
+import React, { type JSX, useCallback, useState } from 'react';
 
-import { Container, Grid, Typography, useTheme } from '@mui/material';
-import { useDeviceInfo } from '@terraware/web-components/utils';
+import { Grid, Theme, ThemeProvider, createTheme } from '@mui/material';
+import { Button, DialogBox } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 
-import Page from 'src/components/Page';
-import Card from 'src/components/common/Card';
 import DatePicker from 'src/components/common/DatePicker';
-import PageForm from 'src/components/common/PageForm';
 import TextField from 'src/components/common/Textfield/Textfield';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
+import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
+  ExistingAcceleratorReportConfigPayload,
   useCreateAcceleratorReportConfigMutation,
-  useLazyListAcceleratorReportConfigQuery,
   useUpdateProjectAcceleratorReportConfigMutation,
 } from 'src/queries/generated/acceleratorReports';
 import { NewAcceleratorReportConfig } from 'src/types/AcceleratorReport';
 import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
-import useExitReportsEdit from './useExitReportsEdit';
+import { getChangedFields } from './reportAnalytics';
 
-export default function EditSettings(): JSX.Element {
-  const theme = useTheme();
-  const { strings } = useLocalization();
-  const { isMobile } = useDeviceInfo();
-  const pathParams = useParams<{ projectId: string }>();
-  const projectId = Number(pathParams.projectId);
-  const exitReportsEdit = useExitReportsEdit(projectId);
-
-  const [listReportConfigs, listReportConfigResponse] = useLazyListAcceleratorReportConfigQuery();
-  const [createReportConfig, createReportConfigResponse] = useCreateAcceleratorReportConfigMutation();
-  const [updateReportConfig, updateReportConfigResponse] = useUpdateProjectAcceleratorReportConfigMutation();
-
-  const snackbar = useSnackbar();
-
-  const goToProjectReports = useCallback(() => exitReportsEdit('indicators'), [exitReportsEdit]);
-
-  useEffect(() => {
-    if (projectId) {
-      void listReportConfigs(projectId, true);
-    }
-  }, [projectId, listReportConfigs]);
-
-  const projectReportConfig = useMemo(
-    () => listReportConfigResponse.data?.configs?.[0],
-    [listReportConfigResponse.data?.configs]
-  );
-
-  const loadingConfig = listReportConfigResponse.isUninitialized || listReportConfigResponse.isLoading;
-
-  useEffect(() => {
-    if (createReportConfigResponse.isError) {
-      snackbar.toastError();
-    } else if (createReportConfigResponse.isSuccess) {
-      goToProjectReports();
-    }
-  }, [createReportConfigResponse, goToProjectReports, snackbar]);
-
-  useEffect(() => {
-    if (updateReportConfigResponse.isError) {
-      snackbar.toastError();
-    } else if (updateReportConfigResponse.isSuccess) {
-      goToProjectReports();
-    }
-  }, [updateReportConfigResponse, goToProjectReports, snackbar]);
-
-  const [newConfig, setNewConfig, onChange, onChangeCallback] = useForm<NewAcceleratorReportConfig>({
-    reportingStartDate: '',
-    reportingEndDate: '',
+const endDateTheme = (theme: Theme) =>
+  createTheme(theme, {
+    components: { MuiFormHelperText: { defaultProps: { component: 'div' } } },
   });
 
-  useEffect(() => {
-    if (projectReportConfig) {
-      setNewConfig({
-        reportingStartDate: projectReportConfig.reportingStartDate,
-        reportingEndDate: projectReportConfig.reportingEndDate,
-        logframeUrl: projectReportConfig.logframeUrl,
-      });
-    }
-  }, [projectReportConfig, setNewConfig]);
+type EditSettingsProps = {
+  analytics?: ReportEventContext;
+  config?: ExistingAcceleratorReportConfigPayload;
+  onClose: () => void;
+  projectId: number;
+};
 
-  const saveReportConfig = useCallback(() => {
-    if (projectReportConfig) {
-      return updateReportConfig({
-        projectId,
-        updateProjectAcceleratorReportConfigRequestPayload: {
-          config: newConfig,
-        },
-      });
+export default function EditSettings({ analytics, config, onClose, projectId }: EditSettingsProps): JSX.Element {
+  const { strings } = useLocalization();
+  const snackbar = useSnackbar();
+  const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
+  const [updateReportConfig, updateResult] = useUpdateProjectAcceleratorReportConfigMutation();
+  const isSaving = createResult.isLoading || updateResult.isLoading;
+  const markSubmitted = useTrackModalAbandonment('report_settings_edit', true);
+  const trackEvent = useTrackEvent();
+  const [confirmDateChange, setConfirmDateChange] = useState(false);
+  const [dateError, setDateError] = useState<string>();
+  const [newConfig, , onChange, onChangeCallback] = useForm<NewAcceleratorReportConfig>({
+    reportingStartDate: config?.reportingStartDate ?? '',
+    reportingEndDate: config?.reportingEndDate ?? '',
+    logframeUrl: config?.logframeUrl,
+  });
+
+  const saveReportConfig = useCallback(async () => {
+    const result = config
+      ? await updateReportConfig({
+          projectId,
+          updateProjectAcceleratorReportConfigRequestPayload: { config: newConfig },
+        })
+      : await createReportConfig({
+          projectId,
+          createAcceleratorReportConfigRequestPayload: { config: newConfig },
+        });
+    setConfirmDateChange(false);
+    if ('error' in result) {
+      const error = result.error;
+      if ('status' in error && error.status === 400) {
+        const message = (error.data as { error?: { message?: string } } | undefined)?.error?.message;
+        if (message) {
+          setDateError(message);
+          return;
+        }
+      }
+      snackbar.toastError();
     } else {
-      return createReportConfig({
-        projectId,
-        createAcceleratorReportConfigRequestPayload: {
-          config: newConfig,
+      markSubmitted();
+      const changedFields = getChangedFields(
+        config && {
+          start_date: config.reportingStartDate,
+          end_date: config.reportingEndDate,
+          logframe_url: config.logframeUrl,
         },
-      });
+        {
+          start_date: newConfig.reportingStartDate,
+          end_date: newConfig.reportingEndDate,
+          logframe_url: newConfig.logframeUrl,
+        }
+      );
+      if (analytics && changedFields.length) {
+        trackEvent(MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED, { ...analytics, changed_fields: changedFields });
+      }
+      onClose();
     }
-  }, [createReportConfig, newConfig, projectId, projectReportConfig, updateReportConfig]);
+  }, [
+    analytics,
+    config,
+    createReportConfig,
+    markSubmitted,
+    newConfig,
+    onClose,
+    projectId,
+    snackbar,
+    trackEvent,
+    updateReportConfig,
+  ]);
+
+  const onSave = useCallback(() => {
+    if (
+      config &&
+      (config.reportingStartDate !== newConfig.reportingStartDate ||
+        config.reportingEndDate !== newConfig.reportingEndDate)
+    ) {
+      setConfirmDateChange(true);
+    } else {
+      void saveReportConfig();
+    }
+  }, [config, newConfig, saveReportConfig]);
 
   const onDateChangeCallback = useCallback(
     (id: string) => (value?: DateTime) => {
       onChange(id, value?.toFormat('yyyy-MM-dd'));
+      setDateError(undefined);
     },
     [onChange]
   );
 
+  const { reportingStartDate, reportingEndDate } = newConfig;
+  const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
+  const minEndDate = startDate?.plus({ days: 1 }).toISODate();
+  const maxEndDate = startDate?.plus({ years: 100 }).toISODate();
+  const endDateBeforeOrEqualToStart =
+    !!reportingStartDate && !!reportingEndDate && reportingEndDate <= reportingStartDate;
+  const endDateTooLate = !!maxEndDate && !!reportingEndDate && reportingEndDate > maxEndDate;
+  const endDateError = endDateBeforeOrEqualToStart
+    ? strings.END_DATE_ERROR
+    : endDateTooLate
+      ? strings.REPORTING_END_DATE_TOO_LATE
+      : undefined;
+
   return (
-    <Page title={strings.REPORTS} contentStyle={{ display: 'flex', flexDirection: 'column' }}>
-      <PageForm
-        busy={loadingConfig}
-        cancelID='cancelReportConfig'
-        saveID='saveReportConfig'
-        onCancel={goToProjectReports}
-        onSave={saveReportConfig}
-      >
-        <Container
-          maxWidth={false}
-          sx={{
-            display: 'flex',
-            margin: '0 auto',
-            paddingLeft: theme.spacing(isMobile ? 0 : 4),
-            paddingRight: theme.spacing(isMobile ? 0 : 4),
-            paddingTop: theme.spacing(5),
-            width: isMobile ? '100%' : '700px',
-          }}
-        >
-          <Card style={{ width: '568px', margin: 'auto' }}>
-            <Grid container spacing={3}>
-              <Grid size={12}>
-                <Typography fontSize={'20px'} fontWeight={600}>
-                  {strings.SETTINGS}
-                </Typography>
-              </Grid>
-              <Grid size={12}>
-                <DatePicker
-                  id='reportingStartDate'
-                  disabled={loadingConfig}
-                  label={strings.START_DATE}
-                  aria-label='reportingStartDate'
-                  onDateChange={onDateChangeCallback('reportingStartDate')}
-                  value={newConfig.reportingStartDate}
-                />
-              </Grid>
-              <Grid size={12}>
-                <DatePicker
-                  id='reportingEndDate'
-                  disabled={loadingConfig}
-                  label={strings.END_DATE}
-                  aria-label='reportingEndDate'
-                  onDateChange={onDateChangeCallback('reportingEndDate')}
-                  value={newConfig.reportingEndDate}
-                />
-              </Grid>
-              <Grid size={12}>
-                <TextField
-                  id='logframe'
-                  disabled={loadingConfig}
-                  label={strings.LOG_FRAME_AND_ME_PLAN_URL}
-                  type='text'
-                  onChange={onChangeCallback('logframeUrl')}
-                  value={newConfig.logframeUrl}
-                />
-              </Grid>
-            </Grid>
-          </Card>
-        </Container>
-      </PageForm>
-    </Page>
+    <DialogBox
+      onClose={isSaving ? undefined : confirmDateChange ? () => setConfirmDateChange(false) : onClose}
+      open={true}
+      size='medium'
+      title={confirmDateChange ? strings.CHANGE_REPORT_DATES : strings.EDIT_SETTINGS}
+      message={confirmDateChange ? strings.CHANGE_REPORT_DATES_WARNING : undefined}
+      leftButton={<span />}
+      rightButtons={[
+        <Button
+          disabled={isSaving}
+          id='cancelReportConfig'
+          key='cancel'
+          label={strings.CANCEL}
+          onClick={confirmDateChange ? () => setConfirmDateChange(false) : onClose}
+          priority='secondary'
+          type='passive'
+        />,
+        <Button
+          disabled={isSaving || !reportingStartDate || !reportingEndDate || !!endDateError}
+          id='saveReportConfig'
+          key='save'
+          label={confirmDateChange ? strings.CONTINUE : strings.SAVE}
+          onClick={confirmDateChange ? () => void saveReportConfig() : onSave}
+        />,
+      ]}
+    >
+      {!confirmDateChange && (
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <DatePicker
+              id='reportingStartDate'
+              label={strings.START_DATE_REQUIRED}
+              aria-label={strings.START_DATE_REQUIRED}
+              onDateChange={onDateChangeCallback('reportingStartDate')}
+              value={newConfig.reportingStartDate}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <ThemeProvider theme={endDateTheme}>
+              <DatePicker
+                id='reportingEndDate'
+                label={strings.END_DATE_REQUIRED}
+                aria-label={strings.END_DATE_REQUIRED}
+                onDateChange={onDateChangeCallback('reportingEndDate')}
+                value={newConfig.reportingEndDate}
+                minDate={minEndDate}
+                maxDate={maxEndDate}
+                errorText={endDateError ?? dateError}
+              />
+            </ThemeProvider>
+          </Grid>
+          <Grid size={12}>
+            <TextField
+              id='logframe'
+              label={strings.LOG_FRAME_AND_ME_PLAN_URL}
+              type='text'
+              onChange={onChangeCallback('logframeUrl')}
+              value={newConfig.logframeUrl}
+            />
+          </Grid>
+        </Grid>
+      )}
+    </DialogBox>
   );
 }

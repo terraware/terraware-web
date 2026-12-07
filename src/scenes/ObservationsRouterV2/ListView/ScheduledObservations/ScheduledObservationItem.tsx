@@ -1,13 +1,16 @@
 import React, { type JSX, type ReactNode, useMemo } from 'react';
 
-import { Box, Typography, useTheme } from '@mui/material';
-import { DateTime, Duration, Interval } from 'luxon';
+import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
+import { Icon } from '@terraware/web-components';
+import { DateTime, Duration } from 'luxon';
 
 import Link from 'src/components/common/Link';
 import { useFeatureEnabled } from 'src/features';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
 import { getObservationTypeLabel } from 'src/types/Observations';
+import { Location } from 'src/types/Tracking';
+import { getMediumDateRange } from 'src/utils/dateFormatter';
 import { useUserTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import InlineRescheduleForm from './InlineRescheduleForm';
@@ -24,30 +27,33 @@ type ScheduledObservationItemProps = {
   canReschedule: boolean;
   isRescheduling: boolean;
   observation: ObservationPayload;
+  onEndObservation: (observationId: number) => void;
   onRescheduleEnd: () => void;
   onRescheduleStart: (observationId: number) => void;
+  plantingSite?: Location;
   showSiteName: boolean;
 };
-
-// The server only reschedules in-progress and overdue observations before any of their plots are observed.
-const isReschedulable = (observation: ObservationPayload): boolean =>
-  observation.state === 'Upcoming' || observation.numIncompletePlots === observation.numPlots;
 
 const ScheduledObservationItem = ({
   canReschedule,
   isRescheduling,
   observation,
+  onEndObservation,
   onRescheduleEnd,
   onRescheduleStart,
+  plantingSite,
   showSiteName,
 }: ScheduledObservationItemProps): JSX.Element => {
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
   const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
-  const reschedulable = isReschedulable(observation);
+  const rescheduleDisabled = observation.numPlots > observation.numIncompletePlots;
+  const showRescheduleForm = isRescheduling && canReschedule && !rescheduleDisabled;
+  const endActionLabel = observation.state === 'Upcoming' ? strings.DELETE_OBSERVATION : strings.END_OBSERVATION;
   const timeZoneId = useUserTimeZone()?.id;
+  const dateRange = getMediumDateRange(observation.startDate, observation.endDate, activeLocale);
 
-  const { dateRange, tag } = useMemo(() => {
+  const tag = useMemo<ObservationTag | undefined>(() => {
     const locale = activeLocale || 'en-US';
     // Compare calendar dates in UTC so days skipped or shortened by DST in the user's zone count as whole days.
     const toCalendarDate = (isoDate: string) => DateTime.fromISO(isoDate, { zone: 'utc' }).setLocale(locale);
@@ -64,29 +70,25 @@ const ScheduledObservationItem = ({
       return duration.reconfigure({ locale }).toHuman();
     };
 
-    const getTag = (): ObservationTag | undefined => {
-      if (observation.state === 'InProgress') {
-        return {
-          label: end <= today ? strings.ENDS_TODAY : strings.formatString(strings.ENDS_IN_X, daysOrMonths(today, end)),
-          tone: 'inProgress',
-        };
-      }
-      if (observation.state === 'Overdue') {
-        return { label: strings.formatString(strings.X_OVERDUE, daysOrMonths(end, today)), tone: 'overdue' };
-      }
+    if (observation.state === 'InProgress') {
+      return {
+        label: end <= today ? strings.ENDS_TODAY : strings.formatString(strings.ENDS_IN_X, daysOrMonths(today, end)),
+        tone: 'inProgress',
+      };
+    }
+    if (observation.state === 'Overdue') {
+      return { label: strings.formatString(strings.X_OVERDUE, daysOrMonths(end, today)), tone: 'overdue' };
+    }
 
-      const days = Math.round(start.diff(today, 'days').days);
-      const label =
-        days < 2
-          ? start.toRelativeCalendar({ base: today, unit: 'days' })
-          : start.toRelative({ base: today, unit: days < 14 ? 'days' : days < 60 ? 'weeks' : 'months' });
-      return label ? { label, tone: days < URGENT_WITHIN_DAYS ? 'urgent' : 'neutral' } : undefined;
-    };
-
-    return {
-      dateRange: Interval.fromDateTimes(start, end).toLocaleString(DateTime.DATE_MED),
-      tag: getTag(),
-    };
+    const daysUntilStart = Math.round(start.diff(today, 'days').days);
+    const label =
+      daysUntilStart < 2
+        ? start.toRelativeCalendar({ base: today, unit: 'days' })
+        : start.toRelative({
+            base: today,
+            unit: daysUntilStart < 14 ? 'days' : daysUntilStart < 60 ? 'weeks' : 'months',
+          });
+    return label ? { label, tone: daysUntilStart < URGENT_WITHIN_DAYS ? 'urgent' : 'neutral' } : undefined;
   }, [activeLocale, observation.endDate, observation.startDate, observation.state, strings, timeZoneId]);
 
   const monitoringType = useMemo(() => getObservationTypeLabel(observation.type, strings), [observation.type, strings]);
@@ -129,16 +131,47 @@ const ScheduledObservationItem = ({
           {monitoringType}
         </Typography>
       )}
-      {isRescheduling && reschedulable && <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} />}
-      {showSiteName && !isRescheduling && (
+      {showRescheduleForm && (
+        <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} plantingSite={plantingSite} />
+      )}
+      {showSiteName && !showRescheduleForm && (
         <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' lineHeight='20px'>
           {dateRange}
         </Typography>
       )}
-      {canReschedule && reschedulable && !isRescheduling && (
-        <Box marginTop={theme.spacing(0.5)}>
-          <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
-            {strings.RESCHEDULE}
+      {!showRescheduleForm && (
+        <Box
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: theme.spacing(2),
+            marginTop: theme.spacing(0.5),
+          }}
+        >
+          {canReschedule &&
+            (rescheduleDisabled ? (
+              <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
+                <Tooltip describeChild disableTouchListener title={strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA}>
+                  <span style={{ display: 'inline-flex' }}>
+                    <Link disabled style={{ pointerEvents: 'none' }}>
+                      {strings.RESCHEDULE}
+                    </Link>
+                  </span>
+                </Tooltip>
+                <Tooltip describeChild enterTouchDelay={0} title={strings.CANT_RESCHEDULE_WITH_COLLECTED_PLOT_DATA}>
+                  <IconButton aria-label={strings.MORE_INFO} size='small'>
+                    <Icon name='info' style={{ fill: theme.palette.TwClrIcnSecondary }} />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            ) : (
+              <Link fontSize='14px' onClick={() => onRescheduleStart(observation.id)}>
+                {strings.RESCHEDULE}
+              </Link>
+            ))}
+          <Link fontSize='14px' onClick={() => onEndObservation(observation.id)}>
+            {endActionLabel}
           </Link>
         </Box>
       )}

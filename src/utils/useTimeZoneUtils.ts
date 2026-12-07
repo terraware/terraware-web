@@ -76,6 +76,11 @@ export const useUserTimeZone = (): TimeZoneDescription | undefined => {
   return getTimeZone(timeZones, user?.timeZone);
 };
 
+export const useLocationTimeZoneId = (location?: Location): string => {
+  const { selectedOrganization } = useOrganization();
+  return location?.timeZone ?? selectedOrganization?.timeZone ?? DEFAULT_UTC.id;
+};
+
 /**
  * Get a fallback time zone for a location (based on location org, user, etc.)
  */
