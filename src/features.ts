@@ -11,7 +11,8 @@ export type FeatureName =
   | 'Editable Table V2'
   | 'Non-Partner Reports'
   | 'Reporting Usability Improvements'
-  | 'Plot Selection Params';
+  | 'Plot Selection Params'
+  | 'Account Security';
 
 export type Feature = {
   name: FeatureName;
@@ -106,6 +107,15 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['View assigned plot settings for planting sites.'],
+    disclosure: ['This is a WIP'],
+  },
+  {
+    name: 'Account Security',
+    preferenceName: 'accountSecurity',
+    active: true,
+    enabled: false,
+    allowInternalProduction: false,
+    description: ['Change your password from account settings.'],
     disclosure: ['This is a WIP'],
   },
 ];

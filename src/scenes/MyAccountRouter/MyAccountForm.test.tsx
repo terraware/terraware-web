@@ -31,6 +31,8 @@ const mockProfileSaveSideEffects = () => {
 };
 
 const renderForm = (edit: boolean, profile = buildUser({ firstName: 'Ada' })) => {
+  mockGet(ME_URL, { user: profile });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
   let returnedToView = false;
   const result = renderWithProviders(
     <MyAccountForm edit={edit} user={profile} reloadUser={() => undefined} backToView={() => (returnedToView = true)} />

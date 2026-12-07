@@ -365,6 +365,7 @@ CHANGE_GERMINATION_ESTABLISHMENT_STATUS,Changer l'état de germination/établiss
 CHANGE_HARDENING_OFF_STATUS,Modifier le statut d’acclimatation,b734dbd7
 CHANGE_HISTORY,Historique des modifications,3aa8d940
 CHANGE_NON_PARTNER_REPORT_DATES_WARNING,La modification de la date de début ou de fin peut masquer les rapports en dehors des nouvelles dates et réinitialiser les rapports terminés à Non terminé. Le contenu des rapports ne sera pas supprimé. Êtes-vous sûr de vouloir continuer ?,2cc3e857
+CHANGE_PASSWORD,Changer le mot de passe,65a151af
 CHANGE_REPORT_DATES,Modifier les dates du rapport ?,fa2806f5
 CHANGE_REPORT_DATES_WARNING,La modification de la date de début ou de fin peut masquer les rapports en dehors des nouvelles dates et réinitialiser les rapports complétés à Non soumis. Le contenu des rapports ne sera pas supprimé. Êtes-vous sûr de vouloir continuer ?,da2c746d
 CHANGE_SHRUB_SPECIES_MESSAGE,L’arbuste {0} sera enregistré comme {1}. Ses mesures restent inchangées.,485c4824
@@ -434,6 +435,8 @@ COMPLIANCE,Conformité,a255a475
 CONDITIONAL,Conditionnel,605c68a6
 CONFIDENCE_LEVEL,Niveau de confiance,53937a3c
 CONFIRM,Confirmer,fe564422
+CONFIRM_ITS_YOU,Confirmez votre identité,8687c8fa
+CONFIRM_NEW_PASSWORD,Confirmer le nouveau mot de passe,16b609f5
 CONFIRM_WITHDRAWAL,Confirmer le retrait,827db4bd
 CONSERVATION_CATEGORY,Catégorie de la liste rouge de l'UICN,115916f3
 CONTACT_TYPE,Type de contact,413b6c0e
@@ -1370,6 +1373,7 @@ NEEDS_TRANSLATION,Nécessite une traduction,ce38bfa9
 NEW_ACCESSION,Ajouter une adhésion,6d0d1602
 NEW_APP_VERSION,Veuillez actualiser pour utiliser la dernière version de Terraware.,cd76916f
 NEW_APP_VERSION_MOBILE,Actualisez pour obtenir la dernière version de Terraware.,6235c190
+NEW_PASSWORD,Nouveau mot de passe,04586e2e
 NEW_PLANTING_SITE,Nouveau site de plantation,ec2cbd8f
 NEW_SITE,Nouveau site,7e99de90
 NEW_SPECIES_TARGETS_ADDED,Nouveaux objectifs d'espèces ajoutés.,7c3d77c9
@@ -1629,6 +1633,9 @@ PARTIAL_ERRORS_TITLE,Erreurs partielles,3fca63bf
 PARTIALLY_COVERED,Partiellement couverte,0b41aed4
 PARTIALLY_FULFILLED,Partiellement satisfait,14ffc92a
 PASSED_PRESCREEN,Présélection réussie,fef6edd4
+PASSWORD_CHANGE_UNAVAILABLE,La modification de votre mot de passe n'est pas disponible pour ce compte.,b6ef669e
+PASSWORD_CHANGED,Votre mot de passe a été modifié.,55351e52
+PASSWORDS_DO_NOT_MATCH,Les mots de passe ne correspondent pas.,d2d1ed62
 PAST_END_DATE,Après la date de fin,b3c6f181
 PENDING,En attente,e95f9f79
 PEOPLE,Personnes,84bc8e64
@@ -2224,6 +2231,7 @@ SEASON_NAME_REQUIRED,Nom de la saison *,809a9261
 SEASON_TO_COPY,Saison à copier,fd2a6498
 SECTION_OWNER_ASSIGNED,Section Propriétaire assigné,2756744b
 SECTIONS_USED,Sections utilisées,4e682124
+SECURITY,Sécurité,ec67a64a
 SEE_ALL_ACCESSIONS,Voir toutes les accessions,2d1b160b
 SEE_ALL_INVENTORY,Voir tout l’inventaire,893f7748
 SEE_DETAILS,Voir les détails,70772c6c
@@ -2333,6 +2341,7 @@ SHOW_TITLE_BAR,Afficher la barre de titre,95b1ccfb
 SHOWING_OBSERVATION_ON_MAP,Affichage de {0} sur la carte,3f167717
 SHRUB,Arbuste,af50871c
 SHRUBS,Arbustes,377018f6
+SIGN_IN_AGAIN_TO_CHANGE_PASSWORD,Reconnectez-vous pour confirmer votre identité avant de modifier votre mot de passe.,9a49fef0
 SILVOPASTURE,Sylviculture,9d942e38
 SIMPLE_SITE,Site simple,760ab731
 SINGLE_SPECIES_SURVIVAL_RATE_MESSAGE,"Il n’y a actuellement qu’une seule espèce avec un taux de survie. Lorsque plusieurs espèces auront un taux de survie, celle avec le taux de survie le plus bas sera affichée.",c4ff6454

@@ -366,6 +366,7 @@ CHANGE_GERMINATION_ESTABLISHMENT_STATUS,Cambiar estado de germinación/estableci
 CHANGE_HARDENING_OFF_STATUS,Cambiar estado de aclimatación,b734dbd7
 CHANGE_HISTORY,Historial de cambios,3aa8d940
 CHANGE_NON_PARTNER_REPORT_DATES_WARNING,Cambiar la fecha de inicio o fin puede ocultar informes fuera de las nuevas fechas y restablecer los informes completados a No Completado. El contenido de los informes no se eliminará. ¿Está seguro de que desea continuar?,2cc3e857
+CHANGE_PASSWORD,Cambiar contraseña,65a151af
 CHANGE_REPORT_DATES,¿Cambiar las fechas del informe?,fa2806f5
 CHANGE_REPORT_DATES_WARNING,Cambiar la fecha de inicio o de finalización puede ocultar informes fuera de las nuevas fechas y restablecer los informes completados a No Enviado. El contenido de los informes no se eliminará. ¿Está seguro de que desea continuar?,da2c746d
 CHANGE_SHRUB_SPECIES_MESSAGE,El arbusto {0} se registrará como {1}. Sus mediciones permanecerán iguales.,485c4824
@@ -435,6 +436,8 @@ COMPLIANCE,Cumplimiento,a255a475
 CONDITIONAL,Condicional,605c68a6
 CONFIDENCE_LEVEL,Nivel de confianza,53937a3c
 CONFIRM,Confirmar,fe564422
+CONFIRM_ITS_YOU,Confirme su identidad,8687c8fa
+CONFIRM_NEW_PASSWORD,Confirmar nueva contraseña,16b609f5
 CONFIRM_WITHDRAWAL,Confirmar retiro,827db4bd
 CONSERVATION_CATEGORY,Categoría de lista roja de la UICN,115916f3
 CONTACT_TYPE,Tipo de contacto,413b6c0e
@@ -1371,6 +1374,7 @@ NEEDS_TRANSLATION,Necesita traducción,ce38bfa9
 NEW_ACCESSION,Añadir accesión,6d0d1602
 NEW_APP_VERSION,Actualice para usar la versión más reciente de Terraware.,cd76916f
 NEW_APP_VERSION_MOBILE,Actualice para obtener la versión más reciente de Terraware.,6235c190
+NEW_PASSWORD,Nueva contraseña,04586e2e
 NEW_PLANTING_SITE,Nuevo Sitio de Plantación,ec2cbd8f
 NEW_SITE,Nuevo Sitio,7e99de90
 NEW_SPECIES_TARGETS_ADDED,Nuevos objetivos de especies añadidos.,7c3d77c9
@@ -1630,6 +1634,9 @@ PARTIAL_ERRORS_TITLE,Errores parciales,3fca63bf
 PARTIALLY_COVERED,Parcialmente Cubierto,0b41aed4
 PARTIALLY_FULFILLED,Parcialmente completado,14ffc92a
 PASSED_PRESCREEN,Prueba de preselección aprobada,fef6edd4
+PASSWORD_CHANGE_UNAVAILABLE,No es posible cambiar la contraseña para esta cuenta.,b6ef669e
+PASSWORD_CHANGED,Su contraseña ha sido cambiada.,55351e52
+PASSWORDS_DO_NOT_MATCH,Las contraseñas no coinciden.,d2d1ed62
 PAST_END_DATE,Fecha de finalización pasada,b3c6f181
 PENDING,Pendiente,e95f9f79
 PEOPLE,Personas,84bc8e64
@@ -2225,6 +2232,7 @@ SEASON_NAME_REQUIRED,Nombre de la temporada *,809a9261
 SEASON_TO_COPY,Temporada a copiar,fd2a6498
 SECTION_OWNER_ASSIGNED,Sección asignada por el propietario,2756744b
 SECTIONS_USED,Secciones utilizadas,4e682124
+SECURITY,Seguridad,ec67a64a
 SEE_ALL_ACCESSIONS,Ver todas las accesiones,2d1b160b
 SEE_ALL_INVENTORY,Ver todo el inventario,893f7748
 SEE_DETAILS,Ver detalles,70772c6c
@@ -2334,6 +2342,7 @@ SHOW_TITLE_BAR,Mostrar barra de título,95b1ccfb
 SHOWING_OBSERVATION_ON_MAP,Mostrando {0} en el mapa,3f167717
 SHRUB,Arbusto,af50871c
 SHRUBS,Arbustos,377018f6
+SIGN_IN_AGAIN_TO_CHANGE_PASSWORD,Inicie sesión nuevamente para confirmar su identidad antes de cambiar su contraseña.,9a49fef0
 SILVOPASTURE,Sistema selvopastoril,9d942e38
 SIMPLE_SITE,Terreno sencillo,760ab731
 SINGLE_SPECIES_SURVIVAL_RATE_MESSAGE,"Actualmente solo hay una especie con una tasa de supervivencia. Cuando haya más especies con una tasa de supervivencia, se mostrará la especie con la tasa de supervivencia más baja.",c4ff6454

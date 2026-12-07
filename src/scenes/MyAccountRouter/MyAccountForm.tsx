@@ -22,6 +22,7 @@ import Table from 'src/components/common/table';
 import { TableColumnType } from 'src/components/common/table/types';
 import { APP_PATHS } from 'src/constants';
 import { useDocLinks } from 'src/docLinks';
+import { useFeatureEnabled } from 'src/features';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import useUpdateCurrentUser from 'src/hooks/useUpdateCurrentUser';
 import useUpdateUserPreferences from 'src/hooks/useUpdateUserPreferences';
@@ -123,6 +124,7 @@ const MyAccountForm = ({
   const { userPreferences } = useUser();
   const updateUserPreferences = useUpdateUserPreferences();
   const snackbar = useSnackbar();
+  const accountSecurityEnabled = useFeatureEnabled('Account Security');
   const [listOrganizationRoles] = useLazyListOrganizationRolesQuery();
   const [deleteOrganization] = useDeleteOrganizationMutation();
   const [updateOrganizationUser] = useUpdateOrganizationUserMutation();
@@ -493,6 +495,11 @@ const MyAccountForm = ({
       >
         <Box sx={isMobile ? { width: 'calc(100vw - 72px)' } : {}}>
           <Grid container spacing={3}>
+            {!edit && accountSecurityEnabled && (
+              <Grid size={12}>
+                <Link to={APP_PATHS.MY_ACCOUNT_SECURITY}>{strings.SECURITY}</Link>
+              </Grid>
+            )}
             <Grid size={12}>
               <Typography fontSize='20px' fontWeight={600}>
                 {userIsFunder ? strings.FUNDER : strings.GENERAL}

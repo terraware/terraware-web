@@ -4,6 +4,8 @@ import { Route, Routes } from 'react-router';
 import { useOrganization } from 'src/providers';
 import MyAccountPage from 'src/scenes/MyAccountRouter/MyAccountPage';
 
+import AccountSecurityPage from './AccountSecurityPage';
+
 interface Props {
   className?: string;
   hasNav?: boolean;
@@ -14,6 +16,7 @@ const MyAccountRouter = ({ className, hasNav }: Props) => {
 
   return (
     <Routes>
+      <Route path='/security' element={<AccountSecurityPage />} />
       <Route
         path={'/edit'}
         element={
