@@ -7,6 +7,8 @@ import { HttpResponse, http } from 'msw';
 
 import { useFeatureEnabled } from 'src/features';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { api as organizationFeaturesApi } from 'src/queries/generated/organizationFeatures';
+import { api as projectsApi } from 'src/queries/generated/projects';
 import NavBar from 'src/scenes/OrgRouter/NavBar';
 import strings from 'src/strings';
 import {
@@ -98,22 +100,45 @@ it('keeps Indicators unavailable even from a direct link when the flag is off', 
   expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED, expect.anything());
 });
 
-it('lets an admin in a mixed organization open Reports before any reports exist', async () => {
-  rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
-  mockGet('/api/v1/projects', { projects: [project, { ...project, id: 8, phase: 'Application' }] });
-  mockGet(`/api/v1/organizations/${organization.id}/features`, { reports: { enabled: false } });
+const applicationProject: Project = { ...project, id: 8, phase: 'Application' };
+
+const renderReportsNav = (projects: Project[], legacyReportsEnabled: boolean) => {
+  mockGet('/api/v1/projects', { projects });
+  mockGet(`/api/v1/organizations/${organization.id}/features`, { reports: { enabled: legacyReportsEnabled } });
   mockGet('/api/v1/planting-seasons', { seasons: [] });
   mockPost('/api/v1/search/count', { count: 0 });
 
-  const { user } = renderWithProviders(
+  return renderWithProviders(
     <>
       <NavBar setShowNavBar={rs.fn()} />
       <Location />
     </>,
     { route: '/home', organization: { selectedOrganization: organization } }
   );
+};
+
+it.each([
+  { orgType: 'partner-only', projects: [project] },
+  { orgType: 'mixed', projects: [project, applicationProject] },
+  { orgType: 'non-partner-only', projects: [applicationProject] },
+])('lets an admin in a $orgType organization open Reports before any reports exist', async ({ projects }) => {
+  rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
+  const { user } = renderReportsNav(projects, false);
   await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
   expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
+});
+
+it('hides Reports when the flag is off even if the organization has reporting data', async () => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(false);
+  const { store } = renderReportsNav([project], true);
+  await waitFor(() => {
+    const state = store.getState();
+    expect(projectsApi.endpoints.listProjects.select(organization.id)(state).isSuccess).toBe(true);
+    expect(organizationFeaturesApi.endpoints.listOrganizationFeatures.select(organization.id)(state).isSuccess).toBe(
+      true
+    );
+    expect(screen.queryByRole('button', { name: strings.REPORTS })).not.toBeInTheDocument();
+  });
 });
 
 it('lets a forester choose sections and indicators before exporting and cancel back to the report', async () => {

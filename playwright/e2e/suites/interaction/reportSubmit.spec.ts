@@ -15,6 +15,19 @@ test.describe('ReportSubmitTests', () => {
 
   test.beforeEach(async ({ page, context, baseURL }) => {
     await changeToSuperAdmin(context, baseURL);
+    await page.route(
+      (url) => url.pathname === '/api/v1/users/me/preferences' && !url.searchParams.has('organizationId'),
+      async (route) => {
+        if (route.request().method() !== 'GET') {
+          await route.fallback();
+          return;
+        }
+        const response = await route.fetch();
+        const json = await response.json();
+        json.preferences = { ...json.preferences, nonPartnerReports: true };
+        await route.fulfill({ response, json });
+      }
+    );
     await page.goto('/');
     await waitFor(page, '#home');
     await selectOrg(page, 'Terraformation (staging)');
@@ -53,8 +66,6 @@ test.describe('ReportSubmitTests', () => {
   });
 
   test('Navigate to Reports and view a Not Submitted report', async ({ page }) => {
-    // The Reports nav item is shown only when the org feature is enabled and
-    // there are accelerator projects. Guard against the nav item not being visible.
     await expect(page.getByRole('button', { name: 'Reports', ...exactOptions })).toBeVisible({ timeout: 10000 });
     await page.getByRole('button', { name: 'Reports', ...exactOptions }).click();
 
