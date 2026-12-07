@@ -1,3 +1,5 @@
+4ad36f8e Update Node.js to v26.14.0 (#7426)
+de6bf1af Add PR size check and review conventions to AGENTS.md (#7430)
 d19e5d56 Update compatible frontend dependencies (#7429)
 fcba5d30 SW-9457 Unsaved changes warning (#7399)
 c66a7a29 SW-9453 Clearer descriptions for auto-calculated indicators (#7397)
