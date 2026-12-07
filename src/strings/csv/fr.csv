@@ -304,6 +304,7 @@ BIOMASS_PLOT_DEAD_PLANTS_TOOLTIP,Le nombre de plantes mortes correspond au nombr
 BIOMASS_PLOT_LIVE_PLANTS_TOOLTIP,Le nombre de plantes vivantes correspond au nombre d’arbres et d’arbustes vivants enregistrés comme espèces ligneuses. Les arbres à tiges multiples ne sont comptés qu’une seule fois.,2d2d58fc
 BIOMASS_PLOT_SPECIES_TOOLTIP,Espèces correspond au nombre d’espèces représentées par les arbres et arbustes observés. Cela n’inclut pas les plantes enregistrées dans les quadrats ni d’autres espèces envahissantes ou menacées supplémentaires.,f520363a
 BIOMASS_PLOT_TOTAL_PLANTS_TOOLTIP,Le nombre total de plantes correspond au nombre d’arbres et d’arbustes vivants et morts enregistrés comme espèces ligneuses. Les arbres à tiges multiples ne sont comptés qu’une seule fois.,86776cdb
+BOLD,Gras,7826dcbe
 BOLE_HEIGHT_M,Hauteur du tronc (m),c0a1fe7f
 BOTANICAL_COUNTRY,Pays botanique,7bd4e8de
 BOUNDARIES,Limites,e40b0600
@@ -319,6 +320,7 @@ BUG_REPORT_DESCRIPTION,Faites-nous part d'un problème que vous avez rencontré 
 BUG_REPORT_INSTRUCTIONS,Fournissez une description détaillée du problème rencontré. (Où le problème s'est-il produit ? Qu'avez-vous fait avant de rencontrer le problème ? À quoi vous attendiez-vous ?),b2ca26aa
 BULK_WITHDRAW_ONE_SPECIES_TOOLTIP,Une seule espèce peut être retirée à la fois. Désélectionnez pour choisir une autre espèce.,3e36b01f
 BULK_WITHDRAW_SPECIES_BANNER,Seules les accessions avec « {0} » peuvent être incluses dans ce retrait.,28093622
+BULLETED_LIST,Liste à puces,91688384
 BY,Par,e8fbe470
 BY_ACCESSION,Par accession,61b8fb95
 BY_BATCH,Par lot,68c5092f
@@ -965,6 +967,10 @@ HARDENING_OFF_QUANTITY_REMAINING,Quantité à acclimater ({0} restante),19e3987b
 HARDENING_OFF_QUANTITY_REQUIRED,Quantité à acclimater *,8bda8f0f
 HARDENING_OFF_SENTENCE_CASE,Acclimatation,5b744226
 HAS_PLANTINGS,Plantations présentes,fba8ffe7
+HEADING_1,Titre 1,cc0cbb33
+HEADING_2,Titre 2,08c1a124
+HEADING_3,Titre 3,4d69b756
+HEADING_4,Titre 4,040a8cb5
 HECTARES,Hectares,316902d7
 HECTARES_PLANTED_DEFINITION,Superficie totale plantée sur les sites de plantation attribués à ce projet.,cf7dca47
 HEIGHT_AT_MATURITY,Hauteur à maturité (cm),f8025719
@@ -1086,6 +1092,7 @@ IS_DECIMAL,Est décimal,c18644f0
 IS_DECIMAL_TOOLTIP,"Indique si les valeurs peuvent inclure des décimales (par exemple, 12,5). Désactivez cette option pour n’autoriser que les nombres entiers.",eceebfb5
 IS_THERE_WATER_IN_THIS_PLOT,Y a-t-il de l'eau dans cette parcelle ?,6fd4553f
 ISSUE,Sujet,5468a635
+ITALIC,Italique,11d1bf07
 IUCN_CRITICALLY_ENDANGERED,En danger critique d'extinction (CR),424daaa8
 IUCN_DATA_DEFICIENT,Données insuffisantes (DD),445f6cd0
 IUCN_ENDANGERED,En danger (EN),ff13ec1f
@@ -1452,6 +1459,7 @@ NO_WITHDRAWABLE_QUANTITIES_FOUND,Aucune quantité retirable n'a été trouvée,a
 NON_NATIVE,Non-autochtone,572d9365
 NONE,Aucun,8cff1f65
 NONE_SELECTED,Aucun·e sélectionné·e,61621b35
+NORMAL_TEXT,Texte normal,05e47b5f
 NORTHEAST_CORNER_FIELD_LATITUDE,Latitude du coin nord-est du champ,8ac09e53
 NORTHEAST_CORNER_FIELD_LONGITUDE,Longitude du coin nord-est du champ,5a1a38ab
 NORTHEAST_CORNER_LATITUDE,Latitude du coin nord-est,b20d2d02
@@ -1507,6 +1515,7 @@ NUMBER_OF_SEEDS_TESTED_REQUIRED,# Semences testées *,bd62ced7
 NUMBER_OF_SMALL_TREES,Nombre de petits arbres,8765895c
 NUMBER_OF_SPECIES,Nombre d'espèces,370301c7
 NUMBER_PLANTS_COLLECTED_FROM,Nombre approximatif de plantes recueillies à partir de,40e92d52
+NUMBERED_LIST,Liste numérotée,4ee8a6c3
 NURSERIES,Pépinières,74230ea3
 NURSERY,Pépinière,2a9dbfec
 NURSERY_ADDED,Pépinière ajoutée,43ce28ea
@@ -2674,6 +2683,7 @@ TEST_METHOD_REQUIRED,Méthode du test *,7d040e4d
 TEST_TYPE,Type de test,523d6bdd
 TESTING_STAFF,Personnel chargé des essais,32f891bd
 TEXT_REQUIRED_BOTH_FIELDS,Le texte est obligatoire pour les deux champs.,a4c500b6
+TEXT_STYLE,Style de texte,958e0b64
 TF_OWNER_REVIEWER,Propriétaire / Réviseur TF,3627b045
 THANK_YOU_FOR_CONTACTING_SUPPORT,Merci d'avoir contacté le service d'assistance de Terraware. Votre demande a été reçue. L'ID de votre demande est {0}.,733b2c42
 THANK_YOU_FOR_USING_TERRAWARE,Merci d'utiliser Terraware !,c6999786
@@ -2851,6 +2861,7 @@ UNABLE_TO_ADD_PERSON,Impossible d'ajouter une personne,7d19ff74
 UNABLE_TO_LOAD_NOTIFICATIONS,Impossible de charger les notifications. Réessayez plus tard.,c6aeba80
 UNASSIGNED,Non assigné·e,9acb5519
 UNCLAIMED,Non réclamé,a4964181
+UNDERLINE,Souligner,d2d693d4
 UNDO,Annuler,5f150050
 UNDO_NEEDS_ATTENTION,Annuler le signalement « Nécessite une attention »,686596c0
 UNDO_PLANTING_COMPLETE,Annuler la plantation terminée,05a90be7
