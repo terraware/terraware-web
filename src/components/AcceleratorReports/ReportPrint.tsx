@@ -1,6 +1,7 @@
 import React, { type JSX } from 'react';
 
 import ReportPrintContent from 'src/components/AcceleratorReports/ReportPrintContent';
+import { ReportExportSelection } from 'src/components/AcceleratorReports/reportExportSelection';
 import { type ProgressIndicator, getReportName, reportExportPrefix } from 'src/components/AcceleratorReports/utils';
 import PrintWindow from 'src/components/common/PrintWindow';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
@@ -20,6 +21,7 @@ export type ReportPrintProps = {
   onClose: () => void;
   projectName?: string;
   report?: AcceleratorReportPayload | PublishedReportPayload;
+  selection?: ReportExportSelection;
 };
 
 /** Opens the print window for a report the caller has already loaded. */
@@ -30,6 +32,7 @@ const ReportPrint = ({
   onClose,
   projectName,
   report,
+  selection,
 }: ReportPrintProps): JSX.Element => {
   const { strings } = useLocalization();
   // the print window's title is what the browser offers as the PDF filename
@@ -50,6 +53,7 @@ const ReportPrint = ({
           projectId={report.projectId}
           projectName={projectName}
           report={report}
+          selection={selection}
         />
       )}
     </PrintWindow>
