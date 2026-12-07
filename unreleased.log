@@ -1,3 +1,5 @@
+527005a1 SW-9429 Refine report export selection: status, persistence and internal comments (#7448)
+727d0d01 Show Forestry View Reports to all orgs when Non-Partner Reports is on (#7449)
 24ee63e9 SW-9436 Set permanent and temporary plot counts per stratum (#7382)
 f5764212 SW-9436 Preview custom statistical inputs per stratum (#7381)
 09e25f99 SW-9436 Edit plot precision presets per stratum (#7380)

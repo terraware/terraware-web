@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">75% </span>
+                <span class="strong">90% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>3/4</span>
+                <span class='fraction'>9/10</span>
             </div>
         
             
@@ -150,7 +150,12 @@
 <a name='L85'></a><a href='#L85'>85</a>
 <a name='L86'></a><a href='#L86'>86</a>
 <a name='L87'></a><a href='#L87'>87</a>
-<a name='L88'></a><a href='#L88'>88</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -178,14 +183,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">120x</span>
-<span class="cline-any cline-yes">120x</span>
-<span class="cline-any cline-yes">120x</span>
-<span class="cline-any cline-yes">120x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">120x</span>
+<span class="cline-any cline-yes">119x</span>
+<span class="cline-any cline-yes">119x</span>
+<span class="cline-any cline-yes">119x</span>
+<span class="cline-any cline-yes">119x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">120x</span>
+<span class="cline-any cline-yes">119x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">119x</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
@@ -193,7 +199,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">120x</span>
+<span class="cline-any cline-yes">119x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -210,7 +216,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">120x</span>
+<span class="cline-any cline-yes">119x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -242,6 +248,7 @@
 import { Box, useTheme } from '@mui/material';
 &nbsp;
 import AcceleratorReportStatusBadge from 'src/components/AcceleratorReports/AcceleratorReportStatusBadge';
+import { reportExportDimmedSx } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import { useLocalization, useUser } from 'src/providers';
 import { AcceleratorReportPayload, useReviewAcceleratorReportMutation } from 'src/queries/generated/acceleratorReports';
@@ -256,6 +263,7 @@ type ReportInternalCommentProps = {
   onEditedChange?: (edited: boolean) =&gt; void;
   hidden?: boolean;
   busy?: boolean;
+  selectingExport?: boolean;
 };
 &nbsp;
 const ReportInternalComment = ({
@@ -264,6 +272,7 @@ const ReportInternalComment = ({
   onEditedChange,
   hidden,
   busy,
+  selectingExport,
 }: ReportInternalCommentProps): JSX.Element =&gt; {
   const theme = useTheme();
   const { strings } = useLocalization();
@@ -306,10 +315,10 @@ const ReportInternalComment = ({
       {...{ [SCROLL_ANCHOR]: 'internalComment' }}
     &gt;
       &lt;Box alignItems='flex-start' display='flex' gap={theme.spacing(2)} justifyContent='space-between'&gt;
-        &lt;Box flexGrow={1}&gt;
+        &lt;Box flexGrow={1} sx={selectingExport ? reportExportDimmedSx : undefined}&gt;
           &lt;InternalComment
             busy={busy}
-            disabled={!isAllowed('EDIT_REPORTS')}
+            disabled={selectingExport || !isAllowed('EDIT_REPORTS')}
             entity={report}
             hidden={hidden}
             onEditedChange={onEditedChange}
@@ -317,7 +326,7 @@ const ReportInternalComment = ({
           /&gt;
         &lt;/Box&gt;
 &nbsp;
-        &lt;AcceleratorReportStatusBadge status={report.status} /&gt;
+        {!selectingExport &amp;&amp; &lt;AcceleratorReportStatusBadge status={report.status} /&gt;}
       &lt;/Box&gt;
     &lt;/Box&gt;
   );
@@ -331,7 +340,7 @@ export default ReportInternalComment;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-07T22:46:55.133Z
+                at 2026-12-07T23:18:40.780Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>
