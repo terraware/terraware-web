@@ -2,6 +2,7 @@ import React, { type JSX, ReactNode, useCallback, useEffect, useMemo } from 'rea
 import { useParams } from 'react-router';
 
 import { Box, Typography, useTheme } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
 
 import AcceleratorReportStatusBadge from 'src/components/AcceleratorReports/AcceleratorReportStatusBadge';
 import AchievementsBox from 'src/components/AcceleratorReports/AchievementsBox';
@@ -18,19 +19,19 @@ import ReportMessages from 'src/components/AcceleratorReports/ReportMessages';
 import { getReportName } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
-import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
-import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
-import { useLazyListAcceleratorReportsQuery } from 'src/queries/generated/acceleratorReports';
+import { AcceleratorReportPayload, useListAcceleratorReportsQuery } from 'src/queries/generated/acceleratorReports';
 
 type AcceleratorReportTabV2Props = {
   active?: boolean;
   exportActions?: ReactNode;
   onClearAll: () => void;
   onSelectAll: () => void;
+  projectId?: number;
+  report?: AcceleratorReportPayload;
 };
 
 const AcceleratorReportTabV2 = ({
@@ -38,10 +39,11 @@ const AcceleratorReportTabV2 = ({
   exportActions,
   onClearAll,
   onSelectAll,
+  projectId,
+  report: selectedReport,
 }: AcceleratorReportTabV2Props): JSX.Element => {
   const theme = useTheme();
   const trackEvent = useTrackEvent();
-  const { allAcceleratorProjects, currentAcceleratorProject, setCurrentAcceleratorProject } = useParticipantData();
   const navigate = useSyncNavigate();
   const pathParams = useParams<{ reportId?: string }>();
 
@@ -52,30 +54,7 @@ const AcceleratorReportTabV2 = ({
     [navigate]
   );
 
-  // A linked report says which project it belongs to, which need not be the one already selected
-  const { report: selectedReport } = useOneAcceleratorReport(pathReportId);
-
-  const selectedProjectId = selectedReport?.projectId;
-
-  useEffect(() => {
-    if (
-      selectedProjectId !== undefined &&
-      selectedProjectId !== currentAcceleratorProject?.id &&
-      allAcceleratorProjects.some((project) => project.id === selectedProjectId)
-    ) {
-      setCurrentAcceleratorProject(selectedProjectId);
-    }
-  }, [allAcceleratorProjects, currentAcceleratorProject?.id, selectedProjectId, setCurrentAcceleratorProject]);
-
-  const projectId = currentAcceleratorProject?.id;
-
-  const [listReports, listReportsResponse] = useLazyListAcceleratorReportsQuery();
-
-  useEffect(() => {
-    if (projectId !== undefined) {
-      void listReports({ projectId }, true);
-    }
-  }, [listReports, projectId]);
+  const listReportsResponse = useListAcceleratorReportsQuery(projectId === undefined ? skipToken : { projectId });
 
   const reports = useMemo<ReportOption[]>(
     () =>

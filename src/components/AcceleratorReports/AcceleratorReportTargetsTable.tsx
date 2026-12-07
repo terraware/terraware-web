@@ -46,14 +46,25 @@ type RowIndicator = {
   [key: string]: string | number | undefined;
 };
 
-export default function AcceleratorReportTargetsTable(): JSX.Element {
+export default function AcceleratorReportTargetsTable({
+  reportingProjectId,
+}: {
+  reportingProjectId?: number;
+}): JSX.Element {
   const { isAcceleratorRoute } = useAcceleratorConsole();
   const { currentAcceleratorProject } = useParticipantData();
+  const pathParams = useParams<{ projectId: string }>();
+  const projectId = isAcceleratorRoute
+    ? Number(pathParams.projectId)
+    : (reportingProjectId ?? currentAcceleratorProject?.id);
+
+  return <ProjectTargetsTable key={projectId} projectId={projectId} />;
+}
+
+const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element => {
   const { isAllowed } = useUser();
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
-  const pathParams = useParams<{ projectId: string }>();
-  const projectId = isAcceleratorRoute ? Number(pathParams.projectId) : currentAcceleratorProject?.id;
   const snackbar = useSnackbar();
 
   const [getReportsYears, getReportsYearsResponse] = useLazyGetAcceleratorReportYearsQuery();
@@ -74,10 +85,11 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
   const [listAutoCalculatedIndicatorTargets, listAutoCalculatedIndicatorTargetsResponse] =
     useLazyGetAutoCalculatedIndicatorTargetsQuery();
 
-  const isAllowedUpdateReportsTargets = useMemo(
-    () => isAllowed('UPDATE_REPORTS_TARGETS', { organization: selectedOrganization }),
-    [isAllowed, selectedOrganization]
-  );
+  const isAllowedUpdateReportsTargets =
+    listProjectIndicatorTargetsResponse.isSuccess &&
+    listCommonIndicatorTargetsResponse.isSuccess &&
+    listAutoCalculatedIndicatorTargetsResponse.isSuccess &&
+    isAllowed('UPDATE_REPORTS_TARGETS', { organization: selectedOrganization });
 
   const years = getReportsYearsResponse.data?.years;
 
@@ -580,4 +592,4 @@ export default function AcceleratorReportTargetsTable(): JSX.Element {
       }}
     />
   );
-}
+};

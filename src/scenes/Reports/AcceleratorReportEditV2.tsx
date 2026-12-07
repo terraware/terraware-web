@@ -1,5 +1,5 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import { Button } from '@terraware/web-components';
@@ -15,6 +15,7 @@ import {
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import UnsavedChangesDialog from 'src/components/common/UnsavedChangesDialog';
+import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';
 import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
 import useNavigateTo from 'src/hooks/useNavigateTo';
@@ -26,13 +27,15 @@ import { useLocalization } from 'src/providers';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import useSnackbar from 'src/utils/useSnackbar';
 
-const AcceleratorReportEditV2 = (): JSX.Element => {
+const AcceleratorReportEditV2 = ({ eligibleProjectIds }: { eligibleProjectIds?: number[] }): JSX.Element => {
   const theme = useTheme();
   const { strings } = useLocalization();
   const pathParams = useParams<{ reportId: string }>();
   const reportId = Number(pathParams.reportId);
 
-  const { report } = useOneAcceleratorReport(reportId);
+  const { report: requestedReport } = useOneAcceleratorReport(reportId);
+  const ineligible = requestedReport && eligibleProjectIds && !eligibleProjectIds.includes(requestedReport.projectId);
+  const report = ineligible ? undefined : requestedReport;
 
   const { goToAcceleratorReport } = useNavigateTo();
   const snackbar = useSnackbar();
@@ -124,7 +127,9 @@ const AcceleratorReportEditV2 = (): JSX.Element => {
     [goToReport, isLoading, onSave, strings, theme]
   );
 
-  return (
+  return ineligible ? (
+    <Navigate replace to={APP_PATHS.REPORTS} />
+  ) : (
     <Page hierarchicalCrumbs={false} rightComponent={rightComponent} stickyHeader title={strings.REPORTS}>
       <Box display='flex' flexDirection='column' flexGrow={1} width={'100%'}>
         <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, marginTop: theme.spacing(3) }}>

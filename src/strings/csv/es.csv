@@ -361,6 +361,7 @@ CHANGE_ACTIVE_GROWTH_STATUS,Cambiar estado de crecimiento activo,969b83ab
 CHANGE_GERMINATION_ESTABLISHMENT_STATUS,Cambiar estado de germinación/establecimiento,61f76f62
 CHANGE_HARDENING_OFF_STATUS,Cambiar estado de aclimatación,b734dbd7
 CHANGE_HISTORY,Historial de cambios,3aa8d940
+CHANGE_NON_PARTNER_REPORT_DATES_WARNING,Cambiar la fecha de inicio o fin puede ocultar informes fuera de las nuevas fechas y restablecer los informes completados a No Completado. El contenido de los informes no se eliminará. ¿Está seguro de que desea continuar?,2cc3e857
 CHANGE_REPORT_DATES,¿Cambiar las fechas del informe?,fa2806f5
 CHANGE_REPORT_DATES_WARNING,Cambiar la fecha de inicio o de finalización puede ocultar informes fuera de las nuevas fechas y restablecer los informes completados a No Enviado. El contenido de los informes no se eliminará. ¿Está seguro de que desea continuar?,da2c746d
 CHANGE_SHRUB_SPECIES_MESSAGE,El arbusto {0} se registrará como {1}. Sus mediciones permanecerán iguales.,485c4824
