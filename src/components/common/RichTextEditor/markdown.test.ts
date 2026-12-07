@@ -99,20 +99,21 @@ describe('markdownToSlate', () => {
     ]);
   });
 
-  test('keeps the text after a nested list in the order it was written', () => {
-    const [list] = markdownToSlate('- First\n  - Second\n\n  Third');
-
-    expect((list.children as { children: { text: string }[] }[]).map((item) => item.children[0].text)).toEqual([
-      'First',
-      'Second',
-      'Third',
-    ]);
+  test.each([
+    ['a second paragraph', '1. Inspect seedlings\n\n   Check the roots first.\n2. Record losses'],
+    ['a paragraph after a nested list', '- First\n  - Second\n\n  Third'],
+    ['a block the editor has no place for', '- ### Budget\n  Approved'],
+  ])('keeps a whole list as it was written when an item holds %s', (_name, markdown) => {
+    expect(markdownToSlate(markdown)).toEqual([{ type: 'paragraph', raw: true, children: [{ text: markdown }] }]);
   });
 
-  // a heading inside a bullet is not something the editor can show, and must not be flattened away
-  test('keeps a whole list as it was written when an item holds a block it has no place for', () => {
-    const markdown = '- ### Budget\n  Approved';
+  // an item written empty still numbers the ones under it, so it cannot be dropped
+  test('keeps an item that was written empty', () => {
+    const [list] = markdownToSlate('1.\n2. Record losses');
 
-    expect(markdownToSlate(markdown)).toEqual([{ type: 'paragraph', raw: true, children: [{ text: markdown }] }]);
+    expect((list.children as { children: { text: string }[] }[]).map((item) => item.children[0].text)).toEqual([
+      '',
+      'Record losses',
+    ]);
   });
 });

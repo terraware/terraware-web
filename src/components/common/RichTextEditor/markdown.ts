@@ -93,19 +93,10 @@ const inlineNodes = (tokens: Token[] = [], marks: Marks = {}): (RichTextText | R
  */
 const listItemBlocks = (item: Tokens.ListItem): RichTextBlock[] | undefined => {
   const items: RichTextBlock[] = [];
-  let inline: Token[] = [];
-
-  const takeInline = () => {
-    if (inline.length > 0) {
-      items.push({ type: 'list-item', children: inlineNodes(inline) });
-      inline = [];
-    }
-  };
+  let ownText: RichTextBlock | undefined;
 
   for (const token of item.tokens ?? []) {
     if (token.type === 'list') {
-      takeInline();
-
       for (const nestedItem of (token as Tokens.List).items) {
         const nested = listItemBlocks(nestedItem);
         if (!nested) {
@@ -114,16 +105,21 @@ const listItemBlocks = (item: Tokens.ListItem): RichTextBlock[] | undefined => {
         items.push(...nested);
       }
     } else if (token.type === 'text' || token.type === 'paragraph') {
-      inline.push(...((token as Tokens.Text).tokens ?? [token]));
-      takeInline();
+      // An item is one line here. A second paragraph of its own, or one written after a nested
+      // list, would have to become an item of its own, which would renumber everything under it.
+      if (ownText || items.length > 0) {
+        return undefined;
+      }
+
+      ownText = { type: 'list-item', children: inlineNodes((token as Tokens.Text).tokens ?? [token]) };
+      items.push(ownText);
     } else if (token.type !== 'space') {
       return undefined;
     }
   }
 
-  takeInline();
-
-  return items;
+  // an item written empty is still an item, and the editor needs somewhere to put the cursor
+  return items.length > 0 ? items : [{ type: 'list-item', children: [{ text: '' }] }];
 };
 
 const blockFromToken = (token: Token): RichTextBlock | RichTextBlock[] | undefined => {
