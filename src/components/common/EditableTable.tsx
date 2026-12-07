@@ -88,20 +88,34 @@ type SharedOptions<TData extends MRT_RowData> = Pick<
 
 export type SharedEditableTableProps<TData extends MRT_RowData> = Omit<
   EditableTableProps<TData>,
-  'tableOptions' | keyof SharedCallbacks<TData>
+  'tableOptions' | keyof SharedCallbacks<TData> | keyof SharedDraftProps<TData>
 > &
-  SharedCallbacks<TData> & {
+  SharedCallbacks<TData> &
+  SharedDraftProps<TData> & {
     supportsV2: true;
     columns: (EditableTableProps<TData>['columns'][number] &
       Pick<EditableTablePropsV2<TData>['columns'][number], 'sortUndefined'>)[];
     tableOptions?: SharedOptions<TData>;
     renderMrtToolbarInternalActions?: (context: EditableTableToolbarContext<TData>) => React.ReactNode;
+    mrtDraftOptions?: Pick<
+      MRT_TableOptions<TData>,
+      'createDisplayMode' | 'positionCreatingRow' | 'renderBottomToolbarCustomActions' | 'muiTableBodyRowProps'
+    >;
     enableFilterByColumnMenuItem?: boolean;
     enableShowAllColumnsMenuItem?: boolean;
     showColumnFiltersButton?: boolean;
     renderEmptyRowsFallback?: EditableTablePropsV2<TData>['renderEmptyRowsFallback'];
     renderRowSelectionCheckbox?: EditableTablePropsV2<TData>['renderRowSelectionCheckbox'];
   };
+
+type SharedDraftProps<TData extends MRT_RowData> = Pick<
+  EditableTablePropsV2<TData>,
+  | 'creatingRow'
+  | 'canSaveCreatingRow'
+  | 'onCreatingRowSave'
+  | 'onCreatingRowCancel'
+  | 'renderBottomToolbarCustomActions'
+>;
 
 type SharedCallbacks<TData extends MRT_RowData> = Pick<
   EditableTablePropsV2<TData>,
@@ -252,7 +266,6 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
         muiTableBodyRowProps={muiTableBodyRowProps}
         muiToolbarAlertBannerProps={muiToolbarAlertBannerProps}
         positionToolbarAlertBanner={positionToolbarAlertBanner}
-        renderBottomToolbarCustomActions={undefined}
         renderEmptyRowsFallback={
           props.renderEmptyRowsFallback ??
           renderEmptyRowsFallback ??
@@ -293,6 +306,11 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
     <WebEditableTable
       {...props}
       positionGlobalFilter={positionGlobalFilter}
+      renderBottomToolbarCustomActions={
+        props.supportsV2
+          ? props.mrtDraftOptions?.renderBottomToolbarCustomActions
+          : props.renderBottomToolbarCustomActions
+      }
       renderToolbarInternalActions={
         (props.supportsV2 ? props.renderMrtToolbarInternalActions : undefined) ??
         props.renderToolbarInternalActions ??
@@ -300,6 +318,7 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
       }
       tableOptions={{
         ...props.tableOptions,
+        ...(props.supportsV2 ? props.mrtDraftOptions : undefined),
         ...(props.supportsV2 && props.renderEmptyRowsFallback
           ? { renderEmptyRowsFallback: props.renderEmptyRowsFallback }
           : {}),
