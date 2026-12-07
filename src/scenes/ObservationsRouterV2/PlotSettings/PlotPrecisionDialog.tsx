@@ -1,20 +1,33 @@
-import React, { useCallback, useId, useState } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 
-import { Box, Radio, RadioGroup, Typography } from '@mui/material';
-import { Button, DialogBox, Icon, Message } from '@terraware/web-components';
+import { Box, Radio, RadioGroup, TextField, Typography } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
+import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
+import { ObservationStratumVariabilityPayload } from 'src/queries/generated/plantingSites';
 import {
   PlotCountsPreviewPayload,
+  PlotSelectionSettingPayload,
   PlotSettingPreviewPayload,
   PlotSettingsResponsePayload,
+  SimpleErrorResponsePayload,
   UpdateStratumPlotSettingPayload,
   usePreviewPlotSettingsQuery,
 } from 'src/queries/generated/plotSettings';
+import useDebounce from 'src/utils/useDebounce';
 
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
 const levels: PlotPrecisionLevel[] = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
+const confidenceLevels = [70, 80, 90, 95, 99] as const;
+const stratumOptions = [...levels, 'Custom'] as const;
+const maxTotalPlots = 10000;
+
+const parsePercentage = (value: string, min: number, max: number) => {
+  const parsed = /^\d+([.,]\d)?$/.test(value) ? Number(value.replace(',', '.')) : NaN;
+  return parsed >= min && parsed <= max ? parsed : undefined;
+};
 
 const getLevelCounts = (setting: PlotSettingPreviewPayload, level: PlotPrecisionLevel) =>
   setting.precisionLevels.find(({ plotPrecisionLevel }) => plotPrecisionLevel === level)?.counts;
@@ -25,7 +38,7 @@ const hasPlotCounts = (
   typeof counts?.numPermanentPlots === 'number' && typeof counts.numTemporaryPlots === 'number';
 
 export type PlotPrecisionSelection = {
-  setting: Omit<UpdateStratumPlotSettingPayload, 'stratumId'>;
+  setting: Omit<UpdateStratumPlotSettingPayload, 'stratumId' | 'observationType'>;
   plotCount?: number;
 };
 
@@ -34,16 +47,28 @@ type Props = {
   siteName: string;
   settings: PlotSettingsResponsePayload;
   initialLevel: PlotPrecisionLevel;
+  initialSetting?: Partial<PlotSelectionSettingPayload>;
   stratumId?: number;
+  variabilitySnapshot?: ObservationStratumVariabilityPayload;
   onClose: () => void;
   onSelect: (selection: PlotPrecisionSelection) => void;
 };
 
-const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratumId, onClose, onSelect }: Props) => {
+const PlotPrecisionDialog = ({
+  siteId,
+  siteName,
+  settings,
+  initialLevel,
+  initialSetting,
+  stratumId,
+  variabilitySnapshot,
+  onClose,
+  onSelect,
+}: Props) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
-  const labels = usePlotPrecisionLabels();
+  const labels = { ...usePlotPrecisionLabels(), Custom: strings.CUSTOM_STATISTICAL_INPUTS };
   const calculationDetails = [
     [strings.WHAT_USUALLY_MEANS, strings.NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE],
     [strings.WHY_PLOT_COUNT_MATTERS, strings.EACH_PLOT_IS_A_SAMPLE_OF_YOUR_STRATUM],
@@ -52,13 +77,47 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
     [strings.THE_MATH, strings.PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE],
   ];
   const radioId = useId();
-  const [level, setLevel] = useState(initialLevel);
-  const selectLevel = useCallback((_event: React.ChangeEvent<HTMLInputElement>, value: string) => {
-    const selectedLevel = levels.find((option) => option === value);
-    if (selectedLevel) {
-      setLevel(selectedLevel);
+  const options = stratumId === undefined ? levels : stratumOptions;
+  const [selectedOption, setSelectedOption] = useState<(typeof stratumOptions)[number]>(
+    stratumId !== undefined && initialSetting?.mode === 'Custom' ? 'Custom' : initialLevel
+  );
+  const [confidence, setConfidence] = useState(
+    confidenceLevels.find((option) => option === initialSetting?.confidenceLevel) ??
+      (initialSetting?.mode === 'Custom' ? undefined : 90)
+  );
+  const [inputs, setInputs] = useState({
+    margin: String(initialSetting?.targetMarginOfError ?? 15),
+    variability: String(initialSetting?.variability ?? 30),
+  });
+  const changeInput = useCallback(({ target: { name: field, value } }: React.ChangeEvent<HTMLInputElement>) => {
+    setInputs((previous) => ({ ...previous, [field]: value }));
+  }, []);
+  const changeConfidence = useCallback((value: string) => {
+    const selected = confidenceLevels.find((option) => String(option) === value);
+    if (selected !== undefined) {
+      setConfidence(selected);
     }
   }, []);
+  const selectOption = useCallback(
+    (_event: React.ChangeEvent<HTMLInputElement>, value: string) => {
+      const selected = options.find((option) => option === value);
+      if (selected) {
+        setSelectedOption(selected);
+      }
+    },
+    [options]
+  );
+  const margin = parsePercentage(inputs.margin, 5, 25);
+  const variability = parsePercentage(inputs.variability, 1, 200);
+  const custom = selectedOption === 'Custom';
+  const liveSetting = useMemo<PlotPrecisionSelection['setting'] | undefined>(
+    () =>
+      custom && confidence !== undefined && margin !== undefined && variability !== undefined
+        ? { mode: 'Custom', confidenceLevel: confidence, targetMarginOfError: margin, variability }
+        : undefined,
+    [confidence, custom, margin, variability]
+  );
+  const debouncedSetting = useDebounce(liveSetting, 250);
   const {
     currentData: data,
     isError,
@@ -67,26 +126,80 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
     id: siteId,
     updatePlotSettingsRequestPayload: { defaultPlotPrecisionLevel: settings.defaultPlotPrecisionLevel },
   });
+  const {
+    currentData: liveData,
+    error: liveQueryError,
+    isError: liveError,
+    isFetching: liveFetching,
+    refetch: refetchLive,
+  } = usePreviewPlotSettingsQuery(
+    stratumId !== undefined && liveSetting && liveSetting === debouncedSetting
+      ? {
+          id: siteId,
+          updatePlotSettingsRequestPayload: {
+            defaultPlotPrecisionLevel: settings.defaultPlotPrecisionLevel,
+            strata: [{ stratumId, ...liveSetting }],
+          },
+        }
+      : skipToken
+  );
   const loadPreview = useCallback(() => {
     void refetch();
   }, [refetch]);
+  const loadLivePreview = useCallback(() => {
+    void refetchLive();
+  }, [refetchLive]);
 
+  const liveErrorMessage =
+    liveQueryError && 'status' in liveQueryError && liveQueryError.status === 400
+      ? (liveQueryError.data as SimpleErrorResponsePayload | undefined)?.error?.message
+      : undefined;
+  const exceedsPlotLimit =
+    liveErrorMessage === 'Permanent plot count must not exceed 10000' ||
+    liveErrorMessage === 'Temporary plot count must not exceed 10000' ||
+    liveErrorMessage === 'Calculated plot counts exceed supported limits';
   const scopedStrata = data?.strata.filter((stratum) => stratumId === undefined || stratum.stratumId === stratumId);
-  const hasAvailableCounts =
-    scopedStrata &&
-    (stratumId === undefined || scopedStrata.length > 0) &&
-    scopedStrata.every((stratum) => stratum.settings.every((setting) => hasPlotCounts(getLevelCounts(setting, level))));
+  const liveCounts = liveData?.strata
+    .find((stratum) => stratum.stratumId === stratumId)
+    ?.settings.find(({ observationType }) => observationType === 'Monitoring')?.proposed;
+  const livePending = !!liveSetting && (liveSetting !== debouncedSetting || liveFetching);
+  const hasAvailableCounts = custom
+    ? !!liveSetting && !liveFetching && !liveError && hasPlotCounts(liveCounts)
+    : scopedStrata &&
+      (stratumId === undefined || scopedStrata.length > 0) &&
+      scopedStrata.every((stratum) =>
+        stratum.settings.every((setting) => hasPlotCounts(getLevelCounts(setting, selectedOption)))
+      );
   const monitoring = scopedStrata?.[0]?.settings.find(({ observationType }) => observationType === 'Monitoring');
-  const selectedCounts = monitoring && getLevelCounts(monitoring, level);
+  const selectedCounts = custom ? liveCounts : monitoring && getLevelCounts(monitoring, selectedOption);
   const plotCount = hasPlotCounts(selectedCounts)
     ? selectedCounts.numPermanentPlots + selectedCounts.numTemporaryPlots
     : undefined;
-  const applyLevel = useCallback(
-    () => onSelect({ setting: { mode: 'Precision Level', plotPrecisionLevel: level }, plotCount }),
-    [level, onSelect, plotCount]
-  );
+  const applyOption = useCallback(() => {
+    if (custom) {
+      if (liveSetting) {
+        onSelect({ setting: liveSetting, plotCount });
+      }
+    } else {
+      onSelect({ setting: { mode: 'Precision Level', plotPrecisionLevel: selectedOption }, plotCount });
+    }
+  }, [custom, liveSetting, onSelect, plotCount, selectedOption]);
   const name = settings.strata.find((stratum) => stratum.stratumId === stratumId)?.name ?? siteName;
   const title = strings.formatString(strings.SET_PRECISION_FOR, name).toString();
+  const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const measured = variabilitySnapshot?.measuredVariability;
+  const range = variabilitySnapshot?.plausibleVariabilityRange;
+  const variabilityHint =
+    variabilitySnapshot &&
+    measured !== undefined &&
+    range &&
+    strings.formatString(
+      strings.LAST_MEASURED_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,
+      decimal.format(measured),
+      decimal.format(range.low),
+      decimal.format(range.high),
+      variabilitySnapshot.sampledPlotCount.toLocaleString(locale)
+    );
 
   return (
     <DialogBox
@@ -97,10 +210,10 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
       title={title}
       middleButtons={[
         <Button key='cancel' label={strings.CANCEL} onClick={onClose} priority='secondary' />,
-        isError ? (
-          <Button key='retry' label={strings.RETRY} onClick={loadPreview} />
+        isError || (liveError && !exceedsPlotLimit) ? (
+          <Button key='retry' label={strings.RETRY} onClick={isError ? loadPreview : loadLivePreview} />
         ) : (
-          <Button key='select' label={strings.SELECT_BUTTON} onClick={applyLevel} disabled={!hasAvailableCounts} />
+          <Button key='select' label={strings.SELECT_BUTTON} onClick={applyOption} disabled={!hasAvailableCounts} />
         ),
       ]}
     >
@@ -109,19 +222,27 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
       ) : !scopedStrata ? (
         <Typography role='status'>{strings.LOADING}</Typography>
       ) : (
-        <RadioGroup aria-label={title} onChange={selectLevel} value={level} sx={{ gap: 2 }}>
-          {levels.map((option) => {
-            const selected = option === level;
+        <RadioGroup aria-label={title} onChange={selectOption} value={selectedOption} sx={{ gap: 2 }}>
+          {options.map((option) => {
+            const selected = option === selectedOption;
             const labelId = `${radioId}-${option.replace(' ', '-')}`;
             const strata = scopedStrata.map((stratum) => {
               const monitoringPreview = stratum.settings.find(
                 ({ observationType }) => observationType === 'Monitoring'
               );
-              return { ...stratum, counts: monitoringPreview ? getLevelCounts(monitoringPreview, option) : undefined };
+              const counts =
+                option === 'Custom'
+                  ? selected
+                    ? liveCounts
+                    : undefined
+                  : monitoringPreview
+                    ? getLevelCounts(monitoringPreview, option)
+                    : undefined;
+              return { ...stratum, counts };
             });
             const availableCounts = strata.map((stratum) => stratum.counts).filter(hasPlotCounts);
             const total =
-              availableCounts.length === strata.length
+              (option !== 'Custom' || selected) && availableCounts.length === strata.length
                 ? availableCounts.reduce(
                     (sum, { numPermanentPlots, numTemporaryPlots }) => sum + numPermanentPlots + numTemporaryPlots,
                     0
@@ -154,7 +275,9 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
                   </Box>
                   <Typography component='span' marginInlineStart='auto' textAlign='end'>
                     {total === undefined
-                      ? strings.PLOT_COUNT_UNAVAILABLE
+                      ? option === 'Custom' && !liveError
+                        ? strings.TO_BE_CALCULATED
+                        : strings.PLOT_COUNT_UNAVAILABLE
                       : strings.formatString(
                           total === 1 ? strings.X_PLOT : strings.X_PLOTS,
                           total.toLocaleString(locale)
@@ -186,9 +309,11 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
                         <Icon name='chevronDown' size='medium' fillColor='currentColor' />
                       </Box>
                     </Box>
-                    {stratumId !== undefined &&
-                    total !== undefined &&
-                    typeof selectedCounts?.expectedPrecision === 'number' ? (
+                    {option === 'Custom' ? (
+                      <Typography>{strings.CUSTOM_STATISTICAL_INPUTS_LETS_YOU_SET_THE_STATISTICS}</Typography>
+                    ) : stratumId !== undefined &&
+                      total !== undefined &&
+                      typeof selectedCounts?.expectedPrecision === 'number' ? (
                       <Typography>
                         {strings.formatString(
                           strings.X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,
@@ -212,6 +337,76 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratum
             );
           })}
         </RadioGroup>
+      )}
+      {!isError && scopedStrata && custom && (
+        <Box display='flex' flexDirection='column' gap={2} marginTop={2}>
+          <Dropdown
+            id={`${radioId}-confidence`}
+            label={strings.CONFIDENCE_LEVEL}
+            onChange={changeConfidence}
+            options={confidenceLevels.map((value) => ({ value: String(value), label: percent.format(value / 100) }))}
+            selectedValue={confidence === undefined ? undefined : String(confidence)}
+            sx={{ textAlign: 'start' }}
+          />
+          <TextField
+            label={strings.MARGIN_OF_ERROR_PERCENT}
+            name='margin'
+            sx={{ '& .MuiInputBase-root': { bgcolor: 'TwClrBg' } }}
+            value={inputs.margin}
+            onChange={changeInput}
+            error={margin === undefined}
+            helperText={strings.formatString(strings.BETWEEN_X_AND_Y_NO_PERIOD, decimal.format(5), decimal.format(25))}
+            slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+          />
+          <TextField
+            label={strings.VARIABILITY_PERCENT}
+            name='variability'
+            sx={{ '& .MuiInputBase-root': { bgcolor: 'TwClrBg' } }}
+            value={inputs.variability}
+            onChange={changeInput}
+            error={variability === undefined}
+            helperText={
+              <>
+                {strings.formatString(
+                  variabilityHint ? strings.BETWEEN_X_AND_Y : strings.BETWEEN_X_AND_Y_NO_PERIOD,
+                  decimal.format(1),
+                  decimal.format(200)
+                )}
+                {variabilityHint && <> {variabilityHint}</>}
+              </>
+            }
+            slotProps={{ htmlInput: { inputMode: 'decimal' } }}
+          />
+          <Typography sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
+            {livePending ? (
+              <Box
+                component='span'
+                display='flex'
+                role='progressbar'
+                aria-label={strings.LOADING}
+                sx={{ animation: 'Spin 1s infinite linear' }}
+              >
+                <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
+              </Box>
+            ) : typeof liveCounts?.expectedPrecision === 'number' ? (
+              strings.formatString(
+                strings.EXPECTED_PRECISION_X,
+                `±${percent.format(liveCounts.expectedPrecision / 100)}`
+              )
+            ) : null}
+          </Typography>
+          {liveError && (
+            <Message
+              body={
+                exceedsPlotLimit
+                  ? strings.formatString(strings.TOTAL_PLOTS_CANNOT_EXCEED_X, maxTotalPlots.toLocaleString(locale))
+                  : strings.SOMETHING_WENT_WRONG
+              }
+              priority='critical'
+              type='page'
+            />
+          )}
+        </Box>
       )}
     </DialogBox>
   );
