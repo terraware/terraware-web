@@ -139,7 +139,8 @@ export default function EditSettings({
   const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
   const lastSubmittedEndDate = reportsData?.reports.reduce(
     (latest, report) =>
-      (report.status === 'Submitted' || report.status === 'Approved') && report.endDate > latest
+      (report.status === 'Submitted' || report.status === 'Approved' || report.status === 'Needs Update') &&
+      report.endDate > latest
         ? report.endDate
         : latest,
     ''
