@@ -1,7 +1,10 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
+import { getStrings } from '@terraware/web-components';
 import { screen } from '@testing-library/react';
 
+import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildOrganization, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
 import { SearchResponseElementWithId } from 'src/types/Search';
@@ -9,6 +12,8 @@ import { SearchResponseElementWithId } from 'src/types/Search';
 import AccessionsBySpeciesTable from './AccessionsBySpeciesTable';
 
 const ORG_ID = 1;
+
+rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
 
 const buildRow = (overrides: Partial<Record<string, unknown>> = {}): SearchResponseElementWithId => {
   const row = {
@@ -34,6 +39,7 @@ const renderTable = (searchResults: SearchResponseElementWithId[], role: 'Owner'
 };
 
 beforeEach(() => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
@@ -63,13 +69,16 @@ describe('AccessionsBySpeciesTable bulk withdrawal', () => {
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeEnabled();
   });
 
-  it('blocks withdrawal when two species rows are selected', async () => {
+  it.each([false, true])('blocks withdrawal when two species rows are selected (V2: %s)', async (flag) => {
+    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
     const { user } = renderTable([
       buildRow({ id: '1', species_id: 10, speciesName: 'Acacia koa' }),
       buildRow({ id: '2', species_id: 20, speciesName: 'Metrosideros polymorpha' }),
     ]);
 
-    await user.click(screen.getByRole('checkbox', { name: 'Toggle select all' }));
+    await user.click(
+      screen.getByRole('checkbox', { name: flag ? getStrings().TABLE_SELECT_ALL_ROWS : 'Toggle select all' })
+    );
 
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeDisabled();
     expect(
