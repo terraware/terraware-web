@@ -14,22 +14,13 @@ interface InternalCommentProps {
   entity: AcceleratorReportPayload;
   update: (internalComment: string, status: AcceleratorReportStatus) => void;
   disabled?: boolean;
-  editDisabled?: boolean;
   onEditedChange?: (edited: boolean) => void;
   hidden?: boolean;
   /** Holds the save back: the request carries the whole report, so it must not send a stale one. */
   busy?: boolean;
 }
 
-function InternalComment({
-  entity,
-  update,
-  disabled,
-  editDisabled,
-  onEditedChange,
-  hidden,
-  busy,
-}: InternalCommentProps) {
+function InternalComment({ entity, update, disabled, onEditedChange, hidden, busy }: InternalCommentProps) {
   const { strings } = useLocalization();
   const theme = useTheme();
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
@@ -92,12 +83,7 @@ function InternalComment({
       <Box display='flex' alignItems='center'>
         <strong>{strings.INTERNAL_COMMENTS}</strong>
         {!disabled && (
-          <IconButton
-            aria-label={`${strings.EDIT}: ${strings.INTERNAL_COMMENTS}`}
-            disabled={editDisabled}
-            onClick={openDialog}
-            size='small'
-          >
+          <IconButton aria-label={`${strings.EDIT}: ${strings.INTERNAL_COMMENTS}`} onClick={openDialog} size='small'>
             <Icon name='iconEdit' size='small' />
           </IconButton>
         )}

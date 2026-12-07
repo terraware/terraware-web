@@ -73,8 +73,7 @@ const ReportInternalComment = ({
         <Box flexGrow={1} sx={selectingExport ? reportExportDimmedSx : undefined}>
           <InternalComment
             busy={busy}
-            disabled={!isAllowed('EDIT_REPORTS')}
-            editDisabled={selectingExport}
+            disabled={selectingExport || !isAllowed('EDIT_REPORTS')}
             entity={report}
             hidden={hidden}
             onEditedChange={onEditedChange}

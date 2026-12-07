@@ -60,11 +60,11 @@ it('selects and exports only checked report sections with Console attribution', 
   );
 
   await screen.findByText('Keep this highlight');
-  const editComments = screen.getByRole('button', { name: `${strings.EDIT}: ${strings.INTERNAL_COMMENTS}` });
-  expect(editComments).toBeEnabled();
+  const editComments = { name: `${strings.EDIT}: ${strings.INTERNAL_COMMENTS}` };
+  expect(screen.getByRole('button', editComments)).toBeEnabled();
   await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
   await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
-  expect(editComments).toBeDisabled();
+  expect(screen.queryByRole('button', editComments)).not.toBeInTheDocument();
   expect(screen.getByText('Sensitive comment')).toBeVisible();
   expect(screen.queryByRole('checkbox', { name: strings.INTERNAL_COMMENTS })).not.toBeInTheDocument();
   expect(screen.getByRole('checkbox', { name: 'Trees Planted' })).toBeChecked();
@@ -92,8 +92,8 @@ it('selects and exports only checked report sections with Console attribution', 
     )
   );
   expect(screen.getByRole('checkbox', { name: strings.HIGHLIGHTS })).not.toBeChecked();
-  expect(editComments).toBeDisabled();
+  expect(screen.queryByRole('button', editComments)).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
   expect(screen.queryByRole('checkbox', { name: strings.HIGHLIGHTS })).not.toBeInTheDocument();
-  expect(editComments).toBeEnabled();
+  expect(screen.getByRole('button', editComments)).toBeEnabled();
 });
