@@ -1,7 +1,7 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useId, useState } from 'react';
 import { Navigate, generatePath, useParams } from 'react-router';
 
-import { Box, Typography } from '@mui/material';
+import { Box, FormControlLabel, Radio, RadioGroup, Typography } from '@mui/material';
 import { Button, Message } from '@terraware/web-components';
 
 import Page from 'src/components/Page';
@@ -11,62 +11,147 @@ import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization, useOrganization } from 'src/providers';
 import { PreviewPlotSettingsApiArg, useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
 
-import PlotPrecisionDialog from './PlotPrecisionDialog';
+import PlotPrecisionDialog, { PlotPrecisionSelection } from './PlotPrecisionDialog';
 import PlotPrecisionReview from './PlotPrecisionReview';
-import StratumPlotSettingsTable, { PlotPrecisionChip, PlotPrecisionLevel } from './StratumPlotSettingsTable';
+import StratumPlotSettingsTable, {
+  PlotPrecisionChip,
+  PlotPrecisionLevel,
+  usePlotPrecisionLabels,
+} from './StratumPlotSettingsTable';
 import usePlotSettingsAccess from './usePlotSettingsAccess';
+
+const scopeCardLabelSx = {
+  cursor: 'pointer',
+  '&::after': { content: '""', position: 'absolute', inset: 0 },
+};
 
 const PlotSettingsView = () => {
   const { plantingSiteId } = useParams<{ plantingSiteId: string }>();
   const siteId = Number(plantingSiteId);
   const { site, canView, isLoading } = usePlotSettingsAccess(siteId);
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
-  const { strings } = useLocalization();
+  const { strings, activeLocale } = useLocalization();
+  const precisionLabels = usePlotPrecisionLabels();
   const { selectedOrganization } = useOrganization();
-  const [editingSiteId, setEditingSiteId] = useState<number>();
+  const scopeId = useId();
+  const [scope, setScope] = useState<{ siteId: number; perStratum: boolean }>();
+  const hasOverrides = settings?.strata.some((stratum) =>
+    stratum.settings.some(
+      (setting) =>
+        setting.mode !== 'Precision Level' || setting.plotPrecisionLevel !== settings.defaultPlotPrecisionLevel
+    )
+  );
+  const perStratum = scope?.siteId === siteId ? scope.perStratum : !!hasOverrides;
+  const [editor, setEditor] = useState<{ siteId: number; stratumId?: number }>();
+  const activeEditor = editor?.siteId === siteId ? editor : undefined;
   const [draft, setDraft] = useState<{ siteId: number; level: PlotPrecisionLevel }>();
+  const [stratumDraft, setStratumDraft] = useState<{ siteId: number; edits: Record<number, PlotPrecisionSelection> }>();
   const [reviewingSiteId, setReviewingSiteId] = useState<number>();
   const level = draft?.siteId === siteId ? draft.level : undefined;
-  const change: PreviewPlotSettingsApiArg | undefined =
-    settings && level
+  const siteLevel = level ?? settings?.defaultPlotPrecisionLevel;
+  const displayedSiteLevel = (!perStratum && level) || settings?.defaultPlotPrecisionLevel;
+  const monitoringSettings = settings?.strata.map((stratum) =>
+    stratum.settings.find(({ observationType }) => observationType === 'Monitoring')
+  );
+  const firstMonitoring = monitoringSettings?.[0];
+  const countPlots = (setting: NonNullable<typeof firstMonitoring>) =>
+    setting.numPermanentPlots + setting.numTemporaryPlots;
+  const siteWideCalculation =
+    displayedSiteLevel &&
+    firstMonitoring &&
+    typeof firstMonitoring.expectedPrecision === 'number' &&
+    monitoringSettings?.every(
+      (setting) =>
+        setting?.mode === 'Precision Level' &&
+        setting.plotPrecisionLevel === displayedSiteLevel &&
+        setting.confidenceLevel === 90 &&
+        setting.expectedPrecision === firstMonitoring.expectedPrecision &&
+        setting.variability === firstMonitoring.variability &&
+        countPlots(setting) === countPlots(firstMonitoring)
+    )
+      ? strings.formatString(
+          strings.AT_X_YOUR_PLANT_DENSITY_ESTIMATE,
+          precisionLabels[displayedSiteLevel],
+          new Intl.NumberFormat(activeLocale ?? undefined, { style: 'percent' }).format(
+            firstMonitoring.expectedPrecision / 100
+          ),
+          countPlots(firstMonitoring).toLocaleString(activeLocale ?? undefined),
+          new Intl.NumberFormat(activeLocale ?? undefined, { style: 'percent', maximumFractionDigits: 1 }).format(
+            firstMonitoring.variability / 100
+          )
+        )
+      : undefined;
+  const edits = stratumDraft?.siteId === siteId ? stratumDraft.edits : undefined;
+  const editedStratum = settings?.strata.find(({ stratumId }) => stratumId === activeEditor?.stratumId);
+  const stratumChanges = settings?.strata.flatMap(({ stratumId, settings: saved }) => {
+    const selection = edits?.[stratumId]?.setting;
+    return selection &&
+      !saved.every(
+        (setting) => setting.mode === selection.mode && setting.plotPrecisionLevel === selection.plotPrecisionLevel
+      )
+      ? [{ stratumId, ...selection }]
+      : [];
+  });
+  const siteChange: PreviewPlotSettingsApiArg | undefined =
+    settings && siteLevel && (siteLevel !== settings.defaultPlotPrecisionLevel || hasOverrides)
       ? {
           id: siteId,
           updatePlotSettingsRequestPayload: {
-            defaultPlotPrecisionLevel: level,
+            defaultPlotPrecisionLevel: siteLevel,
             strata: settings.strata.map(({ stratumId }) => ({
               stratumId,
               mode: 'Precision Level',
-              plotPrecisionLevel: level,
+              plotPrecisionLevel: siteLevel,
             })),
           },
         }
       : undefined;
-  const hasChanges =
-    !!settings &&
-    level !== undefined &&
-    (level !== settings.defaultPlotPrecisionLevel ||
-      settings.strata.some((stratum) =>
-        stratum.settings.some((setting) => setting.mode !== 'Precision Level' || setting.plotPrecisionLevel !== level)
-      ));
-  const openEditor = useCallback(() => setEditingSiteId(siteId), [siteId]);
-  const closeEditor = useCallback(() => setEditingSiteId(undefined), []);
-  const selectLevel = useCallback(
-    (selection: PlotPrecisionLevel) => {
-      setDraft({ siteId, level: selection });
+  const change: PreviewPlotSettingsApiArg | undefined = perStratum
+    ? settings && stratumChanges?.length
+      ? {
+          id: siteId,
+          updatePlotSettingsRequestPayload: {
+            defaultPlotPrecisionLevel: settings.defaultPlotPrecisionLevel,
+            strata: stratumChanges,
+          },
+        }
+      : undefined
+    : siteChange;
+  const hasChanges = !!change;
+  const changeScope = useCallback(
+    (_event: React.ChangeEvent<HTMLInputElement>, value: string) =>
+      setScope({ siteId, perStratum: value === 'stratum' }),
+    [siteId]
+  );
+  const openEditor = useCallback(() => setEditor({ siteId }), [siteId]);
+  const openStratumEditor = useCallback((stratumId: number) => setEditor({ siteId, stratumId }), [siteId]);
+  const closeEditor = useCallback(() => setEditor(undefined), []);
+  const selectPrecision = useCallback(
+    (selection: PlotPrecisionSelection) => {
+      const stratumId = activeEditor?.stratumId;
+      if (stratumId !== undefined) {
+        setStratumDraft({ siteId, edits: { ...edits, [stratumId]: selection } });
+      } else if (selection.setting.plotPrecisionLevel) {
+        setDraft({ siteId, level: selection.setting.plotPrecisionLevel });
+      }
       closeEditor();
     },
-    [closeEditor, siteId]
+    [activeEditor, closeEditor, edits, siteId]
   );
   const openReview = useCallback(() => setReviewingSiteId(siteId), [siteId]);
   const closeReview = useCallback(() => setReviewingSiteId(undefined), []);
-  const discard = useCallback(() => setDraft(undefined), []);
+  const discard = useCallback(() => {
+    setScope(undefined);
+    setDraft(undefined);
+    setStratumDraft(undefined);
+  }, []);
   const canEdit =
     canView &&
     selectedOrganization?.id === site?.organizationId &&
     (selectedOrganization?.role === 'Admin' || selectedOrganization?.role === 'Owner');
   const markSubmitted = useTrackModalAbandonment(
     'plot_precision_edit',
-    canEdit && (editingSiteId === siteId || hasChanges)
+    canEdit && (!!activeEditor || hasChanges || !!stratumChanges?.length || (level !== undefined && !!siteChange))
   );
   const finishSave = useCallback(() => {
     markSubmitted();
@@ -103,41 +188,124 @@ const PlotSettingsView = () => {
         {settings ? (
           <Box display='flex' flexDirection='column' gap={2}>
             <Message body={strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS} priority='info' type='page' />
-            <Box
-              alignItems='center'
-              border={1}
-              borderColor='TwClrBrdrTertiary'
-              borderRadius={2}
-              display='flex'
-              flexWrap='wrap'
-              gap={2}
-              padding={2}
+            <RadioGroup
+              aria-label={strings.PRECISION}
+              value={perStratum ? 'stratum' : 'site'}
+              onChange={changeScope}
+              sx={{ gap: 2 }}
             >
-              <Typography component='h2' fontWeight={600}>
-                {strings.SITE_WIDE_DEFAULT}
-              </Typography>
-              <PlotPrecisionChip level={level ?? settings.defaultPlotPrecisionLevel} />
+              <Box
+                border={1}
+                borderColor='TwClrBrdrTertiary'
+                borderRadius={2}
+                padding={2}
+                position='relative'
+                bgcolor={canEdit && !perStratum ? 'TwClrBgSecondary' : undefined}
+              >
+                {canEdit ? (
+                  <FormControlLabel
+                    value='site'
+                    control={
+                      <Radio
+                        slotProps={{ input: { id: `${scopeId}-site`, 'aria-labelledby': `${scopeId}-site-title` } }}
+                      />
+                    }
+                    label={<span id={`${scopeId}-site-title`}>{strings.SITE_WIDE_DEFAULT}</span>}
+                  />
+                ) : (
+                  <Typography component='h2' fontWeight={600}>
+                    {strings.SITE_WIDE_DEFAULT}
+                  </Typography>
+                )}
+                <Box display='flex' flexWrap='wrap' alignItems='center' gap={2}>
+                  {canEdit && (
+                    <Typography component='label' htmlFor={`${scopeId}-site`} sx={scopeCardLabelSx}>
+                      {site.name}
+                    </Typography>
+                  )}
+                  <PlotPrecisionChip level={(!perStratum && level) || settings.defaultPlotPrecisionLevel} />
+                  {canEdit && !perStratum && (
+                    <Box marginInlineStart='auto' position='relative' zIndex={1}>
+                      <Button
+                        icon='iconEdit'
+                        label={strings.EDIT_PRECISION}
+                        onClick={openEditor}
+                        priority='secondary'
+                      />
+                    </Box>
+                  )}
+                </Box>
+                {canEdit && (
+                  <Typography marginTop={1} color={perStratum ? 'TwClrTxtSecondary' : undefined}>
+                    {siteWideCalculation && <>{siteWideCalculation} </>}
+                    {strings.SELECTING_EDIT_PRECISION_LETS_YOU_CHOOSE_A_DIFFERENT_LEVEL}
+                  </Typography>
+                )}
+              </Box>
               {canEdit && (
-                <Box marginLeft='auto'>
-                  <Button icon='iconEdit' label={strings.EDIT_PRECISION} onClick={openEditor} priority='secondary' />
+                <Box
+                  border={1}
+                  borderColor='TwClrBrdrTertiary'
+                  borderRadius={2}
+                  padding={2}
+                  position='relative'
+                  bgcolor={perStratum ? 'TwClrBgSecondary' : undefined}
+                >
+                  <FormControlLabel
+                    value='stratum'
+                    control={
+                      <Radio
+                        slotProps={{
+                          input: {
+                            id: `${scopeId}-stratum`,
+                            'aria-labelledby': `${scopeId}-stratum-title`,
+                            'aria-describedby': `${scopeId}-stratum-description`,
+                          },
+                        }}
+                      />
+                    }
+                    label={<span id={`${scopeId}-stratum-title`}>{strings.EDIT_PER_STRATUM}</span>}
+                  />
+                  <Typography
+                    component='label'
+                    display='block'
+                    htmlFor={`${scopeId}-stratum`}
+                    id={`${scopeId}-stratum-description`}
+                    sx={scopeCardLabelSx}
+                  >
+                    {strings.SET_PRECISION_INDIVIDUALLY}
+                  </Typography>
                 </Box>
               )}
-            </Box>
-            <StratumPlotSettingsTable strata={settings.strata} />
-            {canEdit && editingSiteId === siteId && (
+            </RadioGroup>
+            <StratumPlotSettingsTable
+              strata={settings.strata}
+              drafts={perStratum ? edits : undefined}
+              onEdit={canEdit && perStratum ? openStratumEditor : undefined}
+              siteDefault={canEdit && !perStratum ? settings.defaultPlotPrecisionLevel : undefined}
+            />
+            {canEdit && activeEditor && (
               <PlotPrecisionDialog
                 siteId={siteId}
                 siteName={site.name}
                 settings={settings}
-                initialLevel={level ?? settings.defaultPlotPrecisionLevel}
+                initialLevel={
+                  editedStratum
+                    ? (edits?.[editedStratum.stratumId]?.setting.plotPrecisionLevel ??
+                      editedStratum.settings.find(({ observationType }) => observationType === 'Monitoring')
+                        ?.plotPrecisionLevel ??
+                      settings.defaultPlotPrecisionLevel)
+                    : (level ?? settings.defaultPlotPrecisionLevel)
+                }
+                stratumId={editedStratum?.stratumId}
                 onClose={closeEditor}
-                onSelect={selectLevel}
+                onSelect={selectPrecision}
               />
             )}
             {canEdit && change && reviewingSiteId === siteId && (
               <PlotPrecisionReview
                 change={change}
-                siteWideLevel={level}
+                siteWideLevel={perStratum ? undefined : siteLevel}
                 settings={settings}
                 onClose={closeReview}
                 onSave={finishSave}

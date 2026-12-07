@@ -8,6 +8,7 @@ import {
   PlotCountsPreviewPayload,
   PlotSettingPreviewPayload,
   PlotSettingsResponsePayload,
+  UpdateStratumPlotSettingPayload,
   usePreviewPlotSettingsQuery,
 } from 'src/queries/generated/plotSettings';
 
@@ -23,18 +24,25 @@ const hasPlotCounts = (
 ): counts is PlotCountsPreviewPayload & { numPermanentPlots: number; numTemporaryPlots: number } =>
   typeof counts?.numPermanentPlots === 'number' && typeof counts.numTemporaryPlots === 'number';
 
+export type PlotPrecisionSelection = {
+  setting: Omit<UpdateStratumPlotSettingPayload, 'stratumId'>;
+  plotCount?: number;
+};
+
 type Props = {
   siteId: number;
   siteName: string;
   settings: PlotSettingsResponsePayload;
   initialLevel: PlotPrecisionLevel;
+  stratumId?: number;
   onClose: () => void;
-  onSelect: (level: PlotPrecisionLevel) => void;
+  onSelect: (selection: PlotPrecisionSelection) => void;
 };
 
-const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, onClose, onSelect }: Props) => {
+const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, stratumId, onClose, onSelect }: Props) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
+  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = usePlotPrecisionLabels();
   const calculationDetails = [
     [strings.WHAT_USUALLY_MEANS, strings.NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE],
@@ -63,11 +71,22 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, onClose
     void refetch();
   }, [refetch]);
 
-  const hasAvailableCounts = data?.strata.every((stratum) =>
-    stratum.settings.every((setting) => hasPlotCounts(getLevelCounts(setting, level)))
+  const scopedStrata = data?.strata.filter((stratum) => stratumId === undefined || stratum.stratumId === stratumId);
+  const hasAvailableCounts =
+    scopedStrata &&
+    (stratumId === undefined || scopedStrata.length > 0) &&
+    scopedStrata.every((stratum) => stratum.settings.every((setting) => hasPlotCounts(getLevelCounts(setting, level))));
+  const monitoring = scopedStrata?.[0]?.settings.find(({ observationType }) => observationType === 'Monitoring');
+  const selectedCounts = monitoring && getLevelCounts(monitoring, level);
+  const plotCount = hasPlotCounts(selectedCounts)
+    ? selectedCounts.numPermanentPlots + selectedCounts.numTemporaryPlots
+    : undefined;
+  const applyLevel = useCallback(
+    () => onSelect({ setting: { mode: 'Precision Level', plotPrecisionLevel: level }, plotCount }),
+    [level, onSelect, plotCount]
   );
-  const applyLevel = useCallback(() => onSelect(level), [level, onSelect]);
-  const title = strings.formatString(strings.SET_PRECISION_FOR, siteName).toString();
+  const name = settings.strata.find((stratum) => stratum.stratumId === stratumId)?.name ?? siteName;
+  const title = strings.formatString(strings.SET_PRECISION_FOR, name).toString();
 
   return (
     <DialogBox
@@ -87,16 +106,18 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, onClose
     >
       {isError ? (
         <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />
-      ) : !data ? (
+      ) : !scopedStrata ? (
         <Typography role='status'>{strings.LOADING}</Typography>
       ) : (
         <RadioGroup aria-label={title} onChange={selectLevel} value={level} sx={{ gap: 2 }}>
           {levels.map((option) => {
             const selected = option === level;
             const labelId = `${radioId}-${option.replace(' ', '-')}`;
-            const strata = data.strata.map((stratum) => {
-              const monitoring = stratum.settings.find(({ observationType }) => observationType === 'Monitoring');
-              return { ...stratum, counts: monitoring ? getLevelCounts(monitoring, option) : undefined };
+            const strata = scopedStrata.map((stratum) => {
+              const monitoringPreview = stratum.settings.find(
+                ({ observationType }) => observationType === 'Monitoring'
+              );
+              return { ...stratum, counts: monitoringPreview ? getLevelCounts(monitoringPreview, option) : undefined };
             });
             const availableCounts = strata.map((stratum) => stratum.counts).filter(hasPlotCounts);
             const total =
@@ -165,11 +186,26 @@ const PlotPrecisionDialog = ({ siteId, siteName, settings, initialLevel, onClose
                         <Icon name='chevronDown' size='medium' fillColor='currentColor' />
                       </Box>
                     </Box>
-                    {calculationDetails.map(([heading, body]) => (
-                      <Typography key={heading} marginTop={1}>
-                        <strong>{heading}</strong> {body}
+                    {stratumId !== undefined &&
+                    total !== undefined &&
+                    typeof selectedCounts?.expectedPrecision === 'number' ? (
+                      <Typography>
+                        {strings.formatString(
+                          strings.X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,
+                          labels[option],
+                          percent.format(selectedCounts.expectedPrecision / 100),
+                          strings
+                            .formatString(total === 1 ? strings.X_PLOT : strings.X_PLOTS, total.toLocaleString(locale))
+                            .toString()
+                        )}
                       </Typography>
-                    ))}
+                    ) : (
+                      calculationDetails.map(([heading, body]) => (
+                        <Typography key={heading} marginTop={1}>
+                          <strong>{heading}</strong> {body}
+                        </Typography>
+                      ))
+                    )}
                   </Box>
                 )}
               </Box>

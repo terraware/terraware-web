@@ -16,12 +16,13 @@ import {
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
 type SummaryProps = {
+  change: PreviewPlotSettingsApiArg;
   siteWideLevel?: PlotPrecisionLevel;
   settings: PlotSettingsResponsePayload;
   review: PlotSettingsPreviewResponsePayload;
 };
 
-const PlotPrecisionSummary = ({ siteWideLevel, settings, review }: SummaryProps) => {
+const PlotPrecisionSummary = ({ change, siteWideLevel, settings, review }: SummaryProps) => {
   const { activeLocale, strings } = useLocalization();
   const locale = activeLocale ?? undefined;
   const labels = usePlotPrecisionLabels();
@@ -41,9 +42,17 @@ const PlotPrecisionSummary = ({ siteWideLevel, settings, review }: SummaryProps)
       )
     );
   });
-  const replacesOverrides =
-    siteWideLevel &&
-    settings.strata.some((stratum) => stratum.settings.some(({ mode }) => mode === 'Custom' || mode === 'Direct'));
+  const replacesOverrides = change.updatePlotSettingsRequestPayload.strata?.some(
+    ({ stratumId, mode, observationType }) =>
+      mode === 'Precision Level' &&
+      settings.strata
+        .find((stratum) => stratum.stratumId === stratumId)
+        ?.settings.some(
+          (saved) =>
+            (!observationType || saved.observationType === observationType) &&
+            (saved.mode === 'Custom' || saved.mode === 'Direct')
+        )
+  );
   const formatCounts = ({ numPermanentPlots, numTemporaryPlots }: PlaceablePlotCountsPreviewPayload) => {
     const total = numPermanentPlots + numTemporaryPlots;
     return (
@@ -100,7 +109,6 @@ const PlotPrecisionSummary = ({ siteWideLevel, settings, review }: SummaryProps)
 };
 
 type Props = Omit<SummaryProps, 'review'> & {
-  change: PreviewPlotSettingsApiArg;
   onClose: () => void;
   onSave: () => void;
 };
@@ -141,7 +149,9 @@ const PlotPrecisionReview = ({ change, siteWideLevel, settings, onClose, onSave 
         ),
       ]}
     >
-      {review && <PlotPrecisionSummary siteWideLevel={siteWideLevel} settings={settings} review={review} />}
+      {review && (
+        <PlotPrecisionSummary change={change} siteWideLevel={siteWideLevel} settings={settings} review={review} />
+      )}
       {(isError || saveError) && <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />}
       {(isFetching || isSaving) && <Typography role='status'>{strings.LOADING}</Typography>}
     </DialogBox>

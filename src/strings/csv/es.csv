@@ -239,6 +239,7 @@ ASSIGNED_PLOT_SETTINGS,Configuración de parcelas asignadas,83e0cb5a
 ASSIGNED_PLOT_SETTINGS_FOR,Configuración de parcelas asignadas para {0},58f1071e
 ASSIGNED_PLOTS,Parcelas asignadas,f3fc5925
 AT_RISK,En riesgo,b2f3373a
+AT_X_YOUR_PLANT_DENSITY_ESTIMATE,"En {0}, 9 de cada 10 veces su estimación de densidad de plantas estará dentro de aproximadamente ±{1} del valor real. Esto requiere {2} parcelas por estrato, basado en una estimación de variabilidad de {3}.",cd452025
 ATTACH_IMAGES_OR_VIDEOS,Adjunte imágenes o videos,c229aa87
 ATTACHMENT_DESCRIPTION,Adjunte hasta {0} archivos. Cada archivo tiene un tamaño máximo de {1} MB.,8ba18a63
 ATTACHMENT_LIMIT_REACHED,Se alcanzó el límite de archivos adjuntos,9f9323bc
@@ -685,6 +686,7 @@ EDIT_NURSERY,Editar vivero,8813669e
 EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED,Debe ser miembro de esta organización para editar una actividad vinculada a una observación.,cc65b664
 EDIT_OBSERVATION_DATA,Editar datos de observación,49681fee
 EDIT_ORGANIZATION,Editar organización,56332548
+EDIT_PER_STRATUM,Editar por estrato,7b718e4c
 EDIT_PERMANENT_PLOTS,Editar Parcelas Permanentes,b78a9922
 EDIT_PERSON,Editar persona,5ec719a6
 EDIT_PHOTOS_AND_VIDEOS,Editar fotos y videos,d87a88ba
@@ -2277,6 +2279,7 @@ SELECT_WHAT_TO_EXPORT,Seleccione qué exportar,e898c1e5
 SELECTED_COLUMNS,Columnas seleccionadas,ca9dc436
 SELECTED_SPECIES_IN_USE,"La especie seleccionada para eliminar está en uso (en una Accesión, Inventario y/o Observación) y no puede ser eliminada.",cdd9b0e1
 SELECTED_SPECIES_UNUSED,"La especie seleccionada para eliminar no está en uso (en una Accesión, Inventario y/o Observación) y puede ser eliminada.",f1a6c153
+SELECTING_EDIT_PRECISION_LETS_YOU_CHOOSE_A_DIFFERENT_LEVEL,Seleccionar Editar Precisión le permite elegir un nivel diferente para todo el sitio.,cc17a8d5
 SEND,Enviar,ac09e66e
 SEND_REQUEST,Enviar solicitud,9ac4c080
 SENSITIVE_QUESTION_MARK,¿Es confidencial?,1d6d97f6
@@ -2291,6 +2294,7 @@ SET_LOCATION,Establecer ubicación,262e6b39
 SET_LOCATIONS,Establecer ubicaciones,68884a84
 SET_PLANTING_COMPLETE,Plantación completa,3bea077e
 SET_PRECISION_FOR,Establecer precisión para {0},2baf6988
+SET_PRECISION_INDIVIDUALLY,Establecer precisión individualmente cuando diferentes estratos requieren objetivos distintos.,3aa3ef88
 SET_REMINDER,Establecer recordatorio,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Establezca objetivos por sustrato del sitio. Las especies y cantidades pueden actualizarse en cualquier momento y son visibles en la Planificación de Inventario.,7619cbee
 SET_T0_DATA_IN_THE,Ver {0},194994e4
@@ -2346,6 +2350,7 @@ SITE_EXCLUSION_AREAS_TUTORIAL,[Vea un tutorial] sobre cómo dibujar áreas de ex
 SITE_EXCLUSION_ERRORS,Hay errores en el límite de exclusión.,dc334f43
 SITE_GOALS,Objetivos del Sitio,345a7c04
 SITE_GOALS_DESCRIPTION,Gestione los objetivos del sitio para densidades de plantación y especies.,29421088
+SITE_HYPHEN_WIDE_DEFAULT,Predeterminado para todo el sitio,31a0c871
 SITE_LOCATION,Ubicación del sitio,e0a85b19
 SITE_MAP,Mapa del sitio,df2fc60a
 SITE_PLANT_DENSITY,Densidad de plantas del sitio,a449ddcc
@@ -3060,6 +3065,7 @@ WORKSHOPS,Talleres,1a6fc46c
 WOULD_YOU_LIKE_TO_CONTINUE,¿Desea continuar?,9ca4c77f
 X_ACCESSION,{0} Accesión,cfd54196
 X_ACCESSIONS,{0} Accesiones,e8ccdbc4
+X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} busca obtener resultados en los que pueda confiar 9 de cada 10 veces. Partimos de una estimación de cuánto varía la densidad de árboles en un estrato (30% por defecto), y luego calculamos cuántas parcelas necesita para mantener su estimación dentro de aproximadamente ±{1} del valor real. Para este estrato, eso es {2}.",4ccaeb88
 X_AND_N_MORE,{0} y {1} más,582a270c
 X_BATCH,{0} lote,9d74cde8
 X_BATCHES,{0} lotes,a7a1d48d

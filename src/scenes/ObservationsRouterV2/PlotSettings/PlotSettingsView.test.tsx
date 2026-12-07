@@ -95,6 +95,7 @@ describe('Assigned Plot Settings', () => {
     expect(await screen.findByText(strings.ASSIGNED_PLOT_SETTINGS_FOR.replace('{0}', siteName))).toBeInTheDocument();
     expect(screen.getByText(strings.MEDIUM)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: strings.EDIT_PRECISION })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: strings.EDIT_PER_STRATUM })).not.toBeInTheDocument();
     const plotSettings = within(screen.getByRole('table'));
     expect(plotSettings.queryByText(strings.PLANT_MONITORING)).not.toBeInTheDocument();
     expect(plotSettings.getByText(strings.CUSTOM)).toBeInTheDocument();
@@ -105,7 +106,27 @@ describe('Assigned Plot Settings', () => {
   it('previews site-wide Monitoring totals and expected precision without saving', async () => {
     rstest.mocked(useFeatureEnabled).mockReturnValue(true);
     mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName }) });
-    mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
+    mockGet(settingsUrl, {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: [
+        {
+          stratumId: 3,
+          name: 'Pond Conversion',
+          settings: [
+            {
+              observationType: 'Monitoring',
+              mode: 'Precision Level',
+              plotPrecisionLevel: 'Medium',
+              confidenceLevel: 90,
+              variability: 30,
+              expectedPrecision: 16,
+              numPermanentPlots: 8,
+              numTemporaryPlots: 3,
+            },
+          ],
+        },
+      ],
+    });
     mockPost(`${settingsUrl}/preview`, {
       strata: [
         {
@@ -154,6 +175,7 @@ describe('Assigned Plot Settings', () => {
     });
     const writes = captureRequests('put', settingsUrl);
     const { user } = renderFlow(settingsPath, 'Owner');
+    expect(await screen.findByText(/At Medium.*±16%.*11 plots per stratum.*30%/)).toBeVisible();
     await user.click(await screen.findByRole('button', { name: strings.EDIT_PRECISION }));
     const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText('2 plots')).toBeInTheDocument();
@@ -210,9 +232,11 @@ describe('Assigned Plot Settings', () => {
     });
     const failedWrites = captureRequests('put', settingsUrl, {}, 500);
     const { user } = renderFlow(settingsPath, 'Admin');
-    const edit = await screen.findByRole('button', { name: strings.EDIT_PRECISION });
+    expect(await screen.findByRole('radio', { name: strings.EDIT_PER_STRATUM })).toBeChecked();
     const save = screen.getByRole('button', { name: strings.SAVE });
     expect(save).toBeDisabled();
+    await user.click(screen.getByRole('radio', { name: strings.SITE_WIDE_DEFAULT }));
+    const edit = screen.getByRole('button', { name: strings.EDIT_PRECISION });
     await user.click(edit);
     const dialog = within(await screen.findByRole('dialog'));
     await user.click(await dialog.findByRole('radio', { name: strings.VERY_HIGH }));
@@ -230,7 +254,8 @@ describe('Assigned Plot Settings', () => {
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
     expect(save).toBeDisabled();
     expect(screen.getByText(strings.MEDIUM)).toBeVisible();
-    await user.click(edit);
+    await user.click(screen.getByRole('radio', { name: strings.SITE_WIDE_DEFAULT }));
+    await user.click(screen.getByRole('button', { name: strings.EDIT_PRECISION }));
     const picker = within(await screen.findByRole('dialog'));
     await user.click(await picker.findByRole('radio', { name: strings.HIGH }));
     await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
@@ -267,5 +292,149 @@ describe('Assigned Plot Settings', () => {
     };
     expect(await previews.at(-1)?.json()).toEqual(change);
     expect(await writes[0].json()).toEqual(change);
+  });
+
+  it('restores per-stratum scope from saved presets and reviews resetting all strata to the default', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName }) });
+    const current = { numPermanentPlots: 14, numTemporaryPlots: 4 };
+    const proposed = { numPermanentPlots: 8, numTemporaryPlots: 3 };
+    const names = ['Pond Conversion', 'Upper Elevation'];
+    const resetStrata = names.map((name, index) => ({
+      name,
+      stratumId: index + 3,
+      settings: [{ mode: 'Precision Level', observationType: 'Monitoring', plotPrecisionLevel: 'Medium', ...proposed }],
+    }));
+    mockGet(settingsUrl, {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: resetStrata.map((stratum, index) =>
+        index === 0
+          ? { ...stratum, settings: [{ ...stratum.settings[0], plotPrecisionLevel: 'High', ...current }] }
+          : stratum
+      ),
+    });
+    const previews = captureRequests('post', `${settingsUrl}/preview`, {
+      strata: resetStrata.map(({ name, stratumId }, index) => ({
+        name,
+        stratumId,
+        settings: [{ observationType: 'Monitoring', current: index === 0 ? current : proposed, proposed }],
+      })),
+    });
+    const saved = { defaultPlotPrecisionLevel: 'Medium', strata: resetStrata };
+    const writes = captureRequests('put', settingsUrl, saved);
+    const { user } = renderFlow(settingsPath, 'Admin');
+    const perStratum = await screen.findByRole('radio', { name: strings.EDIT_PER_STRATUM });
+    const siteWide = screen.getByRole('radio', { name: strings.SITE_WIDE_DEFAULT });
+    const save = screen.getByRole('button', { name: strings.SAVE });
+    expect(perStratum).toBeChecked();
+    expect(save).toBeDisabled();
+    const scopeCards = within(screen.getByRole('radiogroup', { name: strings.PRECISION }));
+    expect(scopeCards.queryByRole('button', { name: strings.EDIT_PRECISION })).not.toBeInTheDocument();
+    await user.click(scopeCards.getByText(siteName));
+    expect(siteWide).toBeChecked();
+    expect(scopeCards.getByRole('button', { name: strings.EDIT_PRECISION })).toBeVisible();
+    expect(save).toBeEnabled();
+    await user.click(scopeCards.getByText(strings.SET_PRECISION_INDIVIDUALLY));
+    expect(perStratum).toBeChecked();
+    expect(save).toBeDisabled();
+    await user.click(siteWide);
+    expect(save).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: strings.CANCEL }));
+    expect(perStratum).toBeChecked();
+    expect(save).toBeDisabled();
+
+    await user.click(siteWide);
+    await user.click(save);
+    const review = within(await screen.findByRole('dialog'));
+    const table = within(await review.findByRole('table', { name: strings.PLANT_MONITORING }));
+    const resetRow = within(table.getByRole('row', { name: new RegExp(names[0]) }));
+    expect(resetRow.getByText('18')).toBeVisible();
+    expect(resetRow.getByText('11')).toBeVisible();
+    expect(writes).toHaveLength(0);
+
+    mockGet(settingsUrl, saved);
+    await user.click(review.getByRole('button', { name: strings.CONFIRM }));
+    await waitFor(() => expect(writes).toHaveLength(1));
+    const request = {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: [
+        { stratumId: 3, mode: 'Precision Level', plotPrecisionLevel: 'Medium' },
+        { stratumId: 4, mode: 'Precision Level', plotPrecisionLevel: 'Medium' },
+      ],
+    };
+    expect(await previews.at(-1)?.json()).toEqual(request);
+    expect(await writes[0].json()).toEqual(request);
+    await waitFor(() => expect(siteWide).toBeChecked());
+    expect(save).toBeDisabled();
+  });
+
+  it('reviews and saves a stratum preset without changing the site default or another stratum', async () => {
+    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName }) });
+    const current = { numPermanentPlots: 8, numTemporaryPlots: 3 };
+    const changed = { numPermanentPlots: 19, numTemporaryPlots: 6 };
+    const names = ['Pond Conversion', 'Upper Elevation'];
+    mockGet(settingsUrl, {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: names.map((name, index) => ({
+        name,
+        stratumId: index + 3,
+        settings: [
+          { observationType: 'Monitoring', mode: 'Precision Level', plotPrecisionLevel: 'Medium', ...current },
+          ...(index === 0 ? [{ observationType: 'Baseline Survey', mode: 'Direct' }] : []),
+        ],
+      })),
+    });
+    const previews = captureRequests('post', `${settingsUrl}/preview`, {
+      strata: names.map((name, index) => ({
+        name,
+        stratumId: index + 3,
+        settings: [
+          {
+            observationType: 'Monitoring',
+            current,
+            proposed: index === 0 ? changed : current,
+            precisionLevels: [
+              { plotPrecisionLevel: 'High', counts: index === 0 ? { ...changed, expectedPrecision: 14 } : null },
+            ],
+          },
+        ],
+      })),
+    });
+    const writes = captureRequests('put', settingsUrl, {});
+    const { user } = renderFlow(settingsPath, 'Admin');
+    await user.click(await screen.findByRole('radio', { name: strings.EDIT_PER_STRATUM }));
+    const edited = within(screen.getByRole('row', { name: new RegExp(names[0]) }));
+    const untouched = within(screen.getByRole('row', { name: new RegExp(names[1]) }));
+    await user.click(edited.getByRole('button', { name: strings.EDIT_PRECISION }));
+    const picker = within(
+      await screen.findByRole('dialog', { name: strings.SET_PRECISION_FOR.replace('{0}', names[0]) })
+    );
+    await user.click(await picker.findByRole('radio', { name: strings.HIGH }));
+    expect(picker.getByText('25 plots')).toBeVisible();
+    expect(picker.queryByText(/Pond Conversion.*within about 14%.*using 25 plots/)).not.toBeInTheDocument();
+    const calculation = picker.getByText(strings.HOW_IS_THIS_CALCULATED);
+    expect(calculation.closest('details')).not.toHaveAttribute('open');
+    await user.click(calculation);
+    expect(picker.getByText(/High aims for results.*±14%.*25 plots/)).toBeVisible();
+    await user.click(picker.getByRole('button', { name: strings.SELECT_BUTTON }));
+    expect(edited.getByText('25')).toBeVisible();
+    expect(untouched.getByText('11')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: strings.SAVE }));
+    const review = within(await screen.findByRole('dialog'));
+    const summary = within(await review.findByRole('table', { name: strings.PLANT_MONITORING }));
+    expect(review.getByText(strings.THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS)).toBeVisible();
+    expect(within(summary.getByRole('row', { name: new RegExp(names[0]) })).getByText('25')).toBeVisible();
+    expect(within(summary.getByRole('row', { name: new RegExp(names[1]) })).getAllByText('11')).toHaveLength(2);
+    expect(writes).toHaveLength(0);
+    await user.click(review.getByRole('button', { name: strings.CONFIRM }));
+    await waitFor(() => expect(writes).toHaveLength(1));
+    const request = {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: [{ stratumId: 3, mode: 'Precision Level', plotPrecisionLevel: 'High' }],
+    };
+    expect(await previews.at(-1)?.json()).toEqual(request);
+    expect(await writes[0].json()).toEqual(request);
   });
 });
