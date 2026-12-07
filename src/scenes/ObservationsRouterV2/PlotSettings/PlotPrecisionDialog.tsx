@@ -351,6 +351,7 @@ const PlotPrecisionDialog = ({
           <TextField
             label={strings.MARGIN_OF_ERROR_PERCENT}
             name='margin'
+            sx={{ '& .MuiInputBase-root': { bgcolor: 'TwClrBg' } }}
             value={inputs.margin}
             onChange={changeInput}
             error={margin === undefined}
@@ -360,6 +361,7 @@ const PlotPrecisionDialog = ({
           <TextField
             label={strings.VARIABILITY_PERCENT}
             name='variability'
+            sx={{ '& .MuiInputBase-root': { bgcolor: 'TwClrBg' } }}
             value={inputs.variability}
             onChange={changeInput}
             error={variability === undefined}
