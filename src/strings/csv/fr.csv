@@ -3103,6 +3103,7 @@ X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} ne peut accueillir que {1} parcelles sur {2}, d
 X_COLON_Y,{0} : {1},25d9c81c
 X_COMPLETED_Y,{0} (terminé le {1}),801c7a02
 X_CUMULATIVE_TARGET,Objectif cumulatif {0},25c175af
+X_CURRENT,{0} (actuel),661d4a95
 X_DAY,{0} jour,f85a4e0a
 X_DAYS,{0} jours,bec81ab4
 X_HA,{0} ha,8f68781b

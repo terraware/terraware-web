@@ -3,6 +3,7 @@ import React from 'react';
 import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 
+import strings from 'src/strings';
 import { buildOrganization, captureRequests, mockError, mockGet, renderWithProviders } from 'src/test-utils';
 
 import AcceleratorReportTargetsTable from './AcceleratorReportTargetsTable';
@@ -33,6 +34,7 @@ beforeEach(() => {
       ],
     });
   }
+  mockGet(`${projectPath}/configs`, { configs: [{ targetPlanningMethod: 'End Date' }] });
 });
 
 const renderTable = (editable = true) =>
@@ -89,6 +91,28 @@ it.each([
   }
 );
 
+it('shows only the baseline and three calendar years in Year by Year and saves next year’s target', async () => {
+  mockGet(`${projectPath}/configs`, { configs: [{ targetPlanningMethod: 'Year by Year' }] });
+  const requests = captureRequests('post', `${projectPath}/commonIndicatorTarget`);
+  const { user } = renderTable();
+  const currentYear = new Date().getUTCFullYear();
+  const currentYearHeader = strings.formatString(strings.X_CURRENT, currentYear).toString();
+  expect(await screen.findByRole('columnheader', { name: currentYearHeader })).toBeVisible();
+  expect(screen.getAllByRole('columnheader')).toHaveLength(5);
+  for (const name of [strings.INDICATOR_NAME, strings.BASELINE, String(currentYear - 1), String(currentYear + 1)]) {
+    expect(screen.getByRole('columnheader', { name })).toBeVisible();
+  }
+  expect(screen.queryByRole('columnheader', { name: strings.END_OF_PROJECT_TARGET })).not.toBeInTheDocument();
+
+  const row = await screen.findByRole('row', { name: /Common indicator/ });
+  const nextYearCell = within(row).getAllByRole('cell')[4];
+  await waitFor(() => expect(within(row).getByText('1.25')).toBeVisible());
+  await user.dblClick(nextYearCell);
+  await user.type(within(nextYearCell).getByRole('textbox'), '7.5{Enter}');
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(await requests[0].json()).toEqual({ indicatorId: 2, target: 7.5, year: currentYear + 1 });
+});
+
 it('does not allow editing without target-update permission', async () => {
   const { user } = renderTable(false);
   const row = await screen.findByRole('row', { name: /Project indicator/ });
@@ -108,6 +132,7 @@ it('discards the previous project’s rows and active editor when the selected p
   expect(within(cell).getByRole('textbox')).toBeVisible();
 
   mockGet('/api/v1/accelerator/projects/2/reports/years', { years: {} });
+  mockGet('/api/v1/accelerator/projects/2/reports/configs', { configs: [] });
   for (const type of ['project', 'common', 'autoCalculated']) {
     mockGet(`/api/v1/indicators/projects/2/${type}`, { indicators: [] });
     mockGet(`/api/v1/accelerator/projects/2/reports/${type}IndicatorTargets`, { targets: [] });
