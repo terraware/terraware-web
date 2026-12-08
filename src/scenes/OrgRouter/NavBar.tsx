@@ -53,7 +53,7 @@ export default function NavBar({
     isNonPartnerReportsEnabled,
     projects: reportingProjects,
   } = useReportingProjects();
-  const showReportsUnderSpecies = isNonPartnerReportsEnabled || !hasPartnerProjects;
+  const showNonPartnerReports = !hasPartnerProjects;
   const showReports = isNonPartnerReportsEnabled
     ? canReportAsNonPartner || !!reportingProjects?.length
     : hasPartnerProjects && !!orgFeatures?.reports?.enabled;
@@ -412,12 +412,12 @@ export default function NavBar({
         }}
         id='speciesNb'
       />
-      {showReportsUnderSpecies && reportsMenu}
+      {showNonPartnerReports && reportsMenu}
       {(applicationMenu ||
         deliverablesMenu ||
         modulesMenu ||
         activityLogMenu ||
-        (!showReportsUnderSpecies && reportsMenu) ||
+        (!showNonPartnerReports && reportsMenu) ||
         seedFundReportsMenu) && (
         <>
           <NavSection title={acceleratorSectionTitle} />
@@ -425,7 +425,7 @@ export default function NavBar({
           {deliverablesMenu}
           {modulesMenu}
           {activityLogMenu}
-          {!showReportsUnderSpecies && reportsMenu}
+          {!showNonPartnerReports && reportsMenu}
           {seedFundReportsMenu}
         </>
       )}

@@ -135,7 +135,10 @@ it.each([
   { orgType: 'project-free', projects: [] },
 ])('lets an admin in a $orgType organization open Reports before any reports exist', async ({ projects }) => {
   rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
-  const { user } = renderReportsNav(projects, false);
+  const { store, user } = renderReportsNav(projects, false);
+  await waitFor(() =>
+    expect(projectsApi.endpoints.listProjects.select(organization.id)(store.getState()).isSuccess).toBe(true)
+  );
   await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
   expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
 });
