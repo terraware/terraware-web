@@ -1,6 +1,12 @@
 import React, { type JSX, useCallback, useMemo } from 'react';
 
-import { FormatBold, FormatItalic, FormatListBulleted, FormatListNumbered, FormatUnderlined } from '@mui/icons-material';
+import {
+  FormatBold,
+  FormatItalic,
+  FormatListBulleted,
+  FormatListNumbered,
+  FormatUnderlined,
+} from '@mui/icons-material';
 import { Box, IconButton, useTheme } from '@mui/material';
 import { Dropdown } from '@terraware/web-components';
 import { useSlate } from 'slate-react';
