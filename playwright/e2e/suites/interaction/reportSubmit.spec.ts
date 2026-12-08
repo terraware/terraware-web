@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { selectDropdownOption, selectWithLabel } from '../../utils/activityUtils';
+import { makeReportSubmittable } from '../../utils/reportUtils';
 import { changeToSuperAdmin } from '../../utils/userUtils';
 import { exactOptions, selectOrg, waitFor } from '../../utils/utils';
 
@@ -12,6 +13,8 @@ test.describe('ReportSubmitTests', () => {
   test.describe.configure({ mode: 'serial' });
 
   let reportId: number;
+  // what the report said before this run submitted it, which a rerun starts from instead
+  let statusBadge: string;
 
   test.beforeEach(async ({ page, context, baseURL }) => {
     await changeToSuperAdmin(context, baseURL);
@@ -48,11 +51,15 @@ test.describe('ReportSubmitTests', () => {
     expect(reports.length).toBeGreaterThan(0);
 
     // Reports are listed latest first, and the reports pages open the latest report by default.
-    expect(reports[0].status).toBe('Not Submitted');
+    // The run before this one left the report approved, and an approved report cannot go back to
+    // "Not Submitted", so it is asked for an update instead and this run submits it again.
+    const status = await makeReportSubmittable(page.request, PROJECT_ID, reports[0]);
+
+    statusBadge = status === 'Not Submitted' ? 'Not Submitted' : 'Update Needed';
     reportId = reports[0].id;
   });
 
-  test('Navigate to Reports and view a Not Submitted report', async ({ page }) => {
+  test('Navigate to Reports and view a report waiting to be submitted', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Reports', ...exactOptions })).toBeVisible({ timeout: 10000 });
     await page.getByRole('button', { name: 'Reports', ...exactOptions }).click();
 
@@ -60,7 +67,7 @@ test.describe('ReportSubmitTests', () => {
     await expect(page).toHaveURL((url) => url.pathname === `/reports/${reportId}`, { timeout: 10000 });
 
     await expect(page.getByRole('button', { name: 'Submit for Approval' })).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText('Not Submitted')).toBeVisible();
+    await expect(page.getByText(statusBadge)).toBeVisible();
   });
 
   test('Edit a report — fill in highlights — and save', async ({ page }) => {
@@ -83,7 +90,7 @@ test.describe('ReportSubmitTests', () => {
     // Navigate directly to the report view page.
     await page.goto(`/reports/${reportId}`);
     await expect(page.getByRole('button', { name: 'Submit for Approval' })).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText('Not Submitted')).toBeVisible();
+    await expect(page.getByText(statusBadge)).toBeVisible();
 
     // Click "Submit for Approval".
     await page.getByRole('button', { name: 'Submit for Approval' }).click();
