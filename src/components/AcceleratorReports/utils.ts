@@ -1,5 +1,7 @@
 import { isEqual } from 'lodash';
 
+import { markdownToSlate } from 'src/components/common/RichTextEditor/markdown';
+import { RichTextBlock } from 'src/components/common/RichTextEditor/types';
 import {
   AcceleratorReportPayload,
   ReportCommonIndicatorPayload,
@@ -87,10 +89,45 @@ const sortedByRefId = (indicators: ProgressIndicator[]): ProgressIndicator[] =>
  * holds an item per achievement, which becomes a bullet each so that none of them is lost; one
  * already written as a block is left exactly as it is, so opening and saving changes nothing.
  */
-export const achievementsAsText = (achievements: string[]): string =>
-  achievements.length > 1 ? achievements.map((achievement) => `- ${achievement}`).join('\n') : (achievements[0] ?? '');
+/**
+ * One achievement as one bullet. A report written when each achievement was its own box can hold
+ * several paragraphs in one of them; they stay inside the bullet, separated by a line break, so
+ * the achievement reads as the one thing it was rather than breaking the list in half.
+ */
+const asBullet = (achievement: string): string => {
+  const [first, ...rest] = achievement
+    .trim()
+    .replace(/\n{2,}/g, '  \n')
+    .split('\n');
 
-export const textAsAchievements = (text: string): string[] => (text.trim() === '' ? [] : [text]);
+  return [`- ${first}`, ...rest.map((line) => `  ${line}`)].join('\n');
+};
+
+export const achievementsAsText = (achievements: string[]): string =>
+  achievements.length > 1 ? achievements.map(asBullet).join('\n') : (achievements[0] ?? '');
+
+const blockText = (nodes: RichTextBlock['children']): string =>
+  nodes
+    .map((node) => {
+      if ('text' in node) {
+        return node.text;
+      }
+
+      return blockText(node.children);
+    })
+    .join('');
+
+/**
+ * The text as the report stores it, or nothing at all. An emptied list still has its markers, and
+ * a report whose achievements are a bullet and no words has no achievements.
+ */
+export const textAsAchievements = (text: string): string[] =>
+  markdownToSlate(text)
+    .map((block) => blockText(block.children))
+    .join('')
+    .trim() === ''
+    ? []
+    : [text];
 
 export const getProgressIndicators = (report?: AcceleratorReportPayload): ProgressIndicator[] =>
   sortedByRefId([

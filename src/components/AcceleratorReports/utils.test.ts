@@ -2,6 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 
 import {
   ProgressIndicator,
+  achievementsAsText,
   compareRefIds,
   getFunderVisibleIndicators,
   getIndicatorCumulativeValue,
@@ -11,8 +12,10 @@ import {
   reportExportPrefix,
   reportReviewDiffers,
   reportValuesDiffer,
+  textAsAchievements,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
+import { markdownToSlate } from 'src/components/common/RichTextEditor/markdown';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
 import { ILocalizedStrings } from 'src/strings';
@@ -385,5 +388,37 @@ describe('reportValuesDiffer and reportReviewDiffers', () => {
   test('is false while the report has not loaded, since there is nothing to compare against', () => {
     expect(reportValuesDiffer(undefined, edited({ highlights: 'New highlights' }))).toBe(false);
     expect(reportReviewDiffers(undefined, edited({ highlights: 'New highlights' }))).toBe(false);
+  });
+});
+
+describe('achievements as one field', () => {
+  test('gives each achievement a bullet of its own', () => {
+    expect(achievementsAsText(['Nursery opened', '410 ha restored'])).toBe('- Nursery opened\n- 410 ha restored');
+  });
+
+  test('leaves an achievement already written as one block exactly as it is', () => {
+    expect(achievementsAsText(['Nursery opened in March.'])).toBe('Nursery opened in March.');
+  });
+
+  // a report written when each achievement was its own box can hold several paragraphs in one
+  test('keeps an achievement written over two paragraphs inside its own bullet', () => {
+    const text = achievementsAsText(['Opened the nursery.\n\nIt now holds 500 trays.', 'Restored 410 ha.']);
+
+    expect(text).toBe('- Opened the nursery.  \n  It now holds 500 trays.\n- Restored 410 ha.');
+    expect(markdownToSlate(text)).toHaveLength(1);
+    expect(markdownToSlate(text)[0].children).toHaveLength(2);
+  });
+
+  test.each([
+    ['nothing at all', ''],
+    ['a bullet with no words', '-'],
+    ['a numbered item with no words', '1.'],
+    ['whitespace', '   \n  '],
+  ])('saves no achievements for %s', (_name, text) => {
+    expect(textAsAchievements(text)).toEqual([]);
+  });
+
+  test('saves the text as the one achievement it is', () => {
+    expect(textAsAchievements('- Nursery opened\n- 410 ha restored')).toEqual(['- Nursery opened\n- 410 ha restored']);
   });
 });
