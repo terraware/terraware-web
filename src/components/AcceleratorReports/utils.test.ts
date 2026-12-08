@@ -434,6 +434,19 @@ describe('achievements as one field', () => {
     expect(markdownToSlate(text).map((block) => block.type)).toEqual(['paragraph', 'numbered-list', 'bulleted-list']);
   });
 
+  // an achievement is stored text, and only a link that would otherwise lead elsewhere is rewritten
+  test.each([
+    [
+      'a procedure that carries on counting',
+      'Linked to [notes][a].\n\n5. Inspect the seed beds\n6. Record findings\n\n[a]: https://example.com/notes',
+    ],
+    ['a list within a list', 'Linked to [notes][a].\n\n- one\n- two\n  - nested\n\n[a]: https://example.com/notes'],
+  ])('leaves %s as it was written', (_name, achievement) => {
+    const text = achievementsAsText([achievement, 'Restored 410 ha.']);
+
+    expect(text).toContain(achievement);
+  });
+
   // the field is one Markdown document, where the first definition of a reference answers them all
   test("keeps each achievement's links pointing where they were written to", () => {
     const text = achievementsAsText([

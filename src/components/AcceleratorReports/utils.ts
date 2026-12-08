@@ -111,24 +111,29 @@ const asBullet = (achievement: string): string => {
 const isProse = (achievement: string): boolean =>
   markdownToSlate(achievement).every((block) => block.type === 'paragraph' && !block.raw);
 
-const REFERENCE_DEFINITION = /^ {0,3}\[[^\]]*\]:/m;
+const REFERENCE_DEFINITION = /^ {0,3}\[([^\]]*)\]:/gm;
 
-/**
- * An achievement with the address of each of its links written where the link is. Several
- * achievements in one field are one Markdown document, in which the first definition of a
- * reference answers every use of it, so one achievement's links would otherwise lead to another's
- * addresses.
- */
-const withLinksInPlace = (achievement: string): string =>
-  REFERENCE_DEFINITION.test(achievement) ? slateToMarkdown(markdownToSlate(achievement)) : achievement;
+/** The names an achievement gives the addresses it keeps apart from the text that links to them. */
+const definedReferences = (achievement: string): string[] =>
+  [...achievement.matchAll(REFERENCE_DEFINITION)].map(([, name]) => name.trim().toLowerCase());
 
 export const achievementsAsText = (achievements: string[]): string => {
   if (achievements.length <= 1) {
     return achievements[0] ?? '';
   }
 
+  const defined = new Set<string>();
+
   const written = achievements.map((stored) => {
-    const achievement = withLinksInPlace(stored);
+    const names = definedReferences(stored);
+    // Several achievements in one field are one Markdown document, where the first definition of a
+    // name answers every link to it. An achievement naming an address an earlier one has already
+    // named has its links written out, so each leads where it was written to; every other
+    // achievement is left exactly as it was stored.
+    const taken = names.some((name) => defined.has(name));
+    names.forEach((name) => defined.add(name));
+
+    const achievement = taken ? slateToMarkdown(markdownToSlate(stored)) : stored;
     const bulleted = isProse(achievement);
 
     return { bulleted, text: bulleted ? asBullet(achievement) : achievement.trim() };
