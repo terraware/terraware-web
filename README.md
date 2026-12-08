@@ -46,8 +46,9 @@ but not everything is ready yet.
    yarn
    ```
 
-   Yarn uses Plug'n'Play, so there's no `node_modules` directory. JetBrains IDEs support Plug'n'Play without extra
-   setup.
+   Yarn uses Plug'n'Play, so there's no `node_modules` directory. In VS Code, install the recommended extensions and
+   choose "Use Workspace Version" when prompted to pick a TypeScript version. JetBrains IDEs support Plug'n'Play
+   without extra setup.
 
 4. Start the app:
 
