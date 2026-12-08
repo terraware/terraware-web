@@ -1428,6 +1428,7 @@ NO_QUANTITY_SET,Pas de quantité définie,5922c859
 NO_REASSIGNMENTS_TEXT,Sélectionnez un substrat et une quantité à réaffecter pour chaque espèce.,ff65d8d2
 NO_REQUESTS_FOR_SELECTED_FILTERS,Aucune demande pour les filtres sélectionnés.,a6a641ac
 NO_ROOM_FOR_MONITORING_PLOTS,Il n'y a pas de place pour des parcelles de suivi sur ce site de plantation.,e28cb2d2
+NO_ROOM_FOR_MONITORING_PLOTS_LABEL,Aucun espace pour les parcelles de suivi,9147a587
 NO_SEASON,Aucune saison,a3ee8976
 NO_SEEDBANKS_NON_ADMIN_MSG,"Avant de pouvoir ajouter et gérer vos accessions, vous devez disposer d'une banque de semences et d'espèces dans Terraware. Seuls les administrateurs peuvent ajouter des banques de semences ; veuillez contacter le vôtre pour obtenir de l'aide.",814348fe
 NO_SITE_BOUNDARY_YET,Aucune limite de site pour le moment,48cfe15e
@@ -3089,6 +3090,7 @@ X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} vise des résultats fiables dans 9 cas sur
 X_AND_N_MORE,{0} et {1} de plus,582a270c
 X_BATCH,{0} lot,9d74cde8
 X_BATCHES,{0} lots,a7a1d48d
+X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} ne peut accueillir que {1} parcelles sur {2}, donc seules {1} seront placées.",84241a00
 X_COLON_Y,{0} : {1},25d9c81c
 X_COMPLETED_Y,{0} (terminé le {1}),801c7a02
 X_CUMULATIVE_TARGET,Objectif cumulatif {0},25c175af
