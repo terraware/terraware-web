@@ -601,6 +601,7 @@ DELIVERABLE_UPDATE_NEEDED,Se necesita actualizar el entregable,fcbb302d
 DELIVERABLE_UPDATE_REQUESTED,Se ha solicitado la actualización del entregable,73ebd469
 DELIVERABLES,Entregables,78600fc8
 DELIVERABLES_IMPORT_COMPLETE,¡Completada la importación de datos de los entregables!,88da4444
+DEMO_ONLY_USE_A_SAMPLE_PASSWORD,Solo demostración. Use una contraseña de ejemplo. Su contraseña real no cambiará.,295872a6
 DENSITY,Densidad,3890fcd7
 DENSITY_COMFORTABLE,Densidad: cómoda,a7f1b4ca
 DENSITY_COMPACT,Densidad: compacta,cab2e914

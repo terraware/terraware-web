@@ -600,6 +600,7 @@ DELIVERABLE_UPDATE_NEEDED,Mise à jour de livrable nécessaire,fcbb302d
 DELIVERABLE_UPDATE_REQUESTED,Mise à jour de livrable demandée,73ebd469
 DELIVERABLES,Livrables,78600fc8
 DELIVERABLES_IMPORT_COMPLETE,L'importation des données des livrables est terminée !,88da4444
+DEMO_ONLY_USE_A_SAMPLE_PASSWORD,Démo uniquement. Utilisez un mot de passe d'exemple. Votre mot de passe réel ne sera pas modifié.,295872a6
 DENSITY,Densité,3890fcd7
 DENSITY_COMFORTABLE,Densité – confortable,a7f1b4ca
 DENSITY_COMPACT,Densité – compacte,cab2e914

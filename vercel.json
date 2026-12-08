@@ -11,6 +11,10 @@
     {
       "source": "/api/:path*/",
       "destination": "https://staging.terraware.io/api/:path*/"
+    },
+    {
+      "source": "/myaccount/security",
+      "destination": "/index.html"
     }
   ],
   "outputDirectory": "dist"

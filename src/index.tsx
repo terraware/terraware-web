@@ -11,6 +11,7 @@ import { APP_PATHS } from './constants';
 import './index.css';
 import reportWebVitals from './reportWebVitals';
 import LearnMore from './scenes/LearnMore';
+import { resumeDemoLogin } from './scenes/MyAccountRouter/accountSecurityDemo';
 import setupRum, { canEnableRum } from './setupRum';
 import strings from './strings';
 import theme from './theme';
@@ -51,17 +52,19 @@ const router = canEnableRum() ? createDatadogRouter(routes) : createBrowserRoute
 
 const root = createRoot(document.getElementById('root')!);
 
-root.render(
-  // Note: If you are testing the document producer preview locally, you will need to remove <React.StrictMode>
-  // In strict mode, React performs all useEffect statements twice to look for potential code smell issues. This
-  // causes the document producer preview to break since two new windows are created, which messes with the mounting
-  // of the HTML which is later parsed by PagedJS
-  // <React.StrictMode>
-  <React.Suspense fallback={strings.LOADING}>
-    <RouterProvider router={router} />
-  </React.Suspense>
-  // </React.StrictMode>
-);
+if (!resumeDemoLogin()) {
+  root.render(
+    // Note: If you are testing the document producer preview locally, you will need to remove <React.StrictMode>
+    // In strict mode, React performs all useEffect statements twice to look for potential code smell issues. This
+    // causes the document producer preview to break since two new windows are created, which messes with the mounting
+    // of the HTML which is later parsed by PagedJS
+    // <React.StrictMode>
+    <React.Suspense fallback={strings.LOADING}>
+      <RouterProvider router={router} />
+    </React.Suspense>
+    // </React.StrictMode>
+  );
+}
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))
