@@ -29,6 +29,7 @@ const TICK_HOVER_WIDTH = 9;
 type IndicatorProgressRowProps = {
   editing?: boolean;
   funderReportView?: boolean;
+  hideLifetimeProgress?: boolean;
   indicator: ProgressIndicator;
   onChange?: (id: string, value: unknown) => void;
   printMode?: boolean;
@@ -40,6 +41,7 @@ type IndicatorProgressRowProps = {
 const IndicatorProgressRow = ({
   editing,
   funderReportView,
+  hideLifetimeProgress,
   indicator,
   onChange,
   printMode,
@@ -434,7 +436,7 @@ const IndicatorProgressRow = ({
             </Typography>
           )}
 
-          {isLifetime && (
+          {isLifetime && !hideLifetimeProgress && (
             <LifetimeProgressBar
               baseline={indicator.baseline}
               currentProgress={cumulativeValue ?? 0}

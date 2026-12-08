@@ -5,7 +5,7 @@ import AdditionalCommentsBox from 'src/components/AcceleratorReports/AdditionalC
 import ChallengesMitigationBox from 'src/components/AcceleratorReports/ChallengesMitigationBox';
 import FinancialSummariesBox from 'src/components/AcceleratorReports/FinancialSummaryBox';
 import HighlightsBox from 'src/components/AcceleratorReports/HighlightsBox';
-import { IndicatorProgressSectionContent } from 'src/components/AcceleratorReports/IndicatorProgressSection';
+import { ProjectIndicatorProgressSection } from 'src/components/AcceleratorReports/IndicatorProgressSection';
 import { ProgressIndicator, getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 
@@ -54,10 +54,11 @@ const ReportEditFields = ({
     <>
       <HighlightsBox editing onChange={onChangeCallback('highlights')} projectId={projectId} report={record} />
 
-      <IndicatorProgressSectionContent
+      <ProjectIndicatorProgressSection
         editing
         indicators={indicators}
         onChangeIndicator={onChangeIndicator}
+        projectId={projectId}
         quarter={record.quarter}
         isConsoleView={isConsoleView}
         year={Number(record.startDate?.split('-')[0]) || undefined}

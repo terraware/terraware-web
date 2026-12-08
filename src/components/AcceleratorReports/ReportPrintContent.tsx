@@ -22,6 +22,7 @@ import { isAcceleratorReport } from 'src/types/AcceleratorReport';
 
 export type ReportPrintContentProps = {
   funderReportView?: boolean;
+  hideLifetimeProgress?: boolean;
   indicators: ProgressIndicator[];
   isConsoleView?: boolean;
   nonPartner?: boolean;
@@ -33,6 +34,7 @@ export type ReportPrintContentProps = {
 
 const ReportPrintContent = ({
   funderReportView,
+  hideLifetimeProgress,
   indicators,
   isConsoleView,
   nonPartner,
@@ -90,6 +92,7 @@ const ReportPrintContent = ({
       {/* each row marks itself as unbreakable, so the section as a whole is free to span pages */}
       <IndicatorProgressSectionContent
         funderReportView={funderReportView}
+        hideLifetimeProgress={hideLifetimeProgress}
         indicators={exportedIndicators}
         isConsoleView={isConsoleView}
         printMode

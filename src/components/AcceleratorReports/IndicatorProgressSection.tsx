@@ -7,11 +7,13 @@ import IndicatorProgressRow from 'src/components/AcceleratorReports/IndicatorPro
 import ReportExportCheckbox, { reportExportUncheckedSx } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import { ProgressIndicator, getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
+import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization } from 'src/providers';
 
 export type IndicatorProgressSectionContentProps = {
   editing?: boolean;
   funderReportView?: boolean;
+  hideLifetimeProgress?: boolean;
   indicators: ProgressIndicator[];
   onChangeIndicator?: (indicator: ProgressIndicator, id: string, value: unknown) => void;
   printMode?: boolean;
@@ -23,6 +25,7 @@ export type IndicatorProgressSectionContentProps = {
 export const IndicatorProgressSectionContent = ({
   editing,
   funderReportView,
+  hideLifetimeProgress,
   indicators,
   onChangeIndicator,
   printMode,
@@ -86,6 +89,7 @@ export const IndicatorProgressSectionContent = ({
         <IndicatorProgressRow
           editing={editing}
           funderReportView={funderReportView}
+          hideLifetimeProgress={hideLifetimeProgress}
           indicator={indicator}
           key={`${indicator.refId}-${index}`}
           onChange={(id, value) => onChangeIndicator?.(indicator, id, value)}
@@ -97,6 +101,15 @@ export const IndicatorProgressSectionContent = ({
       ))}
     </Box>
   );
+};
+
+export const ProjectIndicatorProgressSection = ({
+  projectId,
+  ...props
+}: Omit<IndicatorProgressSectionContentProps, 'hideLifetimeProgress'> & { projectId?: number }): JSX.Element => {
+  const { isLoading, yearByYear } = useReportTargetPlanning(props.indicators.length ? projectId : undefined);
+
+  return <IndicatorProgressSectionContent {...props} hideLifetimeProgress={isLoading || yearByYear} />;
 };
 
 type IndicatorProgressSectionProps = {
@@ -112,9 +125,10 @@ const IndicatorProgressSection = ({ isConsoleView, reportId }: IndicatorProgress
   const year = report?.startDate ? Number(report.startDate.split('-')[0]) : undefined;
 
   return (
-    <IndicatorProgressSectionContent
+    <ProjectIndicatorProgressSection
       indicators={indicators}
       isConsoleView={isConsoleView}
+      projectId={report?.projectId}
       quarter={report?.quarter}
       year={year}
     />
