@@ -1,3 +1,4 @@
+3988e46e Warn when a stratum can't fit the requested plots (#7424)
 1ac0b1a3 Preserve the activity media draft during save (#7456)
 527005a1 SW-9429 Refine report export selection: status, persistence and internal comments (#7448)
 727d0d01 Show Forestry View Reports to all orgs when Non-Partner Reports is on (#7449)
