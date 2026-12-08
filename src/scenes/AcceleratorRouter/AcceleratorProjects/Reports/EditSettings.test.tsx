@@ -168,7 +168,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
     expect(updates).toHaveLength(0);
   }
   expect(requests).toHaveLength(1);
-  expect(screen.queryByRole('combobox', { name: strings.TARGET_PLANNING_METHOD })).not.toBeInTheDocument();
+  expect(screen.queryByRole('radiogroup', { name: /Target Planning Method/ })).not.toBeInTheDocument();
   expect((await requests[0].json()).config).not.toHaveProperty('targetPlanningMethod');
 });
 
@@ -185,9 +185,13 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
   const { user } = renderWithProviders(
     <EditSettings config={mode === 'update' ? config : undefined} onClose={rs.fn()} projectId={7} />
   );
-  const method = await screen.findByRole('combobox', { name: /Target Planning Method/ });
-  expect(method).toHaveTextContent(strings.PLAN_TO_AN_END_DATE);
+  expect(await screen.findByRole('radiogroup', { name: /Target Planning Method/ })).toBeVisible();
+  const endDate = screen.getByRole('radio', { name: strings.PLAN_TO_AN_END_DATE });
+  const yearByYear = screen.getByRole('radio', { name: strings.PLAN_YEAR_BY_YEAR });
+  expect(endDate).toBeChecked();
+  expect(yearByYear).not.toBeChecked();
   expect(screen.getByText(strings.PLAN_TO_AN_END_DATE_DESCRIPTION)).toBeVisible();
+  expect(screen.getByText(strings.PLAN_YEAR_BY_YEAR_DESCRIPTION)).toBeVisible();
   if (mode === 'create') {
     await user.click(screen.getByRole('textbox', { name: strings.START_DATE_REQUIRED }));
     await user.paste(config.reportingStartDate);
@@ -195,9 +199,8 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
   const save = screen.getByRole('button', { name: strings.SAVE });
   expect(save).toBeDisabled();
 
-  await user.click(method);
-  await user.click(await screen.findByRole('option', { name: strings.PLAN_YEAR_BY_YEAR }));
-  expect(screen.getByText(strings.PLAN_YEAR_BY_YEAR_DESCRIPTION)).toBeVisible();
+  await user.click(yearByYear);
+  expect(yearByYear).toBeChecked();
   expect(screen.getByRole('textbox', { name: strings.END_DATE })).toBeVisible();
   expect(save).toBeEnabled();
   await user.click(save);

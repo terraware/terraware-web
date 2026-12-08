@@ -1,14 +1,13 @@
 import React, { type JSX, useCallback, useState } from 'react';
 
 import {
-  FormControl,
-  FormHelperText,
+  FormControlLabel,
   Grid,
-  InputLabel,
-  MenuItem,
-  Select,
+  Radio,
+  RadioGroup,
   Theme,
   ThemeProvider,
+  Typography,
   createTheme,
 } from '@mui/material';
 import { Button, DialogBox } from '@terraware/web-components';
@@ -249,26 +248,70 @@ export default function EditSettings({
             </ThemeProvider>
           </Grid>
           {targetPlanningEnabled && (
-            <Grid size={12}>
-              <FormControl fullWidth required size='small'>
-                <InputLabel id='targetPlanningMethodLabel'>{strings.TARGET_PLANNING_METHOD}</InputLabel>
-                <Select
-                  aria-describedby='targetPlanningMethodDescription'
-                  id='targetPlanningMethod'
-                  label={strings.TARGET_PLANNING_METHOD}
-                  labelId='targetPlanningMethodLabel'
-                  onChange={(event) => onChange('targetPlanningMethod', event.target.value)}
-                  value={targetPlanningMethod}
-                >
-                  <MenuItem value='End Date'>{strings.PLAN_TO_AN_END_DATE}</MenuItem>
-                  <MenuItem value='Year by Year'>{strings.PLAN_YEAR_BY_YEAR}</MenuItem>
-                </Select>
-                <FormHelperText id='targetPlanningMethodDescription'>
-                  {targetPlanningMethod === 'Year by Year'
-                    ? strings.PLAN_YEAR_BY_YEAR_DESCRIPTION
-                    : strings.PLAN_TO_AN_END_DATE_DESCRIPTION}
-                </FormHelperText>
-              </FormControl>
+            <Grid size={12} textAlign='left'>
+              <Typography color='TwClrTxtSecondary' fontSize='14px' id='targetPlanningMethodLabel'>
+                {`${strings.TARGET_PLANNING_METHOD} *`}
+              </Typography>
+              <RadioGroup
+                aria-labelledby='targetPlanningMethodLabel'
+                aria-required
+                name='targetPlanningMethod'
+                onChange={(_event, value) => onChange('targetPlanningMethod', value)}
+                sx={{ gap: 1, marginTop: 1 }}
+                value={targetPlanningMethod}
+              >
+                {[
+                  {
+                    id: 'planToEndDate',
+                    value: 'End Date',
+                    label: strings.PLAN_TO_AN_END_DATE,
+                    description: strings.PLAN_TO_AN_END_DATE_DESCRIPTION,
+                  },
+                  {
+                    id: 'planYearByYear',
+                    value: 'Year by Year',
+                    label: strings.PLAN_YEAR_BY_YEAR,
+                    description: strings.PLAN_YEAR_BY_YEAR_DESCRIPTION,
+                  },
+                ].map(({ id, value, label, description }) => (
+                  <FormControlLabel
+                    control={
+                      <Radio
+                        size='small'
+                        slotProps={{
+                          input: { 'aria-labelledby': `${id}Label`, 'aria-describedby': `${id}Description` },
+                        }}
+                        sx={{
+                          padding: 0,
+                          marginTop: '2px',
+                          marginRight: 1,
+                          '&.Mui-checked': { color: 'TwClrIcnBrand' },
+                        }}
+                      />
+                    }
+                    disableTypography
+                    key={value}
+                    label={
+                      <span>
+                        <Typography component='span' display='block' fontWeight={600} id={`${id}Label`}>
+                          {label}
+                        </Typography>
+                        <Typography
+                          color='TwClrTxtSecondary'
+                          component='span'
+                          display='block'
+                          fontSize='14px'
+                          id={`${id}Description`}
+                        >
+                          {description}
+                        </Typography>
+                      </span>
+                    }
+                    sx={{ alignItems: 'flex-start', margin: 0 }}
+                    value={value}
+                  />
+                ))}
+              </RadioGroup>
             </Grid>
           )}
           {!dateOnly && (
