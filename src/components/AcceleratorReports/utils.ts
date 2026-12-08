@@ -103,8 +103,35 @@ const asBullet = (achievement: string): string => {
   return [`- ${first}`, ...rest.map((line) => `  ${line}`)].join('\n');
 };
 
-export const achievementsAsText = (achievements: string[]): string =>
-  achievements.length > 1 ? achievements.map(asBullet).join('\n') : (achievements[0] ?? '');
+/**
+ * Whether an achievement is prose, which is all a bullet can hold. One carrying a heading, a quote
+ * or a list of its own would take the list it was put in with it: Markdown reads such a thing
+ * inside a bullet as something the editor has no block for, and the whole list stops being one.
+ */
+const isProse = (achievement: string): boolean =>
+  markdownToSlate(achievement).every((block) => block.type === 'paragraph' && !block.raw);
+
+export const achievementsAsText = (achievements: string[]): string => {
+  if (achievements.length <= 1) {
+    return achievements[0] ?? '';
+  }
+
+  const written = achievements.map((achievement) => {
+    const bulleted = isProse(achievement);
+
+    return { bulleted, text: bulleted ? asBullet(achievement) : achievement.trim() };
+  });
+
+  return written
+    .map(({ bulleted, text }, index) => {
+      const previous = written[index - 1];
+      // anything that isn't a bullet stands apart, or it would be read as part of the bullet above
+      const separator = index === 0 ? '' : bulleted && previous.bulleted ? '\n' : '\n\n';
+
+      return `${separator}${text}`;
+    })
+    .join('');
+};
 
 const blockText = (nodes: RichTextBlock['children']): string =>
   nodes

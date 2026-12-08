@@ -409,6 +409,31 @@ describe('achievements as one field', () => {
     expect(markdownToSlate(text)[0].children).toHaveLength(2);
   });
 
+  // a bullet holds prose; an achievement carrying a heading or a list of its own would take the
+  // whole list down with it, so it keeps its own place instead
+  test('leaves an achievement holding a heading at the top level', () => {
+    const text = achievementsAsText([
+      'Nursery opened.\n\n## Staff training\nTrained 12 volunteers.',
+      'Restored 410 ha.',
+    ]);
+
+    expect(text).toBe('Nursery opened.\n\n## Staff training\nTrained 12 volunteers.\n\n- Restored 410 ha.');
+    expect(markdownToSlate(text).map((block) => block.type)).toEqual([
+      'paragraph',
+      'heading-two',
+      'paragraph',
+      'bulleted-list',
+    ]);
+    expect(markdownToSlate(text).some((block) => block.raw)).toBe(false);
+  });
+
+  test('leaves an achievement holding a numbered list numbered', () => {
+    const text = achievementsAsText(['Nursery opened.\n\n1. First\n2. Second', 'Restored 410 ha.']);
+
+    expect(text).toContain('1. First\n2. Second');
+    expect(markdownToSlate(text).map((block) => block.type)).toEqual(['paragraph', 'numbered-list', 'bulleted-list']);
+  });
+
   test.each([
     ['nothing at all', ''],
     ['a bullet with no words', '-'],
