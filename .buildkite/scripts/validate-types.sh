@@ -3,6 +3,9 @@ set -euo pipefail
 
 .buildkite/scripts/install-deps.sh --node --tools
 
+echo "--- :yarn: Install dependencies"
+yarn install --immutable
+
 # generate-queries needs the backend's OpenAPI spec at
 # localhost:8080. If a server is already running, reuse it; otherwise start
 # one (no server:reset needed since we only read the spec, not the seeded data).

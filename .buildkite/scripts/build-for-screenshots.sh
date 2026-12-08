@@ -7,7 +7,7 @@ set -euo pipefail
 .buildkite/scripts/install-deps.sh --node --tools
 
 echo "--- :yarn: Install dependencies"
-yarn install --frozen-lockfile --prefer-offline
+yarn install --immutable
 
 echo "--- :yarn: Generate strings"
 yarn generate-strings
