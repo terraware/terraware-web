@@ -170,6 +170,25 @@ const blockFromToken = (token: Token): RichTextBlock | RichTextBlock[] | undefin
   }
 };
 
+const linksIn = (tokens: Token[] = []): string[] =>
+  tokens.flatMap((token) => {
+    const table = token.type === 'table' ? (token as Tokens.Table) : undefined;
+    const cells = table ? [...table.header, ...table.rows.flat()] : [];
+
+    return [
+      ...(token.type === 'link' ? [(token as Tokens.Link).href] : []),
+      ...linksIn((token as Tokens.Generic).tokens),
+      ...((token as Tokens.List).items ?? []).flatMap((item) => linksIn(item.tokens)),
+      ...cells.flatMap((cell) => linksIn(cell.tokens)),
+    ];
+  });
+
+/**
+ * Every address the text links to, in the order the links are written, including the links of
+ * something the editor keeps as written, such as a quote or a table.
+ */
+export const markdownLinks = (markdown: string): string[] => linksIn(marked.lexer(markdown ?? ''));
+
 /** The stored Markdown as the blocks the editor works in. */
 export const markdownToSlate = (markdown: string): RichTextBlock[] => {
   const blocks = marked

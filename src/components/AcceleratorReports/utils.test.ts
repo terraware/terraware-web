@@ -15,7 +15,7 @@ import {
   textAsAchievements,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
-import { markdownToSlate } from 'src/components/common/RichTextEditor/markdown';
+import { markdownLinks, markdownToSlate } from 'src/components/common/RichTextEditor/markdown';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
 import { ILocalizedStrings } from 'src/strings';
@@ -445,6 +445,34 @@ describe('achievements as one field', () => {
     const text = achievementsAsText([achievement, 'Restored 410 ha.']);
 
     expect(text).toContain(achievement);
+  });
+
+  const addressesIn = (text: string): string[] => markdownLinks(text);
+
+  // Markdown reads a name the same however it is spaced, and finds one defined inside a quote
+  test.each([
+    [
+      'spaced differently',
+      'See [notes][field notes]\n\n[field notes]: https://one.example',
+      'See [notes][field  notes]\n\n[field  notes]: https://two.example',
+    ],
+    [
+      'defined inside a quote',
+      '> See [notes][a]\n>\n> [a]: https://one.example',
+      'See [notes][a]\n\n[a]: https://two.example',
+    ],
+  ])('keeps the links of achievements naming an address %s apart', (_name, first, second) => {
+    expect(addressesIn(achievementsAsText([first, second]))).toEqual(['https://one.example', 'https://two.example']);
+  });
+
+  // [notes] with nothing naming it is text, and stays text next to an achievement that names it
+  test('leaves bracketed text that another achievement would answer as text', () => {
+    const text = achievementsAsText([
+      'See [checklist][check]. Recorded the [notes].\n\n[check]: https://one.example',
+      'See [notes][notes].\n\n[notes]: https://two.example',
+    ]);
+
+    expect(addressesIn(text)).toEqual(['https://one.example', 'https://two.example']);
   });
 
   // the field is one Markdown document, where the first definition of a reference answers them all

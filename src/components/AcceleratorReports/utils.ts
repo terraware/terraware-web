@@ -1,6 +1,6 @@
 import { isEqual } from 'lodash';
 
-import { markdownToSlate, slateToMarkdown } from 'src/components/common/RichTextEditor/markdown';
+import { markdownLinks, markdownToSlate, slateToMarkdown } from 'src/components/common/RichTextEditor/markdown';
 import { RichTextBlock } from 'src/components/common/RichTextEditor/types';
 import {
   AcceleratorReportPayload,
@@ -111,29 +111,8 @@ const asBullet = (achievement: string): string => {
 const isProse = (achievement: string): boolean =>
   markdownToSlate(achievement).every((block) => block.type === 'paragraph' && !block.raw);
 
-const REFERENCE_DEFINITION = /^ {0,3}\[([^\]]*)\]:/gm;
-
-/** The names an achievement gives the addresses it keeps apart from the text that links to them. */
-const definedReferences = (achievement: string): string[] =>
-  [...achievement.matchAll(REFERENCE_DEFINITION)].map(([, name]) => name.trim().toLowerCase());
-
-export const achievementsAsText = (achievements: string[]): string => {
-  if (achievements.length <= 1) {
-    return achievements[0] ?? '';
-  }
-
-  const defined = new Set<string>();
-
-  const written = achievements.map((stored) => {
-    const names = definedReferences(stored);
-    // Several achievements in one field are one Markdown document, where the first definition of a
-    // name answers every link to it. An achievement naming an address an earlier one has already
-    // named has its links written out, so each leads where it was written to; every other
-    // achievement is left exactly as it was stored.
-    const taken = names.some((name) => defined.has(name));
-    names.forEach((name) => defined.add(name));
-
-    const achievement = taken ? slateToMarkdown(markdownToSlate(stored)) : stored;
+const joined = (achievements: string[]): string => {
+  const written = achievements.map((achievement) => {
     const bulleted = isProse(achievement);
 
     return { bulleted, text: bulleted ? asBullet(achievement) : achievement.trim() };
@@ -148,6 +127,27 @@ export const achievementsAsText = (achievements: string[]): string => {
       return `${separator}${text}`;
     })
     .join('');
+};
+
+export const achievementsAsText = (achievements: string[]): string => {
+  if (achievements.length <= 1) {
+    return achievements[0] ?? '';
+  }
+
+  const asStored = joined(achievements);
+
+  /*
+   * Several achievements in one field are one Markdown document, in which a link written by name
+   * is answered by any achievement's definition of that name rather than only its own. Where that
+   * sends a link somewhere it was not written to, or makes a link of text that was only text, each
+   * achievement has its links written out where they are used, so the field says what the
+   * achievements said apart. It costs those achievements anything the editor has no block for, so
+   * it is done only when the links would otherwise differ; usually they do not, and the
+   * achievements are joined exactly as they were stored.
+   */
+  const linksLeadElsewhere = !isEqual(markdownLinks(asStored), achievements.flatMap(markdownLinks));
+
+  return linksLeadElsewhere ? joined(achievements.map((stored) => slateToMarkdown(markdownToSlate(stored)))) : asStored;
 };
 
 const blockText = (nodes: RichTextBlock['children']): string =>
