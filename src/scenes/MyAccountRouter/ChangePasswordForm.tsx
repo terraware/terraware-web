@@ -8,6 +8,8 @@ import type { ChangeMyPasswordApiArg } from 'src/queries/generated/users';
 import { redirectToLogin } from 'src/utils/login';
 import useSnackbar from 'src/utils/useSnackbar';
 
+import { isAccountSecurityDemoEnabled, simulatePasswordChange } from './accountSecurityDemo';
+
 type Props = {
   onReauthenticationRequired: () => void;
 };
@@ -38,16 +40,18 @@ const ChangePasswordForm = ({ onReauthenticationRequired }: Props) => {
     setSubmitting(true);
     try {
       // Do not put passwords in Redux mutation arguments or action metadata.
-      const response = await fetch('/api/v1/users/me/password', {
-        method: 'PUT',
-        credentials: 'same-origin',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          ...(activeLocale && { 'Accept-Language': activeLocale }),
-        },
-        body: JSON.stringify(payload),
-      });
+      const response = isAccountSecurityDemoEnabled()
+        ? await simulatePasswordChange(newPassword.length)
+        : await fetch('/api/v1/users/me/password', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+              ...(activeLocale && { 'Accept-Language': activeLocale }),
+            },
+            body: JSON.stringify(payload),
+          });
       if (response.status === 401) {
         redirectToLogin();
       } else if (response.status === 409) {

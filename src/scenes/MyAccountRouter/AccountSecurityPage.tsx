@@ -11,13 +11,16 @@ import { useLocalization, useUser } from 'src/providers';
 import { useGetMySecurityQuery } from 'src/queries/generated/users';
 
 import ChangePasswordForm from './ChangePasswordForm';
+import { getDemoSecurity, isAccountSecurityDemoEnabled, startDemoReauthentication } from './accountSecurityDemo';
 
 const AccountSecurityPage = () => {
   const { strings } = useLocalization();
   const { user } = useUser();
   const enabled = useFeatureEnabled('Account Security');
   const accountPath = user?.userType === 'Funder' ? APP_PATHS.SETTINGS : APP_PATHS.MY_ACCOUNT;
-  const { currentData, isError, isLoading } = useGetMySecurityQuery(undefined, { skip: !enabled });
+  const demo = isAccountSecurityDemoEnabled();
+  const { currentData, isError, isLoading } = useGetMySecurityQuery(undefined, { skip: !enabled || demo });
+  const security = demo ? getDemoSecurity() : currentData;
   const [loginExpired, setLoginExpired] = useState(false);
   const showReauthentication = () => setLoginExpired(true);
 
@@ -33,10 +36,15 @@ const AccountSecurityPage = () => {
       titleComponent='h1'
     >
       <Box sx={{ maxWidth: 480, width: '100%' }}>
+        {demo && (
+          <Alert sx={{ mb: 2 }} severity='warning'>
+            {strings.DEMO_ONLY_USE_A_SAMPLE_PASSWORD}
+          </Alert>
+        )}
         {isError ? (
           <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>
-        ) : currentData?.canChangePassword ? (
-          currentData.reauthenticationRequired || loginExpired ? (
+        ) : security?.canChangePassword ? (
+          security.reauthenticationRequired || loginExpired ? (
             <Stack
               component='form'
               action='/api/oauth2/authorization/keycloak'
@@ -48,14 +56,14 @@ const AccountSecurityPage = () => {
               <input type='hidden' name='reauthenticate' value='true' />
               <Button
                 label={strings.CONFIRM_ITS_YOU}
-                onClick={(event) => event?.currentTarget.form?.requestSubmit()}
+                onClick={demo ? startDemoReauthentication : (event) => event?.currentTarget.form?.requestSubmit()}
                 size='medium'
               />
             </Stack>
           ) : (
             <ChangePasswordForm onReauthenticationRequired={showReauthentication} />
           )
-        ) : currentData ? (
+        ) : security ? (
           <Alert severity='info'>{strings.PASSWORD_CHANGE_UNAVAILABLE}</Alert>
         ) : null}
       </Box>

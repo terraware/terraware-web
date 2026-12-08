@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 
 import ToastSnackbar from 'src/components/ToastSnackbar';
@@ -10,10 +11,19 @@ import { buildUser, captureRequests, mockError, mockGet, renderWithProviders } f
 
 import AccountSecurityPage from './AccountSecurityPage';
 import ChangePasswordForm from './ChangePasswordForm';
+import { resumeDemoLogin } from './accountSecurityDemo';
 
 const PASSWORD_URL = '/api/v1/users/me/password';
 const newField = () => screen.getByLabelText(/^New password/);
 const confirmField = () => screen.getByLabelText(/^Confirm new password/);
+
+beforeEach(() => {
+  rs.stubEnv('PUBLIC_ACCOUNT_SECURITY_DEMO', 'false');
+});
+
+afterEach(() => {
+  rs.unstubAllEnvs();
+});
 
 const renderForm = () =>
   renderWithProviders(
@@ -60,9 +70,11 @@ describe('ChangePasswordForm', () => {
 });
 
 describe('AccountSecurityPage reauthentication', () => {
-  const renderSecurity = async (reauthenticationRequired: boolean) => {
+  const renderSecurity = async (reauthenticationRequired?: boolean) => {
     mockGet('/api/v1/users/me', { user: buildUser() });
-    mockGet('/api/v1/users/me/security', { canChangePassword: true, reauthenticationRequired });
+    if (reauthenticationRequired !== undefined) {
+      mockGet('/api/v1/users/me/security', { canChangePassword: true, reauthenticationRequired });
+    }
     const store = makeStore();
     await store.dispatch(
       preferencesApi.util.upsertQueryData('getUserPreferences', undefined, {
@@ -70,7 +82,13 @@ describe('AccountSecurityPage reauthentication', () => {
         status: 'ok',
       })
     );
-    return renderWithProviders(<AccountSecurityPage />, { route: '/myaccount/security', store });
+    return renderWithProviders(
+      <>
+        <AccountSecurityPage />
+        <ToastSnackbar />
+      </>,
+      { route: '/myaccount/security', store }
+    );
   };
 
   it('asks for a fresh login before showing password fields when the session is already stale', async () => {
@@ -105,5 +123,57 @@ describe('AccountSecurityPage reauthentication', () => {
 
     expect(await screen.findByRole('button', { name: strings.CONFIRM_ITS_YOU })).toBeInTheDocument();
     expect(screen.queryByLabelText(/^New password/)).not.toBeInTheDocument();
+  });
+
+  it('logs out before demo login and simulates password changes without calling either security endpoint', async () => {
+    rs.stubEnv('PUBLIC_ACCOUNT_SECURITY_DEMO', undefined);
+    const realLocation = Object.getOwnPropertyDescriptor(window, 'location') as PropertyDescriptor;
+    const location = {
+      href: 'https://demo.vercel.app/myaccount/security',
+      origin: 'https://demo.vercel.app',
+      pathname: '/myaccount/security',
+    };
+    Object.defineProperty(window, 'location', { configurable: true, value: location });
+    const now = rs.spyOn(Date, 'now');
+
+    try {
+      const beforeLogout = await renderSecurity();
+      const confirm = await screen.findByRole('button', { name: strings.CONFIRM_ITS_YOU });
+      expect(screen.getByText(strings.DEMO_ONLY_USE_A_SAMPLE_PASSWORD)).toBeInTheDocument();
+      await beforeLogout.user.click(confirm);
+      expect(location.href).toBe('/sso/logout');
+      beforeLogout.unmount();
+
+      location.pathname = '/';
+      const loginStarted = Date.now();
+      now.mockReturnValue(loginStarted);
+      expect(resumeDemoLogin()).toBe(true);
+      expect(location.href).toBe('/api/v1/login?redirect=https%3A%2F%2Fdemo.vercel.app%2Fmyaccount%2Fsecurity');
+      expect(resumeDemoLogin()).toBe(false);
+
+      location.pathname = '/myaccount/security';
+      expect(resumeDemoLogin()).toBe(false);
+      const { user } = await renderSecurity();
+      const submit = screen.getByRole('button', { name: strings.CHANGE_PASSWORD });
+      await user.type(newField(), 'sample');
+      await user.type(confirmField(), 'sample');
+      await user.click(submit);
+      expect(await screen.findByText('Invalid password: minimum length is 8 characters.')).toBeInTheDocument();
+
+      await user.type(newField(), '-test');
+      await user.type(confirmField(), '-test');
+      await user.click(submit);
+      expect(await screen.findByText(strings.PASSWORD_CHANGED)).toBeInTheDocument();
+
+      await user.type(newField(), 'sample-test');
+      await user.type(confirmField(), 'sample-test');
+      now.mockReturnValue(loginStarted + 5 * 60 * 1000);
+      await user.click(submit);
+      expect(await screen.findByRole('button', { name: strings.CONFIRM_ITS_YOU })).toBeInTheDocument();
+    } finally {
+      now.mockRestore();
+      Object.defineProperty(window, 'location', realLocation);
+      sessionStorage.clear();
+    }
   });
 });
