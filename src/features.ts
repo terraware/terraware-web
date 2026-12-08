@@ -11,6 +11,7 @@ export type FeatureName =
   | 'Editable Table V2'
   | 'Non-Partner Reports'
   | 'Reporting Usability Improvements'
+  | 'Year-by-Year Report Target Settings'
   | 'Plot Selection Params';
 
 export type Feature = {
@@ -97,6 +98,15 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Usability improvements to the reporting experience.'],
+    disclosure: ['This is a WIP'],
+  },
+  {
+    name: 'Year-by-Year Report Target Settings',
+    preferenceName: 'yearByYearReportTargetSettings',
+    active: true,
+    enabled: false,
+    allowInternalProduction: false,
+    description: ['Set report targets year by year.'],
     disclosure: ['This is a WIP'],
   },
   {
