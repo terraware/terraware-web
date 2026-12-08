@@ -469,6 +469,8 @@ COUNTRY_REQUIRED,Pays *,2b4fcea0
 COVER_PHOTO,Photo de couverture,22acbe1c
 COVERAGE,Couverture,3714c4d8
 COVERED,Couverte,e35075ab
+CREATE_A_PROJECT_FOR_REPORTS_DESCRIPTION,"Les rapports suivent la progression de votre projet au fil du temps. Créez un projet pour configurer le suivi, les objectifs et les indicateurs.",8f5a3938
+CREATE_A_PROJECT_TO_START_REPORTING,Créez un projet pour commencer le suivi,c8e1e415
 CREATE_NEW_ORGANIZATION,Créer une nouvelle organisation,a0e026b8
 CREATE_NEW_PROJECT,Créer un nouveau projet,b709ff33
 CREATE_ORGANIZATION,Créer une organisation,589326d1

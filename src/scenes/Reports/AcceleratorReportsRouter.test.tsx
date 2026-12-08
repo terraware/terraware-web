@@ -5,6 +5,7 @@ import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 
+import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { api as organizationFeaturesApi } from 'src/queries/generated/organizationFeatures';
@@ -59,6 +60,7 @@ const renderReports = (route = '/reports', projects = [project]) => {
       <Routes>
         <Route path='/reports/*' element={<AcceleratorReportsRouter />} />
         <Route path='/home' element={null} />
+        <Route path='/projects/new' element={null} />
       </Routes>
       <Location />
     </>,
@@ -100,6 +102,15 @@ it('keeps Indicators unavailable even from a direct link when the flag is off', 
   expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED, expect.anything());
 });
 
+it('offers to create a project when opening Reports in an empty organization with the flag on', async () => {
+  rs.mocked(useFeatureEnabled).mockReturnValue(true);
+  const { user } = renderReports('/reports', []);
+
+  expect(await screen.findByRole('heading', { name: strings.CREATE_A_PROJECT_TO_START_REPORTING })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: strings.ADD_PROJECT }));
+  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(APP_PATHS.PROJECTS_NEW);
+});
+
 const applicationProject: Project = { ...project, id: 8, phase: 'Application' };
 
 const renderReportsNav = (projects: Project[], legacyReportsEnabled: boolean) => {
@@ -121,9 +132,13 @@ it.each([
   { orgType: 'partner-only', projects: [project] },
   { orgType: 'mixed', projects: [project, applicationProject] },
   { orgType: 'non-partner-only', projects: [applicationProject] },
+  { orgType: 'project-free', projects: [] },
 ])('lets an admin in a $orgType organization open Reports before any reports exist', async ({ projects }) => {
   rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
-  const { user } = renderReportsNav(projects, false);
+  const { store, user } = renderReportsNav(projects, false);
+  await waitFor(() =>
+    expect(projectsApi.endpoints.listProjects.select(organization.id)(store.getState()).isSuccess).toBe(true)
+  );
   await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
   expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
 });
@@ -138,6 +153,7 @@ it('lets a partner organization with reporting data open Reports when the flag i
 it.each([
   { orgType: 'partner without reporting data', projects: [project], legacyReportsEnabled: false },
   { orgType: 'non-partner with reporting data', projects: [applicationProject], legacyReportsEnabled: true },
+  { orgType: 'project-free', projects: [], legacyReportsEnabled: true },
 ])('hides Reports for a $orgType organization when the flag is off', async ({ projects, legacyReportsEnabled }) => {
   rs.mocked(useFeatureEnabled).mockReturnValue(false);
   const { store } = renderReportsNav(projects, legacyReportsEnabled);

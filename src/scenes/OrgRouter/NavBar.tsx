@@ -47,10 +47,15 @@ export default function NavBar({
   const trackEvent = useTrackEvent();
 
   const orgFeatures = useOrganizationFeatures();
-  const { hasPartnerProjects, isNonPartnerReportsEnabled, projects: reportingProjects } = useReportingProjects();
+  const {
+    canReportAsNonPartner,
+    hasPartnerProjects,
+    isNonPartnerReportsEnabled,
+    projects: reportingProjects,
+  } = useReportingProjects();
   const showNonPartnerReports = !hasPartnerProjects;
   const showReports = isNonPartnerReportsEnabled
-    ? !!reportingProjects?.length
+    ? canReportAsNonPartner || !!reportingProjects?.length
     : hasPartnerProjects && !!orgFeatures?.reports?.enabled;
 
   const { isAllowedViewConsole } = useAcceleratorConsole();

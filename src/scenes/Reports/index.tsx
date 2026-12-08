@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 
+import EmptyStatePage from 'src/components/emptyStatePages/EmptyStatePage';
 import { APP_PATHS } from 'src/constants';
 import { useOrganization, useUser } from 'src/providers';
 
@@ -15,7 +16,7 @@ const AcceleratorReportsRouter = () => {
   const { canReportAsNonPartner: showIndicators, projects } = useReportingProjects();
   const [projectId, setProjectId] = useState<number>();
 
-  if (!isAllowedReadReports || projects?.length === 0) {
+  if (!isAllowedReadReports || (!showIndicators && projects?.length === 0)) {
     return (
       <Routes>
         <Route path='*' element={<Navigate to={APP_PATHS.HOME} />} />
@@ -25,6 +26,10 @@ const AcceleratorReportsRouter = () => {
 
   if (!projects) {
     return null;
+  }
+
+  if (projects.length === 0) {
+    return <EmptyStatePage pageName='Reports' />;
   }
 
   const viewProps = { showIndicators, projects, projectId, setProjectId };
