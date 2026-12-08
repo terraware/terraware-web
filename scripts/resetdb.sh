@@ -70,6 +70,27 @@ UPDATE users
 SET cookies_consented = true,
     cookies_consented_time = DATE_TRUNC('year', CURRENT_DATE) + TIME '20:12:54.827407+00';
 
+-- Funder reports need three historical quarters for the Phase 1 Project. The server
+-- generates only current and upcoming quarters when a report config is saved.
+WITH funder_config AS (
+    INSERT INTO accelerator.project_report_configs (project_id, reporting_start_date, reporting_end_date)
+    VALUES (3, DATE '2024-01-01', DATE '2024-12-31')
+    RETURNING id, project_id
+)
+INSERT INTO accelerator.reports (
+    config_id, project_id, status_id, start_date, end_date, created_by, created_time,
+    modified_by, modified_time, report_quarter_id
+)
+SELECT config.id, config.project_id, status.id, quarters.start_date,
+       (quarters.start_date + INTERVAL '3 months - 1 day')::date, project.created_by,
+       CURRENT_TIMESTAMP, project.created_by, CURRENT_TIMESTAMP, quarter.id
+FROM funder_config config
+JOIN public.projects project ON project.id = config.project_id
+CROSS JOIN (VALUES (DATE '2024-01-01', 'Q1'), (DATE '2024-04-01', 'Q2'), (DATE '2024-07-01', 'Q3'))
+    AS quarters(start_date, name)
+JOIN accelerator.report_quarters quarter ON quarter.name = quarters.name
+JOIN accelerator.report_statuses status ON status.name = 'Not Submitted';
+
 -- Botanical countries are imported from the TDWG GeoJSON dataset, which the dump doesn't carry.
 -- Seed a few, with placeholder boundaries, so species nativity can be exercised in tests.
 INSERT INTO public.botanical_countries (name, level3_code, level2_code, level1_code, boundary)

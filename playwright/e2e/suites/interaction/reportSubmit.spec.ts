@@ -21,16 +21,24 @@ test.describe('ReportSubmitTests', () => {
   });
 
   test('Set up report config and verify a report is generated', async ({ page, baseURL }) => {
-    // Create a report config for Phase 1 Project via the API.
-    // The backend will generate quarterly reports based on the reporting window.
-    // We use a past reporting window so a quarterly report already exists.
+    const today = new Date();
+    const year = today.getUTCFullYear();
+    const month = today.getUTCMonth();
+    const day = today.getUTCDate();
+    const nextQuarterMonth = (Math.floor(month / 3) + 1) * 3;
+    const quarterEnd = Date.UTC(year, nextQuarterMonth, 0);
+    const nextWeek = Date.UTC(year, month, day + 7);
+    const reportingEndDate = new Date(Math.min(quarterEnd, nextWeek)).toISOString().slice(0, 10);
+
+    // Extend the seeded configuration without archiving the funder suite's historical reports.
+    // The default Reports view hides reports ending more than 30 days from today.
     const configResponse = await page.request.put(
       `${baseURL}/api/v1/accelerator/projects/${PROJECT_ID}/reports/configs`,
       {
         data: {
           config: {
-            reportingStartDate: '2025-01-01',
-            reportingEndDate: '2025-12-31',
+            reportingStartDate: '2024-01-01',
+            reportingEndDate,
           },
         },
       }
@@ -39,7 +47,7 @@ test.describe('ReportSubmitTests', () => {
 
     // List reports for the project and capture a report ID for use in subsequent tests.
     const listResponse = await page.request.get(
-      `${baseURL}/api/v1/accelerator/projects/${PROJECT_ID}/reports?year=2025`
+      `${baseURL}/api/v1/accelerator/projects/${PROJECT_ID}/reports?year=${year}`
     );
     expect(listResponse.ok()).toBeTruthy();
 

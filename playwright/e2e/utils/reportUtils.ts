@@ -2,7 +2,6 @@ import { APIRequestContext, expect } from '@playwright/test';
 
 import type {
   AcceleratorReportPayload,
-  ListAcceleratorReportConfigResponsePayload,
   ListAcceleratorReportsResponsePayload,
   ReportReviewPayload,
 } from 'src/queries/generated/acceleratorReports';
@@ -20,26 +19,6 @@ const expectOk = async (response: Awaited<ReturnType<APIRequestContext['get']>>,
 };
 
 const reportsUrl = (projectId: number) => `/api/v1/accelerator/projects/${projectId}/reports`;
-
-/**
- * Creates quarterly reports for a calendar year unless a config for that year already exists, so
- * reruns against the same database reuse the reports instead of adding duplicates.
- */
-export const ensureYearlyReportConfig = async (request: APIRequestContext, projectId: number, year: number) => {
-  const reportingStartDate = `${year}-01-01`;
-  const reportingEndDate = `${year}-12-31`;
-
-  const configsResponse = await request.get(`${reportsUrl(projectId)}/configs`);
-  await expectOk(configsResponse, 'Listing report configs');
-  const { configs } = (await configsResponse.json()) as ListAcceleratorReportConfigResponsePayload;
-
-  if (!configs.some((config) => config.reportingStartDate === reportingStartDate)) {
-    const createResponse = await request.put(`${reportsUrl(projectId)}/configs`, {
-      data: { config: { reportingStartDate, reportingEndDate } },
-    });
-    await expectOk(createResponse, 'Creating report config');
-  }
-};
 
 export const getQuarterlyReport = async (
   request: APIRequestContext,

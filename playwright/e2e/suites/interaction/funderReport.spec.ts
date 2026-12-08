@@ -6,7 +6,6 @@ import {
   ReportContent,
   ReportQuarter,
   approveReportWithContent,
-  ensureYearlyReportConfig,
   getQuarterlyReport,
   publishReport,
 } from 'playwright/e2e/utils/reportUtils';
@@ -16,7 +15,7 @@ import { exactOptions } from 'playwright/e2e/utils/utils';
 // The only project wired to the funder user's funding entity in the dump.
 const PHASE_1_PROJECT_ID = 3;
 
-// A year no other suite configures reports for, so these tests own all of its reports.
+// Historical reports are seeded by scripts/resetdb.sh.
 const REPORT_YEAR = 2024;
 
 const reportContent = (label: string): ReportContent => ({
@@ -67,7 +66,6 @@ test.describe('FunderReportTests', () => {
   test.beforeEach(async ({ page, context, baseURL }) => {
     await changeToSuperAdmin(context, baseURL);
     await publishProjectProfileViaApi(page.request, PHASE_1_PROJECT_ID);
-    await ensureYearlyReportConfig(page.request, PHASE_1_PROJECT_ID, REPORT_YEAR);
   });
 
   test('shows the content of a published report without editing controls', async ({ page, context, baseURL }) => {
