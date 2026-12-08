@@ -1,9 +1,8 @@
 import React, { type JSX } from 'react';
 
-import { Textfield } from '@terraware/web-components';
+import { RichTextEditor, Textfield } from '@terraware/web-components';
 import { type TruncateConfig } from '@terraware/web-components/components/Textfield/Textfield';
 
-import RichTextEditor from 'src/components/common/RichTextEditor';
 import { useFeatureEnabled } from 'src/features';
 
 const textAreaStyles = { textarea: { height: '120px' } };

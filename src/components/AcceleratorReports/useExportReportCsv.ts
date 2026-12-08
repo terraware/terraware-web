@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import { markdownToPlainText } from '@terraware/web-components';
 import { ColumnHeader } from 'export-to-csv';
 
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
@@ -26,7 +27,6 @@ import {
   reportIndicatorStatusLabel,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
-import { markdownToPlainText } from 'src/components/common/RichTextEditor/markdown';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import { useLocalization } from 'src/providers';
 import {

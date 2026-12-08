@@ -186,9 +186,8 @@ describe('rich text in the export', () => {
   test('keeps a bulleted list as lines a spreadsheet can show', () => {
     const rows = makeReportCsvRows(withText({ financialSummaries: '- First round closed\n- Second opens in May' }));
 
-    // a cell opening with a hyphen is a formula to a spreadsheet, so the list is quoted as text
     expect(rows.find((row) => row.field === 'financialSummaries')?.value).toBe(
-      "'- First round closed\n- Second opens in May"
+      '\u2022 First round closed\n\u2022 Second opens in May'
     );
   });
 
@@ -213,7 +212,7 @@ describe('makeAchievementCsvRows', () => {
   // achievements are one field now, so the sheet carries the text of it rather than a row each
   test('writes the achievements as one row of plain text', () => {
     expect(makeAchievementCsvRows(params('participant'))).toEqual([
-      { achievement: "'- Planted the first stratum\n- Hired two rangers" },
+      { achievement: '\u2022 Planted the first stratum\n\u2022 Hired two rangers' },
     ]);
   });
 

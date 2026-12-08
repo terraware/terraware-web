@@ -1,7 +1,6 @@
+import { RichTextBlock, markdownLinks, markdownToSlate, slateToMarkdown } from '@terraware/web-components';
 import { isEqual } from 'lodash';
 
-import { markdownLinks, markdownToSlate, slateToMarkdown } from 'src/components/common/RichTextEditor/markdown';
-import { RichTextBlock } from 'src/components/common/RichTextEditor/types';
 import {
   AcceleratorReportPayload,
   ReportCommonIndicatorPayload,

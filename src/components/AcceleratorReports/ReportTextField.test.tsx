@@ -1,10 +1,12 @@
 import React from 'react';
 
+import { getStrings } from '@terraware/web-components';
 import { screen } from '@testing-library/react';
 
 import ReportTextField from 'src/components/AcceleratorReports/ReportTextField';
-import strings from 'src/strings';
 import { mockGet, renderWithProviders } from 'src/test-utils';
+
+const { BOLD } = getStrings();
 
 const renderField = ({ editing = true, richText = false } = {}) => {
   mockGet('/api/v1/users/me');
@@ -19,7 +21,7 @@ describe('ReportTextField', () => {
   it('offers formatting controls once rich text is opted into', async () => {
     renderField({ richText: true });
 
-    expect(await screen.findByRole('button', { name: strings.BOLD })).toBeVisible();
+    expect(await screen.findByRole('button', { name: BOLD })).toBeVisible();
     expect(screen.queryByDisplayValue('**Planted** 410 ha')).not.toBeInTheDocument();
   });
 
@@ -27,7 +29,7 @@ describe('ReportTextField', () => {
     renderField();
 
     expect(await screen.findByDisplayValue('**Planted** 410 ha')).toBeVisible();
-    expect(screen.queryByRole('button', { name: strings.BOLD })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: BOLD })).not.toBeInTheDocument();
   });
 
   it('reads as formatted text rather than an editor when the field is only being read', async () => {

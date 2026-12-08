@@ -1,10 +1,13 @@
 import React from 'react';
 
+import { getStrings } from '@terraware/web-components';
 import { screen } from '@testing-library/react';
 
 import AchievementsBox from 'src/components/AcceleratorReports/AchievementsBox';
 import strings from 'src/strings';
 import { buildAcceleratorReport, mockGet, renderWithProviders } from 'src/test-utils';
+
+const { BOLD, BULLETED_LIST } = getStrings();
 
 const renderBox = ({ achievements, richText = true }: { achievements: string[]; richText?: boolean }) => {
   mockGet('/api/v1/users/me');
@@ -27,7 +30,7 @@ describe('AchievementsBox', () => {
     renderBox({ achievements: ['Nursery opened in March, two months early.'] });
 
     // the field is a text area until the flag has been read, so wait for the editor to take over
-    await screen.findByRole('button', { name: strings.BOLD });
+    await screen.findByRole('button', { name: BOLD });
 
     expect(screen.getByText('Nursery opened in March, two months early.')).toBeVisible();
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
@@ -36,7 +39,7 @@ describe('AchievementsBox', () => {
   it('offers one field with formatting rather than a row for each achievement', async () => {
     renderBox({ achievements: ['Nursery opened', '410 ha restored'] });
 
-    expect(await screen.findByRole('button', { name: strings.BULLETED_LIST })).toBeVisible();
+    expect(await screen.findByRole('button', { name: BULLETED_LIST })).toBeVisible();
     expect(screen.queryByRole('button', { name: strings.EDITABLE_TABLE_ADD_ROW })).not.toBeInTheDocument();
   });
 
