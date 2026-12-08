@@ -206,7 +206,6 @@ APPLICATION_STEP_PRESCREEN_NAME,Présélection,9a38127f
 APPLICATION_SUBMIT_SUCCESS,Succès ! Votre demande a été soumise.,b594c9eb
 APPLICATION_SUBMIT_SUCCESS_BODY,Merci d'avoir soumis une candidature à l’Accélérateur De La Semence à la Forêt. Nous avons bien reçu votre candidature et elle est en cours d’examen. Vous pouvez consulter vos réponses soumises et le statut de votre candidature dans ce compte.,1f08f39c
 APPLICATIONS,Demandes,97e75e41
-APPLY,Appliquer,6c0f6e36
 APPLY_RESULT,Appliquer le résultat,f9c062f6
 APPLY_RESULT_QUESTION,Voulez-vous appliquer ce résultat à l'adhésion ?,36949b1c
 APPLY_THE_SITE_PRECISION_TO_ALL_STRATA,Appliquer la précision du site à toutes les strates.,e2f5a93f
@@ -1196,7 +1195,6 @@ LIKELY_INTERMEDIATE_PARTIAL_DESICCATION_TOLERANT,Probablement intermédiaire  - 
 LIKELY_INTERMEDIATE_SHORT_LIVED,Probablement intermédiaire  -  Courte durée de vie,e4a3ab22
 LIKELY_ORTHODOX,Probablement orthodoxe,ba5566d5
 LIKELY_RECALCITRANT,Probablement récalcitrant,46d96515
-LINK,Lien,ec1ef684
 LINK_TO_PLOT_OBSERVATION_DETAILS,Lien vers les détails de l'observation de la parcelle,413c1f2b
 LINK_TO_SUPPORTING_DOCUMENTS,Lien vers le(s) document(s) justificatif(s),03411fdd
 LIST,Liste,f7fa295c
@@ -2111,7 +2109,6 @@ REQUESTED_PLANTS,Plantes demandées,4c4fac82
 REQUESTED_X,Demandé {0},d71a2203
 REQUESTS_X,Demandes ({0}),b70edf58
 REQUIRED,Requis,ede65856
-REQUIRED_FIELD,Champ requis,4e1802b3
 REQUIRED_QUESTION_MARK,Obligatoire ?,d99ba5a7
 RESCHEDULE,Reporter,2bb033c0
 RESET,Réinitialisation,d51ffc01
