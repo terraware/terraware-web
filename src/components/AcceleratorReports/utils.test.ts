@@ -465,6 +465,18 @@ describe('achievements as one field', () => {
     expect(addressesIn(achievementsAsText([first, second]))).toEqual(['https://one.example', 'https://two.example']);
   });
 
+  // only the achievement that answers for the difference is written out; the rest are as they were
+  test('leaves an achievement that counts its steps where it started counting', () => {
+    const steps = 'Nursery check:\n\n5. Inspect the nursery\n6. Record findings';
+    const first = 'See [the notes][notes]\n\n[notes]: https://one.example/notes';
+
+    const text = achievementsAsText([first, 'See [the notes][notes]\n\n[notes]: https://two.example/notes', steps]);
+
+    expect(text).toContain(steps);
+    expect(text).toContain(first);
+    expect(addressesIn(text)).toEqual(['https://one.example/notes', 'https://two.example/notes']);
+  });
+
   // [notes] with nothing naming it is text, and stays text next to an achievement that names it
   test('leaves bracketed text that another achievement would answer as text', () => {
     const text = achievementsAsText([

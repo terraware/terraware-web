@@ -129,25 +129,35 @@ const joined = (achievements: string[]): string => {
     .join('');
 };
 
+/** An achievement with the address of each of its links written where the link is used. */
+const withLinksInPlace = (achievement: string): string => slateToMarkdown(markdownToSlate(achievement));
+
 export const achievementsAsText = (achievements: string[]): string => {
   if (achievements.length <= 1) {
     return achievements[0] ?? '';
   }
 
-  const asStored = joined(achievements);
+  // where the links of each achievement led when it stood on its own, which the field must not change
+  const addresses = achievements.flatMap(markdownLinks);
+  const leadsTheSameWay = (rows: string[]): boolean => isEqual(markdownLinks(joined(rows)), addresses);
+
+  if (leadsTheSameWay(achievements)) {
+    return joined(achievements);
+  }
 
   /*
-   * Several achievements in one field are one Markdown document, in which a link written by name
-   * is answered by any achievement's definition of that name rather than only its own. Where that
-   * sends a link somewhere it was not written to, or makes a link of text that was only text, each
-   * achievement has its links written out where they are used, so the field says what the
-   * achievements said apart. It costs those achievements anything the editor has no block for, so
-   * it is done only when the links would otherwise differ; usually they do not, and the
-   * achievements are joined exactly as they were stored.
+   * Several achievements in one field are one Markdown document, in which a link written by name is
+   * answered by any achievement's definition of that name rather than only its own. Writing an
+   * achievement's links out where they are used settles them, at the cost of anything in it the
+   * editor has no block for — a list within a list, or a procedure counting on from five. So it is
+   * done to the one achievement that answers for the difference, and to the others only if no
+   * single one of them does.
    */
-  const linksLeadElsewhere = !isEqual(markdownLinks(asStored), achievements.flatMap(markdownLinks));
+  const settled = achievements
+    .map((_, index) => achievements.map((stored, other) => (other === index ? withLinksInPlace(stored) : stored)))
+    .find(leadsTheSameWay);
 
-  return linksLeadElsewhere ? joined(achievements.map((stored) => slateToMarkdown(markdownToSlate(stored)))) : asStored;
+  return joined(settled ?? achievements.map(withLinksInPlace));
 };
 
 const blockText = (nodes: RichTextBlock['children']): string =>
