@@ -1,6 +1,10 @@
-import { type EventLogEntryPayload, type FieldUpdatedActionPayload } from 'src/queries/generated/events';
+import {
+  type EventLogEntryPayload,
+  type FieldUpdatedActionPayload,
+  type StratumPlotSelectionSettingsSubjectPayload,
+} from 'src/queries/generated/events';
 
-import plotSettingsHistory from './plotSettingsHistory';
+import plotSettingsHistory, { groupPlotSettingsSaves } from './plotSettingsHistory';
 import { formatExpectedPrecision, roundEventPercent } from './plotSettingsPercent';
 
 const action = (fieldKey: string, to: string, from?: string): FieldUpdatedActionPayload => ({
@@ -11,7 +15,12 @@ const action = (fieldKey: string, to: string, from?: string): FieldUpdatedAction
   changedTo: [to],
 });
 
-const event = (eventId: number, update: FieldUpdatedActionPayload, stratumId = 1): EventLogEntryPayload => ({
+const event = (
+  eventId: number,
+  update: FieldUpdatedActionPayload,
+  stratumId = 1,
+  source: StratumPlotSelectionSettingsSubjectPayload['source'] = 'UserEdit'
+): EventLogEntryPayload => ({
   eventId,
   timestamp: '2026-10-22T12:00:00Z',
   userId: 1,
@@ -24,7 +33,7 @@ const event = (eventId: number, update: FieldUpdatedActionPayload, stratumId = 1
     stratumId,
     stratumName: 'Pond Conversion',
     observationType: 'Monitoring',
-    source: 'UserEdit',
+    source,
   },
   action: update,
 });
@@ -65,6 +74,26 @@ describe('plot settings history', () => {
 
   it('rounds localized values with non-breaking spaces', () => {
     expect(roundEventPercent('1\u00a0234,4\u202f%', 'fr')).toBe('1\u202f234\u00a0%');
+  });
+
+  it('groups by operation ID, even when timestamps overlap or are far apart, and keeps legacy events separate', () => {
+    const update = action('plotPrecisionLevel', 'High');
+    const history = plotSettingsHistory([
+      event(1, update, 1),
+      event(2, update, 2),
+      { ...event(3, update, 3), operationId: 1 },
+      { ...event(4, update, 4), operationId: 2, timestamp: '2026-10-22T12:00:03Z' },
+      { ...event(5, update, 5), operationId: 1, timestamp: '2026-10-22T12:00:03Z' },
+      { ...event(6, update, 5, 'AcceptedRecommendation'), timestamp: '2026-10-22T12:00:03Z' },
+    ]);
+
+    expect(groupPlotSettingsSaves(history).map((save) => save.map(({ eventId }) => eventId))).toEqual([
+      [6],
+      [5, 3],
+      [4],
+      [2],
+      [1],
+    ]);
   });
 
   it('preserves precision changes that would round to the same display value', () => {

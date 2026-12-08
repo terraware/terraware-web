@@ -3129,6 +3129,7 @@ X_SCHEDULED_Y,{0} (programado para el {1}),ee2e9f83
 X_SPECIES,{0} especies,42e62955
 X_SPECIES_Y_PLANTS,"{0} especies, {1} plantas",81dea858
 X_STILL_IN_THIS_STAGE,{0} aún en esta etapa,6e034985
+X_STRATA_WERE_UPDATED,Se actualizaron {0} estratos,cf7aede4
 X_TARGET,Meta {0},d8170b6e
 X_THIS_QUARTER,{0} este trimestre,6391f6a0
 X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS,Se asignarán {0} a las áreas seleccionadas.,cc3acd77
