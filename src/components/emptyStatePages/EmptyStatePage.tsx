@@ -34,7 +34,7 @@ type PageContent = {
 };
 
 type EmptyStatePageProps = {
-  pageName: 'Species' | 'SeedBanks' | 'Nurseries' | 'Inventory' | 'PlantingSites' | 'Projects';
+  pageName: 'Species' | 'SeedBanks' | 'Nurseries' | 'Inventory' | 'PlantingSites' | 'Projects' | 'Reports';
   reloadData?: () => void;
 };
 
@@ -243,6 +243,13 @@ export default function EmptyStatePage({ pageName, reloadData }: EmptyStatePageP
         return isAdmin(selectedOrganization) ? NO_PLANTING_SITES_CONTENT : NO_PLANTING_SITES_NON_ADMIN_CONTENT;
       case 'Projects':
         return isAdmin(selectedOrganization) ? NO_PROJECTS_CONTENT : NO_PROJECTS_NON_ADMIN_CONTENT;
+      case 'Reports':
+        return {
+          ...NO_PROJECTS_CONTENT,
+          title1: strings.REPORTS,
+          title2: strings.CREATE_A_PROJECT_TO_START_REPORTING,
+          subtitle: strings.CREATE_A_PROJECT_FOR_REPORTS_DESCRIPTION,
+        };
       default:
         return NO_SEEDBANKS_CONTENT;
     }

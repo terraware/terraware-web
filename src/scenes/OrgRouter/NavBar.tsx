@@ -47,10 +47,15 @@ export default function NavBar({
   const trackEvent = useTrackEvent();
 
   const orgFeatures = useOrganizationFeatures();
-  const { hasPartnerProjects, isNonPartnerReportsEnabled, projects: reportingProjects } = useReportingProjects();
-  const showNonPartnerReports = !hasPartnerProjects;
+  const {
+    canReportAsNonPartner,
+    hasPartnerProjects,
+    isNonPartnerReportsEnabled,
+    projects: reportingProjects,
+  } = useReportingProjects();
+  const showReportsUnderSpecies = isNonPartnerReportsEnabled || !hasPartnerProjects;
   const showReports = isNonPartnerReportsEnabled
-    ? !!reportingProjects?.length
+    ? canReportAsNonPartner || !!reportingProjects?.length
     : hasPartnerProjects && !!orgFeatures?.reports?.enabled;
 
   const { isAllowedViewConsole } = useAcceleratorConsole();
@@ -407,12 +412,12 @@ export default function NavBar({
         }}
         id='speciesNb'
       />
-      {showNonPartnerReports && reportsMenu}
+      {showReportsUnderSpecies && reportsMenu}
       {(applicationMenu ||
         deliverablesMenu ||
         modulesMenu ||
         activityLogMenu ||
-        (!showNonPartnerReports && reportsMenu) ||
+        (!showReportsUnderSpecies && reportsMenu) ||
         seedFundReportsMenu) && (
         <>
           <NavSection title={acceleratorSectionTitle} />
@@ -420,7 +425,7 @@ export default function NavBar({
           {deliverablesMenu}
           {modulesMenu}
           {activityLogMenu}
-          {!showNonPartnerReports && reportsMenu}
+          {!showReportsUnderSpecies && reportsMenu}
           {seedFundReportsMenu}
         </>
       )}

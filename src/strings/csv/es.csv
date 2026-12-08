@@ -470,6 +470,8 @@ COUNTRY_REQUIRED,País *,2b4fcea0
 COVER_PHOTO,Foto de portada,22acbe1c
 COVERAGE,Cobertura,3714c4d8
 COVERED,Cubierto,e35075ab
+CREATE_A_PROJECT_FOR_REPORTS_DESCRIPTION,"Los informes registran el progreso de su proyecto a lo largo del tiempo. Cree un proyecto para configurar informes, objetivos e indicadores.",8f5a3938
+CREATE_A_PROJECT_TO_START_REPORTING,Cree un proyecto para comenzar a generar informes,c8e1e415
 CREATE_NEW_ORGANIZATION,Crear nueva organización,a0e026b8
 CREATE_NEW_PROJECT,Crear proyecto nuevo,b709ff33
 CREATE_ORGANIZATION,Crear organización,589326d1

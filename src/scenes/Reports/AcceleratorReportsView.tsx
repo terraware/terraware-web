@@ -291,19 +291,17 @@ const AcceleratorReportsView = ({
     <Page
       hierarchicalCrumbs={false}
       leftComponent={
-        projects.length > 1 ? (
-          <ProjectsDropdown
-            availableProjects={projects}
-            record={{ projectId: selectedProject?.id }}
-            setRecord={setProjectFilter}
-          />
-        ) : selectedProject ? (
-          <span>{selectedProject.name}</span>
-        ) : undefined
+        <ProjectsDropdown
+          availableProjects={projects}
+          record={{ projectId: selectedProject?.id }}
+          setRecord={setProjectFilter}
+        />
       }
       rightComponent={rightComponent}
       stickyHeader
       title={strings.REPORTS}
+      titleContainerStyle={{ columnGap: 2, rowGap: 1 }}
+      titleStyle={{ paddingTop: { md: '16px' } }}
     >
       {printing && (
         <ReportPrint
