@@ -186,9 +186,17 @@ describe('rich text in the export', () => {
   test('keeps a bulleted list as lines a spreadsheet can show', () => {
     const rows = makeReportCsvRows(withText({ financialSummaries: '- First round closed\n- Second opens in May' }));
 
+    // a cell opening with a hyphen is a formula to a spreadsheet, so the list is quoted as text
     expect(rows.find((row) => row.field === 'financialSummaries')?.value).toBe(
-      '- First round closed\n- Second opens in May'
+      "'- First round closed\n- Second opens in May"
     );
+  });
+
+  // dropping the heading marker can leave a formula where the stored text had none
+  test('keeps text a spreadsheet would run from opening a cell', () => {
+    const rows = makeReportCsvRows(withText({ highlights: '# =HYPERLINK("https://example.com","click")' }));
+
+    expect(rows.find((row) => row.field === 'highlights')?.value).toBe('\'=HYPERLINK("https://example.com","click")');
   });
 
   // nobody can click a link in a spreadsheet, so it has to say where it goes
@@ -205,7 +213,15 @@ describe('makeAchievementCsvRows', () => {
   // achievements are one field now, so the sheet carries the text of it rather than a row each
   test('writes the achievements as one row of plain text', () => {
     expect(makeAchievementCsvRows(params('participant'))).toEqual([
-      { achievement: '- Planted the first stratum\n- Hired two rangers' },
+      { achievement: "'- Planted the first stratum\n- Hired two rangers" },
+    ]);
+  });
+
+  test('keeps an achievement a spreadsheet would run as text', () => {
+    const report = { ...acceleratorReport, achievements: ['# =HYPERLINK("https://example.com","click")'] };
+
+    expect(makeAchievementCsvRows({ ...params('participant'), report })).toEqual([
+      { achievement: '\'=HYPERLINK("https://example.com","click")' },
     ]);
   });
 

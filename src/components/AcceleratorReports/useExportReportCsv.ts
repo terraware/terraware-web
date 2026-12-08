@@ -40,7 +40,7 @@ import {
   ReportIndicatorStatus,
   isAcceleratorReport,
 } from 'src/types/AcceleratorReport';
-import { CsvData, makeCsv } from 'src/utils/csv';
+import { CsvData, escapeCsvFormula, makeCsv } from 'src/utils/csv';
 import { getMediumDate } from 'src/utils/dateFormatter';
 import downloadZipFile from 'src/utils/downloadZipFile';
 import { roundToDecimal } from 'src/utils/numbers';
@@ -96,8 +96,12 @@ export type ReportCsvField =
 
 export type ReportCsvRow = { field: ReportCsvField; value: ReportCsvValue };
 
+/**
+ * Report text as a spreadsheet cell. Dropping the markup can leave text a spreadsheet would run as
+ * a formula at the start of the cell, so the text is escaped after it is converted, not before.
+ */
 const asPlainText = (markdown?: string): string | undefined =>
-  markdown === undefined ? undefined : markdownToPlainText(markdown);
+  markdown === undefined ? undefined : String(escapeCsvFormula(markdownToPlainText(markdown)));
 
 /**
  * The report as a single-record sheet, so its long-form narrative fields stay readable in a
@@ -152,7 +156,7 @@ export type AchievementCsvRow = { achievement: string };
 export const makeAchievementCsvRows = ({ report }: ReportCsvParams): AchievementCsvRow[] => {
   const achievements = markdownToPlainText(achievementsAsText(report.achievements));
 
-  return achievements === '' ? [] : [{ achievement: achievements }];
+  return achievements === '' ? [] : [{ achievement: String(escapeCsvFormula(achievements)) }];
 };
 
 export type ChallengeCsvRow = { challenge: string; mitigationPlan: string };
