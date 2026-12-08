@@ -1,6 +1,6 @@
 import { isEqual } from 'lodash';
 
-import { markdownToSlate } from 'src/components/common/RichTextEditor/markdown';
+import { markdownToSlate, slateToMarkdown } from 'src/components/common/RichTextEditor/markdown';
 import { RichTextBlock } from 'src/components/common/RichTextEditor/types';
 import {
   AcceleratorReportPayload,
@@ -111,12 +111,24 @@ const asBullet = (achievement: string): string => {
 const isProse = (achievement: string): boolean =>
   markdownToSlate(achievement).every((block) => block.type === 'paragraph' && !block.raw);
 
+const REFERENCE_DEFINITION = /^ {0,3}\[[^\]]*\]:/m;
+
+/**
+ * An achievement with the address of each of its links written where the link is. Several
+ * achievements in one field are one Markdown document, in which the first definition of a
+ * reference answers every use of it, so one achievement's links would otherwise lead to another's
+ * addresses.
+ */
+const withLinksInPlace = (achievement: string): string =>
+  REFERENCE_DEFINITION.test(achievement) ? slateToMarkdown(markdownToSlate(achievement)) : achievement;
+
 export const achievementsAsText = (achievements: string[]): string => {
   if (achievements.length <= 1) {
     return achievements[0] ?? '';
   }
 
-  const written = achievements.map((achievement) => {
+  const written = achievements.map((stored) => {
+    const achievement = withLinksInPlace(stored);
     const bulleted = isProse(achievement);
 
     return { bulleted, text: bulleted ? asBullet(achievement) : achievement.trim() };

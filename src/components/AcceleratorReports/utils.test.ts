@@ -434,6 +434,20 @@ describe('achievements as one field', () => {
     expect(markdownToSlate(text).map((block) => block.type)).toEqual(['paragraph', 'numbered-list', 'bulleted-list']);
   });
 
+  // the field is one Markdown document, where the first definition of a reference answers them all
+  test("keeps each achievement's links pointing where they were written to", () => {
+    const text = achievementsAsText([
+      'See [docs][a]\n\n[a]: https://one.example',
+      'See [docs][a]\n\n[a]: https://two.example',
+    ]);
+
+    const urls = markdownToSlate(text)
+      .flatMap((block) => block.children)
+      .flatMap((node) => ('url' in node ? [node.url] : []));
+
+    expect(urls).toEqual(['https://one.example', 'https://two.example']);
+  });
+
   test.each([
     ['nothing at all', ''],
     ['a bullet with no words', '-'],
