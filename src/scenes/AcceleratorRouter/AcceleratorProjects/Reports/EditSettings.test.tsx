@@ -182,7 +182,7 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
     {}
   );
   const config = { configId: 1, projectId: 7, reportingStartDate: '2026-01-01' };
-  const { user } = renderWithProviders(
+  const { user, store } = renderWithProviders(
     <EditSettings
       config={mode === 'update' ? { ...config, reportingEndDate: '2026-12-31' } : undefined}
       onClose={rs.fn()}
@@ -207,16 +207,16 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
 
   await user.click(yearByYear);
   expect(yearByYear).toBeChecked();
-  expect(screen.getByRole('textbox', { name: strings.END_DATE })).toBeVisible();
-  if (mode === 'update') {
-    await user.click(screen.getByRole('textbox', { name: strings.END_DATE }));
-    await user.keyboard('{Control>}a{/Control}');
-    await user.paste('2026-02-30');
-    expect(await screen.findByText(strings.INVALID_DATE)).toBeVisible();
-    expect(save).toBeDisabled();
+  const endDateInput = screen.getByRole<HTMLInputElement>('textbox', { name: strings.END_DATE });
+  expect(endDateInput).toBeVisible();
+  await user.click(endDateInput);
+  await user.keyboard('{Control>}a{/Control}');
+  const valueBeforePaste = endDateInput.value;
+  await user.paste('2026-02-30');
+  expect(store.getState().snackbar.snackbars.toast).toMatchObject({ msg: strings.INVALID_DATE });
+  expect(endDateInput).toHaveValue(valueBeforePaste);
 
-    await user.keyboard('{Control>}a{/Control}{Delete}');
-  }
+  await user.keyboard('{Control>}a{/Control}{Delete}');
   expect(save).toBeEnabled();
   await user.click(save);
   if (mode === 'update') {

@@ -67,7 +67,6 @@ export default function EditSettings({
   const [confirmDateChange, setConfirmDateChange] = useState(false);
   const [dateError, setDateError] = useState<string>();
   const [invalidEndDate, setInvalidEndDate] = useState(false);
-  const [invalidEndDatePaste, setInvalidEndDatePaste] = useState(false);
   const [newConfig, , onChange, onChangeCallback] = useForm<NewAcceleratorReportConfig>({
     reportingStartDate: config?.reportingStartDate ?? '',
     reportingEndDate: config?.reportingEndDate ?? '',
@@ -162,26 +161,26 @@ export default function EditSettings({
     (id: string) => (value?: DateTime) => {
       onChange(id, value?.toFormat('yyyy-MM-dd'));
       setDateError(undefined);
-      if (id === 'reportingEndDate') {
-        setInvalidEndDatePaste(false);
-      }
     },
     [onChange]
   );
 
-  const onEndDatePaste = useCallback((event: React.ClipboardEvent) => {
-    const text = event.clipboardData.getData('text').trim();
-    const input = event.target;
-    const isSectionPaste =
-      input instanceof HTMLInputElement &&
-      (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) &&
-      /^\d+$/.test(text);
-    if (text && !isSectionPaste && !DateTime.fromFormat(text, 'yyyy-MM-dd').isValid) {
-      event.preventDefault();
-      event.stopPropagation();
-      setInvalidEndDatePaste(true);
-    }
-  }, []);
+  const onEndDatePaste = useCallback(
+    (event: React.ClipboardEvent) => {
+      const text = event.clipboardData.getData('text');
+      const input = event.target;
+      const isSectionPaste =
+        input instanceof HTMLInputElement &&
+        (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) &&
+        /^\d+$/.test(text);
+      if (text && !isSectionPaste && !DateTime.fromFormat(text.trim(), 'yyyy-MM-dd').isValid) {
+        event.preventDefault();
+        event.stopPropagation();
+        snackbar.toastError(strings.INVALID_DATE);
+      }
+    },
+    [snackbar, strings]
+  );
 
   const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
   const lastSubmittedEndDate = reportsData?.reports.reduce(
@@ -200,7 +199,7 @@ export default function EditSettings({
     !!reportingStartDate && !!reportingEndDate && reportingEndDate <= reportingStartDate;
   const endDateTooLate = !!maxEndDate && !!reportingEndDate && reportingEndDate > maxEndDate;
   const endDateError =
-    targetPlanningEnabled && (invalidEndDate || invalidEndDatePaste)
+    targetPlanningEnabled && invalidEndDate
       ? strings.INVALID_DATE
       : lastSubmittedEndDate && reportingEndDate && reportingEndDate < lastSubmittedEndDate
         ? strings.formatString(strings.END_DATE_CANT_BE_BEFORE_SUBMITTED, lastSubmittedEndDate).toString()
