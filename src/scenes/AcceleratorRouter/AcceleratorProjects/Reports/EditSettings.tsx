@@ -66,6 +66,8 @@ export default function EditSettings({
   const trackEvent = useTrackEvent();
   const [confirmDateChange, setConfirmDateChange] = useState(false);
   const [dateError, setDateError] = useState<string>();
+  const [invalidEndDate, setInvalidEndDate] = useState(false);
+  const [invalidEndDatePaste, setInvalidEndDatePaste] = useState(false);
   const [newConfig, , onChange, onChangeCallback] = useForm<NewAcceleratorReportConfig>({
     reportingStartDate: config?.reportingStartDate ?? '',
     reportingEndDate: config?.reportingEndDate ?? '',
@@ -160,9 +162,26 @@ export default function EditSettings({
     (id: string) => (value?: DateTime) => {
       onChange(id, value?.toFormat('yyyy-MM-dd'));
       setDateError(undefined);
+      if (id === 'reportingEndDate') {
+        setInvalidEndDatePaste(false);
+      }
     },
     [onChange]
   );
+
+  const onEndDatePaste = useCallback((event: React.ClipboardEvent) => {
+    const text = event.clipboardData.getData('text').trim();
+    const input = event.target;
+    const isSectionPaste =
+      input instanceof HTMLInputElement &&
+      (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) &&
+      /^\d+$/.test(text);
+    if (text && !isSectionPaste && !DateTime.fromFormat(text, 'yyyy-MM-dd').isValid) {
+      event.preventDefault();
+      event.stopPropagation();
+      setInvalidEndDatePaste(true);
+    }
+  }, []);
 
   const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
   const lastSubmittedEndDate = reportsData?.reports.reduce(
@@ -181,13 +200,15 @@ export default function EditSettings({
     !!reportingStartDate && !!reportingEndDate && reportingEndDate <= reportingStartDate;
   const endDateTooLate = !!maxEndDate && !!reportingEndDate && reportingEndDate > maxEndDate;
   const endDateError =
-    lastSubmittedEndDate && reportingEndDate && reportingEndDate < lastSubmittedEndDate
-      ? strings.formatString(strings.END_DATE_CANT_BE_BEFORE_SUBMITTED, lastSubmittedEndDate).toString()
-      : endDateBeforeOrEqualToStart
-        ? strings.END_DATE_ERROR
-        : endDateTooLate
-          ? strings.REPORTING_END_DATE_TOO_LATE
-          : undefined;
+    targetPlanningEnabled && (invalidEndDate || invalidEndDatePaste)
+      ? strings.INVALID_DATE
+      : lastSubmittedEndDate && reportingEndDate && reportingEndDate < lastSubmittedEndDate
+        ? strings.formatString(strings.END_DATE_CANT_BE_BEFORE_SUBMITTED, lastSubmittedEndDate).toString()
+        : endDateBeforeOrEqualToStart
+          ? strings.END_DATE_ERROR
+          : endDateTooLate
+            ? strings.REPORTING_END_DATE_TOO_LATE
+            : undefined;
 
   return (
     <DialogBox
@@ -233,13 +254,14 @@ export default function EditSettings({
               value={newConfig.reportingStartDate}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
+          <Grid size={{ xs: 12, sm: 6 }} onPasteCapture={targetPlanningEnabled ? onEndDatePaste : undefined}>
             <ThemeProvider theme={endDateTheme}>
               <DatePicker
                 id='reportingEndDate'
                 label={endDateLabel}
                 aria-label={endDateLabel}
                 onDateChange={onDateChangeCallback('reportingEndDate')}
+                onError={targetPlanningEnabled ? (reason) => setInvalidEndDate(reason === 'invalidDate') : undefined}
                 value={newConfig.reportingEndDate}
                 minDate={pickerMinEndDate}
                 maxDate={maxEndDate}
