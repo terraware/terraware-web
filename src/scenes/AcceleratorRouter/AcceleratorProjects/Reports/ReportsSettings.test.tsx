@@ -98,3 +98,32 @@ it('shows the clearer definition of an auto-calculated indicator once it is opte
   expect(await screen.findByText(strings.SEEDS_COLLECTED_DEFINITION)).toBeVisible();
   expect(screen.queryByText(serverDescription)).not.toBeInTheDocument();
 });
+
+it('shows the saved target planning method in report settings', async () => {
+  mockGet('/build-version.txt');
+  mockGet('/api/v1/users/me');
+  mockGet('/api/v1/users/me/preferences', { preferences: { yearByYearReportTargetSettings: true } });
+  mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, organizationId: 12 } });
+  mockGet(configsPath, {
+    configs: [
+      {
+        configId: 1,
+        projectId: PROJECT_ID,
+        reportingStartDate: '2026-01-01',
+        reportingEndDate: null,
+        targetPlanningMethod: 'Year by Year',
+      },
+    ],
+  });
+  mockGet(`${indicatorsPath}/project`, { indicators: [] });
+  mockGet(`${indicatorsPath}/common`, { indicators: [] });
+  mockGet(`${indicatorsPath}/autoCalculated`, { indicators: [] });
+
+  renderWithProviders(<ReportsSettings />, {
+    route: `/accelerator/projects/${PROJECT_ID}/reports`,
+    path: '/accelerator/projects/:projectId/*',
+  });
+
+  expect(await screen.findByText(strings.TARGET_PLANNING_METHOD)).toBeVisible();
+  expect(screen.getByText(strings.PLAN_YEAR_BY_YEAR)).toBeVisible();
+});

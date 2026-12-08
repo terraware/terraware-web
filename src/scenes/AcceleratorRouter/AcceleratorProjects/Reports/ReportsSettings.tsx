@@ -2,7 +2,14 @@ import React, { type JSX, type ReactNode, useCallback, useEffect, useMemo, useRe
 import { useParams } from 'react-router';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
-import { Badge, Button, EditableTableCellContext, EditableTableColumn, Textfield } from '@terraware/web-components';
+import {
+  Badge,
+  Button,
+  EditableTableCellContext,
+  EditableTableColumn,
+  IconTooltip,
+  Textfield,
+} from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
@@ -10,6 +17,7 @@ import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorR
 import Card from 'src/components/common/Card';
 import EditableTable from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
+import { useFeatureEnabled } from 'src/features';
 import useBoolean from 'src/hooks/useBoolean';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
@@ -80,6 +88,7 @@ export default function ReportsSettings({
 }: ReportsSettingsProps): JSX.Element {
   const { isMobile } = useDeviceInfo();
   const { strings } = useLocalization();
+  const targetPlanningEnabled = useFeatureEnabled('Year-by-Year Report Target Settings');
   const theme = useTheme();
   const pathParams = useParams<{ projectId: string }>();
   const { project, acceleratorProject } = useAcceleratorProjectData();
@@ -153,7 +162,7 @@ export default function ReportsSettings({
   const data: Record<string, any>[] = useMemo(() => {
     return [
       { label: strings.START_DATE, value: projectReportConfig?.reportingStartDate },
-      { label: strings.END_DATE, value: projectReportConfig?.reportingEndDate },
+      { label: strings.END_DATE, value: projectReportConfig?.reportingEndDate ?? undefined },
     ];
   }, [projectReportConfig, strings]);
 
@@ -533,6 +542,21 @@ export default function ReportsSettings({
             {editSettingsButton && (
               <Grid marginTop={2} size={gridSize} textAlign={isMobile ? 'left' : 'right'}>
                 {editSettingsButton}
+              </Grid>
+            )}
+            {targetPlanningEnabled && projectReportConfig && (
+              <Grid marginTop={2} size={12}>
+                <Box alignItems='center' display='flex' gap={0.5} paddingBottom={1.5}>
+                  <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+                    {strings.TARGET_PLANNING_METHOD}
+                  </Typography>
+                  <IconTooltip title={strings.TARGET_PLANNING_METHOD_TOOLTIP} />
+                </Box>
+                <Typography>
+                  {projectReportConfig.targetPlanningMethod === 'Year by Year'
+                    ? strings.PLAN_YEAR_BY_YEAR
+                    : strings.PLAN_TO_AN_END_DATE}
+                </Typography>
               </Grid>
             )}
           </Grid>

@@ -1667,6 +1667,10 @@ PHOTOS_TO_UPLOAD_LIMIT,(Limite de {0} plus),121ba2ad
 PHOTOS_VIDEOS,Photos/Vidéos,5d533136
 PIN_TO_LEFT,Épingler à gauche,ef1066fe
 PLACEHOLDER,Espace réservé,e7c25185
+PLAN_TO_AN_END_DATE,Planifier jusqu'à une date de fin,1bf1124d
+PLAN_TO_AN_END_DATE_DESCRIPTION,"Définissez un objectif pour la fin du projet, puis fixez des objectifs annuels pour y parvenir.",8ed9a3d8
+PLAN_YEAR_BY_YEAR,Planifier année par année,5a33c760
+PLAN_YEAR_BY_YEAR_DESCRIPTION,Définissez des objectifs pour chaque année au fur et à mesure. Aucune date de fin ou objectif de fin de projet n'est nécessaire.,d26c434b
 PLANT,plante,9089fdf9
 PLANT_DENSITY,Densité de plantation,feae2a2d
 PLANT_DENSITY_DASHBOARD_TOOLTIP,"La densité de plantation est basée sur la dernière observation de chaque strate, en reportant la dernière donnée observée pour les sous-strates qui n'ont pas été observées.",d8d7b522
@@ -2652,6 +2656,8 @@ TAKE_ME_THERE,M'emmener là-bas,a6c46fcb
 TARGET,Cible,7f0a4d77
 TARGET_DENSITY,Densité cible,239e7748
 TARGET_HECTARES_PLANTED,Cible : {0} ha,8c7d580d
+TARGET_PLANNING_METHOD,Méthode de planification des objectifs,6e8e4e8d
+TARGET_PLANNING_METHOD_TOOLTIP,Choisissez de planifier jusqu'à une date de fin ou de fixer des objectifs année par année.,62897ac6
 TARGET_PLANT_DENSITY,Densité de plantation cible,8654dc31
 TARGET_PLANTS,plantes cibles,ff0517a3
 TARGET_QUANTITY,Quantité cible,73c71da9

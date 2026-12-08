@@ -1,17 +1,22 @@
 import React from 'react';
 
-import { rs } from '@rstest/core';
+import { beforeEach, rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
 import strings from 'src/strings';
-import { buildAcceleratorReport, mockGet, renderWithProviders, server } from 'src/test-utils';
+import { buildAcceleratorReport, captureRequests, mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import EditSettings from './EditSettings';
 
 const mixpanel = { track: rs.fn() };
 rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+
+beforeEach(() => {
+  mockGet('/api/v1/users/me');
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
+});
 
 it('allows exactly 100 reporting years and blocks later end dates', async () => {
   mockGet('/build-version.txt');
@@ -163,4 +168,41 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
     expect(updates).toHaveLength(0);
   }
   expect(requests).toHaveLength(1);
+  expect(screen.queryByRole('combobox', { name: strings.TARGET_PLANNING_METHOD })).not.toBeInTheDocument();
+  expect((await requests[0].json()).config).not.toHaveProperty('targetPlanningMethod');
+});
+
+it.each(['create', 'update'] as const)('saves Year by Year without an end date (%s)', async (mode) => {
+  mockGet('/build-version.txt');
+  mockGet('/api/v1/users/me/preferences', { preferences: { yearByYearReportTargetSettings: true } });
+  mockGet('/api/v1/accelerator/projects/7/reports', { reports: [] });
+  const requests = captureRequests(
+    mode === 'create' ? 'put' : 'post',
+    '/api/v1/accelerator/projects/7/reports/configs',
+    {}
+  );
+  const config = { configId: 1, projectId: 7, reportingStartDate: '2026-01-01' };
+  const { user } = renderWithProviders(
+    <EditSettings config={mode === 'update' ? config : undefined} onClose={rs.fn()} projectId={7} />
+  );
+  const method = await screen.findByRole('combobox', { name: /Target Planning Method/ });
+  expect(method).toHaveTextContent(strings.PLAN_TO_AN_END_DATE);
+  expect(screen.getByText(strings.PLAN_TO_AN_END_DATE_DESCRIPTION)).toBeVisible();
+  if (mode === 'create') {
+    await user.click(screen.getByRole('textbox', { name: strings.START_DATE_REQUIRED }));
+    await user.paste(config.reportingStartDate);
+  }
+  const save = screen.getByRole('button', { name: strings.SAVE });
+  expect(save).toBeDisabled();
+
+  await user.click(method);
+  await user.click(await screen.findByRole('option', { name: strings.PLAN_YEAR_BY_YEAR }));
+  expect(screen.getByText(strings.PLAN_YEAR_BY_YEAR_DESCRIPTION)).toBeVisible();
+  expect(screen.getByRole('textbox', { name: strings.END_DATE })).toBeVisible();
+  expect(save).toBeEnabled();
+  await user.click(save);
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(await requests[0].json()).toEqual({
+    config: { reportingStartDate: '2026-01-01', reportingEndDate: null, targetPlanningMethod: 'Year by Year' },
+  });
 });

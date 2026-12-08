@@ -1,11 +1,22 @@
 import React, { type JSX, useCallback, useState } from 'react';
 
-import { Grid, Theme, ThemeProvider, createTheme } from '@mui/material';
+import {
+  FormControl,
+  FormHelperText,
+  Grid,
+  InputLabel,
+  MenuItem,
+  Select,
+  Theme,
+  ThemeProvider,
+  createTheme,
+} from '@mui/material';
 import { Button, DialogBox } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 
 import DatePicker from 'src/components/common/DatePicker';
 import TextField from 'src/components/common/Textfield/Textfield';
+import { useFeatureEnabled } from 'src/features';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
@@ -43,6 +54,7 @@ export default function EditSettings({
   projectId,
 }: EditSettingsProps): JSX.Element {
   const { strings } = useLocalization();
+  const targetPlanningEnabled = useFeatureEnabled('Year-by-Year Report Target Settings');
   const snackbar = useSnackbar();
   const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
   const [updateReportConfig, updateResult] = useUpdateProjectAcceleratorReportConfigMutation();
@@ -59,17 +71,27 @@ export default function EditSettings({
     reportingStartDate: config?.reportingStartDate ?? '',
     reportingEndDate: config?.reportingEndDate ?? '',
     logframeUrl: config?.logframeUrl,
+    targetPlanningMethod: config?.targetPlanningMethod ?? 'End Date',
   });
+  const { reportingStartDate, reportingEndDate, targetPlanningMethod, logframeUrl } = newConfig;
+  const endDateRequired = !targetPlanningEnabled || targetPlanningMethod !== 'Year by Year';
+  const endDateLabel = endDateRequired ? strings.END_DATE_REQUIRED : strings.END_DATE;
 
   const saveReportConfig = useCallback(async () => {
+    const payload = {
+      logframeUrl,
+      reportingStartDate,
+      reportingEndDate: targetPlanningEnabled ? reportingEndDate || null : reportingEndDate,
+      ...(targetPlanningEnabled ? { targetPlanningMethod } : {}),
+    };
     const result = config
       ? await updateReportConfig({
           projectId,
-          updateProjectAcceleratorReportConfigRequestPayload: { config: newConfig },
+          updateProjectAcceleratorReportConfigRequestPayload: { config: payload },
         })
       : await createReportConfig({
           projectId,
-          createAcceleratorReportConfigRequestPayload: { config: newConfig },
+          createAcceleratorReportConfigRequestPayload: { config: payload },
         });
     setConfirmDateChange(false);
     if ('error' in result) {
@@ -89,11 +111,13 @@ export default function EditSettings({
           start_date: config.reportingStartDate,
           end_date: config.reportingEndDate,
           ...(dateOnly ? {} : { logframe_url: config.logframeUrl }),
+          ...(targetPlanningEnabled ? { target_planning_method: config.targetPlanningMethod ?? 'End Date' } : {}),
         },
         {
-          start_date: newConfig.reportingStartDate,
-          end_date: newConfig.reportingEndDate,
-          ...(dateOnly ? {} : { logframe_url: newConfig.logframeUrl }),
+          start_date: reportingStartDate,
+          end_date: reportingEndDate,
+          ...(dateOnly ? {} : { logframe_url: logframeUrl }),
+          ...(targetPlanningEnabled ? { target_planning_method: targetPlanningMethod } : {}),
         }
       );
       if (analytics && changedFields.length) {
@@ -106,11 +130,15 @@ export default function EditSettings({
     config,
     createReportConfig,
     dateOnly,
+    logframeUrl,
     markSubmitted,
-    newConfig,
     onClose,
     projectId,
+    reportingEndDate,
+    reportingStartDate,
     snackbar,
+    targetPlanningEnabled,
+    targetPlanningMethod,
     trackEvent,
     updateReportConfig,
   ]);
@@ -118,14 +146,16 @@ export default function EditSettings({
   const onSave = useCallback(() => {
     if (
       config &&
-      (config.reportingStartDate !== newConfig.reportingStartDate ||
-        config.reportingEndDate !== newConfig.reportingEndDate)
+      (config.reportingStartDate !== reportingStartDate ||
+        (targetPlanningEnabled
+          ? (config.reportingEndDate || '') !== (reportingEndDate || '')
+          : config.reportingEndDate !== reportingEndDate))
     ) {
       setConfirmDateChange(true);
     } else {
       void saveReportConfig();
     }
-  }, [config, newConfig, saveReportConfig]);
+  }, [config, reportingStartDate, reportingEndDate, targetPlanningEnabled, saveReportConfig]);
 
   const onDateChangeCallback = useCallback(
     (id: string) => (value?: DateTime) => {
@@ -135,7 +165,6 @@ export default function EditSettings({
     [onChange]
   );
 
-  const { reportingStartDate, reportingEndDate } = newConfig;
   const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
   const lastSubmittedEndDate = reportsData?.reports.reduce(
     (latest, report) =>
@@ -186,7 +215,7 @@ export default function EditSettings({
           type='passive'
         />,
         <Button
-          disabled={isSaving || !reportingStartDate || !reportingEndDate || !!endDateError}
+          disabled={isSaving || !reportingStartDate || (endDateRequired && !reportingEndDate) || !!endDateError}
           id='saveReportConfig'
           key='save'
           label={confirmDateChange ? strings.CONTINUE : strings.SAVE}
@@ -209,8 +238,8 @@ export default function EditSettings({
             <ThemeProvider theme={endDateTheme}>
               <DatePicker
                 id='reportingEndDate'
-                label={strings.END_DATE_REQUIRED}
-                aria-label={strings.END_DATE_REQUIRED}
+                label={endDateLabel}
+                aria-label={endDateLabel}
                 onDateChange={onDateChangeCallback('reportingEndDate')}
                 value={newConfig.reportingEndDate}
                 minDate={pickerMinEndDate}
@@ -219,6 +248,29 @@ export default function EditSettings({
               />
             </ThemeProvider>
           </Grid>
+          {targetPlanningEnabled && (
+            <Grid size={12}>
+              <FormControl fullWidth required size='small'>
+                <InputLabel id='targetPlanningMethodLabel'>{strings.TARGET_PLANNING_METHOD}</InputLabel>
+                <Select
+                  aria-describedby='targetPlanningMethodDescription'
+                  id='targetPlanningMethod'
+                  label={strings.TARGET_PLANNING_METHOD}
+                  labelId='targetPlanningMethodLabel'
+                  onChange={(event) => onChange('targetPlanningMethod', event.target.value)}
+                  value={targetPlanningMethod}
+                >
+                  <MenuItem value='End Date'>{strings.PLAN_TO_AN_END_DATE}</MenuItem>
+                  <MenuItem value='Year by Year'>{strings.PLAN_YEAR_BY_YEAR}</MenuItem>
+                </Select>
+                <FormHelperText id='targetPlanningMethodDescription'>
+                  {targetPlanningMethod === 'Year by Year'
+                    ? strings.PLAN_YEAR_BY_YEAR_DESCRIPTION
+                    : strings.PLAN_TO_AN_END_DATE_DESCRIPTION}
+                </FormHelperText>
+              </FormControl>
+            </Grid>
+          )}
           {!dateOnly && (
             <Grid size={12}>
               <TextField
