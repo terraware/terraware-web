@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">7.69% </span>
+                <span class="strong">84.61% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/13</span>
+                <span class='fraction'>11/13</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">60% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/20</span>
+                <span class='fraction'>12/20</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>3/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">7.69% </span>
+                <span class="strong">84.61% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/13</span>
+                <span class='fraction'>11/13</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -291,7 +291,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -322,26 +322,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -355,7 +351,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -530,23 +530,23 @@ type EmptyStateContentProps = {
   styles?: EmptyStateStyleProps;
 };
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >EmptyStateContent(</span>props: EmptyStateContentProps): JSX.Element {
-  const { title, subtitle, listItems, buttonText, buttonIcon, onClickButton, footnote, styles } = <span class="cstat-no" title="statement not covered" >props;</span>
-  const { isMobile } = <span class="cstat-no" title="statement not covered" >useDeviceInfo();</span>
-  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
+export default function EmptyStateContent(props: EmptyStateContentProps): JSX.Element {
+  const { title, subtitle, listItems, buttonText, buttonIcon, onClickButton, footnote, styles } = props;
+  const { isMobile } = useDeviceInfo();
+  const theme = useTheme();
 &nbsp;
-  const emptyStateStyles = <span class="cstat-no" title="statement not covered" >styles || DEFAULT_EMPTY_STATE_CONTENT_STYLES;</span>
+  const emptyStateStyles = styles || DEFAULT_EMPTY_STATE_CONTENT_STYLES;
 &nbsp;
-  const subtitleParagraphs: string[] = <span class="cstat-no" title="statement not covered" >typeof subtitle === 'string' ? [subtitle] : subtitle;</span>
+  const subtitleParagraphs: string[] = typeof subtitle === 'string' ? [subtitle] : <span class="branch-1 cbranch-no" title="branch not covered" >subtitle;</span>
 &nbsp;
-  const gridSize = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    if (isMobile) {</span>
+  const gridSize = () =&gt; {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (isMobile) {
 <span class="cstat-no" title="statement not covered" >      return 12;</span>
     }
-<span class="cstat-no" title="statement not covered" >    return 4;</span>
+    return 4;
   };
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;Container
       sx={{
         fontWeight: 400,
@@ -564,7 +564,7 @@ export default function <span class="fstat-no" title="function not covered" >Emp
       &gt;
         {title}
       &lt;/h1&gt;
-      {subtitleParagraphs.map(<span class="fstat-no" title="function not covered" >(para, index) =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
+      {subtitleParagraphs.map((para, index) =&gt; (
         &lt;p
           key={index}
           style={{
@@ -614,7 +614,7 @@ export default function <span class="fstat-no" title="function not covered" >Emp
                     height: '128px',
                   }}
                 /&gt;
-                {item.title &amp;&amp; (
+                {item.title &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
                   &lt;p
                     style={{
                       fontWeight: 'bold',
@@ -639,13 +639,13 @@ export default function <span class="fstat-no" title="function not covered" >Emp
                   &gt;
                     {item.description}
                   &lt;/p&gt;
-                  {item.linkText &amp;&amp; item.onLinkClick &amp;&amp; (
+                  {item.linkText &amp;&amp; <span class="branch-4 cbranch-no" title="branch not covered" >item.onLinkClick </span>&amp;&amp; <span class="branch-5 cbranch-no" title="branch not covered" >(</span>
                     &lt;Link onClick={item.onLinkClick} fontSize='12px'&gt;
                       {item.linkText}
                     &lt;/Link&gt;
                   )}
                 &lt;/div&gt;
-                {item.buttonText &amp;&amp; item.onClickButton &amp;&amp; (
+                {item.buttonText &amp;&amp; <span class="branch-7 cbranch-no" title="branch not covered" >item.onClickButton </span>&amp;&amp; <span class="branch-8 cbranch-no" title="branch not covered" >(</span>
                   &lt;Button
                     size='medium'
                     label={item.buttonText}
@@ -668,7 +668,7 @@ export default function <span class="fstat-no" title="function not covered" >Emp
           sx={{ marginBottom: theme.spacing(3) }}
         /&gt;
       )}
-      {footnote &amp;&amp; (
+      {footnote &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
         &lt;Box
           sx={{
             fontSize: '12px',
@@ -697,7 +697,7 @@ export default function <span class="fstat-no" title="function not covered" >Emp
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-08T19:50:34.042Z
+                at 2026-12-08T22:29:46.290Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
