@@ -121,6 +121,7 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
   const [mediaItems, setMediaItems] = useState<ActivityMediaItem[]>([]);
   const [validateFields, setValidateFields] = useState<boolean>(false);
   const [busy, setBusy] = useState<boolean>(false);
+  const savingRef = useRef(false);
   const [deleteActivityModalOpen, setDeleteActivityModalOpen] = useState<boolean>(false);
 
   const [fetchAdminActivity, { currentData: adminGetData, isError: adminGetError }] = useLazyAdminGetActivityQuery();
@@ -423,6 +424,7 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
       return;
     }
 
+    savingRef.current = true;
     setBusy(true);
 
     try {
@@ -476,6 +478,8 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
       setBusy(false);
       snackbar.toastError(strings.GENERIC_ERROR);
       setValidateFields(false);
+    } finally {
+      savingRef.current = false;
     }
   }, [
     activity,
@@ -547,7 +551,7 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 
   // populate existing media files when editing
   useEffect(() => {
-    if (isEditing && activity && activity.payload.media) {
+    if (isEditing && activity && activity.payload.media && !savingRef.current) {
       const existingMediaItems: ActivityMediaItem[] = activity.payload.media
         .map((mediaItem) => ({
           data: mediaItem,

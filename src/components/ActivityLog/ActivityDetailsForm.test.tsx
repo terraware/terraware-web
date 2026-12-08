@@ -10,10 +10,13 @@ import {
   buildUser,
   mockError,
   mockGet,
+  mockImage,
   mockPost,
+  mockPut,
   renderWithProviders,
   server,
 } from 'src/test-utils';
+import { ActivityMediaFile } from 'src/types/Activity';
 
 const ACTIVITY_ID = 11;
 const PROJECT_ID = 7;
@@ -44,8 +47,8 @@ const mockSupportingEndpoints = () => {
   });
 };
 
-const mockActivity = ({ withObservation }: { withObservation: boolean }) => {
-  mockGet(ADMIN_ACTIVITY_URL, {
+const mockActivity = ({ withObservation }: { withObservation: boolean }, media: ActivityMediaFile[] = []) => {
+  const payload = {
     activity: {
       createdBy: 1,
       createdTime: '2025-01-01T00:00:00Z',
@@ -53,7 +56,7 @@ const mockActivity = ({ withObservation }: { withObservation: boolean }) => {
       description: 'Quarterly monitoring visit',
       id: ACTIVITY_ID,
       isHighlight: false,
-      media: [],
+      media,
       modifiedBy: 1,
       modifiedTime: '2025-01-01T00:00:00Z',
       status: 'Verified',
@@ -62,7 +65,9 @@ const mockActivity = ({ withObservation }: { withObservation: boolean }) => {
         ? { observation: { isAdHoc: false, observationId: OBSERVATION_ID, observationType: 'Monitoring' } }
         : {}),
     },
-  });
+  };
+  mockGet(ADMIN_ACTIVITY_URL, payload);
+  return payload;
 };
 
 /**
@@ -91,6 +96,48 @@ const toastMessage = (store: ReturnType<typeof renderEditForm>['store']) =>
   store.getState().snackbar.snackbars.toast?.msg;
 
 describe('ActivityDetailsForm', () => {
+  it('does not fetch removed previews when activity details refetch during save', async () => {
+    mockSupportingEndpoints();
+    const media: ActivityMediaFile[] = [1, 2].map((fileId) => ({
+      fileId,
+      fileName: `photo-${fileId}.jpg`,
+      isCoverPhoto: false,
+      isHiddenOnMap: false,
+      listPosition: fileId,
+      type: 'Photo',
+    }));
+    const mediaUrl = `/api/v1/accelerator/activities/${ACTIVITY_ID}/media/:fileId`;
+    const previewRequests = mockImage(mediaUrl);
+    const { activity } = mockActivity({ withObservation: false }, media);
+    const { user } = renderEditForm([ROUTE_PROJECT_ORG_ID]);
+    const deleteButtons = () => screen.queryAllByRole('button', { name: strings.DELETE });
+    await waitFor(() => expect(previewRequests).toHaveLength(2));
+    await user.click(deleteButtons()[0]);
+    await user.click(deleteButtons()[0]);
+
+    const secondDeleteStarted = Promise.withResolvers<void>();
+    const updatedDescription = 'Updated monitoring visit';
+    mockPut(ADMIN_ACTIVITY_URL);
+    server.use(
+      http.get(ADMIN_ACTIVITY_URL, async () => {
+        await secondDeleteStarted.promise;
+        return HttpResponse.json({ status: 'ok', activity: { ...activity, description: updatedDescription } });
+      }),
+      http.delete(mediaUrl, async ({ params }) => {
+        if (params.fileId === '2') {
+          secondDeleteStarted.resolve();
+          await delay('infinite');
+        }
+        return HttpResponse.json({ status: 'ok' });
+      })
+    );
+    await user.click(screen.getByRole('button', { name: strings.SAVE }));
+
+    expect(await screen.findByDisplayValue(updatedDescription)).toBeInTheDocument();
+    expect(deleteButtons()).toHaveLength(0);
+    expect(previewRequests).toHaveLength(2);
+  });
+
   describe('editing an observation activity in the Accelerator Console', () => {
     beforeEach(() => {
       mockSupportingEndpoints();
