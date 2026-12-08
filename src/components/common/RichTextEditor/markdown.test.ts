@@ -252,7 +252,7 @@ describe('slateToMarkdown', () => {
   });
 });
 
-describe('text a save must not reword', () => {
+describe('stored text a save must keep', () => {
   test.each([
     ['a hard break written with two spaces', 'Planted: 410 ha  \nSurvival: 92%'],
     ['a hard break written with a backslash', 'Planted: 410 ha\\\nSurvival: 92%'],
