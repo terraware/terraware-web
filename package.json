@@ -73,7 +73,7 @@
     "@rsbuild/plugin-svgr": "^2.0.6",
     "@rsbuild/plugin-type-check": "^1.6.1",
     "@rstest/core": "^0.12.6",
-    "@terraware/web-components": "5.3.12-rc.4",
+    "@terraware/web-components": "5.3.12",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@turf/area": "^7.5.1",
