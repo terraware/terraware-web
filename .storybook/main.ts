@@ -1,11 +1,27 @@
 import { mergeRsbuildConfig } from '@rsbuild/core';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import type { StorybookConfig } from 'storybook-react-rsbuild';
+
+const require = createRequire(import.meta.url);
+const getAbsolutePath = (value: string): string => {
+  let dir = dirname(require.resolve(value));
+  while (!existsSync(join(dir, 'package.json'))) {
+    dir = dirname(dir);
+  }
+  return dir;
+};
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(js|jsx|ts|tsx)'],
-  addons: ['@storybook/addon-links', '@storybook/addon-docs', 'msw-storybook-addon'],
+  addons: [
+    getAbsolutePath('@storybook/addon-links'),
+    getAbsolutePath('@storybook/addon-docs'),
+    getAbsolutePath('msw-storybook-addon'),
+  ],
   framework: {
-    name: 'storybook-react-rsbuild',
+    name: getAbsolutePath('storybook-react-rsbuild'),
     options: {},
   },
   staticDirs: ['../public', './public'],

@@ -3,20 +3,29 @@ set -euo pipefail
 
 .buildkite/scripts/install-deps.sh --node
 
+echo "--- :yarn: Install dependencies"
+yarn install --immutable
+
 echo "--- :docker: Download and start backend"
 yarn server:reset
 
-PLAYWRIGHT_VERSION=$(node -e "console.log(require('./node_modules/@playwright/test/package.json').version)")
+PLAYWRIGHT_VERSION=$(yarn node -p "require('@playwright/test/package.json').version")
 
 echo "--- :playwright: Pull Playwright Docker image v${PLAYWRIGHT_VERSION}"
 docker pull "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-jammy"
+
+# Plug'n'Play refers to packages by absolute path, so mount the checkout and Yarn's cache at the
+# same paths inside the container and run commands through the project's Yarn release.
+YARN_CACHE=$(yarn config get cacheFolder)
+YARN="node $(yarn config get yarnPath)"
 
 # Run inside the official Playwright Docker image so font rendering matches
 # snapshot generation, eliminating cross-distro pixel differences.
 # --network=host allows the container to reach the backend running on localhost.
 DOCKER_BASE=(
   docker run --rm --ipc=host --network=host
-  -v "$(pwd):/work" -w /work
+  --mount "type=bind,src=$(pwd),dst=$(pwd)" -w "$(pwd)"
+  --mount "type=bind,src=$YARN_CACHE,dst=$YARN_CACHE,readonly"
   -e CI=true
   -e NODE_OPTIONS=--max-old-space-size=16384
   "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-jammy"
@@ -27,7 +36,7 @@ run_tests() {
   local test_path="$2"
   local docker_cmd=(
     "${DOCKER_BASE[@]}"
-    sh -c "node_modules/.bin/wait-on -t 60000 http://localhost:3001 && node_modules/.bin/playwright test ${test_path} --project=prod"
+    sh -c "$YARN wait-on -t 60000 http://localhost:3001 && $YARN playwright test ${test_path} --project=prod"
   )
 
   echo "--- :playwright: ${label}"

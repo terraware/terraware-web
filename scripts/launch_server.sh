@@ -1,3 +1,4 @@
+#!/bin/sh
 mkdir -p photo-data/google-drive dist
 
 # The terraware-server image runs as uid 1001. On Linux (CI) bind mounts keep

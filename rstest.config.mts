@@ -1,5 +1,7 @@
 import { defineConfig } from '@rstest/core';
-import path from 'path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
 
 export default defineConfig({
   testEnvironment: 'jsdom',
@@ -10,7 +12,7 @@ export default defineConfig({
   setupFiles: ['./src/test-utils/msw/fetchGlobals.ts', './src/setupTests.js'],
   resolve: {
     alias: {
-      'react-map-gl/mapbox': path.resolve('./node_modules/react-map-gl/dist/mapbox.cjs'),
+      'react-map-gl/mapbox': require.resolve('react-map-gl/mapbox'),
     },
   },
   tools: {
