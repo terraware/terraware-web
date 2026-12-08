@@ -13,6 +13,7 @@ import {
   useUpdatePlotSettingsMutation,
 } from 'src/queries/generated/plotSettings';
 
+import PlotPlacementWarning from './PlotPlacementWarning';
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
 type SummaryProps = {
@@ -42,7 +43,8 @@ const PlotPrecisionSummary = ({ change, siteWideLevel, settings, review }: Summa
       )
     );
   });
-  const replacesOverrides = change.updatePlotSettingsRequestPayload.strata?.some(
+  const changedStrata = change.updatePlotSettingsRequestPayload.strata;
+  const replacesOverrides = changedStrata?.some(
     ({ stratumId, mode, observationType }) =>
       mode === 'Precision Level' &&
       settings.strata
@@ -77,6 +79,14 @@ const PlotPrecisionSummary = ({ change, siteWideLevel, settings, review }: Summa
       )}
       <Message body={strings.CHANGES_START_WITH_THE_NEXT_OBSERVATION} priority='info' type='page' />
       {replacesOverrides && <Typography>{strings.THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS}</Typography>}
+      <PlotPlacementWarning
+        strata={affected
+          .filter(({ stratumId }) => changedStrata?.some((stratum) => stratum.stratumId === stratumId))
+          .map(({ name, settings: previewSettings }) => ({
+            name,
+            counts: previewSettings.find(({ observationType }) => observationType === 'Monitoring')?.proposed,
+          }))}
+      />
       {affected.length > 0 && (
         <TableContainer>
           <Table aria-label={strings.PLANT_MONITORING} size='small'>
