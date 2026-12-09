@@ -1,6 +1,7 @@
 import {
   type EventLogEntryPayload,
   type FieldUpdatedActionPayload,
+  type PlantingSiteSubjectPayload,
   type StratumPlotSelectionSettingsSubjectPayload,
 } from 'src/queries/generated/events';
 
@@ -9,7 +10,7 @@ type PlotSettingsEvent = Omit<EventLogEntryPayload, 'subject' | 'action'> & {
   action: FieldUpdatedActionPayload;
 };
 
-type HistoryEntry = Omit<PlotSettingsEvent, 'action'> & {
+type StratumHistoryEntry = Omit<PlotSettingsEvent, 'action'> & {
   previousPrecision?: string;
   precision?: string;
   confidence?: string;
@@ -18,6 +19,16 @@ type HistoryEntry = Omit<PlotSettingsEvent, 'action'> & {
   temporaryPlots?: string;
   expectedPrecision?: FieldUpdatedActionPayload;
 };
+
+type DefaultPrecisionEvent = Omit<PlotSettingsEvent, 'subject'> & {
+  subject: PlantingSiteSubjectPayload;
+};
+
+type HistoryEntry =
+  StratumHistoryEntry | (Omit<DefaultPrecisionEvent, 'action'> & { defaultPrecisionChange: FieldUpdatedActionPayload });
+
+export const isStratumHistoryEntry = (entry: HistoryEntry): entry is StratumHistoryEntry =>
+  !('defaultPrecisionChange' in entry);
 
 export const groupPlotSettingsSaves = (history: HistoryEntry[]): HistoryEntry[][] => {
   const saves = new Map<string, HistoryEntry[]>();
@@ -35,6 +46,11 @@ const isMonitoringUpdate = (entry: EventLogEntryPayload): entry is PlotSettingsE
   entry.subject.observationType === 'Monitoring' &&
   entry.action.type === 'FieldUpdated';
 
+const isDefaultPrecisionUpdate = (entry: EventLogEntryPayload): entry is DefaultPrecisionEvent =>
+  entry.subject.type === 'PlantingSite' &&
+  entry.action.type === 'FieldUpdated' &&
+  entry.action.fieldKey === 'defaultPlotPrecisionLevel';
+
 const confidenceByStudentsT = new Map([
   [1.036, '70%'],
   [1.282, '80%'],
@@ -48,9 +64,9 @@ const plotSettingsHistory = (events: EventLogEntryPayload[] = [], locale = 'en')
   const confidenceByLocalizedStudentsT = new Map(
     Array.from(confidenceByStudentsT, ([studentsT, confidence]) => [numberFormat.format(studentsT), confidence])
   );
-  const groups = new Map<number, PlotSettingsEvent[]>();
+  const groups = new Map<number, (PlotSettingsEvent | DefaultPrecisionEvent)[]>();
   for (const event of events) {
-    if (isMonitoringUpdate(event)) {
+    if (isMonitoringUpdate(event) || isDefaultPrecisionUpdate(event)) {
       const group = groups.get(event.eventId) ?? [];
       group.push(event);
       groups.set(event.eventId, group);
@@ -59,7 +75,11 @@ const plotSettingsHistory = (events: EventLogEntryPayload[] = [], locale = 'en')
 
   const settingsByStratum = new Map<number, Map<string, string | undefined>>();
   for (const group of groups.values()) {
-    const { stratumId } = group[0].subject;
+    const first = group[0];
+    if (isDefaultPrecisionUpdate(first)) {
+      continue;
+    }
+    const { stratumId } = first.subject;
     const settings = settingsByStratum.get(stratumId) ?? new Map<string, string | undefined>();
     for (const {
       action: { fieldKey, changedFrom },
@@ -72,7 +92,12 @@ const plotSettingsHistory = (events: EventLogEntryPayload[] = [], locale = 'en')
   }
 
   // Replay the event log in order so each row retains the settings its event did not change.
-  return Array.from(groups.values(), ([{ action, ...event }, ...rest]): HistoryEntry => {
+  return Array.from(groups.values(), ([first, ...rest]): HistoryEntry => {
+    if (isDefaultPrecisionUpdate(first)) {
+      const { action: defaultPrecisionChange, ...defaultEvent } = first;
+      return { ...defaultEvent, defaultPrecisionChange };
+    }
+    const { action, ...event } = first;
     const { stratumId } = event.subject;
     const settings = settingsByStratum.get(stratumId)!;
     const actions = [action, ...rest.map((entry) => entry.action)];

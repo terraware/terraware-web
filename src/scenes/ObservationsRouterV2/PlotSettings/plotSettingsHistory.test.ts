@@ -4,7 +4,7 @@ import {
   type StratumPlotSelectionSettingsSubjectPayload,
 } from 'src/queries/generated/events';
 
-import plotSettingsHistory, { groupPlotSettingsSaves } from './plotSettingsHistory';
+import plotSettingsHistory, { groupPlotSettingsSaves, isStratumHistoryEntry } from './plotSettingsHistory';
 import { formatExpectedPrecision, roundEventPercent } from './plotSettingsPercent';
 
 const action = (fieldKey: string, to: string, from?: string): FieldUpdatedActionPayload => ({
@@ -53,7 +53,7 @@ describe('plot settings history', () => {
     );
 
     expect(
-      history.map(({ eventId, confidence, expectedPrecision: precisionChange }) => ({
+      history.filter(isStratumHistoryEntry).map(({ eventId, confidence, expectedPrecision: precisionChange }) => ({
         eventId,
         confidence,
         precisionChange,
@@ -64,7 +64,9 @@ describe('plot settings history', () => {
       { eventId: 2, confidence: '90%', precisionChange: expectedPrecision },
       { eventId: 1, confidence: undefined, precisionChange: undefined },
     ]);
-    expect(history.map(({ precision, previousPrecision }) => [precision, previousPrecision])).toEqual([
+    expect(
+      history.filter(isStratumHistoryEntry).map(({ precision, previousPrecision }) => [precision, previousPrecision])
+    ).toEqual([
       ['High', 'Medium'],
       ['High', undefined],
       ['Medium', 'Medium'],

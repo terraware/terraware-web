@@ -776,7 +776,7 @@ describe('Assigned Plot Settings', () => {
     expect(await requests[0].json()).toEqual({
       organizationId: 1,
       plantingSiteId: siteId,
-      subjects: ['StratumPlotSelectionSettings'],
+      subjects: ['StratumPlotSelectionSettings', 'PlantingSite'],
     });
     expect(screen.getByText('Last modified on 2026-10-23 by Clara')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: initialSummary })).not.toBeInTheDocument();
@@ -815,7 +815,12 @@ describe('Assigned Plot Settings', () => {
     expect(screen.queryByText(/Biomass only|7%|margin of error/i)).not.toBeInTheDocument();
   });
 
-  it('shows one save heading and both stratum changes for a multi-stratum edit', async () => {
+  it.each([
+    { count: 2, changedDefault: false },
+    { count: 2, changedDefault: true },
+    { count: 1, changedDefault: true },
+    { count: 0, changedDefault: true },
+  ])('shows a save with $count strata and default changed: $changedDefault', async ({ count, changedDefault }) => {
     rstest.mocked(useFeatureEnabled).mockReturnValue(true);
     mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName, organizationId: 1 }) });
     mockGet(`${siteUrl}/plotSettings`, { defaultPlotPrecisionLevel: 'Medium', strata: [] });
@@ -842,15 +847,57 @@ describe('Assigned Plot Settings', () => {
         changedTo: ['High'],
       },
     }));
-    mockPost('/api/v1/events/list', { events });
+    const defaultEvent: EventLogEntryPayload = {
+      eventId: 3,
+      operationId: events[0].operationId,
+      timestamp: '2026-10-22T12:00:00.200Z',
+      userId: 1,
+      userName: 'Clara',
+      subject: {
+        type: 'PlantingSite',
+        plantingSiteId: siteId,
+        fullText: siteName,
+        shortText: siteName,
+      },
+      action: {
+        type: 'FieldUpdated',
+        fieldKey: 'defaultPlotPrecisionLevel',
+        fieldName: 'Site-wide default precision level',
+        changedFrom: ['Medium'],
+        changedTo: ['High'],
+      },
+    };
+    mockPost('/api/v1/events/list', {
+      events: [
+        ...(changedDefault ? [defaultEvent] : []),
+        ...events.slice(0, count),
+        {
+          ...defaultEvent,
+          eventId: 4,
+          userName: 'Una',
+          action: { ...defaultEvent.action, fieldKey: 'survivalRateIncludesTempPlots' },
+        },
+      ],
+    });
 
     const { user } = renderFlow();
     await user.click(await screen.findByRole('button', { name: strings.CHANGE_HISTORY }));
 
-    expect(screen.getByRole('heading', { name: '2 Strata were updated' })).toBeInTheDocument();
     expect(screen.getByText('by Clara', { exact: true })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Pond Conversion precision set to High' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Lower Elevation Slope precision set to High' })).toBeInTheDocument();
+    expect(screen.queryByText('by Una', { exact: true })).not.toBeInTheDocument();
+    if (count === 2) {
+      expect(screen.getByRole('heading', { name: '2 Strata were updated' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Lower Elevation Slope precision set to High' })).toBeInTheDocument();
+    }
+    if (count >= 1) {
+      expect(screen.getByRole('heading', { name: 'Pond Conversion precision set to High' })).toBeInTheDocument();
+    }
+    if (changedDefault) {
+      const headings = screen.getAllByRole('heading', { level: 3 });
+      expect(headings).toHaveLength(count + (count === 2 ? 2 : 1));
+      expect(headings[count === 2 ? 1 : 0]).toHaveTextContent('Site Wide Default changed from Medium to High');
+    }
+    expect(screen.queryAllByText(strings.CONFIDENCE_LEVEL)).toHaveLength(count);
   });
 
   it('rounds French expected precision with non-breaking spaces', async () => {

@@ -17,7 +17,7 @@ import { useGetObservationResultsQuery } from 'src/queries/generated/observation
 import { getShortDate } from 'src/utils/dateFormatter';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
-import plotSettingsHistory, { groupPlotSettingsSaves } from './plotSettingsHistory';
+import plotSettingsHistory, { groupPlotSettingsSaves, isStratumHistoryEntry } from './plotSettingsHistory';
 import { formatExpectedPrecision, percentFormatter, roundEventPercent } from './plotSettingsPercent';
 
 const recommendationWidths = [260, 244, 244];
@@ -134,7 +134,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
   const [listEvents, { data, isError }] = useListEventLogEntriesMutation();
 
   useEffect(() => {
-    void listEvents({ organizationId, plantingSiteId, subjects: ['StratumPlotSelectionSettings'] });
+    void listEvents({ organizationId, plantingSiteId, subjects: ['StratumPlotSelectionSettings', 'PlantingSite'] });
   }, [listEvents, organizationId, plantingSiteId, refreshVersion, selectedLocale]);
 
   const saves = useMemo(
@@ -143,7 +143,9 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
   );
   const latest = saves[0]?.[0];
   const author = (entry: (typeof saves)[number][number]) =>
-    entry.subject.source === 'Terraformation' ? strings.LEARN_MORE_CTA_TERRAFORMATION : entry.userName;
+    entry.subject.type === 'StratumPlotSelectionSettings' && entry.subject.source === 'Terraformation'
+      ? strings.LEARN_MORE_CTA_TERRAFORMATION
+      : entry.userName;
   const locale = selectedLocale ?? undefined;
 
   if (!latest) {
@@ -168,8 +170,18 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
         <Box mt={3}>
           {saves.map((save, index) => {
             const first = save[0];
-            const grouped = save.length > 1;
+            const strata = save.filter(isStratumHistoryEntry);
+            const defaultChange = save.find((entry) => 'defaultPrecisionChange' in entry)?.defaultPrecisionChange;
+            const grouped = strata.length > 1;
             const by = strings.BY.toLocaleLowerCase(locale);
+            const defaultSummary = defaultChange
+              ? strings.formatString(
+                  strings.VALUE_CHANGED_FROM_TO,
+                  strings.SITE_WIDE_DEFAULT,
+                  defaultChange.changedFrom?.[0] ?? '—',
+                  defaultChange.changedTo?.[0] ?? '—'
+                )
+              : undefined;
             return (
               <Box
                 key={first.eventId}
@@ -182,10 +194,18 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
               >
                 {grouped && (
                   <HistoryHeader timestamp={first.timestamp} userName={author(first)} by={by}>
-                    {strings.formatString(strings.X_STRATA_WERE_UPDATED, save.length.toLocaleString(locale))}
+                    {strings.formatString(strings.X_STRATA_WERE_UPDATED, strata.length.toLocaleString(locale))}
                   </HistoryHeader>
                 )}
-                {save.map((entry) => {
+                {defaultSummary &&
+                  (grouped ? (
+                    <HistoryHeading>{defaultSummary}</HistoryHeading>
+                  ) : (
+                    <HistoryHeader timestamp={first.timestamp} userName={author(first)} by={by}>
+                      {defaultSummary}
+                    </HistoryHeader>
+                  ))}
+                {strata.map((entry) => {
                   const { confidence, eventId, permanentPlots, precision, previousPrecision, subject, temporaryPlots } =
                     entry;
                   const { stratumName } = subject;
@@ -219,7 +239,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
 
                   return (
                     <Box key={eventId} display='flex' flexDirection='column' gap={2}>
-                      {grouped ? (
+                      {grouped || defaultChange ? (
                         <HistoryHeading>{summary}</HistoryHeading>
                       ) : (
                         <HistoryHeader timestamp={entry.timestamp} userName={userName} by={by}>
