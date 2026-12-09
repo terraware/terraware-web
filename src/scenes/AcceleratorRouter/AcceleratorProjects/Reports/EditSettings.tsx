@@ -190,22 +190,9 @@ export default function EditSettings({
     [onChange]
   );
 
-  const onEndDatePaste = useCallback(
-    (event: React.ClipboardEvent) => {
-      const text = event.clipboardData.getData('text');
-      const input = event.target;
-      const isSectionPaste =
-        input instanceof HTMLInputElement &&
-        (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) &&
-        /^\d+$/.test(text);
-      if (text && !isSectionPaste && !DateTime.fromFormat(text.trim(), 'yyyy-MM-dd').isValid) {
-        event.preventDefault();
-        event.stopPropagation();
-        snackbar.toastError(strings.INVALID_DATE);
-      }
-    },
-    [snackbar, strings]
-  );
+  const onInvalidEndDate = useCallback(() => {
+    snackbar.toastError(strings.INVALID_DATE);
+  }, [snackbar, strings]);
 
   const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
   const lastSubmittedEndDate = reportsData?.reports.reduce(
@@ -278,7 +265,7 @@ export default function EditSettings({
               value={newConfig.reportingStartDate}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }} onPasteCapture={targetPlanningEnabled ? onEndDatePaste : undefined}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <ThemeProvider theme={endDateTheme}>
               <DatePicker
                 id='reportingEndDate'
@@ -286,6 +273,7 @@ export default function EditSettings({
                 aria-label={endDateLabel}
                 onDateChange={onDateChangeCallback('reportingEndDate')}
                 onError={targetPlanningEnabled ? (reason) => setInvalidEndDate(reason === 'invalidDate') : undefined}
+                onInvalidDate={targetPlanningEnabled ? onInvalidEndDate : undefined}
                 value={newConfig.reportingEndDate}
                 minDate={pickerMinEndDate}
                 maxDate={maxEndDate}

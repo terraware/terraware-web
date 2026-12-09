@@ -227,6 +227,7 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
   await user.paste('2026-02-30');
   expect(store.getState().snackbar.snackbars.toast).toMatchObject({ msg: strings.INVALID_DATE });
   expect(endDateInput).toHaveValue(valueBeforePaste);
+  expect(save).toBeEnabled();
 
   await user.keyboard('{Control>}a{/Control}{Delete}');
   expect(save).toBeEnabled();
