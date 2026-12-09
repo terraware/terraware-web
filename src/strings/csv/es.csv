@@ -2104,6 +2104,7 @@ REPORTS_SETTINGS_EDIT_SUBTITLE,"Los informes pueden generarse a nivel de organiz
 REPORTS_SETTINGS_GENERATE_FOR_ORG,Generar informes para {0},491ef6ab
 REPORTS_SETTINGS_GENERATE_FOR_PROJECT,Generar informe de proyecto para,91439ec3
 REPORTS_SETUP_CTA,Configure los informes.,389cb962
+REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR,Solicitar un nuevo indicador calculado automáticamente,35766811
 REQUEST_REASSIGNMENT,Solicitud de reasignación,9cc0038f
 REQUEST_REASSIGNMENT_DURATION_TOOLTIP,Seleccione “Temporal” si la reasignación debe aplicarse solo a esta Observación. Seleccione “A largo plazo/permanente” si la reasignación debe aplicarse a todas las Observaciones futuras; la parcela será eliminada del grupo de parcelas disponibles para asignación.,9b42a97e
 REQUEST_REASSIGNMENT_REASON_TOOLTIP,Proporcione una justificación para la reasignación de la ubicación de esta parcela.,0ecb1f62
