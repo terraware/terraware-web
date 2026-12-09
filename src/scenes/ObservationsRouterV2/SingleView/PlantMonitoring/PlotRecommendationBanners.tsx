@@ -1,9 +1,12 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, Icon, Message } from '@terraware/web-components';
 
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS, MixpanelEventPropertyMap } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload, StratumResponsePayload } from 'src/queries/generated/plantingSites';
 import {
@@ -20,20 +23,44 @@ import {
 import usePlotSettingsAccess from 'src/scenes/ObservationsRouterV2/PlotSettings/usePlotSettingsAccess';
 import useSnackbar from 'src/utils/useSnackbar';
 
+type RecommendationProperties = MixpanelEventPropertyMap[MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_VIEWED];
+
+const recommendationProperties = (
+  siteId: number,
+  stratum: StratumResponsePayload
+): RecommendationProperties | undefined => {
+  const snapshot = stratum.latestObservationVariability;
+  if (!snapshot?.recommendation || snapshot.configuredPlotCountAtCompletion === undefined) {
+    return undefined;
+  }
+  return {
+    planting_site_id: siteId,
+    stratum_id: stratum.id,
+    observation_id: snapshot.observationId,
+    direction: snapshot.recommendation.type === 'Increase' ? 'increase' : 'decrease',
+    current_plots: snapshot.configuredPlotCountAtCompletion,
+    recommended_plots: snapshot.recommendation.recommendedPlotCount,
+    plots_measured: snapshot.sampledPlotCount,
+    location: 'observation results',
+  };
+};
+
 type BannerProps = {
   siteId: number;
   stratum: StratumResponsePayload;
   snapshot: ObservationStratumVariabilityPayload;
   settings?: PlotSettingsResponsePayload;
+  analytics: RecommendationProperties;
   level?: PlotPrecisionLevel;
   canEdit: boolean;
 };
 
-const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, level, canEdit }: BannerProps) => {
+const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, analytics, level, canEdit }: BannerProps) => {
   const { strings, activeLocale } = useLocalization();
   const labels = usePlotPrecisionLabels();
   const locale = activeLocale ?? undefined;
   const snackbar = useSnackbar();
+  const trackEvent = useTrackEvent();
   const [dismiss, { isLoading }] = useDismissPlotCountRecommendationMutation();
   const [reviewingObservationId, setReviewingObservationId] = useState<number>();
   const onAccept = useCallback(() => setReviewingObservationId(snapshot.observationId), [snapshot.observationId]);
@@ -42,10 +69,14 @@ const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, level, 
     void dismiss({
       id: siteId,
       resolvePlotCountRecommendationRequestPayload: { stratumId: stratum.id, observationId: snapshot.observationId },
-    })
-      .unwrap()
-      .catch(() => snackbar.toastError());
-  }, [dismiss, siteId, snapshot.observationId, snackbar, stratum.id]);
+    }).then((result) => {
+      if ('data' in result) {
+        trackEvent(MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_DISMISSED, analytics);
+      } else {
+        snackbar.toastError();
+      }
+    });
+  }, [analytics, dismiss, siteId, snapshot.observationId, snackbar, stratum.id, trackEvent]);
 
   const { measuredVariability, plausibleVariabilityRange, estimatedPlotCountRange, recommendation } = snapshot;
   const currentPlotCount = snapshot.configuredPlotCountAtCompletion;
@@ -169,22 +200,45 @@ const PlotRecommendationBanners = ({
 }) => {
   const { activeLocale, strings } = useLocalization();
   const { site, canView, canEdit } = usePlotSettingsAccess(siteId);
-  const strata = canView
-    ? (site?.strata ?? []).filter(
-        ({ id, latestObservationVariability }) =>
-          (stratumId === undefined || id === stratumId) &&
-          latestObservationVariability?.observationId === observationId &&
-          latestObservationVariability.recommendation &&
-          !latestObservationVariability.recommendation.resolution
-      )
-    : [];
+  const trackEvent = useTrackEvent();
+  const { pathname } = useLocation();
+  const viewed = useRef({ pathname, keys: new Set<string>() });
+  const strata = useMemo(
+    () =>
+      canView
+        ? (site?.strata ?? []).filter(
+            ({ id, latestObservationVariability }) =>
+              (stratumId === undefined || id === stratumId) &&
+              latestObservationVariability?.observationId === observationId &&
+              latestObservationVariability.recommendation &&
+              !latestObservationVariability.recommendation.resolution
+          )
+        : [],
+    [canView, observationId, site?.strata, stratumId]
+  );
   const recommendationCount = strata.length;
   const { currentData } = useGetPlotSettingsQuery(
     stratumId !== undefined && recommendationCount > 0 ? siteId : skipToken
   );
+  useEffect(() => {
+    if (viewed.current.pathname !== pathname) {
+      viewed.current = { pathname, keys: new Set() };
+    }
+    for (const stratum of strata) {
+      const analytics = recommendationProperties(siteId, stratum);
+      if (analytics) {
+        const key = `${siteId}:${stratum.id}:${analytics.observation_id}`;
+        if (!viewed.current.keys.has(key)) {
+          viewed.current.keys.add(key);
+          trackEvent(MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_VIEWED, analytics);
+        }
+      }
+    }
+  }, [pathname, siteId, strata, trackEvent]);
   const banners = (stratumId === undefined ? [] : strata).flatMap((stratum) => {
     const snapshot = stratum.latestObservationVariability;
-    if (!snapshot?.recommendation || snapshot.configuredPlotCountAtCompletion === undefined) {
+    const analytics = recommendationProperties(siteId, stratum);
+    if (!snapshot || !analytics) {
       return [];
     }
     const monitoring = currentData?.strata
@@ -197,6 +251,7 @@ const PlotRecommendationBanners = ({
         stratum={stratum}
         snapshot={snapshot}
         settings={currentData}
+        analytics={analytics}
         level={monitoring?.mode === 'Precision Level' ? monitoring.plotPrecisionLevel : undefined}
         canEdit={canEdit}
       />
