@@ -1,6 +1,14 @@
 import { type Token, type Tokens, marked } from 'marked';
 
-import { type RichTextBlock, type RichTextLink, type RichTextText, headingOfDepth, isRichTextLink } from './types';
+import {
+  type RichTextBlock,
+  type RichTextLink,
+  type RichTextText,
+  headingDepth,
+  headingOfDepth,
+  isHeading,
+  isRichTextLink,
+} from './types';
 
 type Marks = Omit<RichTextText, 'text'>;
 
@@ -171,3 +179,85 @@ export const markdownToSlate = (markdown: string): RichTextBlock[] => {
 
   return blocks.length > 0 ? blocks : [emptyParagraph()];
 };
+
+const ESCAPED = /([\\`*_[\]<>])/g;
+const BLOCK_START = /^(\s*)(?:([#>\-+])|(\d+)(\.))/;
+
+/**
+ * Keeps a line from reading as a list or a heading. Markdown only takes a backslash before
+ * punctuation, so an ordered list's number is spared and its dot is escaped instead.
+ */
+const escapeBlockStart = (text: string): string =>
+  text.replace(BLOCK_START, (_match, space: string, punctuation?: string, digits?: string, dot?: string) =>
+    punctuation ? `${space}\\${punctuation}` : `${space}${digits}\\${dot}`
+  );
+
+const escapeText = (text: string): string => text.replace(ESCAPED, '\\$1');
+
+/** Wraps a run of text in its markers, which Markdown won't read if they sit against a space. */
+const withMarks = (text: string, node: RichTextText): string => {
+  const [, leading = '', body = '', trailing = ''] = /^([\s]*)([\S\s]*?)([\s]*)$/.exec(text) ?? [];
+
+  if (body === '') {
+    return text;
+  }
+
+  let wrapped = body;
+  if (node.italic) {
+    wrapped = `*${wrapped}*`;
+  }
+  if (node.bold) {
+    wrapped = `**${wrapped}**`;
+  }
+  if (node.underline) {
+    wrapped = `<u>${wrapped}</u>`;
+  }
+
+  return `${leading}${wrapped}${trailing}`;
+};
+
+const serializeInline = (nodes: (RichTextText | RichTextLink)[]): string =>
+  nodes
+    .map((node) => {
+      if (isRichTextLink(node)) {
+        return `[${serializeInline(node.children)}](${node.url})`;
+      }
+
+      return node.raw ? node.text : withMarks(escapeText(node.text), node);
+    })
+    .join('');
+
+const serializeBlock = (block: RichTextBlock): string => {
+  const children = block.children as (RichTextText | RichTextLink)[];
+
+  if (block.raw) {
+    return children.map((child) => (isRichTextLink(child) ? child.url : child.text)).join('');
+  }
+
+  if (block.type === 'bulleted-list' || block.type === 'numbered-list') {
+    const items = block.children as RichTextBlock[];
+    return items
+      .map((item, index) => {
+        const bullet = block.type === 'numbered-list' ? `${index + 1}.` : '-';
+        const line = serializeInline(item.children as (RichTextText | RichTextLink)[]);
+        // an item with nothing in it is still an item, but it isn't a line with a space on the end
+        return line === '' ? bullet : `${bullet} ${line}`;
+      })
+      .join('\n');
+  }
+
+  if (isHeading(block.type)) {
+    return `${'#'.repeat(headingDepth(block.type))} ${serializeInline(children)}`;
+  }
+
+  // a line the author meant as text must not come back as a list or a heading
+  return escapeBlockStart(serializeInline(children));
+};
+
+/** The blocks the editor works in as the Markdown that gets stored. */
+export const slateToMarkdown = (blocks: RichTextBlock[]): string =>
+  blocks
+    .map(serializeBlock)
+    .join('\n\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();

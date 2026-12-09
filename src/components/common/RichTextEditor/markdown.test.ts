@@ -1,7 +1,9 @@
 import { describe, expect, test } from '@rstest/core';
 
-import { markdownToSlate } from 'src/components/common/RichTextEditor/markdown';
+import { markdownToSlate, slateToMarkdown } from 'src/components/common/RichTextEditor/markdown';
 import { RichTextBlock } from 'src/components/common/RichTextEditor/types';
+
+const roundTrip = (markdown: string): string => slateToMarkdown(markdownToSlate(markdown));
 
 const paragraph = (...children: RichTextBlock['children']): RichTextBlock => ({ type: 'paragraph', children });
 
@@ -115,5 +117,111 @@ describe('markdownToSlate', () => {
       '',
       'Record losses',
     ]);
+  });
+});
+
+describe('slateToMarkdown', () => {
+  test('gives an empty string for no blocks', () => {
+    expect(slateToMarkdown([])).toBe('');
+  });
+
+  test('separates blocks with a blank line', () => {
+    expect(
+      slateToMarkdown([paragraph({ text: 'one' }), paragraph({ text: 'two' }), paragraph({ text: 'three' })])
+    ).toBe('one\n\ntwo\n\nthree');
+  });
+
+  test('keeps a trailing space outside the markers', () => {
+    expect(slateToMarkdown([paragraph({ text: 'a ' }, { text: 'bold ', bold: true }, { text: 'tail' })])).toBe(
+      'a **bold** tail'
+    );
+  });
+
+  test('keeps a leading space outside the markers', () => {
+    expect(slateToMarkdown([paragraph({ text: 'a' }, { text: ' bold', bold: true }, { text: ' tail' })])).toBe(
+      'a **bold** tail'
+    );
+  });
+
+  test('keeps spaces outside all three markers at once', () => {
+    expect(slateToMarkdown([paragraph({ text: ' marked ', bold: true, italic: true, underline: true })])).toBe(
+      '<u>***marked***</u>'
+    );
+  });
+
+  test('leaves a whitespace-only run unmarked', () => {
+    expect(slateToMarkdown([paragraph({ text: '   ', bold: true }), paragraph({ text: 'after' })])).toBe('after');
+  });
+
+  test('renumbers a numbered list from 1', () => {
+    expect(
+      slateToMarkdown([
+        {
+          type: 'numbered-list',
+          children: [
+            { type: 'list-item', children: [{ text: 'a' }] },
+            { type: 'list-item', children: [{ text: 'b' }] },
+            { type: 'list-item', children: [{ text: 'c' }] },
+          ],
+        },
+      ])
+    ).toBe('1. a\n2. b\n3. c');
+  });
+
+  test.each([
+    ['*', 'star \\* here'],
+    ['_', 'under \\_ here'],
+    ['[', 'open \\[ here'],
+    [']', 'close \\] here'],
+    ['`', 'tick \\` here'],
+    ['\\', 'slash \\\\ here'],
+  ])('escapes a literal %s typed as text', (character: string, expected: string) => {
+    const label = { '*': 'star', _: 'under', '[': 'open', ']': 'close', '`': 'tick', '\\': 'slash' }[character];
+    expect(slateToMarkdown([paragraph({ text: `${label} ${character} here` })])).toBe(expected);
+  });
+
+  test('escapes a leading dash so a paragraph does not become a list', () => {
+    expect(slateToMarkdown([paragraph({ text: '- not a list' })])).toBe('\\- not a list');
+  });
+
+  test('escapes a leading hash so a paragraph does not become a heading', () => {
+    expect(slateToMarkdown([paragraph({ text: '# not a heading' })])).toBe('\\# not a heading');
+  });
+
+  test('moves marks inside the link text', () => {
+    expect(
+      slateToMarkdown([paragraph({ type: 'link', url: 'https://example.com', children: [{ text: 'go', bold: true }] })])
+    ).toBe('[**go**](https://example.com)');
+  });
+});
+
+describe('empty list items', () => {
+  test('writes an item with nothing in it as its marker alone', () => {
+    expect(
+      slateToMarkdown([
+        {
+          type: 'numbered-list',
+          children: [
+            { type: 'list-item', children: [{ text: '' }] },
+            { type: 'list-item', children: [{ text: 'Record losses' }] },
+          ],
+        },
+      ])
+    ).toBe('1.\n2. Record losses');
+  });
+});
+
+describe('text that would read as Markdown', () => {
+  const serialize = (text: string) => slateToMarkdown([{ type: 'paragraph', children: [{ text }] }]);
+
+  test.each([
+    ['an ordered list', '1. not a list', '1\\. not a list'],
+    ['a bulleted list', '- not a bullet', '\\- not a bullet'],
+    ['a heading', '# not a heading', '\\# not a heading'],
+    ['a blockquote', '> not a quote', '\\> not a quote'],
+  ])('escapes a paragraph that would read as %s', (_name, text, expected) => {
+    expect(serialize(text)).toBe(expected);
+    // the escape has to survive a save of its own, or a backslash piles up on every one
+    expect(roundTrip(expected)).toBe(expected);
   });
 });
