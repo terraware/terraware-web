@@ -3835,10 +3835,10 @@
   resolved "https://registry.yarnpkg.com/@tanstack/virtual-core/-/virtual-core-3.11.2.tgz#00409e743ac4eea9afe5b7708594d5fcebb00212"
   integrity sha512-vTtpNt7mKCiZ1pwU9hfKPhpdVO2sVzFQsxoVBGtOSHxlrRRzYr8iQ2TlwbAcRYCcEiZ9ECAM8kBzH0v2+VzfKw==
 
-"@terraware/web-components@5.3.13-rc.0":
-  version "5.3.13-rc.0"
-  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.3.13-rc.0.tgz#91da01104817095db55d0f8f06ca26c129ed6743"
-  integrity sha512-vfO90NX3Hpq5Q5JRvuiN4kjUIchfZ1nqjeXVlFC5IyjssipeRFSgcYiTxiw18KE6niE+hY4chYZP2zxITlshmQ==
+"@terraware/web-components@5.3.13-rc.1":
+  version "5.3.13-rc.1"
+  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.3.13-rc.1.tgz#ff7f98d2008ea7c388f5329cc8e8356c87ca5937"
+  integrity sha512-lIVPPm5A1SW4vDWo96DvOwgw+zOJrGtC5zpzH1sydF5yjeRzEy0Zbc3MgVcaFGi1U9Ja0If0ezAG9iPFY339Hg==
   dependencies:
     "@dnd-kit/core" "^6.0.7"
     "@dnd-kit/sortable" "^10.0.0"
