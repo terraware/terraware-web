@@ -1,12 +1,12 @@
 import React from 'react';
 
 import { rstest } from '@rstest/core';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { ObservationResultsPayload, api as observationsApi } from 'src/queries/generated/observations';
-import { StratumResponsePayload } from 'src/queries/generated/plantingSites';
+import { StratumResponsePayload, api as plantingSitesApi } from 'src/queries/generated/plantingSites';
 import { api as projectsApi } from 'src/queries/generated/projects';
 import { QueryTagTypes } from 'src/queries/tags';
 import strings from 'src/strings';
@@ -23,7 +23,7 @@ import {
 } from 'src/test-utils';
 import { ALL_OBSERVATION_TYPES } from 'src/types/Observations';
 
-import PlantMonitoringView from './index';
+import ObservationSingleView from '../index';
 
 rstest.mock('src/scenes/ObservationsRouterV2/Map', () => ({ default: () => null }));
 const mixpanel = { track: rstest.fn() };
@@ -31,6 +31,16 @@ rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
 beforeEach(() => mixpanel.track.mockClear());
 
 const SITE_URL = '/api/v1/tracking/sites/1';
+const northRecommendationProperties = {
+  planting_site_id: 1,
+  stratum_id: 12,
+  observation_id: 34,
+  direction: 'decrease',
+  current_plots: 25,
+  recommended_plots: 7,
+  plots_measured: 3,
+  location: 'observation results',
+};
 const snapshot = {
   observationId: 34,
   sampledPlotCount: 3,
@@ -150,7 +160,7 @@ const renderView = (
   mockGet('/api/v1/species', { species: [] });
   mockGet('/api/v1/tracking/observations/34/results', { observation: results });
   mockGet('/api/v1/tracking/t0/site/1/allSet', { allSet: true });
-  return renderWithProviders(<PlantMonitoringView />, {
+  return renderWithProviders(<ObservationSingleView />, {
     organization: { selectedOrganization: buildOrganization({ role }) },
     path: '/observations/:observationId/*',
     route: `/observations/34${suffix}`,
@@ -158,7 +168,7 @@ const renderView = (
 };
 
 it('shows one summary of open recommendations from this observation and no resolution actions', async () => {
-  renderView();
+  const { store } = renderView();
 
   expect(
     await screen.findByRole('heading', {
@@ -173,6 +183,38 @@ it('shows one summary of open recommendations from this observation and no resol
   expect(screen.queryByText(measurement('18'))).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.ACCEPT })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.DISMISS })).not.toBeInTheDocument();
+  expect(
+    mixpanel.track.mock.calls.filter(([event]) => event === MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_VIEWED)
+  ).toEqual([
+    [MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_VIEWED, expect.objectContaining(northRecommendationProperties)],
+    [
+      MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_VIEWED,
+      expect.objectContaining({ ...northRecommendationProperties, stratum_id: 13 }),
+    ],
+  ]);
+
+  const refreshed = strata.map((stratum) =>
+    stratum.id === 15 ? { ...stratum, latestObservationVariability: snapshot } : stratum
+  );
+  mockGet(SITE_URL, { site: buildPlantingSite({ strata: refreshed }) });
+  await act(async () => {
+    await store.dispatch(
+      plantingSitesApi.endpoints.getPlantingSite.initiate(
+        { id: 1, includeZones: false },
+        { subscribe: false, forceRefetch: true }
+      )
+    );
+  });
+  expect(
+    await screen.findByRole('heading', {
+      name: strings.formatString(strings.X_PLOT_COUNT_RECOMMENDATIONS, '3').toString(),
+    })
+  ).toBeInTheDocument();
+  const impressions = mixpanel.track.mock.calls.filter(
+    ([event]) => event === MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_VIEWED
+  );
+  expect(impressions).toHaveLength(3);
+  expect(impressions[2][1]).toEqual(expect.objectContaining({ ...northRecommendationProperties, stratum_id: 15 }));
 });
 
 it('shows only the selected stratum and confirms the latest decrease using its source observation', async () => {
@@ -286,6 +328,10 @@ it('dismisses the selected recommendation with the X and removes its entire bann
     expect(screen.queryByRole('heading', { name: strings.PLOT_COUNT_RECOMMENDATION })).not.toBeInTheDocument()
   );
   expect(screen.queryByText(measurement('12'))).not.toBeInTheDocument();
+  expect(mixpanel.track).toHaveBeenCalledWith(
+    MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_DISMISSED,
+    expect.objectContaining(northRecommendationProperties)
+  );
 });
 
 it.each([undefined, 'Accepted', 'Dismissed'] as const)(
