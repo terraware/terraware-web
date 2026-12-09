@@ -17,6 +17,7 @@ import {
 
 import PlotPrecisionDialog, { PlotPrecisionSelection } from './PlotPrecisionDialog';
 import PlotPrecisionReview from './PlotPrecisionReview';
+import PlotSettingsChangeHistory from './PlotSettingsChangeHistory';
 import StratumPlotSettingsTable, {
   PlotPrecisionChip,
   PlotPrecisionLevel,
@@ -73,6 +74,7 @@ const PlotSettingsView = () => {
   const [draft, setDraft] = useState<{ siteId: number; level: PlotPrecisionLevel }>();
   const [stratumDraft, setStratumDraft] = useState<{ siteId: number; edits: Record<number, PlotPrecisionSelection> }>();
   const [reviewingSiteId, setReviewingSiteId] = useState<number>();
+  const [historyRefreshVersion, setHistoryRefreshVersion] = useState(0);
   const level = draft?.siteId === siteId ? draft.level : undefined;
   const siteLevel = level ?? settings?.defaultPlotPrecisionLevel;
   const displayedSiteLevel = (!perStratum && level) || settings?.defaultPlotPrecisionLevel;
@@ -188,6 +190,7 @@ const PlotSettingsView = () => {
     markSubmitted();
     closeReview();
     discard();
+    setHistoryRefreshVersion((version) => version + 1);
   }, [closeReview, discard, markSubmitted]);
 
   if (isLoading) {
@@ -376,6 +379,12 @@ const PlotSettingsView = () => {
                 onSave={finishSave}
               />
             )}
+            <PlotSettingsChangeHistory
+              key={siteId}
+              organizationId={site.organizationId}
+              plantingSiteId={siteId}
+              refreshVersion={historyRefreshVersion}
+            />
           </Box>
         ) : (
           <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />
