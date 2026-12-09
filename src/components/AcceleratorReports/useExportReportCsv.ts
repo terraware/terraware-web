@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import { markdownToPlainText } from '@terraware/web-components';
 import { ColumnHeader } from 'export-to-csv';
 
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
@@ -14,6 +15,7 @@ import {
   IndicatorLevel,
   ProgressIndicator,
   acceleratorReportStatusLabel,
+  achievementsAsText,
   getIndicatorCumulativeValue,
   getProgressIndicators,
   getPublishedProgressIndicators,
@@ -38,7 +40,7 @@ import {
   ReportIndicatorStatus,
   isAcceleratorReport,
 } from 'src/types/AcceleratorReport';
-import { CsvData, makeCsv } from 'src/utils/csv';
+import { CsvData, escapeCsvFormula, makeCsv } from 'src/utils/csv';
 import { getMediumDate } from 'src/utils/dateFormatter';
 import downloadZipFile from 'src/utils/downloadZipFile';
 import { roundToDecimal } from 'src/utils/numbers';
@@ -95,6 +97,13 @@ export type ReportCsvField =
 export type ReportCsvRow = { field: ReportCsvField; value: ReportCsvValue };
 
 /**
+ * Report text as a spreadsheet cell. Dropping the markup can leave text a spreadsheet would run as
+ * a formula at the start of the cell, so the text is escaped after it is converted, not before.
+ */
+const asPlainText = (markdown?: string): string | undefined =>
+  markdown === undefined ? undefined : String(escapeCsvFormula(markdownToPlainText(markdown)));
+
+/**
  * The report as a single-record sheet, so its long-form narrative fields stay readable in a
  * spreadsheet. Fields the audience cannot see on screen are left out entirely.
  */
@@ -129,7 +138,7 @@ export const makeReportCsvRows = ({
       : []),
     ...(['highlights', 'financialSummaries', 'additionalComments'] as const)
       .filter((section) => includesReportExportSection(selection, section))
-      .map((section) => ({ field: section, value: report[section] })),
+      .map((section) => ({ field: section, value: asPlainText(report[section]) })),
     ...(!selection && reviewFields ? [{ field: 'feedback' as const, value: reviewFields.feedback }] : []),
     ...(!selection && audience === 'console' && acceleratorReport
       ? [
@@ -144,8 +153,11 @@ export const makeReportCsvRows = ({
 
 export type AchievementCsvRow = { achievement: string };
 
-export const makeAchievementCsvRows = ({ report }: ReportCsvParams): AchievementCsvRow[] =>
-  report.achievements.map((achievement) => ({ achievement }));
+export const makeAchievementCsvRows = ({ report }: ReportCsvParams): AchievementCsvRow[] => {
+  const achievements = markdownToPlainText(achievementsAsText(report.achievements));
+
+  return achievements === '' ? [] : [{ achievement: String(escapeCsvFormula(achievements)) }];
+};
 
 export type ChallengeCsvRow = { challenge: string; mitigationPlan: string };
 
