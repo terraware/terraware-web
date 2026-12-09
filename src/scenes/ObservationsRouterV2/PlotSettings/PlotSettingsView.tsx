@@ -384,6 +384,7 @@ const PlotSettingsView = () => {
               organizationId={site.organizationId}
               plantingSiteId={siteId}
               refreshVersion={historyRefreshVersion}
+              timeZone={site.timeZone}
             />
           </Box>
         ) : (
