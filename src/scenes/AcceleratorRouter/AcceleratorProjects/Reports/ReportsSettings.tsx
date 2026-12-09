@@ -25,6 +25,7 @@ import {
   useListProjectCommonIndicatorsQuery,
   useListProjectSpecificIndicatorsQuery,
 } from 'src/queries/generated/indicators';
+import { useLazyListRequestTypesQuery } from 'src/queries/generated/support';
 import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 import { getSupportRequestSubpath } from 'src/types/Support';
 
@@ -90,7 +91,20 @@ export default function ReportsSettings({
     participantDateOnly ??
     (!!(project || acceleratorProject) && !isReportingPartner(project?.phase ?? acceleratorProject?.phase));
   const isParticipant = participantProjectId !== undefined;
-  const canAskForIndicators = useFeatureEnabled('Reporting Usability Improvements');
+  const usabilityImprovements = useFeatureEnabled('Reporting Usability Improvements');
+  const [listRequestTypes, listRequestTypesResponse] = useLazyListRequestTypesQuery();
+
+  // what a deployment's support desk accepts decides whether there is a form to send anyone to
+  useEffect(() => {
+    if (isParticipant && usabilityImprovements) {
+      void listRequestTypes();
+    }
+  }, [isParticipant, listRequestTypes, usabilityImprovements]);
+
+  const canAskForIndicators =
+    isParticipant &&
+    usabilityImprovements &&
+    (listRequestTypesResponse.currentData?.types ?? []).includes('Feature Request');
   const projectId = participantProjectId ?? Number(pathParams.projectId);
   const trackEvent = useTrackEvent();
   const analytics = useReportEventContext(projectId, isParticipant);
@@ -595,7 +609,7 @@ export default function ReportsSettings({
           }}
         />
         {/* whoever has just looked for an indicator and not found it is the one who can ask for it */}
-        {isParticipant && canAskForIndicators && (
+        {canAskForIndicators && (
           <Box display='flex' justifyContent='flex-end' marginTop={theme.spacing(2)}>
             <Link
               target='_blank'

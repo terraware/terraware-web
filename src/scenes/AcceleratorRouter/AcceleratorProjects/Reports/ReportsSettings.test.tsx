@@ -102,7 +102,11 @@ it('shows the clearer definition of an auto-calculated indicator once it is opte
 describe('asking for an auto-calculated indicator', () => {
   const PARTICIPANT_PROJECT_ID = 9;
 
-  const renderForestryView = ({ usabilityImprovements = true, participant = true } = {}) => {
+  const renderForestryView = ({
+    usabilityImprovements = true,
+    participant = true,
+    requestTypes = ['Bug Report', 'Feature Request', 'Contact Us'],
+  } = {}) => {
     const path = `/api/v1/indicators/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}`;
 
     mockGet('/build-version.txt');
@@ -119,6 +123,7 @@ describe('asking for an auto-calculated indicator', () => {
     for (const kind of ['project', 'common', 'autoCalculated']) {
       mockGet(`${path}/${kind}`, { indicators: [] });
     }
+    mockGet('/api/v1/support', { types: requestTypes });
 
     return renderWithProviders(
       participant ? <ReportsSettings participantProjectId={PARTICIPANT_PROJECT_ID} /> : <ReportsSettings />,
@@ -137,6 +142,14 @@ describe('asking for an auto-calculated indicator', () => {
     const link = await screen.findByRole('link', { name: strings.REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR });
     expect(link).toHaveAttribute('href', '/help-support/feature-request');
     expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  // a deployment whose support desk has no feature request form has nowhere to send anyone
+  it('says nothing about it where the form is not on offer', async () => {
+    renderForestryView({ requestTypes: ['Contact Us'] });
+
+    expect(await screen.findByText(strings.INDICATORS)).toBeVisible();
+    expect(requestLink()).not.toBeInTheDocument();
   });
 
   it('says nothing about it until the reporting improvements are opted into', async () => {
