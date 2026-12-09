@@ -61,6 +61,7 @@ type Props = {
   stratumId?: number;
   variabilitySnapshot?: ObservationStratumVariabilityPayload;
   onClose: () => void;
+  onPreviewLevel: (level: PlotPrecisionLevel) => void;
   onSelect: (selection: PlotPrecisionSelection) => void;
 };
 
@@ -73,6 +74,7 @@ const PlotPrecisionDialog = ({
   stratumId,
   variabilitySnapshot,
   onClose,
+  onPreviewLevel,
   onSelect,
 }: Props) => {
   const { activeLocale, strings } = useLocalization();
@@ -122,9 +124,12 @@ const PlotPrecisionDialog = ({
       const selected = options.find((option) => option === value);
       if (selected) {
         setSelectedOption(selected);
+        if (isPreset(selected)) {
+          onPreviewLevel(selected);
+        }
       }
     },
-    [options]
+    [onPreviewLevel, options]
   );
   const margin = parsePercentage(inputs.margin, 5, 25);
   const variability = parsePercentage(inputs.variability, 1, 200);
