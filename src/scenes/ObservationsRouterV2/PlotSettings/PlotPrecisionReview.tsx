@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import { useStore } from 'react-redux';
 
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import { Button, DialogBox, Message } from '@terraware/web-components';
@@ -11,14 +12,19 @@ import {
   PlotSettingsResponsePayload,
   PreviewPlotSettingsApiArg,
   ResolvePlotCountRecommendationRequestPayload,
+  api as plotSettingsApi,
   useAcceptPlotCountRecommendationMutation,
   usePreviewPlotSettingsQuery,
   useUpdatePlotSettingsMutation,
 } from 'src/queries/generated/plotSettings';
+import { AppStore } from 'src/redux/store';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import PlotPlacementWarning from './PlotPlacementWarning';
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
+import useTrackPlotSettingsSave from './useTrackPlotSettingsSave';
+
+const useAppStore = useStore.withTypes<AppStore>();
 
 type SummaryProps = {
   change: PreviewPlotSettingsApiArg;
@@ -170,13 +176,15 @@ const ReviewDialog = ({
 };
 
 type Props = Omit<SummaryProps, 'review'> & {
+  levelsPreviewed: PlotPrecisionLevel[];
   onClose: () => void;
   onSave: () => void;
 };
 
-const PlotPrecisionReview = ({ change, siteWideLevel, settings, onClose, onSave }: Props) => {
+const PlotPrecisionReview = ({ change, siteWideLevel, settings, levelsPreviewed, onClose, onSave }: Props) => {
   const { strings } = useLocalization();
   const markSubmitted = useTrackModalAbandonment('plot_settings_confirmation', true);
+  const { trackSaved, trackSaveFailed } = useTrackPlotSettingsSave(change.id);
   const { currentData: review, isError, isFetching, refetch } = usePreviewPlotSettingsQuery(change);
   const [updateSettings, { isLoading: isSaving, isError: saveError }] = useUpdatePlotSettingsMutation();
   const retry = useCallback(() => {
@@ -186,10 +194,13 @@ const PlotPrecisionReview = ({ change, siteWideLevel, settings, onClose, onSave 
     void updateSettings(change).then((result) => {
       if ('data' in result) {
         markSubmitted();
+        trackSaved(settings, result.data, { source: 'editor', levels_previewed: levelsPreviewed });
         onSave();
+      } else {
+        trackSaveFailed(result.error);
       }
     });
-  }, [change, markSubmitted, onSave, updateSettings]);
+  }, [change, levelsPreviewed, markSubmitted, onSave, settings, trackSaveFailed, trackSaved, updateSettings]);
 
   return (
     <ReviewDialog
@@ -210,7 +221,9 @@ const PlotPrecisionReview = ({ change, siteWideLevel, settings, onClose, onSave 
 
 type RecommendationReviewProps = {
   siteId: number;
+  settings?: PlotSettingsResponsePayload;
   recommendation: ResolvePlotCountRecommendationRequestPayload;
+  direction: 'increase' | 'decrease';
   stratumName: string;
   currentPlotCount: number;
   recommendedPlotCount: number;
@@ -218,9 +231,29 @@ type RecommendationReviewProps = {
   onClose: () => void;
 };
 
+const readRefreshedSettings = (store: AppStore, siteId: number) => {
+  const endpoint = plotSettingsApi.endpoints.getPlotSettings;
+  const select = endpoint.select(siteId);
+  void store.dispatch(endpoint.initiate(siteId, { forceRefetch: true, subscribe: false }));
+  // The mutation can already have triggered a cache invalidation refetch.
+  return new Promise<PlotSettingsResponsePayload | undefined>((resolve) => {
+    const finish = () => {
+      const result = select(store.getState());
+      if (!result.isLoading) {
+        unsubscribe();
+        resolve(result.isSuccess ? result.data : undefined);
+      }
+    };
+    const unsubscribe = store.subscribe(finish);
+    finish();
+  });
+};
+
 export const PlotRecommendationReview = ({
   siteId,
+  settings,
   recommendation,
+  direction,
   stratumName,
   currentPlotCount,
   recommendedPlotCount,
@@ -230,17 +263,41 @@ export const PlotRecommendationReview = ({
   const { strings, activeLocale } = useLocalization();
   const locale = activeLocale ?? undefined;
   const snackbar = useSnackbar();
+  const store = useAppStore();
   const markSubmitted = useTrackModalAbandonment('plot_settings_confirmation', true);
+  const { trackSaved, trackSaveFailed } = useTrackPlotSettingsSave(siteId);
   const [accept, { isLoading }] = useAcceptPlotCountRecommendationMutation();
   const confirm = useCallback(() => {
-    void accept({ id: siteId, resolvePlotCountRecommendationRequestPayload: recommendation })
-      .unwrap()
-      .then(() => {
+    void accept({ id: siteId, resolvePlotCountRecommendationRequestPayload: recommendation }).then((result) => {
+      if ('data' in result) {
         markSubmitted();
+        if (settings) {
+          void readRefreshedSettings(store, siteId).then((data) => {
+            if (data) {
+              const recommendationContext = { direction, observation_id: recommendation.observationId };
+              trackSaved(settings, data, { ...recommendationContext, source: 'recommendation', levels_previewed: [] });
+            }
+          });
+        }
         onClose();
-      })
-      .catch(() => snackbar.toastError());
-  }, [accept, markSubmitted, onClose, recommendation, siteId, snackbar]);
+      } else {
+        trackSaveFailed(result.error);
+        snackbar.toastError();
+      }
+    });
+  }, [
+    accept,
+    direction,
+    markSubmitted,
+    onClose,
+    recommendation,
+    settings,
+    siteId,
+    snackbar,
+    store,
+    trackSaveFailed,
+    trackSaved,
+  ]);
 
   return (
     <ReviewDialog isSaving={isLoading} onConfirm={confirm} onClose={onClose}>

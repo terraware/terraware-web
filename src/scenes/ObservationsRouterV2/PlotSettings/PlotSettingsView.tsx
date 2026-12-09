@@ -73,6 +73,7 @@ const PlotSettingsView = () => {
   const [stratumDraft, setStratumDraft] = useState<{ siteId: number; edits: Record<number, PlotPrecisionSelection> }>();
   const [reviewingSiteId, setReviewingSiteId] = useState<number>();
   const [historyRefreshVersion, setHistoryRefreshVersion] = useState(0);
+  const [preview, setPreview] = useState<{ siteId: number; levels: PlotPrecisionLevel[] }>();
   const level = draft?.siteId === siteId ? draft.level : undefined;
   const siteLevel = level ?? settings?.defaultPlotPrecisionLevel;
   const displayedSiteLevel = (!perStratum && level) || settings?.defaultPlotPrecisionLevel;
@@ -157,6 +158,14 @@ const PlotSettingsView = () => {
   const openEditor = useCallback(() => setEditor({ siteId }), [siteId]);
   const openStratumEditor = useCallback((stratumId: number) => setEditor({ siteId, stratumId }), [siteId]);
   const closeEditor = useCallback(() => setEditor(undefined), []);
+  const previewLevel = useCallback(
+    (selected: PlotPrecisionLevel) =>
+      setPreview((previous) => {
+        const levels = previous?.siteId === siteId ? previous.levels : [];
+        return { siteId, levels: levels.includes(selected) ? levels : [...levels, selected] };
+      }),
+    [siteId]
+  );
   const selectPrecision = useCallback(
     (selection: PlotPrecisionSelection) => {
       const stratumId = activeEditor?.stratumId;
@@ -175,6 +184,7 @@ const PlotSettingsView = () => {
     setScope(undefined);
     setDraft(undefined);
     setStratumDraft(undefined);
+    setPreview(undefined);
   }, []);
   const finishSave = useCallback(() => {
     closeReview();
@@ -356,6 +366,7 @@ const PlotSettingsView = () => {
                   site.strata?.find(({ id }) => id === editedStratum?.stratumId)?.latestObservationVariability
                 }
                 onClose={closeEditor}
+                onPreviewLevel={previewLevel}
                 onSelect={selectPrecision}
               />
             )}
@@ -364,6 +375,7 @@ const PlotSettingsView = () => {
                 change={change}
                 siteWideLevel={perStratum ? undefined : siteLevel}
                 settings={settings}
+                levelsPreviewed={preview?.siteId === siteId ? preview.levels : []}
                 onClose={closeReview}
                 onSave={finishSave}
               />

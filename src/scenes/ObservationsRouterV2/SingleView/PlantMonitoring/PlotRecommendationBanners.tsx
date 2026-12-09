@@ -6,7 +6,11 @@ import { Button, Icon, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload, StratumResponsePayload } from 'src/queries/generated/plantingSites';
-import { useDismissPlotCountRecommendationMutation, useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
+import {
+  PlotSettingsResponsePayload,
+  useDismissPlotCountRecommendationMutation,
+  useGetPlotSettingsQuery,
+} from 'src/queries/generated/plotSettings';
 import { PlotRecommendationReview } from 'src/scenes/ObservationsRouterV2/PlotSettings/PlotPrecisionReview';
 import PlotSettingsDisclosure from 'src/scenes/ObservationsRouterV2/PlotSettings/PlotSettingsDisclosure';
 import {
@@ -20,11 +24,12 @@ type BannerProps = {
   siteId: number;
   stratum: StratumResponsePayload;
   snapshot: ObservationStratumVariabilityPayload;
+  settings?: PlotSettingsResponsePayload;
   level?: PlotPrecisionLevel;
   canEdit: boolean;
 };
 
-const PlotRecommendationBanner = ({ siteId, stratum, snapshot, level, canEdit }: BannerProps) => {
+const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, level, canEdit }: BannerProps) => {
   const { strings, activeLocale } = useLocalization();
   const labels = usePlotPrecisionLabels();
   const locale = activeLocale ?? undefined;
@@ -139,7 +144,9 @@ const PlotRecommendationBanner = ({ siteId, stratum, snapshot, level, canEdit }:
       {canEdit && reviewingObservationId === snapshot.observationId && recommendedVariability !== undefined && (
         <PlotRecommendationReview
           siteId={siteId}
+          settings={settings}
           recommendation={{ stratumId: stratum.id, observationId: snapshot.observationId }}
+          direction={isIncrease ? 'increase' : 'decrease'}
           stratumName={stratum.name}
           currentPlotCount={currentPlotCount}
           recommendedPlotCount={recommendation.recommendedPlotCount}
@@ -189,6 +196,7 @@ const PlotRecommendationBanners = ({
         siteId={siteId}
         stratum={stratum}
         snapshot={snapshot}
+        settings={currentData}
         level={monitoring?.mode === 'Precision Level' ? monitoring.plotPrecisionLevel : undefined}
         canEdit={canEdit}
       />

@@ -7,6 +7,7 @@ import { HttpResponse, http } from 'msw/http';
 
 import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import {
   type EventLogEntryPayload,
   type StratumPlotSelectionSettingsSubjectPayload,
@@ -28,6 +29,8 @@ import ObservationsSettingsMenu from '../ListView/ObservationsSettingsMenu';
 import PlotSettingsView from './PlotSettingsView';
 
 rstest.mock('src/features', () => ({ useFeatureEnabled: rstest.fn() }));
+const mixpanel = { track: rstest.fn() };
+rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
 
 const siteId = 7;
 const projectId = 9;
@@ -50,6 +53,8 @@ const renderFlow = (route = settingsPath, role: Organization['role'] = 'Contribu
   );
 
 beforeEach(() => {
+  mixpanel.track.mockClear();
+  mockGet('/api/v1/tracking/observations', { observations: [] });
   mockGet('/build-version.txt');
   mockGet(`/api/v1/tracking/t0/site/${siteId}/allSet`, { allSet: true });
   mockPost('/api/v1/events/list', { events: [] });
@@ -205,6 +210,10 @@ describe('Assigned Plot Settings', () => {
     expect(dialog.getByText(strings.WHY_PLOT_COUNT_MATTERS)).toBeVisible();
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
     expect(writes).toHaveLength(0);
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.MODAL_OPENED,
+      expect.objectContaining({ modal_name: 'plot_settings' })
+    );
   });
 
   it('saves the reviewed site-wide settings only after confirmation and allows retrying a failed save', async () => {
@@ -314,9 +323,34 @@ describe('Assigned Plot Settings', () => {
     expect(await review.findByText(strings.SOMETHING_WENT_WRONG)).toBeVisible();
     expect(failedWrites).toHaveLength(1);
     expect(screen.getByText('Last modified on 2026-10-21 by Clara')).toBeInTheDocument();
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.SAVE_FAILED,
+      expect.objectContaining({ entity_type: 'plot_settings' })
+    );
+    expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.FORM_VALIDATION_FAILED, expect.anything());
+    expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED, expect.anything());
 
-    const writes = captureRequests('put', settingsUrl, { defaultPlotPrecisionLevel: 'High' });
+    const invalidWrites = captureRequests('put', settingsUrl, {}, 400);
+    await user.click(review.getByRole('button', { name: strings.CONFIRM }));
+    await waitFor(() =>
+      expect(mixpanel.track).toHaveBeenCalledWith(
+        MIXPANEL_EVENTS.FORM_VALIDATION_FAILED,
+        expect.objectContaining({ form_name: 'plot_settings', error_count: 1 })
+      )
+    );
+    expect(invalidWrites).toHaveLength(1);
+    expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED, expect.anything());
+
+    const highMonitoring = { observationType: 'Monitoring', mode: 'Precision Level', plotPrecisionLevel: 'High' };
+    const writes = captureRequests('put', settingsUrl, {
+      defaultPlotPrecisionLevel: 'High',
+      strata: savedStrata.map((stratum) => ({
+        ...stratum,
+        settings: [{ ...highMonitoring, numPermanentPlots: 14, numTemporaryPlots: 4 }],
+      })),
+    });
     mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'High', strata: [] });
+    mockGet('/api/v1/tracking/observations', { observations: [{ state: 'InProgress' }] });
     mockPost('/api/v1/events/list', {
       events: [
         initialEvent,
@@ -331,6 +365,29 @@ describe('Assigned Plot Settings', () => {
     await user.click(review.getByRole('button', { name: strings.CONFIRM }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(await screen.findByText(strings.HIGH)).toBeInTheDocument();
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.MODAL_OPENED,
+      expect.objectContaining({ modal_name: 'plot_settings_confirmation' })
+    );
+    expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.MODAL_ABANDONED, expect.anything());
+    await waitFor(() =>
+      expect(mixpanel.track).toHaveBeenCalledWith(
+        MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED,
+        expect.objectContaining({
+          planting_site_id: siteId,
+          source: 'editor',
+          precision_level: 'High',
+          previous_precision_level: 'Medium',
+          strata_changed: 2,
+          custom_strata: 0,
+          direct_strata: 0,
+          plots_before: 14,
+          plots_after: 36,
+          levels_previewed: ['High'],
+          observation_in_progress: true,
+        })
+      )
+    );
     expect(await screen.findByText('Last modified on 2026-10-22 by Clara')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: strings.CHANGE_HISTORY }));
     expect(
@@ -461,7 +518,17 @@ describe('Assigned Plot Settings', () => {
         ],
       })),
     });
-    const writes = captureRequests('put', settingsUrl, {});
+    const monitoring = { observationType: 'Monitoring', mode: 'Precision Level' };
+    const writes = captureRequests('put', settingsUrl, {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: names.map((name, index) => ({
+        stratumId: index + 3,
+        name,
+        settings: [
+          { ...monitoring, plotPrecisionLevel: index === 0 ? 'High' : 'Medium', ...(index === 0 ? changed : current) },
+        ],
+      })),
+    });
     const { user } = renderFlow(settingsPath, 'Admin');
     await user.click(await screen.findByRole('radio', { name: strings.EDIT_PER_STRATUM }));
     const edited = within(screen.getByRole('row', { name: new RegExp(names[0]) }));
@@ -635,7 +702,10 @@ describe('Assigned Plot Settings', () => {
     mockGet(settingsUrl, { defaultPlotPrecisionLevel: 'Medium', strata: [{ ...base, settings: [saved, baseline] }] });
     const preview = { observationType: 'Monitoring', current, precisionLevels: [], proposed: current };
     mockPost(`${settingsUrl}/preview`, { strata: [{ ...base, settings: [preview] }] });
-    const writes = captureRequests('put', settingsUrl, {});
+    const writes = captureRequests('put', settingsUrl, {
+      defaultPlotPrecisionLevel: 'Medium',
+      strata: [{ ...base, settings: [{ ...saved, numTemporaryPlots: 0 }] }],
+    });
     const { user } = renderFlow(settingsPath, 'Owner');
     await user.click(await screen.findByRole('radio', { name: strings.EDIT_PER_STRATUM }));
     const row = within(screen.getByRole('row', { name: /Pond Conversion/ }));

@@ -1,4 +1,5 @@
 import { GetEmailNotificationSettingsResponsePayload } from 'src/queries/generated/emailNotificationSettings';
+import type { PlotSettingsResponsePayload } from 'src/queries/generated/plotSettings';
 import { ObservationType } from 'src/types/Observations';
 import { BoundarySource } from 'src/types/PlantingSite';
 import { User } from 'src/types/User';
@@ -38,6 +39,11 @@ export enum MIXPANEL_EVENTS {
   OBSERVATION_CALCULATIONS_VIEWED = 'Observation Calculations Viewed',
   OBSERVATION_TABLE_EXPORTED = 'Observation Table Exported',
   SPECIES_MERGED = 'Species Merged',
+  PLOT_SETTINGS_UPDATED = 'Plot Settings Updated',
+  PLOT_COUNT_RECOMMENDATION_VIEWED = 'Plot Count Recommendation Viewed',
+  PLOT_COUNT_RECOMMENDATION_DISMISSED = 'Plot Count Recommendation Dismissed',
+  PLOT_SETTINGS_HISTORY_VIEWED = 'Plot Settings History Viewed',
+  PLOT_SETTINGS_HELP_OPENED = 'Plot Settings Help Opened',
 
   // --- Organization & people ---
   ORGANIZATION_CREATED = 'Organization Created',
@@ -202,10 +208,41 @@ export type MixpanelUserProfile = {
 // accept any Record<string, unknown> — useful for legacy events and as a fallback
 // while a new event is being designed. When instrumenting a Phase 1 event for the
 // first time, add its shape to this map.
+type PlotPrecisionLevel = PlotSettingsResponsePayload['defaultPlotPrecisionLevel'];
+type PlotRecommendationProperties = {
+  planting_site_id: number;
+  stratum_id: number;
+  observation_id: number;
+  direction: 'increase' | 'decrease';
+  current_plots: number;
+  recommended_plots: number;
+  plots_measured: number;
+  location: 'site details' | 'observation results';
+};
+
 export type MixpanelEventPropertyMap = {
   [MIXPANEL_EVENTS.AUTO_CALCULATED_INDICATOR_REQUEST_CLICKED]: Omit<ReportEventContext, 'location'> & {
     partner_status?: 'partner' | 'non_partner';
   };
+  [MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED]: {
+    planting_site_id: number;
+    precision_level: PlotPrecisionLevel;
+    previous_precision_level: PlotPrecisionLevel;
+    strata_changed: number;
+    custom_strata: number;
+    direct_strata: number;
+    plots_before: number;
+    plots_after: number;
+    levels_previewed: PlotPrecisionLevel[];
+    observation_in_progress: boolean;
+  } & (
+    | { source: 'editor' }
+    | { source: 'recommendation'; direction: PlotRecommendationProperties['direction']; observation_id: number }
+  );
+  [MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_VIEWED]: PlotRecommendationProperties;
+  [MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_DISMISSED]: PlotRecommendationProperties;
+  [MIXPANEL_EVENTS.PLOT_SETTINGS_HISTORY_VIEWED]: { planting_site_id: number; entry_count: number };
+  [MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED]: { item: 'explanation' | 'knowledge base' };
   [MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED]: ReportEventContext;
   [MIXPANEL_EVENTS.INDICATOR_CREATED]: ReportEventContext;
   [MIXPANEL_EVENTS.INDICATOR_UPDATED]: ReportEventContext & {
