@@ -2,6 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 
 import {
   ProgressIndicator,
+  achievementsAsText,
   compareRefIds,
   getFunderVisibleIndicators,
   getIndicatorCumulativeValue,
@@ -11,8 +12,10 @@ import {
   reportExportPrefix,
   reportReviewDiffers,
   reportValuesDiffer,
+  textAsAchievements,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
+import { markdownLinks, markdownToSlate } from 'src/components/common/RichTextEditor/markdown';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
 import { ILocalizedStrings } from 'src/strings';
@@ -385,5 +388,129 @@ describe('reportValuesDiffer and reportReviewDiffers', () => {
   test('is false while the report has not loaded, since there is nothing to compare against', () => {
     expect(reportValuesDiffer(undefined, edited({ highlights: 'New highlights' }))).toBe(false);
     expect(reportReviewDiffers(undefined, edited({ highlights: 'New highlights' }))).toBe(false);
+  });
+});
+
+describe('achievements as one field', () => {
+  test('gives each achievement a bullet of its own', () => {
+    expect(achievementsAsText(['Nursery opened', '410 ha restored'])).toBe('- Nursery opened\n- 410 ha restored');
+  });
+
+  test('leaves an achievement already written as one block exactly as it is', () => {
+    expect(achievementsAsText(['Nursery opened in March.'])).toBe('Nursery opened in March.');
+  });
+
+  // a report written when each achievement was its own box can hold several paragraphs in one
+  test('keeps an achievement written over two paragraphs inside its own bullet', () => {
+    const text = achievementsAsText(['Opened the nursery.\n\nIt now holds 500 trays.', 'Restored 410 ha.']);
+
+    expect(text).toBe('- Opened the nursery.  \n  It now holds 500 trays.\n- Restored 410 ha.');
+    expect(markdownToSlate(text)).toHaveLength(1);
+    expect(markdownToSlate(text)[0].children).toHaveLength(2);
+  });
+
+  // a bullet holds prose; an achievement carrying a heading or a list of its own would take the
+  // whole list down with it, so it keeps its own place instead
+  test('leaves an achievement holding a heading at the top level', () => {
+    const text = achievementsAsText([
+      'Nursery opened.\n\n## Staff training\nTrained 12 volunteers.',
+      'Restored 410 ha.',
+    ]);
+
+    expect(text).toBe('Nursery opened.\n\n## Staff training\nTrained 12 volunteers.\n\n- Restored 410 ha.');
+    expect(markdownToSlate(text).map((block) => block.type)).toEqual([
+      'paragraph',
+      'heading-two',
+      'paragraph',
+      'bulleted-list',
+    ]);
+    expect(markdownToSlate(text).some((block) => block.raw)).toBe(false);
+  });
+
+  test('leaves an achievement holding a numbered list numbered', () => {
+    const text = achievementsAsText(['Nursery opened.\n\n1. First\n2. Second', 'Restored 410 ha.']);
+
+    expect(text).toContain('1. First\n2. Second');
+    expect(markdownToSlate(text).map((block) => block.type)).toEqual(['paragraph', 'numbered-list', 'bulleted-list']);
+  });
+
+  // an achievement is stored text, and only a link that would otherwise lead elsewhere is rewritten
+  test.each([
+    [
+      'a procedure that carries on counting',
+      'Linked to [notes][a].\n\n5. Inspect the seed beds\n6. Record findings\n\n[a]: https://example.com/notes',
+    ],
+    ['a list within a list', 'Linked to [notes][a].\n\n- one\n- two\n  - nested\n\n[a]: https://example.com/notes'],
+  ])('leaves %s as it was written', (_name, achievement) => {
+    const text = achievementsAsText([achievement, 'Restored 410 ha.']);
+
+    expect(text).toContain(achievement);
+  });
+
+  const addressesIn = (text: string): string[] => markdownLinks(text);
+
+  // Markdown reads a name the same however it is spaced, and finds one defined inside a quote
+  test.each([
+    [
+      'spaced differently',
+      'See [notes][field notes]\n\n[field notes]: https://one.example',
+      'See [notes][field  notes]\n\n[field  notes]: https://two.example',
+    ],
+    [
+      'defined inside a quote',
+      '> See [notes][a]\n>\n> [a]: https://one.example',
+      'See [notes][a]\n\n[a]: https://two.example',
+    ],
+  ])('keeps the links of achievements naming an address %s apart', (_name, first, second) => {
+    expect(addressesIn(achievementsAsText([first, second]))).toEqual(['https://one.example', 'https://two.example']);
+  });
+
+  // only the achievement that answers for the difference is written out; the rest are as they were
+  test('leaves an achievement that counts its steps where it started counting', () => {
+    const steps = 'Nursery check:\n\n5. Inspect the nursery\n6. Record findings';
+    const first = 'See [the notes][notes]\n\n[notes]: https://one.example/notes';
+
+    const text = achievementsAsText([first, 'See [the notes][notes]\n\n[notes]: https://two.example/notes', steps]);
+
+    expect(text).toContain(steps);
+    expect(text).toContain(first);
+    expect(addressesIn(text)).toEqual(['https://one.example/notes', 'https://two.example/notes']);
+  });
+
+  // [notes] with nothing naming it is text, and stays text next to an achievement that names it
+  test('leaves bracketed text that another achievement would answer as text', () => {
+    const text = achievementsAsText([
+      'See [checklist][check]. Recorded the [notes].\n\n[check]: https://one.example',
+      'See [notes][notes].\n\n[notes]: https://two.example',
+    ]);
+
+    expect(addressesIn(text)).toEqual(['https://one.example', 'https://two.example']);
+  });
+
+  // the field is one Markdown document, where the first definition of a reference answers them all
+  test("keeps each achievement's links pointing where they were written to", () => {
+    const text = achievementsAsText([
+      'See [docs][a]\n\n[a]: https://one.example',
+      'See [docs][a]\n\n[a]: https://two.example',
+    ]);
+
+    const urls = markdownToSlate(text)
+      .flatMap((block) => block.children)
+      .flatMap((node) => ('url' in node ? [node.url] : []));
+
+    expect(urls).toEqual(['https://one.example', 'https://two.example']);
+  });
+
+  test.each([
+    ['nothing at all', ''],
+    ['a bullet with no words', '-'],
+    ['a numbered item with no words', '1.'],
+    ['whitespace', '   \n  '],
+  ])('saves no achievements for %s', (_name, text) => {
+    expect(textAsAchievements(text)).toEqual([]);
+  });
+
+  test('saves the text as the one achievement it is', () => {
+    expect(textAsAchievements('- Nursery opened\n- 410 ha restored')).toEqual(['- Nursery opened\n- 410 ha restored']);
   });
 });

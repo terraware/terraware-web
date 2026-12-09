@@ -5,6 +5,7 @@ import { Button, Textfield } from '@terraware/web-components';
 
 import Link from 'src/components/common/Link';
 import Icon from 'src/components/common/icon/Icon';
+import { useFeatureEnabled } from 'src/features';
 import useBoolean from 'src/hooks/useBoolean';
 import { useReviewAcceleratorReportMutation } from 'src/queries/generated/acceleratorReports';
 import strings from 'src/strings';
@@ -14,6 +15,8 @@ import useSnackbar from 'src/utils/useSnackbar';
 import EditableReportBox from './EditableReportBox';
 import EmptyFieldPlaceholder from './EmptyFieldPlaceholder';
 import { ReportBoxProps } from './ReportBox';
+import ReportTextField from './ReportTextField';
+import { achievementsAsText, textAsAchievements } from './utils';
 
 const textAreaStyles = { textarea: { height: '120px' } };
 
@@ -81,8 +84,13 @@ const AchievementsBox = (props: ReportBoxProps) => {
   const snackbar = useSnackbar();
 
   const [reviewReport, reviewReportResponse] = useReviewAcceleratorReportMutation();
+  const richTextEnabled = useFeatureEnabled('Report Rich Text');
 
   const isEditing = useMemo(() => editing || internalEditing, [editing, internalEditing]);
+
+  const achievementsText = useMemo(() => achievementsAsText(achievements), [achievements]);
+
+  const onAchievementsTextChange = useCallback((text: string) => setAchievements(textAsAchievements(text)), []);
 
   const getNonEmptyAchievements = useCallback(() => {
     return achievements.filter((s) => !!s);
@@ -106,7 +114,7 @@ const AchievementsBox = (props: ReportBoxProps) => {
 
   // the editor opens with a row ready to fill in; a deleted row stays deleted
   useEffect(() => {
-    if (!isEditing) {
+    if (!isEditing || richTextEnabled) {
       firstRendered.current = false;
       return;
     }
@@ -118,7 +126,7 @@ const AchievementsBox = (props: ReportBoxProps) => {
         addRow();
       }
     }
-  }, [achievements.length, addRow, isEditing]);
+  }, [achievements.length, addRow, isEditing, richTextEnabled]);
 
   useEffect(() => {
     if (reviewReportResponse.isError) {
@@ -180,32 +188,49 @@ const AchievementsBox = (props: ReportBoxProps) => {
       onSave={onSave}
       isConsoleView={isConsoleView}
     >
-      {isEmpty ? (
+      {richTextEnabled ? (
         <Grid marginBottom={1} size={12}>
-          <EmptyFieldPlaceholder text={strings.NO_ACHIEVEMENTS_ADDED} />
+          {isEmpty && !isEditing ? (
+            <EmptyFieldPlaceholder text={strings.NO_ACHIEVEMENTS_ADDED} />
+          ) : (
+            <ReportTextField
+              editing={isEditing}
+              id='achievements'
+              onChange={onAchievementsTextChange}
+              value={achievementsText}
+            />
+          )}
         </Grid>
       ) : (
-        achievements.map((achievement, index) => (
-          <Achievement
-            achievement={achievement}
-            key={`achievement-${index}`}
-            index={index}
-            includeBorder={index < achievements.length - 1}
-            editing={isEditing}
-            onRemove={deleteAchievement(index)}
-            setAchievement={updateAchievement(index)}
-          />
-        ))
-      )}
-      {isEditing && (
-        <Button
-          onClick={addRow}
-          icon={'iconAdd'}
-          type='productive'
-          priority='ghost'
-          size='medium'
-          label={strings.EDITABLE_TABLE_ADD_ROW}
-        />
+        <>
+          {isEmpty ? (
+            <Grid marginBottom={1} size={12}>
+              <EmptyFieldPlaceholder text={strings.NO_ACHIEVEMENTS_ADDED} />
+            </Grid>
+          ) : (
+            achievements.map((achievement, index) => (
+              <Achievement
+                achievement={achievement}
+                key={`achievement-${index}`}
+                index={index}
+                includeBorder={index < achievements.length - 1}
+                editing={isEditing}
+                onRemove={deleteAchievement(index)}
+                setAchievement={updateAchievement(index)}
+              />
+            ))
+          )}
+          {isEditing && (
+            <Button
+              onClick={addRow}
+              icon={'iconAdd'}
+              type='productive'
+              priority='ghost'
+              size='medium'
+              label={strings.EDITABLE_TABLE_ADD_ROW}
+            />
+          )}
+        </>
       )}
     </EditableReportBox>
   );
