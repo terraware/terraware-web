@@ -13,24 +13,24 @@ import { useLocalization } from 'src/providers';
 export type IndicatorProgressSectionContentProps = {
   editing?: boolean;
   funderReportView?: boolean;
-  hideLifetimeProgress?: boolean;
   indicators: ProgressIndicator[];
   onChangeIndicator?: (indicator: ProgressIndicator, id: string, value: unknown) => void;
   printMode?: boolean;
   quarter?: 'Q1' | 'Q2' | 'Q3' | 'Q4';
   isConsoleView?: boolean;
+  showLifetimeProgress?: boolean;
   year?: number;
 };
 
 export const IndicatorProgressSectionContent = ({
   editing,
   funderReportView,
-  hideLifetimeProgress,
   indicators,
   onChangeIndicator,
   printMode,
   quarter,
   isConsoleView,
+  showLifetimeProgress,
   year,
 }: IndicatorProgressSectionContentProps): JSX.Element | null => {
   const theme = useTheme();
@@ -89,13 +89,13 @@ export const IndicatorProgressSectionContent = ({
         <IndicatorProgressRow
           editing={editing}
           funderReportView={funderReportView}
-          hideLifetimeProgress={hideLifetimeProgress}
           indicator={indicator}
           key={`${indicator.refId}-${index}`}
           onChange={(id, value) => onChangeIndicator?.(indicator, id, value)}
           printMode={printMode}
           quarter={quarter}
           isConsoleView={isConsoleView}
+          showLifetimeProgress={showLifetimeProgress}
           year={year}
         />
       ))}
@@ -106,10 +106,10 @@ export const IndicatorProgressSectionContent = ({
 export const ProjectIndicatorProgressSection = ({
   projectId,
   ...props
-}: Omit<IndicatorProgressSectionContentProps, 'hideLifetimeProgress'> & { projectId?: number }): JSX.Element => {
+}: Omit<IndicatorProgressSectionContentProps, 'showLifetimeProgress'> & { projectId?: number }): JSX.Element => {
   const { isLoading, yearByYear } = useReportTargetPlanning(props.indicators.length ? projectId : undefined);
 
-  return <IndicatorProgressSectionContent {...props} hideLifetimeProgress={isLoading || yearByYear} />;
+  return <IndicatorProgressSectionContent {...props} showLifetimeProgress={!isLoading && !yearByYear} />;
 };
 
 type IndicatorProgressSectionProps = {
