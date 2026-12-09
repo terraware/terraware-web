@@ -1,4 +1,5 @@
 import { describe, expect, test } from '@rstest/core';
+import { markdownLinks, markdownToSlate } from '@terraware/web-components';
 
 import {
   ProgressIndicator,
@@ -15,7 +16,6 @@ import {
   textAsAchievements,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
-import { markdownLinks, markdownToSlate } from 'src/components/common/RichTextEditor/markdown';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
 import { ILocalizedStrings } from 'src/strings';
