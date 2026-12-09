@@ -152,8 +152,9 @@ const StratumDetails = (): JSX.Element => {
   ];
 
   const latest = site?.strata?.find(({ id }) => id === stratumResult?.stratumId)?.latestObservationVariability;
-  if (canView && stratumResult && latest?.observationId === observationId) {
-    const variabilityStat = getVariabilityStat(latest, stratumResult.name, strings, activeLocale ?? undefined);
+  const variability = latest && (latest.observationId === observationId ? latest : stratumResult?.variability);
+  if (canView && stratumResult && variability) {
+    const variabilityStat = getVariabilityStat(variability, stratumResult.name, strings, activeLocale ?? undefined);
     if (variabilityStat) {
       items.push(variabilityStat);
     }

@@ -67,6 +67,17 @@ const observation: ObservationResultsPayload = {
       pending: false,
       species: [],
       substrata: [],
+      variability: snapshot,
+    },
+    {
+      name: 'Old East',
+      stratumId: 14,
+      areaHa: 1,
+      completedTime: '2026-02-01T12:00:00Z',
+      pending: false,
+      species: [],
+      substrata: [],
+      variability: { ...snapshot, measuredVariability: 11 },
     },
   ],
   type: 'Monitoring',
@@ -86,7 +97,12 @@ const mockResolution = (resolution: 'Accepted' | 'Dismissed') => {
   mockGet(SITE_URL, { site: buildPlantingSite({ strata: siteStrata }) });
 };
 
-const renderView = (role: 'Owner' | 'Contributor' = 'Owner', suffix = '', projectId?: number) => {
+const renderView = (
+  role: 'Owner' | 'Contributor' = 'Owner',
+  suffix = '',
+  projectId?: number,
+  results = observation
+) => {
   mockGet(SITE_URL, { site: buildPlantingSite({ strata, projectId }) });
   mockGet(`${SITE_URL}/plotSettings`, {
     strata: [
@@ -100,7 +116,7 @@ const renderView = (role: 'Owner' | 'Contributor' = 'Owner', suffix = '', projec
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/species', { species: [] });
-  mockGet('/api/v1/tracking/observations/34/results', { observation });
+  mockGet('/api/v1/tracking/observations/34/results', { observation: results });
   mockGet('/api/v1/tracking/t0/site/1/allSet', { allSet: true });
   return renderWithProviders(<PlantMonitoringView />, {
     organization: { selectedOrganization: buildOrganization({ role }) },
@@ -121,6 +137,7 @@ it('shows one summary of open recommendations from this observation and no resol
   expect(screen.queryByText(strings.VARIABILITY_PERCENT)).not.toBeInTheDocument();
   expect(screen.queryByText(measurement('12'))).not.toBeInTheDocument();
   expect(screen.queryByText(measurement('14'))).not.toBeInTheDocument();
+  expect(screen.queryByText(measurement('11'))).not.toBeInTheDocument();
   expect(screen.queryByText(measurement('18'))).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.ACCEPT })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.DISMISS })).not.toBeInTheDocument();
@@ -160,6 +177,7 @@ it('shows only the selected stratum and confirms the latest decrease using its s
     screen.getByText(strings.formatString(strings.WITH_ONLY_X_PLOTS_MEASURED, '3', 'North').toString())
   ).toBeVisible();
   expect(screen.queryByText(measurement('14'))).not.toBeInTheDocument();
+  expect(screen.queryByText(measurement('11'))).not.toBeInTheDocument();
   expect(screen.getByText(strings.VARIABILITY_PERCENT)).toBeInTheDocument();
   expect(screen.getByText('12%')).toBeInTheDocument();
   const sampleNote = strings.formatString(strings.WITH_ONLY_X_PLOTS_MEASURED, '3', 'Old North').toString();
@@ -205,6 +223,39 @@ it('dismisses the selected recommendation with the X and removes its entire bann
   expect(screen.queryByText(measurement('12'))).not.toBeInTheDocument();
 });
 
+it.each([undefined, 'Accepted', 'Dismissed'] as const)(
+  'shows only the superseded stratum variability stat with recommendation resolution %s',
+  async (resolution) => {
+    const results = {
+      ...observation,
+      strata: observation.strata.map((stratum) =>
+        stratum.stratumId === 14 && stratum.variability
+          ? {
+              ...stratum,
+              variability: { ...stratum.variability, recommendation: { ...snapshot.recommendation, resolution } },
+            }
+          : stratum
+      ),
+    };
+    const { user } = renderView('Owner', '/stratum/Old%20East', undefined, results);
+
+    expect(await screen.findByText(strings.VARIABILITY_PERCENT)).toBeInTheDocument();
+    expect(screen.getByText('11%')).toBeInTheDocument();
+    const note = strings.formatString(strings.WITH_ONLY_X_PLOTS_MEASURED, '3', 'Old East').toString();
+    expect(screen.queryByText(measurement('11'))).not.toBeInTheDocument();
+    await user.hover(screen.getByLabelText(`${measurement('11')} ${note}`));
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip).toHaveTextContent(measurement('11'));
+    expect(tooltip).toHaveTextContent(note);
+    expect(screen.queryByText('Accepted')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Plot Count Recommendation' })).not.toBeInTheDocument();
+    expect(screen.queryByText(measurement('18'))).not.toBeInTheDocument();
+    expect(screen.queryByText(/more variable|less variable/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: strings.ACCEPT })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: strings.DISMISS })).not.toBeInTheDocument();
+  }
+);
+
 it('hides recommendation banners for accelerator sites', async () => {
   const projectId = 4;
   mockGet(`/api/v1/projects/${projectId}`, { project: { id: projectId, phase: 'Phase 2 - Plan and Scale' } });
@@ -216,5 +267,6 @@ it('hides recommendation banners for accelerator sites', async () => {
   expect(
     screen.queryByText(strings.CLICK_A_STRATUM_BELOW_TO_ACCEPT_OR_DISMISS_RECOMMENDATIONS)
   ).not.toBeInTheDocument();
+  expect(screen.queryByText(measurement('11'))).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.ACCEPT })).not.toBeInTheDocument();
 });
