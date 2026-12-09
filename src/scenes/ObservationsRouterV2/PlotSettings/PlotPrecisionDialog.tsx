@@ -4,7 +4,9 @@ import { Box, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-components';
 
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload } from 'src/queries/generated/plantingSites';
 import {
@@ -79,6 +81,10 @@ const PlotPrecisionDialog = ({
 }: Props) => {
   const { activeLocale, strings } = useLocalization();
   const markSubmitted = useTrackModalAbandonment('plot_settings', true);
+  const trackEvent = useTrackEvent();
+  const trackExplanation = useCallback(() => {
+    trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED, { item: 'explanation' });
+  }, [trackEvent]);
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = {
@@ -401,7 +407,11 @@ const PlotPrecisionDialog = ({
                   </Typography>
                 </Box>
                 {selected && (
-                  <PlotSettingsDisclosure label={strings.HOW_IS_THIS_CALCULATED} padding={2}>
+                  <PlotSettingsDisclosure
+                    label={strings.HOW_IS_THIS_CALCULATED}
+                    onExpand={trackExplanation}
+                    padding={2}
+                  >
                     {preset &&
                     stratumId !== undefined &&
                     total !== undefined &&
