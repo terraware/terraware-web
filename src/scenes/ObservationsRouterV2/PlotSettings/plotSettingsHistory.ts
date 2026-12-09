@@ -19,6 +19,17 @@ type HistoryEntry = Omit<PlotSettingsEvent, 'action'> & {
   expectedPrecision?: FieldUpdatedActionPayload;
 };
 
+export const groupPlotSettingsSaves = (history: HistoryEntry[]): HistoryEntry[][] => {
+  const saves = new Map<string, HistoryEntry[]>();
+  for (const entry of history) {
+    const key = typeof entry.operationId === 'number' ? `operation:${entry.operationId}` : `event:${entry.eventId}`;
+    const save = saves.get(key) ?? [];
+    save.push(entry);
+    saves.set(key, save);
+  }
+  return [...saves.values()];
+};
+
 const isMonitoringUpdate = (entry: EventLogEntryPayload): entry is PlotSettingsEvent =>
   entry.subject.type === 'StratumPlotSelectionSettings' &&
   entry.subject.observationType === 'Monitoring' &&
