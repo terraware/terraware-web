@@ -7,7 +7,6 @@ import { Button, Icon, Message } from '@terraware/web-components';
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
-import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization, useOrganization } from 'src/providers';
 import {
   PlotSelectionSettingPayload,
@@ -182,16 +181,11 @@ const PlotSettingsView = () => {
     canView &&
     selectedOrganization?.id === site?.organizationId &&
     (selectedOrganization?.role === 'Admin' || selectedOrganization?.role === 'Owner');
-  const markSubmitted = useTrackModalAbandonment(
-    'plot_precision_edit',
-    canEdit && (!!activeEditor || hasChanges || !!stratumChanges?.length || (level !== undefined && !!siteChange))
-  );
   const finishSave = useCallback(() => {
-    markSubmitted();
     closeReview();
     discard();
     setHistoryRefreshVersion((version) => version + 1);
-  }, [closeReview, discard, markSubmitted]);
+  }, [closeReview, discard]);
 
   if (isLoading) {
     return <Page isLoading />;
