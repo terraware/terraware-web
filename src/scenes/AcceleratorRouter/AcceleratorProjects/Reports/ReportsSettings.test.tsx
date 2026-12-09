@@ -98,3 +98,58 @@ it('shows the clearer definition of an auto-calculated indicator once it is opte
   expect(await screen.findByText(strings.SEEDS_COLLECTED_DEFINITION)).toBeVisible();
   expect(screen.queryByText(serverDescription)).not.toBeInTheDocument();
 });
+
+describe('asking for an auto-calculated indicator', () => {
+  const PARTICIPANT_PROJECT_ID = 9;
+
+  const renderForestryView = ({ usabilityImprovements = true, participant = true } = {}) => {
+    const path = `/api/v1/indicators/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}`;
+
+    mockGet('/build-version.txt');
+    mockGet('/api/v1/users/me');
+    mockGet('/api/v1/users/me/preferences', {
+      preferences: { reportingUsabilityImprovements: usabilityImprovements },
+    });
+    mockGet(`/api/v1/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}`, {
+      project: { id: participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID, organizationId: 12 },
+    });
+    mockGet(`/api/v1/accelerator/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}/reports/configs`, {
+      configs: [],
+    });
+    for (const kind of ['project', 'common', 'autoCalculated']) {
+      mockGet(`${path}/${kind}`, { indicators: [] });
+    }
+
+    return renderWithProviders(
+      participant ? <ReportsSettings participantProjectId={PARTICIPANT_PROJECT_ID} /> : <ReportsSettings />,
+      {
+        route: `/accelerator/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}/reports`,
+        path: '/accelerator/projects/:projectId/*',
+      }
+    );
+  };
+
+  const requestLink = () => screen.queryByRole('link', { name: strings.REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR });
+
+  it('offers the feature request form in a tab of its own', async () => {
+    renderForestryView();
+
+    const link = await screen.findByRole('link', { name: strings.REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR });
+    expect(link).toHaveAttribute('href', '/help-support/feature-request');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('says nothing about it until the reporting improvements are opted into', async () => {
+    renderForestryView({ usabilityImprovements: false });
+
+    expect(await screen.findByText(strings.INDICATORS)).toBeVisible();
+    expect(requestLink()).not.toBeInTheDocument();
+  });
+
+  it('leaves it out of the accelerator console, which asks for indicators another way', async () => {
+    renderForestryView({ participant: false });
+
+    expect(await screen.findByRole('table')).toBeVisible();
+    expect(requestLink()).not.toBeInTheDocument();
+  });
+});

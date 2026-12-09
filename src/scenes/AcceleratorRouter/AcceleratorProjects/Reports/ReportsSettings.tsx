@@ -10,6 +10,8 @@ import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorR
 import Card from 'src/components/common/Card';
 import EditableTable from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
+import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import useBoolean from 'src/hooks/useBoolean';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
@@ -24,6 +26,7 @@ import {
   useListProjectSpecificIndicatorsQuery,
 } from 'src/queries/generated/indicators';
 import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
+import { getSupportRequestSubpath } from 'src/types/Support';
 
 import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
 import AddIndicatorModal from './AddIndicatorModal';
@@ -87,6 +90,7 @@ export default function ReportsSettings({
     participantDateOnly ??
     (!!(project || acceleratorProject) && !isReportingPartner(project?.phase ?? acceleratorProject?.phase));
   const isParticipant = participantProjectId !== undefined;
+  const canAskForIndicators = useFeatureEnabled('Reporting Usability Improvements');
   const projectId = participantProjectId ?? Number(pathParams.projectId);
   const trackEvent = useTrackEvent();
   const analytics = useReportEventContext(projectId, isParticipant);
@@ -590,6 +594,17 @@ export default function ReportsSettings({
             },
           }}
         />
+        {/* whoever has just looked for an indicator and not found it is the one who can ask for it */}
+        {isParticipant && canAskForIndicators && (
+          <Box display='flex' justifyContent='flex-end' marginTop={theme.spacing(2)}>
+            <Link
+              target='_blank'
+              to={APP_PATHS.HELP_SUPPORT_FORM.replace(':requestType', getSupportRequestSubpath('Feature Request'))}
+            >
+              {strings.REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR}
+            </Link>
+          </Box>
+        )}
       </Card>
     </>
   );
