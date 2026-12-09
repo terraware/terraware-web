@@ -19,6 +19,7 @@ import {
 import useDebounce from 'src/utils/useDebounce';
 
 import PlotPlacementWarning from './PlotPlacementWarning';
+import PlotSettingsDisclosure from './PlotSettingsDisclosure';
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
 const levels: PlotPrecisionLevel[] = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
@@ -395,30 +396,7 @@ const PlotPrecisionDialog = ({
                   </Typography>
                 </Box>
                 {selected && (
-                  <Box
-                    component='details'
-                    padding={2}
-                    paddingTop={0}
-                    sx={{ textAlign: 'start', '&[open] summary svg': { transform: 'rotate(180deg)' } }}
-                  >
-                    <Box
-                      component='summary'
-                      display='flex'
-                      alignItems='center'
-                      gap={0.5}
-                      width='fit-content'
-                      sx={{
-                        color: 'TwClrTxtSecondary',
-                        cursor: 'pointer',
-                        '&::-webkit-details-marker': { display: 'none' },
-                        'details[open] &': { marginBottom: 1 },
-                      }}
-                    >
-                      {strings.HOW_IS_THIS_CALCULATED}
-                      <Box component='span' aria-hidden='true' display='flex'>
-                        <Icon name='chevronDown' size='medium' fillColor='currentColor' />
-                      </Box>
-                    </Box>
+                  <PlotSettingsDisclosure label={strings.HOW_IS_THIS_CALCULATED} padding={2}>
                     {preset &&
                     stratumId !== undefined &&
                     total !== undefined &&
@@ -446,7 +424,7 @@ const PlotPrecisionDialog = ({
                           : strings.THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS}
                       </Typography>
                     )}
-                  </Box>
+                  </PlotSettingsDisclosure>
                 )}
                 {selected && option === 'Custom' && customInputs}
                 {selected && placementStrata && (

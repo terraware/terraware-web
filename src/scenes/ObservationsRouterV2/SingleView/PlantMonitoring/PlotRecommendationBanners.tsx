@@ -1,13 +1,14 @@
 import React, { useCallback, useState } from 'react';
 
-import { Box, Typography } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
-import { Button, Message } from '@terraware/web-components';
+import { Button, Icon, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload, StratumResponsePayload } from 'src/queries/generated/plantingSites';
 import { useDismissPlotCountRecommendationMutation, useGetPlotSettingsQuery } from 'src/queries/generated/plotSettings';
 import { PlotRecommendationReview } from 'src/scenes/ObservationsRouterV2/PlotSettings/PlotPrecisionReview';
+import PlotSettingsDisclosure from 'src/scenes/ObservationsRouterV2/PlotSettings/PlotSettingsDisclosure';
 import {
   PlotPrecisionLevel,
   usePlotPrecisionLabels,
@@ -79,71 +80,73 @@ const PlotRecommendationBanner = ({ siteId, stratum, snapshot, level, canEdit }:
           )
       : undefined;
 
+  if (!recommendation || currentPlotCount === undefined) {
+    return null;
+  }
+
   return (
     <>
       <Message
         type='page'
         priority='info'
-        title={stratum.name}
         body={
           <>
-            {variability && (
-              <Typography>
-                {strings.formatString(
-                  strings.MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,
-                  ...variability,
-                  sampleCount
-                )}
+            <Box alignItems='flex-start' display='flex' flexWrap='wrap' gap={1} marginBottom={1}>
+              <Typography component='h4' fontSize='16px' fontWeight={600} lineHeight='24px'>
+                {strings.PLOT_COUNT_RECOMMENDATION}
               </Typography>
-            )}
-            {snapshot.hasSmallSample && (
-              <Typography>
-                {strings.formatString(strings.WITH_ONLY_X_PLOTS_MEASURED, sampleCount, stratum.name)}
-              </Typography>
-            )}
-            {recommendationCopy && <Typography>{recommendationCopy}</Typography>}
-            {recommendationCopy && !isIncrease && estimatedPlotCountRange && (
-              <Typography>
-                {strings.formatString(
-                  strings.LIKELY_NEEDS_X_TO_Y_PLOTS_BEST_ESTIMATE_Z,
-                  estimatedPlotCountRange.low.toLocaleString(locale),
-                  estimatedPlotCountRange.high.toLocaleString(locale),
-                  estimatedPlotCountRange.best.toLocaleString(locale)
-                )}
-              </Typography>
-            )}
+              {canEdit && recommendedVariability !== undefined && (
+                <Box alignItems='center' display='flex' gap={1} marginInlineStart='auto'>
+                  <Button label={strings.ACCEPT} onClick={onAccept} disabled={isLoading} size='small' />
+                  <Tooltip title={strings.DISMISS}>
+                    <span>
+                      <IconButton aria-label={strings.DISMISS} onClick={onDismiss} disabled={isLoading} size='small'>
+                        <Icon name='close' size='medium' />
+                      </IconButton>
+                    </span>
+                  </Tooltip>
+                </Box>
+              )}
+            </Box>
+            <Typography marginBottom={1}>
+              {strings.formatString(
+                strings.BASED_ON_YOUR_LAST_OBSERVATION_WE_RECOMMEND_CHANGING_THE_PLOT_COUNT,
+                currentPlotCount.toLocaleString(locale),
+                recommendation.recommendedPlotCount.toLocaleString(locale)
+              )}
+            </Typography>
+            <PlotSettingsDisclosure label={strings.LEARN_MORE}>
+              {snapshot.hasSmallSample && (
+                <Typography>
+                  {strings.formatString(strings.WITH_ONLY_X_PLOTS_MEASURED, sampleCount, stratum.name)}
+                </Typography>
+              )}
+              {recommendationCopy && <Typography>{recommendationCopy}</Typography>}
+              {recommendationCopy && !isIncrease && estimatedPlotCountRange && (
+                <Typography>
+                  {strings.formatString(
+                    strings.LIKELY_NEEDS_X_TO_Y_PLOTS_BEST_ESTIMATE_Z,
+                    estimatedPlotCountRange.low.toLocaleString(locale),
+                    estimatedPlotCountRange.high.toLocaleString(locale),
+                    estimatedPlotCountRange.best.toLocaleString(locale)
+                  )}
+                </Typography>
+              )}
+            </PlotSettingsDisclosure>
           </>
         }
-        pageButtons={
-          recommendationCopy && canEdit
-            ? [
-                <Button key='accept' label={strings.ACCEPT} onClick={onAccept} disabled={isLoading} size='small' />,
-                <Button
-                  key='dismiss'
-                  label={strings.DISMISS}
-                  onClick={onDismiss}
-                  disabled={isLoading}
-                  priority='secondary'
-                />,
-              ]
-            : undefined
-        }
       />
-      {canEdit &&
-        reviewingObservationId === snapshot.observationId &&
-        recommendation &&
-        currentPlotCount !== undefined &&
-        recommendedVariability !== undefined && (
-          <PlotRecommendationReview
-            siteId={siteId}
-            recommendation={{ stratumId: stratum.id, observationId: snapshot.observationId }}
-            stratumName={stratum.name}
-            currentPlotCount={currentPlotCount}
-            recommendedPlotCount={recommendation.recommendedPlotCount}
-            variability={recommendedVariability}
-            onClose={onClose}
-          />
-        )}
+      {canEdit && reviewingObservationId === snapshot.observationId && recommendedVariability !== undefined && (
+        <PlotRecommendationReview
+          siteId={siteId}
+          recommendation={{ stratumId: stratum.id, observationId: snapshot.observationId }}
+          stratumName={stratum.name}
+          currentPlotCount={currentPlotCount}
+          recommendedPlotCount={recommendation.recommendedPlotCount}
+          variability={recommendedVariability}
+          onClose={onClose}
+        />
+      )}
     </>
   );
 };
@@ -157,20 +160,24 @@ const PlotRecommendationBanners = ({
   observationId: number;
   stratumId?: number;
 }) => {
+  const { activeLocale, strings } = useLocalization();
   const { site, canView, canEdit } = usePlotSettingsAccess(siteId);
   const strata = canView
     ? (site?.strata ?? []).filter(
         ({ id, latestObservationVariability }) =>
-          (stratumId === undefined || id === stratumId) && latestObservationVariability?.observationId === observationId
+          (stratumId === undefined || id === stratumId) &&
+          latestObservationVariability?.observationId === observationId &&
+          latestObservationVariability.recommendation &&
+          !latestObservationVariability.recommendation.resolution
       )
     : [];
-  const hasRecommendation = strata.some(
-    ({ latestObservationVariability }) => latestObservationVariability?.recommendation
+  const recommendationCount = strata.length;
+  const { currentData } = useGetPlotSettingsQuery(
+    stratumId !== undefined && recommendationCount > 0 ? siteId : skipToken
   );
-  const { currentData } = useGetPlotSettingsQuery(hasRecommendation ? siteId : skipToken);
-  const banners = strata.flatMap((stratum) => {
+  const banners = (stratumId === undefined ? [] : strata).flatMap((stratum) => {
     const snapshot = stratum.latestObservationVariability;
-    if (!snapshot || (snapshot.measuredVariability === undefined && !snapshot.hasSmallSample)) {
+    if (!snapshot?.recommendation || snapshot.configuredPlotCountAtCompletion === undefined) {
       return [];
     }
     const monitoring = currentData?.strata
@@ -187,9 +194,24 @@ const PlotRecommendationBanners = ({
       />
     );
   });
-  return banners.length ? (
+  const showSummary = stratumId === undefined && recommendationCount > 0;
+  return showSummary || banners.length ? (
     <Box display='flex' flexDirection='column' gap={1} marginBottom={1} width='100%'>
-      {banners}
+      {showSummary ? (
+        <Message
+          type='page'
+          priority='info'
+          title={strings
+            .formatString(
+              recommendationCount === 1 ? strings.X_PLOT_COUNT_RECOMMENDATION : strings.X_PLOT_COUNT_RECOMMENDATIONS,
+              recommendationCount.toLocaleString(activeLocale ?? undefined)
+            )
+            .toString()}
+          body={strings.CLICK_A_STRATUM_BELOW_TO_ACCEPT_OR_DISMISS_RECOMMENDATIONS}
+        />
+      ) : (
+        banners
+      )}
     </Box>
   ) : null;
 };

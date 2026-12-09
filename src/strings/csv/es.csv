@@ -264,6 +264,7 @@ BASED_ON_X_BATCH,Basado en {0} lote,919ed414
 BASED_ON_X_BATCHES,Basado en {0} lotes,8c41bee7
 BASED_ON_X_SEEDLING,Basado en {0} plántula,3bbdb932
 BASED_ON_X_SEEDLINGS,Basado en {0} plántulas,a1e372d3
+BASED_ON_YOUR_LAST_OBSERVATION_WE_RECOMMEND_CHANGING_THE_PLOT_COUNT,"Según su última observación, recomendamos realizar un cambio en la cantidad de parcelas de monitoreo por estrato para mantener el mismo nivel de precisión. Si acepta la recomendación, la cantidad de parcelas de monitoreo para este estrato cambiará de {0} a {1} en futuras observaciones. Si descarta la recomendación, se mantendrán los ajustes actuales de parcelas y esta sugerencia no volverá a mostrarse hasta que complete la próxima observación, pero la precisión podría ser menor.",020033b9
 BASELINE,Línea base,332af00e
 BASELINE_COMPLETED_X,Línea base completada: {0},58bb5e0e
 BASELINE_OVERDUE_X,Línea base vencida: {0},c1c91c3f
@@ -394,6 +395,7 @@ CITY,Ciudad,27557cbb
 CLAIMED,Reclamado,5813de3e
 CLEAR_ALL,Borrar todo,cecc853c
 CLEAR_ALL_FILTERS,Borrar todos los filtros,72298dbd
+CLICK_A_STRATUM_BELOW_TO_ACCEPT_OR_DISMISS_RECOMMENDATIONS,Haga clic en un estrato a continuación para aceptar o rechazar recomendaciones.,b4e1875d
 CLICK_UP,ClickUp,1ea256c3
 CLICK_UP_LINK,Enlace de ClickUp,787363a6
 CLIMATE,Clima,63ba44ee
@@ -1812,6 +1814,7 @@ PLOT_COMPLETED_TIME,Hora de finalización del lote,e615ae45
 PLOT_CONDITIONS,Condiciones de la parcela,2b615357
 PLOT_CORNER_PHOTOS,Fotos de las esquinas de la parcela,330ffad8
 PLOT_CORNER_PHOTOS_CANNOT_BE_DELETED,No se pueden eliminar las fotos de las esquinas de la parcela,f2f48bb3
+PLOT_COUNT_RECOMMENDATION,Recomendación de cantidad de parcelas,0a4c1f12
 PLOT_COUNT_UNAVAILABLE,Cantidad de parcelas no disponible,5c90e904
 PLOT_DEAD_PLANTS_TOOLTIP,Plantas muertas es el número de plantas observadas registradas como muertas.,7d7e8860
 PLOT_DESCRIPTION,Descripción de la parcela,67e5afa5
@@ -3127,6 +3130,8 @@ X_OVERDUE_Y,{0} (vencido el {1}),11c7edeb
 X_PER_HA,{0}/ha,0fe29eac
 X_PLANTS,{0} plantas,8cb7c65d
 X_PLOT,{0} parcela,69151ad1
+X_PLOT_COUNT_RECOMMENDATION,{0} recomendación de cantidad de parcelas,348145e7
+X_PLOT_COUNT_RECOMMENDATIONS,{0} recomendaciones de cantidad de parcelas,06567e4f
 X_PLOT_SETTINGS_CHANGED,Configuración de parcela {0} cambiada,ea97fba3
 X_PLOTS,{0} parcelas,af2dd663
 X_PRECISION_CHANGED_FROM_TO,Precisión de {0} cambiada de {1} a {2},2cf7ce37
