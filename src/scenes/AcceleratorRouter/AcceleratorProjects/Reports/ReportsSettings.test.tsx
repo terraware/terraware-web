@@ -16,7 +16,7 @@ rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
 const PROJECT_ID = 7;
 const indicatorsPath = `/api/v1/indicators/projects/${PROJECT_ID}`;
 const configsPath = `/api/v1/accelerator/projects/${PROJECT_ID}/reports/configs`;
-const metadata = { category: 'Climate', level: 'Outcome', classId: 'Lifetime Cumulative', precision: 2 };
+const metadata = { active: true, category: 'Climate', level: 'Outcome', classId: 'Lifetime Cumulative', precision: 2 };
 
 it('shows the common indicators seeded by the first reporting configuration', async () => {
   mockGet('/build-version.txt');
@@ -97,4 +97,59 @@ it('shows the clearer definition of an auto-calculated indicator once it is opte
 
   expect(await screen.findByText(strings.SEEDS_COLLECTED_DEFINITION)).toBeVisible();
   expect(screen.queryByText(serverDescription)).not.toBeInTheDocument();
+});
+
+describe('inactive indicators', () => {
+  const renderIndicators = (common: Record<string, unknown>[], usabilityImprovements = true) => {
+    mockGet('/build-version.txt');
+    mockGet('/api/v1/users/me');
+    mockGet('/api/v1/users/me/preferences', {
+      preferences: { reportingUsabilityImprovements: usabilityImprovements },
+    });
+    mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, organizationId: 12 } });
+    mockGet(configsPath, { configs: [] });
+    mockGet(`${indicatorsPath}/project`, { indicators: [] });
+    mockGet(`${indicatorsPath}/autoCalculated`, { indicators: [] });
+    mockGet(`${indicatorsPath}/common`, { indicators: common });
+
+    return renderWithProviders(<ReportsSettings />, {
+      route: `/accelerator/projects/${PROJECT_ID}/reports`,
+      path: '/accelerator/projects/:projectId/*',
+    });
+  };
+
+  // this table is where indicators are looked after, so the ones out of use are part of the picture
+  it('shows them until they are hidden', async () => {
+    const { user } = renderIndicators([
+      { ...metadata, id: 1, name: 'Seeds Collected' },
+      { ...metadata, active: false, id: 2, name: 'Retired indicator' },
+    ]);
+
+    expect(await screen.findByText('Retired indicator')).toBeVisible();
+
+    await user.click(screen.getByRole('checkbox', { name: strings.SHOW_INACTIVE_INDICATORS }));
+
+    await waitFor(() => expect(screen.queryByText('Retired indicator')).not.toBeInTheDocument());
+    expect(screen.getByText('Seeds Collected')).toBeVisible();
+  });
+
+  it('says nothing about them when every indicator is in use', async () => {
+    renderIndicators([{ ...metadata, id: 1, name: 'Seeds Collected' }]);
+
+    expect(await screen.findByText('Seeds Collected')).toBeVisible();
+    expect(screen.queryByRole('checkbox', { name: strings.SHOW_INACTIVE_INDICATORS })).not.toBeInTheDocument();
+  });
+
+  it('offers nothing to hide them until the reporting improvements are opted into', async () => {
+    renderIndicators(
+      [
+        { ...metadata, id: 1, name: 'Seeds Collected' },
+        { ...metadata, active: false, id: 2, name: 'Retired indicator' },
+      ],
+      false
+    );
+
+    expect(await screen.findByText('Retired indicator')).toBeVisible();
+    expect(screen.queryByRole('checkbox', { name: strings.SHOW_INACTIVE_INDICATORS })).not.toBeInTheDocument();
+  });
 });

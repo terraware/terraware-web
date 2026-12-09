@@ -2,7 +2,14 @@ import React, { type JSX, type ReactNode, useCallback, useEffect, useMemo, useRe
 import { useParams } from 'react-router';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
-import { Badge, Button, EditableTableCellContext, EditableTableColumn, Textfield } from '@terraware/web-components';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  EditableTableCellContext,
+  EditableTableColumn,
+  Textfield,
+} from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
@@ -10,6 +17,7 @@ import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorR
 import Card from 'src/components/common/Card';
 import EditableTable from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
+import { useFeatureEnabled } from 'src/features';
 import useBoolean from 'src/hooks/useBoolean';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
@@ -226,6 +234,21 @@ export default function ReportsSettings({
 
     return [...autoRows, ...commonRows, ...projectRows];
   }, [projectIndicators, commonIndicators, autoCalculatedIndicators, autoCalculatedDefinition, strings.TW_DATA]);
+
+  const canHideInactiveIndicators = useFeatureEnabled('Reporting Usability Improvements');
+
+  // inactive indicators are part of what this table is for, so they are shown until asked otherwise
+  const [showInactiveIndicators, setShowInactiveIndicators] = useState(true);
+
+  const hasInactiveIndicators = useMemo(() => allIndicatorRows.some((row) => !row.active), [allIndicatorRows]);
+
+  const indicatorRows = useMemo(
+    () =>
+      showInactiveIndicators || !canHideInactiveIndicators
+        ? allIndicatorRows
+        : allIndicatorRows.filter((row) => row.active),
+    [allIndicatorRows, canHideInactiveIndicators, showInactiveIndicators]
+  );
 
   const onClickIndicatorRow = useCallback(
     (row: IndicatorRow) => {
@@ -549,11 +572,22 @@ export default function ReportsSettings({
             <Button icon='plus' label={strings.ADD_INDICATOR} onClick={openAddIndicatorModal} priority='secondary' />
           </Box>
         )}
+        {canHideInactiveIndicators && hasInactiveIndicators && (
+          <Box marginBottom={theme.spacing(2)}>
+            <Checkbox
+              id='showInactiveIndicators'
+              label={strings.SHOW_INACTIVE_INDICATORS}
+              name='showInactiveIndicators'
+              onChange={setShowInactiveIndicators}
+              value={showInactiveIndicators}
+            />
+          </Box>
+        )}
         <EditableTable
           supportsV2
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
           columns={visibleIndicatorColumns}
-          data={allIndicatorRows}
+          data={indicatorRows}
           enableEditing={false}
           enableSorting={true}
           enableGlobalFilter={true}
