@@ -4,8 +4,8 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { Autocomplete, Button, DropdownItem } from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 import { isKeyHotkey } from 'is-hotkey';
-import { BaseEditor, Descendant, Element as SlateElement, Transforms, createEditor } from 'slate';
-import { Editable, ReactEditor, Slate, withReact } from 'slate-react';
+import { Descendant, Transforms, createEditor } from 'slate';
+import { Editable, Slate, withReact } from 'slate-react';
 
 import strings from 'src/strings';
 import { Section, VariableWithValues } from 'src/types/documentProducer/Variable';
@@ -16,7 +16,7 @@ import TextChunk from './TextChunk';
 import TextVariable from './TextVariable';
 import { editorValueFromVariableValue, variableValueFromEditorValue } from './helpers';
 
-// Required type definitions for slatejs (https://docs.slatejs.org/concepts/12-typescript):
+// Slate's node types for this editor; they are declared to Slate itself in src/types/slate.ts.
 export type CustomElement = {
   type?: 'text' | 'variable';
   children: CustomText[];
@@ -25,13 +25,6 @@ export type CustomElement = {
   reference?: boolean;
 };
 export type CustomText = { text: string };
-declare module 'slate' {
-  interface CustomTypes {
-    Editor: BaseEditor & ReactEditor;
-    Element: CustomElement;
-    Text: CustomText;
-  }
-}
 
 type EditableSectionEditProps = {
   section: Section;
@@ -78,7 +71,7 @@ const SectionEdit = ({
     (value: Descendant[]) => {
       const newVariableValues: VariableValueValue[] = [];
       value.forEach((v) => {
-        const children = (v as SlateElement).children;
+        const children = (v as CustomElement).children;
         if (children.length === 1 && children[0].text === '') {
           newVariableValues.push({
             id: -1,
