@@ -36,10 +36,12 @@ it('exports only checked published content with funder attribution and the proje
       {
         name: 'Trees Planted',
         category: 'Climate',
-        classId: 'Not Cumulative',
+        classId: 'Lifetime Cumulative',
         level: 'Output',
         precision: 0,
         progressNotes: 'North plot update',
+        endOfProjectTarget: 200,
+        value: 50,
       },
       {
         name: 'Trees Planted',
@@ -57,6 +59,7 @@ it('exports only checked published content with funder attribution and the proje
     reportId: 3,
     startDate: '2026-01-01',
     endDate: '2026-03-31',
+    targetPlanningMethod: 'Year by Year',
   };
   mockGet('/api/v1/funder/reports/projects/2', { reports: [report] });
   mockGet('/api/v1/projects/2', {
@@ -64,12 +67,14 @@ it('exports only checked published content with funder attribution and the proje
   });
   const funder = buildFunderUser();
   mockGet('/api/v1/users/me', { user: funder });
-  mockGet('/api/v1/users/me/preferences', { preferences: {} });
+  mockGet('/api/v1/users/me/preferences', { preferences: { yearByYearReportTargetSettings: true } });
   const { user, store } = renderWithProviders(<FunderReportTabV2 selectedProjectId={2} />, {
     currentUser: { user: funder },
   });
 
   await screen.findByText('Published highlights');
+  expect(screen.getByText(strings.LIFETIME_CUMULATIVE)).toBeVisible();
+  await waitFor(() => expect(screen.queryByText(strings.LIFETIME)).not.toBeInTheDocument());
   await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
   await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
   expect(screen.queryByRole('checkbox', { name: strings.STATUS })).not.toBeInTheDocument();
@@ -131,4 +136,25 @@ it('exports only checked published content with funder attribution and the proje
   });
   expect(csv).toContain('South plot update');
   expect(csv).not.toContain('North plot update');
+
+  const events = new EventTarget();
+  const preview = document.implementation.createHTMLDocument();
+  Object.defineProperty(preview, 'fonts', { value: { ready: Promise.resolve() } });
+  const print = rs.fn();
+  const open = rs.spyOn(window, 'open').mockReturnValue({
+    addEventListener: events.addEventListener.bind(events),
+    close: () => events.dispatchEvent(new Event('beforeunload')),
+    document: preview,
+    print,
+    requestAnimationFrame: window.requestAnimationFrame.bind(window),
+  } as unknown as Window);
+  try {
+    await user.click(northPlot);
+    await user.click(screen.getByRole('button', { name: strings.PRINT_REPORT }));
+    await waitFor(() => expect(print).toHaveBeenCalled());
+    expect(within(preview.body).getByText(strings.LIFETIME_CUMULATIVE)).toBeTruthy();
+    expect(within(preview.body).queryByText(strings.LIFETIME)).toBeNull();
+  } finally {
+    open.mockRestore();
+  }
 });

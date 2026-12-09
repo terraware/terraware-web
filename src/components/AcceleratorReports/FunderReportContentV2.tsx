@@ -12,7 +12,6 @@ import { ProjectHealthBarContent } from 'src/components/AcceleratorReports/Proje
 import QuarterlyHighlightsBox from 'src/components/AcceleratorReports/QuarterlyHighlightsBox';
 import { ProgressIndicator } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
-import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
 import { isAcceleratorReport } from 'src/types/AcceleratorReport';
@@ -36,7 +35,7 @@ const FunderReportContentV2 = ({
   report,
 }: FunderReportContentV2Props): JSX.Element => {
   const theme = useTheme();
-  const { isAcceleratorRoute } = useAcceleratorConsole();
+  const isWorkingReport = isAcceleratorReport(report);
 
   // the highlights box holds its own copy of the text, so it is remounted when the report changes
   const reportKey = useMemo(
@@ -55,7 +54,8 @@ const FunderReportContentV2 = ({
       <ProjectIndicatorProgressSection
         funderReportView
         indicators={indicators}
-        projectId={isAcceleratorRoute ? report?.projectId : undefined}
+        projectId={isWorkingReport ? report.projectId : undefined}
+        publishedMethod={isWorkingReport ? undefined : report?.targetPlanningMethod}
         quarter={report?.quarter}
         year={report?.startDate ? Number(report.startDate.split('-')[0]) : undefined}
       />

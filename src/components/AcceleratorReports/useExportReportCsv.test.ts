@@ -58,6 +58,7 @@ const publishedReport: PublishedReportPayload = {
   quarter: 'Q2',
   reportId: 7,
   startDate: '2026-04-01',
+  targetPlanningMethod: 'End Date',
 };
 
 const indicator = (overrides: Partial<ProgressIndicator> = {}): ProgressIndicator => ({

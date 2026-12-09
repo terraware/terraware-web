@@ -9,6 +9,7 @@ import { ProgressIndicator, getProgressIndicators } from 'src/components/Acceler
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization } from 'src/providers';
+import { ReportTargetPlanningMethod } from 'src/queries/generated/acceleratorReports';
 
 export type IndicatorProgressSectionContentProps = {
   editing?: boolean;
@@ -105,9 +106,16 @@ export const IndicatorProgressSectionContent = ({
 
 export const ProjectIndicatorProgressSection = ({
   projectId,
+  publishedMethod,
   ...props
-}: Omit<IndicatorProgressSectionContentProps, 'hideLifetimeProgress'> & { projectId?: number }): JSX.Element => {
-  const { isLoading, yearByYear } = useReportTargetPlanning(props.indicators.length ? projectId : undefined);
+}: Omit<IndicatorProgressSectionContentProps, 'hideLifetimeProgress'> & {
+  projectId?: number;
+  publishedMethod?: ReportTargetPlanningMethod;
+}): JSX.Element => {
+  const { isLoading, yearByYear } = useReportTargetPlanning(
+    props.indicators.length ? projectId : undefined,
+    publishedMethod
+  );
 
   return <IndicatorProgressSectionContent {...props} hideLifetimeProgress={isLoading || yearByYear} />;
 };
