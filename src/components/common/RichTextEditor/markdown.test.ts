@@ -7,6 +7,63 @@ const roundTrip = (markdown: string): string => slateToMarkdown(markdownToSlate(
 
 const paragraph = (...children: RichTextBlock['children']): RichTextBlock => ({ type: 'paragraph', children });
 
+describe('round trips', () => {
+  test('keeps a plain sentence', () => {
+    expect(roundTrip('A plain sentence.')).toBe('A plain sentence.');
+  });
+
+  test('keeps bold', () => {
+    expect(roundTrip('Some **bold** words.')).toBe('Some **bold** words.');
+  });
+
+  test('keeps italic', () => {
+    expect(roundTrip('Some *italic* words.')).toBe('Some *italic* words.');
+  });
+
+  test('keeps underline, which has no Markdown syntax of its own', () => {
+    expect(roundTrip('Some <u>underlined</u> words.')).toBe('Some <u>underlined</u> words.');
+  });
+
+  test('keeps all three marks on one run', () => {
+    expect(roundTrip('A ***bold italic*** and <u>under</u> mix.')).toBe('A ***bold italic*** and <u>under</u> mix.');
+  });
+
+  test('keeps a link', () => {
+    expect(roundTrip('See [the docs](https://example.com/docs) now.')).toBe(
+      'See [the docs](https://example.com/docs) now.'
+    );
+  });
+
+  test.each([['# Heading one'], ['## Heading two'], ['### Heading three'], ['#### Heading four']])(
+    'keeps %s',
+    (markdown: string) => {
+      expect(roundTrip(markdown)).toBe(markdown);
+    }
+  );
+
+  test('keeps a bulleted list', () => {
+    expect(roundTrip('- one\n- two\n- three')).toBe('- one\n- two\n- three');
+  });
+
+  test('keeps a numbered list', () => {
+    expect(roundTrip('1. one\n2. two\n3. three')).toBe('1. one\n2. two\n3. three');
+  });
+
+  test('keeps a single newline inside a paragraph', () => {
+    expect(roundTrip('first line\nsecond line')).toBe('first line\nsecond line');
+  });
+
+  test('keeps several blocks together', () => {
+    const markdown = '# Title\n\nA paragraph.\n\n- a\n- b\n\nAnother paragraph.';
+    expect(roundTrip(markdown)).toBe(markdown);
+  });
+
+  test('keeps text that is already escaped', () => {
+    const markdown = 'star \\* under \\_ bracket \\[ close \\] tick \\` slash \\\\';
+    expect(roundTrip(markdown)).toBe(markdown);
+  });
+});
+
 describe('markdownToSlate', () => {
   test('gives one empty paragraph for an empty string', () => {
     expect(markdownToSlate('')).toEqual([paragraph({ text: '' })]);
@@ -195,19 +252,26 @@ describe('slateToMarkdown', () => {
   });
 });
 
-describe('empty list items', () => {
-  test('writes an item with nothing in it as its marker alone', () => {
-    expect(
-      slateToMarkdown([
-        {
-          type: 'numbered-list',
-          children: [
-            { type: 'list-item', children: [{ text: '' }] },
-            { type: 'list-item', children: [{ text: 'Record losses' }] },
-          ],
-        },
-      ])
-    ).toBe('1.\n2. Record losses');
+describe('stored text a save must keep', () => {
+  test.each([
+    ['a hard break written with two spaces', 'Planted: 410 ha  \nSurvival: 92%'],
+    ['a hard break written with a backslash', 'Planted: 410 ha\\\nSurvival: 92%'],
+    ['inline code, backticks and all', 'Use `&amp;` for an ampersand.'],
+    ['a list whose item holds a heading', '- ### Budget\n  Approved'],
+    [
+      'a list whose item holds a second paragraph',
+      '1. Inspect seedlings\n\n   Check the roots first.\n2. Record losses',
+    ],
+    ['a list whose item holds a paragraph after a nested list', '- First\n  - Second\n\n  Third'],
+    ['a list with an item written empty', '1.\n2. Record losses'],
+  ])('leaves %s exactly as it was', (_name, markdown) => {
+    expect(roundTrip(markdown)).toBe(markdown);
+    expect(roundTrip(roundTrip(markdown))).toBe(markdown);
+  });
+
+  // the nesting goes, since the editor has one level of list, but nothing may change places
+  test('brings the items of a nested list up into the list around them', () => {
+    expect(roundTrip('- outer\n  - inner')).toBe('- outer\n- inner');
   });
 });
 
@@ -223,5 +287,89 @@ describe('text that would read as Markdown', () => {
     expect(serialize(text)).toBe(expected);
     // the escape has to survive a save of its own, or a backslash piles up on every one
     expect(roundTrip(expected)).toBe(expected);
+  });
+});
+
+describe('deliberately lossy round trips', () => {
+  test('normalizes a literal < to an escaped \\< so author text cannot become raw HTML', () => {
+    expect(roundTrip('a < b and 3 > 2')).toBe('a \\< b and 3 \\> 2');
+  });
+
+  test('normalizes a typed HTML tag to escaped text rather than letting it through', () => {
+    expect(roundTrip('a <span>span</span> b')).toBe('a \\<span\\>span\\</span\\> b');
+  });
+
+  test('collapses a level five heading to heading-four', () => {
+    expect(markdownToSlate('##### Heading five')[0].type).toBe('heading-four');
+    expect(roundTrip('##### Heading five')).toBe('#### Heading five');
+  });
+
+  test('collapses a level six heading to heading-four', () => {
+    expect(markdownToSlate('###### Heading six')[0].type).toBe('heading-four');
+    expect(roundTrip('###### Heading six')).toBe('#### Heading six');
+  });
+
+  test('normalizes a numbered list that does not start at 1', () => {
+    expect(roundTrip('3. one\n4. two')).toBe('1. one\n2. two');
+  });
+
+  test('normalizes markers outside a link to markers inside it', () => {
+    expect(roundTrip('**[linked](https://example.com)**')).toBe('[**linked**](https://example.com)');
+  });
+
+  test('normalizes literal markdown specials to their escaped form', () => {
+    expect(roundTrip('star * under _ bracket [ close ] tick ` slash \\')).toBe(
+      'star \\* under \\_ bracket \\[ close \\] tick \\` slash \\\\'
+    );
+  });
+
+  test('normalizes a link title away', () => {
+    expect(roundTrip('[x](https://example.com "title")')).toBe('[x](https://example.com)');
+  });
+
+  test('normalizes a bare URL to an explicit link', () => {
+    expect(roundTrip('visit https://example.com now')).toBe('visit [https://example.com](https://example.com) now');
+  });
+
+  test('normalizes a run of blank lines to one blank line', () => {
+    expect(roundTrip('one\n\n\n\ntwo')).toBe('one\n\ntwo');
+  });
+});
+
+describe('content the editor has no block for', () => {
+  test.each([
+    ['a table', '| a | b |\n| --- | --- |\n| 1 | 2 |'],
+    ['a blockquote', '> quoted text'],
+    ['a fenced code block', '```js\nconst x = 1;\n```'],
+    ['an image', '![alt text](https://example.com/i.png)'],
+    ['a horizontal rule', 'a\n\n---\n\nb'],
+  ])('keeps %s as it was written', (_name, markdown) => {
+    expect(roundTrip(markdown)).toBe(markdown);
+    expect(roundTrip(roundTrip(markdown))).toBe(markdown);
+  });
+
+  test('keeps the text of a table in a block of its own', () => {
+    const table = '| a | b |\n| --- | --- |\n| 1 | 2 |';
+    expect(markdownToSlate(table)).toEqual([{ type: 'paragraph', raw: true, children: [{ text: table }] }]);
+  });
+
+  // stored markup is the one thing that doesn't come back as it was: it is text, and stays text
+  test('turns a stored HTML tag into the text of the tag', () => {
+    expect(roundTrip('<div onclick="alert(1)">hi</div>')).toBe('\\<div onclick="alert(1)"\\>hi\\</div\\>');
+  });
+});
+
+describe('stability across repeated saves', () => {
+  test.each([
+    ['a < b'],
+    ['> quoted text'],
+    ['##### Heading five'],
+    ['star * under _ bracket [ close ] tick ` slash \\'],
+    ['**[linked](https://example.com)**'],
+    ['| a | b |\n| --- | --- |\n| 1 | 2 |'],
+    ['# Title\n\nA paragraph.\n\n- a\n- b\n\nAnother paragraph.'],
+  ])('a second pass over %j changes nothing more', (markdown: string) => {
+    const once = roundTrip(markdown);
+    expect(roundTrip(once)).toBe(once);
   });
 });
