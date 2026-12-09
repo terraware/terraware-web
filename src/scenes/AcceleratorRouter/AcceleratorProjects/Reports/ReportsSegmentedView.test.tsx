@@ -9,6 +9,7 @@ import {
   buildAcceleratorAdmin,
   buildAcceleratorReport,
   buildReportIndicator,
+  buildUser,
   mockGet,
   renderWithProviders,
 } from 'src/test-utils';
@@ -20,6 +21,38 @@ import ReportsSegmentedView from './ReportsSegmentedView';
 const { track } = rs.hoisted(() => ({ track: rs.fn() }));
 rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
 rs.mock('src/utils/downloadZipFile', () => ({ default: rs.fn().mockResolvedValue(undefined) }));
+
+it.each([true, false])('offers report setup only when the viewer can edit settings (%s)', async (canEdit) => {
+  mockGet('/build-version.txt');
+  mockGet('/api/v1/users/me');
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
+  mockGet('/api/v1/projects/2', { project: { id: 2, organizationId: 14, name: 'Nursery' } });
+  mockGet('/api/v1/accelerator/projects/2/reports', { reports: [] });
+  mockGet('/api/v1/accelerator/projects/2/reports/configs', { configs: [] });
+
+  const { user } = renderWithProviders(
+    <AcceleratorProjectContext.Provider
+      value={{ crumbs: [], projectId: 2, project: { id: 2, organizationId: 14, name: 'Nursery' }, reload: rs.fn() }}
+    >
+      <ReportsSegmentedView />
+    </AcceleratorProjectContext.Provider>,
+    {
+      currentUser: { user: canEdit ? buildAcceleratorAdmin() : buildUser({ globalRoles: ['Read Only'] }) },
+      route: '/accelerator/projects/2/reports',
+      path: '/accelerator/projects/:projectId/reports',
+    }
+  );
+
+  expect(await screen.findByText(strings.THIS_PROJECT_HAS_NO_REPORTS)).toBeVisible();
+  expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+  const setup = { name: strings.REPORTS_SETUP_CTA };
+  if (canEdit) {
+    await user.click(screen.getByRole('button', setup));
+    expect(await screen.findByRole('dialog', { name: strings.EDIT_SETTINGS })).toBeVisible();
+  } else {
+    expect(screen.queryByRole('button', setup)).not.toBeInTheDocument();
+  }
+});
 
 it('selects and exports only checked report sections with Console attribution', async () => {
   rs.stubGlobal(
@@ -42,6 +75,9 @@ it('selects and exports only checked report sections with Console attribution', 
   mockGet('/api/v1/users/me/preferences');
   mockGet('/api/v1/projects/2', { project: { id: 2, organizationId: 14, name: 'Nursery' } });
   mockGet('/api/v1/accelerator/projects/2/reports', { reports: [report] });
+  mockGet('/api/v1/accelerator/projects/2/reports/configs', {
+    configs: [{ configId: 1, projectId: 2, reportingStartDate: '2026-01-01', reportingEndDate: '2026-12-31' }],
+  });
   mockGet('/api/v1/accelerator/reports/3', { report });
   mockGet('/api/v1/funder/reports/projects/2', { reports: [] });
 
