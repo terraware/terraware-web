@@ -2,6 +2,7 @@ import { APIRequestContext, expect } from '@playwright/test';
 
 import type {
   AcceleratorReportPayload,
+  GetAcceleratorReportResponsePayload,
   ListAcceleratorReportConfigResponsePayload,
   ListAcceleratorReportsResponsePayload,
   ReportReviewPayload,
@@ -75,6 +76,33 @@ export const approveReportWithContent = async (
     data: { review: { ...content, status: 'Approved' } satisfies ReportReviewPayload },
   });
   await expectOk(reviewResponse, `Approving report ${report.id}`);
+};
+
+/**
+ * Puts a report back where a test can submit it again, and says which state that is. A report that
+ * has been submitted never returns to "Not Submitted": the server moves it only between submitted
+ * statuses. So a rerun starts from "Needs Update" rather than failing on the approval the run
+ * before it left behind, and its content is carried over untouched.
+ */
+export const makeReportSubmittable = async (
+  request: APIRequestContext,
+  projectId: number,
+  report: Report
+): Promise<'Needs Update' | 'Not Submitted'> => {
+  if (report.status === 'Not Submitted' || report.status === 'Needs Update') {
+    return report.status;
+  }
+
+  const reportResponse = await request.get(`${reportsUrl(projectId)}/${report.id}`);
+  await expectOk(reportResponse, `Reading report ${report.id}`);
+  const { report: stored } = (await reportResponse.json()) as GetAcceleratorReportResponsePayload;
+
+  const reviewResponse = await request.post(`${reportsUrl(projectId)}/${report.id}/review`, {
+    data: { review: { ...stored, status: 'Needs Update' } satisfies ReportReviewPayload },
+  });
+  await expectOk(reviewResponse, `Returning report ${report.id} for update`);
+
+  return 'Needs Update';
 };
 
 export const publishReport = async (request: APIRequestContext, projectId: number, reportId: number) => {
