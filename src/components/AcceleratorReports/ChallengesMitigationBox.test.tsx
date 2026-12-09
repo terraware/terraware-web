@@ -71,6 +71,25 @@ describe('challenges as a table', () => {
     expect(rowsOf(screen.getByRole('table'))).toHaveLength(1);
   });
 
+  // emptying a row must not pull the row below it into the field being typed in
+  it('leaves an emptied row where it was, with the rows under it unmoved', async () => {
+    const { user } = renderBox({
+      challenges: [
+        { challenge: RAINS, mitigationPlan: DRAINAGE },
+        { challenge: 'Cattle got in', mitigationPlan: 'Mend the fence' },
+      ],
+    });
+
+    const rows = rowsOf(screen.getByRole('table'));
+    await user.clear(within(rows[0]).getByDisplayValue(RAINS));
+    await user.clear(within(rows[0]).getByDisplayValue(DRAINAGE));
+
+    const afterwards = rowsOf(screen.getByRole('table'));
+    expect(afterwards).toHaveLength(3);
+    expect(within(afterwards[0]).getByPlaceholderText(strings.DESCRIBE_A_CHALLENGE)).toHaveValue('');
+    expect(within(afterwards[1]).getByDisplayValue('Cattle got in')).toBeVisible();
+  });
+
   it('shows only the rows that were filled in while the report is read', async () => {
     renderBox({ challenges: [{ challenge: RAINS, mitigationPlan: DRAINAGE }], editing: false });
 

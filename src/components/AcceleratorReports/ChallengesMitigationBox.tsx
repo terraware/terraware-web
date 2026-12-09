@@ -368,26 +368,26 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
       return nonEmptyChallenges;
     }
 
-    const filledIn = challengeMitigations.filter((row) => !isEmptyRow(row));
+    // A row stays where the author put it, even once they have emptied it: taking it away under
+    // them would hand the next row's text to the field they are typing in. Emptied rows are left
+    // out of what the report is told, and of what it saves.
+    const last = challengeMitigations[challengeMitigations.length - 1];
 
-    return [...filledIn, { challenge: '', mitigationPlan: '' }];
+    return last === undefined || !isEmptyRow(last)
+      ? [...challengeMitigations, { challenge: '', mitigationPlan: '' }]
+      : challengeMitigations;
   }, [challengeMitigations, isEditing, nonEmptyChallenges]);
 
   const setTableRow = useCallback(
     (index: number, row: ChallengeMitigation) =>
-      setChallengeMitigations((rows) => {
-        const filledIn = rows.filter((existing) => !isEmptyRow(existing));
-
-        return index < filledIn.length
-          ? filledIn.map((existing, i) => (i === index ? row : existing))
-          : [...filledIn, row];
-      }),
+      setChallengeMitigations((rows) =>
+        index < rows.length ? rows.map((existing, i) => (i === index ? row : existing)) : [...rows, row]
+      ),
     []
   );
 
   const removeTableRow = useCallback(
-    (index: number) =>
-      setChallengeMitigations((rows) => rows.filter((row) => !isEmptyRow(row)).filter((_, i) => i !== index)),
+    (index: number) => setChallengeMitigations((rows) => rows.filter((_, i) => i !== index)),
     []
   );
 
