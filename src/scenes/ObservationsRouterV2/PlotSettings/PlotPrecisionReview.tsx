@@ -228,7 +228,7 @@ export const PlotRecommendationReview = ({
   const { strings, activeLocale } = useLocalization();
   const locale = activeLocale ?? undefined;
   const snackbar = useSnackbar();
-  const markSubmitted = useTrackModalAbandonment('plot_precision_edit', true);
+  const markSubmitted = useTrackModalAbandonment('plot_settings_confirmation', true);
   const [accept, { isLoading }] = useAcceptPlotCountRecommendationMutation();
   const confirm = useCallback(() => {
     void accept({ id: siteId, resolvePlotCountRecommendationRequestPayload: recommendation })
