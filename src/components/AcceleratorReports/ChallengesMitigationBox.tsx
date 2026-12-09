@@ -1,11 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { Box, Grid, Typography, useTheme } from '@mui/material';
+import {
+  Box,
+  Grid,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+  useTheme,
+} from '@mui/material';
 import { Button, Textfield } from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
 import Link from 'src/components/common/Link';
 import Icon from 'src/components/common/icon/Icon';
+import { useFeatureEnabled } from 'src/features';
 import useBoolean from 'src/hooks/useBoolean';
 import { useReviewAcceleratorReportMutation } from 'src/queries/generated/acceleratorReports';
 import strings from 'src/strings';
@@ -123,6 +135,107 @@ const ChallengeMitigationPlan = ({
   );
 };
 
+/** A row holds a challenge and the plan that answers it; one without the other cannot be saved. */
+const isIncomplete = (row: ChallengeMitigation): boolean => !!row.challenge !== !!row.mitigationPlan;
+
+const isEmptyRow = (row: ChallengeMitigation): boolean => !row.challenge && !row.mitigationPlan;
+
+const ChallengeMitigationTable = ({
+  editing,
+  funderReportView,
+  onRemove,
+  rows,
+  setRow,
+  showErrors,
+}: {
+  editing: boolean;
+  funderReportView?: boolean;
+  onRemove: (index: number) => void;
+  rows: ChallengeMitigation[];
+  setRow: (index: number, row: ChallengeMitigation) => void;
+  showErrors: boolean;
+}) => {
+  const theme = useTheme();
+
+  const divider = `1px solid ${theme.palette.TwClrBrdrTertiary}`;
+
+  // a cell of the table is the field, so the field brings no edges of its own to draw inside it
+  const cellStyle = {
+    borderRight: divider,
+    verticalAlign: 'top',
+    '& .textfield-value:not(.textfield-value--error)': {
+      backgroundColor: 'transparent',
+      border: 'none',
+      borderRadius: 0,
+      '&:hover, &:active': { border: 'none' },
+    },
+  };
+
+  const cellText = (index: number, row: ChallengeMitigation, field: 'challenge' | 'mitigationPlan') => (
+    <Textfield
+      display={!editing}
+      errorText={showErrors && isIncomplete(row) && !row[field] ? strings.CHALLENGE_AND_MITIGATION_REQUIRED : undefined}
+      id={`${field}-${index}`}
+      label={''}
+      markdown
+      onChange={(value) => setRow(index, { ...row, [field]: value as string })}
+      placeholder={field === 'challenge' ? strings.DESCRIBE_A_CHALLENGE : strings.HOW_ARE_YOU_ADDRESSING_IT}
+      preserveNewlines
+      styles={textAreaStyles}
+      type='textarea'
+      value={row[field]}
+    />
+  );
+
+  return (
+    <TableContainer
+      sx={{
+        border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        borderRadius: theme.spacing(1),
+        width: '100%',
+      }}
+    >
+      <Table>
+        <TableHead sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}>
+          <TableRow>
+            <TableCell sx={{ borderRight: divider }} width='50%'>
+              <Typography fontSize={funderReportView ? '20px' : '16px'} fontWeight={600}>
+                {strings.CHALLENGE}
+              </Typography>
+            </TableCell>
+            <TableCell sx={{ borderRight: editing ? divider : undefined }} width='50%'>
+              <Typography fontSize={funderReportView ? '20px' : '16px'} fontWeight={600}>
+                {strings.MITIGATION_PLAN}
+              </Typography>
+            </TableCell>
+            {editing && <TableCell width='56px' />}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((row, index) => (
+            <TableRow key={`challenge-mitigation-${index}`}>
+              <TableCell sx={cellStyle}>{cellText(index, row, 'challenge')}</TableCell>
+              <TableCell sx={{ ...cellStyle, borderRight: editing ? divider : undefined }}>
+                {cellText(index, row, 'mitigationPlan')}
+              </TableCell>
+              {editing && (
+                <TableCell sx={{ verticalAlign: 'top' }}>
+                  {/* the row waiting to be filled in has nothing to take away */}
+                  {index < rows.length - 1 && (
+                    <Link onClick={() => onRemove(index)}>
+                      <Icon name='iconTrashCan' size='medium' />
+                    </Link>
+                  )}
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+};
+
 const ChallengesMitigationBox = (props: ReportBoxProps) => {
   const {
     report,
@@ -141,6 +254,7 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
   const [validateFields, setValidateFields] = useState<boolean>(false);
   const [reviewReport, reviewReportResponse] = useReviewAcceleratorReportMutation();
   const snackbar = useSnackbar();
+  const asTable = useFeatureEnabled('Reporting Usability Improvements');
 
   const isEditing = useMemo(() => editing || internalEditing, [editing, internalEditing]);
 
@@ -245,6 +359,38 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
 
   const isEmpty = (isEditing ? challengeMitigations : nonEmptyChallenges).length === 0;
 
+  /**
+   * The rows the table shows. Being edited it always ends in an empty row to fill in, and typing in
+   * that one leaves another empty row below it, so the table is never full and asks for no button.
+   */
+  const tableRows = useMemo(() => {
+    if (!isEditing) {
+      return nonEmptyChallenges;
+    }
+
+    const filledIn = challengeMitigations.filter((row) => !isEmptyRow(row));
+
+    return [...filledIn, { challenge: '', mitigationPlan: '' }];
+  }, [challengeMitigations, isEditing, nonEmptyChallenges]);
+
+  const setTableRow = useCallback(
+    (index: number, row: ChallengeMitigation) =>
+      setChallengeMitigations((rows) => {
+        const filledIn = rows.filter((existing) => !isEmptyRow(existing));
+
+        return index < filledIn.length
+          ? filledIn.map((existing, i) => (i === index ? row : existing))
+          : [...filledIn, row];
+      }),
+    []
+  );
+
+  const removeTableRow = useCallback(
+    (index: number) =>
+      setChallengeMitigations((rows) => rows.filter((row) => !isEmptyRow(row)).filter((_, i) => i !== index)),
+    []
+  );
+
   return (
     <EditableReportBox
       anchorId='challenges'
@@ -258,51 +404,70 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
       onSave={onSave}
       isConsoleView={isConsoleView}
     >
-      {!isEmpty && (
-        <Box width={'100%'}>
-          <Grid container marginBottom={1}>
-            <Grid size={6}>
-              <Typography fontWeight={600} fontSize={funderReportView ? '20px' : '16px'}>
-                {strings.CHALLENGE}
-              </Typography>
-            </Grid>
-            <Grid size={6}>
-              <Typography fontWeight={600} fontSize={funderReportView ? '20px' : '16px'}>
-                {strings.MITIGATION_PLAN}
-              </Typography>
-            </Grid>
-          </Grid>
-        </Box>
-      )}
-      {isEmpty ? (
-        <Grid marginBottom={1} size={12}>
-          <EmptyFieldPlaceholder text={strings.NO_CHALLENGES_AND_MITIGATION_PLANS_ADDED} />
-        </Grid>
-      ) : (
-        challengeMitigations?.map((challenge, index) => (
-          <ChallengeMitigationPlan
-            challengeMitigation={challenge}
-            key={`challenge-mitigation-${index}`}
-            index={index}
-            includeBorder={index < challengeMitigations.length - 1}
+      {asTable ? (
+        isEditing || !isEmpty ? (
+          <ChallengeMitigationTable
             editing={isEditing}
-            onRemove={deleteChallenge(index)}
-            setChallengeMitigation={updateChallenge(index)}
-            validateFields={validateFields}
             funderReportView={funderReportView}
-            validate={validate}
+            onRemove={removeTableRow}
+            rows={tableRows}
+            setRow={setTableRow}
+            showErrors={validateFields || !!validate}
           />
-        ))
-      )}
-      {isEditing && (
-        <Button
-          onClick={addRow}
-          icon={'iconAdd'}
-          type='productive'
-          priority='ghost'
-          size='medium'
-          label={strings.EDITABLE_TABLE_ADD_ROW}
-        />
+        ) : (
+          <Grid marginBottom={1} size={12}>
+            <EmptyFieldPlaceholder text={strings.NO_CHALLENGES_AND_MITIGATION_PLANS_ADDED} />
+          </Grid>
+        )
+      ) : (
+        <>
+          {!isEmpty && (
+            <Box width={'100%'}>
+              <Grid container marginBottom={1}>
+                <Grid size={6}>
+                  <Typography fontWeight={600} fontSize={funderReportView ? '20px' : '16px'}>
+                    {strings.CHALLENGE}
+                  </Typography>
+                </Grid>
+                <Grid size={6}>
+                  <Typography fontWeight={600} fontSize={funderReportView ? '20px' : '16px'}>
+                    {strings.MITIGATION_PLAN}
+                  </Typography>
+                </Grid>
+              </Grid>
+            </Box>
+          )}
+          {isEmpty ? (
+            <Grid marginBottom={1} size={12}>
+              <EmptyFieldPlaceholder text={strings.NO_CHALLENGES_AND_MITIGATION_PLANS_ADDED} />
+            </Grid>
+          ) : (
+            challengeMitigations?.map((challenge, index) => (
+              <ChallengeMitigationPlan
+                challengeMitigation={challenge}
+                key={`challenge-mitigation-${index}`}
+                index={index}
+                includeBorder={index < challengeMitigations.length - 1}
+                editing={isEditing}
+                onRemove={deleteChallenge(index)}
+                setChallengeMitigation={updateChallenge(index)}
+                validateFields={validateFields}
+                funderReportView={funderReportView}
+                validate={validate}
+              />
+            ))
+          )}
+          {isEditing && (
+            <Button
+              onClick={addRow}
+              icon={'iconAdd'}
+              type='productive'
+              priority='ghost'
+              size='medium'
+              label={strings.EDITABLE_TABLE_ADD_ROW}
+            />
+          )}
+        </>
       )}
     </EditableReportBox>
   );

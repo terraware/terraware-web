@@ -355,6 +355,7 @@ CATEGORY,Categoría,d73c5b12
 CATEGORY_TOOLTIP,"El área que mide este indicador: Objetivos del Proyecto, Clima, Comunidad o Biodiversidad.",743f02fe
 CERTIFICATION,Certificación,706b15e5
 CHALLENGE,Reto,9a52c197
+CHALLENGE_AND_MITIGATION_REQUIRED,"Agregue tanto un desafío como un plan de mitigación, o elimine la fila.",54b8a3af
 CHALLENGES,Retos y contratiempos,5fec3082
 CHALLENGES_AND_MITIGATION_PLAN,Desafíos y plan de mitigación,697f773f
 CHALLENGES_AND_MITIGATION_PLAN_TOOLTIP,Problemas que afectaron su proyecto este trimestre y las acciones que está tomando para cada uno.,841d5b42
@@ -604,6 +605,7 @@ DENSITY,Densidad,3890fcd7
 DENSITY_COMFORTABLE,Densidad: cómoda,a7f1b4ca
 DENSITY_COMPACT,Densidad: compacta,cab2e914
 DENSITY_ROOMY,Densidad: amplia,bb240ade
+DESCRIBE_A_CHALLENGE,Describa un desafío...,2f382ec0
 DESCRIBE_ORGANIZATION_TYPE_DETAILS,Describa su organización,b502c88a
 DESCRIPTION_KNOWLEDGE_BASE,Aprenda a utilizar Terraware y encuentre respuestas a sus preguntas sobre las funciones de Terraware.,e04d81cb
 DESCRIPTION_KNOWLEDGE_BASE_WITH_LINK,Aprenda cómo usar Terraware y encuentre respuestas a sus preguntas sobre las funciones de Terraware en {0}.,a7644709
@@ -990,6 +992,7 @@ HIGHLIGHTS,Destacados,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un breve resumen de los acontecimientos más importantes de este trimestre.,a5d37f54
 HISTORY,Historial,fe7205b3
 HOME,Inicio,8e2553bd
+HOW_ARE_YOU_ADDRESSING_IT,¿Cómo lo está abordando?,78931ba5
 HOW_IS_THIS_CALCULATED,¿Cómo se calcula esto?,f171d3fd
 HOW_TO_RECORD_A_GREAT_VIDEO,Cómo grabar un excelente video:,1602c046
 HUBSPOT,HubSpot,94ba94f4
