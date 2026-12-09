@@ -18,10 +18,16 @@ import TextField from 'src/components/common/Textfield/Textfield';
 import { useFeatureEnabled } from 'src/features';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
-import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
+import {
+  MIXPANEL_EVENTS,
+  ReportEventContext,
+  ReportExportEventContext,
+  TargetPlanningMethodAnalytics,
+} from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   ExistingAcceleratorReportConfigPayload,
+  ReportTargetPlanningMethod,
   useCreateAcceleratorReportConfigMutation,
   useListAcceleratorReportsQuery,
   useUpdateProjectAcceleratorReportConfigMutation,
@@ -42,7 +48,13 @@ type EditSettingsProps = {
   config?: ExistingAcceleratorReportConfigPayload;
   dateOnly?: boolean;
   onClose: () => void;
+  partnerStatus?: ReportExportEventContext['partner_status'];
   projectId: number;
+};
+
+const analyticsPlanningMethod: Record<ReportTargetPlanningMethod, TargetPlanningMethodAnalytics> = {
+  'End Date': 'plan_to_end_date',
+  'Year by Year': 'plan_year_by_year',
 };
 
 export default function EditSettings({
@@ -50,6 +62,7 @@ export default function EditSettings({
   config,
   dateOnly,
   onClose,
+  partnerStatus,
   projectId,
 }: EditSettingsProps): JSX.Element {
   const { strings } = useLocalization();
@@ -123,6 +136,17 @@ export default function EditSettings({
       if (analytics && changedFields.length) {
         trackEvent(MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED, { ...analytics, changed_fields: changedFields });
       }
+      const previousMethod = config ? (config.targetPlanningMethod ?? 'End Date') : undefined;
+      const savedMethod = payload.targetPlanningMethod ?? 'End Date';
+      if (analytics && previousMethod !== savedMethod) {
+        trackEvent(MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED, {
+          ...analytics,
+          new_method: analyticsPlanningMethod[savedMethod],
+          previous_method: previousMethod ? analyticsPlanningMethod[previousMethod] : 'none',
+          has_end_date: Boolean(payload.reportingEndDate),
+          partner_status: partnerStatus,
+        });
+      }
       onClose();
     }
   }, [
@@ -133,6 +157,7 @@ export default function EditSettings({
     logframeUrl,
     markSubmitted,
     onClose,
+    partnerStatus,
     projectId,
     reportingEndDate,
     reportingStartDate,
