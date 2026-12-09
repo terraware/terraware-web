@@ -1210,6 +1210,7 @@ LIKELY_INTERMEDIATE_SHORT_LIVED,Probablemente Intermedio - Corta duración,e4a3a
 LIKELY_ORTHODOX,Posiblemente ortodoxa,ba5566d5
 LIKELY_RECALCITRANT,Posiblemente recalcitrante,46d96515
 LINK,Enlace,ec1ef684
+LINK_TEXT,Texto del enlace,94e31c2e
 LINK_TO_PLOT_OBSERVATION_DETAILS,Enlace a los detalles de observación de la parcela,413c1f2b
 LINK_TO_SUPPORTING_DOCUMENTS,Enlace a documento(s) de respaldo,03411fdd
 LIST,Lista,f7fa295c
@@ -2040,6 +2041,7 @@ REMOVE_FUNDER,Eliminar financiador,7b12dac0
 REMOVE_FUNDER_MODAL_TEXT,"¿Seguro que quiere eliminar a {0}? Si los elimina, ya no podrán acceder a los datos de esta entidad de financiación.",9260da6d
 REMOVE_FUNDERS,Eliminar financiadores,79056524
 REMOVE_FUNDERS_MODAL_TEXT,"¿Estás seguro de que quieres eliminar a estos financiadores? Al eliminarlos, ya no tendrán acceso a los datos de esta entidad financiadora.",39e7bdae
+REMOVE_LINK,Eliminar enlace,d391d886
 REMOVE_ONLY_ONE_ORG_AT_A_TIME,Solo puede eliminarse a sí mismo de una organización a la vez.,26b664ad
 REMOVE_PEOPLE,Eliminar personas,7fa1c6ab
 REMOVE_PEOPLE_DESC,"¿Estás seguro de que quieres eliminar a estas personas? Al eliminarlas, ya no tendrán acceso a los datos de tu organización.",687d00b0
@@ -2931,6 +2933,7 @@ UPLOAD_SITE_BOUNDARY_ERROR_UNSUPPORTED_FORMAT,"Este tipo de archivo no es compat
 UPLOAD_SITE_BOUNDARY_HELP_LINK,"Cómo exportar un límite desde Google Earth, QGIS o ArcGIS",3c5e592d
 UPLOAD_SPATIAL_FILES,Subir archivo(s) espacial(es),953e770a
 UPLOAD_VIDEO_DESCRIPTION_FORMATS,"Busque o arrastre y suelte un video (MP4, MOV)",02b875b2
+URL,URL,3177226e
 USD_PER_HECTARE,${0} por ha,d8525ed1
 USE_OBSERVATION_DATA,Usar datos de observación,37c30404
 USE_OBSERVATION_DATA_TOOLTIP,Seleccione de la lista de todas las Observaciones completadas que incluyan datos t0 para la parcela.,1919d6a5
