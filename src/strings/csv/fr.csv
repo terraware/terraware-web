@@ -1199,6 +1199,7 @@ LIKELY_INTERMEDIATE,Probablement intermédiaire,3dfbb044
 LIKELY_INTERMEDIATE_COOL_TEMPERATURE_SENSITIVE,Probablement intermédiaire  -  Sensible aux températures fraîches,a26422ae
 LIKELY_INTERMEDIATE_PARTIAL_DESICCATION_TOLERANT,Probablement intermédiaire  -  Tolérance partielle à la dessiccation,6ccf052e
 LIKELY_INTERMEDIATE_SHORT_LIVED,Probablement intermédiaire  -  Courte durée de vie,e4a3ab22
+LIKELY_NEEDS_X_TO_Y_PLOTS_BEST_ESTIMATE_Z,Il faudra probablement entre {0} et {1} parcelles ; notre meilleure estimation est {2}.,3194bbea
 LIKELY_ORTHODOX,Probablement orthodoxe,ba5566d5
 LIKELY_RECALCITRANT,Probablement récalcitrant,46d96515
 LINK_TO_PLOT_OBSERVATION_DETAILS,Lien vers les détails de l'observation de la parcelle,413c1f2b
@@ -1287,6 +1288,7 @@ MATCH_SPECIES_MODAL_DESCRIPTION,"Sélectionnez les correspondances pour les esp�
 MATCH_UNRECOGNIZED_SPECIES,Associez les espèces non reconnues,e8523786
 MEASURE_MY_SITE_BEFORE_PLANTING,Mesurer mon site avant la plantation,c4c0c233
 MEASURED_VARIABILITY_CV,Variabilité mesurée (CV),da8e1836
+MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Variabilité mesurée : {0} % (probablement entre {1} % et {2} %, à partir de {3} parcelles)",60fba335
 MEASUREMENT_TIME,Heure de mesure,002a568f
 MEDIA_MIX,Mix média,699d2d86
 MEDIUM,Moyen,3435a804
@@ -3049,6 +3051,7 @@ WHY_PLOT_COUNT_MATTERS,Pourquoi le nombre de parcelles est important.,ac23062d
 WHY_VARIABILITY_MATTERS,Pourquoi la variabilité est importante.,7282c879
 WILD_IN_SITU,Sauvage (sur place),cf764f76
 WILD_IN_SITU_DESCRIPTION,Plantes qui se trouvent naturellement dans des zones sauvages et qui n'ont pas été plantées par l'homme.,9b5b2102
+WITH_ONLY_X_PLOTS_MEASURED,"Avec seulement {0} parcelles mesurées, cette observation ne nous renseigne pas beaucoup sur la variabilité de {1}.",7dec986a
 WITHDRAW,Retirer,3aeae714
 WITHDRAW_ACCESSION_AWAITING_CHECK_IN,Cette accession n'est pas disponible pour le retrait tant qu'elle n'a pas été enregistrée.,2f4b6d44
 WITHDRAW_ACCESSION_NO_QUANTITY,Cette accession n'est pas disponible pour le retrait car elle n'a aucune quantité.,168cc8bc
@@ -3111,6 +3114,10 @@ X_HA,{0} ha,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha dans la superficie totale de plantation,586af003
 X_HECTARES,{0} hectares,6f24cf52
 X_HECTARES_HA,{0} Hectares (ha),e2af9d30
+X_IS_LESS_VARIABLE_AT_CURRENT_PRECISION,"Votre dernière observation a révélé que {0} est moins variable que prévu ({1} %, probablement entre {2} % et {3} %). Même à l’extrémité supérieure de cette plage, {4} parcelles suffiraient pour atteindre vos paramètres de précision actuels, contre {5} auparavant.",37bfb3fb
+X_IS_LESS_VARIABLE_THAN_WE_ASSUMED,"Votre dernière observation a révélé que {0} est moins variable que prévu ({1} %, probablement entre {2} % et {3} %). Même à l’extrémité supérieure de cette plage, {4} parcelles offriraient une précision de {6}, contre {5} auparavant.",b323362a
+X_IS_MORE_VARIABLE_AT_CURRENT_PRECISION,"Votre dernière observation a révélé que {0} est plus variable que prévu ({1} %, probablement entre {2} % et {3} %). Avec vos paramètres de précision actuels, il faudra probablement entre {4} et {5} parcelles ; notre meilleure estimation est {6}, contre {7} auparavant.",301bd753
+X_IS_MORE_VARIABLE_THAN_WE_ASSUMED,"Votre dernière observation a révélé que {0} est plus variable que prévu ({1} %, probablement entre {2} % et {3} %). À {8}, il faudra probablement entre {4} et {5} parcelles ; notre meilleure estimation est {6}, contre {7} auparavant.",b36cc6c8
 X_LEFT,{0} restants,d5d2cf6b
 X_OF_YEAR_CUMULATIVE_TARGET,{0} de l'objectif cumulatif annuel,6658988a
 X_OF_YEAR_TARGET,{0} de l'objectif annuel,c57dbf7a
