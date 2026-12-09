@@ -233,6 +233,7 @@ const WithdrawalCustomPurposeSelector = ({
             : undefined
         }
         filterOptions={filterOptions}
+        isEqual={() => false}
         open={open}
         onOpen={() => setOpen(true)}
         // The list has to outlive the blur that opening the inline editor causes — but only
