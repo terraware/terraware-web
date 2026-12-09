@@ -127,3 +127,71 @@ it('shows the saved target planning method in report settings', async () => {
   expect(await screen.findByText(strings.TARGET_PLANNING_METHOD)).toBeVisible();
   expect(screen.getByText(strings.PLAN_YEAR_BY_YEAR)).toBeVisible();
 });
+
+describe('asking for an auto-calculated indicator', () => {
+  const PARTICIPANT_PROJECT_ID = 9;
+
+  const renderForestryView = ({
+    usabilityImprovements = true,
+    participant = true,
+    requestTypes = ['Bug Report', 'Feature Request', 'Contact Us'],
+  } = {}) => {
+    const path = `/api/v1/indicators/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}`;
+
+    mockGet('/build-version.txt');
+    mockGet('/api/v1/users/me');
+    mockGet('/api/v1/users/me/preferences', {
+      preferences: { reportingUsabilityImprovements: usabilityImprovements },
+    });
+    mockGet(`/api/v1/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}`, {
+      project: { id: participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID, organizationId: 12 },
+    });
+    mockGet(`/api/v1/accelerator/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}/reports/configs`, {
+      configs: [],
+    });
+    for (const kind of ['project', 'common', 'autoCalculated']) {
+      mockGet(`${path}/${kind}`, { indicators: [] });
+    }
+    mockGet('/api/v1/support', { types: requestTypes });
+
+    return renderWithProviders(
+      participant ? <ReportsSettings participantProjectId={PARTICIPANT_PROJECT_ID} /> : <ReportsSettings />,
+      {
+        route: `/accelerator/projects/${participant ? PARTICIPANT_PROJECT_ID : PROJECT_ID}/reports`,
+        path: '/accelerator/projects/:projectId/*',
+      }
+    );
+  };
+
+  const requestLink = () => screen.queryByRole('link', { name: strings.REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR });
+
+  it('offers the feature request form in a tab of its own', async () => {
+    renderForestryView();
+
+    const link = await screen.findByRole('link', { name: strings.REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR });
+    expect(link).toHaveAttribute('href', '/help-support/feature-request');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  // a deployment whose support desk has no feature request form has nowhere to send anyone
+  it('says nothing about it where the form is not on offer', async () => {
+    renderForestryView({ requestTypes: ['Contact Us'] });
+
+    expect(await screen.findByText(strings.INDICATORS)).toBeVisible();
+    expect(requestLink()).not.toBeInTheDocument();
+  });
+
+  it('says nothing about it until the reporting improvements are opted into', async () => {
+    renderForestryView({ usabilityImprovements: false });
+
+    expect(await screen.findByText(strings.INDICATORS)).toBeVisible();
+    expect(requestLink()).not.toBeInTheDocument();
+  });
+
+  it('leaves it out of the accelerator console, which asks for indicators another way', async () => {
+    renderForestryView({ participant: false });
+
+    expect(await screen.findByRole('table')).toBeVisible();
+    expect(requestLink()).not.toBeInTheDocument();
+  });
+});
