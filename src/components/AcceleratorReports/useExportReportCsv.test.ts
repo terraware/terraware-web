@@ -164,11 +164,63 @@ describe('makeReportCsvRows', () => {
   });
 });
 
+describe('rich text in the export', () => {
+  const withText = (overrides: Partial<AcceleratorReportPayload>) => ({
+    ...params('participant'),
+    report: { ...acceleratorReport, ...overrides },
+  });
+
+  test('carries the narrative fields as plain text, without their markup', () => {
+    const rows = makeReportCsvRows(
+      withText({
+        highlights: '# A good quarter\n\nPlanted **410** hectares.',
+        additionalComments: 'A <u>note</u> with *emphasis*.',
+      })
+    );
+
+    const value = (field: string) => rows.find((row) => row.field === field)?.value;
+    expect(value('highlights')).toBe('A good quarter\n\nPlanted 410 hectares.');
+    expect(value('additionalComments')).toBe('A note with emphasis.');
+  });
+
+  test('keeps a bulleted list as lines a spreadsheet can show', () => {
+    const rows = makeReportCsvRows(withText({ financialSummaries: '- First round closed\n- Second opens in May' }));
+
+    expect(rows.find((row) => row.field === 'financialSummaries')?.value).toBe(
+      '\u2022 First round closed\n\u2022 Second opens in May'
+    );
+  });
+
+  // dropping the heading marker can leave a formula where the stored text had none
+  test('keeps text a spreadsheet would run from opening a cell', () => {
+    const rows = makeReportCsvRows(withText({ highlights: '# =HYPERLINK("https://example.com","click")' }));
+
+    expect(rows.find((row) => row.field === 'highlights')?.value).toBe('\'=HYPERLINK("https://example.com","click")');
+  });
+
+  // nobody can click a link in a spreadsheet, so it has to say where it goes
+  test('spells out where a link goes', () => {
+    const rows = makeReportCsvRows(withText({ highlights: 'See [the plan](https://example.com/plan) for more.' }));
+
+    expect(rows.find((row) => row.field === 'highlights')?.value).toBe(
+      'See the plan (https://example.com/plan) for more.'
+    );
+  });
+});
+
 describe('makeAchievementCsvRows', () => {
-  test('writes one row per achievement', () => {
+  // achievements are one field now, so the sheet carries the text of it rather than a row each
+  test('writes the achievements as one row of plain text', () => {
     expect(makeAchievementCsvRows(params('participant'))).toEqual([
-      { achievement: 'Planted the first stratum' },
-      { achievement: 'Hired two rangers' },
+      { achievement: '\u2022 Planted the first stratum\n\u2022 Hired two rangers' },
+    ]);
+  });
+
+  test('keeps an achievement a spreadsheet would run as text', () => {
+    const report = { ...acceleratorReport, achievements: ['# =HYPERLINK("https://example.com","click")'] };
+
+    expect(makeAchievementCsvRows({ ...params('participant'), report })).toEqual([
+      { achievement: '\'=HYPERLINK("https://example.com","click")' },
     ]);
   });
 

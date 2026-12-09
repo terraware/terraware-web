@@ -1,3 +1,4 @@
+import { RichTextBlock, markdownLinks, markdownToSlate, slateToMarkdown } from '@terraware/web-components';
 import { isEqual } from 'lodash';
 
 import {
@@ -81,6 +82,105 @@ export const compareRefIds = (a: string | undefined, b: string | undefined) => {
 // the v2 views read indicators in reference id order, so every list of them arrives that way
 const sortedByRefId = (indicators: ProgressIndicator[]): ProgressIndicator[] =>
   [...indicators].sort((a, b) => compareRefIds(a.refId, b.refId));
+
+/**
+ * The report's achievements as one block of text. A report written before they were one field
+ * holds an item per achievement, which becomes a bullet each so that none of them is lost; one
+ * already written as a block is left exactly as it is, so opening and saving changes nothing.
+ */
+/**
+ * One achievement as one bullet. A report written when each achievement was its own box can hold
+ * several paragraphs in one of them; they stay inside the bullet, separated by a line break, so
+ * the achievement reads as the one thing it was rather than breaking the list in half.
+ */
+const asBullet = (achievement: string): string => {
+  const [first, ...rest] = achievement
+    .trim()
+    .replace(/\n{2,}/g, '  \n')
+    .split('\n');
+
+  return [`- ${first}`, ...rest.map((line) => `  ${line}`)].join('\n');
+};
+
+/**
+ * Whether an achievement is prose, which is all a bullet can hold. One carrying a heading, a quote
+ * or a list of its own would take the list it was put in with it: Markdown reads such a thing
+ * inside a bullet as something the editor has no block for, and the whole list stops being one.
+ */
+const isProse = (achievement: string): boolean =>
+  markdownToSlate(achievement).every((block) => block.type === 'paragraph' && !block.raw);
+
+const joined = (achievements: string[]): string => {
+  const written = achievements.map((achievement) => {
+    const bulleted = isProse(achievement);
+
+    return { bulleted, text: bulleted ? asBullet(achievement) : achievement.trim() };
+  });
+
+  return written
+    .map(({ bulleted, text }, index) => {
+      const previous = written[index - 1];
+      // anything that isn't a bullet stands apart, or it would be read as part of the bullet above
+      const separator = index === 0 ? '' : bulleted && previous.bulleted ? '\n' : '\n\n';
+
+      return `${separator}${text}`;
+    })
+    .join('');
+};
+
+/** An achievement with the address of each of its links written where the link is used. */
+const withLinksInPlace = (achievement: string): string => slateToMarkdown(markdownToSlate(achievement));
+
+export const achievementsAsText = (achievements: string[]): string => {
+  if (achievements.length <= 1) {
+    return achievements[0] ?? '';
+  }
+
+  // where the links of each achievement led when it stood on its own, which the field must not change
+  const addresses = achievements.flatMap(markdownLinks);
+  const leadsTheSameWay = (rows: string[]): boolean => isEqual(markdownLinks(joined(rows)), addresses);
+
+  if (leadsTheSameWay(achievements)) {
+    return joined(achievements);
+  }
+
+  /*
+   * Several achievements in one field are one Markdown document, in which a link written by name is
+   * answered by any achievement's definition of that name rather than only its own. Writing an
+   * achievement's links out where they are used settles them, at the cost of anything in it the
+   * editor has no block for — a list within a list, or a procedure counting on from five. So it is
+   * done to the one achievement that answers for the difference, and to the others only if no
+   * single one of them does.
+   */
+  const settled = achievements
+    .map((_, index) => achievements.map((stored, other) => (other === index ? withLinksInPlace(stored) : stored)))
+    .find(leadsTheSameWay);
+
+  return joined(settled ?? achievements.map(withLinksInPlace));
+};
+
+const blockText = (nodes: RichTextBlock['children']): string =>
+  nodes
+    .map((node) => {
+      if ('text' in node) {
+        return node.text;
+      }
+
+      return blockText(node.children);
+    })
+    .join('');
+
+/**
+ * The text as the report stores it, or nothing at all. An emptied list still has its markers, and
+ * a report whose achievements are a bullet and no words has no achievements.
+ */
+export const textAsAchievements = (text: string): string[] =>
+  markdownToSlate(text)
+    .map((block) => blockText(block.children))
+    .join('')
+    .trim() === ''
+    ? []
+    : [text];
 
 export const getProgressIndicators = (report?: AcceleratorReportPayload): ProgressIndicator[] =>
   sortedByRefId([
