@@ -22,7 +22,6 @@ import { isAcceleratorReport } from 'src/types/AcceleratorReport';
 
 export type ReportPrintContentProps = {
   funderReportView?: boolean;
-  hideLifetimeProgress?: boolean;
   indicators: ProgressIndicator[];
   isConsoleView?: boolean;
   nonPartner?: boolean;
@@ -30,11 +29,11 @@ export type ReportPrintContentProps = {
   projectName?: string;
   report: AcceleratorReportPayload | PublishedReportPayload;
   selection?: ReportExportSelection;
+  showLifetimeProgress?: boolean;
 };
 
 const ReportPrintContent = ({
   funderReportView,
-  hideLifetimeProgress,
   indicators,
   isConsoleView,
   nonPartner,
@@ -42,6 +41,7 @@ const ReportPrintContent = ({
   projectName,
   report,
   selection,
+  showLifetimeProgress,
 }: ReportPrintContentProps): JSX.Element => {
   const theme = useTheme();
 
@@ -92,11 +92,11 @@ const ReportPrintContent = ({
       {/* each row marks itself as unbreakable, so the section as a whole is free to span pages */}
       <IndicatorProgressSectionContent
         funderReportView={funderReportView}
-        hideLifetimeProgress={hideLifetimeProgress}
         indicators={exportedIndicators}
         isConsoleView={isConsoleView}
         printMode
         quarter={report.quarter}
+        showLifetimeProgress={showLifetimeProgress}
         year={year}
       />
 

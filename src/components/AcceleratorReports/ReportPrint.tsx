@@ -57,7 +57,6 @@ const ReportPrint = ({
       {report && (
         <ReportPrintContent
           funderReportView={funderReportView}
-          hideLifetimeProgress={isLoading || yearByYear}
           indicators={indicators}
           isConsoleView={isConsoleView}
           nonPartner={nonPartner}
@@ -65,6 +64,7 @@ const ReportPrint = ({
           projectName={projectName}
           report={report}
           selection={selection}
+          showLifetimeProgress={!isLoading && !yearByYear}
         />
       )}
     </PrintWindow>

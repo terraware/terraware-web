@@ -29,24 +29,24 @@ const TICK_HOVER_WIDTH = 9;
 type IndicatorProgressRowProps = {
   editing?: boolean;
   funderReportView?: boolean;
-  hideLifetimeProgress?: boolean;
   indicator: ProgressIndicator;
   onChange?: (id: string, value: unknown) => void;
   printMode?: boolean;
   quarter?: 'Q1' | 'Q2' | 'Q3' | 'Q4';
   isConsoleView?: boolean;
+  showLifetimeProgress?: boolean;
   year?: number;
 };
 
 const IndicatorProgressRow = ({
   editing,
   funderReportView,
-  hideLifetimeProgress,
   indicator,
   onChange,
   printMode,
   quarter,
   isConsoleView,
+  showLifetimeProgress = true,
   year,
 }: IndicatorProgressRowProps): JSX.Element => {
   const theme = useTheme();
@@ -436,7 +436,7 @@ const IndicatorProgressRow = ({
             </Typography>
           )}
 
-          {isLifetime && !hideLifetimeProgress && (
+          {isLifetime && showLifetimeProgress && (
             <LifetimeProgressBar
               baseline={indicator.baseline}
               currentProgress={cumulativeValue ?? 0}
