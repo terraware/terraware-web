@@ -8656,7 +8656,7 @@ mapbox-gl@*, mapbox-gl@^3.36.1:
   resolved "https://registry.yarnpkg.com/mapbox-gl/-/mapbox-gl-3.36.1.tgz#dc1759be0390eff579f523d1fdf07d910eca20c6"
   integrity sha512-u63tzNky/o/jGaWEVQaq4EcZbHZ2kNwLngRvoPcxygqWibwq2s2D8BiauAg4BIc9kWoo4mdSyuNbYZ1KBuQrHw==
 
-marked@^18.3.0:
+marked@^18.3.0, marked@^18.4.0:
   version "18.4.0"
   resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.0.tgz#047aea549843281a505590b22c2bb5c8ffdda43b"
   integrity sha512-evbvoaiBPFO2lk2kSkIbrwjPMuX/HjKyefPdZbtwccsJWY91xlLF/SzB5hRsAOwStztmKC09i+IGsUcTYMt//A==
