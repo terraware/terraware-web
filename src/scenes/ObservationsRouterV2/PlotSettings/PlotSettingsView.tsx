@@ -7,7 +7,7 @@ import { Button, Icon, Message } from '@terraware/web-components';
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
-import { useLocalization, useOrganization } from 'src/providers';
+import { useLocalization } from 'src/providers';
 import {
   PlotSelectionSettingPayload,
   PreviewPlotSettingsApiArg,
@@ -53,12 +53,11 @@ const matchesStratumDraft = (saved: PlotSelectionSettingPayload, edit: PlotPreci
 const PlotSettingsView = () => {
   const { plantingSiteId } = useParams<{ plantingSiteId: string }>();
   const siteId = Number(plantingSiteId);
-  const { site, canView, isLoading } = usePlotSettingsAccess(siteId);
+  const { site, canView, canEdit, isLoading } = usePlotSettingsAccess(siteId);
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
   const precisionLabels = usePlotPrecisionLabels();
-  const { selectedOrganization } = useOrganization();
   const scopeId = useId();
   const [scope, setScope] = useState<{ siteId: number; perStratum: boolean }>();
   const hasOverrides = settings?.strata.some((stratum) =>
@@ -177,10 +176,6 @@ const PlotSettingsView = () => {
     setDraft(undefined);
     setStratumDraft(undefined);
   }, []);
-  const canEdit =
-    canView &&
-    selectedOrganization?.id === site?.organizationId &&
-    (selectedOrganization?.role === 'Admin' || selectedOrganization?.role === 'Owner');
   const finishSave = useCallback(() => {
     closeReview();
     discard();

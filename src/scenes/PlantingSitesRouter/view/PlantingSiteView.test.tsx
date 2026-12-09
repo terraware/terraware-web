@@ -290,7 +290,7 @@ describe('PlantingSiteView', () => {
     }
   });
 
-  it('lets a contributor open assigned plot settings for a site without a project', async () => {
+  it('lets a contributor open assigned plot settings', async () => {
     mockSite();
     mockGet('/api/v1/users/me/preferences', { preferences: { plotSelectionParams: true } });
     const { user } = renderView('Contributor');
