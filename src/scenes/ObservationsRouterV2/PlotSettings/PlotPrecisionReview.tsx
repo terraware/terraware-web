@@ -176,6 +176,7 @@ type Props = Omit<SummaryProps, 'review'> & {
 
 const PlotPrecisionReview = ({ change, siteWideLevel, settings, onClose, onSave }: Props) => {
   const { strings } = useLocalization();
+  const markSubmitted = useTrackModalAbandonment('plot_settings_confirmation', true);
   const { currentData: review, isError, isFetching, refetch } = usePreviewPlotSettingsQuery(change);
   const [updateSettings, { isLoading: isSaving, isError: saveError }] = useUpdatePlotSettingsMutation();
   const retry = useCallback(() => {
@@ -184,10 +185,11 @@ const PlotPrecisionReview = ({ change, siteWideLevel, settings, onClose, onSave 
   const confirm = useCallback(() => {
     void updateSettings(change).then((result) => {
       if ('data' in result) {
+        markSubmitted();
         onSave();
       }
     });
-  }, [change, onSave, updateSettings]);
+  }, [change, markSubmitted, onSave, updateSettings]);
 
   return (
     <ReviewDialog
