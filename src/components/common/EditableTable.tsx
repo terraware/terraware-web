@@ -86,9 +86,11 @@ type SharedOptions<TData extends MRT_RowData> = Pick<
     muiToolbarAlertBannerProps?: AlertProps | ((context: EditableTableToolbarContext<TData>) => AlertProps);
   };
 
+// renderBottomToolbarCustomActions is left out: the two tables hand it different arguments, and a
+// table that supports both cannot write one callback that suits each of them.
 export type SharedEditableTableProps<TData extends MRT_RowData> = Omit<
   EditableTableProps<TData>,
-  'tableOptions' | keyof SharedCallbacks<TData> | keyof SharedDraftProps<TData>
+  'tableOptions' | 'renderBottomToolbarCustomActions' | keyof SharedCallbacks<TData> | keyof SharedDraftProps<TData>
 > &
   SharedCallbacks<TData> &
   SharedDraftProps<TData> & {
