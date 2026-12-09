@@ -1,4 +1,4 @@
-import React, { type ReactNode, useEffect, useMemo, useState } from 'react';
+import React, { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { generatePath } from 'react-router';
 
 import { Box, Typography, capitalize } from '@mui/material';
@@ -8,6 +8,8 @@ import { getDateDisplayValue } from '@terraware/web-components/utils';
 
 import Link from 'src/components/common/Link';
 import { APP_PATHS } from 'src/constants';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   type StratumPlotSelectionSettingsSubjectPayload,
@@ -130,6 +132,7 @@ const HistoryHeader = ({
 
 const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVersion, timeZone }: Props) => {
   const { selectedLocale, strings } = useLocalization();
+  const trackEvent = useTrackEvent();
   const [expanded, setExpanded] = useState(false);
   const [listEvents, { data, isError }] = useListEventLogEntriesMutation();
 
@@ -141,6 +144,15 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
     () => groupPlotSettingsSaves(plotSettingsHistory(data?.events, selectedLocale ?? undefined)),
     [data, selectedLocale]
   );
+  const toggleHistory = useCallback(() => {
+    if (!expanded) {
+      trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_HISTORY_VIEWED, {
+        planting_site_id: plantingSiteId,
+        entry_count: saves.length,
+      });
+    }
+    setExpanded(!expanded);
+  }, [expanded, plantingSiteId, saves.length, trackEvent]);
   const latest = saves[0]?.[0];
   const author = (entry: (typeof saves)[number][number]) =>
     entry.subject.type === 'StratumPlotSelectionSettings' && entry.subject.source === 'Terraformation'
@@ -161,7 +173,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
         <Button
           aria-expanded={expanded}
           label={strings.CHANGE_HISTORY}
-          onClick={() => setExpanded((previous) => !previous)}
+          onClick={toggleHistory}
           priority='ghost'
           rightIcon={expanded ? 'chevronUp' : 'chevronDown'}
         />
