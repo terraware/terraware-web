@@ -15,7 +15,7 @@ const { track } = rs.hoisted(() => ({ track: rs.fn() }));
 rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
 rs.mock('src/utils/downloadZipFile', () => ({ default: rs.fn().mockResolvedValue(undefined) }));
 
-it('exports only checked published content with funder attribution and the project owner organization', async () => {
+const renderPublishedReport = (targetPlanningMethod: PublishedReportPayload['targetPlanningMethod']) => {
   rs.stubGlobal(
     'ResizeObserver',
     class {
@@ -59,7 +59,7 @@ it('exports only checked published content with funder attribution and the proje
     reportId: 3,
     startDate: '2026-01-01',
     endDate: '2026-03-31',
-    targetPlanningMethod: 'Year by Year',
+    targetPlanningMethod,
   };
   mockGet('/api/v1/funder/reports/projects/2', { reports: [report] });
   mockGet('/api/v1/projects/2', {
@@ -68,9 +68,14 @@ it('exports only checked published content with funder attribution and the proje
   const funder = buildFunderUser();
   mockGet('/api/v1/users/me', { user: funder });
   mockGet('/api/v1/users/me/preferences', { preferences: { yearByYearReportTargetSettings: true } });
-  const { user, store } = renderWithProviders(<FunderReportTabV2 selectedProjectId={2} />, {
+  const view = renderWithProviders(<FunderReportTabV2 selectedProjectId={2} />, {
     currentUser: { user: funder },
   });
+  return { ...view, funder };
+};
+
+it('exports only checked published content with funder attribution and the project owner organization', async () => {
+  const { user, store, funder } = renderPublishedReport('Year by Year');
 
   await screen.findByText('Published highlights');
   expect(screen.getByText(strings.LIFETIME_CUMULATIVE)).toBeVisible();
@@ -136,7 +141,12 @@ it('exports only checked published content with funder attribution and the proje
   });
   expect(csv).toContain('South plot update');
   expect(csv).not.toContain('North plot update');
+});
 
+it.each([
+  { method: 'Year by Year', showLifetime: false },
+  { method: 'End Date', showLifetime: true },
+] as const)('prints the applicable lifetime progress for $method planning', async ({ method, showLifetime }) => {
   const events = new EventTarget();
   const preview = document.implementation.createHTMLDocument();
   Object.defineProperty(preview, 'fonts', { value: { ready: Promise.resolve() } });
@@ -149,11 +159,19 @@ it('exports only checked published content with funder attribution and the proje
     requestAnimationFrame: window.requestAnimationFrame.bind(window),
   } as unknown as Window);
   try {
-    await user.click(northPlot);
+    const { user } = renderPublishedReport(method);
+    await screen.findByText('Published highlights');
+    await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+    await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
     await user.click(screen.getByRole('button', { name: strings.PRINT_REPORT }));
     await waitFor(() => expect(print).toHaveBeenCalled());
-    expect(within(preview.body).getByText(strings.LIFETIME_CUMULATIVE)).toBeTruthy();
-    expect(within(preview.body).queryByText(strings.LIFETIME)).toBeNull();
+    const printedReport = within(preview.body);
+    expect(printedReport.getByText(strings.LIFETIME_CUMULATIVE)).toBeTruthy();
+    if (showLifetime) {
+      expect(printedReport.getByText(strings.LIFETIME)).toBeTruthy();
+    } else {
+      expect(printedReport.queryByText(strings.LIFETIME)).toBeNull();
+    }
   } finally {
     open.mockRestore();
   }
