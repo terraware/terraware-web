@@ -2,13 +2,12 @@ import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import { useTheme } from '@mui/material';
-import { skipToken } from '@reduxjs/toolkit/query';
 import { Badge, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
 import EditableTable from 'src/components/common/EditableTable';
-import { useFeatureEnabled } from 'src/features';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
+import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization, useOrganization, useUser } from 'src/providers';
 import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
 import {
@@ -16,7 +15,6 @@ import {
   useLazyGetAutoCalculatedIndicatorTargetsQuery,
   useLazyGetCommonIndicatorTargetsQuery,
   useLazyGetProjectIndicatorTargetsQuery,
-  useListAcceleratorReportConfigQuery,
   useUpdateAutoCalculatedIndicatorBaselineTargetMutation,
   useUpdateAutoCalculatedIndicatorTargetMutation,
   useUpdateCommonIndicatorBaselineTargetMutation,
@@ -69,11 +67,7 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const snackbar = useSnackbar();
-  const targetPlanningEnabled = useFeatureEnabled('Year-by-Year Report Target Settings');
-  const { currentData: reportConfigs } = useListAcceleratorReportConfigQuery(
-    targetPlanningEnabled && projectId ? projectId : skipToken
-  );
-  const yearByYear = targetPlanningEnabled && reportConfigs?.configs[0]?.targetPlanningMethod === 'Year by Year';
+  const { yearByYear } = useReportTargetPlanning(projectId);
   const currentYear = new Date().getUTCFullYear();
 
   const [getReportsYears, getReportsYearsResponse] = useLazyGetAcceleratorReportYearsQuery();
