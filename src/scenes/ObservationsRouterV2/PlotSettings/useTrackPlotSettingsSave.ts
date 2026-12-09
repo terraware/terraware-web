@@ -2,8 +2,9 @@ import { useCallback } from 'react';
 
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS, MixpanelEventPropertyMap } from 'src/mixpanelEvents';
-import { useLazyListObservationsQuery } from 'src/queries/generated/observations';
+import { api as observationsApi } from 'src/queries/generated/observations';
 import { PlotSelectionSettingPayload, PlotSettingsResponsePayload } from 'src/queries/generated/plotSettings';
+import { useAppDispatch } from 'src/redux/store';
 import { ALL_OBSERVATION_TYPES } from 'src/types/Observations';
 
 const monitoringSettings = (settings: PlotSettingsResponsePayload) =>
@@ -26,7 +27,7 @@ type SaveContext = Pick<UpdateProperties, 'levels_previewed'> &
 
 const useTrackPlotSettingsSave = (siteId: number) => {
   const trackEvent = useTrackEvent();
-  const [listObservations] = useLazyListObservationsQuery();
+  const dispatch = useAppDispatch();
 
   const trackSaved = useCallback(
     (before: PlotSettingsResponsePayload, after: PlotSettingsResponsePayload, context: SaveContext) => {
@@ -34,25 +35,29 @@ const useTrackPlotSettingsSave = (siteId: number) => {
       const updated = monitoringSettings(after);
       const stratumIds = new Set([...previous.keys(), ...updated.keys()]);
       const saved = [...updated.values()];
-      void listObservations({ plantingSiteId: siteId, observationType: ALL_OBSERVATION_TYPES }).then(({ data }) => {
-        if (data) {
-          trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED, {
-            ...context,
-            planting_site_id: siteId,
-            previous_precision_level: before.defaultPlotPrecisionLevel,
-            precision_level: after.defaultPlotPrecisionLevel,
-            strata_changed: [...stratumIds].filter((id) => plotCount(previous.get(id)) !== plotCount(updated.get(id)))
-              .length,
-            custom_strata: saved.filter((setting) => setting?.mode === 'Custom').length,
-            direct_strata: saved.filter((setting) => setting?.mode === 'Direct').length,
-            plots_before: [...previous.values()].reduce((sum, setting) => sum + plotCount(setting), 0),
-            plots_after: saved.reduce((sum, setting) => sum + plotCount(setting), 0),
-            observation_in_progress: data.observations.some(({ state }) => state === 'InProgress'),
-          });
-        }
-      });
+      const args = { plantingSiteId: siteId, observationType: ALL_OBSERVATION_TYPES };
+      const request = dispatch(observationsApi.endpoints.listObservations.initiate(args, { forceRefetch: true }));
+      void request
+        .finally(() => request.unsubscribe())
+        .then(({ data }) => {
+          if (data) {
+            trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED, {
+              ...context,
+              planting_site_id: siteId,
+              previous_precision_level: before.defaultPlotPrecisionLevel,
+              precision_level: after.defaultPlotPrecisionLevel,
+              strata_changed: [...stratumIds].filter((id) => plotCount(previous.get(id)) !== plotCount(updated.get(id)))
+                .length,
+              custom_strata: saved.filter((setting) => setting?.mode === 'Custom').length,
+              direct_strata: saved.filter((setting) => setting?.mode === 'Direct').length,
+              plots_before: [...previous.values()].reduce((sum, setting) => sum + plotCount(setting), 0),
+              plots_after: saved.reduce((sum, setting) => sum + plotCount(setting), 0),
+              observation_in_progress: data.observations.some(({ state }) => state === 'InProgress'),
+            });
+          }
+        });
     },
-    [listObservations, siteId, trackEvent]
+    [dispatch, siteId, trackEvent]
   );
 
   const trackSaveFailed = useCallback(
