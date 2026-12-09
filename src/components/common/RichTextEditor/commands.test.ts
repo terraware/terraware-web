@@ -2,9 +2,22 @@ import { describe, expect, test } from '@rstest/core';
 import { Descendant, Path, Transforms, createEditor } from 'slate';
 import { withReact } from 'slate-react';
 
-import { isMarkActive, toggleMark, withLinks } from 'src/components/common/RichTextEditor/commands';
+import {
+  currentBlockType,
+  currentTextStyle,
+  isMarkActive,
+  setBlockType,
+  toggleBlock,
+  toggleMark,
+  withLinks,
+} from 'src/components/common/RichTextEditor/commands';
 import { slateToMarkdown } from 'src/components/common/RichTextEditor/markdown';
-import { RichTextBlock, RichTextEditorType } from 'src/components/common/RichTextEditor/types';
+import {
+  HEADING_TYPES,
+  HeadingType,
+  RichTextBlock,
+  RichTextEditorType,
+} from 'src/components/common/RichTextEditor/types';
 
 const makeEditor = (children: RichTextBlock[]): RichTextEditorType => {
   const editor = withLinks(withReact(createEditor()));
@@ -33,6 +46,11 @@ const blocks = (editor: RichTextEditorType): RichTextBlock[] => editor.children 
 const stored = (editor: RichTextEditorType): string => slateToMarkdown(blocks(editor));
 
 const paragraph = (text: string): RichTextBlock => ({ type: 'paragraph', children: [{ text }] });
+
+const bulletedList = (...items: string[]): RichTextBlock => ({
+  type: 'bulleted-list',
+  children: items.map((text) => ({ type: 'list-item', children: [{ text }] })),
+});
 
 const linkParagraph = (): RichTextBlock => ({
   type: 'paragraph',
@@ -131,5 +149,178 @@ describe('marks', () => {
     const editor = makeEditor([paragraph('Hello')]);
 
     expect(isMarkActive(editor, 'bold')).toBe(false);
+  });
+});
+describe('block types', () => {
+  test('a paragraph becomes a bulleted list wrapping a list item', () => {
+    const editor = makeEditor([paragraph('Hello world')]);
+    placeCursor(editor, [0, 0], 0);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(blocks(editor)).toEqual([
+      { type: 'bulleted-list', children: [{ type: 'list-item', children: [{ text: 'Hello world' }] }] },
+    ]);
+    expect(stored(editor)).toBe('- Hello world');
+  });
+
+  test('toggling the list off unwraps the item back to a paragraph', () => {
+    const editor = makeEditor([paragraph('Hello world')]);
+    placeCursor(editor, [0, 0], 0);
+
+    toggleBlock(editor, 'bulleted-list');
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(blocks(editor)).toEqual([{ type: 'paragraph', children: [{ text: 'Hello world' }] }]);
+    expect(stored(editor)).toBe('Hello world');
+  });
+
+  test('toggling off a whole list leaves no empty list behind', () => {
+    const editor = makeEditor([bulletedList('one', 'two')]);
+    selectAcross(editor, [[0, 0, 0], 0], [[0, 1, 0], 3]);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(blocks(editor)).toEqual([
+      { type: 'paragraph', children: [{ text: 'one' }] },
+      { type: 'paragraph', children: [{ text: 'two' }] },
+    ]);
+    expect(stored(editor)).toBe('one\n\ntwo');
+  });
+
+  test('a bulleted list becomes a numbered one without nesting', () => {
+    const editor = makeEditor([bulletedList('one', 'two')]);
+    selectAcross(editor, [[0, 0, 0], 0], [[0, 1, 0], 3]);
+
+    toggleBlock(editor, 'numbered-list');
+
+    expect(blocks(editor)).toEqual([
+      {
+        type: 'numbered-list',
+        children: [
+          { type: 'list-item', children: [{ text: 'one' }] },
+          { type: 'list-item', children: [{ text: 'two' }] },
+        ],
+      },
+    ]);
+    expect(stored(editor)).toBe('1. one\n2. two');
+  });
+
+  test('taking one item out of the middle of a list splits the list around it', () => {
+    const editor = makeEditor([bulletedList('one', 'two', 'three')]);
+    placeCursor(editor, [0, 1, 0], 0);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(stored(editor)).toBe('- one\n\ntwo\n\n- three');
+  });
+
+  test('a paragraph and a list item selected together become one list', () => {
+    const editor = makeEditor([paragraph('p'), bulletedList('i')]);
+    selectAcross(editor, [[0, 0], 0], [[1, 0, 0], 1]);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(blocks(editor)).toEqual([
+      {
+        type: 'bulleted-list',
+        children: [
+          { type: 'list-item', children: [{ text: 'p' }] },
+          { type: 'list-item', children: [{ text: 'i' }] },
+        ],
+      },
+    ]);
+    expect(stored(editor)).toBe('- p\n- i');
+  });
+
+  test('a link in a paragraph survives the paragraph becoming a list item', () => {
+    const editor = makeEditor([linkParagraph()]);
+    placeCursor(editor, [0, 0], 0);
+
+    toggleBlock(editor, 'bulleted-list');
+
+    expect(stored(editor)).toBe('- See [the old docs](https://old.example.com) now');
+  });
+
+  test.each(HEADING_TYPES.map((heading) => [heading]))('a paragraph becomes %s', (heading: HeadingType) => {
+    const editor = makeEditor([paragraph('Title')]);
+    placeCursor(editor, [0, 0], 0);
+
+    toggleBlock(editor, heading);
+
+    expect(blocks(editor)).toEqual([{ type: heading, children: [{ text: 'Title' }] }]);
+    expect(currentBlockType(editor)).toBe(heading);
+  });
+
+  test('toggling a heading that is already set goes back to a paragraph', () => {
+    const editor = makeEditor([{ type: 'heading-two', children: [{ text: 'Title' }] }]);
+    placeCursor(editor, [0, 0], 0);
+
+    toggleBlock(editor, 'heading-two');
+
+    expect(blocks(editor)).toEqual([{ type: 'paragraph', children: [{ text: 'Title' }] }]);
+    expect(stored(editor)).toBe('Title');
+  });
+
+  test('a list item asked for a heading leaves the list', () => {
+    const editor = makeEditor([bulletedList('one', 'two')]);
+    placeCursor(editor, [0, 0, 0], 0);
+
+    setBlockType(editor, 'heading-three');
+
+    expect(stored(editor)).toBe('### one\n\n- two');
+  });
+
+  test('setBlockType turns a heading back into a paragraph', () => {
+    const editor = makeEditor([{ type: 'heading-one', children: [{ text: 'Title' }] }]);
+    placeCursor(editor, [0, 0], 0);
+
+    setBlockType(editor, 'paragraph');
+
+    expect(blocks(editor)).toEqual([{ type: 'paragraph', children: [{ text: 'Title' }] }]);
+    expect(stored(editor)).toBe('Title');
+  });
+});
+describe('currentBlockType and currentTextStyle', () => {
+  test('a cursor in a list item reads as the list, not the item', () => {
+    const editor = makeEditor([bulletedList('one')]);
+    placeCursor(editor, [0, 0, 0], 0);
+
+    expect(currentBlockType(editor)).toBe('bulleted-list');
+  });
+
+  test('a cursor inside a link reads as the block around it', () => {
+    const editor = makeEditor([linkParagraph()]);
+    placeCursor(editor, [0, 1, 0], 1);
+
+    expect(currentBlockType(editor)).toBe('paragraph');
+  });
+
+  test('a cursor nowhere reads as a paragraph', () => {
+    const editor = makeEditor([bulletedList('one')]);
+
+    expect(currentBlockType(editor)).toBe('paragraph');
+    expect(currentTextStyle(editor)).toBe('paragraph');
+  });
+
+  test('the dropdown shows a heading when the cursor is in one', () => {
+    const editor = makeEditor([{ type: 'heading-four', children: [{ text: 'Title' }] }]);
+    placeCursor(editor, [0, 0], 0);
+
+    expect(currentTextStyle(editor)).toBe('heading-four');
+  });
+
+  test('the dropdown shows plain text for a list, which is not a style of its own', () => {
+    const editor = makeEditor([bulletedList('one')]);
+    placeCursor(editor, [0, 0, 0], 0);
+
+    expect(currentTextStyle(editor)).toBe('paragraph');
+  });
+
+  test('the dropdown shows plain text for a paragraph', () => {
+    const editor = makeEditor([paragraph('Hello')]);
+    placeCursor(editor, [0, 0], 0);
+
+    expect(currentTextStyle(editor)).toBe('paragraph');
   });
 });
