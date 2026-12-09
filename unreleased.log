@@ -1,3 +1,4 @@
+8583e0bd SW-9485 Request a new auto-calculated indicator (#7470)
 195c07c4 SW-9458 Take the rich text editor from the component library (#7455)
 87d79bfd SW-9458 Export report text as plain text, not as its markup (#7444)
 a4b3d07c SW-9458 Write Achievements as one field instead of a row each (#7443)
