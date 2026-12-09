@@ -3735,8 +3735,30 @@
 <a name='L3670'></a><a href='#L3670'>3670</a>
 <a name='L3671'></a><a href='#L3671'>3671</a>
 <a name='L3672'></a><a href='#L3672'>3672</a>
-<a name='L3673'></a><a href='#L3673'>3673</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">229x</span>
+<a name='L3673'></a><a href='#L3673'>3673</a>
+<a name='L3674'></a><a href='#L3674'>3674</a>
+<a name='L3675'></a><a href='#L3675'>3675</a>
+<a name='L3676'></a><a href='#L3676'>3676</a>
+<a name='L3677'></a><a href='#L3677'>3677</a>
+<a name='L3678'></a><a href='#L3678'>3678</a>
+<a name='L3679'></a><a href='#L3679'>3679</a>
+<a name='L3680'></a><a href='#L3680'>3680</a>
+<a name='L3681'></a><a href='#L3681'>3681</a>
+<a name='L3682'></a><a href='#L3682'>3682</a>
+<a name='L3683'></a><a href='#L3683'>3683</a>
+<a name='L3684'></a><a href='#L3684'>3684</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">230x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -8375,6 +8397,7 @@ export const strings = {
   EXPANSION_POTENTIAL_DESCRIPTION:
     'Terrain éligible non encore sécurisé par des accords, mais nous pensons qu’il peut l’être.',
   EXPANSION_POTENTIAL_HA: "Potentiel d'expansion (ha)",
+  EXPECTED_PRECISION: 'Précision attendue',
   EXPECTED_PRECISION_X: 'Précision attendue : {0}',
   EXPORT: 'Exporter',
   EXPORT_CSV: 'Exporter CSV',
@@ -8893,6 +8916,7 @@ export const strings = {
     "Sélectionnez les correspondances pour les espèces non reconnues. Une fois la correspondance des espèces établie, il n'est plus possible de la modifier ou de l'annuler.",
   MATCH_UNRECOGNIZED_SPECIES: 'Associez les espèces non reconnues',
   MEASURE_MY_SITE_BEFORE_PLANTING: 'Mesurer mon site avant la plantation',
+  MEASURED_VARIABILITY_CV: 'Variabilité mesurée (CV)',
   MEASUREMENT_TIME: 'Heure de mesure',
   MEDIA_MIX: 'Mix média',
   MEDIUM: 'Moyen',
@@ -9185,6 +9209,8 @@ export const strings = {
   OBSERVATION_SMALL_SITE_WARNING:
     "Vous planifiez une observation pour un site potentiellement trop petit pour l'attribution de parcelles de surveillance. Vous serez averti·e si l'attribution de parcelles de surveillance et le début de l'observation posent des problèmes. Vous pouvez également effectuer une observation ad hoc des parcelles pour ce site.",
   OBSERVATION_START_DATE: "Date de début de l'observation",
+  OBSERVATION_X: 'Observation {0}',
+  OBSERVATION_X_WITH_DATE: 'Observation {0} · {1}',
   OBSERVATIONS: 'Observations',
   OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS: "Les observations peuvent durer jusqu'à 2 mois.",
   OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION:
@@ -9525,6 +9551,7 @@ export const strings = {
     'La précision détermine le nombre de placettes de suivi nécessaires pour chaque strate. Une précision plus élevée signifie plus de placettes et des résultats plus proches de la valeur réelle. Les modifications s’appliquent uniquement aux observations qui n’ont pas encore commencé. Les observations en cours ne sont pas affectées.',
   PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE:
     'Précision = t × variabilité ÷ √(nombre de parcelles), où t est un facteur statistique pour une confiance de 90 %. Avec peu de parcelles, t est plus élevé, ce qui explique pourquoi la précision diminue rapidement avec un faible nombre de parcelles.',
+  PRECISION_LEVEL: 'Niveau de précision',
   PREEXISTING: 'Préexistant',
   PREEXISTING_PLANTS_OBSERVED: 'Plantes préexistantes observées',
   PREFERRED_WEIGHT_SYSTEM: 'Choix du système d’unités',
@@ -10227,6 +10254,7 @@ export const strings = {
   SOMETHING_WENT_WRONG_MESSAGE:
     'Si vous avez des difficultés à utiliser Terraware, veuillez nous signaler tout problème que vous rencontrez et nous ferons le nécessaire pour y remédier.',
   SOMETHING_WENT_WRONG_TITLE: "Une erreur s'est produite...",
+  SOURCE_OBSERVATION: 'Observation source',
   SOURCING: 'Source',
   SOUTHEAST_CORNER_FIELD_LATITUDE: 'Latitude du coin sud-est du champ',
   SOUTHEAST_CORNER_FIELD_LONGITUDE: 'Longitude du coin sud-est du champ',
@@ -10854,6 +10882,7 @@ export const strings = {
   VALUE_CANT_EXCEED_100: 'La valeur ne peut pas dépasser 100 %',
   VALUE_CHANGED_FROM_TO: '{0} a été modifié de {1} à {2}',
   VALUE_WITH_ESTIMATE: '{0} (~{1})',
+  VARIABILITY_CV: 'Variabilité (CV)',
   VARIABILITY_IS_HOW_MUCH_PLANT_DENSITY_DIFFERS_FROM_PLOT_TO_PLOT:
     'La variabilité correspond à l’écart de densité de plantation d’une parcelle à l’autre. Une strate homogène nécessite moins de parcelles qu’une strate hétérogène pour atteindre la même précision. Tant qu’aucune observation n’est réalisée, nous supposons 30 %, ce qui est typique pour les sites plantés. Après chaque observation, nous mesurons la variabilité réelle de votre strate et pouvons recommander d’ajuster le nombre de parcelles.',
   VARIABILITY_PERCENT: 'Variabilité (%)',
@@ -11045,12 +11074,16 @@ export const strings = {
   X_PER_HA: '{0}/ha',
   X_PLANTS: '{0} plants',
   X_PLOT: '{0} placette',
+  X_PLOT_SETTINGS_CHANGED: 'Paramètres de la parcelle {0} modifiés',
   X_PLOTS: '{0} placettes',
+  X_PRECISION_CHANGED_FROM_TO: 'Précision de {0} modifiée de {1} à {2}',
+  X_PRECISION_SET_TO: 'Précision de {0} définie à {1}',
   X_REQUESTED: '{0} demandés',
   X_SCHEDULED_Y: '{0} (planifié pour le {1})',
   X_SPECIES: '{0} espèces',
   X_SPECIES_Y_PLANTS: '{0} espèces, {1} plants',
   X_STILL_IN_THIS_STAGE: '{0} toujours à cette étape',
+  X_STRATA_WERE_UPDATED: '{0} strates ont été mises à jour',
   X_TARGET: 'Objectif {0}',
   X_THIS_QUARTER: '{0} ce trimestre',
   X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS: '{0} seront attribuées aux zones sélectionnées.',
@@ -11086,7 +11119,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-09T21:25:50.906Z
+                at 2026-12-09T23:12:42.866Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

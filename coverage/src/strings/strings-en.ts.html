@@ -3631,8 +3631,30 @@
 <a name='L3566'></a><a href='#L3566'>3566</a>
 <a name='L3567'></a><a href='#L3567'>3567</a>
 <a name='L3568'></a><a href='#L3568'>3568</a>
-<a name='L3569'></a><a href='#L3569'>3569</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">229x</span>
+<a name='L3569'></a><a href='#L3569'>3569</a>
+<a name='L3570'></a><a href='#L3570'>3570</a>
+<a name='L3571'></a><a href='#L3571'>3571</a>
+<a name='L3572'></a><a href='#L3572'>3572</a>
+<a name='L3573'></a><a href='#L3573'>3573</a>
+<a name='L3574'></a><a href='#L3574'>3574</a>
+<a name='L3575'></a><a href='#L3575'>3575</a>
+<a name='L3576'></a><a href='#L3576'>3576</a>
+<a name='L3577'></a><a href='#L3577'>3577</a>
+<a name='L3578'></a><a href='#L3578'>3578</a>
+<a name='L3579'></a><a href='#L3579'>3579</a>
+<a name='L3580'></a><a href='#L3580'>3580</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">230x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -8141,6 +8163,7 @@ export const strings = {
   EXPANSION_POTENTIAL: 'Expansion Potential',
   EXPANSION_POTENTIAL_DESCRIPTION: 'Eligible land not yet secured with agreements, but believe can be secured.',
   EXPANSION_POTENTIAL_HA: 'Expansion Potential (ha)',
+  EXPECTED_PRECISION: 'Expected precision',
   EXPECTED_PRECISION_X: 'Expected precision: {0}',
   EXPORT: 'Export',
   EXPORT_CSV: 'Export CSV',
@@ -8640,6 +8663,7 @@ export const strings = {
     'Select matches for the unrecognized species. Once you have matched species, you will not be able to change or undo the match.',
   MATCH_UNRECOGNIZED_SPECIES: 'Match Unrecognized Species',
   MEASURE_MY_SITE_BEFORE_PLANTING: 'Measure my site before planting',
+  MEASURED_VARIABILITY_CV: 'Measured variability (CV)',
   MEASUREMENT_TIME: 'Measurement Time',
   MEDIA_MIX: 'Media Mix',
   MEDIUM: 'Medium',
@@ -8919,6 +8943,8 @@ export const strings = {
   OBSERVATION_SMALL_SITE_WARNING:
     'You are scheduling an Observation for a site that is potentially too small for the assignment of monitoring plots. You will be notified if there are problems with assigning the monitoring plots and starting the Observation. Alternatively, you can conduct an Ad Hoc Plot Observation for this site.',
   OBSERVATION_START_DATE: 'Observation Start Date',
+  OBSERVATION_X: 'Observation {0}',
+  OBSERVATION_X_WITH_DATE: 'Observation {0} · {1}',
   OBSERVATIONS: 'Observations',
   OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS: 'Observations can last up to 2 months',
   OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION:
@@ -9249,6 +9275,7 @@ export const strings = {
     'Precision controls how many monitoring plots each stratum needs. Higher precision means more plots and results closer to the true value. Changes apply to observations that haven’t started yet. Observations in progress aren’t affected.',
   PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE:
     'Precision = t × variability ÷ √(number of plots), where t is a statistical factor for 90% confidence. With few plots, t is larger, which is why small plot counts lose precision quickly.',
+  PRECISION_LEVEL: 'Precision level',
   PREEXISTING: 'Pre-Existing',
   PREEXISTING_PLANTS_OBSERVED: 'Pre-existing Plants Observed',
   PREFERRED_WEIGHT_SYSTEM: 'Preferred Weight System',
@@ -9927,6 +9954,7 @@ export const strings = {
   SOMETHING_WENT_WRONG_MESSAGE:
     'If you’re having trouble using Terraware, please report any issues you’re having and we’ll make it right.',
   SOMETHING_WENT_WRONG_TITLE: 'Something went wrong...',
+  SOURCE_OBSERVATION: 'Source observation',
   SOURCING: 'Sourcing',
   SOUTHEAST_CORNER_FIELD_LATITUDE: 'Southeast corner field latitude',
   SOUTHEAST_CORNER_FIELD_LONGITUDE: 'Southeast corner field longitude',
@@ -10547,6 +10575,7 @@ export const strings = {
   VALUE_CANT_EXCEED_100: 'Value can’t exceed 100%',
   VALUE_CHANGED_FROM_TO: '{0} changed from {1} to {2}',
   VALUE_WITH_ESTIMATE: '{0} (~{1})',
+  VARIABILITY_CV: 'Variability (CV)',
   VARIABILITY_IS_HOW_MUCH_PLANT_DENSITY_DIFFERS_FROM_PLOT_TO_PLOT:
     "Variability is how much plant density differs from plot to plot. A uniform stratum needs fewer plots than a patchy one to reach the same precision. Until you complete an observation, we assume 30%, which is typical for planted sites. After each observation, we measure your stratum's actual variability and may recommend adjusting your plot count.",
   VARIABILITY_PERCENT: 'Variability (%)',
@@ -10734,12 +10763,16 @@ export const strings = {
   X_PER_HA: '{0}/ha',
   X_PLANTS: '{0} plants',
   X_PLOT: '{0} plot',
+  X_PLOT_SETTINGS_CHANGED: '{0} plot settings changed',
   X_PLOTS: '{0} plots',
+  X_PRECISION_CHANGED_FROM_TO: '{0} precision changed from {1} to {2}',
+  X_PRECISION_SET_TO: '{0} precision set to {1}',
   X_REQUESTED: '{0} requested',
   X_SCHEDULED_Y: '{0} (scheduled {1})',
   X_SPECIES: '{0} species',
   X_SPECIES_Y_PLANTS: '{0} species, {1} plants',
   X_STILL_IN_THIS_STAGE: '{0} still in this stage',
+  X_STRATA_WERE_UPDATED: '{0} Strata were updated',
   X_TARGET: '{0} Target',
   X_THIS_QUARTER: '{0} this quarter',
   X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS: '{0} will be assigned for the selected areas.',
@@ -10774,7 +10807,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-09T21:25:50.906Z
+                at 2026-12-09T23:12:42.866Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

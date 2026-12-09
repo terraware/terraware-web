@@ -1,3 +1,8 @@
+ce674d9e SW-9440 Show site default changes in plot settings history (#7447)
+c7604806 SW-9440 Group plot settings history by save (#7425)
+e20d63d8 SW-9440 Show expected precision and recommendations in plot settings history (#7388)
+46250318 SW-9440 Show plot settings change history (#7377)
+f53a8c8d SW-9440 Prepare web data and labels for plot settings history (#7376)
 8583e0bd SW-9485 Request a new auto-calculated indicator (#7470)
 195c07c4 SW-9458 Take the rich text editor from the component library (#7455)
 87d79bfd SW-9458 Export report text as plain text, not as its markup (#7444)
