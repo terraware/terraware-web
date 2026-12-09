@@ -135,7 +135,6 @@ const ChallengeMitigationPlan = ({
   );
 };
 
-/** A row holds a challenge and the plan that answers it; one without the other cannot be saved. */
 const isIncomplete = (row: ChallengeMitigation): boolean => !!row.challenge !== !!row.mitigationPlan;
 
 const isEmptyRow = (row: ChallengeMitigation): boolean => !row.challenge && !row.mitigationPlan;
@@ -159,7 +158,6 @@ const ChallengeMitigationTable = ({
 
   const divider = `1px solid ${theme.palette.TwClrBrdrTertiary}`;
 
-  // a cell of the table is the field, so the field brings no edges of its own to draw inside it
   const cellStyle = {
     borderRight: divider,
     verticalAlign: 'top',
@@ -359,18 +357,11 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
 
   const isEmpty = (isEditing ? challengeMitigations : nonEmptyChallenges).length === 0;
 
-  /**
-   * The rows the table shows. Being edited it always ends in an empty row to fill in, and typing in
-   * that one leaves another empty row below it, so the table is never full and asks for no button.
-   */
   const tableRows = useMemo(() => {
     if (!isEditing) {
       return nonEmptyChallenges;
     }
 
-    // A row stays where the author put it, even once they have emptied it: taking it away under
-    // them would hand the next row's text to the field they are typing in. Emptied rows are left
-    // out of what the report is told, and of what it saves.
     const last = challengeMitigations[challengeMitigations.length - 1];
 
     return last === undefined || !isEmptyRow(last)
