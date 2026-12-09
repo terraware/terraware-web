@@ -142,7 +142,6 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
   );
 
   const allIndicatorRows = useMemo((): RowIndicator[] => {
-    // until this is something anyone can ask for, the table lists every indicator as it always has
     const shown = (indicator: { active: boolean }) =>
       !canHideInactiveIndicators || showInactiveIndicators || indicator.active;
 

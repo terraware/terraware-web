@@ -237,7 +237,6 @@ export default function ReportsSettings({
 
   const canHideInactiveIndicators = useFeatureEnabled('Reporting Usability Improvements');
 
-  // inactive indicators are part of what this table is for, so they are shown until asked otherwise
   const [showInactiveIndicators, setShowInactiveIndicators] = useState(true);
 
   const hasInactiveIndicators = useMemo(() => allIndicatorRows.some((row) => !row.active), [allIndicatorRows]);
