@@ -5,6 +5,7 @@ import { isHotkey } from 'is-hotkey';
 import { Descendant, Editor, Transforms, createEditor } from 'slate';
 import { Editable, type RenderElementProps, type RenderLeafProps, Slate, withReact } from 'slate-react';
 
+import Toolbar from './Toolbar';
 import { toggleMark, withLinks } from './commands';
 import { markdownToSlate, slateToMarkdown } from './markdown';
 import { type RichTextBlock, type RichTextMark, headingDepth, isHeading, isRichTextLink } from './types';
@@ -21,8 +22,6 @@ export type RichTextEditorProps = {
   onChange: (markdown: string) => void;
   disabled?: boolean;
   placeholder?: string;
-  /** Rendered above the text, where the formatting controls belong. */
-  toolbar?: React.ReactNode;
 };
 
 const Element = ({ attributes, children, element }: RenderElementProps): JSX.Element => {
@@ -72,7 +71,7 @@ const Leaf = ({ attributes, children, leaf }: RenderLeafProps): JSX.Element => {
  * Writes one of a report's narrative fields. The text is stored as Markdown, which is what the
  * rest of the product reads, so an author can format it without having to write any.
  */
-const RichTextEditor = ({ id, value, onChange, disabled, placeholder, toolbar }: RichTextEditorProps): JSX.Element => {
+const RichTextEditor = ({ id, value, onChange, disabled, placeholder }: RichTextEditorProps): JSX.Element => {
   const theme = useTheme();
   // Slate keeps the document inside the editor, so both of these are read once and then owned by it
   const [editor] = useState(() => withLinks(withReact(createEditor())));
@@ -135,7 +134,7 @@ const RichTextEditor = ({ id, value, onChange, disabled, placeholder, toolbar }:
         borderRadius={theme.spacing(1)}
         sx={{ '&:focus-within': { borderColor: theme.palette.TwClrBrdrHover } }}
       >
-        {toolbar}
+        {!disabled && <Toolbar />}
 
         <Box padding={theme.spacing(1, 2)} sx={{ '& h1, & h2, & h3, & h4': { margin: theme.spacing(1, 0) } }}>
           <Editable

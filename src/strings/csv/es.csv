@@ -305,6 +305,7 @@ BIOMASS_PLOT_DEAD_PLANTS_TOOLTIP,Plantas muertas es el número de árboles y arb
 BIOMASS_PLOT_LIVE_PLANTS_TOOLTIP,Plantas vivas es el número de árboles y arbustos vivos registrados como especies leñosas. Los árboles de múltiples tallos se cuentan solo una vez.,2d2d58fc
 BIOMASS_PLOT_SPECIES_TOOLTIP,Especies es el número de especies representadas por los árboles y arbustos observados. No incluye plantas registradas en los cuadrantes ni otras especies invasoras o amenazadas adicionales.,f520363a
 BIOMASS_PLOT_TOTAL_PLANTS_TOOLTIP,Plantas totales es el número de árboles y arbustos vivos y muertos registrados como especies leñosas. Los árboles de múltiples tallos se cuentan solo una vez.,86776cdb
+BOLD,Negrita,7826dcbe
 BOLE_HEIGHT_M,Altura del fuste (m),c0a1fe7f
 BOTANICAL_COUNTRY,País botánico,7bd4e8de
 BOUNDARIES,Límites,e40b0600
@@ -320,6 +321,7 @@ BUG_REPORT_DESCRIPTION,Infórmenos sobre algún problema que haya detectado al u
 BUG_REPORT_INSTRUCTIONS,Describa detalladamente el problema que encontró (¿Dónde se produjo el problema? ¿Qué hizo antes de encontrarse con el problema? ¿Qué esperaba que ocurriera?).,b2ca26aa
 BULK_WITHDRAW_ONE_SPECIES_TOOLTIP,Solo se puede retirar una especie a la vez. Desmarque la selección para elegir una especie diferente.,3e36b01f
 BULK_WITHDRAW_SPECIES_BANNER,"Solo las accesiones con ""{0}"" pueden incluirse en este retiro.",28093622
+BULLETED_LIST,Lista con viñetas,91688384
 BY,Por,e8fbe470
 BY_ACCESSION,Por accesión,61b8fb95
 BY_BATCH,Por lotes,68c5092f
@@ -970,6 +972,10 @@ HARDENING_OFF_QUANTITY_REMAINING,Cantidad en aclimatación ({0} restantes),19e39
 HARDENING_OFF_QUANTITY_REQUIRED,Cantidad en aclimatación *,8bda8f0f
 HARDENING_OFF_SENTENCE_CASE,Acondicionamiento,5b744226
 HAS_PLANTINGS,Tiene plantaciones,fba8ffe7
+HEADING_1,Encabezado 1,cc0cbb33
+HEADING_2,Encabezado 2,08c1a124
+HEADING_3,Encabezado 3,4d69b756
+HEADING_4,Encabezado 4,040a8cb5
 HECTARES,Hectáreas,316902d7
 HECTARES_PLANTED_DEFINITION,Superficie total plantada en los sitios de plantación asignados a este proyecto.,cf7dca47
 HEIGHT_AT_MATURITY,Altura en la madurez (cm),f8025719
@@ -1092,6 +1098,7 @@ IS_DECIMAL,Es decimal,c18644f0
 IS_DECIMAL_TOOLTIP,"Si los valores pueden incluir decimales (por ejemplo, 12.5). Desactive esta opción para permitir solo números enteros.",eceebfb5
 IS_THERE_WATER_IN_THIS_PLOT,¿Hay agua en esta parcela?,6fd4553f
 ISSUE,Problema,5468a635
+ITALIC,Cursiva,11d1bf07
 IUCN_CRITICALLY_ENDANGERED,En peligro crítico (CR),424daaa8
 IUCN_DATA_DEFICIENT,Datos insuficientes (DD),445f6cd0
 IUCN_ENDANGERED,En peligro (EN),ff13ec1f
@@ -1458,6 +1465,7 @@ NO_WITHDRAWABLE_QUANTITIES_FOUND,No se encontraron cantidades retirables,ab95517
 NON_NATIVE,No nativo,572d9365
 NONE,Ninguno,8cff1f65
 NONE_SELECTED,Ninguno seleccionado,61621b35
+NORMAL_TEXT,Texto normal,05e47b5f
 NORTHEAST_CORNER_FIELD_LATITUDE,Latitud del campo en la esquina noreste,8ac09e53
 NORTHEAST_CORNER_FIELD_LONGITUDE,Longitud del campo en la esquina noreste,5a1a38ab
 NORTHEAST_CORNER_LATITUDE,Latitud de la esquina noreste,b20d2d02
@@ -1513,6 +1521,7 @@ NUMBER_OF_SEEDS_TESTED_REQUIRED,# Semillas Analizadas *,bd62ced7
 NUMBER_OF_SMALL_TREES,Número de árboles pequeños,8765895c
 NUMBER_OF_SPECIES,Número de especies,370301c7
 NUMBER_PLANTS_COLLECTED_FROM,Número estimado de plantas de las que se recolectó,40e92d52
+NUMBERED_LIST,Lista numerada,4ee8a6c3
 NURSERIES,Viveros,74230ea3
 NURSERY,Vivero,2a9dbfec
 NURSERY_ADDED,Vivero añadido,43ce28ea
@@ -2680,6 +2689,7 @@ TEST_METHOD_REQUIRED,Método de prueba *,7d040e4d
 TEST_TYPE,Tipo de prueba,523d6bdd
 TESTING_STAFF,Personal de pruebas,32f891bd
 TEXT_REQUIRED_BOTH_FIELDS,El texto es obligatorio en los dos campos.,a4c500b6
+TEXT_STYLE,Estilo de texto,958e0b64
 TF_OWNER_REVIEWER,Propietario/Revisor de TF,3627b045
 THANK_YOU_FOR_CONTACTING_SUPPORT,Gracias por ponerse en contacto con el equipo de asistencia técnica de Terraware. Recibimos su solicitud. El identificador de su solicitud es {0}.,733b2c42
 THANK_YOU_FOR_USING_TERRAWARE,¡Muchas gracias por utilizar Terraware!,c6999786
@@ -2857,6 +2867,7 @@ UNABLE_TO_ADD_PERSON,No se puede añadir una persona,7d19ff74
 UNABLE_TO_LOAD_NOTIFICATIONS,No se han podido cargar las notificaciones. Vuelva a intentarlo más tarde.,c6aeba80
 UNASSIGNED,Sin asignar,9acb5519
 UNCLAIMED,No reclamado,a4964181
+UNDERLINE,Subrayado,d2d693d4
 UNDO,Deshacer,5f150050
 UNDO_NEEDS_ATTENTION,Deshacer Necesita Atención,686596c0
 UNDO_PLANTING_COMPLETE,Deshacer plantación completa,05a90be7
