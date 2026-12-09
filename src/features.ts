@@ -12,6 +12,7 @@ export type FeatureName =
   | 'Non-Partner Reports'
   | 'Reporting Usability Improvements'
   | 'Year-by-Year Report Target Settings'
+  | 'Report Rich Text'
   | 'Plot Selection Params';
 
 export type Feature = {
@@ -107,6 +108,15 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Set report targets year by year.'],
+    disclosure: ['This is a WIP'],
+  },
+  {
+    name: 'Report Rich Text',
+    preferenceName: 'reportRichText',
+    active: true,
+    enabled: false,
+    allowInternalProduction: false,
+    description: ['Write the narrative fields of a report as rich text.'],
     disclosure: ['This is a WIP'],
   },
   {

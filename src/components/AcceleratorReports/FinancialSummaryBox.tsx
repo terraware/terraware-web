@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Grid } from '@mui/material';
-import { Textfield } from '@terraware/web-components';
 
 import useBoolean from 'src/hooks/useBoolean';
 import { useReviewAcceleratorReportMutation } from 'src/queries/generated/acceleratorReports';
@@ -12,8 +11,7 @@ import useSnackbar from 'src/utils/useSnackbar';
 import EditableReportBox from './EditableReportBox';
 import EmptyFieldPlaceholder from './EmptyFieldPlaceholder';
 import { ReportBoxProps } from './ReportBox';
-
-const textAreaStyles = { textarea: { height: '120px' } };
+import ReportTextField from './ReportTextField';
 
 const FinancialSummariesBox = (props: ReportBoxProps) => {
   const { report, projectId, isConsoleView, onChange, editing, onEditChange, canEdit, funderReportView, printMode } =
@@ -85,16 +83,11 @@ const FinancialSummariesBox = (props: ReportBoxProps) => {
         {!isEditing && !financialSummaries ? (
           <EmptyFieldPlaceholder text={strings.NO_FINANCIAL_SUMMARIES_ADDED} />
         ) : (
-          <Textfield
-            type='textarea'
-            value={financialSummaries}
-            id={'financialSummaries'}
-            label={''}
-            display={!isEditing}
-            styles={textAreaStyles}
+          <ReportTextField
+            editing={isEditing}
+            id='financialSummaries'
             onChange={setFinancialSummariesCallback}
-            preserveNewlines
-            markdown
+            value={financialSummaries}
           />
         )}
       </Grid>
