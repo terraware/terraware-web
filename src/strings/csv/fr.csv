@@ -263,6 +263,7 @@ BASED_ON_X_BATCH,Basé sur {0} lot,919ed414
 BASED_ON_X_BATCHES,Basé sur {0} lots,8c41bee7
 BASED_ON_X_SEEDLING,Basé sur {0} plantule,3bbdb932
 BASED_ON_X_SEEDLINGS,Basé sur {0} plantules,a1e372d3
+BASED_ON_YOUR_LAST_OBSERVATION_WE_RECOMMEND_CHANGING_THE_PLOT_COUNT,"D'après votre dernière observation, nous vous recommandons de modifier le nombre de placettes de suivi par strate afin de maintenir le même niveau de précision. Accepter la recommandation modifiera le nombre de placettes de suivi pour cette strate de {0} à {1} pour les observations futures. Refuser la recommandation conservera les paramètres actuels et masquera cette recommandation jusqu'à la prochaine observation terminée, mais la précision pourrait être moindre.",020033b9
 BASELINE,Référence,332af00e
 BASELINE_COMPLETED_X,Ligne de base terminée : {0},58bb5e0e
 BASELINE_OVERDUE_X,Référence en retard : {0},c1c91c3f
@@ -393,6 +394,7 @@ CITY,Ville,27557cbb
 CLAIMED,Réclamé,5813de3e
 CLEAR_ALL,Tout effacer,cecc853c
 CLEAR_ALL_FILTERS,Effacer tous les filtres,72298dbd
+CLICK_A_STRATUM_BELOW_TO_ACCEPT_OR_DISMISS_RECOMMENDATIONS,Cliquez sur un stratum ci-dessous pour accepter ou rejeter les recommandations.,b4e1875d
 CLICK_UP,ClickUp,1ea256c3
 CLICK_UP_LINK,Lien ClickUp,787363a6
 CLIMATE,Climat,63ba44ee
@@ -1811,6 +1813,7 @@ PLOT_COMPLETED_TIME,Heure de fin de la parcelle,e615ae45
 PLOT_CONDITIONS,Conditions de la parcelle,2b615357
 PLOT_CORNER_PHOTOS,Photos des coins de la parcelle,330ffad8
 PLOT_CORNER_PHOTOS_CANNOT_BE_DELETED,Les photos des coins de la parcelle ne peuvent pas être supprimées,f2f48bb3
+PLOT_COUNT_RECOMMENDATION,Recommandation sur le nombre de placettes,0a4c1f12
 PLOT_COUNT_UNAVAILABLE,Nombre de placettes indisponible,5c90e904
 PLOT_DEAD_PLANTS_TOOLTIP,Plantes mortes correspond au nombre de plantes observées enregistrées comme mortes.,7d7e8860
 PLOT_DESCRIPTION,Description de la parcelle,67e5afa5
@@ -3126,6 +3129,8 @@ X_OVERDUE_Y,{0} (en retard depuis le {1}),11c7edeb
 X_PER_HA,{0}/ha,0fe29eac
 X_PLANTS,{0} plants,8cb7c65d
 X_PLOT,{0} placette,69151ad1
+X_PLOT_COUNT_RECOMMENDATION,{0} recommandation de nombre de placettes,348145e7
+X_PLOT_COUNT_RECOMMENDATIONS,{0} recommandations de nombre de placettes,06567e4f
 X_PLOT_SETTINGS_CHANGED,Paramètres de la parcelle {0} modifiés,ea97fba3
 X_PLOTS,{0} placettes,af2dd663
 X_PRECISION_CHANGED_FROM_TO,Précision de {0} modifiée de {1} à {2},2cf7ce37
