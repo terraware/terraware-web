@@ -2562,6 +2562,7 @@ STRATUM,Stratum,
 STRATUM_BOUNDARIES,Stratum Boundaries,
 STRATUM_CURRENT,Stratum (current),
 STRATUM_GEOMETRY_CHANGED,Geometry for {0} changed on {1},
+STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Stratum-Level-Calculations,Included as part of the filename for data files with stratum-level biomass calculations. Should not include whitespace.
 STRATUM_NAME_IN_USE,Stratum name is already in use.,
 STRATUM_NAME_MAXIMUM_LENGTH,Stratum name should be 15 characters or less.,
 STRATUM_REQUIRED,Stratum *,

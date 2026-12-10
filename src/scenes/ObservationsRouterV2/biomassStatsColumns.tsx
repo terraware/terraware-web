@@ -88,6 +88,16 @@ export type UseBiomassStatsColumnsOptions = {
   includePlotsObserved?: boolean;
 };
 
+const columnSpecs = ({ includePlotsObserved = false }: UseBiomassStatsColumnsOptions) =>
+  includePlotsObserved ? [PLOTS_OBSERVED_COLUMN, ...BIOMASS_STATS_COLUMNS] : BIOMASS_STATS_COLUMNS;
+
+/** CSV headers for the calculation columns, in the order the tables show them. */
+export const getBiomassStatsCsvHeaders = (
+  strings: typeof defaultStrings,
+  options: UseBiomassStatsColumnsOptions = {}
+): { key: string; displayLabel: string }[] =>
+  columnSpecs(options).map((spec) => ({ key: spec.id, displayLabel: spec.label(strings) }));
+
 /**
  * Table columns for the calculations a biomass observation reports, in the order they are shown.
  * The row type has to carry the stats, which rows do by spreading the result's `biomassStats`.
@@ -98,10 +108,7 @@ const useBiomassStatsColumns = <T extends BiomassStatsFields>({
   const { strings } = useLocalization();
   const numberLocale = useNumberLocale();
 
-  const specs = useMemo(
-    () => (includePlotsObserved ? [PLOTS_OBSERVED_COLUMN, ...BIOMASS_STATS_COLUMNS] : BIOMASS_STATS_COLUMNS),
-    [includePlotsObserved]
-  );
+  const specs = useMemo(() => columnSpecs({ includePlotsObserved }), [includePlotsObserved]);
 
   const decimalsByColumnId = useMemo(() => new Map(specs.map((spec) => [spec.id, spec.decimals])), [specs]);
 
