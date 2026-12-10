@@ -31,6 +31,7 @@ import {
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import ObservationDataNumbers from '../../BiomassMeasurements/ObservationDataNumbers';
+import PlotRecommendationBanners from '../PlotRecommendationBanners';
 import SpeciesSurvivalRateChart from '../SpeciesSurvivalRateChart';
 import SpeciesTotalPlantsChart from '../SpeciesTotalPlantsChart';
 import useObservationSpecies from '../useObservationSpecies';
@@ -151,6 +152,7 @@ const SiteDetails = (): JSX.Element => {
 
   return (
     <Page crumbs={crumbs} title={title}>
+      {results && <PlotRecommendationBanners siteId={results.plantingSiteId} observationId={observationId} />}
       {showPageMessage && (
         <UnrecognizedSpeciesPageMessage
           setShowMatchSpeciesModal={setShowMatchSpeciesModal}

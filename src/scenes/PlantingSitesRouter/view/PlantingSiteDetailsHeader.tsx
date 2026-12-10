@@ -9,24 +9,24 @@ import OptionsMenu from 'src/components/common/OptionsMenu';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useOrganization } from 'src/providers';
-import usePlotSettingsAccess from 'src/scenes/ObservationsRouterV2/PlotSettings/usePlotSettingsAccess';
 import strings from 'src/strings';
 import { MinimalPlantingSite } from 'src/types/Tracking';
 import { isAdmin } from 'src/utils/organization';
 
 export type PlantingSiteDetailsHeaderProps = {
+  canViewPlotSettings: boolean;
   onDelete: () => void;
   plantingSite: MinimalPlantingSite;
 };
 
 export default function PlantingSiteDetailsHeader({
+  canViewPlotSettings,
   onDelete,
   plantingSite,
 }: PlantingSiteDetailsHeaderProps): JSX.Element {
   const theme = useTheme();
   const navigate = useSyncNavigate();
   const { selectedOrganization } = useOrganization();
-  const { canView: canViewPlotSettings } = usePlotSettingsAccess(plantingSite.id);
   const canDelete = isAdmin(selectedOrganization);
   const openPlotSettings = useCallback(() => {
     navigate(generatePath(APP_PATHS.PLOT_SETTINGS, { plantingSiteId: String(plantingSite.id) }));

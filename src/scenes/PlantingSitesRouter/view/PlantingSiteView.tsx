@@ -11,6 +11,7 @@ import useNavigateTo from 'src/hooks/useNavigateTo';
 import usePlantingSite from 'src/hooks/usePlantingSite';
 import { useLocalization, useOrganization } from 'src/providers';
 import { useGetPlantingSiteHistoryQuery } from 'src/queries/generated/plantingSites';
+import usePlotSettingsAccess from 'src/scenes/ObservationsRouterV2/PlotSettings/usePlotSettingsAccess';
 import SimplePlantingSiteMap from 'src/scenes/PlantsDashboardRouter/components/SimplePlantingSiteMap';
 import { getMediumDate } from 'src/utils/dateFormatter';
 import { isAdmin } from 'src/utils/organization';
@@ -36,6 +37,7 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
   const boundaryCardRef = useRef<HTMLDivElement>(null);
 
   const { plantingSite, isLoading } = usePlantingSite(plantingSiteId);
+  const { canView: canViewPlotSettings } = usePlotSettingsAccess(plantingSiteId);
   const { currentData: historyData, isFetching: historyLoading } = useGetPlantingSiteHistoryQuery(
     selectedVersion ? { id: plantingSiteId, historyId: selectedVersion.historyId } : skipToken
   );
@@ -68,7 +70,11 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
         <DeletePlantingSiteModal plantingSiteId={plantingSite.id} onClose={closeModal} />
       )}
       <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-        <PlantingSiteDetailsHeader onDelete={openModal} plantingSite={plantingSite} />
+        <PlantingSiteDetailsHeader
+          canViewPlotSettings={canViewPlotSettings}
+          onDelete={openModal}
+          plantingSite={plantingSite}
+        />
         <Grid size={12}>
           <PageSnackbar />
         </Grid>

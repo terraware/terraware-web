@@ -20,6 +20,7 @@ import { hasPendingResults } from 'src/utils/observation';
 import { getObservationSpeciesDeadPlantsCount, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
 
 import ObservationDataNumbers from '../../BiomassMeasurements/ObservationDataNumbers';
+import PlotRecommendationBanners from '../PlotRecommendationBanners';
 import SpeciesSurvivalRateChart from '../SpeciesSurvivalRateChart';
 import SpeciesTotalPlantsChart from '../SpeciesTotalPlantsChart';
 import useObservationSpecies from '../useObservationSpecies';
@@ -114,6 +115,13 @@ const StratumDetails = (): JSX.Element => {
 
   return (
     <Page crumbs={crumbs} title={title} hierarchicalCrumbs={false}>
+      {results && stratumResult?.stratumId !== undefined && (
+        <PlotRecommendationBanners
+          siteId={results.plantingSiteId}
+          observationId={observationId}
+          stratumId={stratumResult.stratumId}
+        />
+      )}
       <SurvivalRateMessageV2 selectedPlantingSiteId={results?.plantingSiteId} />
       <SurvivalRateRecalculationMessage inProgress={!!stratumResult?.pending} />
       <Card radius='24px' style={{ width: '100%' }}>

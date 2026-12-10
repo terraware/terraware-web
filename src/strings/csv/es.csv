@@ -1200,6 +1200,7 @@ LIKELY_INTERMEDIATE,Posiblemente intermedia,3dfbb044
 LIKELY_INTERMEDIATE_COOL_TEMPERATURE_SENSITIVE,Probablemente intermedio - Sensible a temperaturas frías,a26422ae
 LIKELY_INTERMEDIATE_PARTIAL_DESICCATION_TOLERANT,Probablemente intermedio - Tolerante a la desecación parcial,6ccf052e
 LIKELY_INTERMEDIATE_SHORT_LIVED,Probablemente Intermedio - Corta duración,e4a3ab22
+LIKELY_NEEDS_X_TO_Y_PLOTS_BEST_ESTIMATE_Z,Probablemente necesita de {0} a {1} parcelas; nuestra mejor estimación es {2}.,3194bbea
 LIKELY_ORTHODOX,Posiblemente ortodoxa,ba5566d5
 LIKELY_RECALCITRANT,Posiblemente recalcitrante,46d96515
 LINK_TO_PLOT_OBSERVATION_DETAILS,Enlace a los detalles de observación de la parcela,413c1f2b
@@ -1288,6 +1289,7 @@ MATCH_SPECIES_MODAL_DESCRIPTION,"Seleccionar coincidencias para las especies no 
 MATCH_UNRECOGNIZED_SPECIES,Verificar especies no reconocidas,e8523786
 MEASURE_MY_SITE_BEFORE_PLANTING,Medir mi sitio antes de plantar,c4c0c233
 MEASURED_VARIABILITY_CV,Variabilidad medida (CV),da8e1836
+MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Variabilidad medida: {0}% (probablemente {1}%–{2}%, de {3} parcelas)",60fba335
 MEASUREMENT_TIME,Tiempo de medición,002a568f
 MEDIA_MIX,Mezcla de vivero,699d2d86
 MEDIUM,Medio,3435a804
@@ -3050,6 +3052,7 @@ WHY_PLOT_COUNT_MATTERS,Por qué importa la cantidad de parcelas.,ac23062d
 WHY_VARIABILITY_MATTERS,Por qué importa la variabilidad.,7282c879
 WILD_IN_SITU,Silvestre (in situ),cf764f76
 WILD_IN_SITU_DESCRIPTION,Las plantas que crecen naturalmente en áreas silvestres y que no fueron sembradas por gente.,9b5b2102
+WITH_ONLY_X_PLOTS_MEASURED,"Con solo {0} parcelas medidas, esta observación no puede decirnos mucho sobre cuán variable es {1}.",7dec986a
 WITHDRAW,Retirar,3aeae714
 WITHDRAW_ACCESSION_AWAITING_CHECK_IN,Esta accesión no está disponible para retiro hasta que haya sido ingresada.,2f4b6d44
 WITHDRAW_ACCESSION_NO_QUANTITY,Esta accesión no está disponible para retiro porque no tiene cantidad.,168cc8bc
@@ -3112,6 +3115,10 @@ X_HA,{0} hectáreas,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha en la Superficie total de plantación,586af003
 X_HECTARES,{0} hectáreas,6f24cf52
 X_HECTARES_HA,{0} hectáreas (ha),e2af9d30
+X_IS_LESS_VARIABLE_AT_CURRENT_PRECISION,"Su última observación encontró que {0} es menos variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). Incluso en el extremo superior de ese rango, {4} parcelas cumplirían con su configuración de precisión actual, en lugar de {5}.",37bfb3fb
+X_IS_LESS_VARIABLE_THAN_WE_ASSUMED,"Su última observación encontró que {0} es menos variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). Incluso en el extremo superior de ese rango, {4} parcelas darían una precisión de {6}, en lugar de {5}.",b323362a
+X_IS_MORE_VARIABLE_AT_CURRENT_PRECISION,"Su última observación encontró que {0} es más variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). Con su configuración de precisión actual, probablemente se necesiten de {4} a {5} parcelas; nuestra mejor estimación es {6}, en lugar de {7}.",301bd753
+X_IS_MORE_VARIABLE_THAN_WE_ASSUMED,"Su última observación encontró que {0} es más variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). En {8}, probablemente se necesiten de {4} a {5} parcelas; nuestra mejor estimación es {6}, en lugar de {7}.",b36cc6c8
 X_LEFT,Quedan {0},d5d2cf6b
 X_OF_YEAR_CUMULATIVE_TARGET,{0} del objetivo acumulativo anual,6658988a
 X_OF_YEAR_TARGET,{0} del objetivo anual,c57dbf7a
