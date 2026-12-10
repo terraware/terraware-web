@@ -7,8 +7,7 @@ import { Button, Icon, Message } from '@terraware/web-components';
 import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import { APP_PATHS } from 'src/constants';
-import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
-import { useLocalization, useOrganization } from 'src/providers';
+import { useLocalization } from 'src/providers';
 import {
   PlotSelectionSettingPayload,
   PreviewPlotSettingsApiArg,
@@ -17,6 +16,7 @@ import {
 
 import PlotPrecisionDialog, { PlotPrecisionSelection } from './PlotPrecisionDialog';
 import PlotPrecisionReview from './PlotPrecisionReview';
+import PlotSettingsChangeHistory from './PlotSettingsChangeHistory';
 import StratumPlotSettingsTable, {
   PlotPrecisionChip,
   PlotPrecisionLevel,
@@ -53,12 +53,11 @@ const matchesStratumDraft = (saved: PlotSelectionSettingPayload, edit: PlotPreci
 const PlotSettingsView = () => {
   const { plantingSiteId } = useParams<{ plantingSiteId: string }>();
   const siteId = Number(plantingSiteId);
-  const { site, canView, isLoading } = usePlotSettingsAccess(siteId);
+  const { site, canView, canEdit, isLoading } = usePlotSettingsAccess(siteId);
   const { currentData: settings, isError } = useGetPlotSettingsQuery(siteId, { skip: !canView });
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
   const precisionLabels = usePlotPrecisionLabels();
-  const { selectedOrganization } = useOrganization();
   const scopeId = useId();
   const [scope, setScope] = useState<{ siteId: number; perStratum: boolean }>();
   const hasOverrides = settings?.strata.some((stratum) =>
@@ -73,6 +72,7 @@ const PlotSettingsView = () => {
   const [draft, setDraft] = useState<{ siteId: number; level: PlotPrecisionLevel }>();
   const [stratumDraft, setStratumDraft] = useState<{ siteId: number; edits: Record<number, PlotPrecisionSelection> }>();
   const [reviewingSiteId, setReviewingSiteId] = useState<number>();
+  const [historyRefreshVersion, setHistoryRefreshVersion] = useState(0);
   const level = draft?.siteId === siteId ? draft.level : undefined;
   const siteLevel = level ?? settings?.defaultPlotPrecisionLevel;
   const displayedSiteLevel = (!perStratum && level) || settings?.defaultPlotPrecisionLevel;
@@ -176,19 +176,11 @@ const PlotSettingsView = () => {
     setDraft(undefined);
     setStratumDraft(undefined);
   }, []);
-  const canEdit =
-    canView &&
-    selectedOrganization?.id === site?.organizationId &&
-    (selectedOrganization?.role === 'Admin' || selectedOrganization?.role === 'Owner');
-  const markSubmitted = useTrackModalAbandonment(
-    'plot_precision_edit',
-    canEdit && (!!activeEditor || hasChanges || !!stratumChanges?.length || (level !== undefined && !!siteChange))
-  );
   const finishSave = useCallback(() => {
-    markSubmitted();
     closeReview();
     discard();
-  }, [closeReview, discard, markSubmitted]);
+    setHistoryRefreshVersion((version) => version + 1);
+  }, [closeReview, discard]);
 
   if (isLoading) {
     return <Page isLoading />;
@@ -376,6 +368,13 @@ const PlotSettingsView = () => {
                 onSave={finishSave}
               />
             )}
+            <PlotSettingsChangeHistory
+              key={siteId}
+              organizationId={site.organizationId}
+              plantingSiteId={siteId}
+              refreshVersion={historyRefreshVersion}
+              timeZone={site.timeZone}
+            />
           </Box>
         ) : (
           <Message body={strings.SOMETHING_WENT_WRONG} priority='critical' type='page' />

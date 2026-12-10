@@ -565,7 +565,6 @@ export type BatchPayload = {
   initialBatchId?: number;
   latestObservedTime: string;
   lossRate?: number;
-  notReadyQuantity: number;
   notes?: string;
   projectId?: number;
   readyByDate?: string;

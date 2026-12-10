@@ -51,6 +51,7 @@ type SharedOptions<TData extends MRT_RowData> = Pick<
   | 'manualFiltering'
   | 'rowCount'
   | 'autoResetPageIndex'
+  | 'getColumnCanGlobalFilter'
   | 'getRowId'
   | 'enableColumnPinning'
   | 'enableMultiRowSelection'

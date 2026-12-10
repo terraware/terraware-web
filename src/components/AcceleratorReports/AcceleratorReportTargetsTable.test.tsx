@@ -12,7 +12,7 @@ const { featureEnabled } = rs.hoisted(() => ({ featureEnabled: rs.fn(() => true)
 rs.mock('src/features', () => ({ useFeatureEnabled: featureEnabled }));
 const projectPath = '/api/v1/accelerator/projects/1/reports';
 const indicatorsPath = '/api/v1/indicators/projects/1';
-const metadata = { category: 'Climate', level: 'Outcome', classId: 'Lifetime Cumulative', precision: 2 };
+const metadata = { active: true, category: 'Climate', level: 'Outcome', classId: 'Lifetime Cumulative', precision: 2 };
 
 beforeEach(() => {
   featureEnabled.mockReturnValue(true);
@@ -155,4 +155,43 @@ it('reports a failed V2 save without changing the displayed target', async () =>
   await user.type(input, '7.5{Enter}');
   await waitFor(() => expect(store.getState().snackbar.snackbars.toast?.priority).toBe('critical'));
   expect(cell).toHaveTextContent('1.25');
+});
+
+describe('inactive indicators', () => {
+  const withInactiveCommonIndicator = () =>
+    mockGet(`${indicatorsPath}/common`, {
+      indicators: [
+        { ...metadata, id: 2, name: 'Common indicator' },
+        { ...metadata, active: false, id: 3, name: 'Retired indicator' },
+      ],
+    });
+
+  it('leaves them out of the targets until they are asked for', async () => {
+    withInactiveCommonIndicator();
+    const { user } = renderTable();
+
+    expect(await screen.findByRole('row', { name: /Common indicator/ })).toBeVisible();
+    expect(screen.queryByRole('row', { name: /Retired indicator/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: strings.SHOW_INACTIVE_INDICATORS }));
+
+    expect(await screen.findByRole('row', { name: /Retired indicator/ })).toBeVisible();
+  });
+
+  it('says nothing about them when every indicator is in use', async () => {
+    renderTable();
+
+    expect(await screen.findByRole('row', { name: /Common indicator/ })).toBeVisible();
+    expect(screen.queryByRole('checkbox', { name: strings.SHOW_INACTIVE_INDICATORS })).not.toBeInTheDocument();
+  });
+
+  // the table listed every indicator before this, and goes on doing so until it is opted into
+  it('lists them, and offers nothing to hide them, without the reporting improvements', async () => {
+    featureEnabled.mockReturnValue(false);
+    withInactiveCommonIndicator();
+    renderTable();
+
+    expect(await screen.findByRole('row', { name: /Retired indicator/ })).toBeVisible();
+    expect(screen.queryByRole('checkbox', { name: strings.SHOW_INACTIVE_INDICATORS })).not.toBeInTheDocument();
+  });
 });

@@ -4,6 +4,9 @@ import { Box, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-components';
 
+import Link from 'src/components/common/Link';
+import { useDocLinks } from 'src/docLinks';
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload } from 'src/queries/generated/plantingSites';
 import {
@@ -18,6 +21,7 @@ import {
 import useDebounce from 'src/utils/useDebounce';
 
 import PlotPlacementWarning from './PlotPlacementWarning';
+import PlotSettingsDisclosure from './PlotSettingsDisclosure';
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 
 const levels: PlotPrecisionLevel[] = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
@@ -74,6 +78,8 @@ const PlotPrecisionDialog = ({
   onSelect,
 }: Props) => {
   const { activeLocale, strings } = useLocalization();
+  const docLinks = useDocLinks();
+  const markSubmitted = useTrackModalAbandonment('plot_settings', true);
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = {
@@ -220,11 +226,13 @@ const PlotPrecisionDialog = ({
     : undefined;
   const applyOption = useCallback(() => {
     if (presetSelected) {
+      markSubmitted();
       onSelect({ setting: { mode: 'Precision Level', plotPrecisionLevel: selectedOption }, plotCount });
     } else if (liveSetting) {
+      markSubmitted();
       onSelect({ setting: liveSetting, plotCount });
     }
-  }, [liveSetting, onSelect, plotCount, presetSelected, selectedOption]);
+  }, [liveSetting, markSubmitted, onSelect, plotCount, presetSelected, selectedOption]);
   const name = settings.strata.find((stratum) => stratum.stratumId === stratumId)?.name ?? siteName;
   const title = strings.formatString(strings.SET_PRECISION_FOR, name).toString();
   const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -391,30 +399,7 @@ const PlotPrecisionDialog = ({
                   </Typography>
                 </Box>
                 {selected && (
-                  <Box
-                    component='details'
-                    padding={2}
-                    paddingTop={0}
-                    sx={{ textAlign: 'start', '&[open] summary svg': { transform: 'rotate(180deg)' } }}
-                  >
-                    <Box
-                      component='summary'
-                      display='flex'
-                      alignItems='center'
-                      gap={0.5}
-                      width='fit-content'
-                      sx={{
-                        color: 'TwClrTxtSecondary',
-                        cursor: 'pointer',
-                        '&::-webkit-details-marker': { display: 'none' },
-                        'details[open] &': { marginBottom: 1 },
-                      }}
-                    >
-                      {strings.HOW_IS_THIS_CALCULATED}
-                      <Box component='span' aria-hidden='true' display='flex'>
-                        <Icon name='chevronDown' size='medium' fillColor='currentColor' />
-                      </Box>
-                    </Box>
+                  <PlotSettingsDisclosure label={strings.HOW_IS_THIS_CALCULATED} padding={2}>
                     {preset &&
                     stratumId !== undefined &&
                     total !== undefined &&
@@ -442,7 +427,12 @@ const PlotPrecisionDialog = ({
                           : strings.THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS}
                       </Typography>
                     )}
-                  </Box>
+                    <Box marginTop={1}>
+                      <Link to={docLinks.assigned_plot_settings} target='_blank'>
+                        {strings.LEARN_MORE_IN_THE_KNOWLEDGE_BASE}
+                      </Link>
+                    </Box>
+                  </PlotSettingsDisclosure>
                 )}
                 {selected && option === 'Custom' && customInputs}
                 {selected && placementStrata && (

@@ -3,7 +3,7 @@ import React, { type JSX, useCallback, useMemo } from 'react';
 import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import { EditableTableColumn, Icon, getTableSettings } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
-import { MRT_Cell } from 'material-react-table';
+import { MRT_Cell, MRT_FilterFn, MRT_FilterFns, MRT_FilterOption } from 'material-react-table';
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
@@ -12,12 +12,22 @@ import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import useOrganizationPlantingSites from 'src/hooks/useOrganizationPlantingSites';
 import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers';
 import { ObservationResultsPayload } from 'src/queries/generated/observations';
 import { PlantingSitePayload } from 'src/queries/generated/plantingSites';
+import useBiomassStatsColumns, {
+  BIOMASS_STATS_COLUMN_IDS,
+  BiomassStatsFields,
+} from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import {
+  useAdHocCalculationsContext,
+  useTrackCalculationsExported,
+  useTrackCalculationsViewed,
+} from 'src/scenes/ObservationsRouterV2/observationCalculationsAnalytics';
 import { AdHocObservationResults, getObservationTypeLabel } from 'src/types/Observations';
 import { TABLES } from 'src/types/Tables';
 import { MultiPolygon } from 'src/types/Tracking';
@@ -32,6 +42,15 @@ import SelectObservationButton from './SelectObservationButton';
 
 const TABLE = TABLES.adHocObservations;
 
+// The old table's fuzzy matcher turns a missing value into the text "undefined", so a blank
+// calculation cell would match a search for "fine". Skip those cells, as the new table already does.
+const NULL_SAFE_FUZZY = 'nullSafeFuzzy';
+
+const nullSafeFuzzy: MRT_FilterFn<AdHocRow> = (row, columnId, filterValue, addMeta) => {
+  const value = row.getValue(columnId);
+  return value === null || value === undefined ? false : MRT_FilterFns.fuzzy(row, columnId, filterValue, addMeta);
+};
+
 const DEFAULT_COLUMN_ORDER = [
   'monitoringPlotNumber',
   'monitoringType',
@@ -43,6 +62,7 @@ const DEFAULT_COLUMN_ORDER = [
   'plantingSiteName',
   'stratum',
   'substratum',
+  ...BIOMASS_STATS_COLUMN_IDS,
 ];
 
 const DEFAULT_COLUMN_VISIBILITY = {
@@ -52,7 +72,7 @@ const DEFAULT_COLUMN_VISIBILITY = {
   substratum: false,
 };
 
-type AdHocRow = {
+type AdHocRow = BiomassStatsFields & {
   completedDate?: string;
   isBiomass: boolean;
   liveTrees?: number;
@@ -73,6 +93,7 @@ const toRow = (observation: ObservationResultsPayload, plantingSiteName?: string
   const biomass = adHocPlot?.biomassMeasurements;
 
   return {
+    ...adHocPlot?.biomassStats,
     completedDate: observation.completedTime,
     isBiomass: observation.type === 'Biomass Measurements',
     liveTrees: biomass
@@ -102,6 +123,9 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
   const defaultTimezone = useDefaultTimeZone().get().id;
   const { activeFilterCount, observationType } = useObservationFilters();
   const { downloadAdHocObservationsZip } = useObservationExports();
+  const biomassCalculationsEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
+  const useV2 = useFeatureEnabled('Editable Table V2');
+  const biomassStatsColumns = useBiomassStatsColumns<AdHocRow>();
   const tableState = useTableState(TABLE, {
     defaultColumnOrder: DEFAULT_COLUMN_ORDER,
     defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
@@ -153,6 +177,13 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         .map((observation) => toRow(observation, plantingSiteNames[observation.plantingSiteId])),
     [observations, plantingSiteNames]
   );
+
+  // Both events report on the calculations, so neither fires while the columns and the file they
+  // describe are still behind the flag.
+  const analytics = useAdHocCalculationsContext(plantingSiteId);
+  const calculationsAnalytics = biomassCalculationsEnabled ? analytics : undefined;
+  useTrackCalculationsViewed(calculationsAnalytics, rows.length > 0);
+  const trackExported = useTrackCalculationsExported(calculationsAnalytics);
 
   const showSelectObservation = typeof plantingSiteId === 'number';
   const showSiteName = plantingSiteId === ALL_PLANTING_SITES;
@@ -256,8 +287,48 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         accessorKey: 'totalSpecies',
         Cell: NumberCell,
       },
+      ...(biomassCalculationsEnabled ? biomassStatsColumns : []),
     ],
-    [strings, showSelectObservation, PlotNumberCell, CompletedDateCell, NumberCell]
+    [
+      biomassCalculationsEnabled,
+      biomassStatsColumns,
+      strings,
+      showSelectObservation,
+      PlotNumberCell,
+      CompletedDateCell,
+      NumberCell,
+    ]
+  );
+
+  /**
+   * Search options the old table needs and the new one does not.
+   *
+   * The old table decides which columns take part in search from the first row alone, so a column
+   * drops out as soon as the first ad hoc plot has nothing in it: the calculations of a plant
+   * monitoring plot, or the description of one. Look for the first row that has a value instead,
+   * which is the rule the new table already follows.
+   */
+  const legacySearchOptions = useMemo(
+    () =>
+      useV2
+        ? {}
+        : {
+            getColumnCanGlobalFilter: (column: { id: string }) => {
+              const definition = columns.find(({ id }) => id === column.id);
+              if (!definition) {
+                return false;
+              }
+              return rows.some((row) => {
+                const value = definition.accessorFn
+                  ? definition.accessorFn(row)
+                  : definition.accessorKey && row[definition.accessorKey];
+                return typeof value === 'string' || typeof value === 'number';
+              });
+            },
+            filterFns: { [NULL_SAFE_FUZZY]: nullSafeFuzzy },
+            globalFilterFn: NULL_SAFE_FUZZY as MRT_FilterOption,
+          },
+    [columns, rows, useV2]
   );
 
   const onExport = useCallback(
@@ -288,16 +359,30 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
             totalPlants: observation.totalPlants,
           };
         });
+      const biomassRows = filteredRows.filter((row) => row.isBiomass);
+      const biomassCalculationsRows = biomassCalculationsEnabled
+        ? biomassRows.map((row) => ({
+            ...row,
+            dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, defaultTimezone) : undefined,
+          }))
+        : [];
       await downloadAdHocObservationsZip({
         adHocObservationsResults: monitoringResults,
         hasFilters: activeFilterCount > 0 || hasTableFilters,
-        biomassObservationIds: filteredRows.filter((row) => row.isBiomass).map((row) => row.observationId),
+        biomassCalculationsRows,
+        biomassObservationIds: biomassRows.map((row) => row.observationId),
         siteName,
         plantingSitesById,
       });
+      // The archive only carries a calculations file when there were biomass rows to put in it, and
+      // the plant monitoring rows of a mixed list are not in that file.
+      if (biomassCalculationsRows.length > 0) {
+        trackExported(biomassCalculationsRows.length);
+      }
     },
     [
       activeFilterCount,
+      biomassCalculationsEnabled,
       defaultTimezone,
       downloadAdHocObservationsZip,
       observations,
@@ -306,6 +391,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
       plantingSites,
       plantingSitesById,
       strings.ALL_PLANTING_SITES,
+      trackExported,
     ]
   );
 
@@ -376,6 +462,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         )}
         tableOptions={{
           enableGlobalFilterRankedResults: false,
+          ...legacySearchOptions,
           defaultColumn: { enableEditing: false },
           enableColumnPinning: true,
           enableGrouping: false,

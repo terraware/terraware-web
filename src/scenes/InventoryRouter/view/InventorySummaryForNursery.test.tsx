@@ -14,7 +14,6 @@ const summary = {
   germinatingQuantity: 1200,
   activeGrowthQuantity: 3400,
   hardeningOffQuantity: 560,
-  notReadyQuantity: 0,
   readyQuantity: 7800,
   totalQuantity: 12960,
   germinationRate: 87,

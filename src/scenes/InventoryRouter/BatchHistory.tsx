@@ -70,7 +70,6 @@ const emptyQuantitySnapshot = (historyItem: QuantityHistoryItem): FullQuantityHi
   createdTime: historyItem.createdTime,
   germinatingQuantity: 0,
   hardeningOffQuantity: 0,
-  notReadyQuantity: 0,
   readyQuantity: 0,
   type: 'QuantityEdited',
   version: historyItem.version,
@@ -106,7 +105,6 @@ const applyQuantityHistoryItem = (
       activeGrowthQuantity: snapshot.activeGrowthQuantity + (historyItem.activeGrowthQuantityAdded ?? 0),
       germinatingQuantity: snapshot.germinatingQuantity + (historyItem.germinatingQuantityAdded ?? 0),
       hardeningOffQuantity: snapshot.hardeningOffQuantity + (historyItem.hardeningOffQuantityAdded ?? 0),
-      notReadyQuantity: snapshot.notReadyQuantity + (historyItem.notReadyQuantityAdded ?? 0),
       readyQuantity: snapshot.readyQuantity + (historyItem.readyQuantityAdded ?? 0),
     };
   }
@@ -116,7 +114,6 @@ const applyQuantityHistoryItem = (
     activeGrowthQuantity: snapshot.activeGrowthQuantity - (historyItem.activeGrowthQuantityWithdrawn ?? 0),
     germinatingQuantity: snapshot.germinatingQuantity - (historyItem.germinatingQuantityWithdrawn ?? 0),
     hardeningOffQuantity: snapshot.hardeningOffQuantity - (historyItem.hardeningOffQuantity ?? 0),
-    notReadyQuantity: snapshot.notReadyQuantity - (historyItem.notReadyQuantityWithdrawn ?? 0),
     readyQuantity: snapshot.readyQuantity - (historyItem.readyQuantityWithdrawn ?? 0),
   };
 };
