@@ -4,6 +4,8 @@ import { Box, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-components';
 
+import Link from 'src/components/common/Link';
+import { useDocLinks } from 'src/docLinks';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload } from 'src/queries/generated/plantingSites';
@@ -76,6 +78,7 @@ const PlotPrecisionDialog = ({
   onSelect,
 }: Props) => {
   const { activeLocale, strings } = useLocalization();
+  const docLinks = useDocLinks();
   const markSubmitted = useTrackModalAbandonment('plot_settings', true);
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
@@ -424,6 +427,11 @@ const PlotPrecisionDialog = ({
                           : strings.THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS}
                       </Typography>
                     )}
+                    <Box marginTop={1}>
+                      <Link to={docLinks.assigned_plot_settings} target='_blank'>
+                        {strings.LEARN_MORE_IN_THE_KNOWLEDGE_BASE}
+                      </Link>
+                    </Box>
                   </PlotSettingsDisclosure>
                 )}
                 {selected && option === 'Custom' && customInputs}
