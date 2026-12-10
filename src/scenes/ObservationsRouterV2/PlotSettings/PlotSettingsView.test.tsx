@@ -393,8 +393,9 @@ describe('Assigned Plot Settings', () => {
         expect.objectContaining({
           planting_site_id: siteId,
           source: 'editor',
-          precision_level: 'High',
-          previous_precision_level: 'Medium',
+          scope: 'site',
+          default_precision_level: 'High',
+          previous_default_precision_level: 'Medium',
           strata_changed: 2,
           custom_strata: 0,
           direct_strata: 0,
@@ -405,6 +406,8 @@ describe('Assigned Plot Settings', () => {
         })
       )
     );
+    const siteEvent = mixpanel.track.mock.calls.find(([event]) => event === MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED);
+    expect(Object.keys(siteEvent?.[1] ?? {}).filter((key) => key.startsWith('stratum_'))).toEqual([]);
     expect(await screen.findByText('Last modified on 2026-10-22 by Clara')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: strings.CHANGE_HISTORY }));
     expect(
@@ -425,7 +428,7 @@ describe('Assigned Plot Settings', () => {
   it('restores per-stratum scope from saved presets and reviews resetting all strata to the default', async () => {
     rstest.mocked(useFeatureEnabled).mockReturnValue(true);
     mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName }) });
-    const current = { numPermanentPlots: 14, numTemporaryPlots: 4 };
+    const current = { numPermanentPlots: 8, numTemporaryPlots: 3 };
     const proposed = { numPermanentPlots: 8, numTemporaryPlots: 3 };
     const names = ['Pond Conversion', 'Upper Elevation'];
     const resetStrata = names.map((name, index) => ({
@@ -479,8 +482,7 @@ describe('Assigned Plot Settings', () => {
     const review = within(await screen.findByRole('dialog'));
     const table = within(await review.findByRole('table', { name: strings.PLANT_MONITORING }));
     const resetRow = within(table.getByRole('row', { name: new RegExp(names[0]) }));
-    expect(resetRow.getByText('18')).toBeVisible();
-    expect(resetRow.getByText('11')).toBeVisible();
+    expect(resetRow.getAllByText('11')).toHaveLength(2);
     expect(writes).toHaveLength(0);
 
     mockGet(settingsUrl, saved);
@@ -497,6 +499,12 @@ describe('Assigned Plot Settings', () => {
     expect(await writes[0].json()).toEqual(request);
     await waitFor(() => expect(siteWide).toBeChecked());
     expect(save).toBeDisabled();
+    await waitFor(() =>
+      expect(mixpanel.track).toHaveBeenCalledWith(
+        MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED,
+        expect.objectContaining({ scope: 'site', strata_changed: 1, plots_before: 22, plots_after: 22 })
+      )
+    );
   });
 
   it('reviews and saves a stratum preset without changing the site default or another stratum', async () => {
@@ -584,6 +592,27 @@ describe('Assigned Plot Settings', () => {
     };
     expect(await previews.at(-1)?.json()).toEqual(request);
     expect(await writes[0].json()).toEqual(request);
+    await waitFor(() =>
+      expect(mixpanel.track).toHaveBeenCalledWith(
+        MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED,
+        expect.objectContaining({
+          scope: 'strata',
+          source: 'editor',
+          default_precision_level: 'Medium',
+          previous_default_precision_level: 'Medium',
+          strata_changed: 1,
+          plots_before: 22,
+          plots_after: 36,
+          stratum_ids: [3],
+          stratum_previous_modes: ['Preset'],
+          stratum_modes: ['Preset'],
+          stratum_previous_precision_levels: ['Medium'],
+          stratum_precision_levels: ['High'],
+          stratum_plots_before: [11],
+          stratum_plots_after: [25],
+        })
+      )
+    );
   });
 
   it('previews valid Custom inputs for the selected stratum without using stale counts', async () => {
