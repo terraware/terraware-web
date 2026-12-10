@@ -1,4 +1,4 @@
-import { exactMultiSelectFilterFn, makeDateRangeFilterFn } from './tableFilters';
+import { exactMultiSelectFilterFn, makeDateRangeFilterFn, numberRangeFilterFn } from './tableFilters';
 
 type TestRow = { date?: string; other?: string };
 
@@ -98,5 +98,37 @@ describe('exactMultiSelectFilterFn', () => {
   test('treats missing values as empty', () => {
     expect(exactMultiSelectFilterFn(makeSpeciesRow(undefined), 'speciesName', ['Acacia'])).toBe(false);
     expect(exactMultiSelectFilterFn(makeSpeciesRow(null), 'speciesName', ['Acacia'])).toBe(false);
+  });
+});
+
+describe('numberRangeFilterFn', () => {
+  const rangeRow = (value: unknown) => ({ getValue: (_id: string) => value });
+
+  test('keeps every row when neither bound is set', () => {
+    expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['', ''])).toBe(true);
+    expect(numberRangeFilterFn(rangeRow(5), 'numTrees', [null, undefined])).toBe(true);
+  });
+
+  test('leaves out a row with no measurement once a bound is set', () => {
+    expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['', '70'])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['10', ''])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(null), 'numTrees', ['', '70'])).toBe(false);
+  });
+
+  test('compares numerically against each bound it was given', () => {
+    expect(numberRangeFilterFn(rangeRow(70), 'numTrees', ['', '70'])).toBe(true);
+    expect(numberRangeFilterFn(rangeRow(71), 'numTrees', ['', '70'])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['10', ''])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['1', '10'])).toBe(true);
+  });
+
+  // 9 sorts above 10 as text, which is how the default range filter compares values.
+  test('does not compare as text', () => {
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['', '10'])).toBe(true);
+  });
+
+  test('reads the record itself when the table passes one, as V2 does', () => {
+    expect(numberRangeFilterFn({ numTrees: 42 }, 'numTrees', ['', '70'])).toBe(true);
+    expect(numberRangeFilterFn({ numShrubs: 42 }, 'numTrees', ['', '70'])).toBe(false);
   });
 });

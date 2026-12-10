@@ -10,6 +10,7 @@ import {
 } from 'src/queries/generated/observations';
 import strings from 'src/strings';
 import { buildPlantingSite, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
+import { TABLES } from 'src/types/Tables';
 
 import MonitoringPlotList from './MonitoringPlotList';
 
@@ -170,6 +171,26 @@ describe('MonitoringPlotList', () => {
     await screen.findByRole('link', { name: '1234' });
 
     expect(headerLabels(table)).toEqual(expect.not.arrayContaining([strings.PLOTS_OBSERVED]));
+  });
+
+  // A maximum-only filter used to keep these, because the default range filter compares a missing
+  // value as an empty string, which sorts below any maximum.
+  it('leaves a plot with no measurement out of a maximum-only filter', async () => {
+    localStorage.setItem(
+      `${TABLES.biomassObservationMonitoringPlots.storageKey}_columnFilters`,
+      JSON.stringify([{ id: 'numTrees', value: ['', '70'] }])
+    );
+
+    renderPlots(
+      [
+        buildMonitoringPlotResults(1234, { biomassStats: { numTrees: 42 }, completedTime: '2026-04-15T00:00:00Z' }),
+        buildMonitoringPlotResults(5678, { completedTime: '2026-04-15T00:00:00Z' }),
+      ],
+      true
+    );
+
+    await screen.findByRole('link', { name: '1234' });
+    expect(screen.queryByRole('link', { name: '5678' })).not.toBeInTheDocument();
   });
 
   it('leaves the biomass cells blank for a plot with no calculations yet', async () => {

@@ -47,6 +47,38 @@ const makeDateRangeFilterFn =
   };
 
 /**
+ * Numeric range column filter that leaves out rows with no value.
+ *
+ * Material React Table's inclusive range filter compares a missing value as an empty string, which
+ * sorts below any maximum, so a maximum-only filter keeps every row the column has no number for.
+ *
+ * MRT passes a wrapped row; V2 passes the original record.
+ */
+const numberRangeFilterFn = <T>(row: T, columnId: string, filterValue: unknown[]): boolean => {
+  const bound = (value: unknown) => {
+    if (value === null || value === undefined || value === '') {
+      return undefined;
+    }
+    const parsed = Number(value);
+    return Number.isNaN(parsed) ? undefined : parsed;
+  };
+
+  const min = bound(filterValue?.[0]);
+  const max = bound(filterValue?.[1]);
+  if (min === undefined && max === undefined) {
+    return true;
+  }
+
+  const tableRow = row as unknown as { getValue?: (id: string) => unknown };
+  const value = tableRow.getValue ? tableRow.getValue(columnId) : (row as Record<string, unknown>)[columnId];
+  if (typeof value !== 'number' || Number.isNaN(value)) {
+    return false;
+  }
+
+  return (min === undefined || value >= min) && (max === undefined || value <= max);
+};
+
+/**
  * Multi-select column filter that matches the cell value exactly.
  *
  */
@@ -62,4 +94,4 @@ const exactMultiSelectFilterFn = <T>(row: T, columnId: string, filterValue: unkn
   return filterValue.some((value) => String(value) === rowValue);
 };
 
-export { exactMultiSelectFilterFn, makeDateRangeFilterFn };
+export { exactMultiSelectFilterFn, makeDateRangeFilterFn, numberRangeFilterFn };

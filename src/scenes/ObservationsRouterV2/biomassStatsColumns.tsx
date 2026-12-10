@@ -7,6 +7,7 @@ import FormattedNumber from 'src/components/common/FormattedNumber';
 import { useLocalization } from 'src/providers';
 import { BiomassStatsPayload } from 'src/queries/generated/observations';
 import defaultStrings from 'src/strings';
+import { numberRangeFilterFn } from 'src/utils/tableFilters';
 
 /** The calculations a biomass observation reports for a plot or a stratum. Every field is optional. */
 export type BiomassStatsFields = Partial<BiomassStatsPayload>;
@@ -111,6 +112,7 @@ const useBiomassStatsColumns = <T extends BiomassStatsFields>({
         header: spec.label(strings),
         accessorFn: (row) => spec.value(row),
         filterVariant: 'range',
+        filterFn: numberRangeFilterFn,
         Cell: StatCell,
       })),
     [specs, StatCell, strings]
