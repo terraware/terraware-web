@@ -2,21 +2,14 @@ import React, { useCallback, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import Page from 'src/components/Page';
-import Card from 'src/components/common/Card';
-import EmptyStateContent from 'src/components/emptyStatePages/EmptyStateContent';
 import { APP_PATHS } from 'src/constants';
-import useBoolean from 'src/hooks/useBoolean';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
-import { useLocalization, useUser } from 'src/providers';
-import { useListAcceleratorReportConfigQuery } from 'src/queries/generated/acceleratorReports';
-import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
+import { useLocalization } from 'src/providers';
 
 import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
 import { ConsoleReportExportProvider } from './ConsoleReportExport';
-import EditSettings from './EditSettings';
 import ReportActions from './ReportActions';
 import ReportsContent, { ReportsSegment, SEGMENT_PATHS } from './ReportsContent';
-import { useReportEventContext } from './reportAnalytics';
 import useResolvedReportId from './useResolvedReportId';
 
 type ReportsSegmentedViewProps = {
@@ -30,15 +23,6 @@ const ReportsSegmentedView = ({ tab }: ReportsSegmentedViewProps) => {
   const pathParams = useParams<{ projectId: string; reportId?: string }>();
 
   const projectId = Number(pathParams.projectId);
-  const { isAllowed } = useUser();
-  const canEditSettings = isAllowed('UPDATE_REPORTS_SETTINGS');
-  const { currentData, isFetching } = useListAcceleratorReportConfigQuery(projectId);
-  const needsSetup = currentData?.configs.length === 0;
-  const loadingConfig = isFetching && !currentData;
-  const [settingsOpen, , openSettings, closeSettings] = useBoolean(false);
-  const analytics = useReportEventContext(projectId, false);
-  const dateOnly =
-    !!(project || acceleratorProject) && !isReportingPartner(project?.phase ?? acceleratorProject?.phase);
 
   const resolvedReportId = useResolvedReportId(projectId, Number(pathParams.reportId) || undefined);
 
@@ -69,7 +53,7 @@ const ReportsSegmentedView = ({ tab }: ReportsSegmentedViewProps) => {
         hierarchicalCrumbs={false}
         crumbs={pageCrumbs}
         rightComponent={
-          !needsSetup && !loadingConfig && segment === 'reports' && resolvedReportId !== undefined ? (
+          segment === 'reports' && resolvedReportId !== undefined ? (
             <ReportActions projectId={projectId} reportId={resolvedReportId} />
           ) : undefined
         }
@@ -78,21 +62,7 @@ const ReportsSegmentedView = ({ tab }: ReportsSegmentedViewProps) => {
         title={strings.REPORTS}
         titleStyle={{ paddingTop: '16px' }}
       >
-        {needsSetup ? (
-          <Card>
-            <EmptyStateContent
-              title={strings.THIS_PROJECT_HAS_NO_REPORTS}
-              subtitle={canEditSettings ? strings.REPORTS_PRE_SETUP_SUBTITLE_2 : []}
-              buttonText={strings.REPORTS_SETUP_CTA}
-              onClickButton={canEditSettings ? openSettings : undefined}
-            />
-            {canEditSettings && settingsOpen && (
-              <EditSettings analytics={analytics} dateOnly={dateOnly} onClose={closeSettings} projectId={projectId} />
-            )}
-          </Card>
-        ) : (
-          !loadingConfig && <ReportsContent onChangeSegment={onChangeSegment} segment={segment} />
-        )}
+        <ReportsContent onChangeSegment={onChangeSegment} segment={segment} />
       </Page>
     </ConsoleReportExportProvider>
   );

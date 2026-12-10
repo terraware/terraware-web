@@ -12,13 +12,14 @@ import { useLocalization, useUser } from 'src/providers';
 import { useConsoleReportExport } from './ConsoleReportExport';
 import ReportOptionsMenu from './ReportOptionsMenu';
 import ReportReviewButtons from './ReportReviewButtons';
+import useReportConfigStatus from './useReportConfigStatus';
 
 type ReportActionsProps = {
   projectId: number;
   reportId: number;
 };
 
-const ReportActions = ({ projectId, reportId }: ReportActionsProps): JSX.Element | null => {
+const ConfiguredReportActions = ({ projectId, reportId }: ReportActionsProps): JSX.Element | null => {
   const { strings } = useLocalization();
   const theme = useTheme();
   const { isAllowed } = useUser();
@@ -59,6 +60,11 @@ const ReportActions = ({ projectId, reportId }: ReportActionsProps): JSX.Element
       <ReportOptionsMenu projectId={projectId} reportId={reportId} />
     </Box>
   );
+};
+
+const ReportActions = (props: ReportActionsProps): JSX.Element | null => {
+  const { needsSetup, loadingConfig } = useReportConfigStatus(props.projectId);
+  return needsSetup || loadingConfig ? null : <ConfiguredReportActions {...props} />;
 };
 
 export default ReportActions;

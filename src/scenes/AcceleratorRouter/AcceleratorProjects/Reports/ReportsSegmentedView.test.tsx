@@ -16,35 +16,55 @@ import {
 import downloadZipFile from 'src/utils/downloadZipFile';
 
 import { AcceleratorProjectContext } from '../AcceleratorProjectContext';
+import ProjectPage from '../ProjectPage';
 import ReportsSegmentedView from './ReportsSegmentedView';
 
 const { track } = rs.hoisted(() => ({ track: rs.fn() }));
 rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
 rs.mock('src/utils/downloadZipFile', () => ({ default: rs.fn().mockResolvedValue(undefined) }));
 
-it.each([true, false])('offers report setup only when the viewer can edit settings (%s)', async (canEdit) => {
+it.each([
+  { canEdit: true, entry: 'dedicated route' },
+  { canEdit: false, entry: 'dedicated route' },
+  { canEdit: true, entry: 'project Reports tab' },
+])('shows report setup on the $entry only to editors (canEdit: $canEdit)', async ({ canEdit, entry }) => {
+  const projectPage = entry === 'project Reports tab';
   mockGet('/build-version.txt');
   mockGet('/api/v1/users/me');
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/projects/2', { project: { id: 2, organizationId: 14, name: 'Nursery' } });
   mockGet('/api/v1/accelerator/projects/2/reports', { reports: [] });
   mockGet('/api/v1/accelerator/projects/2/reports/configs', { configs: [] });
+  if (projectPage) {
+    mockGet('/api/v1/projects', { projects: [] });
+    mockGet('/api/v2/accelerator/projects/2/scores');
+    mockGet('/api/v1/accelerator/projects/2/votes');
+    mockGet('/api/v1/accelerator/applications', { applications: [] });
+    mockGet('/api/v1/funder/reports/projects/2', { reports: [] });
+    mockGet('/api/v1/accelerator/activities/admin', { activities: [] });
+    mockGet('/api/v1/projects/2/internalUsers', { users: [] });
+  }
 
   const { user } = renderWithProviders(
     <AcceleratorProjectContext.Provider
       value={{ crumbs: [], projectId: 2, project: { id: 2, organizationId: 14, name: 'Nursery' }, reload: rs.fn() }}
     >
-      <ReportsSegmentedView />
+      {projectPage ? <ProjectPage /> : <ReportsSegmentedView />}
     </AcceleratorProjectContext.Provider>,
     {
       currentUser: { user: canEdit ? buildAcceleratorAdmin() : buildUser({ globalRoles: ['Read Only'] }) },
-      route: '/accelerator/projects/2/reports',
-      path: '/accelerator/projects/:projectId/reports',
+      route: projectPage ? '/accelerator/projects/2?tab=projectProfile' : '/accelerator/projects/2/reports',
+      path: projectPage ? '/accelerator/projects/:projectId' : '/accelerator/projects/:projectId/reports',
     }
   );
 
+  if (projectPage) {
+    await user.click(screen.getByRole('tab', { name: strings.REPORTS }));
+  }
+
   expect(await screen.findByText(strings.THIS_PROJECT_HAS_NO_REPORTS)).toBeVisible();
-  expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+  const reportContent = projectPage ? within(screen.getByRole('tabpanel')) : screen;
+  expect(reportContent.queryByRole('tablist')).not.toBeInTheDocument();
   const setup = { name: strings.REPORTS_SETUP_CTA };
   if (canEdit) {
     await user.click(screen.getByRole('button', setup));
