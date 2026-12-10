@@ -256,6 +256,29 @@ it.each([undefined, 'Accepted', 'Dismissed'] as const)(
   }
 );
 
+it('shows the observation variability stat and no recommendation banner for a deleted stratum', async () => {
+  const results = {
+    ...observation,
+    strata: [
+      ...observation.strata,
+      {
+        name: 'Deleted Stratum',
+        areaHa: 1,
+        completedTime: '2026-02-01T12:00:00Z',
+        pending: false,
+        species: [],
+        substrata: [],
+        variability: { ...snapshot, measuredVariability: 15 },
+      },
+    ],
+  };
+  renderView('Owner', '/stratum/Deleted%20Stratum', undefined, results);
+
+  expect(await screen.findByText(strings.VARIABILITY_PERCENT)).toBeInTheDocument();
+  expect(screen.getByText('15%')).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: strings.PLOT_COUNT_RECOMMENDATION })).not.toBeInTheDocument();
+});
+
 it('hides recommendation banners for accelerator sites', async () => {
   const projectId = 4;
   mockGet(`/api/v1/projects/${projectId}`, { project: { id: projectId, phase: 'Phase 2 - Plan and Scale' } });
