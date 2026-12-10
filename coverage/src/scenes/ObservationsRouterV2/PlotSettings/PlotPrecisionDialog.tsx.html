@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">98.03% </span>
+                <span class="strong">98.09% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>100/102</span>
+                <span class='fraction'>103/105</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">97.95% </span>
+                <span class="strong">98.01% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>96/98</span>
+                <span class='fraction'>99/101</span>
             </div>
         
             
@@ -543,25 +543,9 @@
 <a name='L478'></a><a href='#L478'>478</a>
 <a name='L479'></a><a href='#L479'>479</a>
 <a name='L480'></a><a href='#L480'>480</a>
-<a name='L481'></a><a href='#L481'>481</a>
-<a name='L482'></a><a href='#L482'>482</a>
-<a name='L483'></a><a href='#L483'>483</a>
-<a name='L484'></a><a href='#L484'>484</a>
-<a name='L485'></a><a href='#L485'>485</a>
-<a name='L486'></a><a href='#L486'>486</a>
-<a name='L487'></a><a href='#L487'>487</a>
-<a name='L488'></a><a href='#L488'>488</a>
-<a name='L489'></a><a href='#L489'>489</a>
-<a name='L490'></a><a href='#L490'>490</a>
-<a name='L491'></a><a href='#L491'>491</a>
-<a name='L492'></a><a href='#L492'>492</a>
-<a name='L493'></a><a href='#L493'>493</a>
-<a name='L494'></a><a href='#L494'>494</a>
-<a name='L495'></a><a href='#L495'>495</a>
-<a name='L496'></a><a href='#L496'>496</a>
-<a name='L497'></a><a href='#L497'>497</a>
-<a name='L498'></a><a href='#L498'>498</a>
-<a name='L499'></a><a href='#L499'>499</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L481'></a><a href='#L481'>481</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -636,6 +620,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">67x</span>
 <span class="cline-any cline-yes">67x</span>
 <span class="cline-any cline-yes">67x</span>
 <span class="cline-any cline-yes">67x</span>
@@ -784,6 +769,8 @@
 <span class="cline-any cline-yes">67x</span>
 <span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1036,35 +1023,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useCallback, useId, useMemo, useState } from 'react';
 &nbsp;
 import { Box, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-components';
 &nbsp;
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload } from 'src/queries/generated/plantingSites';
 import {
@@ -1079,6 +1044,7 @@ import {
 import useDebounce from 'src/utils/useDebounce';
 &nbsp;
 import PlotPlacementWarning from './PlotPlacementWarning';
+import PlotSettingsDisclosure from './PlotSettingsDisclosure';
 import { PlotPrecisionLevel, usePlotPrecisionLabels } from './StratumPlotSettingsTable';
 &nbsp;
 const levels: PlotPrecisionLevel[] = ['Very Low', 'Low', 'Medium', 'High', 'Very High'];
@@ -1135,6 +1101,7 @@ const PlotPrecisionDialog = ({
   onSelect,
 }: Props) =&gt; {
   const { activeLocale, strings } = useLocalization();
+  const markSubmitted = useTrackModalAbandonment('plot_settings', true);
   const locale = activeLocale ?? <span class="branch-1 cbranch-no" title="branch not covered" >undefined;</span>
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = {
@@ -1281,11 +1248,13 @@ const PlotPrecisionDialog = ({
     : undefined;
   const applyOption = useCallback(() =&gt; {
     if (presetSelected) {
+      markSubmitted();
       onSelect({ setting: { mode: 'Precision Level', plotPrecisionLevel: selectedOption }, plotCount });
     } else <span class="missing-if-branch" title="else path not taken" >E</span>if (liveSetting) {
+      markSubmitted();
       onSelect({ setting: liveSetting, plotCount });
     }
-  }, [liveSetting, onSelect, plotCount, presetSelected, selectedOption]);
+  }, [liveSetting, markSubmitted, onSelect, plotCount, presetSelected, selectedOption]);
   const name = settings.strata.find((stratum) =&gt; stratum.stratumId === stratumId)?.name ?? siteName;
   const title = strings.formatString(strings.SET_PRECISION_FOR, name).toString();
   const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -1452,30 +1421,7 @@ const PlotPrecisionDialog = ({
                   &lt;/Typography&gt;
                 &lt;/Box&gt;
                 {selected &amp;&amp; (
-                  &lt;Box
-                    component='details'
-                    padding={2}
-                    paddingTop={0}
-                    sx={{ textAlign: 'start', '&amp;[open] summary svg': { transform: 'rotate(180deg)' } }}
-                  &gt;
-                    &lt;Box
-                      component='summary'
-                      display='flex'
-                      alignItems='center'
-                      gap={0.5}
-                      width='fit-content'
-                      sx={{
-                        color: 'TwClrTxtSecondary',
-                        cursor: 'pointer',
-                        '&amp;::-webkit-details-marker': { display: 'none' },
-                        'details[open] &amp;': { marginBottom: 1 },
-                      }}
-                    &gt;
-                      {strings.HOW_IS_THIS_CALCULATED}
-                      &lt;Box component='span' aria-hidden='true' display='flex'&gt;
-                        &lt;Icon name='chevronDown' size='medium' fillColor='currentColor' /&gt;
-                      &lt;/Box&gt;
-                    &lt;/Box&gt;
+                  &lt;PlotSettingsDisclosure label={strings.HOW_IS_THIS_CALCULATED} padding={2}&gt;
                     {preset &amp;&amp;
                     stratumId !== undefined &amp;&amp;
                     total !== undefined &amp;&amp;
@@ -1503,7 +1449,7 @@ const PlotPrecisionDialog = ({
                           : strings.THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS}
                       &lt;/Typography&gt;
                     )}
-                  &lt;/Box&gt;
+                  &lt;/PlotSettingsDisclosure&gt;
                 )}
                 {selected &amp;&amp; option === 'Custom' &amp;&amp; customInputs}
                 {selected &amp;&amp; placementStrata &amp;&amp; (
@@ -1564,7 +1510,7 @@ export default PlotPrecisionDialog;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-09T23:12:42.866Z
+                at 2026-12-10T18:17:46.766Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

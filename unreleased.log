@@ -1,3 +1,8 @@
+76238492 Remove legacy nursery growth phase fields (#7473)
+e50e8847 SW-9439 Show measured variability on superseded observation results (#7457)
+8585ebff SW-9438 Show only open plot recommendations and summarize them per site (#7472)
+934efb90 Show plot count recommendations on observation results (#7452)
+91f29c36 Review recommended plot counts before accepting (#7451)
 ce674d9e SW-9440 Show site default changes in plot settings history (#7447)
 c7604806 SW-9440 Group plot settings history by save (#7425)
 e20d63d8 SW-9440 Show expected precision and recommendations in plot settings history (#7388)
