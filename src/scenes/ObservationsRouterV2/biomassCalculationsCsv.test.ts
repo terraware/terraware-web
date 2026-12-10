@@ -1,5 +1,8 @@
+import JSZip from 'jszip';
+
 import { ObservationResultsPayload } from 'src/queries/generated/observations';
 import strings from 'src/strings';
+import { createZipFile } from 'src/utils/downloadZipFile';
 
 import {
   getPlotCalculationsRows,
@@ -205,5 +208,26 @@ describe('makePlotCalculationsCsv', () => {
 
     expect(text).toContain("'=HYPERLINK");
     expect(text).toContain("'+1");
+  });
+});
+
+// createZipFile puts a UTF-8 marker on every .csv entry, and the builders already put one on the
+// blob, so an entry that went in as a blob would carry two and the stray one would become part of
+// the first column's name.
+describe('calculation CSVs inside an archive', () => {
+  it('carries one UTF-8 byte order mark when the CSV goes in as text', async () => {
+    const archive = await createZipFile({
+      dirName: 'Site',
+      suffix: '.csv',
+      files: [
+        { fileName: 'Stratum-Level-Calculations', content: await makeStratumCalculationsCsv([], strings).text() },
+      ],
+    });
+
+    const zip = await JSZip.loadAsync(archive);
+    const bytes = await zip.file('Site/Stratum-Level-Calculations.csv')!.async('uint8array');
+
+    expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+    expect(Array.from(bytes.slice(3, 6))).not.toEqual([0xef, 0xbb, 0xbf]);
   });
 });

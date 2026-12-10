@@ -122,8 +122,9 @@ describe('downloadBiomassObservationDetails', () => {
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Plot', content: 'plot 42' },
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Species', content: 'species 42' },
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Trees', content: 'trees 42' },
-          { fileName: 'Site-2026-09-01-Stratum-Level-Calculations', content: expect.any(Blob) },
-          { fileName: 'Site-2026-09-01-Plot-Level-Calculations', content: expect.any(Blob) },
+          // Text, not a blob: the archive adds the UTF-8 marker itself, and a blob already has one.
+          { fileName: 'Site-2026-09-01-Stratum-Level-Calculations', content: expect.any(String) },
+          { fileName: 'Site-2026-09-01-Plot-Level-Calculations', content: expect.any(String) },
         ],
       });
     }

@@ -521,7 +521,7 @@ const useObservationExports = () => {
     async (observationId: number, rows: PlotCalculationsRow[]) => {
       const prefix = await getFileNamePrefix(observationId);
       const fileName = `${prefix}-${strings.PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`;
-      downloadCsv(sanitize(fileName), await makePlotCalculationsCsv(rows, strings).text());
+      downloadBlob(`${sanitize(fileName)}.csv`, makePlotCalculationsCsv(rows, strings));
     },
     [getFileNamePrefix, strings]
   );
@@ -690,14 +690,20 @@ const useObservationExports = () => {
       if (!observationResults.isAdHoc) {
         const timeZone = siteResults.site.timeZone ?? selectedOrganization?.timeZone ?? defaultTimeZone;
         const calculationsPrefix = await getFileNamePrefix(observationId);
+        // The archive puts a UTF-8 byte order mark on every .csv entry, so these go in as text:
+        // handing over the blobs the builders produce would leave each file with two of them, and
+        // the stray one becomes part of the first column's name.
         files.push(
           {
             fileName: `${calculationsPrefix}-${strings.STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`,
-            content: makeStratumCalculationsCsv(getStratumCalculationsRows(observationResults), strings),
+            content: await makeStratumCalculationsCsv(getStratumCalculationsRows(observationResults), strings).text(),
           },
           {
             fileName: `${calculationsPrefix}-${strings.PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`,
-            content: makePlotCalculationsCsv(getPlotCalculationsRows(observationResults, strings, timeZone), strings),
+            content: await makePlotCalculationsCsv(
+              getPlotCalculationsRows(observationResults, strings, timeZone),
+              strings
+            ).text(),
           }
         );
       }
