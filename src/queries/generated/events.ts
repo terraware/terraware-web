@@ -299,6 +299,8 @@ export type EventLogEntryPayload = {
   action: CreatedActionPayload | DeletedActionPayload | FieldUpdatedActionPayload;
   /** ID shared by all actions from the same event. */
   eventId: number;
+  /** ID shared by events emitted by the same operation, if recorded. */
+  operationId?: number;
   subject:
     | AccessionPhotoSubjectPayload
     | AccessionSubjectPayload

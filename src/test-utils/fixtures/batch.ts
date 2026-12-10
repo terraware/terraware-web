@@ -16,7 +16,6 @@ export const buildBatch = (overrides: Partial<Batch> = {}): Batch => ({
   germinatingQuantity: 5,
   hardeningOffQuantity: 3,
   latestObservedTime: '2024-01-01T00:00:00Z',
-  notReadyQuantity: 0,
   readyQuantity: 7,
   speciesId: 1,
   subLocationIds: [],

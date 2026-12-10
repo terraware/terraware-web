@@ -189,7 +189,6 @@ export type BatchPayload = {
   initialBatchId?: number;
   latestObservedTime: string;
   lossRate?: number;
-  notReadyQuantity: number;
   notes?: string;
   projectId?: number;
   readyByDate?: string;
@@ -307,7 +306,6 @@ export type BatchHistoryIncomingWithdrawalPayload = BatchHistoryPayloadCommonPro
   fromBatchId: number;
   germinatingQuantityAdded: number;
   hardeningOffQuantityAdded: number;
-  notReadyQuantityAdded: number;
   readyQuantityAdded: number;
   type: 'IncomingWithdrawal';
   withdrawalId: number;
@@ -319,7 +317,6 @@ export type BatchHistoryOutgoingWithdrawalPayload = BatchHistoryPayloadCommonPro
   customPurpose?: string;
   germinatingQuantityWithdrawn: number;
   hardeningOffQuantity: number;
-  notReadyQuantityWithdrawn: number;
   purpose: 'Nursery Transfer' | 'Dead' | 'Out Plant' | 'Other' | 'Undo';
   readyQuantityWithdrawn: number;
   type: 'OutgoingWithdrawal';
@@ -338,7 +335,6 @@ export type BatchHistoryQuantityEditedPayload = BatchHistoryPayloadCommonProps &
   activeGrowthQuantity: number;
   germinatingQuantity: number;
   hardeningOffQuantity: number;
-  notReadyQuantity: number;
   notes?: string;
   readyQuantity: number;
   type: 'QuantityEdited';
@@ -347,7 +343,6 @@ export type BatchHistoryStatusChangedPayload = BatchHistoryPayloadCommonProps & 
   activeGrowthQuantity: number;
   germinatingQuantity: number;
   hardeningOffQuantity: number;
-  notReadyQuantity: number;
   readyQuantity: number;
   type: 'StatusChanged';
 };
@@ -416,11 +411,9 @@ export type UpdateBatchRequestPayload = {
 };
 export type ChangeBatchStatusRequestPayload = {
   /** Which status to move seedlings to. */
-  newPhase?: 'Germinating' | 'ActiveGrowth' | 'NotReady' | 'HardeningOff' | 'Ready';
-  /** Which status change to apply. */
-  operation?: 'GerminatingToNotReady' | 'NotReadyToReady';
+  newPhase: 'Germinating' | 'ActiveGrowth' | 'HardeningOff' | 'Ready';
   /** Which status to move seedlings from. */
-  previousPhase?: 'Germinating' | 'ActiveGrowth' | 'NotReady' | 'HardeningOff' | 'Ready';
+  previousPhase: 'Germinating' | 'ActiveGrowth' | 'HardeningOff' | 'Ready';
   /** Number of seedlings to move from one status to the next. */
   quantity: number;
 };

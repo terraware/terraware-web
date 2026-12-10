@@ -15,7 +15,7 @@ const { track } = rs.hoisted(() => ({ track: rs.fn() }));
 rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => track }));
 rs.mock('src/utils/downloadZipFile', () => ({ default: rs.fn().mockResolvedValue(undefined) }));
 
-it('exports only checked published content with funder attribution and the project owner organization', async () => {
+const renderPublishedReport = () => {
   rs.stubGlobal(
     'ResizeObserver',
     class {
@@ -65,9 +65,14 @@ it('exports only checked published content with funder attribution and the proje
   const funder = buildFunderUser();
   mockGet('/api/v1/users/me', { user: funder });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
-  const { user, store } = renderWithProviders(<FunderReportTabV2 selectedProjectId={2} />, {
+  const view = renderWithProviders(<FunderReportTabV2 selectedProjectId={2} />, {
     currentUser: { user: funder },
   });
+  return { ...view, funder };
+};
+
+it('exports only checked published content with funder attribution and the project owner organization', async () => {
+  const { user, store, funder } = renderPublishedReport();
 
   await screen.findByText('Published highlights');
   await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
@@ -131,4 +136,53 @@ it('exports only checked published content with funder attribution and the proje
   });
   expect(csv).toContain('South plot update');
   expect(csv).not.toContain('North plot update');
+});
+
+it('prints only the selected published report content in the funder portal', async () => {
+  const events = new EventTarget();
+  const preview = document.implementation.createHTMLDocument();
+  Object.defineProperty(preview, 'fonts', { value: { ready: Promise.resolve() } });
+  const print = rs.fn();
+  const open = rs.spyOn(window, 'open').mockReturnValue({
+    addEventListener: events.addEventListener.bind(events),
+    close: () => events.dispatchEvent(new Event('beforeunload')),
+    document: preview,
+    print,
+    requestAnimationFrame: window.requestAnimationFrame.bind(window),
+  } as unknown as Window);
+
+  try {
+    const { user, funder } = renderPublishedReport();
+    await screen.findByText('Published highlights');
+    await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+    await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
+    await user.click(screen.getByRole('checkbox', { name: strings.HIGHLIGHTS }));
+    const [northPlot] = screen.getAllByRole('checkbox', { name: 'Trees Planted' });
+    await user.click(northPlot);
+    await user.click(screen.getByRole('button', { name: strings.PRINT_REPORT }));
+    await waitFor(() => expect(print).toHaveBeenCalled());
+    expect(track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.REPORT_DOWNLOADED,
+      expect.objectContaining({
+        format: 'pdf',
+        export_type: 'selected',
+        location: 'funder_portal',
+        org_id: 14,
+        project_id: 2,
+        user_id: funder.id,
+        user_role: 'Funder',
+      })
+    );
+
+    const printedReport = within(preview.body);
+    expect(printedReport.getByText('Nursery')).toBeTruthy();
+    expect(preview.title).toBe('Nursery 2026-Q1');
+    expect(printedReport.getByText('Reached a milestone')).toBeTruthy();
+    expect(printedReport.getByText('South plot update')).toBeTruthy();
+    expect(printedReport.queryByText('North plot update')).toBeNull();
+    expect(printedReport.queryByText('Published highlights')).toBeNull();
+    expect(printedReport.queryByText(strings.APPROVED, { exact: true })).toBeNull();
+  } finally {
+    open.mockRestore();
+  }
 });

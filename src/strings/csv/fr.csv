@@ -263,6 +263,7 @@ BASED_ON_X_BATCH,Basé sur {0} lot,919ed414
 BASED_ON_X_BATCHES,Basé sur {0} lots,8c41bee7
 BASED_ON_X_SEEDLING,Basé sur {0} plantule,3bbdb932
 BASED_ON_X_SEEDLINGS,Basé sur {0} plantules,a1e372d3
+BASED_ON_YOUR_LAST_OBSERVATION_WE_RECOMMEND_CHANGING_THE_PLOT_COUNT,"D'après votre dernière observation, nous vous recommandons de modifier le nombre de placettes de suivi par strate afin de maintenir le même niveau de précision. Accepter la recommandation modifiera le nombre de placettes de suivi pour cette strate de {0} à {1} pour les observations futures. Refuser la recommandation conservera les paramètres actuels et masquera cette recommandation jusqu'à la prochaine observation terminée, mais la précision pourrait être moindre.",020033b9
 BASELINE,Référence,332af00e
 BASELINE_COMPLETED_X,Ligne de base terminée : {0},58bb5e0e
 BASELINE_OVERDUE_X,Référence en retard : {0},c1c91c3f
@@ -393,6 +394,7 @@ CITY,Ville,27557cbb
 CLAIMED,Réclamé,5813de3e
 CLEAR_ALL,Tout effacer,cecc853c
 CLEAR_ALL_FILTERS,Effacer tous les filtres,72298dbd
+CLICK_A_STRATUM_BELOW_TO_ACCEPT_OR_DISMISS_RECOMMENDATIONS,Cliquez sur un stratum ci-dessous pour accepter ou rejeter les recommandations.,b4e1875d
 CLICK_UP,ClickUp,1ea256c3
 CLICK_UP_LINK,Lien ClickUp,787363a6
 CLIMATE,Climat,63ba44ee
@@ -827,6 +829,7 @@ EXPAND,Développer,2ecfd856
 EXPANSION_POTENTIAL,Potentiel d'expansion,cfcbb501
 EXPANSION_POTENTIAL_DESCRIPTION,"Terrain éligible non encore sécurisé par des accords, mais nous pensons qu’il peut l’être.",60ac9586
 EXPANSION_POTENTIAL_HA,Potentiel d'expansion (ha),eb119de5
+EXPECTED_PRECISION,Précision attendue,8a681c1e
 EXPECTED_PRECISION_X,Précision attendue : {0},9a36ee4e
 EXPORT,Exporter,54546641
 EXPORT_CSV,Exporter CSV,7070c8c7
@@ -1120,6 +1123,7 @@ LAND_USE_MODEL_TYPE,Type de modèle d'utilisation du sol,1b29eac7
 LANDOWNER,Propriétaire foncier,85b55541
 LANGUAGE,Langue,d8edd7b1
 LANGUAGE_AND_REGION,Langue et région,36cf8094
+LARGE_TREES,Grands arbres,e2aa0f48
 LAST_CHANGES_MADE_ON,Dernières modifications effectuées le {0},201170f7
 LAST_EDITED,Dernière édition,df1e9e1d
 LAST_EDITED_BY,Dernière modification,0b49c0a8
@@ -1151,6 +1155,7 @@ LEARN_MORE_HERO_IMAGE_ALT,Un forestier utilisant l’application mobile Terrawar
 LEARN_MORE_HERO_SUBTITLE,"Terraware est un logiciel spécialisé conçu par et pour les forestiers. Il vous permet de suivre votre stock de semences, de gérer votre pépinière, de surveiller les arbres plantés et de rendre compte des résultats de vos projets, le tout en un seul endroit, sur le terrain ou au bureau.",1cfd6e09
 LEARN_MORE_HERO_TITLE,Un logiciel pour assurer le succès de votre forêt,d23fcc89
 LEARN_MORE_HOW_TITLE,Comment puis-je utiliser Terraware dans mon projet ?,659644b6
+LEARN_MORE_IN_THE_KNOWLEDGE_BASE,En savoir plus dans la base de connaissances →,bd08223e
 LEARN_MORE_LOGIN,Connexion,15bb6644
 LEARN_MORE_NURSERY_BULLET_1,Suivez chaque lot de semis depuis la germination jusqu'à la préparation pour le transplanté.,1923d501
 LEARN_MORE_NURSERY_BULLET_2,Constituez un historique clair de votre propagation et de l’emplacement de vos semis.,d11b2c6b
@@ -1198,6 +1203,7 @@ LIKELY_INTERMEDIATE,Probablement intermédiaire,3dfbb044
 LIKELY_INTERMEDIATE_COOL_TEMPERATURE_SENSITIVE,Probablement intermédiaire  -  Sensible aux températures fraîches,a26422ae
 LIKELY_INTERMEDIATE_PARTIAL_DESICCATION_TOLERANT,Probablement intermédiaire  -  Tolérance partielle à la dessiccation,6ccf052e
 LIKELY_INTERMEDIATE_SHORT_LIVED,Probablement intermédiaire  -  Courte durée de vie,e4a3ab22
+LIKELY_NEEDS_X_TO_Y_PLOTS_BEST_ESTIMATE_Z,Il faudra probablement entre {0} et {1} parcelles ; notre meilleure estimation est {2}.,3194bbea
 LIKELY_ORTHODOX,Probablement orthodoxe,ba5566d5
 LIKELY_RECALCITRANT,Probablement récalcitrant,46d96515
 LINK_TO_PLOT_OBSERVATION_DETAILS,Lien vers les détails de l'observation de la parcelle,413c1f2b
@@ -1284,7 +1290,16 @@ MARKED_AS_PLANTING_COMPLETE,Marqués comme ayant terminé la plantation (%),aee9
 MATCH_SPECIES,Associez les espèces,8dc1bd1d
 MATCH_SPECIES_MODAL_DESCRIPTION,"Sélectionnez les correspondances pour les espèces non reconnues. Une fois la correspondance des espèces établie, il n'est plus possible de la modifier ou de l'annuler.",788bcc85
 MATCH_UNRECOGNIZED_SPECIES,Associez les espèces non reconnues,e8523786
+MAX_DBH_CM,DBH max (cm),c5560ecd
+MAX_HEIGHT_M,Hauteur max (m),aad81b6e
+MEAN_DBH_CM,DBH moyen (cm),0d024560
+MEAN_HEIGHT_M,Hauteur moyenne (m),368ae99f
+MEAN_HERBACEOUS_COVER_PERCENT,Couverture herbacée moyenne (%),1069c8a4
+MEAN_SHRUBS_PER_HECTARE,Arbustes moyens / ha,294b8660
+MEAN_TREES_PER_HECTARE,Arbres moyens / ha,05fb05f1
 MEASURE_MY_SITE_BEFORE_PLANTING,Mesurer mon site avant la plantation,c4c0c233
+MEASURED_VARIABILITY_CV,Variabilité mesurée (CV),da8e1836
+MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Variabilité mesurée : {0} % (probablement entre {1} % et {2} %, à partir de {3} parcelles)",60fba335
 MEASUREMENT_TIME,Heure de mesure,002a568f
 MEDIA_MIX,Mix média,699d2d86
 MEDIUM,Moyen,3435a804
@@ -1296,6 +1311,8 @@ METRIC_G_KG_MG,"Métrique (g, kg, mg)",0efae160
 MG,mg,cd486375
 MG_MILLIGRAMS,mg (milligrammes),1eb6e72c
 MILLIGRAMS,Milligrammes,23d587ba
+MIN_DBH_CM,DBH min (cm),6b13d348
+MIN_HEIGHT_M,Hauteur min (m),b98448cd
 MIN_MAX_CARBON_ACCUMULATION,Accumulation de carbone min-max,8997b45d
 MIN_MAX_CARBON_ACCUMULATION_UNITS,Accumulation de carbone min/max (tCO2/ha/an),4833b69d
 MIN_PROJECT_AREA,Zone minimum du projet,9ab0d5c8
@@ -1543,6 +1560,8 @@ OBSERVATION_RESCHEDULED,Observation reportée !,583d8d94
 OBSERVATION_SCHEDULED,Observation programmée !,2022ad09
 OBSERVATION_SMALL_SITE_WARNING,Vous planifiez une observation pour un site potentiellement trop petit pour l'attribution de parcelles de surveillance. Vous serez averti·e si l'attribution de parcelles de surveillance et le début de l'observation posent des problèmes. Vous pouvez également effectuer une observation ad hoc des parcelles pour ce site.,5fa79765
 OBSERVATION_START_DATE,Date de début de l'observation,b1807781
+OBSERVATION_X,Observation {0},31e2593f
+OBSERVATION_X_WITH_DATE,Observation {0} · {1},b3ce3033
 OBSERVATIONS,Observations,8169f17c
 OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,Les observations peuvent durer jusqu'à 2 mois.,f479b21a
 OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION,"Vous aurez besoin de l’application mobile Terraware pour compléter vos observations.
@@ -1809,10 +1828,12 @@ PLOT_COMPLETED_TIME,Heure de fin de la parcelle,e615ae45
 PLOT_CONDITIONS,Conditions de la parcelle,2b615357
 PLOT_CORNER_PHOTOS,Photos des coins de la parcelle,330ffad8
 PLOT_CORNER_PHOTOS_CANNOT_BE_DELETED,Les photos des coins de la parcelle ne peuvent pas être supprimées,f2f48bb3
+PLOT_COUNT_RECOMMENDATION,Recommandation sur le nombre de placettes,0a4c1f12
 PLOT_COUNT_UNAVAILABLE,Nombre de placettes indisponible,5c90e904
 PLOT_DEAD_PLANTS_TOOLTIP,Plantes mortes correspond au nombre de plantes observées enregistrées comme mortes.,7d7e8860
 PLOT_DESCRIPTION,Description de la parcelle,67e5afa5
 PLOT_INFO,Informations sur la parcelle,38a9b59d
+PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Calculs-Par-Parcelle,9a257e6e
 PLOT_LIVE_PLANTS_TOOLTIP,Plantes vivantes correspond au nombre de plantes observées enregistrées comme vivantes. Les plantes enregistrées comme préexistantes ne sont pas incluses.,f7d2a77f
 PLOT_OBSERVATION_LOCATION_DEVIATION_INFO,Cette observation de parcelle a été réalisée à plus de 20 m de l'emplacement assigné. Exportez les données de la parcelle pour voir les coordonnées de localisation relevées sur le terrain.,32c9a47f
 PLOT_PLANT_DENSITY_TOOLTIP,La densité de plantes (plantes par hectare) est calculée en fonction du nombre de plantes observées enregistrées comme vivantes. Les plantes enregistrées comme préexistantes ne sont pas incluses.,32ced1ba
@@ -1824,6 +1845,7 @@ PLOTS,Parcelles,1137d7eb
 PLOTS_AD_HOC,Parcelles ad hoc,104e30b2
 PLOTS_AFTER,Parcelles après,d0bfb6b4
 PLOTS_BEFORE,Parcelles avant,6cddae1e
+PLOTS_OBSERVED,Parcelles observées,33106898
 PLOTS_PERMANENT,Placettes permanentes,d06e9f3a
 PLOTS_SIZE_NOTE,*Données collectées avec des parcelles de 25x25 m,1c6249f4
 PLOTS_TEMPORARY,Placettes temporaires,7d9bceab
@@ -1833,6 +1855,7 @@ POUNDS,Livres,d760b127
 PRECISION,Précision,1196a341
 PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La précision détermine le nombre de placettes de suivi nécessaires pour chaque strate. Une précision plus élevée signifie plus de placettes et des résultats plus proches de la valeur réelle. Les modifications s’appliquent uniquement aux observations qui n’ont pas encore commencé. Les observations en cours ne sont pas affectées.,74d9d373
 PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE,"Précision = t × variabilité ÷ √(nombre de parcelles), où t est un facteur statistique pour une confiance de 90 %. Avec peu de parcelles, t est plus élevé, ce qui explique pourquoi la précision diminue rapidement avec un faible nombre de parcelles.",4ebba247
+PRECISION_LEVEL,Niveau de précision,cda9866f
 PREEXISTING,Préexistant,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantes préexistantes observées,9427a885
 PREFERRED_WEIGHT_SYSTEM,Choix du système d’unités,d1eb86d6
@@ -2334,6 +2357,7 @@ SHARED_FIELDS_CALCULATED_BY_TERRAWARE,Calculé par Terraware. Ces champs ne peuv
 SHARED_WITH_FUNDER,Partagé avec le bailleur de fonds,f59b229b
 SHOW_COLOR_KEY,Afficher la légende des couleurs,7ba69c52
 SHOW_FILTERS,Afficher les filtres,d4143c37
+SHOW_INACTIVE_INDICATORS,Afficher les indicateurs inactifs,7c9d38cb
 SHOW_INSTRUCTIONS,Afficher les instructions,81469448
 SHOW_LESS,Afficher moins,d753a0ed
 SHOW_MORE,Afficher plus,43cab9b7
@@ -2341,6 +2365,7 @@ SHOW_OBSERVATION_ON_MAP,Afficher sur la carte,2c88d696
 SHOW_TITLE_BAR,Afficher la barre de titre,95b1ccfb
 SHOWING_OBSERVATION_ON_MAP,Affichage de {0} sur la carte,3f167717
 SHRUB,Arbuste,af50871c
+SHRUB_SPECIES,Espèces d’arbustes,1bc4f9e9
 SHRUBS,Arbustes,377018f6
 SILVOPASTURE,Sylviculture,9d942e38
 SIMPLE_SITE,Site simple,760ab731
@@ -2430,6 +2455,7 @@ SOME_SUBSTRATA_ALREADY_HAVE_A_BASELINE,Certains substrats ont déjà une ligne d
 SOMETHING_WENT_WRONG,Une erreur s'est produite.,53066e12
 SOMETHING_WENT_WRONG_MESSAGE,"Si vous avez des difficultés à utiliser Terraware, veuillez nous signaler tout problème que vous rencontrez et nous ferons le nécessaire pour y remédier.",c506e77d
 SOMETHING_WENT_WRONG_TITLE,Une erreur s'est produite...,bf2e66a4
+SOURCE_OBSERVATION,Observation source,c419c561
 SOURCING,Source,dc1a071d
 SOUTHEAST_CORNER_FIELD_LATITUDE,Latitude du coin sud-est du champ,52ac9fd0
 SOUTHEAST_CORNER_FIELD_LONGITUDE,Longitude du coin sud-est du champ,d652fece
@@ -2547,6 +2573,7 @@ STRATUM,Strate,79b6bcfe
 STRATUM_BOUNDARIES,Limites de la strate,418d687a
 STRATUM_CURRENT,Strate (actuelle),5ad69b38
 STRATUM_GEOMETRY_CHANGED,La géométrie de {0} a changé sur {1},9eec74cc
+STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Calculs-par-strate,e48d7c67
 STRATUM_NAME_IN_USE,Ce nom de strate est déjà utilisé.,a4170ff3
 STRATUM_NAME_MAXIMUM_LENGTH,Le nom de la strate doit comporter 15 caractères ou moins.,905761e0
 STRATUM_REQUIRED,Strate *,d5093ac0
@@ -2843,6 +2870,8 @@ TREATMENT,Traitement,d92a8264
 TREATMENT_AFTER,Traitement (après),47efd418
 TREATMENT_BEFORE,Traitement (avant),311905d8
 TREE,Arbre,786d8845
+TREE_SPECIES,Espèces d’arbres,efecd7df
+TREES,Arbres,faea21ae
 TREES_AND_SHRUBS,Arbres et arbustes,28bb0333
 TREES_AND_SHRUBS_TABLE_INSTRUCTIONS,Cliquez sur une valeur dans le tableau pour la modifier.,68f6f90b
 TREES_PLANTED_DEFINITION,Nombre total de semis retirés pour plantation sur les sites de ce projet pendant la période de rapport. Les retraits annulés ne sont pas comptabilisés.,86ce4a17
@@ -2940,6 +2969,7 @@ VALUE,Valeur,b8e67ab1
 VALUE_CANT_EXCEED_100,La valeur ne peut pas dépasser 100 %,e78b7737
 VALUE_CHANGED_FROM_TO,{0} a été modifié de {1} à {2},205532d3
 VALUE_WITH_ESTIMATE,{0} (~{1}),cb750b5e
+VARIABILITY_CV,Variabilité (CV),34417237
 VARIABILITY_IS_HOW_MUCH_PLANT_DENSITY_DIFFERS_FROM_PLOT_TO_PLOT,"La variabilité correspond à l’écart de densité de plantation d’une parcelle à l’autre. Une strate homogène nécessite moins de parcelles qu’une strate hétérogène pour atteindre la même précision. Tant qu’aucune observation n’est réalisée, nous supposons 30 %, ce qui est typique pour les sites plantés. Après chaque observation, nous mesurons la variabilité réelle de votre strate et pouvons recommander d’ajuster le nombre de parcelles.",16920a23
 VARIABILITY_PERCENT,Variabilité (%),61559f70
 VARIABLE_DETAILS,Détails de la variable,48294b19
@@ -3048,6 +3078,7 @@ WHY_PLOT_COUNT_MATTERS,Pourquoi le nombre de parcelles est important.,ac23062d
 WHY_VARIABILITY_MATTERS,Pourquoi la variabilité est importante.,7282c879
 WILD_IN_SITU,Sauvage (sur place),cf764f76
 WILD_IN_SITU_DESCRIPTION,Plantes qui se trouvent naturellement dans des zones sauvages et qui n'ont pas été plantées par l'homme.,9b5b2102
+WITH_ONLY_X_PLOTS_MEASURED,"Avec seulement {0} parcelles mesurées, cette observation ne nous renseigne pas beaucoup sur la variabilité de {1}.",7dec986a
 WITHDRAW,Retirer,3aeae714
 WITHDRAW_ACCESSION_AWAITING_CHECK_IN,Cette accession n'est pas disponible pour le retrait tant qu'elle n'a pas été enregistrée.,2f4b6d44
 WITHDRAW_ACCESSION_NO_QUANTITY,Cette accession n'est pas disponible pour le retrait car elle n'a aucune quantité.,168cc8bc
@@ -3110,6 +3141,10 @@ X_HA,{0} ha,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha dans la superficie totale de plantation,586af003
 X_HECTARES,{0} hectares,6f24cf52
 X_HECTARES_HA,{0} Hectares (ha),e2af9d30
+X_IS_LESS_VARIABLE_AT_CURRENT_PRECISION,"Votre dernière observation a révélé que {0} est moins variable que prévu ({1} %, probablement entre {2} % et {3} %). Même à l’extrémité supérieure de cette plage, {4} parcelles suffiraient pour atteindre vos paramètres de précision actuels, contre {5} auparavant.",37bfb3fb
+X_IS_LESS_VARIABLE_THAN_WE_ASSUMED,"Votre dernière observation a révélé que {0} est moins variable que prévu ({1} %, probablement entre {2} % et {3} %). Même à l’extrémité supérieure de cette plage, {4} parcelles offriraient une précision de {6}, contre {5} auparavant.",b323362a
+X_IS_MORE_VARIABLE_AT_CURRENT_PRECISION,"Votre dernière observation a révélé que {0} est plus variable que prévu ({1} %, probablement entre {2} % et {3} %). Avec vos paramètres de précision actuels, il faudra probablement entre {4} et {5} parcelles ; notre meilleure estimation est {6}, contre {7} auparavant.",301bd753
+X_IS_MORE_VARIABLE_THAN_WE_ASSUMED,"Votre dernière observation a révélé que {0} est plus variable que prévu ({1} %, probablement entre {2} % et {3} %). À {8}, il faudra probablement entre {4} et {5} parcelles ; notre meilleure estimation est {6}, contre {7} auparavant.",b36cc6c8
 X_LEFT,{0} restants,d5d2cf6b
 X_OF_YEAR_CUMULATIVE_TARGET,{0} de l'objectif cumulatif annuel,6658988a
 X_OF_YEAR_TARGET,{0} de l'objectif annuel,c57dbf7a
@@ -3118,12 +3153,18 @@ X_OVERDUE_Y,{0} (en retard depuis le {1}),11c7edeb
 X_PER_HA,{0}/ha,0fe29eac
 X_PLANTS,{0} plants,8cb7c65d
 X_PLOT,{0} placette,69151ad1
+X_PLOT_COUNT_RECOMMENDATION,{0} recommandation de nombre de placettes,348145e7
+X_PLOT_COUNT_RECOMMENDATIONS,{0} recommandations de nombre de placettes,06567e4f
+X_PLOT_SETTINGS_CHANGED,Paramètres de la parcelle {0} modifiés,ea97fba3
 X_PLOTS,{0} placettes,af2dd663
+X_PRECISION_CHANGED_FROM_TO,Précision de {0} modifiée de {1} à {2},2cf7ce37
+X_PRECISION_SET_TO,Précision de {0} définie à {1},4d8391d3
 X_REQUESTED,{0} demandés,e7603259
 X_SCHEDULED_Y,{0} (planifié pour le {1}),ee2e9f83
 X_SPECIES,{0} espèces,42e62955
 X_SPECIES_Y_PLANTS,"{0} espèces, {1} plants",81dea858
 X_STILL_IN_THIS_STAGE,{0} toujours à cette étape,6e034985
+X_STRATA_WERE_UPDATED,{0} strates ont été mises à jour,cf7aede4
 X_TARGET,Objectif {0},d8170b6e
 X_THIS_QUARTER,{0} ce trimestre,6391f6a0
 X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS,{0} seront attribuées aux zones sélectionnées.,cc3acd77

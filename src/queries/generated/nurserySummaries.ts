@@ -43,7 +43,6 @@ export type NurserySummaryPayload = {
   hardeningOffQuantity: number;
   /** Percentage of current and past inventory that was withdrawn due to death. */
   lossRate?: number;
-  notReadyQuantity: number;
   readyQuantity: number;
   /** Species currently present in the nursery. */
   species: NurserySummarySpeciesPayload[];
@@ -90,7 +89,6 @@ export type SpeciesSummaryPayload = {
   hardeningOffQuantity: number;
   /** Percentage of current and past inventory that was withdrawn due to death. */
   lossRate?: number;
-  notReadyQuantity: number;
   nurseries: SpeciesSummaryNurseryPayload[];
   readyQuantity: number;
   speciesId: number;
@@ -113,7 +111,6 @@ export type OrganizationNurserySummaryPayload = {
   hardeningOffQuantity: number;
   /** Percentage of current and past inventory that was withdrawn due to death. */
   lossRate?: number;
-  notReadyQuantity: number;
   readyQuantity: number;
   speciesWithInventory: number;
   /** Total number of plants that have been withdrawn due to death. */

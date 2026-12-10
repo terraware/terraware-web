@@ -42,6 +42,7 @@ export default function Link(props: LinkProps): JSX.Element {
     return (
       <RouterLink
         to={to}
+        onClick={onClick}
         className={className}
         target={target}
         id={id}
