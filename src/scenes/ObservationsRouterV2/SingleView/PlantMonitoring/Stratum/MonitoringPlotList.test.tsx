@@ -1,8 +1,10 @@
 import React from 'react';
 
-import { screen, within } from '@testing-library/react';
+import { rs } from '@rstest/core';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { APP_PATHS } from 'src/constants';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import {
   BiomassStatsPayload,
   ObservationMonitoringPlotResultsPayload,
@@ -13,6 +15,9 @@ import { buildPlantingSite, buildUser, mockGet, renderWithProviders } from 'src/
 import { TABLES } from 'src/types/Tables';
 
 import MonitoringPlotList from './MonitoringPlotList';
+
+const { trackEvent } = rs.hoisted(() => ({ trackEvent: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => trackEvent }));
 
 const OBSERVATION_ID = 55;
 const PLANTING_SITE_ID = 1;
@@ -117,6 +122,10 @@ const cellUnder = (table: HTMLElement, rowName: RegExp, header: string): string 
   const cells = within(within(table).getByRole('row', { name: rowName })).getAllByRole('cell');
   return cells[index].textContent ?? '';
 };
+
+beforeEach(() => {
+  trackEvent.mockClear();
+});
 
 describe('MonitoringPlotList', () => {
   afterEach(() => {
@@ -281,5 +290,57 @@ describe('MonitoringPlotList', () => {
     expect(cellUnder(table, /1234/, strings.PLANT_DENSITY)).toBe('1200');
     expect(cellUnder(table, /1234/, strings.SURVIVAL_RATE)).toBe('80%');
     expect(screen.queryByLabelText(strings.EXPORT)).not.toBeInTheDocument();
+  });
+});
+
+const eventsNamed = (name: MIXPANEL_EVENTS) =>
+  trackEvent.mock.calls.filter(([eventName]) => eventName === name).map(([, properties]) => properties);
+
+describe('MonitoringPlotList analytics', () => {
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  const biomassContext = {
+    table: 'monitoring_plots',
+    monitoring_type: 'Biomass Monitoring',
+    org_id: 1,
+    observation_id: OBSERVATION_ID,
+    observation_state: 'Completed',
+    is_partial: false,
+  };
+
+  it('reports the monitoring plot calculations as viewed once, when the table has rows', async () => {
+    renderPlots([buildMonitoringPlotResults(1234, { completedTime: '2026-04-15T00:00:00Z' })], true);
+
+    await screen.findByRole('link', { name: '1234' });
+
+    await waitFor(() => expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([biomassContext]));
+  });
+
+  it('does not report a view of the plant monitoring table, which has no calculations', async () => {
+    renderPlots([buildMonitoringPlotResults(1234, { completedTime: '2026-04-15T00:00:00Z' })], false);
+
+    await screen.findByRole('link', { name: '1234' });
+
+    expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([]);
+  });
+
+  it('reports the exported file with the number of rows the table is showing', async () => {
+    const { user } = renderPlots(
+      [
+        buildMonitoringPlotResults(1234, { completedTime: '2026-04-15T00:00:00Z' }),
+        buildMonitoringPlotResults(5678, { completedTime: '2026-04-15T00:00:00Z' }),
+      ],
+      true
+    );
+
+    await screen.findByRole('link', { name: '1234' });
+    await user.click(screen.getByLabelText(strings.EXPORT));
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([{ ...biomassContext, row_count: 2 }])
+    );
   });
 });

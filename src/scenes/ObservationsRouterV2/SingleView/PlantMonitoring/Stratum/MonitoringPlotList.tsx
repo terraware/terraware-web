@@ -23,6 +23,11 @@ import useBiomassStatsColumns, {
   BIOMASS_STATS_COLUMN_IDS,
   BiomassStatsFields,
 } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import {
+  useObservationCalculationsContext,
+  useTrackCalculationsExported,
+  useTrackCalculationsViewed,
+} from 'src/scenes/ObservationsRouterV2/observationCalculationsAnalytics';
 import useObservationExports from 'src/scenes/ObservationsRouterV2/useObservationExports';
 import { ObservationState, getPlotStatus } from 'src/types/Observations';
 import { TABLES } from 'src/types/Tables';
@@ -179,17 +184,23 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
 
   const hasSmallPlots = useMemo(() => rows.some((row) => row.sizeMeters === 25), [rows]);
 
+  const analytics = useObservationCalculationsContext('monitoring_plots', isBiomass ? observationResult : undefined);
+  useTrackCalculationsViewed(analytics, rows.length > 0);
+  const trackExported = useTrackCalculationsExported(analytics);
+
   const onExport = useCallback(
-    async (exportedRows: MonitoringPlotRow[]) =>
-      downloadPlotCalculationsCsv(
+    async (exportedRows: MonitoringPlotRow[]) => {
+      await downloadPlotCalculationsCsv(
         observationId,
         exportedRows.map((row) => ({
           ...row,
           dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, timeZone) : undefined,
           plotType: row.isPermanent === true ? strings.PERMANENT : strings.TEMPORARY,
         }))
-      ),
-    [downloadPlotCalculationsCsv, observationId, strings, timeZone]
+      );
+      trackExported(exportedRows.length);
+    },
+    [downloadPlotCalculationsCsv, observationId, strings, timeZone, trackExported]
   );
 
   const PlotNumberCell = useCallback(({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => {
