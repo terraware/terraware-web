@@ -1,12 +1,11 @@
-import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, useTheme } from '@mui/material';
-import { Badge, Checkbox, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
+import { useTheme } from '@mui/material';
+import { Badge, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
 import EditableTable from 'src/components/common/EditableTable';
-import { useFeatureEnabled } from 'src/features';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization, useOrganization, useUser } from 'src/providers';
@@ -48,8 +47,6 @@ type RowIndicator = {
   [key: string]: string | number | undefined;
 };
 
-const getIndicatorRowId = (row: RowIndicator) => `${row.indicatorType}:${row.indicatorSystemName ?? row.id}`;
-
 export default function AcceleratorReportTargetsTable({
   reportingProjectId,
 }: {
@@ -70,9 +67,6 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const snackbar = useSnackbar();
-  const reportingUsabilityEnabled = useFeatureEnabled('Reporting Usability Improvements');
-  const [showInactiveIndicators, setShowInactiveIndicators] = useState(false);
-  const includeInactiveIndicators = !reportingUsabilityEnabled || showInactiveIndicators;
   const { yearByYear } = useReportTargetPlanning(projectId);
   const currentYear = new Date().getUTCFullYear();
 
@@ -141,9 +135,8 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
     [listAutoCalculatedIndicatorTargetsResponse.data?.targets]
   );
 
-  const indicatorRows = useMemo((): RowIndicator[] => {
-    const isVisible = ({ active }: { active: boolean }) => includeInactiveIndicators || active;
-    const projectIndicatorRows = projectIndicators.filter(isVisible).map((ind): RowIndicator => {
+  const allIndicatorRows = useMemo((): RowIndicator[] => {
+    const projectIndicatorRows = projectIndicators.map((ind): RowIndicator => {
       const targets = projectIndicatorTargets.find((t) => t.indicatorId === ind.id);
       const targetByYear: { [yearKey: string]: number | undefined } = {};
       targets?.yearlyTargets.forEach((yt) => {
@@ -165,7 +158,7 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
       };
     });
 
-    const commonIndicatorRows = commonIndicators.filter(isVisible).map((ind): RowIndicator => {
+    const commonIndicatorRows = commonIndicators.map((ind): RowIndicator => {
       const targets = commonIndicatorTargets.find((t) => t.indicatorId === ind.id);
       const targetByYear: { [yearKey: string]: number | undefined } = {};
       targets?.yearlyTargets.forEach((yt) => {
@@ -187,7 +180,7 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
       };
     });
 
-    const autoCalculatedIndicatorRows = autoCalculatedIndicators.filter(isVisible).map((ind): RowIndicator => {
+    const autoCalculatedIndicatorRows = autoCalculatedIndicators.map((ind): RowIndicator => {
       const targets = autoCalculatedIndicatorTargets.find((t) => t.indicatorId === ind.indicator);
       const targetByYear: { [yearKey: string]: number | undefined } = {};
       targets?.yearlyTargets.forEach((yt) => {
@@ -216,7 +209,6 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
     autoCalculatedIndicators,
     commonIndicatorTargets,
     commonIndicators,
-    includeInactiveIndicators,
     projectIndicatorTargets,
     projectIndicators,
   ]);
@@ -556,12 +548,12 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
 
   const columnOrder = useMemo(() => tableColumns.map(({ id }) => id!), [tableColumns]);
 
-  const targetsTable = (
+  return (
     <EditableTable
       supportsV2
       clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
       columns={tableColumns}
-      data={indicatorRows}
+      data={allIndicatorRows}
       enableEditing={true}
       enableSorting={true}
       enableGlobalFilter={true}
@@ -578,7 +570,6 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
         sx: { maxHeight: 'none', overflowX: 'auto' },
       }}
       tableOptions={{
-        getRowId: reportingUsabilityEnabled ? getIndicatorRowId : undefined,
         state: {
           columnOrder,
         },
@@ -605,22 +596,5 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
         },
       }}
     />
-  );
-
-  return (
-    <>
-      {reportingUsabilityEnabled && (
-        <Box marginBottom={2}>
-          <Checkbox
-            id='showInactiveIndicators'
-            label={strings.SHOW_INACTIVE_INDICATORS}
-            name='showInactiveIndicators'
-            onChange={setShowInactiveIndicators}
-            value={showInactiveIndicators}
-          />
-        </Box>
-      )}
-      {targetsTable}
-    </>
   );
 };
