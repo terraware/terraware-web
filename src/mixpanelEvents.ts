@@ -46,6 +46,7 @@ export enum MIXPANEL_EVENTS {
 
   // --- Reporting & exports ---
   REPORT_VIEWED = 'Report Viewed',
+  AUTO_CALCULATED_INDICATOR_REQUEST_CLICKED = 'Auto Calculated Indicator Request Clicked',
   REPORT_DOWNLOADED = 'Report Downloaded',
   INDICATORS_TAB_VIEWED = 'Indicators Tab Viewed',
   INDICATOR_CREATED = 'Indicator Created',
@@ -202,6 +203,9 @@ export type MixpanelUserProfile = {
 // while a new event is being designed. When instrumenting a Phase 1 event for the
 // first time, add its shape to this map.
 export type MixpanelEventPropertyMap = {
+  [MIXPANEL_EVENTS.AUTO_CALCULATED_INDICATOR_REQUEST_CLICKED]: Omit<ReportEventContext, 'location'> & {
+    partner_status?: 'partner' | 'non_partner';
+  };
   [MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED]: ReportEventContext;
   [MIXPANEL_EVENTS.INDICATOR_CREATED]: ReportEventContext;
   [MIXPANEL_EVENTS.INDICATOR_UPDATED]: ReportEventContext & {
