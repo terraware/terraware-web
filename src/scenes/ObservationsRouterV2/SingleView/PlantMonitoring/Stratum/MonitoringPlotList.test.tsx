@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { APP_PATHS } from 'src/constants';
 import {
@@ -58,7 +58,7 @@ const buildMonitoringPlotResults = (
   ...overrides,
 });
 
-const renderPlots = (monitoringPlots: ObservationMonitoringPlotResultsPayload[], isBiomass: boolean) => {
+const renderPlots = (monitoringPlots: ObservationMonitoringPlotResultsPayload[], isBiomass: boolean, locale = 'en') => {
   const observation: ObservationResultsPayload = {
     isAdHoc: false,
     observationId: OBSERVATION_ID,
@@ -96,6 +96,7 @@ const renderPlots = (monitoringPlots: ObservationMonitoringPlotResultsPayload[],
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
 
   return renderWithProviders(<MonitoringPlotList isBiomass={isBiomass} />, {
+    localization: { activeLocale: locale, selectedLocale: locale },
     path: APP_PATHS.OBSERVATION_STRATUM_DETAILS_V2,
     route: `/observations/${OBSERVATION_ID}/stratum/${encodeURIComponent(STRATUM_NAME)}`,
   });
@@ -191,6 +192,45 @@ describe('MonitoringPlotList', () => {
 
     await screen.findByRole('link', { name: '1234' });
     expect(screen.queryByRole('link', { name: '5678' })).not.toBeInTheDocument();
+  });
+
+  // Material React Table hands the typed text straight through, so a French maximum arrives as "1,5".
+  it('reads a maximum written with a decimal comma', async () => {
+    localStorage.setItem(
+      `${TABLES.biomassObservationMonitoringPlots.storageKey}_columnFilters`,
+      JSON.stringify([{ id: 'maxTreeHeightM', value: ['', '1,5'] }])
+    );
+
+    renderPlots(
+      [
+        buildMonitoringPlotResults(1234, {
+          biomassStats: { maxTreeHeightM: 1.2 },
+          completedTime: '2026-04-15T00:00:00Z',
+        }),
+        buildMonitoringPlotResults(5678, {
+          biomassStats: { maxTreeHeightM: 9 },
+          completedTime: '2026-04-15T00:00:00Z',
+        }),
+      ],
+      true,
+      'fr'
+    );
+
+    await screen.findByRole('link', { name: '1234' });
+    expect(screen.queryByRole('link', { name: '5678' })).not.toBeInTheDocument();
+  });
+
+  // A limit that cannot be read is still a limit, so it must not quietly show rows outside it.
+  it('shows nothing for a maximum it cannot read', async () => {
+    localStorage.setItem(
+      `${TABLES.biomassObservationMonitoringPlots.storageKey}_columnFilters`,
+      JSON.stringify([{ id: 'maxTreeHeightM', value: ['', 'tall'] }])
+    );
+
+    renderPlots([buildMonitoringPlotResults(1234, { biomassStats: { maxTreeHeightM: 1.2 } })], true, 'fr');
+
+    await screen.findByRole('table');
+    expect(screen.queryByRole('link', { name: '1234' })).not.toBeInTheDocument();
   });
 
   it('leaves the biomass cells blank for a plot with no calculations yet', async () => {

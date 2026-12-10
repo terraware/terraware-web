@@ -1,4 +1,4 @@
-import { exactMultiSelectFilterFn, makeDateRangeFilterFn, numberRangeFilterFn } from './tableFilters';
+import { exactMultiSelectFilterFn, makeDateRangeFilterFn, makeNumberRangeFilterFn } from './tableFilters';
 
 type TestRow = { date?: string; other?: string };
 
@@ -101,7 +101,8 @@ describe('exactMultiSelectFilterFn', () => {
   });
 });
 
-describe('numberRangeFilterFn', () => {
+describe('makeNumberRangeFilterFn', () => {
+  const numberRangeFilterFn = makeNumberRangeFilterFn('en');
   const rangeRow = (value: unknown) => ({ getValue: (_id: string) => value });
 
   test('keeps every row when neither bound is set', () => {
@@ -125,6 +126,24 @@ describe('numberRangeFilterFn', () => {
   // 9 sorts above 10 as text, which is how the default range filter compares values.
   test('does not compare as text', () => {
     expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['', '10'])).toBe(true);
+  });
+
+  test('reads a limit the way the locale writes one', () => {
+    const french = makeNumberRangeFilterFn('fr');
+    expect(french(rangeRow(1.2), 'maxTreeHeightM', ['', '1,5'])).toBe(true);
+    expect(french(rangeRow(9), 'maxTreeHeightM', ['', '1,5'])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(1.2), 'maxTreeHeightM', ['', '1.5'])).toBe(true);
+  });
+
+  test('reads a limit written with a group separator', () => {
+    expect(numberRangeFilterFn(rangeRow(900), 'treesPerHectare', ['', '1,200'])).toBe(true);
+    expect(numberRangeFilterFn(rangeRow(1300), 'treesPerHectare', ['', '1,200'])).toBe(false);
+  });
+
+  // A limit that cannot be read is still a limit: dropping it would show rows outside it.
+  test('shows nothing for a limit it cannot read', () => {
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['', 'tall'])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['tall', ''])).toBe(false);
   });
 
   test('reads the record itself when the table passes one, as V2 does', () => {
