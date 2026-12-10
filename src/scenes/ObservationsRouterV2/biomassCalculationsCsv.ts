@@ -100,3 +100,39 @@ export const makePlotCalculationsCsv = (rows: PlotCalculationsRow[], strings: ty
     })),
     false
   );
+
+export type AdHocPlotCalculationsRow = BiomassStatsFields & {
+  monitoringPlotNumber?: number;
+  plantingSiteName?: string;
+  stratumName?: string;
+  substratumName?: string;
+  plotDescription?: string;
+  dateObserved?: string;
+  liveTrees?: number;
+  totalPlants?: number;
+  totalSpecies?: number;
+};
+
+export const makeAdHocPlotCalculationsCsv = (rows: AdHocPlotCalculationsRow[], strings: typeof defaultStrings): Blob =>
+  makeCsv(
+    [
+      { key: 'monitoringPlotNumber', displayLabel: strings.PLOT },
+      { key: 'plantingSiteName', displayLabel: strings.PLANTING_SITE },
+      { key: 'stratumName', displayLabel: strings.STRATUM },
+      { key: 'substratumName', displayLabel: strings.SUBSTRATUM },
+      { key: 'plotDescription', displayLabel: strings.PLOT_DESCRIPTION },
+      { key: 'dateObserved', displayLabel: strings.DATE_OBSERVED },
+      { key: 'liveTrees', displayLabel: strings.LIVE_PLANTS },
+      { key: 'totalPlants', displayLabel: strings.TOTAL_PLANTS },
+      { key: 'totalSpecies', displayLabel: strings.SPECIES },
+      ...getBiomassStatsCsvHeaders(strings),
+    ],
+    rows.map((row) => ({
+      ...row,
+      plantingSiteName: escapeCsvFormula(row.plantingSiteName),
+      stratumName: escapeCsvFormula(row.stratumName),
+      substratumName: escapeCsvFormula(row.substratumName),
+      plotDescription: escapeCsvFormula(row.plotDescription),
+    })),
+    false
+  );

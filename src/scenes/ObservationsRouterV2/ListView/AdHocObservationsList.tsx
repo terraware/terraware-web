@@ -347,16 +347,24 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
             totalPlants: observation.totalPlants,
           };
         });
+      const biomassRows = filteredRows.filter((row) => row.isBiomass);
       await downloadAdHocObservationsZip({
         adHocObservationsResults: monitoringResults,
         hasFilters: activeFilterCount > 0 || hasTableFilters,
-        biomassObservationIds: filteredRows.filter((row) => row.isBiomass).map((row) => row.observationId),
+        biomassCalculationsRows: biomassCalculationsEnabled
+          ? biomassRows.map((row) => ({
+              ...row,
+              dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, defaultTimezone) : undefined,
+            }))
+          : [],
+        biomassObservationIds: biomassRows.map((row) => row.observationId),
         siteName,
         plantingSitesById,
       });
     },
     [
       activeFilterCount,
+      biomassCalculationsEnabled,
       defaultTimezone,
       downloadAdHocObservationsZip,
       observations,
