@@ -6,7 +6,6 @@ import { Badge, Button, EditableTableCellContext, EditableTableColumn, Textfield
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
-import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
 import EditableTable from 'src/components/common/EditableTable';
@@ -622,7 +621,11 @@ export default function ReportsSettings({
                   org_id: analytics.org_id,
                   user_id: analytics.user_id,
                   user_role: analytics.user_role,
-                  partner_status: getReportPartnerStatus(requestProject?.project),
+                  partner_status: requestProject?.project
+                    ? isReportingPartner(requestProject.project.phase)
+                      ? 'partner'
+                      : 'non_partner'
+                    : undefined,
                 })
               }
               to={APP_PATHS.HELP_SUPPORT_FORM.replace(':requestType', getSupportRequestSubpath('Feature Request'))}
