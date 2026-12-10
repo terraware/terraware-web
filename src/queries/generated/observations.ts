@@ -861,6 +861,7 @@ export type PlausibleVariabilityRangePayload = {
 };
 export type ObservationPlotCountRecommendationPayload = {
   recommendedPlotCount: number;
+  resolution?: 'Accepted' | 'Dismissed' | 'Settings Changed';
   type: 'Increase' | 'Decrease';
 };
 export type ObservationStratumVariabilityPayload = {
