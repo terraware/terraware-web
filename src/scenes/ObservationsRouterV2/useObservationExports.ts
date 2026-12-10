@@ -19,9 +19,19 @@ import { AdHocObservationResults, getPlotStatus } from 'src/types/Observations';
 import { MultiPolygon } from 'src/types/Tracking';
 import { downloadCsv, makeCsv } from 'src/utils/csv';
 import { getShortDate } from 'src/utils/dateFormatter';
-import downloadZipFile from 'src/utils/downloadZipFile';
+import downloadZipFile, { downloadBlob } from 'src/utils/downloadZipFile';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
+import {
+  AdHocPlotCalculationsRow,
+  PlotCalculationsRow,
+  StratumCalculationsRow,
+  getPlotCalculationsRows,
+  getStratumCalculationsRows,
+  makeAdHocPlotCalculationsCsv,
+  makePlotCalculationsCsv,
+  makeStratumCalculationsCsv,
+} from './biomassCalculationsCsv';
 import { makeAdHocObservationsCsv } from './exportAdHocObservations';
 
 const useObservationExports = () => {
@@ -475,6 +485,49 @@ const useObservationExports = () => {
     [scientificNamesById, strings]
   );
 
+  /** `[Planting site name]-[Observation date]`, which every observation export file starts with. */
+  const getFileNamePrefix = useCallback(
+    async (observationId: number) => {
+      const results = await getObservationResults({ observationId, depth: 'Plant' }, true).unwrap();
+      const observationResults = results.observation;
+      const siteResults = await getPlantingSite(
+        { id: observationResults.plantingSiteId, includeZones: false },
+        true
+      ).unwrap();
+      const site = siteResults.site;
+
+      const completedDate = observationResults.completedTime
+        ? getDateDisplayValue(
+            observationResults.completedTime,
+            site.timeZone ?? selectedOrganization?.timeZone ?? defaultTimeZone
+          )
+        : undefined;
+
+      return `${site.name}-${completedDate ?? observationResults.startDate}`;
+    },
+    [defaultTimeZone, getObservationResults, getPlantingSite, selectedOrganization?.timeZone]
+  );
+
+  const downloadStratumCalculationsCsv = useCallback(
+    async (observationId: number, rows: StratumCalculationsRow[]) => {
+      const prefix = await getFileNamePrefix(observationId);
+      const fileName = `${prefix}-${strings.STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`;
+      // The blob goes out as it was built: reading it as text would drop the byte order mark that
+      // tells Excel the file is UTF-8.
+      downloadBlob(`${sanitize(fileName)}.csv`, makeStratumCalculationsCsv(rows, strings));
+    },
+    [getFileNamePrefix, strings]
+  );
+
+  const downloadPlotCalculationsCsv = useCallback(
+    async (observationId: number, rows: PlotCalculationsRow[]) => {
+      const prefix = await getFileNamePrefix(observationId);
+      const fileName = `${prefix}-${strings.PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`;
+      downloadBlob(`${sanitize(fileName)}.csv`, makePlotCalculationsCsv(rows, strings));
+    },
+    [getFileNamePrefix, strings]
+  );
+
   const downloadObservationResults = useCallback(
     async (observationId: number) => {
       const results = await getObservationResults({ observationId, depth: 'Plant' }, true).unwrap();
@@ -634,13 +687,44 @@ const useObservationExports = () => {
       const plotNumberPrefix = plotNumber !== undefined ? `${plotNumber}-` : '';
       const fileNamePrefix = `${plotNumberPrefix}${siteResults.site.name}-${observationResults.startDate}-${strings.BIOMASS_OBSERVATION_FILENAME_PREFIX}`;
 
+      const files = await makeBiomassCsvFiles([observationId], fileNamePrefix);
+
+      if (!observationResults.isAdHoc) {
+        const timeZone = siteResults.site.timeZone ?? selectedOrganization?.timeZone ?? defaultTimeZone;
+        const calculationsPrefix = await getFileNamePrefix(observationId);
+        // The archive puts a UTF-8 byte order mark on every .csv entry, so these go in as text:
+        // handing over the blobs the builders produce would leave each file with two of them, and
+        // the stray one becomes part of the first column's name.
+        files.push(
+          {
+            fileName: `${calculationsPrefix}-${strings.STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`,
+            content: await makeStratumCalculationsCsv(getStratumCalculationsRows(observationResults), strings).text(),
+          },
+          {
+            fileName: `${calculationsPrefix}-${strings.PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`,
+            content: await makePlotCalculationsCsv(
+              getPlotCalculationsRows(observationResults, strings, timeZone),
+              strings
+            ).text(),
+          }
+        );
+      }
+
       await downloadZipFile({
         dirName: sanitize(fileNamePrefix),
-        files: await makeBiomassCsvFiles([observationId], fileNamePrefix),
+        files,
         suffix: '.csv',
       });
     },
-    [getObservationResults, getPlantingSite, makeBiomassCsvFiles, strings.BIOMASS_OBSERVATION_FILENAME_PREFIX]
+    [
+      defaultTimeZone,
+      getFileNamePrefix,
+      getObservationResults,
+      getPlantingSite,
+      makeBiomassCsvFiles,
+      selectedOrganization?.timeZone,
+      strings,
+    ]
   );
 
   const downloadAdHocObservationDetails = useCallback(
@@ -693,12 +777,14 @@ const useObservationExports = () => {
   const downloadAdHocObservationsZip = useCallback(
     async ({
       adHocObservationsResults,
+      biomassCalculationsRows,
       biomassObservationIds,
       hasFilters = false,
       siteName,
       plantingSitesById,
     }: {
       adHocObservationsResults: AdHocObservationResults[];
+      biomassCalculationsRows: AdHocPlotCalculationsRow[];
       biomassObservationIds: number[];
       hasFilters?: boolean;
       siteName: string;
@@ -716,6 +802,12 @@ const useObservationExports = () => {
       if (biomassObservationIds.length > 0) {
         files.push(...(await makeBiomassCsvFiles(biomassObservationIds, fileNamePrefix)));
       }
+      if (biomassCalculationsRows.length > 0) {
+        files.push({
+          fileName: `${fileNamePrefix}-${strings.PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`,
+          content: makeAdHocPlotCalculationsCsv(biomassCalculationsRows, strings),
+        });
+      }
       if (files.length === 0) {
         return;
       }
@@ -726,7 +818,7 @@ const useObservationExports = () => {
         suffix: '.csv',
       });
     },
-    [makeBiomassCsvFiles, strings.AD_HOC_PLOTS, strings.AD_HOC_PLANT_MONITORING]
+    [makeBiomassCsvFiles, strings]
   );
 
   return {
@@ -736,6 +828,8 @@ const useObservationExports = () => {
     downloadObservationCsv,
     downloadObservationGpx,
     downloadBiomassObservationDetails,
+    downloadPlotCalculationsCsv,
+    downloadStratumCalculationsCsv,
   };
 };
 

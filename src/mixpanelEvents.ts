@@ -35,6 +35,8 @@ export enum MIXPANEL_EVENTS {
   OBSERVATION_SCHEDULED = 'Observation Scheduled',
   OBSERVATION_RESCHEDULED = 'Observation Rescheduled',
   OBSERVATIONS_FILTER_APPLIED = 'Observations Filter Applied',
+  OBSERVATION_CALCULATIONS_VIEWED = 'Observation Calculations Viewed',
+  OBSERVATION_TABLE_EXPORTED = 'Observation Table Exported',
   SPECIES_MERGED = 'Species Merged',
 
   // --- Organization & people ---
@@ -44,6 +46,7 @@ export enum MIXPANEL_EVENTS {
 
   // --- Reporting & exports ---
   REPORT_VIEWED = 'Report Viewed',
+  AUTO_CALCULATED_INDICATOR_REQUEST_CLICKED = 'Auto Calculated Indicator Request Clicked',
   REPORT_DOWNLOADED = 'Report Downloaded',
   INDICATORS_TAB_VIEWED = 'Indicators Tab Viewed',
   INDICATOR_CREATED = 'Indicator Created',
@@ -117,6 +120,30 @@ export const MONITORING_TYPE_LABELS: Record<ObservationType, MonitoringTypeLabel
 
 export type ObservationsViewMode = 'map' | 'split' | 'list';
 
+// Which table of biomass calculations an event came from.
+export type ObservationCalculationsTable = 'strata' | 'monitoring_plots' | 'ad_hoc_plots';
+
+// The ad hoc plots table lists plots from many observations, so it reports 'Ad Hoc' rather than the
+// monitoring type of any one of them.
+export type ObservationCalculationsMonitoringType = 'Biomass Monitoring' | 'Baseline Survey' | 'Ad Hoc';
+
+// How an observation's state reads in the UI. 'Completed (Ended)' is the Abandoned state, which is
+// what an observation ended before every plot was observed lands in.
+export type ObservationStateLabel = 'Upcoming' | 'In Progress' | 'Overdue' | 'Completed' | 'Completed (Ended)';
+
+export type ObservationCalculationsEventContext = {
+  table: ObservationCalculationsTable;
+  monitoring_type: ObservationCalculationsMonitoringType;
+  org_id?: number;
+  // The strata and monitoring plots tables belong to one observation; the ad hoc plots table does not.
+  observation_id?: number;
+  observation_state?: ObservationStateLabel;
+  // Whether the observation ended without every plot being observed. Absent until it ends.
+  is_partial?: boolean;
+  // The ad hoc plots table only, and absent when it is showing every planting site.
+  planting_site_id?: number;
+};
+
 export type TableViewEventContext = {
   table: string;
   location: 'console' | 'forestry_view';
@@ -179,6 +206,9 @@ export type MixpanelUserProfile = {
 // while a new event is being designed. When instrumenting a Phase 1 event for the
 // first time, add its shape to this map.
 export type MixpanelEventPropertyMap = {
+  [MIXPANEL_EVENTS.AUTO_CALCULATED_INDICATOR_REQUEST_CLICKED]: Omit<ReportEventContext, 'location'> & {
+    partner_status?: 'partner' | 'non_partner';
+  };
   [MIXPANEL_EVENTS.INDICATORS_TAB_VIEWED]: ReportEventContext;
   [MIXPANEL_EVENTS.INDICATOR_CREATED]: ReportEventContext;
   [MIXPANEL_EVENTS.INDICATOR_UPDATED]: ReportEventContext & {
@@ -263,6 +293,11 @@ export type MixpanelEventPropertyMap = {
     filter: 'monitoring_type';
     value: 'All' | MonitoringTypeLabel;
     view: ObservationsViewMode;
+  };
+  [MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED]: ObservationCalculationsEventContext;
+  [MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED]: ObservationCalculationsEventContext & {
+    // Rows in the downloaded file, which is what the table's filters left visible.
+    row_count: number;
   };
   [MIXPANEL_EVENTS.SPECIES_MERGED]: {
     count: number;

@@ -51,7 +51,6 @@ const INITIAL_QUANTITIES: BatchHistoryItem = {
   germinatingQuantity: 5,
   activeGrowthQuantity: 0,
   hardeningOffQuantity: 0,
-  notReadyQuantity: 0,
   readyQuantity: 0,
 };
 
@@ -63,7 +62,6 @@ const READY_QUANTITY_EDITED: BatchHistoryItem = {
   germinatingQuantity: 5,
   activeGrowthQuantity: 0,
   hardeningOffQuantity: 0,
-  notReadyQuantity: 0,
   notes: 'lost seedlings',
   readyQuantity: 12,
 };
@@ -88,7 +86,6 @@ const WITHDRAWAL: BatchHistoryItem = {
   activeGrowthQuantityWithdrawn: 0,
   germinatingQuantityWithdrawn: 0,
   hardeningOffQuantity: 0,
-  notReadyQuantityWithdrawn: 0,
   readyQuantityWithdrawn: 3,
 };
 

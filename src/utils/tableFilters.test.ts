@@ -1,4 +1,4 @@
-import { exactMultiSelectFilterFn, makeDateRangeFilterFn } from './tableFilters';
+import { exactMultiSelectFilterFn, makeDateRangeFilterFn, makeNumberRangeFilterFn } from './tableFilters';
 
 type TestRow = { date?: string; other?: string };
 
@@ -98,5 +98,69 @@ describe('exactMultiSelectFilterFn', () => {
   test('treats missing values as empty', () => {
     expect(exactMultiSelectFilterFn(makeSpeciesRow(undefined), 'speciesName', ['Acacia'])).toBe(false);
     expect(exactMultiSelectFilterFn(makeSpeciesRow(null), 'speciesName', ['Acacia'])).toBe(false);
+  });
+});
+
+describe('makeNumberRangeFilterFn', () => {
+  type Measured = { value?: number };
+  const read = (row: Measured) => row.value;
+  const numberRangeFilterFn = makeNumberRangeFilterFn<Measured>('en', read);
+  // MRT wraps the record; V2 passes it as it is.
+  const rangeRow = (value: unknown) => ({ original: { value } }) as unknown as Measured;
+
+  test('keeps every row when neither bound is set', () => {
+    expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['', ''])).toBe(true);
+    expect(numberRangeFilterFn(rangeRow(5), 'numTrees', [null, undefined])).toBe(true);
+  });
+
+  test('leaves out a row with no measurement once a bound is set', () => {
+    expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['', '70'])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['10', ''])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(null), 'numTrees', ['', '70'])).toBe(false);
+  });
+
+  test('compares numerically against each bound it was given', () => {
+    expect(numberRangeFilterFn(rangeRow(70), 'numTrees', ['', '70'])).toBe(true);
+    expect(numberRangeFilterFn(rangeRow(71), 'numTrees', ['', '70'])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['10', ''])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['1', '10'])).toBe(true);
+  });
+
+  // 9 sorts above 10 as text, which is how the default range filter compares values.
+  test('does not compare as text', () => {
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['', '10'])).toBe(true);
+  });
+
+  test('reads a limit the way the locale writes one', () => {
+    const french = makeNumberRangeFilterFn<Measured>('fr', read);
+    expect(french(rangeRow(1.2), 'maxTreeHeightM', ['', '1,5'])).toBe(true);
+    expect(french(rangeRow(9), 'maxTreeHeightM', ['', '1,5'])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(1.2), 'maxTreeHeightM', ['', '1.5'])).toBe(true);
+  });
+
+  test('reads a limit written with a group separator', () => {
+    expect(numberRangeFilterFn(rangeRow(900), 'treesPerHectare', ['', '1,200'])).toBe(true);
+    expect(numberRangeFilterFn(rangeRow(1300), 'treesPerHectare', ['', '1,200'])).toBe(false);
+  });
+
+  // A limit that cannot be read is still a limit: dropping it would show rows outside it.
+  test('shows nothing for a limit it cannot read', () => {
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['', 'tall'])).toBe(false);
+    expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['tall', ''])).toBe(false);
+  });
+
+  test('reads the record itself when the table passes one, as V2 does', () => {
+    expect(numberRangeFilterFn({ value: 42 }, 'value', ['', '70'])).toBe(true);
+    expect(numberRangeFilterFn({}, 'value', ['', '70'])).toBe(false);
+  });
+
+  // The cells round to the place they show, so both tables have to compare the rounded value.
+  test('compares the value the column shows, not the one behind it', () => {
+    const rounded = makeNumberRangeFilterFn<Measured>('en', (row) =>
+      row.value === undefined ? undefined : Math.round(row.value * 10) / 10
+    );
+
+    expect(rounded({ value: 60.25 }, 'value', ['60.3', ''])).toBe(true);
+    expect(rounded({ original: { value: 60.25 } } as unknown as Measured, 'value', ['60.3', ''])).toBe(true);
   });
 });

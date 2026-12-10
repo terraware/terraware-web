@@ -2,7 +2,7 @@ import { rstest } from '@rstest/core';
 import { renderHook } from '@testing-library/react';
 
 import { AdHocObservationResults } from 'src/types/Observations';
-import downloadZipFile from 'src/utils/downloadZipFile';
+import downloadZipFile, { downloadBlob } from 'src/utils/downloadZipFile';
 
 import useObservationExports from './useObservationExports';
 
@@ -26,7 +26,9 @@ rstest.mock('src/providers', () => ({
       AD_HOC_PLANT_MONITORING: 'Plant Monitoring',
       BIOMASS_MONITORING: 'Biomass Monitoring',
       PLOT: 'Plot',
+      PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX: 'Plot-Level-Calculations',
       SPECIES_CLASSIFICATION: 'Species',
+      STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX: 'Stratum-Level-Calculations',
       TREES_AND_SHRUBS: 'Trees',
     },
   }),
@@ -52,9 +54,13 @@ rstest.mock('src/queries/exports/observations', () => ({
   useLazyExportBiomassObservationsCsvQuery: () => [rstest.fn()],
   useLazyExportObservationGpxQuery: () => [rstest.fn()],
 }));
-rstest.mock('src/utils/csv', () => ({ makeCsv: mocks.makeCsv, downloadCsv: mocks.downloadCsv }));
+rstest.mock('src/utils/csv', () => ({
+  makeCsv: mocks.makeCsv,
+  downloadCsv: mocks.downloadCsv,
+  escapeCsvFormula: (value: unknown) => value,
+}));
 
-rstest.mock('src/utils/downloadZipFile', () => ({ default: rstest.fn() }));
+rstest.mock('src/utils/downloadZipFile', () => ({ default: rstest.fn(), downloadBlob: rstest.fn() }));
 
 rstest.mock('./exportAdHocObservations', () => ({ makeAdHocObservationsCsv: mocks.monitoringCsv }));
 
@@ -69,6 +75,19 @@ beforeEach(() => {
   mocks.plots.mockImplementation((ids: number[]) => ({ unwrap: () => Promise.resolve(`plot ${ids.join(',')}`) }));
   mocks.species.mockImplementation((ids: number[]) => ({ unwrap: () => Promise.resolve(`species ${ids.join(',')}`) }));
   mocks.trees.mockImplementation((ids: number[]) => ({ unwrap: () => Promise.resolve(`trees ${ids.join(',')}`) }));
+});
+
+describe('downloadStratumCalculationsCsv', () => {
+  test('downloads the CSV as it was built, so its UTF-8 marker survives', async () => {
+    const built = new Blob(['\ufeffStratum\n']);
+    mocks.makeCsv.mockReturnValue(built);
+    const { result } = renderHook(useObservationExports);
+
+    await result.current.downloadStratumCalculationsCsv(42, [{ stratumName: 'Upper Slope' }]);
+
+    expect(mocks.downloadCsv).not.toHaveBeenCalled();
+    expect(downloadBlob).toHaveBeenCalledWith('Site-2026-09-01-Stratum-Level-Calculations.csv', built);
+  });
 });
 
 describe('downloadBiomassObservationDetails', () => {
@@ -103,10 +122,42 @@ describe('downloadBiomassObservationDetails', () => {
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Plot', content: 'plot 42' },
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Species', content: 'species 42' },
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Trees', content: 'trees 42' },
+          // Text, not a blob: the archive adds the UTF-8 marker itself, and a blob already has one.
+          { fileName: 'Site-2026-09-01-Stratum-Level-Calculations', content: expect.any(String) },
+          { fileName: 'Site-2026-09-01-Plot-Level-Calculations', content: expect.any(String) },
         ],
       });
     }
   );
+
+  test('leaves the calculation files out of an ad hoc export', async () => {
+    mocks.observation.mockReturnValue({
+      unwrap: () =>
+        Promise.resolve({
+          observation: {
+            plantingSiteId: 1,
+            observationId: 42,
+            startDate: '2026-09-01',
+            isAdHoc: true,
+            type: 'Biomass Measurements',
+            adHocPlot: { monitoringPlotNumber: 7 },
+            strata: [],
+          },
+        }),
+    });
+    const { result } = renderHook(useObservationExports);
+    await result.current.downloadBiomassObservationDetails(42);
+
+    expect(downloadZipFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        files: [
+          { fileName: '7-Site-2026-09-01-Biomass Monitoring-Plot', content: 'plot 42' },
+          { fileName: '7-Site-2026-09-01-Biomass Monitoring-Species', content: 'species 42' },
+          { fileName: '7-Site-2026-09-01-Biomass Monitoring-Trees', content: 'trees 42' },
+        ],
+      })
+    );
+  });
 });
 
 describe('downloadAdHocObservationsZip', () => {
@@ -114,6 +165,7 @@ describe('downloadAdHocObservationsZip', () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: [],
+      biomassCalculationsRows: [],
       biomassObservationIds: [7],
       siteName: 'Site',
       hasFilters,
@@ -129,6 +181,7 @@ describe('downloadAdHocObservationsZip', () => {
     { fileName: expect.stringMatching(/-Plot$/), content: 'plot 7,24' },
     { fileName: expect.stringMatching(/-Species$/), content: 'species 7,24' },
     { fileName: expect.stringMatching(/-Trees$/), content: 'trees 7,24' },
+    { fileName: 'Site-Ad Hoc Plots-Plot-Level-Calculations', content: expect.any(Blob) },
   ];
   const monitoringFile = { fileName: 'Site-Plant Monitoring', content: 'monitoring CSV' };
 
@@ -136,6 +189,7 @@ describe('downloadAdHocObservationsZip', () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: monitoringResults,
+      biomassCalculationsRows: [{ monitoringPlotNumber: 7 }],
       biomassObservationIds: [7, 24],
       siteName: 'Site',
       hasFilters: true,
@@ -151,7 +205,7 @@ describe('downloadAdHocObservationsZip', () => {
     const archive = rstest.mocked(downloadZipFile).mock.calls[0][0];
     expect(archive.dirName).toBe('Site-Ad Hoc Plots_filtered');
     expect(archive.suffix).toBe('.csv');
-    expect(archive.files).toHaveLength(4);
+    expect(archive.files).toHaveLength(5);
     expect(archive.files).toEqual(expect.arrayContaining([monitoringFile, ...biomassFiles]));
   });
 
@@ -159,6 +213,7 @@ describe('downloadAdHocObservationsZip', () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: monitoringResults,
+      biomassCalculationsRows: [],
       biomassObservationIds: [],
       siteName: 'Site',
       hasFilters: true,
@@ -181,6 +236,7 @@ describe('downloadAdHocObservationsZip', () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: [],
+      biomassCalculationsRows: [{ monitoringPlotNumber: 7 }],
       biomassObservationIds: [7, 24],
       siteName: 'Site',
       hasFilters: true,
@@ -200,10 +256,26 @@ describe('downloadAdHocObservationsZip', () => {
     });
   });
 
+  test('leaves the calculations out of the archive when the biomass feature is off', async () => {
+    const { result } = renderHook(useObservationExports);
+    await result.current.downloadAdHocObservationsZip({
+      adHocObservationsResults: [],
+      biomassCalculationsRows: [],
+      biomassObservationIds: [7, 24],
+      siteName: 'Site',
+      hasFilters: true,
+      plantingSitesById: {},
+    });
+
+    const archive = rstest.mocked(downloadZipFile).mock.calls[0][0];
+    expect(archive.files.map(({ fileName }) => fileName)).not.toContain('Site-Ad Hoc Plots-Plot-Level-Calculations');
+  });
+
   test('does not request or download files when no observations are visible', async () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: [],
+      biomassCalculationsRows: [],
       biomassObservationIds: [],
       siteName: 'Site',
       hasFilters: true,
@@ -224,6 +296,7 @@ describe('downloadAdHocObservationsZip', () => {
     await expect(
       result.current.downloadAdHocObservationsZip({
         adHocObservationsResults: [],
+        biomassCalculationsRows: [],
         biomassObservationIds: [1, 2],
         siteName: 'Site',
         plantingSitesById: {},
