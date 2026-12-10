@@ -119,4 +119,15 @@ describe('My Account Security tab reauthentication', () => {
     expect(await screen.findByRole('button', { name: strings.CONFIRM_ITS_YOU })).toBeInTheDocument();
     expect(screen.queryByLabelText(/^New password/)).not.toBeInTheDocument();
   });
+
+  it('opens the account deletion confirmation from the Security tab', async () => {
+    const { user } = await renderAccount(false, '/myaccount');
+
+    await user.click(await screen.findByRole('tab', { name: strings.SECURITY }));
+    await screen.findByRole('heading', { name: strings.CHANGE_PASSWORD });
+    await user.click(screen.getByRole('button', { name: '' }));
+    await user.click(await screen.findByRole('menuitem', { name: strings.DELETE_ACCOUNT }));
+
+    expect(await screen.findByText(strings.DELETE_ACCOUNT_CONFIRMATION)).toBeInTheDocument();
+  });
 });

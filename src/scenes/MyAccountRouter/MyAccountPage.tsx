@@ -13,6 +13,7 @@ import { useLocalization, useUser } from 'src/providers';
 import { Organization } from 'src/types/Organization';
 
 import AccountSecurityPage from './AccountSecurityPage';
+import DeleteAccountModal from './DeleteAccountModal';
 import MyAccountForm, { MyAccountFormProps } from './MyAccountForm';
 
 type MyAccountProps = {
@@ -75,13 +76,12 @@ const MyAccountContent = (props: MyAccountContentProps): JSX.Element => {
         <>
           <Box display='flex' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={1.5} mb={2}>
             <TitleDescription title={strings.MY_ACCOUNT} style={{ padding: 0 }} />
-            {activeTab === 'my-account' && (
-              <OptionsMenu
-                onOptionItemClick={onOptionItemClick}
-                optionItems={[{ label: strings.DELETE_ACCOUNT, value: 'delete-account', type: 'destructive' }]}
-              />
-            )}
+            <OptionsMenu
+              onOptionItemClick={onOptionItemClick}
+              optionItems={[{ label: strings.DELETE_ACCOUNT, value: 'delete-account', type: 'destructive' }]}
+            />
           </Box>
+          {deleteOpen && <DeleteAccountModal onCancel={() => setDeleteOpen(false)} />}
           <Tabs
             activeTab={activeTab}
             onChangeTab={onChangeTab}
@@ -89,15 +89,7 @@ const MyAccountContent = (props: MyAccountContentProps): JSX.Element => {
               {
                 id: 'my-account',
                 label: strings.MY_ACCOUNT,
-                children: (
-                  <MyAccountForm
-                    {...props}
-                    includeHeader={false}
-                    showEditAction
-                    deleteOpen={deleteOpen}
-                    onDeleteCancel={() => setDeleteOpen(false)}
-                  />
-                ),
+                children: <MyAccountForm {...props} includeHeader={false} showEditAction />,
               },
               ...(enabled
                 ? [{ id: 'security', label: strings.SECURITY, children: <AccountSecurityPage hasNav={props.hasNav} /> }]

@@ -65,9 +65,7 @@ export type MyAccountFormProps = {
   user: User;
   includeHeader?: boolean;
   showEditAction?: boolean;
-  deleteOpen?: boolean;
   backToView?: () => void;
-  onDeleteCancel?: () => void;
   desktopOffset?: string;
 };
 
@@ -100,9 +98,7 @@ const MyAccountForm = ({
   user,
   includeHeader,
   showEditAction,
-  deleteOpen,
   backToView,
-  onDeleteCancel,
   desktopOffset,
 }: MyAccountFormProps): JSX.Element => {
   const { isMobile } = useDeviceInfo();
@@ -416,17 +412,7 @@ const MyAccountForm = ({
           />
         </>
       )}
-      {(openDeleteAccountModal || deleteOpen) && (
-        <DeleteAccountModal
-          onCancel={() => {
-            if (onDeleteCancel) {
-              onDeleteCancel();
-            } else {
-              setOpenDeleteAccountModal(false);
-            }
-          }}
-        />
-      )}
+      {openDeleteAccountModal && <DeleteAccountModal onCancel={() => setOpenDeleteAccountModal(false)} />}
       {userIsFunder && openDisclaimerModal && (
         <DisclaimerModal content={disclaimer?.content} open={openDisclaimerModal} setOpen={setOpenDisclaimerModal} />
       )}
