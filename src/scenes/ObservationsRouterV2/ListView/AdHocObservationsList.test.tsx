@@ -17,8 +17,9 @@ import { buildPlantingSite, buildUser, mockGet, mockPost, renderWithProviders } 
 import ObservationFiltersProvider from '../ObservationFiltersProvider';
 import AdHocObservationsList from './AdHocObservationsList';
 
-const { trackEvent } = rs.hoisted(() => ({ trackEvent: rs.fn() }));
+const { trackEvent, downloadZipFile } = rs.hoisted(() => ({ trackEvent: rs.fn(), downloadZipFile: rs.fn() }));
 rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => trackEvent }));
+rs.mock('src/utils/downloadZipFile', () => ({ default: downloadZipFile, downloadBlob: rs.fn() }));
 
 const PLOT_NUMBER = 1234;
 const PLOT_ROW = /1234/;
@@ -385,6 +386,66 @@ describe('AdHocObservationsList analytics', () => {
         { table: 'ad_hoc_plots', monitoring_type: 'Ad Hoc', org_id: 1, planting_site_id: 1, row_count: 1 },
       ])
     );
+  });
+
+  // The plant monitoring CSV reads the plot's corners, so this one needs a real boundary.
+  const plantMonitoringWithBoundary = (): ObservationResultsPayload => ({
+    ...buildPlantMonitoringObservation(),
+    adHocPlot: buildAdHocPlot({
+      totalPlants: 12,
+      totalSpecies: 3,
+      boundary: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+            [0, 0],
+          ],
+        ],
+      },
+    }),
+  });
+
+  it('counts only the plots the calculations file covered', async () => {
+    const { user } = renderList(
+      [
+        plantMonitoringWithBoundary(),
+        {
+          ...buildBiomassObservation({ numTrees: 42 }),
+          adHocPlot: buildAdHocPlot({
+            biomassMeasurements: buildBiomassMeasurements(),
+            biomassStats: { numTrees: 42 },
+            monitoringPlotNumber: 5678,
+          }),
+          observationId: 57,
+        },
+      ],
+      true,
+      false,
+      1
+    );
+
+    await screen.findByRole('link', { name: '5678' });
+    await user.click(screen.getByLabelText(strings.EXPORT));
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([
+        { table: 'ad_hoc_plots', monitoring_type: 'Ad Hoc', org_id: 1, planting_site_id: 1, row_count: 1 },
+      ])
+    );
+  });
+
+  it('does not report an export of a list with no biomass plots', async () => {
+    const { user } = renderList([plantMonitoringWithBoundary()], true, false, 1);
+
+    await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
+    await user.click(screen.getByLabelText(strings.EXPORT));
+
+    await waitFor(() => expect(downloadZipFile).toHaveBeenCalled());
+    expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([]);
   });
 
   // The archive carries no calculations while the feature is off, so neither event should claim it did.

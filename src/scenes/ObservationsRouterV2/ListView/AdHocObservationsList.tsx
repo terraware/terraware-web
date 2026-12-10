@@ -360,20 +360,25 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
           };
         });
       const biomassRows = filteredRows.filter((row) => row.isBiomass);
+      const biomassCalculationsRows = biomassCalculationsEnabled
+        ? biomassRows.map((row) => ({
+            ...row,
+            dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, defaultTimezone) : undefined,
+          }))
+        : [];
       await downloadAdHocObservationsZip({
         adHocObservationsResults: monitoringResults,
         hasFilters: activeFilterCount > 0 || hasTableFilters,
-        biomassCalculationsRows: biomassCalculationsEnabled
-          ? biomassRows.map((row) => ({
-              ...row,
-              dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, defaultTimezone) : undefined,
-            }))
-          : [],
+        biomassCalculationsRows,
         biomassObservationIds: biomassRows.map((row) => row.observationId),
         siteName,
         plantingSitesById,
       });
-      trackExported(filteredRows.length);
+      // The archive only carries a calculations file when there were biomass rows to put in it, and
+      // the plant monitoring rows of a mixed list are not in that file.
+      if (biomassCalculationsRows.length > 0) {
+        trackExported(biomassCalculationsRows.length);
+      }
     },
     [
       activeFilterCount,
