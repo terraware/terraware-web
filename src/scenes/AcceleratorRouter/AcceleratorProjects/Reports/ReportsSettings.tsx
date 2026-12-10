@@ -503,6 +503,9 @@ export default function ReportsSettings({
           config={projectReportConfig}
           dateOnly={dateOnly}
           onClose={closeEditSettings}
+          partnerStatus={
+            isParticipant || project || acceleratorProject ? (dateOnly ? 'non_partner' : 'partner') : undefined
+          }
           projectId={projectId}
         />
       )}

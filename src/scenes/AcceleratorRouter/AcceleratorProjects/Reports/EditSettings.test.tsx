@@ -138,6 +138,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
   expect(save).toBeEnabled();
   await user.click(save);
   await waitFor(() => expect(requests).toHaveLength(1));
+  expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED, expect.anything());
   expect(save).toBeDisabled();
   expect(cancel).toBeDisabled();
   save.click();
@@ -153,6 +154,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
       })
     );
     expect(onClose).not.toHaveBeenCalled();
+    expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED, expect.anything());
   } else {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   }
@@ -173,6 +175,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
 });
 
 it.each(['create', 'update'] as const)('saves Year by Year without an end date (%s)', async (mode) => {
+  mixpanel.track.mockClear();
   mockGet('/build-version.txt');
   mockGet('/api/v1/users/me/preferences', { preferences: { yearByYearReportTargetSettings: true } });
   mockGet('/api/v1/accelerator/projects/7/reports', { reports: [] });
@@ -182,10 +185,19 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
     {}
   );
   const config = { configId: 1, projectId: 7, reportingStartDate: '2026-01-01' };
+  const analytics: ReportEventContext = {
+    location: 'console',
+    project_id: 7,
+    org_id: 12,
+    user_id: 11,
+    user_role: 'Accelerator Admin',
+  };
   const { user, store } = renderWithProviders(
     <EditSettings
+      analytics={analytics}
       config={mode === 'update' ? { ...config, reportingEndDate: '2026-12-31' } : undefined}
       onClose={rs.fn()}
+      partnerStatus='non_partner'
       projectId={7}
     />
   );
@@ -227,4 +239,16 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
   expect(await requests[0].json()).toEqual({
     config: { reportingStartDate: '2026-01-01', reportingEndDate: null, targetPlanningMethod: 'Year by Year' },
   });
+  await waitFor(() =>
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED,
+      expect.objectContaining({
+        ...analytics,
+        new_method: 'plan_year_by_year',
+        previous_method: mode === 'create' ? 'none' : 'plan_to_end_date',
+        has_end_date: false,
+        partner_status: 'non_partner',
+      })
+    )
+  );
 });

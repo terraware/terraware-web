@@ -52,6 +52,7 @@ export enum MIXPANEL_EVENTS {
   INDICATOR_CREATED = 'Indicator Created',
   INDICATOR_UPDATED = 'Indicator Updated',
   REPORT_SETTINGS_UPDATED = 'Report Settings Updated',
+  TARGET_PLANNING_METHOD_CHANGED = 'TARGET_PLANNING_METHOD_CHANGED',
   REPORT_EXPORT_SELECTION_STARTED = 'Report Export Selection Started',
 
   // --- Accelerator program (top-level CTAs and module interactions) ---
@@ -162,6 +163,8 @@ export type ReportEventContext = {
 
 export type ReportIndicatorType = 'project_specific' | 'common' | 'auto_calculated';
 
+export type TargetPlanningMethodAnalytics = 'plan_to_end_date' | 'plan_year_by_year';
+
 export type ReportExportEventContext = {
   location: 'console' | 'forestry_view' | 'funder_portal';
   partner_status?: 'partner' | 'non_partner';
@@ -213,6 +216,12 @@ export type MixpanelEventPropertyMap = {
     changed_fields: string[];
   };
   [MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED]: ReportEventContext & { changed_fields: string[] };
+  [MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED]: ReportEventContext & {
+    new_method: TargetPlanningMethodAnalytics;
+    previous_method: TargetPlanningMethodAnalytics | 'none';
+    has_end_date: boolean;
+    partner_status?: ReportExportEventContext['partner_status'];
+  };
   [MIXPANEL_EVENTS.ACCESSION_CREATED]: {
     species_id?: number;
     initial_state?: string;

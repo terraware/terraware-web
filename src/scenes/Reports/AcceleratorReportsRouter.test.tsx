@@ -541,6 +541,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
     expect.objectContaining({ ...analytics, changed_fields: ['start_date', 'end_date', 'logframe_url'] })
   );
   expect(await screen.findByRole('link', { name: config.logframeUrl })).toBeVisible();
+  expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED, expect.anything());
 });
 
 it('creates report settings when the project has no configuration', async () => {
@@ -560,6 +561,18 @@ it('creates report settings when the project has no configuration', async () => 
   await user.click(dialog.getByRole('button', { name: strings.SAVE }));
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(await requests[0].json()).toEqual({ config });
+  await waitFor(() =>
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED,
+      expect.objectContaining({
+        ...analytics,
+        new_method: 'plan_to_end_date',
+        previous_method: 'none',
+        has_end_date: true,
+        partner_status: 'partner',
+      })
+    )
+  );
 });
 
 it('shows date-only settings for an Application project and preserves its saved URL', async () => {
