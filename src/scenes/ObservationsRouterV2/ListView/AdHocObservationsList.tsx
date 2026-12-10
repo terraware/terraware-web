@@ -23,6 +23,11 @@ import useBiomassStatsColumns, {
   BIOMASS_STATS_COLUMN_IDS,
   BiomassStatsFields,
 } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import {
+  useAdHocCalculationsContext,
+  useTrackCalculationsExported,
+  useTrackCalculationsViewed,
+} from 'src/scenes/ObservationsRouterV2/observationCalculationsAnalytics';
 import { AdHocObservationResults, getObservationTypeLabel } from 'src/types/Observations';
 import { TABLES } from 'src/types/Tables';
 import { MultiPolygon } from 'src/types/Tracking';
@@ -172,6 +177,13 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         .map((observation) => toRow(observation, plantingSiteNames[observation.plantingSiteId])),
     [observations, plantingSiteNames]
   );
+
+  // Both events report on the calculations, so neither fires while the columns and the file they
+  // describe are still behind the flag.
+  const analytics = useAdHocCalculationsContext(plantingSiteId);
+  const calculationsAnalytics = biomassCalculationsEnabled ? analytics : undefined;
+  useTrackCalculationsViewed(calculationsAnalytics, rows.length > 0);
+  const trackExported = useTrackCalculationsExported(calculationsAnalytics);
 
   const showSelectObservation = typeof plantingSiteId === 'number';
   const showSiteName = plantingSiteId === ALL_PLANTING_SITES;
@@ -348,19 +360,25 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
           };
         });
       const biomassRows = filteredRows.filter((row) => row.isBiomass);
+      const biomassCalculationsRows = biomassCalculationsEnabled
+        ? biomassRows.map((row) => ({
+            ...row,
+            dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, defaultTimezone) : undefined,
+          }))
+        : [];
       await downloadAdHocObservationsZip({
         adHocObservationsResults: monitoringResults,
         hasFilters: activeFilterCount > 0 || hasTableFilters,
-        biomassCalculationsRows: biomassCalculationsEnabled
-          ? biomassRows.map((row) => ({
-              ...row,
-              dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, defaultTimezone) : undefined,
-            }))
-          : [],
+        biomassCalculationsRows,
         biomassObservationIds: biomassRows.map((row) => row.observationId),
         siteName,
         plantingSitesById,
       });
+      // The archive only carries a calculations file when there were biomass rows to put in it, and
+      // the plant monitoring rows of a mixed list are not in that file.
+      if (biomassCalculationsRows.length > 0) {
+        trackExported(biomassCalculationsRows.length);
+      }
     },
     [
       activeFilterCount,
@@ -373,6 +391,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
       plantingSites,
       plantingSitesById,
       strings.ALL_PLANTING_SITES,
+      trackExported,
     ]
   );
 

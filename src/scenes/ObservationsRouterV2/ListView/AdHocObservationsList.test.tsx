@@ -1,8 +1,10 @@
 import React from 'react';
 
+import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 
-import { ALL_PLANTING_SITES } from 'src/hooks/useStickyPlantingSiteId';
+import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import {
   BiomassStatsPayload,
   ExistingBiomassMeasurementPayload,
@@ -10,10 +12,14 @@ import {
   ObservationResultsPayload,
 } from 'src/queries/generated/observations';
 import strings from 'src/strings';
-import { buildPlantingSite, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
+import { buildPlantingSite, buildUser, mockGet, mockPost, renderWithProviders } from 'src/test-utils';
 
 import ObservationFiltersProvider from '../ObservationFiltersProvider';
 import AdHocObservationsList from './AdHocObservationsList';
+
+const { trackEvent, downloadZipFile } = rs.hoisted(() => ({ trackEvent: rs.fn(), downloadZipFile: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => trackEvent }));
+rs.mock('src/utils/downloadZipFile', () => ({ default: downloadZipFile, downloadBlob: rs.fn() }));
 
 const PLOT_NUMBER = 1234;
 const PLOT_ROW = /1234/;
@@ -108,7 +114,8 @@ const buildPlantMonitoringObservation = (): ObservationResultsPayload => ({
 const renderList = (
   observations: ObservationResultsPayload[],
   biomassCalculationsEnabled = true,
-  editableTableV2 = false
+  editableTableV2 = false,
+  plantingSiteId: PlantingSiteId = ALL_PLANTING_SITES
 ) => {
   sessionStorage.setItem(PLOT_TYPE_SESSION_KEY, 'adHoc');
 
@@ -121,10 +128,12 @@ const renderList = (
   mockGet('/api/v1/tracking/observations/results', { observations });
   // Reached by the export action the toolbar offers.
   mockGet('/api/v1/species', { species: [] });
+  // The archive's biomass files come from the search endpoint.
+  mockPost('/api/v1/search', { results: [] });
 
   return renderWithProviders(
     <ObservationFiltersProvider>
-      <AdHocObservationsList plantingSiteId={ALL_PLANTING_SITES} />
+      <AdHocObservationsList plantingSiteId={plantingSiteId} />
     </ObservationFiltersProvider>
   );
 };
@@ -142,6 +151,10 @@ const cellUnder = (table: HTMLElement, rowName: RegExp, header: string): string 
   const cells = within(within(table).getByRole('row', { name: rowName })).getAllByRole('cell');
   return cells[index].textContent ?? '';
 };
+
+beforeEach(() => {
+  trackEvent.mockClear();
+});
 
 describe('AdHocObservationsList', () => {
   afterEach(() => {
@@ -318,5 +331,131 @@ describe('AdHocObservationsList', () => {
     for (const header of biomassHeaders()) {
       expect(cellUnder(table, PLOT_ROW, header)).toBe('');
     }
+  });
+});
+
+const eventsNamed = (name: MIXPANEL_EVENTS) =>
+  trackEvent.mock.calls.filter(([eventName]) => eventName === name).map(([, properties]) => properties);
+
+describe('AdHocObservationsList analytics', () => {
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('reports the ad hoc plot calculations as viewed once, across every planting site', async () => {
+    renderList([buildBiomassObservation({ numTrees: 42 })]);
+
+    await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([
+        { table: 'ad_hoc_plots', monitoring_type: 'Ad Hoc', org_id: 1 },
+      ])
+    );
+  });
+
+  it('reports the planting site the list is scoped to', async () => {
+    renderList([buildBiomassObservation({ numTrees: 42 })], true, false, 1);
+
+    await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([
+        { table: 'ad_hoc_plots', monitoring_type: 'Ad Hoc', org_id: 1, planting_site_id: 1 },
+      ])
+    );
+  });
+
+  it('does not report a view while the biomass feature is off', async () => {
+    renderList([buildBiomassObservation({ numTrees: 42 })], false);
+
+    await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
+
+    expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([]);
+  });
+
+  it('reports an export with the rows the download covered', async () => {
+    const { user } = renderList([buildBiomassObservation({ numTrees: 42 })], true, false, 1);
+
+    await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
+    await user.click(screen.getByLabelText(strings.EXPORT));
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([
+        { table: 'ad_hoc_plots', monitoring_type: 'Ad Hoc', org_id: 1, planting_site_id: 1, row_count: 1 },
+      ])
+    );
+  });
+
+  // The plant monitoring CSV reads the plot's corners, so this one needs a real boundary.
+  const plantMonitoringWithBoundary = (): ObservationResultsPayload => ({
+    ...buildPlantMonitoringObservation(),
+    adHocPlot: buildAdHocPlot({
+      totalPlants: 12,
+      totalSpecies: 3,
+      boundary: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+            [0, 0],
+          ],
+        ],
+      },
+    }),
+  });
+
+  it('counts only the plots the calculations file covered', async () => {
+    const { user } = renderList(
+      [
+        plantMonitoringWithBoundary(),
+        {
+          ...buildBiomassObservation({ numTrees: 42 }),
+          adHocPlot: buildAdHocPlot({
+            biomassMeasurements: buildBiomassMeasurements(),
+            biomassStats: { numTrees: 42 },
+            monitoringPlotNumber: 5678,
+          }),
+          observationId: 57,
+        },
+      ],
+      true,
+      false,
+      1
+    );
+
+    await screen.findByRole('link', { name: '5678' });
+    await user.click(screen.getByLabelText(strings.EXPORT));
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([
+        { table: 'ad_hoc_plots', monitoring_type: 'Ad Hoc', org_id: 1, planting_site_id: 1, row_count: 1 },
+      ])
+    );
+  });
+
+  it('does not report an export of a list with no biomass plots', async () => {
+    const { user } = renderList([plantMonitoringWithBoundary()], true, false, 1);
+
+    await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
+    await user.click(screen.getByLabelText(strings.EXPORT));
+
+    await waitFor(() => expect(downloadZipFile).toHaveBeenCalled());
+    expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([]);
+  });
+
+  // The archive carries no calculations while the feature is off, so neither event should claim it did.
+  it('does not report an export while the biomass feature is off', async () => {
+    const { user } = renderList([buildBiomassObservation({ numTrees: 42 })], false, false, 1);
+
+    await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
+    await user.click(screen.getByLabelText(strings.EXPORT));
+
+    await waitFor(() => expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([]));
+    expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([]);
   });
 });
