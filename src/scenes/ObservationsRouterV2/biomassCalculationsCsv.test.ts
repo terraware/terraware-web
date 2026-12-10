@@ -86,6 +86,14 @@ describe('makeStratumCalculationsCsv', () => {
     expect(lower.replace(/[,\s]/g, '')).toBe('LowerSlope');
   });
 
+  // Reading the blob as text would drop the marker, so the bytes are what has to be checked.
+  it('starts with one UTF-8 byte order mark, which is how Excel knows the encoding', async () => {
+    const bytes = new Uint8Array(await makeStratumCalculationsCsv([{ stratumName: 'Espèces' }], strings).arrayBuffer());
+
+    expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+    expect(Array.from(bytes.slice(3, 6))).not.toEqual([0xef, 0xbb, 0xbf]);
+  });
+
   it('keeps a stratum name a spreadsheet would run from opening as a formula', async () => {
     const text = await csvText([{ stratumName: '=HYPERLINK("evil")' }]);
 

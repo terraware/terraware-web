@@ -19,7 +19,7 @@ import { AdHocObservationResults, getPlotStatus } from 'src/types/Observations';
 import { MultiPolygon } from 'src/types/Tracking';
 import { downloadCsv, makeCsv } from 'src/utils/csv';
 import { getShortDate } from 'src/utils/dateFormatter';
-import downloadZipFile from 'src/utils/downloadZipFile';
+import downloadZipFile, { downloadBlob } from 'src/utils/downloadZipFile';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import { StratumCalculationsRow, makeStratumCalculationsCsv } from './biomassCalculationsCsv';
@@ -503,7 +503,9 @@ const useObservationExports = () => {
     async (observationId: number, rows: StratumCalculationsRow[]) => {
       const prefix = await getFileNamePrefix(observationId);
       const fileName = `${prefix}-${strings.STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`;
-      downloadCsv(sanitize(fileName), await makeStratumCalculationsCsv(rows, strings).text());
+      // The blob goes out as it was built: reading it as text would drop the byte order mark that
+      // tells Excel the file is UTF-8.
+      downloadBlob(`${sanitize(fileName)}.csv`, makeStratumCalculationsCsv(rows, strings));
     },
     [getFileNamePrefix, strings]
   );
