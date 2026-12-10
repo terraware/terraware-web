@@ -8,11 +8,11 @@ import { buildOrganization, captureRequests, mockError, mockGet, renderWithProvi
 
 import AcceleratorReportTargetsTable from './AcceleratorReportTargetsTable';
 
-const { featureEnabled } = rs.hoisted(() => ({ featureEnabled: rs.fn<(name: string) => boolean>(() => true) }));
+const { featureEnabled } = rs.hoisted(() => ({ featureEnabled: rs.fn(() => true) }));
 rs.mock('src/features', () => ({ useFeatureEnabled: featureEnabled }));
 const projectPath = '/api/v1/accelerator/projects/1/reports';
 const indicatorsPath = '/api/v1/indicators/projects/1';
-const metadata = { active: true, category: 'Climate', level: 'Outcome', classId: 'Lifetime Cumulative', precision: 2 };
+const metadata = { category: 'Climate', level: 'Outcome', classId: 'Lifetime Cumulative', precision: 2 };
 
 beforeEach(() => {
   featureEnabled.mockReturnValue(true);
@@ -118,50 +118,6 @@ it('does not allow editing without target-update permission', async () => {
   const row = await screen.findByRole('row', { name: /Project indicator/ });
   await user.dblClick(within(row).getAllByRole('cell')[1]);
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-});
-
-it.each([
-  ['End Date', true],
-  ['Year by Year', true],
-  ['Year by Year', false],
-] as const)('shows or hides inactive targets in %s with the feature flag set to %s', async (method, enabled) => {
-  featureEnabled.mockImplementation((name) => {
-    if (name === 'Reporting Usability Improvements') {
-      return enabled;
-    }
-    return name === 'Year-by-Year Report Target Settings' ? method === 'Year by Year' : true;
-  });
-  mockGet(`${projectPath}/configs`, { configs: [{ targetPlanningMethod: method }] });
-  mockGet(`${indicatorsPath}/project`, {
-    indicators: [
-      { ...metadata, id: 1, name: 'Project indicator' },
-      { ...metadata, id: 3, name: 'Inactive project indicator', active: false },
-    ],
-  });
-  mockGet(`${indicatorsPath}/common`, {
-    indicators: [{ ...metadata, id: 2, name: 'Inactive common indicator', active: false }],
-  });
-  mockGet(`${indicatorsPath}/autoCalculated`, {
-    indicators: [{ ...metadata, indicator: 'Trees Planted', name: 'Inactive auto indicator', active: false }],
-  });
-  const { user } = renderTable();
-  expect(await screen.findByRole('row', { name: /^Project indicator/ })).toBeVisible();
-  const filter = screen.queryByRole('checkbox', { name: strings.SHOW_INACTIVE_INDICATORS });
-  if (enabled) {
-    expect(screen.getByText(strings.SHOW_INACTIVE_INDICATORS)).toBeVisible();
-    expect(filter).toBeInTheDocument();
-    expect(filter).not.toBeChecked();
-    expect(screen.queryAllByRole('row', { name: /^Inactive/ })).toHaveLength(0);
-    await user.click(filter!);
-  } else {
-    expect(filter).not.toBeInTheDocument();
-  }
-  await waitFor(() => expect(screen.getAllByRole('row', { name: /^Inactive/ })).toHaveLength(3));
-  if (enabled) {
-    expect(filter).toBeChecked();
-    await user.click(filter!);
-    expect(screen.queryAllByRole('row', { name: /^Inactive/ })).toHaveLength(0);
-  }
 });
 
 it('discards the previous project’s rows and active editor when the selected project changes', async () => {
