@@ -278,6 +278,32 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
     ]
   );
 
+  /**
+   * Whether a column takes part in the table's search.
+   *
+   * TanStack decides this from the first row alone, so every calculation column drops out of search
+   * as soon as the first ad hoc plot is a plant monitoring one, which has no calculations. Those
+   * columns always take part; the rest keep the first-row rule, which replacing this option would
+   * otherwise discard.
+   */
+  const getColumnCanGlobalFilter = useCallback(
+    (column: { id: string }) => {
+      if (BIOMASS_STATS_COLUMN_IDS.includes(column.id)) {
+        return true;
+      }
+      const definition = columns.find(({ id }) => id === column.id);
+      const firstRow = rows[0];
+      if (!definition || !firstRow) {
+        return false;
+      }
+      const value = definition.accessorFn
+        ? definition.accessorFn(firstRow)
+        : definition.accessorKey && firstRow[definition.accessorKey];
+      return typeof value === 'string' || typeof value === 'number';
+    },
+    [columns, rows]
+  );
+
   const onExport = useCallback(
     async (filteredRows: AdHocRow[], hasTableFilters: boolean) => {
       const siteName =
@@ -394,6 +420,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         )}
         tableOptions={{
           enableGlobalFilterRankedResults: false,
+          getColumnCanGlobalFilter,
           defaultColumn: { enableEditing: false },
           enableColumnPinning: true,
           enableGrouping: false,

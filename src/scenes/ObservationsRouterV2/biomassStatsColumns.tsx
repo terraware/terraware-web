@@ -20,6 +20,14 @@ type BiomassStatsColumnSpec = {
   value: (stats: BiomassStatsFields) => number | undefined;
 };
 
+const roundToDisplayed = (value: number | undefined, decimals?: number) => {
+  if (value === undefined || decimals === undefined) {
+    return value;
+  }
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+};
+
 const PLOTS_OBSERVED_COLUMN: BiomassStatsColumnSpec = {
   id: 'numPlotsObserved',
   label: (strings) => strings.PLOTS_OBSERVED,
@@ -113,7 +121,9 @@ const useBiomassStatsColumns = <T extends BiomassStatsFields>({
       specs.map((spec): EditableTableColumn<T> => ({
         id: spec.id,
         header: spec.label(strings),
-        accessorFn: (row) => spec.value(row),
+        // The cells show one decimal place, and search and filters work off the accessor, so round
+        // here rather than only at render: a plot shown as 60.3 is found by searching 60.3.
+        accessorFn: (row) => roundToDisplayed(spec.value(row), spec.decimals),
         filterVariant: 'range',
         filterFn: rangeFilterFn,
         Cell: StatCell,

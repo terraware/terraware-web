@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { ALL_PLANTING_SITES } from 'src/hooks/useStickyPlantingSiteId';
 import {
@@ -204,6 +204,55 @@ describe('AdHocObservationsList', () => {
     await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
 
     expect(headerLabels(table)).toEqual(expect.not.arrayContaining(biomassHeaders()));
+  });
+
+  const searchFor = async (user: ReturnType<typeof renderList>['user'], term: string) => {
+    await user.click(screen.getByRole('button', { name: 'Show/Hide search' }));
+    await user.type(await screen.findByPlaceholderText('Search'), term);
+  };
+
+  // The first plot decides which columns take part in search, and a plant monitoring plot has no
+  // calculations at all.
+  it('finds a biomass plot by a calculation even when the first plot has none', async () => {
+    const { user } = renderList([
+      buildPlantMonitoringObservation(),
+      {
+        ...buildBiomassObservation({ numShrubs: 74 }),
+        adHocPlot: buildAdHocPlot({
+          biomassMeasurements: buildBiomassMeasurements(),
+          biomassStats: { numShrubs: 74 },
+          monitoringPlotNumber: 5678,
+        }),
+        observationId: 57,
+      },
+    ]);
+
+    await screen.findByRole('link', { name: '5678' });
+    await searchFor(user, '74');
+
+    await waitFor(() => expect(screen.queryByRole('link', { name: `${PLOT_NUMBER}` })).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: '5678' })).toBeInTheDocument();
+  });
+
+  it('finds a plot by the rounded value its cell shows', async () => {
+    const { user } = renderList([
+      {
+        ...buildBiomassObservation({ shrubsPerHectare: 60.25 }),
+        adHocPlot: buildAdHocPlot({
+          biomassMeasurements: buildBiomassMeasurements(),
+          biomassStats: { shrubsPerHectare: 60.25 },
+          monitoringPlotNumber: 5678,
+        }),
+        observationId: 57,
+      },
+      buildPlantMonitoringObservation(),
+    ]);
+
+    await screen.findByRole('link', { name: '5678' });
+    await searchFor(user, '60.3');
+
+    await waitFor(() => expect(screen.queryByRole('link', { name: `${PLOT_NUMBER}` })).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: '5678' })).toBeInTheDocument();
   });
 
   it('leaves the biomass cells blank for a plant monitoring observation', async () => {
