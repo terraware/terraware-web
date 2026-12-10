@@ -1688,6 +1688,10 @@ PHOTOS_TO_UPLOAD_LIMIT,(Límite de {0} más),121ba2ad
 PHOTOS_VIDEOS,Fotos/Videos,5d533136
 PIN_TO_LEFT,Fijar a la izquierda,ef1066fe
 PLACEHOLDER,Marcador de posición,e7c25185
+PLAN_TO_AN_END_DATE,Planificar hasta una fecha de finalización,1bf1124d
+PLAN_TO_AN_END_DATE_DESCRIPTION,Establezca un objetivo para la finalización del proyecto y luego defina metas anuales que contribuyan a alcanzarlo.,8ed9a3d8
+PLAN_YEAR_BY_YEAR,Planificar año por año,5a33c760
+PLAN_YEAR_BY_YEAR_DESCRIPTION,Establezca metas para cada año a medida que avanza. No es necesario definir una fecha de finalización ni un objetivo final del proyecto.,d26c434b
 PLANT,plantar,9089fdf9
 PLANT_DENSITY,Densidad de plantación,feae2a2d
 PLANT_DENSITY_DASHBOARD_TOOLTIP,"La densidad de plantas se basa en la observación más reciente de cada estrato, utilizando los últimos datos observados para los subestratos que no fueron observados.",d8d7b522
@@ -2681,6 +2685,8 @@ TAKE_ME_THERE,Llévame allí,a6c46fcb
 TARGET,Objetivo,7f0a4d77
 TARGET_DENSITY,Densidad objetivo,239e7748
 TARGET_HECTARES_PLANTED,Objetivo: {0} ha,8c7d580d
+TARGET_PLANNING_METHOD,Método de planificación de objetivos,6e8e4e8d
+TARGET_PLANNING_METHOD_TOOLTIP,Elija si desea planificar hacia una fecha de finalización o establecer metas año por año.,62897ac6
 TARGET_PLANT_DENSITY,Densidad objetivo de plantas,8654dc31
 TARGET_PLANTS,plantas objetivo,ff0517a3
 TARGET_QUANTITY,Cantidad objetivo,73c71da9

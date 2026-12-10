@@ -1,17 +1,22 @@
 import React from 'react';
 
-import { rs } from '@rstest/core';
+import { beforeEach, rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
 import strings from 'src/strings';
-import { buildAcceleratorReport, mockGet, renderWithProviders, server } from 'src/test-utils';
+import { buildAcceleratorReport, captureRequests, mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import EditSettings from './EditSettings';
 
 const mixpanel = { track: rs.fn() };
 rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+
+beforeEach(() => {
+  mockGet('/api/v1/users/me');
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
+});
 
 it('allows exactly 100 reporting years and blocks later end dates', async () => {
   mockGet('/build-version.txt');
@@ -163,4 +168,63 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
     expect(updates).toHaveLength(0);
   }
   expect(requests).toHaveLength(1);
+  expect(screen.queryByRole('radiogroup', { name: /Target Planning Method/ })).not.toBeInTheDocument();
+  expect((await requests[0].json()).config).not.toHaveProperty('targetPlanningMethod');
+});
+
+it.each(['create', 'update'] as const)('saves Year by Year without an end date (%s)', async (mode) => {
+  mockGet('/build-version.txt');
+  mockGet('/api/v1/users/me/preferences', { preferences: { yearByYearReportTargetSettings: true } });
+  mockGet('/api/v1/accelerator/projects/7/reports', { reports: [] });
+  const requests = captureRequests(
+    mode === 'create' ? 'put' : 'post',
+    '/api/v1/accelerator/projects/7/reports/configs',
+    {}
+  );
+  const config = { configId: 1, projectId: 7, reportingStartDate: '2026-01-01' };
+  const { user, store } = renderWithProviders(
+    <EditSettings
+      config={mode === 'update' ? { ...config, reportingEndDate: '2026-12-31' } : undefined}
+      onClose={rs.fn()}
+      projectId={7}
+    />
+  );
+  expect(await screen.findByRole('radiogroup', { name: /Target Planning Method/ })).toBeVisible();
+  const endDate = screen.getByRole('radio', { name: strings.PLAN_TO_AN_END_DATE });
+  const yearByYear = screen.getByRole('radio', { name: strings.PLAN_YEAR_BY_YEAR });
+  expect(endDate).toBeChecked();
+  expect(yearByYear).not.toBeChecked();
+  expect(screen.getByText(strings.PLAN_TO_AN_END_DATE_DESCRIPTION)).toBeVisible();
+  expect(screen.getByText(strings.PLAN_YEAR_BY_YEAR_DESCRIPTION)).toBeVisible();
+  if (mode === 'create') {
+    await user.click(screen.getByRole('textbox', { name: strings.START_DATE_REQUIRED }));
+    await user.paste(config.reportingStartDate);
+  }
+  const save = screen.getByRole('button', { name: strings.SAVE });
+  if (mode === 'create') {
+    expect(save).toBeDisabled();
+  }
+
+  await user.click(yearByYear);
+  expect(yearByYear).toBeChecked();
+  const endDateInput = screen.getByRole<HTMLInputElement>('textbox', { name: strings.END_DATE });
+  expect(endDateInput).toBeVisible();
+  await user.click(endDateInput);
+  await user.keyboard('{Control>}a{/Control}');
+  const valueBeforePaste = endDateInput.value;
+  await user.paste('2026-02-30');
+  expect(store.getState().snackbar.snackbars.toast).toMatchObject({ msg: strings.INVALID_DATE });
+  expect(endDateInput).toHaveValue(valueBeforePaste);
+  expect(save).toBeEnabled();
+
+  await user.keyboard('{Control>}a{/Control}{Delete}');
+  expect(save).toBeEnabled();
+  await user.click(save);
+  if (mode === 'update') {
+    await user.click(screen.getByRole('button', { name: strings.CONTINUE }));
+  }
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(await requests[0].json()).toEqual({
+    config: { reportingStartDate: '2026-01-01', reportingEndDate: null, targetPlanningMethod: 'Year by Year' },
+  });
 });

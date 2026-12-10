@@ -1,11 +1,21 @@
 import React, { type JSX, useCallback, useState } from 'react';
 
-import { Grid, Theme, ThemeProvider, createTheme } from '@mui/material';
+import {
+  FormControlLabel,
+  Grid,
+  Radio,
+  RadioGroup,
+  Theme,
+  ThemeProvider,
+  Typography,
+  createTheme,
+} from '@mui/material';
 import { Button, DialogBox } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 
 import DatePicker from 'src/components/common/DatePicker';
 import TextField from 'src/components/common/Textfield/Textfield';
+import { useFeatureEnabled } from 'src/features';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
@@ -43,6 +53,7 @@ export default function EditSettings({
   projectId,
 }: EditSettingsProps): JSX.Element {
   const { strings } = useLocalization();
+  const targetPlanningEnabled = useFeatureEnabled('Year-by-Year Report Target Settings');
   const snackbar = useSnackbar();
   const [createReportConfig, createResult] = useCreateAcceleratorReportConfigMutation();
   const [updateReportConfig, updateResult] = useUpdateProjectAcceleratorReportConfigMutation();
@@ -55,21 +66,32 @@ export default function EditSettings({
   const trackEvent = useTrackEvent();
   const [confirmDateChange, setConfirmDateChange] = useState(false);
   const [dateError, setDateError] = useState<string>();
+  const [invalidEndDate, setInvalidEndDate] = useState(false);
   const [newConfig, , onChange, onChangeCallback] = useForm<NewAcceleratorReportConfig>({
     reportingStartDate: config?.reportingStartDate ?? '',
     reportingEndDate: config?.reportingEndDate ?? '',
     logframeUrl: config?.logframeUrl,
+    targetPlanningMethod: config?.targetPlanningMethod ?? 'End Date',
   });
+  const { reportingStartDate, reportingEndDate, targetPlanningMethod, logframeUrl } = newConfig;
+  const endDateRequired = !targetPlanningEnabled || targetPlanningMethod !== 'Year by Year';
+  const endDateLabel = endDateRequired ? strings.END_DATE_REQUIRED : strings.END_DATE;
 
   const saveReportConfig = useCallback(async () => {
+    const payload = {
+      logframeUrl,
+      reportingStartDate,
+      reportingEndDate: targetPlanningEnabled ? reportingEndDate || null : reportingEndDate,
+      ...(targetPlanningEnabled ? { targetPlanningMethod } : {}),
+    };
     const result = config
       ? await updateReportConfig({
           projectId,
-          updateProjectAcceleratorReportConfigRequestPayload: { config: newConfig },
+          updateProjectAcceleratorReportConfigRequestPayload: { config: payload },
         })
       : await createReportConfig({
           projectId,
-          createAcceleratorReportConfigRequestPayload: { config: newConfig },
+          createAcceleratorReportConfigRequestPayload: { config: payload },
         });
     setConfirmDateChange(false);
     if ('error' in result) {
@@ -89,11 +111,13 @@ export default function EditSettings({
           start_date: config.reportingStartDate,
           end_date: config.reportingEndDate,
           ...(dateOnly ? {} : { logframe_url: config.logframeUrl }),
+          ...(targetPlanningEnabled ? { target_planning_method: config.targetPlanningMethod ?? 'End Date' } : {}),
         },
         {
-          start_date: newConfig.reportingStartDate,
-          end_date: newConfig.reportingEndDate,
-          ...(dateOnly ? {} : { logframe_url: newConfig.logframeUrl }),
+          start_date: reportingStartDate,
+          end_date: reportingEndDate,
+          ...(dateOnly ? {} : { logframe_url: logframeUrl }),
+          ...(targetPlanningEnabled ? { target_planning_method: targetPlanningMethod } : {}),
         }
       );
       if (analytics && changedFields.length) {
@@ -106,11 +130,15 @@ export default function EditSettings({
     config,
     createReportConfig,
     dateOnly,
+    logframeUrl,
     markSubmitted,
-    newConfig,
     onClose,
     projectId,
+    reportingEndDate,
+    reportingStartDate,
     snackbar,
+    targetPlanningEnabled,
+    targetPlanningMethod,
     trackEvent,
     updateReportConfig,
   ]);
@@ -118,14 +146,16 @@ export default function EditSettings({
   const onSave = useCallback(() => {
     if (
       config &&
-      (config.reportingStartDate !== newConfig.reportingStartDate ||
-        config.reportingEndDate !== newConfig.reportingEndDate)
+      (config.reportingStartDate !== reportingStartDate ||
+        (targetPlanningEnabled
+          ? (config.reportingEndDate || '') !== (reportingEndDate || '')
+          : config.reportingEndDate !== reportingEndDate))
     ) {
       setConfirmDateChange(true);
     } else {
       void saveReportConfig();
     }
-  }, [config, newConfig, saveReportConfig]);
+  }, [config, reportingStartDate, reportingEndDate, targetPlanningEnabled, saveReportConfig]);
 
   const onDateChangeCallback = useCallback(
     (id: string) => (value?: DateTime) => {
@@ -135,7 +165,10 @@ export default function EditSettings({
     [onChange]
   );
 
-  const { reportingStartDate, reportingEndDate } = newConfig;
+  const onInvalidEndDate = useCallback(() => {
+    snackbar.toastError(strings.INVALID_DATE);
+  }, [snackbar, strings]);
+
   const startDate = reportingStartDate ? DateTime.fromISO(reportingStartDate, { zone: 'utc' }) : undefined;
   const lastSubmittedEndDate = reportsData?.reports.reduce(
     (latest, report) =>
@@ -153,13 +186,15 @@ export default function EditSettings({
     !!reportingStartDate && !!reportingEndDate && reportingEndDate <= reportingStartDate;
   const endDateTooLate = !!maxEndDate && !!reportingEndDate && reportingEndDate > maxEndDate;
   const endDateError =
-    lastSubmittedEndDate && reportingEndDate && reportingEndDate < lastSubmittedEndDate
-      ? strings.formatString(strings.END_DATE_CANT_BE_BEFORE_SUBMITTED, lastSubmittedEndDate).toString()
-      : endDateBeforeOrEqualToStart
-        ? strings.END_DATE_ERROR
-        : endDateTooLate
-          ? strings.REPORTING_END_DATE_TOO_LATE
-          : undefined;
+    targetPlanningEnabled && invalidEndDate
+      ? strings.INVALID_DATE
+      : lastSubmittedEndDate && reportingEndDate && reportingEndDate < lastSubmittedEndDate
+        ? strings.formatString(strings.END_DATE_CANT_BE_BEFORE_SUBMITTED, lastSubmittedEndDate).toString()
+        : endDateBeforeOrEqualToStart
+          ? strings.END_DATE_ERROR
+          : endDateTooLate
+            ? strings.REPORTING_END_DATE_TOO_LATE
+            : undefined;
 
   return (
     <DialogBox
@@ -186,7 +221,7 @@ export default function EditSettings({
           type='passive'
         />,
         <Button
-          disabled={isSaving || !reportingStartDate || !reportingEndDate || !!endDateError}
+          disabled={isSaving || !reportingStartDate || (endDateRequired && !reportingEndDate) || !!endDateError}
           id='saveReportConfig'
           key='save'
           label={confirmDateChange ? strings.CONTINUE : strings.SAVE}
@@ -209,9 +244,11 @@ export default function EditSettings({
             <ThemeProvider theme={endDateTheme}>
               <DatePicker
                 id='reportingEndDate'
-                label={strings.END_DATE_REQUIRED}
-                aria-label={strings.END_DATE_REQUIRED}
+                label={endDateLabel}
+                aria-label={endDateLabel}
                 onDateChange={onDateChangeCallback('reportingEndDate')}
+                onError={targetPlanningEnabled ? (reason) => setInvalidEndDate(reason === 'invalidDate') : undefined}
+                onInvalidDate={targetPlanningEnabled ? onInvalidEndDate : undefined}
                 value={newConfig.reportingEndDate}
                 minDate={pickerMinEndDate}
                 maxDate={maxEndDate}
@@ -219,6 +256,73 @@ export default function EditSettings({
               />
             </ThemeProvider>
           </Grid>
+          {targetPlanningEnabled && (
+            <Grid size={12} textAlign='left'>
+              <Typography color='TwClrTxtSecondary' fontSize='14px' id='targetPlanningMethodLabel'>
+                {`${strings.TARGET_PLANNING_METHOD} *`}
+              </Typography>
+              <RadioGroup
+                aria-labelledby='targetPlanningMethodLabel'
+                aria-required
+                name='targetPlanningMethod'
+                onChange={(_event, value) => onChange('targetPlanningMethod', value)}
+                sx={{ gap: 1, marginTop: 1 }}
+                value={targetPlanningMethod}
+              >
+                {[
+                  {
+                    id: 'planToEndDate',
+                    value: 'End Date',
+                    label: strings.PLAN_TO_AN_END_DATE,
+                    description: strings.PLAN_TO_AN_END_DATE_DESCRIPTION,
+                  },
+                  {
+                    id: 'planYearByYear',
+                    value: 'Year by Year',
+                    label: strings.PLAN_YEAR_BY_YEAR,
+                    description: strings.PLAN_YEAR_BY_YEAR_DESCRIPTION,
+                  },
+                ].map(({ id, value, label, description }) => (
+                  <FormControlLabel
+                    control={
+                      <Radio
+                        size='small'
+                        slotProps={{
+                          input: { 'aria-labelledby': `${id}Label`, 'aria-describedby': `${id}Description` },
+                        }}
+                        sx={{
+                          padding: 0,
+                          marginTop: '2px',
+                          marginRight: 1,
+                          '&.Mui-checked': { color: 'TwClrIcnBrand' },
+                        }}
+                      />
+                    }
+                    disableTypography
+                    key={value}
+                    label={
+                      <span>
+                        <Typography component='span' display='block' fontWeight={600} id={`${id}Label`}>
+                          {label}
+                        </Typography>
+                        <Typography
+                          color='TwClrTxtSecondary'
+                          component='span'
+                          display='block'
+                          fontSize='14px'
+                          id={`${id}Description`}
+                        >
+                          {description}
+                        </Typography>
+                      </span>
+                    }
+                    sx={{ alignItems: 'flex-start', margin: 0 }}
+                    value={value}
+                  />
+                ))}
+              </RadioGroup>
+            </Grid>
+          )}
           {!dateOnly && (
             <Grid size={12}>
               <TextField

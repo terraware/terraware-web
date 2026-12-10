@@ -3835,10 +3835,10 @@
   resolved "https://registry.yarnpkg.com/@tanstack/virtual-core/-/virtual-core-3.11.2.tgz#00409e743ac4eea9afe5b7708594d5fcebb00212"
   integrity sha512-vTtpNt7mKCiZ1pwU9hfKPhpdVO2sVzFQsxoVBGtOSHxlrRRzYr8iQ2TlwbAcRYCcEiZ9ECAM8kBzH0v2+VzfKw==
 
-"@terraware/web-components@5.3.12":
-  version "5.3.12"
-  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.3.12.tgz#d5b689466ccb8d0728f93131cf2505b279e8e871"
-  integrity sha512-0dKjfxb+guZ23oaKg0EjMk9/MeoCkwuMQiGPebi/gLa5gREGrDXLAKLFudApQhHQCROdbaCAHkeqRqlXdwJDSA==
+"@terraware/web-components@5.4.0":
+  version "5.4.0"
+  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.4.0.tgz#a50084842b86ba5256582fd1fae6a456139bf594"
+  integrity sha512-DUVz7dRMpcYXHbJqE1wDufNttd1vFQYf6ZIByOokvL2RBQ8P1SIimOmMwMJgxYFogEXA0VwXGr+iD5aUmY/qWw==
   dependencies:
     "@dnd-kit/core" "^6.0.7"
     "@dnd-kit/sortable" "^10.0.0"
@@ -8662,9 +8662,9 @@ mapbox-gl@*, mapbox-gl@^3.36.1:
   integrity sha512-u63tzNky/o/jGaWEVQaq4EcZbHZ2kNwLngRvoPcxygqWibwq2s2D8BiauAg4BIc9kWoo4mdSyuNbYZ1KBuQrHw==
 
 marked@^18.4.0:
-  version "18.4.0"
-  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.0.tgz#047aea549843281a505590b22c2bb5c8ffdda43b"
-  integrity sha512-evbvoaiBPFO2lk2kSkIbrwjPMuX/HjKyefPdZbtwccsJWY91xlLF/SzB5hRsAOwStztmKC09i+IGsUcTYMt//A==
+  version "18.4.1"
+  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.1.tgz#6995c1640ccf109ace4100492d8224187d9f14ea"
+  integrity sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA==
 
 matchmediaquery@^0.4.2:
   version "0.4.2"
