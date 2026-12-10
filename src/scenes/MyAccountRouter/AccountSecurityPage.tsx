@@ -7,9 +7,10 @@ import { Button } from '@terraware/web-components';
 import { useLocalization } from 'src/providers';
 import { useGetMySecurityQuery } from 'src/queries/generated/users';
 
+import AccountContentBox from './AccountContentBox';
 import ChangePasswordForm from './ChangePasswordForm';
 
-const AccountSecurityPage = () => {
+const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
   const { strings } = useLocalization();
   const { pathname, search } = useLocation();
   const { currentData, isError, isFetching } = useGetMySecurityQuery(undefined, { refetchOnMountOrArgChange: true });
@@ -37,35 +38,37 @@ const AccountSecurityPage = () => {
   }, [alreadyReturned, isFetching, needsReauthentication]);
 
   return (
-    <Box sx={{ maxWidth: 480, width: '100%', p: 3 }}>
-      {isError ? (
-        <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>
-      ) : isFetching ? null : currentData?.canChangePassword ? (
-        currentData.reauthenticationRequired || loginExpired ? (
-          <Stack
-            component='form'
-            ref={loginForm}
-            action='/api/oauth2/authorization/keycloak'
-            method='get'
-            spacing={2}
-            alignItems='flex-start'
-          >
-            <Alert severity='info'>{strings.SIGN_IN_AGAIN_TO_CHANGE_PASSWORD}</Alert>
-            <input type='hidden' name='reauthenticate' value='true' />
-            <input type='hidden' name='returnTo' value={returnTo} />
-            <Button
-              label={strings.CONFIRM_ITS_YOU}
-              onClick={(event) => event?.currentTarget.form?.requestSubmit()}
-              size='medium'
-            />
-          </Stack>
-        ) : (
-          <ChangePasswordForm onReauthenticationRequired={showReauthentication} />
-        )
-      ) : currentData ? (
-        <Alert severity='info'>{strings.PASSWORD_CHANGE_UNAVAILABLE}</Alert>
-      ) : null}
-    </Box>
+    <AccountContentBox hasNav={hasNav}>
+      <Box sx={{ maxWidth: 480, width: '100%' }}>
+        {isError ? (
+          <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>
+        ) : isFetching ? null : currentData?.canChangePassword ? (
+          currentData.reauthenticationRequired || loginExpired ? (
+            <Stack
+              component='form'
+              ref={loginForm}
+              action='/api/oauth2/authorization/keycloak'
+              method='get'
+              spacing={2}
+              alignItems='flex-start'
+            >
+              <Alert severity='info'>{strings.SIGN_IN_AGAIN_TO_CHANGE_PASSWORD}</Alert>
+              <input type='hidden' name='reauthenticate' value='true' />
+              <input type='hidden' name='returnTo' value={returnTo} />
+              <Button
+                label={strings.CONFIRM_ITS_YOU}
+                onClick={(event) => event?.currentTarget.form?.requestSubmit()}
+                size='medium'
+              />
+            </Stack>
+          ) : (
+            <ChangePasswordForm onReauthenticationRequired={showReauthentication} />
+          )
+        ) : currentData ? (
+          <Alert severity='info'>{strings.PASSWORD_CHANGE_UNAVAILABLE}</Alert>
+        ) : null}
+      </Box>
+    </AccountContentBox>
   );
 };
 

@@ -49,6 +49,7 @@ import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 import { getUTC } from 'src/utils/useTimeZoneUtils';
 
+import AccountContentBox from './AccountContentBox';
 import AssignNewOwnerDialog from './AssignNewOwnerModal';
 import CannotRemoveOrgDialog from './CannotRemoveOrgModal';
 import DeleteAccountModal from './DeleteAccountModal';
@@ -484,15 +485,7 @@ const MyAccountForm = ({
           </Box>
         </PageHeaderWrapper>
       )}
-      <Box
-        ref={contentRef}
-        sx={{
-          backgroundColor: theme.palette.TwClrBg,
-          borderRadius: theme.spacing(2),
-          margin: theme.spacing(0, hasNav === false ? 4 : 0),
-          padding: includeHeader ? theme.spacing(3) : theme.spacing(4),
-        }}
-      >
+      <AccountContentBox ref={contentRef} hasNav={hasNav} includeHeader={includeHeader}>
         <Box sx={isMobile ? { width: 'calc(100vw - 72px)' } : {}}>
           <Grid container spacing={3}>
             <Grid size={12} display='flex' justifyContent='space-between' alignItems='center' gap={1}>
@@ -697,7 +690,7 @@ const MyAccountForm = ({
             </Grid>
           </Grid>
         ) : null}
-      </Box>
+      </AccountContentBox>
     </PageForm>
   );
 };

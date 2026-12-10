@@ -99,7 +99,9 @@ const MyAccountContent = (props: MyAccountContentProps): JSX.Element => {
                   />
                 ),
               },
-              ...(enabled ? [{ id: 'security', label: strings.SECURITY, children: <AccountSecurityPage /> }] : []),
+              ...(enabled
+                ? [{ id: 'security', label: strings.SECURITY, children: <AccountSecurityPage hasNav={props.hasNav} /> }]
+                : []),
             ]}
           />
         </>
