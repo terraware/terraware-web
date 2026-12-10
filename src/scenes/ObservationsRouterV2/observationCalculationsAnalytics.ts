@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { ALL_PLANTING_SITES } from 'src/hooks/useStickyPlantingSiteId';
+import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import {
   MIXPANEL_EVENTS,
@@ -55,6 +55,23 @@ export const useObservationCalculationsContext = (
       is_partial: isPartial(results),
     };
   }, [results, selectedOrganization?.id, table]);
+};
+
+/** Event properties for the ad hoc plots table, which lists plots from many observations. */
+export const useAdHocCalculationsContext = (
+  plantingSiteId: PlantingSiteId | undefined
+): ObservationCalculationsEventContext => {
+  const { selectedOrganization } = useOrganization();
+
+  return useMemo(
+    () => ({
+      table: 'ad_hoc_plots',
+      monitoring_type: 'Ad Hoc',
+      org_id: selectedOrganization?.id,
+      planting_site_id: plantingSiteId === ALL_PLANTING_SITES ? undefined : plantingSiteId,
+    }),
+    [plantingSiteId, selectedOrganization?.id]
+  );
 };
 
 /** Reports that a table of calculations was looked at, once per table the user opens. */

@@ -23,6 +23,11 @@ import useBiomassStatsColumns, {
   BIOMASS_STATS_COLUMN_IDS,
   BiomassStatsFields,
 } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import {
+  useAdHocCalculationsContext,
+  useTrackCalculationsExported,
+  useTrackCalculationsViewed,
+} from 'src/scenes/ObservationsRouterV2/observationCalculationsAnalytics';
 import { AdHocObservationResults, getObservationTypeLabel } from 'src/types/Observations';
 import { TABLES } from 'src/types/Tables';
 import { MultiPolygon } from 'src/types/Tracking';
@@ -172,6 +177,13 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         .map((observation) => toRow(observation, plantingSiteNames[observation.plantingSiteId])),
     [observations, plantingSiteNames]
   );
+
+  // Both events report on the calculations, so neither fires while the columns and the file they
+  // describe are still behind the flag.
+  const analytics = useAdHocCalculationsContext(plantingSiteId);
+  const calculationsAnalytics = biomassCalculationsEnabled ? analytics : undefined;
+  useTrackCalculationsViewed(calculationsAnalytics, rows.length > 0);
+  const trackExported = useTrackCalculationsExported(calculationsAnalytics);
 
   const showSelectObservation = typeof plantingSiteId === 'number';
   const showSiteName = plantingSiteId === ALL_PLANTING_SITES;
@@ -361,6 +373,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         siteName,
         plantingSitesById,
       });
+      trackExported(filteredRows.length);
     },
     [
       activeFilterCount,
@@ -373,6 +386,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
       plantingSites,
       plantingSitesById,
       strings.ALL_PLANTING_SITES,
+      trackExported,
     ]
   );
 
