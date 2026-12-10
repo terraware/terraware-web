@@ -268,7 +268,6 @@ describe('WithdrawFromBatchesModal', () => {
       batchWithdrawals: batchWithdrawals.map(({ batchId, quantity }) => ({
         batchId,
         readyQuantityWithdrawn: quantity,
-        notReadyQuantityWithdrawn: 0,
         germinatingQuantityWithdrawn: 0,
         activeGrowthQuantityWithdrawn: 0,
       })),
