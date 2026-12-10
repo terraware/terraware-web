@@ -1824,6 +1824,7 @@ PLOT_COUNT_UNAVAILABLE,Plot count unavailable,
 PLOT_DEAD_PLANTS_TOOLTIP,Dead Plants is the number of observed plants recorded as dead.,
 PLOT_DESCRIPTION,Plot Description,
 PLOT_INFO,Plot Info,
+PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Plot-Level-Calculations,Included as part of the filename for data files with plot-level biomass calculations. Should not include whitespace.
 PLOT_LIVE_PLANTS_TOOLTIP,Live Plants is the number of observed plants recorded as live. Plants recorded as pre-existing are not included.
 PLOT_OBSERVATION_LOCATION_DEVIATION_INFO,This plot Observation was conducted >20m from the assigned location. Export the plot data to see the field-recorded location coordinates of the plot.,
 PLOT_PLANT_DENSITY_TOOLTIP,Plant Density (plants per hectare) is calculated based on the number of observed plants recorded as live. Plants recorded as pre-existing are not included.,

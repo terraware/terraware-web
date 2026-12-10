@@ -26,6 +26,7 @@ rstest.mock('src/providers', () => ({
       AD_HOC_PLANT_MONITORING: 'Plant Monitoring',
       BIOMASS_MONITORING: 'Biomass Monitoring',
       PLOT: 'Plot',
+      PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX: 'Plot-Level-Calculations',
       SPECIES_CLASSIFICATION: 'Species',
       STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX: 'Stratum-Level-Calculations',
       TREES_AND_SHRUBS: 'Trees',
@@ -121,10 +122,41 @@ describe('downloadBiomassObservationDetails', () => {
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Plot', content: 'plot 42' },
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Species', content: 'species 42' },
           { fileName: 'Site-2026-09-01-Biomass Monitoring-Trees', content: 'trees 42' },
+          { fileName: 'Site-2026-09-01-Stratum-Level-Calculations', content: expect.any(Blob) },
+          { fileName: 'Site-2026-09-01-Plot-Level-Calculations', content: expect.any(Blob) },
         ],
       });
     }
   );
+
+  test('leaves the calculation files out of an ad hoc export', async () => {
+    mocks.observation.mockReturnValue({
+      unwrap: () =>
+        Promise.resolve({
+          observation: {
+            plantingSiteId: 1,
+            observationId: 42,
+            startDate: '2026-09-01',
+            isAdHoc: true,
+            type: 'Biomass Measurements',
+            adHocPlot: { monitoringPlotNumber: 7 },
+            strata: [],
+          },
+        }),
+    });
+    const { result } = renderHook(useObservationExports);
+    await result.current.downloadBiomassObservationDetails(42);
+
+    expect(downloadZipFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        files: [
+          { fileName: '7-Site-2026-09-01-Biomass Monitoring-Plot', content: 'plot 42' },
+          { fileName: '7-Site-2026-09-01-Biomass Monitoring-Species', content: 'species 42' },
+          { fileName: '7-Site-2026-09-01-Biomass Monitoring-Trees', content: 'trees 42' },
+        ],
+      })
+    );
+  });
 });
 
 describe('downloadAdHocObservationsZip', () => {
