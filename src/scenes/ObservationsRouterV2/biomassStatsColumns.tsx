@@ -7,6 +7,8 @@ import FormattedNumber from 'src/components/common/FormattedNumber';
 import { useLocalization } from 'src/providers';
 import { BiomassStatsPayload } from 'src/queries/generated/observations';
 import defaultStrings from 'src/strings';
+import { makeNumberRangeFilterFn } from 'src/utils/tableFilters';
+import { useNumberLocale } from 'src/utils/useNumberFormatter';
 
 /** The calculations a biomass observation reports for a plot or a stratum. Every field is optional. */
 export type BiomassStatsFields = Partial<BiomassStatsPayload>;
@@ -86,6 +88,8 @@ const useBiomassStatsColumns = <T extends BiomassStatsFields>({
   includePlotsObserved = false,
 }: UseBiomassStatsColumnsOptions = {}): EditableTableColumn<T>[] => {
   const { strings } = useLocalization();
+  const numberLocale = useNumberLocale();
+  const rangeFilterFn = useMemo(() => makeNumberRangeFilterFn(numberLocale), [numberLocale]);
 
   const specs = useMemo(
     () => (includePlotsObserved ? [PLOTS_OBSERVED_COLUMN, ...BIOMASS_STATS_COLUMNS] : BIOMASS_STATS_COLUMNS),
@@ -111,9 +115,10 @@ const useBiomassStatsColumns = <T extends BiomassStatsFields>({
         header: spec.label(strings),
         accessorFn: (row) => spec.value(row),
         filterVariant: 'range',
+        filterFn: rangeFilterFn,
         Cell: StatCell,
       })),
-    [specs, StatCell, strings]
+    [specs, rangeFilterFn, StatCell, strings]
   );
 };
 

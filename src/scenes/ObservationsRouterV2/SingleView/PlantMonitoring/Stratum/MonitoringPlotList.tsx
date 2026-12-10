@@ -19,6 +19,10 @@ import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers/hooks';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
 import { useReassignPlotModal } from 'src/scenes/ObservationsRouterV2/Reassign';
+import useBiomassStatsColumns, {
+  BIOMASS_STATS_COLUMN_IDS,
+  BiomassStatsFields,
+} from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import { ObservationState, getPlotStatus } from 'src/types/Observations';
 import { TABLES } from 'src/types/Tables';
 import { getBiomassPlotTotals, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
@@ -35,11 +39,12 @@ const removeEmptyRanges = removeEmptyRangeFilters(
   'monitoringPlotNumber',
   'totalLive',
   'totalPlants',
-  'totalSpecies'
+  'totalSpecies',
+  ...BIOMASS_STATS_COLUMN_IDS
 );
 const normalizeColumnFilters = (filters: MRT_ColumnFiltersState) => removeEmptyRanges(normalizeDateBounds(filters));
 
-type MonitoringPlotRow = {
+type MonitoringPlotRow = BiomassStatsFields & {
   observationId: number;
   observationState: ObservationState;
   monitoringPlotId: number;
@@ -89,6 +94,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
   const theme = useTheme();
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
+  const biomassStatsColumns = useBiomassStatsColumns<MonitoringPlotRow>();
   const defaultTimeZone = useDefaultTimeZone().get().id;
   const params = useParams<{ observationId: string; stratumName: string }>();
   const observationId = Number(params.observationId);
@@ -144,6 +150,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
                 totalSpecies: plot.totalSpecies,
               };
           return {
+            ...plot.biomassStats,
             observationId,
             observationState: observationResult.state,
             monitoringPlotId: plot.monitoringPlotId,
@@ -231,8 +238,8 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
   const uniqueStatuses = useMemo(() => Array.from(new Set(rows.map((r) => r.status).filter(Boolean))).sort(), [rows]);
 
   const columns = useMemo<EditableTableColumn<MonitoringPlotRow>[]>(() => {
-    const plantColumns: EditableTableColumn<MonitoringPlotRow>[] = isBiomass
-      ? []
+    const typeColumns: EditableTableColumn<MonitoringPlotRow>[] = isBiomass
+      ? biomassStatsColumns
       : [
           {
             id: 'plantingDensity',
@@ -320,7 +327,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
         filterVariant: 'range',
         Cell: NumberCell,
       },
-      ...plantColumns,
+      ...typeColumns,
     ];
 
     if (replaceObservationPlotEnabled) {
@@ -341,6 +348,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
 
     return defaultColumns;
   }, [
+    biomassStatsColumns,
     isBiomass,
     strings,
     uniqueStatuses,
