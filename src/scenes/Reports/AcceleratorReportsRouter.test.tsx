@@ -284,14 +284,22 @@ class TestResizeObserver {
   disconnect = rs.fn();
 }
 
-it('opens another print dialog for a revised selection when the first preview is still open', async () => {
+it.each([
+  ['Year by Year', true, false],
+  ['End Date', true, true],
+  ['Year by Year', false, true],
+] as const)('prints a revised selection for %s (flag %s)', async (method, enabled, showLifetime) => {
   using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
   void resizeObserver;
+  rs.mocked(useFeatureEnabled).mockImplementation(
+    (feature) => enabled && feature === 'Year-by-Year Report Target Settings'
+  );
   const otherProject = { ...project, id: 8, name: 'Coastal site' };
   const projects = [project, otherProject];
   for (const item of projects) {
     const path = `/api/v1/accelerator/projects/${item.id}/reports`;
     mockGet(path, { reports: [] });
+    mockGet(`${path}/configs`, { configs: [{ targetPlanningMethod: method }] });
     mockGet(`${path}/years`);
     for (const kind of ['project', 'common', 'autoCalculated']) {
       mockGet(`/api/v1/indicators/projects/${item.id}/${kind}`);
@@ -305,7 +313,12 @@ it('opens another print dialog for a revised selection when the first preview is
     status: 'Approved',
     achievements: [achievement],
     projectIndicators: [
-      buildReportIndicator({ name: 'Restoration', status: 'On-Track' }),
+      buildReportIndicator({
+        classId: 'Lifetime Cumulative',
+        endOfProjectTarget: 200,
+        name: 'Restoration',
+        status: 'On-Track',
+      }),
       buildReportIndicator({ id: 2, name: 'Training', status: 'At Risk' }),
     ],
   });
@@ -341,6 +354,14 @@ it('opens another print dialog for a revised selection when the first preview is
     expect(first.document.body.textContent).toContain(achievement);
     expect(first.document.body.textContent).toContain(strings.APPROVED);
     expect(first.document.body.textContent).toContain('1 At Risk');
+    expect(first.document.body.textContent).toContain('Restoration');
+    if (showLifetime) {
+      expect(within(first.document.body).getByText(strings.LIFETIME)).toBeTruthy();
+      expect(screen.getByText(strings.LIFETIME)).toBeVisible();
+    } else {
+      expect(within(first.document.body).queryByText(strings.LIFETIME)).toBeNull();
+      expect(screen.queryByText(strings.LIFETIME)).not.toBeInTheDocument();
+    }
 
     await user.click(screen.getByRole('checkbox', { name: strings.ACHIEVEMENTS }));
     await user.click(screen.getByRole('checkbox', { name: strings.STATUS }));
@@ -573,7 +594,18 @@ it('shows date-only settings for an Application project and preserves its saved 
 it('completes and reopens a non-partner report without locking its editor', async () => {
   using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
   void resizeObserver;
-  let report = buildAcceleratorReport({ projectId: project.id, highlights: 'This quarter', status: 'Needs Update' });
+  rs.mocked(useFeatureEnabled).mockImplementation(
+    (feature) => feature === 'Non-Partner Reports' || feature === 'Year-by-Year Report Target Settings'
+  );
+  mockGet(`${reportsPath}/configs`, { configs: [{ targetPlanningMethod: 'Year by Year' }] });
+  let report = buildAcceleratorReport({
+    projectId: project.id,
+    highlights: 'This quarter',
+    status: 'Needs Update',
+    projectIndicators: [
+      buildReportIndicator({ classId: 'Lifetime Cumulative', endOfProjectTarget: 200, name: 'Restoration' }),
+    ],
+  });
   const reportPath = `/api/v1/accelerator/reports/${report.id}`;
   const route = `/reports/${report.id}`;
   server.use(
@@ -601,6 +633,8 @@ it('completes and reopens a non-partner report without locking its editor', asyn
 
   await user.click(screen.getByRole('button', { name: strings.EDIT }));
   expect(await screen.findByDisplayValue('This quarter')).toBeVisible();
+  expect(await screen.findByText('Restoration')).toBeVisible();
+  expect(screen.queryByText(strings.LIFETIME)).not.toBeInTheDocument();
   expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`${route}/edit`);
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 

@@ -5,9 +5,11 @@ import { ReportExportSelection } from 'src/components/AcceleratorReports/reportE
 import { type ProgressIndicator, getReportName, reportExportPrefix } from 'src/components/AcceleratorReports/utils';
 import PrintWindow from 'src/components/common/PrintWindow';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
+import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization } from 'src/providers';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
+import { isAcceleratorReport } from 'src/types/AcceleratorReport';
 
 export type ReportPrintProps = {
   funderReportView?: boolean;
@@ -39,6 +41,9 @@ const ReportPrint = ({
   const { strings } = useLocalization();
   // the print window's title is what the browser offers as the PDF filename
   const { isAcceleratorRoute } = useAcceleratorConsole();
+  const { isLoading, yearByYear } = useReportTargetPlanning(
+    indicators.length && (isAcceleratorRoute || isAcceleratorReport(report)) ? report?.projectId : undefined
+  );
 
   const prefix = reportExportPrefix(isAcceleratorRoute, !!funderReportView);
   const title = report
@@ -46,7 +51,7 @@ const ReportPrint = ({
     : `${prefix}${strings.REPORT}`;
 
   return (
-    <PrintWindow onClose={onClose} ready={report !== undefined} title={title}>
+    <PrintWindow onClose={onClose} ready={report !== undefined && !isLoading} title={title}>
       {report && (
         <ReportPrintContent
           funderReportView={funderReportView}
@@ -57,6 +62,7 @@ const ReportPrint = ({
           projectName={projectName}
           report={report}
           selection={selection}
+          showLifetimeProgress={!isLoading && !yearByYear}
         />
       )}
     </PrintWindow>

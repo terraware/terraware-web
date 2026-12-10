@@ -29,6 +29,7 @@ export type ReportPrintContentProps = {
   projectName?: string;
   report: AcceleratorReportPayload | PublishedReportPayload;
   selection?: ReportExportSelection;
+  showLifetimeProgress?: boolean;
 };
 
 const ReportPrintContent = ({
@@ -40,6 +41,7 @@ const ReportPrintContent = ({
   projectName,
   report,
   selection,
+  showLifetimeProgress,
 }: ReportPrintContentProps): JSX.Element => {
   const theme = useTheme();
 
@@ -94,6 +96,7 @@ const ReportPrintContent = ({
         isConsoleView={isConsoleView}
         printMode
         quarter={report.quarter}
+        showLifetimeProgress={showLifetimeProgress}
         year={year}
       />
 

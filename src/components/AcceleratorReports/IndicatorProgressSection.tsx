@@ -7,6 +7,7 @@ import IndicatorProgressRow from 'src/components/AcceleratorReports/IndicatorPro
 import ReportExportCheckbox, { reportExportUncheckedSx } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import { ProgressIndicator, getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
+import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization } from 'src/providers';
 
 export type IndicatorProgressSectionContentProps = {
@@ -17,6 +18,7 @@ export type IndicatorProgressSectionContentProps = {
   printMode?: boolean;
   quarter?: 'Q1' | 'Q2' | 'Q3' | 'Q4';
   isConsoleView?: boolean;
+  showLifetimeProgress?: boolean;
   year?: number;
 };
 
@@ -28,6 +30,7 @@ export const IndicatorProgressSectionContent = ({
   printMode,
   quarter,
   isConsoleView,
+  showLifetimeProgress,
   year,
 }: IndicatorProgressSectionContentProps): JSX.Element | null => {
   const theme = useTheme();
@@ -92,11 +95,21 @@ export const IndicatorProgressSectionContent = ({
           printMode={printMode}
           quarter={quarter}
           isConsoleView={isConsoleView}
+          showLifetimeProgress={showLifetimeProgress}
           year={year}
         />
       ))}
     </Box>
   );
+};
+
+export const ProjectIndicatorProgressSection = ({
+  projectId,
+  ...props
+}: Omit<IndicatorProgressSectionContentProps, 'showLifetimeProgress'> & { projectId?: number }): JSX.Element => {
+  const { isLoading, yearByYear } = useReportTargetPlanning(props.indicators.length ? projectId : undefined);
+
+  return <IndicatorProgressSectionContent {...props} showLifetimeProgress={!isLoading && !yearByYear} />;
 };
 
 type IndicatorProgressSectionProps = {
@@ -112,9 +125,10 @@ const IndicatorProgressSection = ({ isConsoleView, reportId }: IndicatorProgress
   const year = report?.startDate ? Number(report.startDate.split('-')[0]) : undefined;
 
   return (
-    <IndicatorProgressSectionContent
+    <ProjectIndicatorProgressSection
       indicators={indicators}
       isConsoleView={isConsoleView}
+      projectId={report?.projectId}
       quarter={report?.quarter}
       year={year}
     />

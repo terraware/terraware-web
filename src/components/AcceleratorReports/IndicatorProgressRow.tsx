@@ -34,6 +34,7 @@ type IndicatorProgressRowProps = {
   printMode?: boolean;
   quarter?: 'Q1' | 'Q2' | 'Q3' | 'Q4';
   isConsoleView?: boolean;
+  showLifetimeProgress?: boolean;
   year?: number;
 };
 
@@ -45,6 +46,7 @@ const IndicatorProgressRow = ({
   printMode,
   quarter,
   isConsoleView,
+  showLifetimeProgress = true,
   year,
 }: IndicatorProgressRowProps): JSX.Element => {
   const theme = useTheme();
@@ -434,7 +436,7 @@ const IndicatorProgressRow = ({
             </Typography>
           )}
 
-          {isLifetime && (
+          {isLifetime && showLifetimeProgress && (
             <LifetimeProgressBar
               baseline={indicator.baseline}
               currentProgress={cumulativeValue ?? 0}
