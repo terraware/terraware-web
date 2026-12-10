@@ -88,6 +88,9 @@ const PlotPrecisionDialog = ({
   const trackExplanation = useCallback(() => {
     trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED, { item: 'explanation' });
   }, [trackEvent]);
+  const trackKnowledgeBase = useCallback(() => {
+    trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED, { item: 'knowledge base' });
+  }, [trackEvent]);
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = {
@@ -443,7 +446,7 @@ const PlotPrecisionDialog = ({
                       </Typography>
                     )}
                     <Box marginTop={1}>
-                      <Link to={docLinks.assigned_plot_settings} target='_blank'>
+                      <Link to={docLinks.assigned_plot_settings} target='_blank' onClick={trackKnowledgeBase}>
                         {strings.LEARN_MORE_IN_THE_KNOWLEDGE_BASE}
                       </Link>
                     </Box>

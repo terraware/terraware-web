@@ -220,6 +220,11 @@ describe('Assigned Plot Settings', () => {
         mixpanel.track.mock.calls.filter(([event]) => event === MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED)
       ).toHaveLength(2)
     );
+    await user.click(dialog.getByRole('link', { name: strings.LEARN_MORE_IN_THE_KNOWLEDGE_BASE }));
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED,
+      expect.objectContaining({ item: 'knowledge base' })
+    );
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
     expect(writes).toHaveLength(0);
     expect(mixpanel.track).toHaveBeenCalledWith(
