@@ -1121,6 +1121,7 @@ LAND_USE_MODEL_TYPE,Type de modèle d'utilisation du sol,1b29eac7
 LANDOWNER,Propriétaire foncier,85b55541
 LANGUAGE,Langue,d8edd7b1
 LANGUAGE_AND_REGION,Langue et région,36cf8094
+LARGE_TREES,Grands arbres,e2aa0f48
 LAST_CHANGES_MADE_ON,Dernières modifications effectuées le {0},201170f7
 LAST_EDITED,Dernière édition,df1e9e1d
 LAST_EDITED_BY,Dernière modification,0b49c0a8
@@ -1285,6 +1286,13 @@ MARKED_AS_PLANTING_COMPLETE,Marqués comme ayant terminé la plantation (%),aee9
 MATCH_SPECIES,Associez les espèces,8dc1bd1d
 MATCH_SPECIES_MODAL_DESCRIPTION,"Sélectionnez les correspondances pour les espèces non reconnues. Une fois la correspondance des espèces établie, il n'est plus possible de la modifier ou de l'annuler.",788bcc85
 MATCH_UNRECOGNIZED_SPECIES,Associez les espèces non reconnues,e8523786
+MAX_DBH_CM,DBH max (cm),c5560ecd
+MAX_HEIGHT_M,Hauteur max (m),aad81b6e
+MEAN_DBH_CM,DBH moyen (cm),0d024560
+MEAN_HEIGHT_M,Hauteur moyenne (m),368ae99f
+MEAN_HERBACEOUS_COVER_PERCENT,Couverture herbacée moyenne (%),1069c8a4
+MEAN_SHRUBS_PER_HECTARE,Arbustes moyens / ha,294b8660
+MEAN_TREES_PER_HECTARE,Arbres moyens / ha,05fb05f1
 MEASURE_MY_SITE_BEFORE_PLANTING,Mesurer mon site avant la plantation,c4c0c233
 MEASURED_VARIABILITY_CV,Variabilité mesurée (CV),da8e1836
 MEASUREMENT_TIME,Heure de mesure,002a568f
@@ -1298,6 +1306,8 @@ METRIC_G_KG_MG,"Métrique (g, kg, mg)",0efae160
 MG,mg,cd486375
 MG_MILLIGRAMS,mg (milligrammes),1eb6e72c
 MILLIGRAMS,Milligrammes,23d587ba
+MIN_DBH_CM,DBH min (cm),6b13d348
+MIN_HEIGHT_M,Hauteur min (m),b98448cd
 MIN_MAX_CARBON_ACCUMULATION,Accumulation de carbone min-max,8997b45d
 MIN_MAX_CARBON_ACCUMULATION_UNITS,Accumulation de carbone min/max (tCO2/ha/an),4833b69d
 MIN_PROJECT_AREA,Zone minimum du projet,9ab0d5c8
@@ -1824,6 +1834,7 @@ PLOTS,Parcelles,1137d7eb
 PLOTS_AD_HOC,Parcelles ad hoc,104e30b2
 PLOTS_AFTER,Parcelles après,d0bfb6b4
 PLOTS_BEFORE,Parcelles avant,6cddae1e
+PLOTS_OBSERVED,Parcelles observées,33106898
 PLOTS_PERMANENT,Placettes permanentes,d06e9f3a
 PLOTS_SIZE_NOTE,*Données collectées avec des parcelles de 25x25 m,1c6249f4
 PLOTS_TEMPORARY,Placettes temporaires,7d9bceab
@@ -2342,6 +2353,7 @@ SHOW_OBSERVATION_ON_MAP,Afficher sur la carte,2c88d696
 SHOW_TITLE_BAR,Afficher la barre de titre,95b1ccfb
 SHOWING_OBSERVATION_ON_MAP,Affichage de {0} sur la carte,3f167717
 SHRUB,Arbuste,af50871c
+SHRUB_SPECIES,Espèces d’arbustes,1bc4f9e9
 SHRUBS,Arbustes,377018f6
 SILVOPASTURE,Sylviculture,9d942e38
 SIMPLE_SITE,Site simple,760ab731
@@ -2843,6 +2855,8 @@ TREATMENT,Traitement,d92a8264
 TREATMENT_AFTER,Traitement (après),47efd418
 TREATMENT_BEFORE,Traitement (avant),311905d8
 TREE,Arbre,786d8845
+TREE_SPECIES,Espèces d’arbres,efecd7df
+TREES,Arbres,faea21ae
 TREES_AND_SHRUBS,Arbres et arbustes,28bb0333
 TREES_AND_SHRUBS_TABLE_INSTRUCTIONS,Cliquez sur une valeur dans le tableau pour la modifier.,68f6f90b
 TREES_PLANTED_DEFINITION,Nombre total de semis retirés pour plantation sur les sites de ce projet pendant la période de rapport. Les retraits annulés ne sont pas comptabilisés.,86ce4a17
