@@ -102,8 +102,11 @@ describe('exactMultiSelectFilterFn', () => {
 });
 
 describe('makeNumberRangeFilterFn', () => {
-  const numberRangeFilterFn = makeNumberRangeFilterFn('en');
-  const rangeRow = (value: unknown) => ({ getValue: () => value });
+  type Measured = { value?: number };
+  const read = (row: Measured) => row.value;
+  const numberRangeFilterFn = makeNumberRangeFilterFn<Measured>('en', read);
+  // MRT wraps the record; V2 passes it as it is.
+  const rangeRow = (value: unknown) => ({ original: { value } }) as unknown as Measured;
 
   test('keeps every row when neither bound is set', () => {
     expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['', ''])).toBe(true);
@@ -129,7 +132,7 @@ describe('makeNumberRangeFilterFn', () => {
   });
 
   test('reads a limit the way the locale writes one', () => {
-    const french = makeNumberRangeFilterFn('fr');
+    const french = makeNumberRangeFilterFn<Measured>('fr', read);
     expect(french(rangeRow(1.2), 'maxTreeHeightM', ['', '1,5'])).toBe(true);
     expect(french(rangeRow(9), 'maxTreeHeightM', ['', '1,5'])).toBe(false);
     expect(numberRangeFilterFn(rangeRow(1.2), 'maxTreeHeightM', ['', '1.5'])).toBe(true);
@@ -147,7 +150,17 @@ describe('makeNumberRangeFilterFn', () => {
   });
 
   test('reads the record itself when the table passes one, as V2 does', () => {
-    expect(numberRangeFilterFn({ numTrees: 42 }, 'numTrees', ['', '70'])).toBe(true);
-    expect(numberRangeFilterFn({ numShrubs: 42 }, 'numTrees', ['', '70'])).toBe(false);
+    expect(numberRangeFilterFn({ value: 42 }, 'value', ['', '70'])).toBe(true);
+    expect(numberRangeFilterFn({}, 'value', ['', '70'])).toBe(false);
+  });
+
+  // The cells round to the place they show, so both tables have to compare the rounded value.
+  test('compares the value the column shows, not the one behind it', () => {
+    const rounded = makeNumberRangeFilterFn<Measured>('en', (row) =>
+      row.value === undefined ? undefined : Math.round(row.value * 10) / 10
+    );
+
+    expect(rounded({ value: 60.25 }, 'value', ['60.3', ''])).toBe(true);
+    expect(rounded({ original: { value: 60.25 } } as unknown as Measured, 'value', ['60.3', ''])).toBe(true);
   });
 });
