@@ -1,3 +1,8 @@
+34951b3f Track report target planning method changes (#7467)
+1a199bba SW-9480 Hide lifetime progress bar in published year-by-year reports (#7466)
+8111e8d2 SW-9480 Hide lifetime progress bar for year-by-year reports (#7464)
+195fa2a8 SW-9478 Show year-by-year columns in the report Targets table (#7462)
+b1ac127c SW-9482 Add target planning method to report settings (#7461)
 18db92af SW-9467 Hide/show inactive indicators (#7468)
 ffbe6d02 Verify selected published report content in print output (#7479)
 11b59802 Show a setup empty state when a project has no report config (#7478)

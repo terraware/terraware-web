@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>6/6</span>
+                <span class='fraction'>8/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">75% </span>
+                <span class="strong">92.3% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>3/4</span>
+                <span class='fraction'>12/13</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>6/6</span>
+                <span class='fraction'>8/8</span>
             </div>
         
             
@@ -129,7 +129,17 @@
 <a name='L64'></a><a href='#L64'>64</a>
 <a name='L65'></a><a href='#L65'>65</a>
 <a name='L66'></a><a href='#L66'>66</a>
-<a name='L67'></a><a href='#L67'>67</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -167,16 +177,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">10x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">10x</span>
-<span class="cline-any cline-yes">10x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -202,9 +218,11 @@ import { ReportExportSelection } from 'src/components/AcceleratorReports/reportE
 import { type ProgressIndicator, getReportName, reportExportPrefix } from 'src/components/AcceleratorReports/utils';
 import PrintWindow from 'src/components/common/PrintWindow';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
+import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization } from 'src/providers';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
 import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
+import { isAcceleratorReport } from 'src/types/AcceleratorReport';
 &nbsp;
 export type ReportPrintProps = {
   funderReportView?: boolean;
@@ -236,6 +254,11 @@ const ReportPrint = ({
   const { strings } = useLocalization();
   // the print window's title is what the browser offers as the PDF filename
   const { isAcceleratorRoute } = useAcceleratorConsole();
+  const isWorkingReport = isAcceleratorReport(report);
+  const { isLoading, yearByYear } = useReportTargetPlanning(
+    indicators.length &amp;&amp; isWorkingReport ? report.projectId : undefined,
+    isWorkingReport ? undefined : report?.targetPlanningMethod
+  );
 &nbsp;
   const prefix = reportExportPrefix(isAcceleratorRoute, !!funderReportView);
   const title = report
@@ -243,7 +266,7 @@ const ReportPrint = ({
     : <span class="branch-1 cbranch-no" title="branch not covered" >`${prefix}${strings.REPORT}`;</span>
 &nbsp;
   return (
-    &lt;PrintWindow onClose={onClose} ready={report !== undefined} title={title}&gt;
+    &lt;PrintWindow onClose={onClose} ready={report !== undefined &amp;&amp; !isLoading} title={title}&gt;
       {report &amp;&amp; (
         &lt;ReportPrintContent
           funderReportView={funderReportView}
@@ -254,6 +277,7 @@ const ReportPrint = ({
           projectName={projectName}
           report={report}
           selection={selection}
+          showLifetimeProgress={!isLoading &amp;&amp; !yearByYear}
         /&gt;
       )}
     &lt;/PrintWindow&gt;
@@ -268,7 +292,7 @@ export default ReportPrint;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-10T21:46:12.822Z
+                at 2026-12-10T22:21:44.555Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

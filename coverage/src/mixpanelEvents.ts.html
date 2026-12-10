@@ -25,7 +25,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>66/66</span>
+                <span class='fraction'>67/67</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>65/65</span>
+                <span class='fraction'>66/66</span>
             </div>
         
             
@@ -473,7 +473,16 @@
 <a name='L408'></a><a href='#L408'>408</a>
 <a name='L409'></a><a href='#L409'>409</a>
 <a name='L410'></a><a href='#L410'>410</a>
-<a name='L411'></a><a href='#L411'>411</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">71x</span>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a></td><td class="line-coverage quiet"><span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -528,21 +537,11 @@
 <span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-yes">71x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">71x</span>
-<span class="cline-any cline-yes">71x</span>
-<span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-yes">71x</span>
-<span class="cline-any cline-yes">71x</span>
-<span class="cline-any cline-yes">71x</span>
-<span class="cline-any cline-yes">71x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -562,6 +561,17 @@
 <span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-yes">71x</span>
+<span class="cline-any cline-yes">71x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">71x</span>
+<span class="cline-any cline-yes">71x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">71x</span>
+<span class="cline-any cline-yes">71x</span>
+<span class="cline-any cline-yes">71x</span>
+<span class="cline-any cline-yes">71x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">71x</span>
@@ -587,6 +597,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">71x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -937,6 +955,7 @@ export enum MIXPANEL_EVENTS {
   INDICATOR_CREATED = 'Indicator Created',
   INDICATOR_UPDATED = 'Indicator Updated',
   REPORT_SETTINGS_UPDATED = 'Report Settings Updated',
+  TARGET_PLANNING_METHOD_CHANGED = 'TARGET_PLANNING_METHOD_CHANGED',
   REPORT_EXPORT_SELECTION_STARTED = 'Report Export Selection Started',
 &nbsp;
   // --- Accelerator program (top-level CTAs and module interactions) ---
@@ -1047,6 +1066,8 @@ export type ReportEventContext = {
 &nbsp;
 export type ReportIndicatorType = 'project_specific' | 'common' | 'auto_calculated';
 &nbsp;
+export type TargetPlanningMethodAnalytics = 'plan_to_end_date' | 'plan_year_by_year';
+&nbsp;
 export type ReportExportEventContext = {
   location: 'console' | 'forestry_view' | 'funder_portal';
   partner_status?: 'partner' | 'non_partner';
@@ -1098,6 +1119,12 @@ export type MixpanelEventPropertyMap = {
     changed_fields: string[];
   };
   [MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED]: ReportEventContext &amp; { changed_fields: string[] };
+  [MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED]: ReportEventContext &amp; {
+    new_method: TargetPlanningMethodAnalytics;
+    previous_method: TargetPlanningMethodAnalytics | 'none';
+    has_end_date: boolean;
+    partner_status?: ReportExportEventContext['partner_status'];
+  };
   [MIXPANEL_EVENTS.ACCESSION_CREATED]: {
     species_id?: number;
     initial_state?: string;
@@ -1300,7 +1327,7 @@ export type MixpanelEventPropertyMap = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-10T21:46:12.822Z
+                at 2026-12-10T22:21:44.555Z
             </div>
         <script src="../prettify.js"></script>
         <script>
