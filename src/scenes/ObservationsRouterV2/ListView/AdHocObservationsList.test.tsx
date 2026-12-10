@@ -105,12 +105,16 @@ const buildPlantMonitoringObservation = (): ObservationResultsPayload => ({
   type: 'Monitoring',
 });
 
-const renderList = (observations: ObservationResultsPayload[], biomassCalculationsEnabled = true) => {
+const renderList = (
+  observations: ObservationResultsPayload[],
+  biomassCalculationsEnabled = true,
+  editableTableV2 = false
+) => {
   sessionStorage.setItem(PLOT_TYPE_SESSION_KEY, 'adHoc');
 
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', {
-    preferences: { scheduledBiomassMonitoringObservations: biomassCalculationsEnabled },
+    preferences: { editableTableV2, scheduledBiomassMonitoringObservations: biomassCalculationsEnabled },
   });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/tracking/sites', { sites: [buildPlantingSite({ id: 1 })] });
@@ -207,8 +211,8 @@ describe('AdHocObservationsList', () => {
   });
 
   const searchFor = async (user: ReturnType<typeof renderList>['user'], term: string) => {
-    await user.click(screen.getByRole('button', { name: 'Show/Hide search' }));
-    await user.type(await screen.findByPlaceholderText('Search'), term);
+    await user.click(screen.getByRole('button', { name: /show.*hide search/i }));
+    await user.type(await screen.findByPlaceholderText(/search/i), term);
   };
 
   // The first plot decides which columns take part in search, and a plant monitoring plot has no
@@ -253,6 +257,56 @@ describe('AdHocObservationsList', () => {
 
     await waitFor(() => expect(screen.queryByRole('link', { name: `${PLOT_NUMBER}` })).not.toBeInTheDocument());
     expect(screen.getByRole('link', { name: '5678' })).toBeInTheDocument();
+  });
+
+  // The description comes from biomass data, so a plant monitoring plot has none. Deciding from the
+  // first row alone would drop the column out of search entirely.
+  it.each([false, true])('finds a later plot by its description, with V2: %s', async (editableTableV2) => {
+    const { user } = renderList(
+      [
+        buildPlantMonitoringObservation(),
+        {
+          ...buildBiomassObservation({ numTrees: 42 }),
+          adHocPlot: buildAdHocPlot({
+            biomassMeasurements: { ...buildBiomassMeasurements(), description: 'Creek restoration' },
+            biomassStats: { numTrees: 42 },
+            monitoringPlotNumber: 5678,
+          }),
+          observationId: 57,
+        },
+      ],
+      true,
+      editableTableV2
+    );
+
+    await screen.findByRole('link', { name: '5678' });
+    await searchFor(user, 'Creek restoration');
+
+    await waitFor(() => expect(screen.queryByRole('link', { name: `${PLOT_NUMBER}` })).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: '5678' })).toBeInTheDocument();
+  });
+
+  // The old table's matcher reads a missing value as the text "undefined", so a blank calculation
+  // cell would otherwise match a search for part of that word.
+  it('does not match a blank calculation cell as the word undefined', async () => {
+    const { user } = renderList([
+      buildPlantMonitoringObservation(),
+      {
+        ...buildBiomassObservation({ numTrees: 42 }),
+        adHocPlot: buildAdHocPlot({
+          biomassMeasurements: buildBiomassMeasurements(),
+          biomassStats: { numTrees: 42 },
+          monitoringPlotNumber: 5678,
+        }),
+        observationId: 57,
+      },
+    ]);
+
+    await screen.findByRole('link', { name: '5678' });
+    await searchFor(user, 'fine');
+
+    await waitFor(() => expect(screen.queryByRole('link', { name: '5678' })).not.toBeInTheDocument());
+    expect(screen.queryByRole('link', { name: `${PLOT_NUMBER}` })).not.toBeInTheDocument();
   });
 
   it('leaves the biomass cells blank for a plant monitoring observation', async () => {

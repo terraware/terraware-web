@@ -97,7 +97,6 @@ const useBiomassStatsColumns = <T extends BiomassStatsFields>({
 }: UseBiomassStatsColumnsOptions = {}): EditableTableColumn<T>[] => {
   const { strings } = useLocalization();
   const numberLocale = useNumberLocale();
-  const rangeFilterFn = useMemo(() => makeNumberRangeFilterFn(numberLocale), [numberLocale]);
 
   const specs = useMemo(
     () => (includePlotsObserved ? [PLOTS_OBSERVED_COLUMN, ...BIOMASS_STATS_COLUMNS] : BIOMASS_STATS_COLUMNS),
@@ -125,10 +124,11 @@ const useBiomassStatsColumns = <T extends BiomassStatsFields>({
         // here rather than only at render: a plot shown as 60.3 is found by searching 60.3.
         accessorFn: (row) => roundToDisplayed(spec.value(row), spec.decimals),
         filterVariant: 'range',
-        filterFn: rangeFilterFn,
+        // The same value function the accessor uses, so both tables compare what the cell shows.
+        filterFn: makeNumberRangeFilterFn<T>(numberLocale, (row) => roundToDisplayed(spec.value(row), spec.decimals)),
         Cell: StatCell,
       })),
-    [specs, rangeFilterFn, StatCell, strings]
+    [specs, numberLocale, StatCell, strings]
   );
 };
 

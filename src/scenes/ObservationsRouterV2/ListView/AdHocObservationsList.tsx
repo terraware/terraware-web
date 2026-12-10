@@ -3,7 +3,7 @@ import React, { type JSX, useCallback, useMemo } from 'react';
 import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import { EditableTableColumn, Icon, getTableSettings } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
-import { MRT_Cell } from 'material-react-table';
+import { MRT_Cell, MRT_FilterFn, MRT_FilterFns, MRT_FilterOption } from 'material-react-table';
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
@@ -36,6 +36,15 @@ import useObservationsEmptyMessage from '../useObservationsEmptyMessage';
 import SelectObservationButton from './SelectObservationButton';
 
 const TABLE = TABLES.adHocObservations;
+
+// The old table's fuzzy matcher turns a missing value into the text "undefined", so a blank
+// calculation cell would match a search for "fine". Skip those cells, as the new table already does.
+const NULL_SAFE_FUZZY = 'nullSafeFuzzy';
+
+const nullSafeFuzzy: MRT_FilterFn<AdHocRow> = (row, columnId, filterValue, addMeta) => {
+  const value = row.getValue(columnId);
+  return value === null || value === undefined ? false : MRT_FilterFns.fuzzy(row, columnId, filterValue, addMeta);
+};
 
 const DEFAULT_COLUMN_ORDER = [
   'monitoringPlotNumber',
@@ -110,6 +119,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
   const { activeFilterCount, observationType } = useObservationFilters();
   const { downloadAdHocObservationsZip } = useObservationExports();
   const biomassCalculationsEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
+  const useV2 = useFeatureEnabled('Editable Table V2');
   const biomassStatsColumns = useBiomassStatsColumns<AdHocRow>();
   const tableState = useTableState(TABLE, {
     defaultColumnOrder: DEFAULT_COLUMN_ORDER,
@@ -279,29 +289,34 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
   );
 
   /**
-   * Whether a column takes part in the table's search.
+   * Search options the old table needs and the new one does not.
    *
-   * TanStack decides this from the first row alone, so every calculation column drops out of search
-   * as soon as the first ad hoc plot is a plant monitoring one, which has no calculations. Those
-   * columns always take part; the rest keep the first-row rule, which replacing this option would
-   * otherwise discard.
+   * The old table decides which columns take part in search from the first row alone, so a column
+   * drops out as soon as the first ad hoc plot has nothing in it: the calculations of a plant
+   * monitoring plot, or the description of one. Look for the first row that has a value instead,
+   * which is the rule the new table already follows.
    */
-  const getColumnCanGlobalFilter = useCallback(
-    (column: { id: string }) => {
-      if (BIOMASS_STATS_COLUMN_IDS.includes(column.id)) {
-        return true;
-      }
-      const definition = columns.find(({ id }) => id === column.id);
-      const firstRow = rows[0];
-      if (!definition || !firstRow) {
-        return false;
-      }
-      const value = definition.accessorFn
-        ? definition.accessorFn(firstRow)
-        : definition.accessorKey && firstRow[definition.accessorKey];
-      return typeof value === 'string' || typeof value === 'number';
-    },
-    [columns, rows]
+  const legacySearchOptions = useMemo(
+    () =>
+      useV2
+        ? {}
+        : {
+            getColumnCanGlobalFilter: (column: { id: string }) => {
+              const definition = columns.find(({ id }) => id === column.id);
+              if (!definition) {
+                return false;
+              }
+              return rows.some((row) => {
+                const value = definition.accessorFn
+                  ? definition.accessorFn(row)
+                  : definition.accessorKey && row[definition.accessorKey];
+                return typeof value === 'string' || typeof value === 'number';
+              });
+            },
+            filterFns: { [NULL_SAFE_FUZZY]: nullSafeFuzzy },
+            globalFilterFn: NULL_SAFE_FUZZY as MRT_FilterOption,
+          },
+    [columns, rows, useV2]
   );
 
   const onExport = useCallback(
@@ -420,7 +435,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         )}
         tableOptions={{
           enableGlobalFilterRankedResults: false,
-          getColumnCanGlobalFilter,
+          ...legacySearchOptions,
           defaultColumn: { enableEditing: false },
           enableColumnPinning: true,
           enableGrouping: false,
