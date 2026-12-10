@@ -100,7 +100,6 @@ export type BatchPayload = {
   initialBatchId?: number;
   latestObservedTime: string;
   lossRate?: number;
-  notReadyQuantity: number;
   notes?: string;
   projectId?: number;
   readyByDate?: string;
@@ -144,7 +143,6 @@ export type BatchWithdrawalPayload = {
   batchId: number;
   germinatingQuantityWithdrawn?: number;
   hardeningOffQuantityWithdrawn?: number;
-  notReadyQuantityWithdrawn?: number;
   readyQuantityWithdrawn: number;
 };
 export type NurseryWithdrawalPayload = {

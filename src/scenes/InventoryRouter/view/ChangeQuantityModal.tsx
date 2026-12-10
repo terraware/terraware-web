@@ -94,9 +94,6 @@ export default function ChangeQuantityModal({
       return;
     }
 
-    savingRef.current = true;
-    setSaving(true);
-
     let previousPhase: ChangeBatchStatusRequestPayload['previousPhase'];
 
     if (type === 'germinating') {
@@ -105,7 +102,12 @@ export default function ChangeQuantityModal({
       previousPhase = 'ActiveGrowth';
     } else if (type === 'hardening-off') {
       previousPhase = 'HardeningOff';
+    } else {
+      return;
     }
+
+    savingRef.current = true;
+    setSaving(true);
 
     try {
       await changeBatchStatuses({

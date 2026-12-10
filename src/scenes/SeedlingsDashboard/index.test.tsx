@@ -21,7 +21,6 @@ const summary: OrganizationNurserySummaryPayload = {
   activeGrowthQuantity: 3400,
   hardeningOffQuantity: 560,
   readyQuantity: 9000,
-  notReadyQuantity: 0,
   totalDead: 130,
   totalWithdrawn: 2500,
 };

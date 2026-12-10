@@ -14,16 +14,54 @@ import { APP_PATHS } from 'src/constants';
 import { useGetOneObservationResults } from 'src/hooks/observations';
 import usePollPendingSurvivalRates from 'src/hooks/usePollPendingSurvivalRates';
 import { useLocalization } from 'src/providers';
+import { ObservationStratumVariabilityPayload } from 'src/queries/generated/observations';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
+import usePlotSettingsAccess from 'src/scenes/ObservationsRouterV2/PlotSettings/usePlotSettingsAccess';
 import { getShortDate } from 'src/utils/dateFormatter';
 import { hasPendingResults } from 'src/utils/observation';
 import { getObservationSpeciesDeadPlantsCount, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
 
 import ObservationDataNumbers from '../../BiomassMeasurements/ObservationDataNumbers';
+import PlotRecommendationBanners from '../PlotRecommendationBanners';
 import SpeciesSurvivalRateChart from '../SpeciesSurvivalRateChart';
 import SpeciesTotalPlantsChart from '../SpeciesTotalPlantsChart';
 import useObservationSpecies from '../useObservationSpecies';
 import MonitoringPlotList from './MonitoringPlotList';
+
+const getVariabilityStat = (
+  variability: ObservationStratumVariabilityPayload,
+  stratumName: string,
+  strings: ReturnType<typeof useLocalization>['strings'],
+  locale?: string
+) => {
+  const { hasSmallSample, measuredVariability, plausibleVariabilityRange, sampledPlotCount } = variability;
+  const hasMeasurement = measuredVariability !== undefined && plausibleVariabilityRange !== undefined;
+  if (!hasMeasurement && !hasSmallSample) {
+    return undefined;
+  }
+
+  const percent = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 1 });
+  const sampleCount = sampledPlotCount.toLocaleString(locale);
+  const tooltip = [
+    hasMeasurement &&
+      strings.formatString(
+        strings.MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,
+        percent(measuredVariability),
+        percent(plausibleVariabilityRange.low),
+        percent(plausibleVariabilityRange.high),
+        sampleCount
+      ),
+    hasSmallSample && strings.formatString(strings.WITH_ONLY_X_PLOTS_MEASURED, sampleCount, stratumName),
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return {
+    label: strings.VARIABILITY_PERCENT,
+    value: hasMeasurement ? `${percent(measuredVariability)}%` : '-',
+    tooltip,
+  };
+};
 
 const StratumDetails = (): JSX.Element => {
   const theme = useTheme();
@@ -42,6 +80,7 @@ const StratumDetails = (): JSX.Element => {
     [results?.strata, stratumName]
   );
   const plantingSite = useMemo(() => getPlantingSiteResult.data?.site, [getPlantingSiteResult.data?.site]);
+  const { site, canView } = usePlotSettingsAccess(results?.plantingSiteId ?? 0);
 
   usePollPendingSurvivalRates(results?.plantingSiteId, hasPendingResults(results));
 
@@ -94,7 +133,7 @@ const StratumDetails = (): JSX.Element => {
     return permanentPlots.some((plot) => plot.status === 'Completed');
   }, [stratumResult?.substrata]);
 
-  const items = [
+  const items: React.ComponentProps<typeof ObservationDataNumbers>['items'] = [
     { label: strings.TOTAL_PLANTS, tooltip: strings.TOOLTIP_TOTAL_PLANTS, value: stratumResult?.totalPlants },
     { label: strings.LIVE_PLANTS, tooltip: strings.TOOLTIP_LIVE_PLANTS, value: livePlants },
     { label: strings.DEAD_PLANTS, tooltip: strings.PLOT_DEAD_PLANTS_TOOLTIP, value: deadPlants },
@@ -112,8 +151,24 @@ const StratumDetails = (): JSX.Element => {
     },
   ];
 
+  const latest = site?.strata?.find(({ id }) => id === stratumResult?.stratumId)?.latestObservationVariability;
+  const variability = latest?.observationId === observationId ? latest : stratumResult?.variability;
+  if (canView && stratumResult && variability) {
+    const variabilityStat = getVariabilityStat(variability, stratumResult.name, strings, activeLocale ?? undefined);
+    if (variabilityStat) {
+      items.push(variabilityStat);
+    }
+  }
+
   return (
     <Page crumbs={crumbs} title={title} hierarchicalCrumbs={false}>
+      {results && stratumResult?.stratumId !== undefined && (
+        <PlotRecommendationBanners
+          siteId={results.plantingSiteId}
+          observationId={observationId}
+          stratumId={stratumResult.stratumId}
+        />
+      )}
       <SurvivalRateMessageV2 selectedPlantingSiteId={results?.plantingSiteId} />
       <SurvivalRateRecalculationMessage inProgress={!!stratumResult?.pending} />
       <Card radius='24px' style={{ width: '100%' }}>
