@@ -23,10 +23,12 @@ import downloadZipFile, { downloadBlob } from 'src/utils/downloadZipFile';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import {
+  AdHocPlotCalculationsRow,
   PlotCalculationsRow,
   StratumCalculationsRow,
   getPlotCalculationsRows,
   getStratumCalculationsRows,
+  makeAdHocPlotCalculationsCsv,
   makePlotCalculationsCsv,
   makeStratumCalculationsCsv,
 } from './biomassCalculationsCsv';
@@ -775,12 +777,14 @@ const useObservationExports = () => {
   const downloadAdHocObservationsZip = useCallback(
     async ({
       adHocObservationsResults,
+      biomassCalculationsRows,
       biomassObservationIds,
       hasFilters = false,
       siteName,
       plantingSitesById,
     }: {
       adHocObservationsResults: AdHocObservationResults[];
+      biomassCalculationsRows: AdHocPlotCalculationsRow[];
       biomassObservationIds: number[];
       hasFilters?: boolean;
       siteName: string;
@@ -798,6 +802,12 @@ const useObservationExports = () => {
       if (biomassObservationIds.length > 0) {
         files.push(...(await makeBiomassCsvFiles(biomassObservationIds, fileNamePrefix)));
       }
+      if (biomassCalculationsRows.length > 0) {
+        files.push({
+          fileName: `${fileNamePrefix}-${strings.PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`,
+          content: makeAdHocPlotCalculationsCsv(biomassCalculationsRows, strings),
+        });
+      }
       if (files.length === 0) {
         return;
       }
@@ -808,7 +818,7 @@ const useObservationExports = () => {
         suffix: '.csv',
       });
     },
-    [makeBiomassCsvFiles, strings.AD_HOC_PLOTS, strings.AD_HOC_PLANT_MONITORING]
+    [makeBiomassCsvFiles, strings]
   );
 
   return {

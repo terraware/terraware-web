@@ -165,6 +165,7 @@ describe('downloadAdHocObservationsZip', () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: [],
+      biomassCalculationsRows: [],
       biomassObservationIds: [7],
       siteName: 'Site',
       hasFilters,
@@ -180,6 +181,7 @@ describe('downloadAdHocObservationsZip', () => {
     { fileName: expect.stringMatching(/-Plot$/), content: 'plot 7,24' },
     { fileName: expect.stringMatching(/-Species$/), content: 'species 7,24' },
     { fileName: expect.stringMatching(/-Trees$/), content: 'trees 7,24' },
+    { fileName: 'Site-Ad Hoc Plots-Plot-Level-Calculations', content: expect.any(Blob) },
   ];
   const monitoringFile = { fileName: 'Site-Plant Monitoring', content: 'monitoring CSV' };
 
@@ -187,6 +189,7 @@ describe('downloadAdHocObservationsZip', () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: monitoringResults,
+      biomassCalculationsRows: [{ monitoringPlotNumber: 7 }],
       biomassObservationIds: [7, 24],
       siteName: 'Site',
       hasFilters: true,
@@ -202,7 +205,7 @@ describe('downloadAdHocObservationsZip', () => {
     const archive = rstest.mocked(downloadZipFile).mock.calls[0][0];
     expect(archive.dirName).toBe('Site-Ad Hoc Plots_filtered');
     expect(archive.suffix).toBe('.csv');
-    expect(archive.files).toHaveLength(4);
+    expect(archive.files).toHaveLength(5);
     expect(archive.files).toEqual(expect.arrayContaining([monitoringFile, ...biomassFiles]));
   });
 
@@ -210,6 +213,7 @@ describe('downloadAdHocObservationsZip', () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: monitoringResults,
+      biomassCalculationsRows: [],
       biomassObservationIds: [],
       siteName: 'Site',
       hasFilters: true,
@@ -232,6 +236,7 @@ describe('downloadAdHocObservationsZip', () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: [],
+      biomassCalculationsRows: [{ monitoringPlotNumber: 7 }],
       biomassObservationIds: [7, 24],
       siteName: 'Site',
       hasFilters: true,
@@ -251,10 +256,26 @@ describe('downloadAdHocObservationsZip', () => {
     });
   });
 
+  test('leaves the calculations out of the archive when the biomass feature is off', async () => {
+    const { result } = renderHook(useObservationExports);
+    await result.current.downloadAdHocObservationsZip({
+      adHocObservationsResults: [],
+      biomassCalculationsRows: [],
+      biomassObservationIds: [7, 24],
+      siteName: 'Site',
+      hasFilters: true,
+      plantingSitesById: {},
+    });
+
+    const archive = rstest.mocked(downloadZipFile).mock.calls[0][0];
+    expect(archive.files.map(({ fileName }) => fileName)).not.toContain('Site-Ad Hoc Plots-Plot-Level-Calculations');
+  });
+
   test('does not request or download files when no observations are visible', async () => {
     const { result } = renderHook(useObservationExports);
     await result.current.downloadAdHocObservationsZip({
       adHocObservationsResults: [],
+      biomassCalculationsRows: [],
       biomassObservationIds: [],
       siteName: 'Site',
       hasFilters: true,
@@ -275,6 +296,7 @@ describe('downloadAdHocObservationsZip', () => {
     await expect(
       result.current.downloadAdHocObservationsZip({
         adHocObservationsResults: [],
+        biomassCalculationsRows: [],
         biomassObservationIds: [1, 2],
         siteName: 'Site',
         plantingSitesById: {},

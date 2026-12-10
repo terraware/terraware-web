@@ -7,6 +7,7 @@ import { createZipFile } from 'src/utils/downloadZipFile';
 import {
   getPlotCalculationsRows,
   getStratumCalculationsRows,
+  makeAdHocPlotCalculationsCsv,
   makePlotCalculationsCsv,
   makeStratumCalculationsCsv,
 } from './biomassCalculationsCsv';
@@ -229,5 +230,36 @@ describe('calculation CSVs inside an archive', () => {
 
     expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
     expect(Array.from(bytes.slice(3, 6))).not.toEqual([0xef, 0xbb, 0xbf]);
+  });
+});
+
+describe('makeAdHocPlotCalculationsCsv', () => {
+  it('writes the ad hoc plots table columns and every calculation', async () => {
+    const [header] = (await makeAdHocPlotCalculationsCsv([], strings).text()).split('\n');
+
+    for (const label of [
+      strings.PLOT,
+      strings.PLANTING_SITE,
+      strings.STRATUM,
+      strings.SUBSTRATUM,
+      strings.PLOT_DESCRIPTION,
+      strings.DATE_OBSERVED,
+      strings.LIVE_PLANTS,
+      strings.TREES,
+      strings.MEAN_HERBACEOUS_COVER_PERCENT,
+    ]) {
+      expect(header).toContain(label);
+    }
+    expect(header).not.toContain(strings.PLOTS_OBSERVED);
+  });
+
+  it('writes the calculations of a plot and escapes the names a spreadsheet would run', async () => {
+    const text = await makeAdHocPlotCalculationsCsv(
+      [{ monitoringPlotNumber: 7, plantingSiteName: '=cmd', numTrees: 42, meanTreeHeightM: 6 }],
+      strings
+    ).text();
+
+    expect(text).toContain('42');
+    expect(text).toContain("'=cmd");
   });
 });
