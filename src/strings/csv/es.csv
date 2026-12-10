@@ -2354,6 +2354,7 @@ SHARED_FIELDS_CALCULATED_BY_TERRAWARE,Calculado por Terraware. Estos campos no s
 SHARED_WITH_FUNDER,Compartido con el financiador,f59b229b
 SHOW_COLOR_KEY,Mostrar clave de colores,7ba69c52
 SHOW_FILTERS,Mostrar filtros,d4143c37
+SHOW_INACTIVE_INDICATORS,Mostrar indicadores inactivos,7c9d38cb
 SHOW_INSTRUCTIONS,Mostrar instrucciones,81469448
 SHOW_LESS,Mostrar menos,d753a0ed
 SHOW_MORE,Mostrar más,43cab9b7

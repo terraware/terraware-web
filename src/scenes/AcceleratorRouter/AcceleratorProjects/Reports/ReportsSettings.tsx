@@ -2,7 +2,14 @@ import React, { type JSX, type ReactNode, useCallback, useEffect, useMemo, useRe
 import { useParams } from 'react-router';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
-import { Badge, Button, EditableTableCellContext, EditableTableColumn, Textfield } from '@terraware/web-components';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  EditableTableCellContext,
+  EditableTableColumn,
+  Textfield,
+} from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
@@ -246,6 +253,20 @@ export default function ReportsSettings({
 
     return [...autoRows, ...commonRows, ...projectRows];
   }, [projectIndicators, commonIndicators, autoCalculatedIndicators, autoCalculatedDefinition, strings.TW_DATA]);
+
+  const canHideInactiveIndicators = useFeatureEnabled('Reporting Usability Improvements');
+
+  const [showInactiveIndicators, setShowInactiveIndicators] = useState(true);
+
+  const hasInactiveIndicators = useMemo(() => allIndicatorRows.some((row) => !row.active), [allIndicatorRows]);
+
+  const indicatorRows = useMemo(
+    () =>
+      showInactiveIndicators || !canHideInactiveIndicators
+        ? allIndicatorRows
+        : allIndicatorRows.filter((row) => row.active),
+    [allIndicatorRows, canHideInactiveIndicators, showInactiveIndicators]
+  );
 
   const onClickIndicatorRow = useCallback(
     (row: IndicatorRow) => {
@@ -569,11 +590,22 @@ export default function ReportsSettings({
             <Button icon='plus' label={strings.ADD_INDICATOR} onClick={openAddIndicatorModal} priority='secondary' />
           </Box>
         )}
+        {canHideInactiveIndicators && hasInactiveIndicators && (
+          <Box marginBottom={theme.spacing(2)}>
+            <Checkbox
+              id='showInactiveIndicators'
+              label={strings.SHOW_INACTIVE_INDICATORS}
+              name='showInactiveIndicators'
+              onChange={setShowInactiveIndicators}
+              value={showInactiveIndicators}
+            />
+          </Box>
+        )}
         <EditableTable
           supportsV2
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
           columns={visibleIndicatorColumns}
-          data={allIndicatorRows}
+          data={indicatorRows}
           enableEditing={false}
           enableSorting={true}
           enableGlobalFilter={true}

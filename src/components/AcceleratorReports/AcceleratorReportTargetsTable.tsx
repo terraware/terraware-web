@@ -1,11 +1,12 @@
-import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
+import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { useTheme } from '@mui/material';
-import { Badge, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
+import { Box, useTheme } from '@mui/material';
+import { Badge, Checkbox, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
 import EditableTable from 'src/components/common/EditableTable';
+import { useFeatureEnabled } from 'src/features';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import { useLocalization, useOrganization, useUser } from 'src/providers';
 import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
@@ -129,8 +130,22 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
     [listAutoCalculatedIndicatorTargetsResponse.data?.targets]
   );
 
+  const canHideInactiveIndicators = useFeatureEnabled('Reporting Usability Improvements');
+
+  // a target table is for the indicators still being reported on, so inactive ones wait to be asked for
+  const [showInactiveIndicators, setShowInactiveIndicators] = useState(false);
+
+  const hasInactiveIndicators = useMemo(
+    () =>
+      [...projectIndicators, ...commonIndicators, ...autoCalculatedIndicators].some((indicator) => !indicator.active),
+    [projectIndicators, commonIndicators, autoCalculatedIndicators]
+  );
+
   const allIndicatorRows = useMemo((): RowIndicator[] => {
-    const projectIndicatorRows = projectIndicators.map((ind): RowIndicator => {
+    const shown = (indicator: { active: boolean }) =>
+      !canHideInactiveIndicators || showInactiveIndicators || indicator.active;
+
+    const projectIndicatorRows = projectIndicators.filter(shown).map((ind): RowIndicator => {
       const targets = projectIndicatorTargets.find((t) => t.indicatorId === ind.id);
       const targetByYear: { [yearKey: string]: number | undefined } = {};
       targets?.yearlyTargets.forEach((yt) => {
@@ -152,7 +167,7 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
       };
     });
 
-    const commonIndicatorRows = commonIndicators.map((ind): RowIndicator => {
+    const commonIndicatorRows = commonIndicators.filter(shown).map((ind): RowIndicator => {
       const targets = commonIndicatorTargets.find((t) => t.indicatorId === ind.id);
       const targetByYear: { [yearKey: string]: number | undefined } = {};
       targets?.yearlyTargets.forEach((yt) => {
@@ -174,7 +189,7 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
       };
     });
 
-    const autoCalculatedIndicatorRows = autoCalculatedIndicators.map((ind): RowIndicator => {
+    const autoCalculatedIndicatorRows = autoCalculatedIndicators.filter(shown).map((ind): RowIndicator => {
       const targets = autoCalculatedIndicatorTargets.find((t) => t.indicatorId === ind.indicator);
       const targetByYear: { [yearKey: string]: number | undefined } = {};
       targets?.yearlyTargets.forEach((yt) => {
@@ -205,6 +220,8 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
     commonIndicators,
     projectIndicatorTargets,
     projectIndicators,
+    canHideInactiveIndicators,
+    showInactiveIndicators,
   ]);
 
   useEffect(() => {
@@ -544,52 +561,65 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
   }, [yearRange]);
 
   return (
-    <EditableTable
-      supportsV2
-      clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
-      columns={tableColumns}
-      data={allIndicatorRows}
-      enableEditing={true}
-      enableSorting={true}
-      enableGlobalFilter={true}
-      enableColumnFilters={true}
-      enablePagination={false}
-      enableColumnPinning={true}
-      enableTopToolbar={false}
-      initialSorting={[{ id: 'name', desc: false }]}
-      enableColumnActions={false}
-      enableHiding={false}
-      enableColumnDragging={false}
-      enableColumnOrdering={false}
-      containerProps={{
-        sx: { maxHeight: 'none', overflowX: 'auto' },
-      }}
-      tableOptions={{
-        state: {
-          columnOrder,
-        },
-        initialState: {
-          columnPinning: {
-            left: ['name'],
-            right: ['endOfProjectTarget'],
+    <>
+      {canHideInactiveIndicators && hasInactiveIndicators && (
+        <Box marginBottom={theme.spacing(2)}>
+          <Checkbox
+            id='showInactiveIndicators'
+            label={strings.SHOW_INACTIVE_INDICATORS}
+            name='showInactiveIndicators'
+            onChange={setShowInactiveIndicators}
+            value={showInactiveIndicators}
+          />
+        </Box>
+      )}
+      <EditableTable
+        supportsV2
+        clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
+        columns={tableColumns}
+        data={allIndicatorRows}
+        enableEditing={true}
+        enableSorting={true}
+        enableGlobalFilter={true}
+        enableColumnFilters={true}
+        enablePagination={false}
+        enableColumnPinning={true}
+        enableTopToolbar={false}
+        initialSorting={[{ id: 'name', desc: false }]}
+        enableColumnActions={false}
+        enableHiding={false}
+        enableColumnDragging={false}
+        enableColumnOrdering={false}
+        containerProps={{
+          sx: { maxHeight: 'none', overflowX: 'auto' },
+        }}
+        tableOptions={{
+          state: {
+            columnOrder,
           },
-        },
-      }}
-      sx={{
-        padding: 0,
-        width: '100%',
-        maxWidth: '100%',
-        '& .MuiPaper-root': {
+          initialState: {
+            columnPinning: {
+              left: ['name'],
+              right: ['endOfProjectTarget'],
+            },
+          },
+        }}
+        sx={{
+          padding: 0,
           width: '100%',
           maxWidth: '100%',
-          borderRadius: '24px',
-          paddingTop: '12px',
-        },
-        '& .MuiTableContainer-root': {
-          maxWidth: '100%',
-          overflowX: 'auto',
-        },
-      }}
-    />
+          '& .MuiPaper-root': {
+            width: '100%',
+            maxWidth: '100%',
+            borderRadius: '24px',
+            paddingTop: '12px',
+          },
+          '& .MuiTableContainer-root': {
+            maxWidth: '100%',
+            overflowX: 'auto',
+          },
+        }}
+      />
+    </>
   );
 };
