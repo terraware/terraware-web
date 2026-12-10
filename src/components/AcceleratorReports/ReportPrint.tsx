@@ -41,8 +41,10 @@ const ReportPrint = ({
   const { strings } = useLocalization();
   // the print window's title is what the browser offers as the PDF filename
   const { isAcceleratorRoute } = useAcceleratorConsole();
+  const isWorkingReport = isAcceleratorReport(report);
   const { isLoading, yearByYear } = useReportTargetPlanning(
-    indicators.length && (isAcceleratorRoute || isAcceleratorReport(report)) ? report?.projectId : undefined
+    indicators.length && isWorkingReport ? report.projectId : undefined,
+    isWorkingReport ? undefined : report?.targetPlanningMethod
   );
 
   const prefix = reportExportPrefix(isAcceleratorRoute, !!funderReportView);

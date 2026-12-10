@@ -1,12 +1,15 @@
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import { useFeatureEnabled } from 'src/features';
-import { useListAcceleratorReportConfigQuery } from 'src/queries/generated/acceleratorReports';
+import {
+  ReportTargetPlanningMethod,
+  useListAcceleratorReportConfigQuery,
+} from 'src/queries/generated/acceleratorReports';
 
-const useReportTargetPlanning = (projectId?: number) => {
+const useReportTargetPlanning = (projectId?: number, publishedMethod?: ReportTargetPlanningMethod) => {
   const enabled = useFeatureEnabled('Year-by-Year Report Target Settings');
   const { currentData, isLoading } = useListAcceleratorReportConfigQuery(enabled && projectId ? projectId : skipToken);
-  const yearByYear = enabled && currentData?.configs[0]?.targetPlanningMethod === 'Year by Year';
+  const yearByYear = enabled && (publishedMethod ?? currentData?.configs[0]?.targetPlanningMethod) === 'Year by Year';
 
   return { isLoading, yearByYear };
 };

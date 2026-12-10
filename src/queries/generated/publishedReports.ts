@@ -88,6 +88,7 @@ export type PublishedReportPayload = {
   quarter?: 'Q1' | 'Q2' | 'Q3' | 'Q4';
   reportId: number;
   startDate: string;
+  targetPlanningMethod: 'End Date' | 'Year by Year';
 };
 export type SuccessOrError = 'ok' | 'error';
 export type ListPublishedReportsResponsePayload = {
