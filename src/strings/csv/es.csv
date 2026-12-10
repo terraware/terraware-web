@@ -207,7 +207,6 @@ APPLICATION_SUBMIT_SUCCESS,¡Muy bien! Se ha enviado su solicitud.,b594c9eb
 APPLICATION_SUBMIT_SUCCESS_BODY,"Gracias por enviar una solicitud al Acelerador Seed to Forest. Hemos recibido su solicitud y está en proceso de revisión.
 Puede revisar sus respuestas enviadas y el estado de su solicitud en esta cuenta.",1f08f39c
 APPLICATIONS,Aplicaciones,97e75e41
-APPLY,Aplicar,6c0f6e36
 APPLY_RESULT,Aplicar Resultado,f9c062f6
 APPLY_RESULT_QUESTION,¿Desea aplicar este resultado a la accesión?,36949b1c
 APPLY_THE_SITE_PRECISION_TO_ALL_STRATA,Aplicar la precisión del sitio a todos los estratos.,e2f5a93f
@@ -265,6 +264,7 @@ BASED_ON_X_BATCH,Basado en {0} lote,919ed414
 BASED_ON_X_BATCHES,Basado en {0} lotes,8c41bee7
 BASED_ON_X_SEEDLING,Basado en {0} plántula,3bbdb932
 BASED_ON_X_SEEDLINGS,Basado en {0} plántulas,a1e372d3
+BASED_ON_YOUR_LAST_OBSERVATION_WE_RECOMMEND_CHANGING_THE_PLOT_COUNT,"Según su última observación, recomendamos realizar un cambio en la cantidad de parcelas de monitoreo por estrato para mantener el mismo nivel de precisión. Si acepta la recomendación, la cantidad de parcelas de monitoreo para este estrato cambiará de {0} a {1} en futuras observaciones. Si descarta la recomendación, se mantendrán los ajustes actuales de parcelas y esta sugerencia no volverá a mostrarse hasta que complete la próxima observación, pero la precisión podría ser menor.",020033b9
 BASELINE,Línea base,332af00e
 BASELINE_COMPLETED_X,Línea base completada: {0},58bb5e0e
 BASELINE_OVERDUE_X,Línea base vencida: {0},c1c91c3f
@@ -355,6 +355,7 @@ CATEGORY,Categoría,d73c5b12
 CATEGORY_TOOLTIP,"El área que mide este indicador: Objetivos del Proyecto, Clima, Comunidad o Biodiversidad.",743f02fe
 CERTIFICATION,Certificación,706b15e5
 CHALLENGE,Reto,9a52c197
+CHALLENGE_AND_MITIGATION_REQUIRED,"Agregue tanto un desafío como un plan de mitigación, o elimine la fila.",54b8a3af
 CHALLENGES,Retos y contratiempos,5fec3082
 CHALLENGES_AND_MITIGATION_PLAN,Desafíos y plan de mitigación,697f773f
 CHALLENGES_AND_MITIGATION_PLAN_TOOLTIP,Problemas que afectaron su proyecto este trimestre y las acciones que está tomando para cada uno.,841d5b42
@@ -394,6 +395,7 @@ CITY,Ciudad,27557cbb
 CLAIMED,Reclamado,5813de3e
 CLEAR_ALL,Borrar todo,cecc853c
 CLEAR_ALL_FILTERS,Borrar todos los filtros,72298dbd
+CLICK_A_STRATUM_BELOW_TO_ACCEPT_OR_DISMISS_RECOMMENDATIONS,Haga clic en un estrato a continuación para aceptar o rechazar recomendaciones.,b4e1875d
 CLICK_UP,ClickUp,1ea256c3
 CLICK_UP_LINK,Enlace de ClickUp,787363a6
 CLIMATE,Clima,63ba44ee
@@ -604,6 +606,7 @@ DENSITY,Densidad,3890fcd7
 DENSITY_COMFORTABLE,Densidad: cómoda,a7f1b4ca
 DENSITY_COMPACT,Densidad: compacta,cab2e914
 DENSITY_ROOMY,Densidad: amplia,bb240ade
+DESCRIBE_A_CHALLENGE,Describa un desafío...,2f382ec0
 DESCRIBE_ORGANIZATION_TYPE_DETAILS,Describa su organización,b502c88a
 DESCRIPTION_KNOWLEDGE_BASE,Aprenda a utilizar Terraware y encuentre respuestas a sus preguntas sobre las funciones de Terraware.,e04d81cb
 DESCRIPTION_KNOWLEDGE_BASE_WITH_LINK,Aprenda cómo usar Terraware y encuentre respuestas a sus preguntas sobre las funciones de Terraware en {0}.,a7644709
@@ -827,6 +830,7 @@ EXPAND,Expandir,2ecfd856
 EXPANSION_POTENTIAL,Potencial de expansión,cfcbb501
 EXPANSION_POTENTIAL_DESCRIPTION,"Terrenos elegibles aún no protegidos mediante acuerdos, pero se cree que pueden protegerse.",60ac9586
 EXPANSION_POTENTIAL_HA,Potencial de expansión (ha),eb119de5
+EXPECTED_PRECISION,Precisión esperada,8a681c1e
 EXPECTED_PRECISION_X,Precisión esperada: {0},9a36ee4e
 EXPORT,Exportar,54546641
 EXPORT_CSV,Exportar CSV,7070c8c7
@@ -990,6 +994,7 @@ HIGHLIGHTS,Destacados,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un breve resumen de los acontecimientos más importantes de este trimestre.,a5d37f54
 HISTORY,Historial,fe7205b3
 HOME,Inicio,8e2553bd
+HOW_ARE_YOU_ADDRESSING_IT,¿Cómo lo está abordando?,78931ba5
 HOW_IS_THIS_CALCULATED,¿Cómo se calcula esto?,f171d3fd
 HOW_TO_RECORD_A_GREAT_VIDEO,Cómo grabar un excelente video:,1602c046
 HUBSPOT,HubSpot,94ba94f4
@@ -1119,6 +1124,7 @@ LAND_USE_MODEL_TYPE,Tipo de modelo de uso del terreno,1b29eac7
 LANDOWNER,Propietario,85b55541
 LANGUAGE,Idioma,d8edd7b1
 LANGUAGE_AND_REGION,Idioma y región,36cf8094
+LARGE_TREES,Árboles grandes,e2aa0f48
 LAST_CHANGES_MADE_ON,Últimos cambios realizados el {0},201170f7
 LAST_EDITED,Última edición,df1e9e1d
 LAST_EDITED_BY,Última edición por,0b49c0a8
@@ -1150,6 +1156,7 @@ LEARN_MORE_HERO_IMAGE_ALT,Un silvicultor usando la aplicación móvil de Terrawa
 LEARN_MORE_HERO_SUBTITLE,"Terraware es un software especializado creado por y para silvicultores. Puede usarlo para rastrear su suministro de semillas, gestionar su vivero, monitorear árboles plantados y reportar los resultados de sus proyectos, todo en un solo lugar, desde el campo o la oficina.",1cfd6e09
 LEARN_MORE_HERO_TITLE,Software para Preparar su Bosque para el Éxito,d23fcc89
 LEARN_MORE_HOW_TITLE,¿Cómo puedo usar Terraware en mi proyecto?,659644b6
+LEARN_MORE_IN_THE_KNOWLEDGE_BASE,Obtenga más información en la Base de Conocimientos →,bd08223e
 LEARN_MORE_LOGIN,Iniciar sesión,15bb6644
 LEARN_MORE_NURSERY_BULLET_1,Siga cada lote de plántulas desde la germinación hasta que estén listas para transplantar.,1923d501
 LEARN_MORE_NURSERY_BULLET_2,Cree un registro claro de su historial de propagación y de dónde están plantadas sus plántulas.,d11b2c6b
@@ -1197,9 +1204,9 @@ LIKELY_INTERMEDIATE,Posiblemente intermedia,3dfbb044
 LIKELY_INTERMEDIATE_COOL_TEMPERATURE_SENSITIVE,Probablemente intermedio - Sensible a temperaturas frías,a26422ae
 LIKELY_INTERMEDIATE_PARTIAL_DESICCATION_TOLERANT,Probablemente intermedio - Tolerante a la desecación parcial,6ccf052e
 LIKELY_INTERMEDIATE_SHORT_LIVED,Probablemente Intermedio - Corta duración,e4a3ab22
+LIKELY_NEEDS_X_TO_Y_PLOTS_BEST_ESTIMATE_Z,Probablemente necesita de {0} a {1} parcelas; nuestra mejor estimación es {2}.,3194bbea
 LIKELY_ORTHODOX,Posiblemente ortodoxa,ba5566d5
 LIKELY_RECALCITRANT,Posiblemente recalcitrante,46d96515
-LINK,Enlace,ec1ef684
 LINK_TO_PLOT_OBSERVATION_DETAILS,Enlace a los detalles de observación de la parcela,413c1f2b
 LINK_TO_SUPPORTING_DOCUMENTS,Enlace a documento(s) de respaldo,03411fdd
 LIST,Lista,f7fa295c
@@ -1284,7 +1291,16 @@ MARKED_AS_PLANTING_COMPLETE,Marcadas como plantación completa (%),aee9023f
 MATCH_SPECIES,Verificar coincidencias,8dc1bd1d
 MATCH_SPECIES_MODAL_DESCRIPTION,"Seleccionar coincidencias para las especies no reconocidas. Una vez realizado, no podrá modificarla ni deshacerla.",788bcc85
 MATCH_UNRECOGNIZED_SPECIES,Verificar especies no reconocidas,e8523786
+MAX_DBH_CM,DBH máximo (cm),c5560ecd
+MAX_HEIGHT_M,Altura máxima (m),aad81b6e
+MEAN_DBH_CM,DBH promedio (cm),0d024560
+MEAN_HEIGHT_M,Altura promedio (m),368ae99f
+MEAN_HERBACEOUS_COVER_PERCENT,Cobertura herbácea promedio (%),1069c8a4
+MEAN_SHRUBS_PER_HECTARE,Arbustos promedio / ha,294b8660
+MEAN_TREES_PER_HECTARE,Árboles promedio / ha,05fb05f1
 MEASURE_MY_SITE_BEFORE_PLANTING,Medir mi sitio antes de plantar,c4c0c233
+MEASURED_VARIABILITY_CV,Variabilidad medida (CV),da8e1836
+MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Variabilidad medida: {0}% (probablemente {1}%–{2}%, de {3} parcelas)",60fba335
 MEASUREMENT_TIME,Tiempo de medición,002a568f
 MEDIA_MIX,Mezcla de vivero,699d2d86
 MEDIUM,Medio,3435a804
@@ -1296,6 +1312,8 @@ METRIC_G_KG_MG,"Métrico (g, kg, mg)",0efae160
 MG,mg,cd486375
 MG_MILLIGRAMS,mg (miligramos),1eb6e72c
 MILLIGRAMS,Miligramos,23d587ba
+MIN_DBH_CM,DBH mínimo (cm),6b13d348
+MIN_HEIGHT_M,Altura mínima (m),b98448cd
 MIN_MAX_CARBON_ACCUMULATION,Acumulación de carbono mín-máx,8997b45d
 MIN_MAX_CARBON_ACCUMULATION_UNITS,Acumulación de carbono mín/máx (tCO2/ha/año),4833b69d
 MIN_PROJECT_AREA,Zona mínima de proyecto,9ab0d5c8
@@ -1543,6 +1561,8 @@ OBSERVATION_RESCHEDULED,Observación reprogramada,583d8d94
 OBSERVATION_SCHEDULED,Observación programada,2022ad09
 OBSERVATION_SMALL_SITE_WARNING,Está programando una Observación para un lugar que posiblemente sea demasiado pequeño para la asignación de zonas de seguimiento. Se le notificará si hay problemas con la asignación de las zonas de seguimiento y el inicio de la Observación. También puede realizar una Observación de zona ad hoc para este lugar.,5fa79765
 OBSERVATION_START_DATE,Fecha de inicio de la observación,b1807781
+OBSERVATION_X,Observación {0},31e2593f
+OBSERVATION_X_WITH_DATE,Observación {0} · {1},b3ce3033
 OBSERVATIONS,Observaciones,8169f17c
 OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,Las observaciones pueden durar hasta 2 meses.,f479b21a
 OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION,"Necesitará la aplicación móvil de Terraware para completar sus observaciones.
@@ -1805,10 +1825,12 @@ PLOT_COMPLETED_TIME,Hora de finalización del lote,e615ae45
 PLOT_CONDITIONS,Condiciones de la parcela,2b615357
 PLOT_CORNER_PHOTOS,Fotos de las esquinas de la parcela,330ffad8
 PLOT_CORNER_PHOTOS_CANNOT_BE_DELETED,No se pueden eliminar las fotos de las esquinas de la parcela,f2f48bb3
+PLOT_COUNT_RECOMMENDATION,Recomendación de cantidad de parcelas,0a4c1f12
 PLOT_COUNT_UNAVAILABLE,Cantidad de parcelas no disponible,5c90e904
 PLOT_DEAD_PLANTS_TOOLTIP,Plantas muertas es el número de plantas observadas registradas como muertas.,7d7e8860
 PLOT_DESCRIPTION,Descripción de la parcela,67e5afa5
 PLOT_INFO,Información de la parcela,38a9b59d
+PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Calculos-Nivel-Parcela,9a257e6e
 PLOT_LIVE_PLANTS_TOOLTIP,Plantas vivas es el número de plantas observadas registradas como vivas. No se incluyen las plantas registradas como preexistentes.,f7d2a77f
 PLOT_OBSERVATION_LOCATION_DEVIATION_INFO,Esta observación de parcela se realizó a más de 20 m de la ubicación asignada. Exporte los datos de la parcela para ver las coordenadas de ubicación registradas en campo.,32c9a47f
 PLOT_PLANT_DENSITY_TOOLTIP,La densidad de plantas (plantas por hectárea) se calcula en función del número de plantas observadas registradas como vivas. No se incluyen las plantas registradas como preexistentes.,32ced1ba
@@ -1820,6 +1842,7 @@ PLOTS,Parcelas,1137d7eb
 PLOTS_AD_HOC,Parcelas ad hoc,104e30b2
 PLOTS_AFTER,Parcelas posteriores,d0bfb6b4
 PLOTS_BEFORE,Parcelas anteriores,6cddae1e
+PLOTS_OBSERVED,Parcelas observadas,33106898
 PLOTS_PERMANENT,Parcelas fijas,d06e9f3a
 PLOTS_SIZE_NOTE,*Datos recopilados con parcelas de 25x25 m,1c6249f4
 PLOTS_TEMPORARY,Parcelas temporales,7d9bceab
@@ -1829,6 +1852,7 @@ POUNDS,Libras,d760b127
 PRECISION,Precisión,1196a341
 PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La precisión determina cuántas parcelas de monitoreo necesita cada estrato. Una mayor precisión significa más parcelas y resultados más cercanos al valor real. Los cambios se aplican a las observaciones que aún no han comenzado. Las observaciones en curso no se ven afectadas.,74d9d373
 PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE,"Precisión = t × variabilidad ÷ √(número de parcelas), donde t es un factor estadístico para un 90% de confianza. Con pocas parcelas, t es mayor, por lo que la precisión disminuye rápidamente con conteos bajos.",4ebba247
+PRECISION_LEVEL,Nivel de precisión,cda9866f
 PREEXISTING,Preexistente,0a026b6d
 PREEXISTING_PLANTS_OBSERVED,Plantas preexistentes observadas,9427a885
 PREFERRED_WEIGHT_SYSTEM,Sistema de peso preferido,d1eb86d6
@@ -2103,6 +2127,7 @@ REPORTS_SETTINGS_EDIT_SUBTITLE,"Los informes pueden generarse a nivel de organiz
 REPORTS_SETTINGS_GENERATE_FOR_ORG,Generar informes para {0},491ef6ab
 REPORTS_SETTINGS_GENERATE_FOR_PROJECT,Generar informe de proyecto para,91439ec3
 REPORTS_SETUP_CTA,Configure los informes.,389cb962
+REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR,Solicitar un nuevo indicador calculado automáticamente,35766811
 REQUEST_REASSIGNMENT,Solicitud de reasignación,9cc0038f
 REQUEST_REASSIGNMENT_DURATION_TOOLTIP,Seleccione “Temporal” si la reasignación debe aplicarse solo a esta Observación. Seleccione “A largo plazo/permanente” si la reasignación debe aplicarse a todas las Observaciones futuras; la parcela será eliminada del grupo de parcelas disponibles para asignación.,9b42a97e
 REQUEST_REASSIGNMENT_REASON_TOOLTIP,Proporcione una justificación para la reasignación de la ubicación de esta parcela.,0ecb1f62
@@ -2114,7 +2139,6 @@ REQUESTED_PLANTS,Plantas solicitadas,4c4fac82
 REQUESTED_X,Solicitado {0},d71a2203
 REQUESTS_X,Solicitudes ({0}),b70edf58
 REQUIRED,Obligatorio,ede65856
-REQUIRED_FIELD,Campo obligatorio,4e1802b3
 REQUIRED_QUESTION_MARK,¿Es obligatorio?,d99ba5a7
 RESCHEDULE,Reprogramar,2bb033c0
 RESET,Restablecer,d51ffc01
@@ -2338,6 +2362,7 @@ SHOW_OBSERVATION_ON_MAP,Mostrar en el mapa,2c88d696
 SHOW_TITLE_BAR,Mostrar barra de título,95b1ccfb
 SHOWING_OBSERVATION_ON_MAP,Mostrando {0} en el mapa,3f167717
 SHRUB,Arbusto,af50871c
+SHRUB_SPECIES,Especies de arbustos,1bc4f9e9
 SHRUBS,Arbustos,377018f6
 SILVOPASTURE,Sistema selvopastoril,9d942e38
 SIMPLE_SITE,Terreno sencillo,760ab731
@@ -2427,6 +2452,7 @@ SOME_SUBSTRATA_ALREADY_HAVE_A_BASELINE,Algunos sustratos ya tienen una línea ba
 SOMETHING_WENT_WRONG,Algo no salió como se esperaba.,53066e12
 SOMETHING_WENT_WRONG_MESSAGE,"Si usted está teniendo problemas con Terraware, infórmenos sobre los mismos y los corregiremos.",c506e77d
 SOMETHING_WENT_WRONG_TITLE,Algo no salió como se esperaba...,bf2e66a4
+SOURCE_OBSERVATION,Observación fuente,c419c561
 SOURCING,Contratación,dc1a071d
 SOUTHEAST_CORNER_FIELD_LATITUDE,Latitud del campo en la esquina sureste,52ac9fd0
 SOUTHEAST_CORNER_FIELD_LONGITUDE,Longitud del campo en la esquina sureste,d652fece
@@ -2544,6 +2570,7 @@ STRATUM,Estrato,79b6bcfe
 STRATUM_BOUNDARIES,Límites del estrato,418d687a
 STRATUM_CURRENT,Estrato (actual),5ad69b38
 STRATUM_GEOMETRY_CHANGED,La geometría para {0} cambió el {1},9eec74cc
+STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Calculos-Nivel-Estrato,e48d7c67
 STRATUM_NAME_IN_USE,El nombre del estrato ya está en uso.,a4170ff3
 STRATUM_NAME_MAXIMUM_LENGTH,El nombre del estrato debe tener 15 caracteres o menos.,905761e0
 STRATUM_REQUIRED,Estrato *,d5093ac0
@@ -2838,6 +2865,8 @@ TREATMENT,Tratamiento,d92a8264
 TREATMENT_AFTER,Tratamiento (después),47efd418
 TREATMENT_BEFORE,Tratamiento (antes),311905d8
 TREE,Árbol,786d8845
+TREE_SPECIES,Especies de árboles,efecd7df
+TREES,Árboles,faea21ae
 TREES_AND_SHRUBS,Árboles y arbustos,28bb0333
 TREES_AND_SHRUBS_TABLE_INSTRUCTIONS,Haga clic en un valor de la tabla para editarlo.,68f6f90b
 TREES_PLANTED_DEFINITION,Total de plántulas retiradas para plantación en los sitios de plantación de este proyecto durante el período de informe. Los retiros deshechos no se cuentan.,86ce4a17
@@ -2935,6 +2964,7 @@ VALUE,Valor,b8e67ab1
 VALUE_CANT_EXCEED_100,El valor no puede sobrepasar 100%,e78b7737
 VALUE_CHANGED_FROM_TO,{0} cambió de {1} a {2},205532d3
 VALUE_WITH_ESTIMATE,{0} (~{1}),cb750b5e
+VARIABILITY_CV,Variabilidad (CV),34417237
 VARIABILITY_IS_HOW_MUCH_PLANT_DENSITY_DIFFERS_FROM_PLOT_TO_PLOT,"La variabilidad es cuánto difiere la densidad de plantas de una parcela a otra. Un estrato uniforme requiere menos parcelas que uno heterogéneo para alcanzar la misma precisión. Hasta que complete una observación, asumimos un 30%, que es típico en sitios plantados. Después de cada observación, medimos la variabilidad real de su estrato y podemos recomendar ajustar la cantidad de parcelas.",16920a23
 VARIABILITY_PERCENT,Variabilidad (%),61559f70
 VARIABLE_DETAILS,Detalles de las variables,48294b19
@@ -3043,6 +3073,7 @@ WHY_PLOT_COUNT_MATTERS,Por qué importa la cantidad de parcelas.,ac23062d
 WHY_VARIABILITY_MATTERS,Por qué importa la variabilidad.,7282c879
 WILD_IN_SITU,Silvestre (in situ),cf764f76
 WILD_IN_SITU_DESCRIPTION,Las plantas que crecen naturalmente en áreas silvestres y que no fueron sembradas por gente.,9b5b2102
+WITH_ONLY_X_PLOTS_MEASURED,"Con solo {0} parcelas medidas, esta observación no puede decirnos mucho sobre cuán variable es {1}.",7dec986a
 WITHDRAW,Retirar,3aeae714
 WITHDRAW_ACCESSION_AWAITING_CHECK_IN,Esta accesión no está disponible para retiro hasta que haya sido ingresada.,2f4b6d44
 WITHDRAW_ACCESSION_NO_QUANTITY,Esta accesión no está disponible para retiro porque no tiene cantidad.,168cc8bc
@@ -3105,6 +3136,10 @@ X_HA,{0} hectáreas,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha en la Superficie total de plantación,586af003
 X_HECTARES,{0} hectáreas,6f24cf52
 X_HECTARES_HA,{0} hectáreas (ha),e2af9d30
+X_IS_LESS_VARIABLE_AT_CURRENT_PRECISION,"Su última observación encontró que {0} es menos variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). Incluso en el extremo superior de ese rango, {4} parcelas cumplirían con su configuración de precisión actual, en lugar de {5}.",37bfb3fb
+X_IS_LESS_VARIABLE_THAN_WE_ASSUMED,"Su última observación encontró que {0} es menos variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). Incluso en el extremo superior de ese rango, {4} parcelas darían una precisión de {6}, en lugar de {5}.",b323362a
+X_IS_MORE_VARIABLE_AT_CURRENT_PRECISION,"Su última observación encontró que {0} es más variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). Con su configuración de precisión actual, probablemente se necesiten de {4} a {5} parcelas; nuestra mejor estimación es {6}, en lugar de {7}.",301bd753
+X_IS_MORE_VARIABLE_THAN_WE_ASSUMED,"Su última observación encontró que {0} es más variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). En {8}, probablemente se necesiten de {4} a {5} parcelas; nuestra mejor estimación es {6}, en lugar de {7}.",b36cc6c8
 X_LEFT,Quedan {0},d5d2cf6b
 X_OF_YEAR_CUMULATIVE_TARGET,{0} del objetivo acumulativo anual,6658988a
 X_OF_YEAR_TARGET,{0} del objetivo anual,c57dbf7a
@@ -3113,12 +3148,18 @@ X_OVERDUE_Y,{0} (vencido el {1}),11c7edeb
 X_PER_HA,{0}/ha,0fe29eac
 X_PLANTS,{0} plantas,8cb7c65d
 X_PLOT,{0} parcela,69151ad1
+X_PLOT_COUNT_RECOMMENDATION,{0} recomendación de cantidad de parcelas,348145e7
+X_PLOT_COUNT_RECOMMENDATIONS,{0} recomendaciones de cantidad de parcelas,06567e4f
+X_PLOT_SETTINGS_CHANGED,Configuración de parcela {0} cambiada,ea97fba3
 X_PLOTS,{0} parcelas,af2dd663
+X_PRECISION_CHANGED_FROM_TO,Precisión de {0} cambiada de {1} a {2},2cf7ce37
+X_PRECISION_SET_TO,Precisión de {0} establecida en {1},4d8391d3
 X_REQUESTED,{0} solicitados,e7603259
 X_SCHEDULED_Y,{0} (programado para el {1}),ee2e9f83
 X_SPECIES,{0} especies,42e62955
 X_SPECIES_Y_PLANTS,"{0} especies, {1} plantas",81dea858
 X_STILL_IN_THIS_STAGE,{0} aún en esta etapa,6e034985
+X_STRATA_WERE_UPDATED,Se actualizaron {0} estratos,cf7aede4
 X_TARGET,Meta {0},d8170b6e
 X_THIS_QUARTER,{0} este trimestre,6391f6a0
 X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS,Se asignarán {0} a las áreas seleccionadas.,cc3acd77

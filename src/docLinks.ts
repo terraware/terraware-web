@@ -3,6 +3,7 @@ import { SupportedLocaleId } from 'src/strings/locales';
 
 export type DocType =
   | 'ad_hoc_plots'
+  | 'assigned_plot_settings'
   | 'cookie_policy'
   | 'planting_site_create_boundary_instructions_video'
   | 'planting_site_create_exclusions_boundary_instructions_video'
@@ -18,9 +19,13 @@ export type DocType =
 
 type DocLink = Record<DocType, string>;
 
+const ASSIGNED_PLOT_SETTINGS_URL =
+  'https://knowledge.terraformation.com/hc/en-us/articles/56519916082964-Assigned-Plot-Settings';
+
 const DOC_LINKS: Record<SupportedLocaleId, DocLink> = {
   en: {
     ad_hoc_plots: 'https://knowledge.terraformation.com/hc/en-us/articles/36389038050708-Ad-Hoc-Plot-Observations',
+    assigned_plot_settings: ASSIGNED_PLOT_SETTINGS_URL,
     cookie_policy: 'https://www.terraformation.com/cookie-policy',
     planting_site_create_boundary_instructions_video:
       'https://player.vimeo.com/video/911493236?h=b8b5555693&amp;badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479',
@@ -42,6 +47,7 @@ const DOC_LINKS: Record<SupportedLocaleId, DocLink> = {
   },
   es: {
     ad_hoc_plots: 'https://knowledge.terraformation.com/hc/en-us/articles/36389038050708-Ad-Hoc-Plot-Observations',
+    assigned_plot_settings: ASSIGNED_PLOT_SETTINGS_URL,
     cookie_policy: 'https://www.terraformation.com/cookie-policy',
     planting_site_create_boundary_instructions_video:
       'https://player.vimeo.com/video/911493236?h=b8b5555693&amp;badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479',
@@ -63,6 +69,7 @@ const DOC_LINKS: Record<SupportedLocaleId, DocLink> = {
   },
   fr: {
     ad_hoc_plots: 'https://knowledge.terraformation.com/hc/en-us/articles/36389038050708-Ad-Hoc-Plot-Observations',
+    assigned_plot_settings: ASSIGNED_PLOT_SETTINGS_URL,
     cookie_policy: 'https://www.terraformation.com/cookie-policy',
     planting_site_create_boundary_instructions_video:
       'https://player.vimeo.com/video/911493236?h=b8b5555693&amp;badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479',

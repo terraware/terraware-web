@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Grid, Typography, useTheme } from '@mui/material';
-import { Textfield } from '@terraware/web-components';
 
 import useBoolean from 'src/hooks/useBoolean';
 import { useLocalization } from 'src/providers';
@@ -11,8 +10,7 @@ import useSnackbar from 'src/utils/useSnackbar';
 
 import EditableReportBox from './EditableReportBox';
 import { ReportBoxProps } from './ReportBox';
-
-const textAreaStyles = { textarea: { height: '120px' } };
+import ReportTextField from './ReportTextField';
 
 const COLLAPSED_MAX_HEIGHT = 120;
 
@@ -99,17 +97,12 @@ const HighlightsBox = (props: ReportBoxProps) => {
             {strings.NO_HIGHLIGHTS_ADDED}
           </Typography>
         ) : (
-          <Textfield
-            type='textarea'
-            value={highlights}
-            id={'highlights'}
-            label={''}
-            display={!isEditing}
-            styles={textAreaStyles}
+          <ReportTextField
+            editing={isEditing}
+            id='highlights'
             onChange={setHighlightsCallback}
-            preserveNewlines
-            markdown
-            truncateConfig={isEditing || printMode ? undefined : truncateConfig}
+            truncateConfig={printMode ? undefined : truncateConfig}
+            value={highlights}
           />
         )}
       </Grid>
