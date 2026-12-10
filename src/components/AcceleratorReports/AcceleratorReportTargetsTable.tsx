@@ -8,6 +8,7 @@ import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorR
 import EditableTable from 'src/components/common/EditableTable';
 import { useFeatureEnabled } from 'src/features';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
+import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization, useOrganization, useUser } from 'src/providers';
 import { useParticipantData } from 'src/providers/Participant/ParticipantContext';
 import {
@@ -67,6 +68,8 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const snackbar = useSnackbar();
+  const { yearByYear } = useReportTargetPlanning(projectId);
+  const currentYear = new Date().getUTCFullYear();
 
   const [getReportsYears, getReportsYearsResponse] = useLazyGetAcceleratorReportYearsQuery();
   const [listProjectIndicators, listProjectIndicatorsResponse] = useLazyListProjectSpecificIndicatorsQuery();
@@ -95,6 +98,9 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
   const years = getReportsYearsResponse.data?.years;
 
   const yearRange = useMemo(() => {
+    if (yearByYear) {
+      return [currentYear - 1, currentYear, currentYear + 1];
+    }
     if (years) {
       const endYear = years.endYear;
       const startYear = years.startYear;
@@ -102,7 +108,7 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
     } else {
       return [];
     }
-  }, [years]);
+  }, [currentYear, yearByYear, years]);
 
   const projectIndicators = useMemo(
     () => listProjectIndicatorsResponse.data?.indicators ?? [],
@@ -491,7 +497,8 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
 
     const yearColumns: EditableTableColumn<RowIndicator>[] = yearRange.map((year) => ({
       id: `year${year}`,
-      header: year.toString(),
+      header:
+        yearByYear && year === currentYear ? strings.formatString(strings.X_CURRENT, year).toString() : year.toString(),
       accessorKey: `year${year}` as keyof RowIndicator,
       enableEditing: isAllowedUpdateReportsTargets,
       Cell: NumericCell,
@@ -541,10 +548,12 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
       },
     ];
 
-    return [...baseColumns, ...yearColumns, ...lastColumns];
+    return [...baseColumns, ...yearColumns, ...(yearByYear ? [] : lastColumns)];
   }, [
     strings,
     yearRange,
+    yearByYear,
+    currentYear,
     isAllowedUpdateReportsTargets,
     onSaveYearTarget,
     onSaveBaseline,
@@ -554,11 +563,7 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
     NumericCell,
   ]);
 
-  const columnOrder = useMemo(() => {
-    const yearIds = yearRange.map((year) => `year${year}`);
-    const metaColumns = ['category', 'indicatorLevel', 'cumulativeOrLevel', 'notes'];
-    return ['name', 'baseline', ...yearIds, ...metaColumns, 'endOfProjectTarget'];
-  }, [yearRange]);
+  const columnOrder = useMemo(() => tableColumns.map(({ id }) => id!), [tableColumns]);
 
   return (
     <>
@@ -600,7 +605,7 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
           initialState: {
             columnPinning: {
               left: ['name'],
-              right: ['endOfProjectTarget'],
+              right: yearByYear ? [] : ['endOfProjectTarget'],
             },
           },
         }}

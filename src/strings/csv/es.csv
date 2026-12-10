@@ -3136,6 +3136,7 @@ X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} solo puede acomodar {1} de {2} parcelas, por lo
 X_COLON_Y,{0}: {1},25d9c81c
 X_COMPLETED_Y,{0} (completado el {1}),801c7a02
 X_CUMULATIVE_TARGET,Meta acumulada {0},25c175af
+X_CURRENT,{0} (actual),661d4a95
 X_DAY,{0} día,f85a4e0a
 X_DAYS,{0} días,bec81ab4
 X_HA,{0} hectáreas,8f68781b

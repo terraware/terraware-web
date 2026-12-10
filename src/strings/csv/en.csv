@@ -3136,6 +3136,7 @@ X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} can only fit {1} of {2} plots, so only {1} will
 X_COLON_Y,{0}: {1},Joins a label and a value with a colon
 X_COMPLETED_Y,{0} (completed {1}),{0} is a substratum name and {1} is a date
 X_CUMULATIVE_TARGET,{0} Cumulative Target,{0} is the year of the indicator
+X_CURRENT,{0} (current),
 X_DAY,{0} day,
 X_DAYS,{0} days,
 X_HA,{0} ha,
