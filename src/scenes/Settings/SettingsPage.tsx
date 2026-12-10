@@ -9,9 +9,11 @@ import Page from 'src/components/Page';
 import OptionsMenu from 'src/components/common/OptionsMenu';
 import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
 import TitleDescription from 'src/components/common/TitleDescription';
+import { useFeatureEnabled } from 'src/features';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization, useUser, useUserFundingEntity } from 'src/providers';
+import AccountSecurityPage from 'src/scenes/MyAccountRouter/AccountSecurityPage';
 import MyAccountForm from 'src/scenes/MyAccountRouter/MyAccountForm';
 import useStickyTabs from 'src/utils/useStickyTabs';
 
@@ -22,6 +24,7 @@ const SettingsPage = () => {
   const { user, reloadUser } = useUser();
   const { userFundingEntity } = useUserFundingEntity();
   const { isMobile } = useDeviceInfo();
+  const accountSecurityEnabled = useFeatureEnabled('Account Security');
 
   const contentRef = useRef(null);
   const [isEditingAccount, setIsEditingAccount] = useState(false);
@@ -58,6 +61,9 @@ const SettingsPage = () => {
           />
         ),
       },
+      ...(accountSecurityEnabled
+        ? [{ id: 'security', label: strings.SECURITY, children: <AccountSecurityPage /> }]
+        : []),
       ...(userFundingEntity?.id
         ? [
             {
@@ -72,7 +78,9 @@ const SettingsPage = () => {
     activeLocale,
     user,
     strings.MY_ACCOUNT,
+    strings.SECURITY,
     strings.USER_ACCESS,
+    accountSecurityEnabled,
     isEditingAccount,
     isDeleteModalOpen,
     onTabsDeleteCancel,
