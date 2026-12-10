@@ -2568,6 +2568,7 @@ STRATUM,Estrato,79b6bcfe
 STRATUM_BOUNDARIES,Límites del estrato,418d687a
 STRATUM_CURRENT,Estrato (actual),5ad69b38
 STRATUM_GEOMETRY_CHANGED,La geometría para {0} cambió el {1},9eec74cc
+STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Calculos-Nivel-Estrato,e48d7c67
 STRATUM_NAME_IN_USE,El nombre del estrato ya está en uso.,a4170ff3
 STRATUM_NAME_MAXIMUM_LENGTH,El nombre del estrato debe tener 15 caracteres o menos.,905761e0
 STRATUM_REQUIRED,Estrato *,d5093ac0

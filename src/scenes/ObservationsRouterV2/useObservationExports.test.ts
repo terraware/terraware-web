@@ -2,7 +2,7 @@ import { rstest } from '@rstest/core';
 import { renderHook } from '@testing-library/react';
 
 import { AdHocObservationResults } from 'src/types/Observations';
-import downloadZipFile from 'src/utils/downloadZipFile';
+import downloadZipFile, { downloadBlob } from 'src/utils/downloadZipFile';
 
 import useObservationExports from './useObservationExports';
 
@@ -27,6 +27,7 @@ rstest.mock('src/providers', () => ({
       BIOMASS_MONITORING: 'Biomass Monitoring',
       PLOT: 'Plot',
       SPECIES_CLASSIFICATION: 'Species',
+      STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX: 'Stratum-Level-Calculations',
       TREES_AND_SHRUBS: 'Trees',
     },
   }),
@@ -52,9 +53,13 @@ rstest.mock('src/queries/exports/observations', () => ({
   useLazyExportBiomassObservationsCsvQuery: () => [rstest.fn()],
   useLazyExportObservationGpxQuery: () => [rstest.fn()],
 }));
-rstest.mock('src/utils/csv', () => ({ makeCsv: mocks.makeCsv, downloadCsv: mocks.downloadCsv }));
+rstest.mock('src/utils/csv', () => ({
+  makeCsv: mocks.makeCsv,
+  downloadCsv: mocks.downloadCsv,
+  escapeCsvFormula: (value: unknown) => value,
+}));
 
-rstest.mock('src/utils/downloadZipFile', () => ({ default: rstest.fn() }));
+rstest.mock('src/utils/downloadZipFile', () => ({ default: rstest.fn(), downloadBlob: rstest.fn() }));
 
 rstest.mock('./exportAdHocObservations', () => ({ makeAdHocObservationsCsv: mocks.monitoringCsv }));
 
@@ -69,6 +74,19 @@ beforeEach(() => {
   mocks.plots.mockImplementation((ids: number[]) => ({ unwrap: () => Promise.resolve(`plot ${ids.join(',')}`) }));
   mocks.species.mockImplementation((ids: number[]) => ({ unwrap: () => Promise.resolve(`species ${ids.join(',')}`) }));
   mocks.trees.mockImplementation((ids: number[]) => ({ unwrap: () => Promise.resolve(`trees ${ids.join(',')}`) }));
+});
+
+describe('downloadStratumCalculationsCsv', () => {
+  test('downloads the CSV as it was built, so its UTF-8 marker survives', async () => {
+    const built = new Blob(['\ufeffStratum\n']);
+    mocks.makeCsv.mockReturnValue(built);
+    const { result } = renderHook(useObservationExports);
+
+    await result.current.downloadStratumCalculationsCsv(42, [{ stratumName: 'Upper Slope' }]);
+
+    expect(mocks.downloadCsv).not.toHaveBeenCalled();
+    expect(downloadBlob).toHaveBeenCalledWith('Site-2026-09-01-Stratum-Level-Calculations.csv', built);
+  });
 });
 
 describe('downloadBiomassObservationDetails', () => {

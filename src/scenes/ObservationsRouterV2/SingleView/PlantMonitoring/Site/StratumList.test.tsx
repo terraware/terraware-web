@@ -63,6 +63,8 @@ const renderStrata = (strata: ObservationStratumResultsPayload[], isBiomass: boo
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
+  // Reached by the toolbar's export action.
+  mockGet('/api/v1/species', { species: [] });
 
   return renderWithProviders(<StratumList isBiomass={isBiomass} />, {
     path: APP_PATHS.OBSERVATION_DETAILS_V2,
@@ -149,6 +151,20 @@ describe('StratumList', () => {
     }
   });
 
+  it('offers an export of the calculations, and only for a biomass observation', async () => {
+    renderStrata([buildStratumResults('Upper Slope')], true);
+
+    await screen.findByRole('cell', { name: 'Upper Slope' });
+    expect(screen.getByLabelText(strings.EXPORT)).toBeEnabled();
+  });
+
+  it('disables the export when the table has no rows', async () => {
+    renderStrata([], true);
+
+    await screen.findByRole('table');
+    expect(screen.getByLabelText(strings.EXPORT)).toBeDisabled();
+  });
+
   it('shows plant monitoring columns instead of the biomass ones', async () => {
     renderStrata([{ ...buildStratumResults('Upper Slope'), observedDensity: 1200, survivalRate: 80 }], false);
 
@@ -160,5 +176,6 @@ describe('StratumList', () => {
 
     expect(cellUnder(table, /Upper Slope/, strings.PLANT_DENSITY)).toBe('1200');
     expect(cellUnder(table, /Upper Slope/, strings.SURVIVAL_RATE)).toBe('80%');
+    expect(screen.queryByLabelText(strings.EXPORT)).not.toBeInTheDocument();
   });
 });

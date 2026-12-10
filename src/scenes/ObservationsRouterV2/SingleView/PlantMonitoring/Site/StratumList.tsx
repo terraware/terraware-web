@@ -1,8 +1,8 @@
 import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
-import { useTheme } from '@mui/material';
-import { EditableTableColumn } from '@terraware/web-components';
+import { IconButton, Tooltip, useTheme } from '@mui/material';
+import { EditableTableColumn, Icon } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 import { MRT_Cell } from 'material-react-table';
 
@@ -17,6 +17,7 @@ import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers/hooks';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
 import useBiomassStatsColumns, { BiomassStatsFields } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import useObservationExports from 'src/scenes/ObservationsRouterV2/useObservationExports';
 import { TABLES } from 'src/types/Tables';
 import { getBiomassStratumTotals, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
@@ -45,6 +46,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const biomassStatsColumns = useBiomassStatsColumns<StratumRow>({ includePlotsObserved: true });
+  const { downloadStratumCalculationsCsv } = useObservationExports();
   const defaultTimeZone = useDefaultTimeZone().get().id;
   const params = useParams<{ observationId: string }>();
   const observationId = Number(params.observationId);
@@ -217,6 +219,23 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
           showColumnsButton
           showDensityButton
           showFullScreenButton
+          leadingActions={
+            isBiomass && (
+              <Tooltip title={strings.EXPORT}>
+                <IconButton
+                  disabled={context.table.getFilteredRowModel().rows.length === 0}
+                  onClick={() =>
+                    void downloadStratumCalculationsCsv(
+                      observationId,
+                      context.table.getFilteredRowModel().rows.map((row) => row.original)
+                    )
+                  }
+                >
+                  <Icon name='iconExport' size='medium' />
+                </IconButton>
+              </Tooltip>
+            )
+          }
         />
       )}
       renderTopToolbarCustomActions={({ table }) => (

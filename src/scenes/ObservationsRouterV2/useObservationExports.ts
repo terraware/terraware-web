@@ -19,9 +19,10 @@ import { AdHocObservationResults, getPlotStatus } from 'src/types/Observations';
 import { MultiPolygon } from 'src/types/Tracking';
 import { downloadCsv, makeCsv } from 'src/utils/csv';
 import { getShortDate } from 'src/utils/dateFormatter';
-import downloadZipFile from 'src/utils/downloadZipFile';
+import downloadZipFile, { downloadBlob } from 'src/utils/downloadZipFile';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
+import { StratumCalculationsRow, makeStratumCalculationsCsv } from './biomassCalculationsCsv';
 import { makeAdHocObservationsCsv } from './exportAdHocObservations';
 
 const useObservationExports = () => {
@@ -475,6 +476,40 @@ const useObservationExports = () => {
     [scientificNamesById, strings]
   );
 
+  /** `[Planting site name]-[Observation date]`, which every observation export file starts with. */
+  const getFileNamePrefix = useCallback(
+    async (observationId: number) => {
+      const results = await getObservationResults({ observationId, depth: 'Plant' }, true).unwrap();
+      const observationResults = results.observation;
+      const siteResults = await getPlantingSite(
+        { id: observationResults.plantingSiteId, includeZones: false },
+        true
+      ).unwrap();
+      const site = siteResults.site;
+
+      const completedDate = observationResults.completedTime
+        ? getDateDisplayValue(
+            observationResults.completedTime,
+            site.timeZone ?? selectedOrganization?.timeZone ?? defaultTimeZone
+          )
+        : undefined;
+
+      return `${site.name}-${completedDate ?? observationResults.startDate}`;
+    },
+    [defaultTimeZone, getObservationResults, getPlantingSite, selectedOrganization?.timeZone]
+  );
+
+  const downloadStratumCalculationsCsv = useCallback(
+    async (observationId: number, rows: StratumCalculationsRow[]) => {
+      const prefix = await getFileNamePrefix(observationId);
+      const fileName = `${prefix}-${strings.STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`;
+      // The blob goes out as it was built: reading it as text would drop the byte order mark that
+      // tells Excel the file is UTF-8.
+      downloadBlob(`${sanitize(fileName)}.csv`, makeStratumCalculationsCsv(rows, strings));
+    },
+    [getFileNamePrefix, strings]
+  );
+
   const downloadObservationResults = useCallback(
     async (observationId: number) => {
       const results = await getObservationResults({ observationId, depth: 'Plant' }, true).unwrap();
@@ -736,6 +771,7 @@ const useObservationExports = () => {
     downloadObservationCsv,
     downloadObservationGpx,
     downloadBiomassObservationDetails,
+    downloadStratumCalculationsCsv,
   };
 };
 

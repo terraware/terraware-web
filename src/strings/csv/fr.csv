@@ -2567,6 +2567,7 @@ STRATUM,Strate,79b6bcfe
 STRATUM_BOUNDARIES,Limites de la strate,418d687a
 STRATUM_CURRENT,Strate (actuelle),5ad69b38
 STRATUM_GEOMETRY_CHANGED,La géométrie de {0} a changé sur {1},9eec74cc
+STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Calculs-par-strate,e48d7c67
 STRATUM_NAME_IN_USE,Ce nom de strate est déjà utilisé.,a4170ff3
 STRATUM_NAME_MAXIMUM_LENGTH,Le nom de la strate doit comporter 15 caractères ou moins.,905761e0
 STRATUM_REQUIRED,Strate *,d5093ac0
