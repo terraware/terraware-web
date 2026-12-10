@@ -82,7 +82,6 @@ test.describe('Seedlings Dashboard', () => {
             activeGrowthQuantity: 0,
             hardeningOffQuantity: 0,
             readyQuantity: 0,
-            notReadyQuantity: 0,
             totalDead: 0,
             totalWithdrawn: 0,
           },
