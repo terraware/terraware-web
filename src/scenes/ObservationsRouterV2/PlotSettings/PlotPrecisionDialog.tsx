@@ -4,6 +4,7 @@ import { Box, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-components';
 
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload } from 'src/queries/generated/plantingSites';
 import {
@@ -74,6 +75,7 @@ const PlotPrecisionDialog = ({
   onSelect,
 }: Props) => {
   const { activeLocale, strings } = useLocalization();
+  const markSubmitted = useTrackModalAbandonment('plot_settings', true);
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = {
@@ -220,11 +222,13 @@ const PlotPrecisionDialog = ({
     : undefined;
   const applyOption = useCallback(() => {
     if (presetSelected) {
+      markSubmitted();
       onSelect({ setting: { mode: 'Precision Level', plotPrecisionLevel: selectedOption }, plotCount });
     } else if (liveSetting) {
+      markSubmitted();
       onSelect({ setting: liveSetting, plotCount });
     }
-  }, [liveSetting, onSelect, plotCount, presetSelected, selectedOption]);
+  }, [liveSetting, markSubmitted, onSelect, plotCount, presetSelected, selectedOption]);
   const name = settings.strata.find((stratum) => stratum.stratumId === stratumId)?.name ?? siteName;
   const title = strings.formatString(strings.SET_PRECISION_FOR, name).toString();
   const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
