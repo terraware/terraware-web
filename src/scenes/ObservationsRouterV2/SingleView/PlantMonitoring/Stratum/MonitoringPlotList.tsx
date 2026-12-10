@@ -1,8 +1,8 @@
 import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
-import { Typography, useTheme } from '@mui/material';
-import { EditableTableColumn } from '@terraware/web-components';
+import { IconButton, Tooltip, Typography, useTheme } from '@mui/material';
+import { EditableTableColumn, Icon } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 import { MRT_Cell, MRT_ColumnFiltersState } from 'material-react-table';
 
@@ -19,6 +19,16 @@ import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers/hooks';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
 import { useReassignPlotModal } from 'src/scenes/ObservationsRouterV2/Reassign';
+import useBiomassStatsColumns, {
+  BIOMASS_STATS_COLUMN_IDS,
+  BiomassStatsFields,
+} from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import {
+  useObservationCalculationsContext,
+  useTrackCalculationsExported,
+  useTrackCalculationsViewed,
+} from 'src/scenes/ObservationsRouterV2/observationCalculationsAnalytics';
+import useObservationExports from 'src/scenes/ObservationsRouterV2/useObservationExports';
 import { ObservationState, getPlotStatus } from 'src/types/Observations';
 import { TABLES } from 'src/types/Tables';
 import { getBiomassPlotTotals, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
@@ -35,11 +45,12 @@ const removeEmptyRanges = removeEmptyRangeFilters(
   'monitoringPlotNumber',
   'totalLive',
   'totalPlants',
-  'totalSpecies'
+  'totalSpecies',
+  ...BIOMASS_STATS_COLUMN_IDS
 );
 const normalizeColumnFilters = (filters: MRT_ColumnFiltersState) => removeEmptyRanges(normalizeDateBounds(filters));
 
-type MonitoringPlotRow = {
+type MonitoringPlotRow = BiomassStatsFields & {
   observationId: number;
   observationState: ObservationState;
   monitoringPlotId: number;
@@ -89,6 +100,8 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
   const theme = useTheme();
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
+  const biomassStatsColumns = useBiomassStatsColumns<MonitoringPlotRow>();
+  const { downloadPlotCalculationsCsv } = useObservationExports();
   const defaultTimeZone = useDefaultTimeZone().get().id;
   const params = useParams<{ observationId: string; stratumName: string }>();
   const observationId = Number(params.observationId);
@@ -144,6 +157,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
                 totalSpecies: plot.totalSpecies,
               };
           return {
+            ...plot.biomassStats,
             observationId,
             observationState: observationResult.state,
             monitoringPlotId: plot.monitoringPlotId,
@@ -169,6 +183,25 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
   }, [isBiomass, observationId, observationResult, stratumResult, strings]);
 
   const hasSmallPlots = useMemo(() => rows.some((row) => row.sizeMeters === 25), [rows]);
+
+  const analytics = useObservationCalculationsContext('monitoring_plots', isBiomass ? observationResult : undefined);
+  useTrackCalculationsViewed(analytics, rows.length > 0);
+  const trackExported = useTrackCalculationsExported(analytics);
+
+  const onExport = useCallback(
+    async (exportedRows: MonitoringPlotRow[]) => {
+      await downloadPlotCalculationsCsv(
+        observationId,
+        exportedRows.map((row) => ({
+          ...row,
+          dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, timeZone) : undefined,
+          plotType: row.isPermanent === true ? strings.PERMANENT : strings.TEMPORARY,
+        }))
+      );
+      trackExported(exportedRows.length);
+    },
+    [downloadPlotCalculationsCsv, observationId, strings, timeZone, trackExported]
+  );
 
   const PlotNumberCell = useCallback(({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => {
     const row = cell.row.original;
@@ -231,8 +264,8 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
   const uniqueStatuses = useMemo(() => Array.from(new Set(rows.map((r) => r.status).filter(Boolean))).sort(), [rows]);
 
   const columns = useMemo<EditableTableColumn<MonitoringPlotRow>[]>(() => {
-    const plantColumns: EditableTableColumn<MonitoringPlotRow>[] = isBiomass
-      ? []
+    const typeColumns: EditableTableColumn<MonitoringPlotRow>[] = isBiomass
+      ? biomassStatsColumns
       : [
           {
             id: 'plantingDensity',
@@ -320,7 +353,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
         filterVariant: 'range',
         Cell: NumberCell,
       },
-      ...plantColumns,
+      ...typeColumns,
     ];
 
     if (replaceObservationPlotEnabled) {
@@ -341,6 +374,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
 
     return defaultColumns;
   }, [
+    biomassStatsColumns,
     isBiomass,
     strings,
     uniqueStatuses,
@@ -380,6 +414,18 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
             showColumnsButton
             showDensityButton
             showFullScreenButton
+            leadingActions={
+              isBiomass && (
+                <Tooltip title={strings.EXPORT}>
+                  <IconButton
+                    disabled={context.table.getFilteredRowModel().rows.length === 0}
+                    onClick={() => void onExport(context.table.getFilteredRowModel().rows.map((row) => row.original))}
+                  >
+                    <Icon name='iconExport' size='medium' />
+                  </IconButton>
+                </Tooltip>
+              )
+            }
           />
         )}
         renderTopToolbarCustomActions={({ table }) => (

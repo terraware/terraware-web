@@ -1,3 +1,5 @@
+import { parseLocalizedNumber } from 'src/utils/useNumberFormatter';
+
 /**
  * Returns a date-range filter function for use with EditableTable columns.
  *
@@ -47,6 +49,50 @@ const makeDateRangeFilterFn =
   };
 
 /**
+ * Numeric range column filter that leaves out rows with no value.
+ *
+ * Material React Table's inclusive range filter compares a missing value as an empty string, which
+ * sorts below any maximum, so a maximum-only filter keeps every row the column has no number for.
+ *
+ * The limits are text the user typed, read in the locale the cells are written in so a decimal
+ * comma means what it looks like, and the row's value is read with the column's own value function
+ * so what is compared is what the cell shows. A limit that is not a number at all matches nothing, rather than
+ * quietly dropping the constraint and showing rows that are outside it.
+ */
+const EMPTY_BOUND = 'empty';
+const INVALID_BOUND = 'invalid';
+
+const makeNumberRangeFilterFn =
+  <T>(locale: string | undefined, readValue: (row: T) => number | undefined) =>
+  (row: T, _columnId: string, filterValue: unknown[]): boolean => {
+    const bound = (limit: unknown) => {
+      if (limit === null || limit === undefined || (typeof limit === 'string' && limit.trim() === '')) {
+        return EMPTY_BOUND;
+      }
+      return parseLocalizedNumber(limit, locale) ?? INVALID_BOUND;
+    };
+
+    const min = bound(filterValue?.[0]);
+    const max = bound(filterValue?.[1]);
+    if (min === INVALID_BOUND || max === INVALID_BOUND) {
+      return false;
+    }
+    if (min === EMPTY_BOUND && max === EMPTY_BOUND) {
+      return true;
+    }
+
+    // Both tables read the record itself, so a value the cells round is compared the same way in
+    // each of them. MRT wraps the row; V2 passes the record.
+    const original = ((row as { original?: T }).original ?? row) as T;
+    const value = readValue(original);
+    if (typeof value !== 'number' || Number.isNaN(value)) {
+      return false;
+    }
+
+    return (min === EMPTY_BOUND || value >= min) && (max === EMPTY_BOUND || value <= max);
+  };
+
+/**
  * Multi-select column filter that matches the cell value exactly.
  *
  */
@@ -62,4 +108,4 @@ const exactMultiSelectFilterFn = <T>(row: T, columnId: string, filterValue: unkn
   return filterValue.some((value) => String(value) === rowValue);
 };
 
-export { exactMultiSelectFilterFn, makeDateRangeFilterFn };
+export { exactMultiSelectFilterFn, makeDateRangeFilterFn, makeNumberRangeFilterFn };

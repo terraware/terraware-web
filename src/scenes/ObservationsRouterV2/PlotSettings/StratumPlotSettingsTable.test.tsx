@@ -5,7 +5,7 @@ import { screen, within } from '@testing-library/react';
 
 import { APP_PATHS } from 'src/constants';
 import strings from 'src/strings';
-import { buildOrganization, buildPlantingSite, mockGet, renderWithProviders } from 'src/test-utils';
+import { buildOrganization, buildPlantingSite, mockGet, mockPost, renderWithProviders } from 'src/test-utils';
 
 import PlotSettingsView from './PlotSettingsView';
 
@@ -31,6 +31,7 @@ it('shows only plant monitoring precision and total plots, and dashes when that 
     numPermanentPlots: 52,
   };
   mockGet(siteUrl, { site: buildPlantingSite({ id: 7 }) });
+  mockPost('/api/v1/events/list', { events: [] });
   mockGet(`${siteUrl}/plotSettings`, {
     defaultPlotPrecisionLevel: 'Medium',
     strata: [

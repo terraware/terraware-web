@@ -243,7 +243,6 @@ const WithdrawFromBatchesModal = ({
           batchWithdrawals: entries.map((e) => ({
             batchId: e.batchId,
             readyQuantityWithdrawn: e.quantity,
-            notReadyQuantityWithdrawn: 0,
             germinatingQuantityWithdrawn: 0,
             activeGrowthQuantityWithdrawn: 0,
           })),

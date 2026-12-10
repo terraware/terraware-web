@@ -5,6 +5,7 @@ import { Box, Grid, Typography, useTheme } from '@mui/material';
 import {
   Badge,
   Button,
+  Checkbox,
   EditableTableCellContext,
   EditableTableColumn,
   IconTooltip,
@@ -32,6 +33,7 @@ import {
   useListProjectCommonIndicatorsQuery,
   useListProjectSpecificIndicatorsQuery,
 } from 'src/queries/generated/indicators';
+import { useGetProjectQuery } from 'src/queries/generated/projects';
 import { useLazyListRequestTypesQuery } from 'src/queries/generated/support';
 import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 import { getSupportRequestSubpath } from 'src/types/Support';
@@ -116,6 +118,7 @@ export default function ReportsSettings({
   const projectId = participantProjectId ?? Number(pathParams.projectId);
   const trackEvent = useTrackEvent();
   const analytics = useReportEventContext(projectId, isParticipant);
+  const { currentData: requestProject } = useGetProjectQuery(projectId, { skip: !canAskForIndicators });
   const viewedProject = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (analytics.org_id !== undefined && viewedProject.current !== projectId) {
@@ -252,6 +255,20 @@ export default function ReportsSettings({
 
     return [...autoRows, ...commonRows, ...projectRows];
   }, [projectIndicators, commonIndicators, autoCalculatedIndicators, autoCalculatedDefinition, strings.TW_DATA]);
+
+  const canHideInactiveIndicators = useFeatureEnabled('Reporting Usability Improvements');
+
+  const [showInactiveIndicators, setShowInactiveIndicators] = useState(true);
+
+  const hasInactiveIndicators = useMemo(() => allIndicatorRows.some((row) => !row.active), [allIndicatorRows]);
+
+  const indicatorRows = useMemo(
+    () =>
+      showInactiveIndicators || !canHideInactiveIndicators
+        ? allIndicatorRows
+        : allIndicatorRows.filter((row) => row.active),
+    [allIndicatorRows, canHideInactiveIndicators, showInactiveIndicators]
+  );
 
   const onClickIndicatorRow = useCallback(
     (row: IndicatorRow) => {
@@ -590,11 +607,22 @@ export default function ReportsSettings({
             <Button icon='plus' label={strings.ADD_INDICATOR} onClick={openAddIndicatorModal} priority='secondary' />
           </Box>
         )}
+        {canHideInactiveIndicators && hasInactiveIndicators && (
+          <Box marginBottom={theme.spacing(2)}>
+            <Checkbox
+              id='showInactiveIndicators'
+              label={strings.SHOW_INACTIVE_INDICATORS}
+              name='showInactiveIndicators'
+              onChange={setShowInactiveIndicators}
+              value={showInactiveIndicators}
+            />
+          </Box>
+        )}
         <EditableTable
           supportsV2
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
           columns={visibleIndicatorColumns}
-          data={allIndicatorRows}
+          data={indicatorRows}
           enableEditing={false}
           enableSorting={true}
           enableGlobalFilter={true}
@@ -636,6 +664,19 @@ export default function ReportsSettings({
           <Box display='flex' justifyContent='flex-end' marginTop={theme.spacing(2)}>
             <Link
               target='_blank'
+              onClick={() =>
+                trackEvent(MIXPANEL_EVENTS.AUTO_CALCULATED_INDICATOR_REQUEST_CLICKED, {
+                  project_id: analytics.project_id,
+                  org_id: analytics.org_id,
+                  user_id: analytics.user_id,
+                  user_role: analytics.user_role,
+                  partner_status: requestProject?.project
+                    ? isReportingPartner(requestProject.project.phase)
+                      ? 'partner'
+                      : 'non_partner'
+                    : undefined,
+                })
+              }
               to={APP_PATHS.HELP_SUPPORT_FORM.replace(':requestType', getSupportRequestSubpath('Feature Request'))}
             >
               {strings.REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR}
