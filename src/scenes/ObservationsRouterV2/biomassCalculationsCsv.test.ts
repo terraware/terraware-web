@@ -1,7 +1,15 @@
+import JSZip from 'jszip';
+
 import { ObservationResultsPayload } from 'src/queries/generated/observations';
 import strings from 'src/strings';
+import { createZipFile } from 'src/utils/downloadZipFile';
 
-import { getStratumCalculationsRows, makeStratumCalculationsCsv } from './biomassCalculationsCsv';
+import {
+  getPlotCalculationsRows,
+  getStratumCalculationsRows,
+  makePlotCalculationsCsv,
+  makeStratumCalculationsCsv,
+} from './biomassCalculationsCsv';
 
 const observationWithStrata = (strata: ObservationResultsPayload['strata']): ObservationResultsPayload => ({
   isAdHoc: false,
@@ -98,5 +106,128 @@ describe('makeStratumCalculationsCsv', () => {
     const text = await csvText([{ stratumName: '=HYPERLINK("evil")' }]);
 
     expect(text).toContain("'=HYPERLINK");
+  });
+});
+
+const stratumWithPlot = (name: string, plot: Record<string, unknown>) =>
+  ({
+    areaHa: 10,
+    name,
+    pending: false,
+    species: [],
+    substrata: [{ name: `${name} substratum`, monitoringPlots: [plot], species: [] }],
+  }) as unknown as ObservationResultsPayload['strata'][number];
+
+describe('getPlotCalculationsRows', () => {
+  it('flattens every plot of the observation and labels it the way the table does', () => {
+    const rows = getPlotCalculationsRows(
+      observationWithStrata([
+        stratumWithPlot('Upper Slope', {
+          monitoringPlotNumber: 12,
+          completedTime: '2026-04-15T00:00:00Z',
+          status: 'Completed',
+          isPermanent: true,
+          species: [],
+          biomassStats: { numTrees: 42 },
+        }),
+      ]),
+      strings,
+      'UTC'
+    );
+
+    expect(rows).toEqual([
+      expect.objectContaining({
+        monitoringPlotNumber: 12,
+        stratumName: 'Upper Slope',
+        substratumName: 'Upper Slope substratum',
+        dateObserved: '2026-04-15',
+        status: strings.COMPLETED,
+        plotType: strings.PERMANENT,
+        numTrees: 42,
+      }),
+    ]);
+  });
+
+  it('leaves a plot that has not been observed without a date or calculations', () => {
+    const [row] = getPlotCalculationsRows(
+      observationWithStrata([
+        stratumWithPlot('Upper Slope', {
+          monitoringPlotNumber: 12,
+          status: 'Claimed',
+          isPermanent: false,
+          species: [],
+        }),
+      ]),
+      strings,
+      'UTC'
+    );
+
+    expect(row.dateObserved).toBeUndefined();
+    expect(row.numTrees).toBeUndefined();
+    expect(row.plotType).toBe(strings.TEMPORARY);
+  });
+});
+
+describe('makePlotCalculationsCsv', () => {
+  const plotRow = (overrides = {}) => ({
+    monitoringPlotNumber: 12,
+    stratumName: 'Upper Slope',
+    substratumName: 'North',
+    status: strings.COMPLETED,
+    plotType: strings.PERMANENT,
+    ...overrides,
+  });
+
+  it('writes the plot columns and every calculation, but not the stratum-only plot count', async () => {
+    const [header] = (await makePlotCalculationsCsv([], strings).text()).split('\n');
+
+    for (const label of [
+      strings.MONITORING_PLOT,
+      strings.STRATUM,
+      strings.SUBSTRATUM,
+      strings.TREES,
+      strings.MEAN_DBH_CM,
+    ]) {
+      expect(header).toContain(label);
+    }
+    expect(header).not.toContain(strings.PLOTS_OBSERVED);
+  });
+
+  it('writes the calculations of a plot', async () => {
+    const text = await makePlotCalculationsCsv([plotRow({ numTrees: 42, meanTreeDbhCm: 21.4 })], strings).text();
+
+    expect(text).toContain('42');
+    expect(text).toContain('21.4');
+  });
+
+  it('keeps names a spreadsheet would run from opening as formulas', async () => {
+    const text = await makePlotCalculationsCsv(
+      [plotRow({ stratumName: '=HYPERLINK("evil")', substratumName: '+1' })],
+      strings
+    ).text();
+
+    expect(text).toContain("'=HYPERLINK");
+    expect(text).toContain("'+1");
+  });
+});
+
+// createZipFile puts a UTF-8 marker on every .csv entry, and the builders already put one on the
+// blob, so an entry that went in as a blob would carry two and the stray one would become part of
+// the first column's name.
+describe('calculation CSVs inside an archive', () => {
+  it('carries one UTF-8 byte order mark when the CSV goes in as text', async () => {
+    const archive = await createZipFile({
+      dirName: 'Site',
+      suffix: '.csv',
+      files: [
+        { fileName: 'Stratum-Level-Calculations', content: await makeStratumCalculationsCsv([], strings).text() },
+      ],
+    });
+
+    const zip = await JSZip.loadAsync(archive);
+    const bytes = await zip.file('Site/Stratum-Level-Calculations.csv')!.async('uint8array');
+
+    expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+    expect(Array.from(bytes.slice(3, 6))).not.toEqual([0xef, 0xbb, 0xbf]);
   });
 });

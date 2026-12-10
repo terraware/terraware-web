@@ -1830,6 +1830,7 @@ PLOT_COUNT_UNAVAILABLE,Cantidad de parcelas no disponible,5c90e904
 PLOT_DEAD_PLANTS_TOOLTIP,Plantas muertas es el número de plantas observadas registradas como muertas.,7d7e8860
 PLOT_DESCRIPTION,Descripción de la parcela,67e5afa5
 PLOT_INFO,Información de la parcela,38a9b59d
+PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX,Calculos-Nivel-Parcela,9a257e6e
 PLOT_LIVE_PLANTS_TOOLTIP,Plantas vivas es el número de plantas observadas registradas como vivas. No se incluyen las plantas registradas como preexistentes.,f7d2a77f
 PLOT_OBSERVATION_LOCATION_DEVIATION_INFO,Esta observación de parcela se realizó a más de 20 m de la ubicación asignada. Exporte los datos de la parcela para ver las coordenadas de ubicación registradas en campo.,32c9a47f
 PLOT_PLANT_DENSITY_TOOLTIP,La densidad de plantas (plantas por hectárea) se calcula en función del número de plantas observadas registradas como vivas. No se incluyen las plantas registradas como preexistentes.,32ced1ba

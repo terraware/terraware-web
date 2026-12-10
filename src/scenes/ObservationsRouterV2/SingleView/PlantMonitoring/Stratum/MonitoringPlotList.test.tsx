@@ -94,6 +94,8 @@ const renderPlots = (monitoringPlots: ObservationMonitoringPlotResultsPayload[],
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
+  // Reached by the toolbar's export action.
+  mockGet('/api/v1/species', { species: [] });
 
   return renderWithProviders(<MonitoringPlotList isBiomass={isBiomass} />, {
     localization: { activeLocale: locale, selectedLocale: locale },
@@ -244,6 +246,20 @@ describe('MonitoringPlotList', () => {
     }
   });
 
+  it('offers an export of the calculations, and only for a biomass observation', async () => {
+    renderPlots([buildMonitoringPlotResults(1234, { completedTime: '2026-04-15T00:00:00Z' })], true);
+
+    await screen.findByRole('link', { name: '1234' });
+    expect(screen.getByLabelText(strings.EXPORT)).toBeEnabled();
+  });
+
+  it('disables the export when the table has no rows', async () => {
+    renderPlots([], true);
+
+    await screen.findByRole('table');
+    expect(screen.getByLabelText(strings.EXPORT)).toBeDisabled();
+  });
+
   it('shows plant monitoring columns instead of the biomass ones', async () => {
     renderPlots(
       [
@@ -264,5 +280,6 @@ describe('MonitoringPlotList', () => {
 
     expect(cellUnder(table, /1234/, strings.PLANT_DENSITY)).toBe('1200');
     expect(cellUnder(table, /1234/, strings.SURVIVAL_RATE)).toBe('80%');
+    expect(screen.queryByLabelText(strings.EXPORT)).not.toBeInTheDocument();
   });
 });
