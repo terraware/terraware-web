@@ -12,12 +12,17 @@ import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import useOrganizationPlantingSites from 'src/hooks/useOrganizationPlantingSites';
 import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers';
 import { ObservationResultsPayload } from 'src/queries/generated/observations';
 import { PlantingSitePayload } from 'src/queries/generated/plantingSites';
+import useBiomassStatsColumns, {
+  BIOMASS_STATS_COLUMN_IDS,
+  BiomassStatsFields,
+} from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import { AdHocObservationResults, getObservationTypeLabel } from 'src/types/Observations';
 import { TABLES } from 'src/types/Tables';
 import { MultiPolygon } from 'src/types/Tracking';
@@ -43,6 +48,7 @@ const DEFAULT_COLUMN_ORDER = [
   'plantingSiteName',
   'stratum',
   'substratum',
+  ...BIOMASS_STATS_COLUMN_IDS,
 ];
 
 const DEFAULT_COLUMN_VISIBILITY = {
@@ -52,7 +58,7 @@ const DEFAULT_COLUMN_VISIBILITY = {
   substratum: false,
 };
 
-type AdHocRow = {
+type AdHocRow = BiomassStatsFields & {
   completedDate?: string;
   isBiomass: boolean;
   liveTrees?: number;
@@ -73,6 +79,7 @@ const toRow = (observation: ObservationResultsPayload, plantingSiteName?: string
   const biomass = adHocPlot?.biomassMeasurements;
 
   return {
+    ...adHocPlot?.biomassStats,
     completedDate: observation.completedTime,
     isBiomass: observation.type === 'Biomass Measurements',
     liveTrees: biomass
@@ -102,6 +109,8 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
   const defaultTimezone = useDefaultTimeZone().get().id;
   const { activeFilterCount, observationType } = useObservationFilters();
   const { downloadAdHocObservationsZip } = useObservationExports();
+  const biomassCalculationsEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
+  const biomassStatsColumns = useBiomassStatsColumns<AdHocRow>();
   const tableState = useTableState(TABLE, {
     defaultColumnOrder: DEFAULT_COLUMN_ORDER,
     defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
@@ -256,8 +265,17 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         accessorKey: 'totalSpecies',
         Cell: NumberCell,
       },
+      ...(biomassCalculationsEnabled ? biomassStatsColumns : []),
     ],
-    [strings, showSelectObservation, PlotNumberCell, CompletedDateCell, NumberCell]
+    [
+      biomassCalculationsEnabled,
+      biomassStatsColumns,
+      strings,
+      showSelectObservation,
+      PlotNumberCell,
+      CompletedDateCell,
+      NumberCell,
+    ]
   );
 
   const onExport = useCallback(
