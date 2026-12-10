@@ -124,7 +124,7 @@ describe('My Account Security tab reauthentication', () => {
     const { user } = await renderAccount(false, '/myaccount');
 
     await user.click(await screen.findByRole('tab', { name: strings.SECURITY }));
-    await screen.findByRole('heading', { name: strings.CHANGE_PASSWORD });
+    await screen.findByRole('button', { name: strings.CHANGE_PASSWORD });
     await user.click(screen.getByRole('button', { name: '' }));
     await user.click(await screen.findByRole('menuitem', { name: strings.DELETE_ACCOUNT }));
 

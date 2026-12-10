@@ -73,7 +73,7 @@ const ChangePasswordForm = ({ onReauthenticationRequired }: Props) => {
 
   return (
     <Stack component='form' onSubmit={(event) => void onSubmit(event)} spacing={2}>
-      <Typography component='h2' variant='h6'>
+      <Typography fontSize='20px' fontWeight={600}>
         {strings.CHANGE_PASSWORD}
       </Typography>
       {error && <Alert severity='error'>{error}</Alert>}
