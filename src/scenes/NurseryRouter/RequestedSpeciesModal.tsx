@@ -44,7 +44,8 @@ const RequestedSpeciesModal = ({
   return (
     <Box
       sx={{
-        '& .dialog-box--body, & .dialog-box--boundary': { display: 'flex', flexDirection: 'column', minHeight: 0 },
+        '& .dialog-box--body': { display: 'flex', flexDirection: 'column', minHeight: 0 },
+        '& .dialog-box--boundary': { display: 'flex', flexDirection: 'column', minHeight: '200px' },
       }}
     >
       <DialogBox
@@ -52,6 +53,7 @@ const RequestedSpeciesModal = ({
         open={open}
         title={strings.VIEW_SPECIES_QUANTITIES}
         size='x-large'
+        scrolled={true}
         skrim={true}
         middleButtons={[
           <Button

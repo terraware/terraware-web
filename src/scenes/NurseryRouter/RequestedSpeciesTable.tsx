@@ -83,8 +83,8 @@ export const RequestedSpeciesTable = ({
     <Box
       display='grid'
       gridTemplateColumns={requestedSpeciesColumns}
-      gridTemplateRows='auto minmax(0, auto) auto'
-      minHeight={0}
+      gridTemplateRows={species.length ? 'auto minmax(64px, auto) auto' : 'auto 0 auto'}
+      minHeight={species.length ? '160px' : 0}
       marginLeft={theme.spacing(-1)}
       marginRight={theme.spacing(-1)}
     >
