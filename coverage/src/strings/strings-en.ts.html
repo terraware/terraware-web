@@ -3661,8 +3661,42 @@
 <a name='L3596'></a><a href='#L3596'>3596</a>
 <a name='L3597'></a><a href='#L3597'>3597</a>
 <a name='L3598'></a><a href='#L3598'>3598</a>
-<a name='L3599'></a><a href='#L3599'>3599</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">231x</span>
+<a name='L3599'></a><a href='#L3599'>3599</a>
+<a name='L3600'></a><a href='#L3600'>3600</a>
+<a name='L3601'></a><a href='#L3601'>3601</a>
+<a name='L3602'></a><a href='#L3602'>3602</a>
+<a name='L3603'></a><a href='#L3603'>3603</a>
+<a name='L3604'></a><a href='#L3604'>3604</a>
+<a name='L3605'></a><a href='#L3605'>3605</a>
+<a name='L3606'></a><a href='#L3606'>3606</a>
+<a name='L3607'></a><a href='#L3607'>3607</a>
+<a name='L3608'></a><a href='#L3608'>3608</a>
+<a name='L3609'></a><a href='#L3609'>3609</a>
+<a name='L3610'></a><a href='#L3610'>3610</a>
+<a name='L3611'></a><a href='#L3611'>3611</a>
+<a name='L3612'></a><a href='#L3612'>3612</a>
+<a name='L3613'></a><a href='#L3613'>3613</a>
+<a name='L3614'></a><a href='#L3614'>3614</a>
+<a name='L3615'></a><a href='#L3615'>3615</a>
+<a name='L3616'></a><a href='#L3616'>3616</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">235x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -8519,6 +8553,7 @@ export const strings = {
   LANDOWNER: 'Landowner',
   LANGUAGE: 'Language',
   LANGUAGE_AND_REGION: 'Language and Region',
+  LARGE_TREES: 'Large Trees',
   LAST_CHANGES_MADE_ON: 'Last changes made on {0}',
   LAST_EDITED: 'Last Edited',
   LAST_EDITED_BY: 'Last Edited By',
@@ -8552,6 +8587,7 @@ export const strings = {
     'Terraware is specialized software built for foresters by foresters. You can use it to track your seed supply, manage your nursery, monitor planted trees, and report on project outcomes all in one place, from the field or from the office.',
   LEARN_MORE_HERO_TITLE: 'Software to Set Up Your Forest for Success',
   LEARN_MORE_HOW_TITLE: 'How Can I Use Terraware in my Project?',
+  LEARN_MORE_IN_THE_KNOWLEDGE_BASE: 'Learn more in the Knowledge Base →',
   LEARN_MORE_LOGIN: 'Login',
   LEARN_MORE_NURSERY_BULLET_1: 'Follow each seedling batch from germination to outplanting readiness.',
   LEARN_MORE_NURSERY_BULLET_2: 'Build a clear record of your propagation history and where your seedlings are planted',
@@ -8705,6 +8741,13 @@ export const strings = {
   MATCH_SPECIES_MODAL_DESCRIPTION:
     'Select matches for the unrecognized species. Once you have matched species, you will not be able to change or undo the match.',
   MATCH_UNRECOGNIZED_SPECIES: 'Match Unrecognized Species',
+  MAX_DBH_CM: 'Max DBH (cm)',
+  MAX_HEIGHT_M: 'Max Height (m)',
+  MEAN_DBH_CM: 'Mean DBH (cm)',
+  MEAN_HEIGHT_M: 'Mean Height (m)',
+  MEAN_HERBACEOUS_COVER_PERCENT: 'Mean Herbaceous Cover (%)',
+  MEAN_SHRUBS_PER_HECTARE: 'Mean Shrubs / ha',
+  MEAN_TREES_PER_HECTARE: 'Mean Trees / ha',
   MEASURE_MY_SITE_BEFORE_PLANTING: 'Measure my site before planting',
   MEASURED_VARIABILITY_CV: 'Measured variability (CV)',
   MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS: 'Measured variability: {0}% (likely {1}%–{2}%, from {3} plots)',
@@ -8719,6 +8762,8 @@ export const strings = {
   MG: 'mg',
   MG_MILLIGRAMS: 'mg (milligrams)',
   MILLIGRAMS: 'Milligrams',
+  MIN_DBH_CM: 'Min DBH (cm)',
+  MIN_HEIGHT_M: 'Min Height (m)',
   MIN_MAX_CARBON_ACCUMULATION: 'Min-Max Carbon Accumulation',
   MIN_MAX_CARBON_ACCUMULATION_UNITS: 'Min/Max Carbon Accumulation (tCO2/ha/yr)',
   MIN_PROJECT_AREA: 'Minimum Project Area',
@@ -9292,6 +9337,7 @@ export const strings = {
   PLOT_DEAD_PLANTS_TOOLTIP: 'Dead Plants is the number of observed plants recorded as dead.',
   PLOT_DESCRIPTION: 'Plot Description',
   PLOT_INFO: 'Plot Info',
+  PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX: 'Plot-Level-Calculations',
   PLOT_LIVE_PLANTS_TOOLTIP:
     'Live Plants is the number of observed plants recorded as live. Plants recorded as pre-existing are not included.',
   PLOT_OBSERVATION_LOCATION_DEVIATION_INFO:
@@ -9309,6 +9355,7 @@ export const strings = {
   PLOTS_AD_HOC: 'Ad Hoc Plots',
   PLOTS_AFTER: 'Plots after',
   PLOTS_BEFORE: 'Plots before',
+  PLOTS_OBSERVED: 'Plots Observed',
   PLOTS_PERMANENT: 'Permanent Plots',
   PLOTS_SIZE_NOTE: '*Data collected with 25x25m plots',
   PLOTS_TEMPORARY: 'Temporary Plots',
@@ -9891,6 +9938,7 @@ export const strings = {
   SHOW_TITLE_BAR: 'Show Title Bar',
   SHOWING_OBSERVATION_ON_MAP: 'Showing {0} on map',
   SHRUB: 'Shrub',
+  SHRUB_SPECIES: 'Shrub Species',
   SHRUBS: 'Shrubs',
   SILVOPASTURE: 'Silvopasture',
   SIMPLE_SITE: 'Simple Site',
@@ -10139,6 +10187,7 @@ export const strings = {
   STRATUM_BOUNDARIES: 'Stratum Boundaries',
   STRATUM_CURRENT: 'Stratum (current)',
   STRATUM_GEOMETRY_CHANGED: 'Geometry for {0} changed on {1}',
+  STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX: 'Stratum-Level-Calculations',
   STRATUM_NAME_IN_USE: 'Stratum name is already in use.',
   STRATUM_NAME_MAXIMUM_LENGTH: 'Stratum name should be 15 characters or less.',
   STRATUM_REQUIRED: 'Stratum *',
@@ -10504,6 +10553,8 @@ export const strings = {
   TREATMENT_AFTER: 'Treatement (After)',
   TREATMENT_BEFORE: 'Treatment (Before)',
   TREE: 'Tree',
+  TREE_SPECIES: 'Tree Species',
+  TREES: 'Trees',
   TREES_AND_SHRUBS: 'Trees &amp; Shrubs',
   TREES_AND_SHRUBS_TABLE_INSTRUCTIONS: 'Click on a value in the table to edit it.',
   TREES_PLANTED_DEFINITION:
@@ -10864,7 +10915,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-10T18:17:46.766Z
+                at 2026-12-10T18:38:40.419Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

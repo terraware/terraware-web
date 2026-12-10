@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">10% </span>
+                <span class="strong">70% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/10</span>
+                <span class='fraction'>7/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">37.5% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>3/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">50% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>1/2</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">10% </span>
+                <span class="strong">70% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/10</span>
+                <span class='fraction'>7/10</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -138,22 +138,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -197,14 +197,14 @@ export type SelectObservationButtonProps = {
 };
 &nbsp;
 /** Points the map and timeline at one observation, and shows which one they are pointing at. */
-const SelectObservationButton = <span class="fstat-no" title="function not covered" >({ adHocPlot, observationId }: SelectObservationButtonProps): JSX.Element =&gt; {</span>
-  const { strings } = <span class="cstat-no" title="statement not covered" >useLocalization();</span>
-  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
-  const { selectAdHocPlot, selectObservation, selectedObservationId } = <span class="cstat-no" title="statement not covered" >useSelectedObservation();</span>
+const SelectObservationButton = ({ adHocPlot, observationId }: SelectObservationButtonProps): JSX.Element =&gt; {
+  const { strings } = useLocalization();
+  const theme = useTheme();
+  const { selectAdHocPlot, selectObservation, selectedObservationId } = useSelectedObservation();
 &nbsp;
-  const isSelected = <span class="cstat-no" title="statement not covered" >selectedObservationId === observationId;</span>
+  const isSelected = selectedObservationId === observationId;
 &nbsp;
-  const onClick = <span class="cstat-no" title="statement not covered" >useCallback(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
+  const onClick = useCallback(<span class="fstat-no" title="function not covered" >() =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >    if (adHocPlot) {</span>
 <span class="cstat-no" title="statement not covered" >      selectAdHocPlot({ ...adHocPlot, observationId });</span>
     } else {
@@ -212,28 +212,28 @@ const SelectObservationButton = <span class="fstat-no" title="function not cover
     }
   }, [adHocPlot, observationId, selectAdHocPlot, selectObservation]);
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;IconButton
       aria-label={strings.SHOW_OBSERVATION_ON_MAP}
       aria-pressed={isSelected}
       id={`select-observation-${observationId}`}
       onClick={onClick}
       sx={{
-        background: isSelected ? theme.palette.TwClrBgBrand : 'transparent',
+        background: isSelected ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.palette.TwClrBgBrand </span>: 'transparent',
         border: `1px solid ${theme.palette.TwClrBrdrBrand}`,
         borderRadius: '4px',
         height: '28px',
         padding: 0,
         width: '28px',
         '&amp;:hover': {
-          background: isSelected ? theme.palette.TwClrBgBrandHover : theme.palette.TwClrBgBrandGhostHover,
+          background: isSelected ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.palette.TwClrBgBrandHover </span>: theme.palette.TwClrBgBrandGhostHover,
         },
       }}
     &gt;
       &lt;Icon
         name='iconMyLocation'
         size='small'
-        fillColor={isSelected ? theme.palette.TwClrIcnOnBrand : theme.palette.TwClrIcnBrand}
+        fillColor={isSelected ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.palette.TwClrIcnOnBrand </span>: theme.palette.TwClrIcnBrand}
       /&gt;
     &lt;/IconButton&gt;
   );
@@ -247,7 +247,7 @@ export default SelectObservationButton;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-10T18:17:46.766Z
+                at 2026-12-10T18:38:40.419Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
