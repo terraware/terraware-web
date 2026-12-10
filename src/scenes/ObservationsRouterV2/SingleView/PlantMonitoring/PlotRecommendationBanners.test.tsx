@@ -49,6 +49,14 @@ const strata = [
       recommendation: { ...snapshot.recommendation, resolution: 'Accepted' },
     },
   }),
+  buildStratum({
+    id: 16,
+    name: 'Central',
+    latestObservationVariability: {
+      ...snapshot,
+      recommendation: { ...snapshot.recommendation, resolution: 'Settings Changed' },
+    },
+  }),
 ];
 const observation: ObservationResultsPayload = {
   isAdHoc: false,
