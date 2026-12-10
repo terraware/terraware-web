@@ -17,6 +17,11 @@ import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers/hooks';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
 import useBiomassStatsColumns, { BiomassStatsFields } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import {
+  useObservationCalculationsContext,
+  useTrackCalculationsExported,
+  useTrackCalculationsViewed,
+} from 'src/scenes/ObservationsRouterV2/observationCalculationsAnalytics';
 import useObservationExports from 'src/scenes/ObservationsRouterV2/useObservationExports';
 import { TABLES } from 'src/types/Tables';
 import { getBiomassStratumTotals, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
@@ -105,6 +110,21 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
       return [];
     }
   }, [isBiomass, observationResultsResponse, timeZone]);
+
+  const analytics = useObservationCalculationsContext(
+    'strata',
+    isBiomass ? observationResultsResponse?.observation : undefined
+  );
+  useTrackCalculationsViewed(analytics, rows.length > 0);
+  const trackExported = useTrackCalculationsExported(analytics);
+
+  const onExport = useCallback(
+    async (exportedRows: StratumRow[]) => {
+      await downloadStratumCalculationsCsv(observationId, exportedRows);
+      trackExported(exportedRows.length);
+    },
+    [downloadStratumCalculationsCsv, observationId, trackExported]
+  );
 
   const StratumNameCell = useCallback(({ cell }: { cell: MRT_Cell<StratumRow> }) => {
     const row = cell.row.original;
@@ -224,12 +244,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
               <Tooltip title={strings.EXPORT}>
                 <IconButton
                   disabled={context.table.getFilteredRowModel().rows.length === 0}
-                  onClick={() =>
-                    void downloadStratumCalculationsCsv(
-                      observationId,
-                      context.table.getFilteredRowModel().rows.map((row) => row.original)
-                    )
-                  }
+                  onClick={() => void onExport(context.table.getFilteredRowModel().rows.map((row) => row.original))}
                 >
                   <Icon name='iconExport' size='medium' />
                 </IconButton>

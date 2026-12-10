@@ -1,10 +1,13 @@
 import React from 'react';
 
-import { screen, within } from '@testing-library/react';
+import { rs } from '@rstest/core';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import { APP_PATHS } from 'src/constants';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import {
   BiomassStatsPayload,
+  ObservationMonitoringPlotResultsPayload,
   ObservationResultsPayload,
   ObservationStratumResultsPayload,
 } from 'src/queries/generated/observations';
@@ -12,6 +15,9 @@ import strings from 'src/strings';
 import { buildPlantingSite, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
 
 import StratumList from './StratumList';
+
+const { trackEvent } = rs.hoisted(() => ({ trackEvent: rs.fn() }));
+rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => trackEvent }));
 
 const OBSERVATION_ID = 55;
 const PLANTING_SITE_ID = 1;
@@ -45,7 +51,11 @@ const buildStratumResults = (name: string, biomassStats?: BiomassStatsPayload): 
   substrata: [],
 });
 
-const renderStrata = (strata: ObservationStratumResultsPayload[], isBiomass: boolean) => {
+const renderStrata = (
+  strata: ObservationStratumResultsPayload[],
+  isBiomass: boolean,
+  overrides: Partial<ObservationResultsPayload> = {}
+) => {
   const observation: ObservationResultsPayload = {
     isAdHoc: false,
     observationId: OBSERVATION_ID,
@@ -56,6 +66,7 @@ const renderStrata = (strata: ObservationStratumResultsPayload[], isBiomass: boo
     state: 'Completed',
     strata,
     type: isBiomass ? 'Biomass Measurements' : 'Monitoring',
+    ...overrides,
   };
 
   mockGet(`/api/v1/tracking/observations/${OBSERVATION_ID}/results`, { observation });
@@ -85,6 +96,10 @@ const cellUnder = (table: HTMLElement, rowName: RegExp, header: string): string 
   const cells = within(within(table).getByRole('row', { name: rowName })).getAllByRole('cell');
   return cells[index].textContent ?? '';
 };
+
+beforeEach(() => {
+  trackEvent.mockClear();
+});
 
 describe('StratumList', () => {
   afterEach(() => {
@@ -177,5 +192,119 @@ describe('StratumList', () => {
     expect(cellUnder(table, /Upper Slope/, strings.PLANT_DENSITY)).toBe('1200');
     expect(cellUnder(table, /Upper Slope/, strings.SURVIVAL_RATE)).toBe('80%');
     expect(screen.queryByLabelText(strings.EXPORT)).not.toBeInTheDocument();
+  });
+});
+
+const buildMonitoringPlot = (
+  monitoringPlotNumber: number,
+  status: ObservationMonitoringPlotResultsPayload['status']
+): ObservationMonitoringPlotResultsPayload => ({
+  boundary: { type: 'Polygon', coordinates: [] },
+  conditions: [],
+  coordinates: [],
+  isAdHoc: false,
+  isPermanent: true,
+  media: [],
+  monitoringPlotId: monitoringPlotNumber,
+  monitoringPlotName: `Plot ${monitoringPlotNumber}`,
+  monitoringPlotNumber,
+  overlappedByPlotIds: [],
+  overlapsWithPlotIds: [],
+  pending: false,
+  photos: [],
+  sizeMeters: 30,
+  species: [],
+  status,
+});
+
+const withPlots = (
+  stratum: ObservationStratumResultsPayload,
+  ...statuses: ObservationMonitoringPlotResultsPayload['status'][]
+): ObservationStratumResultsPayload => ({
+  ...stratum,
+  substrata: [
+    {
+      areaHa: 10,
+      monitoringPlots: statuses.map((status, index) => buildMonitoringPlot(index + 1, status)),
+      name: 'Substratum A',
+      pending: false,
+      species: [],
+    },
+  ],
+});
+
+const eventsNamed = (name: MIXPANEL_EVENTS) =>
+  trackEvent.mock.calls.filter(([eventName]) => eventName === name).map(([, properties]) => properties);
+
+describe('StratumList analytics', () => {
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  const biomassContext = {
+    table: 'strata',
+    monitoring_type: 'Biomass Monitoring',
+    org_id: 1,
+    observation_id: OBSERVATION_ID,
+    observation_state: 'Completed',
+    is_partial: false,
+  };
+
+  it('reports the strata calculations as viewed once, when the table has rows', async () => {
+    renderStrata([withPlots(buildStratumResults('Upper Slope'), 'Completed')], true);
+
+    await screen.findByRole('cell', { name: 'Upper Slope' });
+
+    await waitFor(() => expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([biomassContext]));
+  });
+
+  it('reports an observation that ended with an unobserved plot as partial', async () => {
+    renderStrata([withPlots(buildStratumResults('Upper Slope'), 'Completed', 'Claimed')], true);
+
+    await screen.findByRole('cell', { name: 'Upper Slope' });
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([
+        { ...biomassContext, is_partial: true },
+      ])
+    );
+  });
+
+  it('reports the monitoring type of a baseline survey', async () => {
+    renderStrata([withPlots(buildStratumResults('Upper Slope'), 'Completed')], true, { type: 'Baseline Survey' });
+
+    await screen.findByRole('cell', { name: 'Upper Slope' });
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([
+        { ...biomassContext, monitoring_type: 'Baseline Survey' },
+      ])
+    );
+  });
+
+  it('does not report a view of the plant monitoring table, which has no calculations', async () => {
+    renderStrata([withPlots(buildStratumResults('Upper Slope'), 'Completed')], false);
+
+    await screen.findByRole('cell', { name: 'Upper Slope' });
+
+    expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_CALCULATIONS_VIEWED)).toEqual([]);
+  });
+
+  it('reports the exported file with the number of rows the table is showing', async () => {
+    const { user } = renderStrata(
+      [
+        withPlots(buildStratumResults('Upper Slope'), 'Completed'),
+        withPlots(buildStratumResults('Lower Slope'), 'Completed'),
+      ],
+      true
+    );
+
+    await screen.findByRole('cell', { name: 'Upper Slope' });
+    await user.click(screen.getByLabelText(strings.EXPORT));
+
+    await waitFor(() =>
+      expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([{ ...biomassContext, row_count: 2 }])
+    );
   });
 });
