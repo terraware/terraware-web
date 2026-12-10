@@ -103,7 +103,7 @@ describe('exactMultiSelectFilterFn', () => {
 
 describe('makeNumberRangeFilterFn', () => {
   const numberRangeFilterFn = makeNumberRangeFilterFn('en');
-  const rangeRow = (value: unknown) => ({ getValue: (_id: string) => value });
+  const rangeRow = (value: unknown) => ({ getValue: () => value });
 
   test('keeps every row when neither bound is set', () => {
     expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['', ''])).toBe(true);

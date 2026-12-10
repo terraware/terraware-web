@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 
 import { APP_PATHS } from 'src/constants';
 import {

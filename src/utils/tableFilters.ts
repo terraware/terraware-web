@@ -66,11 +66,11 @@ const INVALID_BOUND = 'invalid';
 const makeNumberRangeFilterFn =
   (locale?: string) =>
   <T>(row: T, columnId: string, filterValue: unknown[]): boolean => {
-    const bound = (value: unknown) => {
-      if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
+    const bound = (limit: unknown) => {
+      if (limit === null || limit === undefined || (typeof limit === 'string' && limit.trim() === '')) {
         return EMPTY_BOUND;
       }
-      return parseLocalizedNumber(value, locale) ?? INVALID_BOUND;
+      return parseLocalizedNumber(limit, locale) ?? INVALID_BOUND;
     };
 
     const min = bound(filterValue?.[0]);
