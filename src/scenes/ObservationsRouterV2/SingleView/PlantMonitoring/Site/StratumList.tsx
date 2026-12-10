@@ -16,12 +16,13 @@ import { useGetOneObservationResults } from 'src/hooks/observations';
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers/hooks';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
+import useBiomassStatsColumns, { BiomassStatsFields } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import { TABLES } from 'src/types/Tables';
 import { getBiomassStratumTotals, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
-type StratumRow = {
+type StratumRow = BiomassStatsFields & {
   observationId: number;
   stratumName: string;
   completedDate?: string;
@@ -43,6 +44,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
   const theme = useTheme();
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
+  const biomassStatsColumns = useBiomassStatsColumns<StratumRow>({ includePlotsObserved: true });
   const defaultTimeZone = useDefaultTimeZone().get().id;
   const params = useParams<{ observationId: string }>();
   const observationId = Number(params.observationId);
@@ -85,6 +87,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
               totalSpecies: stratum.totalSpecies,
             };
         return {
+          ...stratum.biomassStats,
           observationId: observationResultsResponse.observation.observationId,
           stratumName: stratum.name,
           completedDate: stratum.completedTime ? getDateDisplayValue(stratum.completedTime, timeZone) : undefined,
@@ -137,8 +140,8 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
   }, []);
 
   const columns = useMemo<EditableTableColumn<StratumRow>[]>(() => {
-    const plantColumns: EditableTableColumn<StratumRow>[] = isBiomass
-      ? []
+    const typeColumns: EditableTableColumn<StratumRow>[] = isBiomass
+      ? biomassStatsColumns
       : [
           {
             id: 'plantingDensity',
@@ -185,9 +188,9 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
         filterVariant: 'range',
         Cell: NumberCell,
       },
-      ...plantColumns,
+      ...typeColumns,
     ];
-  }, [isBiomass, strings, StratumNameCell, NumberCell, SurvivalRateCell]);
+  }, [biomassStatsColumns, isBiomass, strings, StratumNameCell, NumberCell, SurvivalRateCell]);
 
   return (
     <EditableTable
