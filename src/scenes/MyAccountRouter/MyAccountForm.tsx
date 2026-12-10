@@ -63,6 +63,7 @@ export type MyAccountFormProps = {
   reloadUser: () => void;
   user: User;
   includeHeader?: boolean;
+  showEditAction?: boolean;
   deleteOpen?: boolean;
   backToView?: () => void;
   onDeleteCancel?: () => void;
@@ -97,6 +98,7 @@ const MyAccountForm = ({
   reloadUser,
   user,
   includeHeader,
+  showEditAction,
   deleteOpen,
   backToView,
   onDeleteCancel,
@@ -493,10 +495,20 @@ const MyAccountForm = ({
       >
         <Box sx={isMobile ? { width: 'calc(100vw - 72px)' } : {}}>
           <Grid container spacing={3}>
-            <Grid size={12}>
+            <Grid size={12} display='flex' justifyContent='space-between' alignItems='center' gap={1}>
               <Typography fontSize='20px' fontWeight={600}>
                 {userIsFunder ? strings.FUNDER : strings.GENERAL}
               </Typography>
+              {showEditAction && !edit && (
+                <Button
+                  id='edit-account'
+                  icon='iconEdit'
+                  label={isMobile ? '' : strings.EDIT_ACCOUNT}
+                  onClick={onEditClick}
+                  size='medium'
+                  priority='primary'
+                />
+              )}
             </Grid>
             <Grid size={isMobile ? 12 : 4}>
               <TextField
