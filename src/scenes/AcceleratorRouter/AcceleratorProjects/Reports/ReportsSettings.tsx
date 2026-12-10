@@ -6,6 +6,7 @@ import { Badge, Button, EditableTableCellContext, EditableTableColumn, Textfield
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
+import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
 import EditableTable from 'src/components/common/EditableTable';
@@ -25,6 +26,7 @@ import {
   useListProjectCommonIndicatorsQuery,
   useListProjectSpecificIndicatorsQuery,
 } from 'src/queries/generated/indicators';
+import { useGetProjectQuery } from 'src/queries/generated/projects';
 import { useLazyListRequestTypesQuery } from 'src/queries/generated/support';
 import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 import { getSupportRequestSubpath } from 'src/types/Support';
@@ -108,6 +110,7 @@ export default function ReportsSettings({
   const projectId = participantProjectId ?? Number(pathParams.projectId);
   const trackEvent = useTrackEvent();
   const analytics = useReportEventContext(projectId, isParticipant);
+  const { currentData: requestProject } = useGetProjectQuery(projectId, { skip: !canAskForIndicators });
   const viewedProject = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (analytics.org_id !== undefined && viewedProject.current !== projectId) {
@@ -613,6 +616,15 @@ export default function ReportsSettings({
           <Box display='flex' justifyContent='flex-end' marginTop={theme.spacing(2)}>
             <Link
               target='_blank'
+              onClick={() =>
+                trackEvent(MIXPANEL_EVENTS.AUTO_CALCULATED_INDICATOR_REQUEST_CLICKED, {
+                  project_id: analytics.project_id,
+                  org_id: analytics.org_id,
+                  user_id: analytics.user_id,
+                  user_role: analytics.user_role,
+                  partner_status: getReportPartnerStatus(requestProject?.project),
+                })
+              }
               to={APP_PATHS.HELP_SUPPORT_FORM.replace(':requestType', getSupportRequestSubpath('Feature Request'))}
             >
               {strings.REQUEST_A_NEW_AUTO_CALCULATED_INDICATOR}
