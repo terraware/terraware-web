@@ -211,6 +211,8 @@ describe('PlantingDateForm opening the form', () => {
     expect(plantingDateField()).toHaveValue('');
     expect(screen.getByText('A-1')).toBeInTheDocument();
     expect(screen.queryByText(strings.NO_PLANTING_DATES_SCHEDULED)).not.toBeInTheDocument();
+    await user.hover(screen.getByLabelText(strings.SAVES_DATE_AS_PLAN_ONLY));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.SAVES_DATE_AS_PLAN_ONLY);
   });
 
   it('opens an existing date with its date, substrata and quantities', async () => {
@@ -273,7 +275,8 @@ describe('PlantingDateForm quantity limits', () => {
     expect(await screen.findByText('250')).toBeInTheDocument();
   });
 
-  it('warns when more plants are scheduled than the nursery has available', async () => {
+  it.each([500, 100, 0])('warns when more plants are scheduled than remain from %i allocated', async (allocated) => {
+    allocatedBySpecies = { [KOA_ID]: allocated };
     scheduledDates = [buildScheduledDate({ date: '2026-07-01', scheduledPlantingDateId: 12 })];
 
     const { user } = renderTab();
@@ -283,9 +286,20 @@ describe('PlantingDateForm quantity limits', () => {
     await addSpecies(user, 'A-1', KOA);
     await user.type(newSpeciesQuantityField(SUBSTRATUM_A1_ID), '450');
 
-    expect(
-      await screen.findByText(strings.formatString(strings.EXCEEDS_AVAILABLE_X, 400).toString())
-    ).toBeInTheDocument();
+    if (allocated === 0) {
+      await user.tab();
+      expect(screen.getByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING })).toHaveAttribute(
+        'href',
+        '/inventory-planning'
+      );
+    } else {
+      expect(
+        await screen.findByText(
+          strings.formatString(strings.MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE, allocated === 500 ? 400 : 0).toString()
+        )
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING })).not.toBeInTheDocument();
+    }
   });
 
   it('warns when a species is given no plants at all', async () => {
@@ -385,7 +399,7 @@ describe('PlantingDateForm saving a new date', () => {
     await user.type(newSpeciesQuantityField(SUBSTRATUM_A1_ID), '25');
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
 
-    expect(await screen.findByText(strings.REQUIRED_FIELD)).toBeInTheDocument();
+    expect(await screen.findByText(strings.A_DATE_IS_REQUIRED)).toBeInTheDocument();
     expect(requests).toHaveLength(0);
   });
 
@@ -464,12 +478,15 @@ describe('PlantingDateForm requesting the plants from the nursery', () => {
     await user.type(plantingDateField(), NEW_DATE);
 
     expect(screen.getByRole('button', { name: strings.SAVE_AND_REQUEST })).toBeDisabled();
+    await user.hover(screen.getByLabelText(strings.ADD_QUANTITY_TO_REQUEST_PLANTS));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.ADD_QUANTITY_TO_REQUEST_PLANTS);
   });
 });
 
 describe('PlantingDateForm editing an existing date', () => {
   it('updates the date being edited', async () => {
     scheduledDates = [buildScheduledDate()];
+    withdrawnByDate = { [SCHEDULED_DATE]: 0 };
     const requests = captureRequests('put', SCHEDULED_DATE_ROUTE, { scheduledDate: buildScheduledDate() });
 
     const { user } = renderTab();
@@ -478,6 +495,8 @@ describe('PlantingDateForm editing an existing date', () => {
     await editQuantity(user, KOA);
     await user.clear(existingSpeciesQuantityField(SUBSTRATUM_A1_ID, KOA_ID));
     await user.type(existingSpeciesQuantityField(SUBSTRATUM_A1_ID, KOA_ID), '250');
+    await user.hover(await screen.findByLabelText(strings.CHANGES_WONT_BE_SENT_TO_NURSERY));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.CHANGES_WONT_BE_SENT_TO_NURSERY);
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
 
     await waitFor(() => expect(requests).toHaveLength(1));
