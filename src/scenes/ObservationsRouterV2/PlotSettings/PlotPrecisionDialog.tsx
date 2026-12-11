@@ -6,7 +6,9 @@ import { Button, DialogBox, Dropdown, Icon, Message } from '@terraware/web-compo
 
 import Link from 'src/components/common/Link';
 import { useDocLinks } from 'src/docLinks';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import { ObservationStratumVariabilityPayload } from 'src/queries/generated/plantingSites';
 import {
@@ -82,6 +84,13 @@ const PlotPrecisionDialog = ({
   const { activeLocale, strings } = useLocalization();
   const docLinks = useDocLinks();
   const markSubmitted = useTrackModalAbandonment('plot_settings', true);
+  const trackEvent = useTrackEvent();
+  const trackExplanation = useCallback(() => {
+    trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED, { item: 'explanation' });
+  }, [trackEvent]);
+  const trackKnowledgeBase = useCallback(() => {
+    trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED, { item: 'knowledge base' });
+  }, [trackEvent]);
   const locale = activeLocale ?? undefined;
   const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const labels = {
@@ -404,7 +413,11 @@ const PlotPrecisionDialog = ({
                   </Typography>
                 </Box>
                 {selected && (
-                  <PlotSettingsDisclosure label={strings.HOW_IS_THIS_CALCULATED} padding={2}>
+                  <PlotSettingsDisclosure
+                    label={strings.HOW_IS_THIS_CALCULATED}
+                    onExpand={trackExplanation}
+                    padding={2}
+                  >
                     {preset &&
                     stratumId !== undefined &&
                     total !== undefined &&
@@ -433,7 +446,7 @@ const PlotPrecisionDialog = ({
                       </Typography>
                     )}
                     <Box marginTop={1}>
-                      <Link to={docLinks.assigned_plot_settings} target='_blank'>
+                      <Link to={docLinks.assigned_plot_settings} target='_blank' onClick={trackKnowledgeBase}>
                         {strings.LEARN_MORE_IN_THE_KNOWLEDGE_BASE}
                       </Link>
                     </Box>

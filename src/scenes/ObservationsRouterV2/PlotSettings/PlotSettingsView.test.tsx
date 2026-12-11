@@ -200,6 +200,13 @@ describe('Assigned Plot Settings', () => {
     expect(dialog.queryByText('9 plots')).not.toBeInTheDocument();
     await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
     expect(dialog.queryByText(/within about 97%/)).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(mixpanel.track).toHaveBeenCalledWith(
+        MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED,
+        expect.objectContaining({ item: 'explanation' })
+      )
+    );
+    await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
 
     await user.click(dialog.getByText('24 plots'));
     expect(dialog.getByRole('radio', { name: strings.HIGH })).toBeChecked();
@@ -208,6 +215,16 @@ describe('Assigned Plot Settings', () => {
     expect(dialog.queryByText(/usually be within/)).not.toBeInTheDocument();
     await user.click(dialog.getByText(strings.HOW_IS_THIS_CALCULATED));
     expect(dialog.getByText(strings.WHY_PLOT_COUNT_MATTERS)).toBeVisible();
+    await waitFor(() =>
+      expect(
+        mixpanel.track.mock.calls.filter(([event]) => event === MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED)
+      ).toHaveLength(2)
+    );
+    await user.click(dialog.getByRole('link', { name: strings.LEARN_MORE_IN_THE_KNOWLEDGE_BASE }));
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.PLOT_SETTINGS_HELP_OPENED,
+      expect.objectContaining({ item: 'knowledge base' })
+    );
     await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
     expect(writes).toHaveLength(0);
     expect(mixpanel.track).toHaveBeenCalledWith(
@@ -853,6 +870,10 @@ describe('Assigned Plot Settings', () => {
 
     await user.click(history);
 
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.PLOT_SETTINGS_HISTORY_VIEWED,
+      expect.objectContaining({ planting_site_id: siteId, entry_count: 4 })
+    );
     expect(screen.getAllByRole('heading', { name: /Pond Conversion/ })).toEqual([
       screen.getByRole('heading', { name: 'Pond Conversion precision changed from High to Custom' }),
       screen.getByRole('heading', { name: 'Pond Conversion precision changed from Medium to High' }),
@@ -883,6 +904,10 @@ describe('Assigned Plot Settings', () => {
     ).toHaveAttribute('href', '/observations/12');
     expect(screen.queryByText('Monitoring')).not.toBeInTheDocument();
     expect(screen.queryByText(/Biomass only|7%|margin of error/i)).not.toBeInTheDocument();
+    await user.click(history);
+    expect(
+      mixpanel.track.mock.calls.filter(([event]) => event === MIXPANEL_EVENTS.PLOT_SETTINGS_HISTORY_VIEWED)
+    ).toHaveLength(1);
   });
 
   it.each([
