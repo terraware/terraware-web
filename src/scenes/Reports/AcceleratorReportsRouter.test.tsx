@@ -774,10 +774,15 @@ it.each([
     expect(publishable).toBeDisabled();
     expect(publishable).toBeChecked();
     expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
+    const newName = 'Viable seedlings distributed';
     if (kind === 'project') {
-      expect(dialog.getByText(indicators[kind].name)).toBeVisible();
+      const nameInput = dialog.getByDisplayValue(indicators[kind].name);
+      expect(nameInput).toBeVisible();
+      await user.clear(nameInput);
+      await user.type(nameInput, newName);
+    } else {
+      expect(dialog.queryByDisplayValue(indicators[kind].name)).not.toBeInTheDocument();
     }
-    expect(dialog.queryByDisplayValue(indicators[kind].name)).not.toBeInTheDocument();
     await user.clear(dialog.getByDisplayValue('1.1'));
     await user.click(dialog.getByRole('checkbox', { name: strings.ACTIVE }));
     await user.click(dialog.getByRole('button', { name: strings.SAVE }));
@@ -789,11 +794,15 @@ it.each([
     await waitFor(() =>
       expect(mixpanel.track).toHaveBeenCalledWith(
         MIXPANEL_EVENTS.INDICATOR_UPDATED,
-        expect.objectContaining({ ...analytics, indicator_type: indicatorType, changed_fields: ['active', 'ref_id'] })
+        expect.objectContaining({
+          ...analytics,
+          indicator_type: indicatorType,
+          changed_fields: kind === 'project' ? ['name', 'active', 'ref_id'] : ['active', 'ref_id'],
+        })
       )
     );
     if (kind === 'project') {
-      expect(indicator.name).toBe(indicators.project.name);
+      expect(indicator.name).toBe(newName);
     }
   }
 );
