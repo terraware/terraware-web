@@ -114,6 +114,23 @@ describe('AccessionsTable saved page', () => {
     expect(screen.queryByRole('link', { name: 'ACC-001' })).not.toBeInTheDocument();
     expect(sessionStorage.getItem(pageIndexKey)).toBe('2');
   });
+
+  it('opens the last available page when the saved page no longer has any accessions', async () => {
+    sessionStorage.setItem(pageIndexKey, '2');
+    localStorage.setItem(pageSizeKey, '10');
+    const rows = Array.from({ length: 21 }, (_, index) =>
+      buildRow({ id: String(index + 1), accessionNumber: `ACC-${String(index + 1).padStart(3, '0')}` })
+    );
+    const { unmount } = renderTable(rows);
+    expect(screen.getByRole('link', { name: 'ACC-021' })).toBeVisible();
+    unmount();
+
+    renderTable(rows.slice(0, -1));
+
+    expect(await screen.findByRole('link', { name: 'ACC-020' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'ACC-001' })).not.toBeInTheDocument();
+    expect(sessionStorage.getItem(pageIndexKey)).toBe('1');
+  });
 });
 
 describe('AccessionsTable status filter', () => {
