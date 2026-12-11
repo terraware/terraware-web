@@ -5,7 +5,7 @@ import { Box, IconButton, Tooltip, useTheme } from '@mui/material';
 import {
   EditableTableCellContext,
   EditableTableColumn,
-  EditableTableToggleGlobalFilterButtonV2,
+  EditableTableToggleGlobalFilterButton,
   Icon,
 } from '@terraware/web-components';
 import { Dayjs } from 'dayjs';
@@ -619,7 +619,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
                 disabled={showGlobalFilter && !!searchValue}
                 sx={{ display: 'contents', '& button:disabled': { color: 'action.disabled' } }}
               >
-                <EditableTableToggleGlobalFilterButtonV2 table={context.table} />
+                <EditableTableToggleGlobalFilterButton table={context.table} />
               </Box>
             </>
           }

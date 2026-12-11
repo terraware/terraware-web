@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { EditableTableInstance, EditableTableToolbarContext, EditableTableV2 } from '@terraware/web-components';
+import { EditableTable, EditableTableInstance, EditableTableToolbarContext } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
 
 import strings from 'src/strings';
@@ -30,7 +30,7 @@ it('restores and resets saved open ranges and public pinning', async () => {
   });
   let table!: EditableTableInstance<Row>;
   const { user } = renderWithProviders(
-    <EditableTableV2<Row>
+    <EditableTable<Row>
       clearAllFiltersLabel='Clear'
       columns={[
         { id: 'name', accessorKey: 'name', header: 'Name' },
