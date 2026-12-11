@@ -1,3 +1,4 @@
+7675160d Fix the organization Reports project selector and show the setup empty state (#7506)
 d1d9cb39 Track stratum-level plot settings changes in Mixpanel (#7501)
 7e1d9170 SW-9486 Track plot recommendation, history, and help events in Mixpanel (#7481)
 2d1b29a9 SW-9486 Track confirmed plot settings saves in Mixpanel (#7480)
