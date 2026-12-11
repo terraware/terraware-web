@@ -1352,6 +1352,7 @@ MONTH_12,Décembre,dc3ea137
 MORE_INFO,Plus d'informations,50ec3d8a
 MORE_OPTIONS,Autres options,40289137
 MORE_THAN_20M_FROM_ASSIGNED_LOCATION,(à plus de 20 m de l'emplacement attribué),f3b60390
+MORE_THAN_X_PLANTS_IN_NURSERIES,Plus que les {0} plants actuellement dans vos pépinières. Vous pouvez quand même enregistrer.,1f2a6330
 MORTALITY_RATE_IN_FIELD_REQUIRED,Taux de mortalité sur le terrain (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Taux de mortalité (%) *,c7d13833
 MOSS,Mousse,5b67a19f
