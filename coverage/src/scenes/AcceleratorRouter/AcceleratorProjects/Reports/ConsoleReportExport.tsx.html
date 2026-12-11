@@ -23,16 +23,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.44% </span>
+                <span class="strong">95% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>17/18</span>
+                <span class='fraction'>19/20</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">83.33% </span>
+                <span class="strong">85.71% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>10/12</span>
+                <span class='fraction'>12/14</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.75% </span>
+                <span class="strong">94.44% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>15/16</span>
+                <span class='fraction'>17/18</span>
             </div>
         
             
@@ -125,7 +125,11 @@
 <a name='L60'></a><a href='#L60'>60</a>
 <a name='L61'></a><a href='#L61'>61</a>
 <a name='L62'></a><a href='#L62'>62</a>
-<a name='L63'></a><a href='#L63'>63</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -149,6 +153,10 @@
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">25x</span>
 <span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-yes">25x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
@@ -157,8 +165,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">25x</span>
-<span class="cline-any cline-yes">25x</span>
 <span class="cline-any cline-yes">25x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -197,6 +203,7 @@ import { useReportExport } from 'src/components/AcceleratorReports/useReportExpo
 import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
 import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
+import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 &nbsp;
 import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
 &nbsp;
@@ -210,17 +217,19 @@ export const ConsoleReportExportProvider = ({ children, reportId }: { children: 
   const projectName = acceleratorProject?.dealName || project?.name;
   const indicators = useMemo(() =&gt; getProgressIndicators(report), [report]);
   const { exportAcceleratorReport } = useExportReportCsv();
+  const reportProject = project?.id === report?.projectId ? project : undefined;
+  const reportAcceleratorProject = acceleratorProject?.projectId === report?.projectId ? acceleratorProject : undefined;
+  const projectWithPhase = reportProject ?? reportAcceleratorProject;
+  const nonPartner = !!projectWithPhase &amp;&amp; !isReportingPartner(projectWithPhase.phase);
   const onCsv = useCallback(
     async (selection?: ReportExportSelection) =&gt; {
       <span class="missing-if-branch" title="else path not taken" >E</span>if (reportId !== undefined) {
-        return exportAcceleratorReport({ projectName, reportId, selection });
+        return exportAcceleratorReport({ nonPartner, projectName, reportId, selection });
       }
 <span class="cstat-no" title="statement not covered" >      return false;</span>
     },
-    [exportAcceleratorReport, projectName, reportId]
+    [exportAcceleratorReport, nonPartner, projectName, reportId]
   );
-  const reportProject = project?.id === report?.projectId ? project : undefined;
-  const reportAcceleratorProject = acceleratorProject?.projectId === report?.projectId ? acceleratorProject : undefined;
   const state = useReportExport(
     'console',
     report,
@@ -228,7 +237,7 @@ export const ConsoleReportExportProvider = ({ children, reportId }: { children: 
     reportId,
     reportProject?.organizationId,
     onCsv,
-    getReportPartnerStatus(reportProject ?? reportAcceleratorProject),
+    getReportPartnerStatus(projectWithPhase),
     { includeStatus: true }
   );
 &nbsp;
@@ -256,7 +265,7 @@ export const ConsoleReportExportProvider = ({ children, reportId }: { children: 
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-11T19:35:46.252Z
+                at 2026-12-11T21:33:20.035Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

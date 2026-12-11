@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">50% </span>
+                <span class="strong">60% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>5/10</span>
+                <span class='fraction'>6/10</span>
             </div>
         
             
@@ -157,7 +157,10 @@
 <a name='L92'></a><a href='#L92'>92</a>
 <a name='L93'></a><a href='#L93'>93</a>
 <a name='L94'></a><a href='#L94'>94</a>
-<a name='L95'></a><a href='#L95'>95</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -181,35 +184,38 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">266x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">221x</span>
+<span class="cline-any cline-yes">275x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">266x</span>
+<span class="cline-any cline-yes">226x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">43x</span>
+<span class="cline-any cline-yes">275x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">43x</span>
+<span class="cline-any cline-yes">46x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">46x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">43x</span>
+<span class="cline-any cline-yes">46x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">43x</span>
-<span class="cline-any cline-yes">43x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">46x</span>
+<span class="cline-any cline-yes">46x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">266x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">275x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -269,6 +275,7 @@ const INDICATOR_FIELDS: Record&lt;string, keyof AcceleratorReportPayload&gt; = {
 };
 &nbsp;
 type ReportEditFieldsProps = {
+  allowAutoCalculatedOverrides?: boolean;
   onChangeCallback: (id: string) =&gt; (value: unknown) =&gt; void;
   record: AcceleratorReportPayload;
   isConsoleView?: boolean;
@@ -276,6 +283,7 @@ type ReportEditFieldsProps = {
 };
 &nbsp;
 const ReportEditFields = ({
+  allowAutoCalculatedOverrides,
   onChangeCallback,
   record,
   isConsoleView,
@@ -295,7 +303,7 @@ const ReportEditFields = ({
 &nbsp;
       // reference ids repeat across indicators, so match on the identity the payload actually keys on
       const isMatch = (entry: { id?: number; indicator?: string }) =&gt;
-        indicator.type === 'autoCalculated' ? <span class="branch-0 cbranch-no" title="branch not covered" >entry.indicator === indicator.name </span>: entry.id === indicator.id;
+        indicator.type === 'autoCalculated' ? entry.indicator === indicator.name : entry.id === indicator.id;
 &nbsp;
       const current = record[field] as { id?: number; indicator?: string }[];
       onChangeCallback(field)(current.map((entry) =&gt; (isMatch(entry) ? { ...entry, [id]: value } : <span class="branch-1 cbranch-no" title="branch not covered" >entry)</span>));
@@ -308,6 +316,7 @@ const ReportEditFields = ({
       &lt;HighlightsBox editing onChange={onChangeCallback('highlights')} projectId={projectId} report={record} /&gt;
 &nbsp;
       &lt;ProjectIndicatorProgressSection
+        allowAutoCalculatedOverrides={allowAutoCalculatedOverrides}
         editing
         indicators={indicators}
         onChangeIndicator={onChangeIndicator}
@@ -352,7 +361,7 @@ export default ReportEditFields;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-11T19:35:46.252Z
+                at 2026-12-11T21:33:20.035Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
