@@ -303,7 +303,11 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
 
   return (
     <Page
-      crumbs={[{ name: `${strings.PLANTING_SEASONS} / ${season.name} (${plantingSite.name})`, to: backTo }]}
+      crumbs={[
+        { name: strings.PLANTING_PLANS, to: APP_PATHS.PLANTING_PLANS },
+        { name: plantingSite.name, to: `${backTo}?section=plantingSeasons` },
+        { name: season.name, to: APP_PATHS.PLANTING_SEASONS_VIEW.replace(':plantingSeasonId', String(season.id)) },
+      ]}
       hierarchicalCrumbs={false}
       titleContainerStyle={{ display: 'none' }}
       contentStyle={{ display: 'contents' }}
