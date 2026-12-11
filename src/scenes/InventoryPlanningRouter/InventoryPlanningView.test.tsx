@@ -312,19 +312,37 @@ describe('InventoryPlanningView editing an allocation', () => {
   };
 
   it('saves the new quantity against the species and planting season being edited', async () => {
+    seasonSearchResults = [
+      {
+        ...springSearchResult(),
+        scheduledDates: [
+          { scheduledDateSpecies: [{ species_id: `${KOA_ID}`, 'quantity(raw)': '60' }] },
+          {
+            scheduledDateSpecies: [
+              { species_id: `${KOA_ID}`, 'quantity(raw)': '40' },
+              { species_id: `${OHIA_ID}`, 'quantity(raw)': '25' },
+            ],
+          },
+        ],
+      },
+      autumnSearchResult(),
+    ];
     const saves = acceptAllocationSaves();
 
     const { user } = renderWithProviders(<InventoryPlanningView />);
     await expandKoa(user);
 
+    expect(within(speciesRow(KOA)).getByText('200')).toBeInTheDocument();
+    expect(within(seasonRow(SPRING)).getByText('200')).toBeInTheDocument();
     await user.click(editAllocation(SPRING));
+    expect(allocationField()).toHaveValue(200);
     await user.clear(allocationField());
     await user.type(allocationField(), '500');
     await user.keyboard('{Enter}');
 
     await waitFor(() => expect(saves).toHaveLength(1));
     expect(new URL(saves[0].url).pathname).toBe(`/api/v1/planting-seasons/${SPRING_ID}/allocated-species`);
-    expect(await saves[0].json()).toEqual({ quantity: 500, speciesId: KOA_ID });
+    expect(await saves[0].json()).toEqual({ quantity: 600, speciesId: KOA_ID });
   });
 
   it('shows the saved quantity once the save comes back', async () => {

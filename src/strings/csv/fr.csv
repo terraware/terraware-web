@@ -1077,7 +1077,7 @@ INVENTORY_IMPORT_COMPLETE,Importation des données d'inventaire achevée !,760bb
 INVENTORY_ONBOARDING_NURSERIES_MSG,Définir les pépinières affectées à l'inventaire des semis,393e62d3
 INVENTORY_ONBOARDING_SPECIES_MSG,Définir une liste d'espèces utilisées dans votre inventaire des semis,bafd0703
 INVENTORY_PLANNING,Planification des stocks,2e1d8c1f
-INVENTORY_PLANNING_ALLOCATED_TOOLTIP,Nombre de plants de cette espèce prévus pour atteindre les objectifs des saisons de plantation.,8ae090b0
+INVENTORY_PLANNING_ALLOCATED_TOOLTIP,Allouez des plants de cette espèce aux saisons de plantation. Le nombre est réduit par les plants prévus pour les dates de plantation au cours de la saison.,a8205bdd
 INVENTORY_PLANNING_AVAILABLE_TOOLTIP,Nombre de semis de cette espèce en phase d'acclimatation et prêts à être plantés.,94c83729
 INVENTORY_PLANNING_DESCRIPTION,Allouer l'inventaire pour les objectifs d'espèces de la Saison de plantation.,0496b829
 INVENTORY_PLANNING_TARGET_TOOLTIP,Nombre de plants cibles de cette espèce pour la saison de plantation restant à planter.,a05fc008
