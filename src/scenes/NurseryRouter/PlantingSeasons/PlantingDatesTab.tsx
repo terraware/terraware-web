@@ -176,7 +176,7 @@ const PlantingDatesTab = ({ plantingSeason, plantingSite }: PlantingDatesTabProp
 const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean }): JSX.Element => {
   const theme = useTheme();
   const { isMobile } = useDeviceInfo();
-  const { strings } = useLocalization();
+  const { strings: localizedStrings } = useLocalization();
   const mobileAddPlantingDateButtonSx = isMobile
     ? {
         borderRadius: '28px',
@@ -193,15 +193,15 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean 
     return (
       <Box display='flex' flexDirection='column' alignItems='stretch' gap={theme.spacing(3)}>
         <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxtSecondary}>
-          {strings.PLANTING_DATES_TAB_DESCRIPTION}
+          {localizedStrings.PLANTING_DATES_TAB_DESCRIPTION}
         </Typography>
         <Typography fontSize='16px' color={theme.palette.TwClrBaseBlack}>
-          {strings.NO_PLANTING_DATES_SCHEDULED}
+          {localizedStrings.NO_PLANTING_DATES_SCHEDULED}
         </Typography>
         {!readOnly && (
           <Button
             icon='plus'
-            label={strings.ADD_PLANTING_DATE}
+            label={localizedStrings.ADD_PLANTING_DATE}
             onClick={onAdd}
             priority='secondary'
             type='productive'
@@ -224,9 +224,9 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean 
     >
       <Box component='img' src='/assets/calendar.svg' alt='' sx={{ width: 64, height: 64 }} />
       <Typography fontSize='16px' color={theme.palette.TwClrBaseBlack}>
-        {strings.NO_PLANTING_DATES_SCHEDULED}
+        {localizedStrings.NO_PLANTING_DATES_SCHEDULED}
       </Typography>
-      {!readOnly && <Button icon='plus' label={strings.ADD_PLANTING_DATE} onClick={onAdd} size='medium' />}
+      {!readOnly && <Button icon='plus' label={localizedStrings.ADD_PLANTING_DATE} onClick={onAdd} size='medium' />}
     </Box>
   );
 };
