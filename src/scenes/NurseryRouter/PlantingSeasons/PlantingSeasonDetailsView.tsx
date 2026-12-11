@@ -5,13 +5,11 @@ import { Box, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material
 import { Button, DropdownItem, Icon, Tabs } from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
-import PageSnackbar from 'src/components/PageSnackbar';
-import BackToLink from 'src/components/common/BackToLink';
+import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import ProgressChart from 'src/components/common/Chart/ProgressChart';
 import Link from 'src/components/common/Link';
 import OptionsMenu from 'src/components/common/OptionsMenu';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
 import PlantingSeasonNotificationBanners from 'src/components/common/PlantingSeasonNotificationBanners';
 import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS } from 'src/constants';
@@ -304,7 +302,12 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
   }
 
   return (
-    <TfMain>
+    <Page
+      crumbs={[{ name: `${strings.PLANTING_SEASONS} / ${season.name} (${plantingSite.name})`, to: backTo }]}
+      hierarchicalCrumbs={false}
+      titleContainerStyle={{ display: 'none' }}
+      contentStyle={{ display: 'contents' }}
+    >
       {editModalOpen && (
         <EditPlantingSeasonModal
           onClose={() => setEditModalOpen(false)}
@@ -326,14 +329,6 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
         onConfirm={() => void onConfirmClose()}
         busy={isClosing}
       />
-      <PageHeaderWrapper>
-        <BackToLink
-          id='back'
-          name={`${strings.PLANTING_SEASONS} / ${season.name} (${plantingSite.name})`}
-          to={backTo}
-        />
-        <PageSnackbar />
-      </PageHeaderWrapper>
       <Card
         style={{
           width: '100%',
@@ -620,7 +615,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
       <Box marginTop={theme.spacing(3)}>
         <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
       </Box>
-    </TfMain>
+    </Page>
   );
 };
 
