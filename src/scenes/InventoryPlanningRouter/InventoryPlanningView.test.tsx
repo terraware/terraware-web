@@ -311,10 +311,15 @@ describe('InventoryPlanningView editing an allocation', () => {
     expect(await screen.findByText(SPRING)).toBeInTheDocument();
   };
 
-  it('saves the new quantity against the species and planting season being edited', async () => {
+  it.each([
+    { allocated: KOA_ALLOCATED, displayed: 200, edited: '500', saved: 600 },
+    { allocated: 50, displayed: 0, edited: '0', saved: 100 },
+  ])('saves $saved against the species and season when editing the balance to $edited', async (scenario) => {
+    const { allocated, displayed, edited, saved } = scenario;
     seasonSearchResults = [
       {
         ...springSearchResult(),
+        allocatedSpecies: [{ species_id: `${KOA_ID}`, 'quantity(raw)': `${allocated}` }],
         scheduledDates: [
           { scheduledDateSpecies: [{ species_id: `${KOA_ID}`, 'quantity(raw)': '60' }] },
           {
@@ -332,17 +337,17 @@ describe('InventoryPlanningView editing an allocation', () => {
     const { user } = renderWithProviders(<InventoryPlanningView />);
     await expandKoa(user);
 
-    expect(within(speciesRow(KOA)).getByText('200')).toBeInTheDocument();
-    expect(within(seasonRow(SPRING)).getByText('200')).toBeInTheDocument();
+    expect(within(speciesRow(KOA)).getByText(String(displayed))).toBeInTheDocument();
+    expect(within(seasonRow(SPRING)).getByText(String(displayed))).toBeInTheDocument();
     await user.click(editAllocation(SPRING));
-    expect(allocationField()).toHaveValue(200);
+    expect(allocationField()).toHaveValue(displayed);
     await user.clear(allocationField());
-    await user.type(allocationField(), '500');
+    await user.type(allocationField(), edited);
     await user.keyboard('{Enter}');
 
     await waitFor(() => expect(saves).toHaveLength(1));
     expect(new URL(saves[0].url).pathname).toBe(`/api/v1/planting-seasons/${SPRING_ID}/allocated-species`);
-    expect(await saves[0].json()).toEqual({ quantity: 600, speciesId: KOA_ID });
+    expect(await saves[0].json()).toEqual({ quantity: saved, speciesId: KOA_ID });
   });
 
   it('shows the saved quantity once the save comes back', async () => {
