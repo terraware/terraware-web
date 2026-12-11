@@ -1,17 +1,19 @@
-import { act, renderHook } from '@testing-library/react';
+import { EditableTableColumn, setColumnPinning } from '@terraware/web-components';
+import { act } from '@testing-library/react';
 import dayjs from 'dayjs';
-import { MRT_ColumnDef, MRT_TableOptions, useMaterialReactTable } from 'material-react-table';
 
 import strings from 'src/strings';
 
+import { renderTableForTest } from './renderTableForTest';
 import { TableSettings } from './tableSettings';
 import { getSaveViewSummary, getViewSummary } from './viewSummary';
 
 type Row = { name: string; status: string; count: number; date: string };
 
-const columns: MRT_ColumnDef<Row>[] = [
-  { accessorKey: 'name', header: 'Name' },
+const columns: EditableTableColumn<Row>[] = [
+  { id: 'name', accessorKey: 'name', header: 'Name' },
   {
+    id: 'status',
     accessorKey: 'status',
     header: 'Status',
     filterVariant: 'multi-select',
@@ -20,14 +22,14 @@ const columns: MRT_ColumnDef<Row>[] = [
       { label: 'Retired Label', value: 'retired' },
     ],
   },
-  { accessorKey: 'count', header: 'Count', filterVariant: 'range' },
-  { accessorKey: 'date', header: 'Date', filterVariant: 'date-range' },
+  { id: 'count', accessorKey: 'count', header: 'Count', filterVariant: 'range' },
+  { id: 'date', accessorKey: 'date', header: 'Date', filterVariant: 'date-range' },
 ];
 
 const data: Row[] = [{ name: 'Alpha', status: 'active', count: 1, date: '2024-01-01' }];
 
-const renderTable = (options: Partial<MRT_TableOptions<Row>> = {}) =>
-  renderHook(() => useMaterialReactTable<Row>({ columns, data, enableRowSelection: true, ...options })).result;
+const renderTable = (options: { enableColumnOrdering?: boolean; enableColumnPinning?: boolean } = {}) =>
+  renderTableForTest({ columns, data, ...options, tableOptions: { enableRowSelection: true } });
 
 const settingsWith = (overrides: Partial<TableSettings> = {}): TableSettings => ({
   columnFilters: [],
@@ -245,7 +247,7 @@ describe('getSaveViewSummary', () => {
     act(() => {
       result.current.setColumnVisibility({ status: false });
       result.current.setColumnOrder(['mrt-row-select', 'count', 'name', 'status', 'date']);
-      result.current.setColumnPinning({ left: [], right: ['name'] });
+      setColumnPinning(result.current, { left: [], right: ['name'] });
     });
 
     expect(getSaveViewSummary(result.current, settingsWith())).toEqual([

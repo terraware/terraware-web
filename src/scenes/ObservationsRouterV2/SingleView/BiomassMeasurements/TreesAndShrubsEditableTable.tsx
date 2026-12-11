@@ -4,8 +4,9 @@ import { Box, IconButton, MenuItem, TextField, useTheme } from '@mui/material';
 import {
   Button,
   DialogBox,
+  EditableTableCellContext,
   EditableTableColumn,
-  EditableTableDraftCellContextV2,
+  EditableTableDraftCellContext,
   EditableTableEditContext,
   Icon,
 } from '@terraware/web-components';
@@ -34,8 +35,8 @@ type TreeRow = ExistingTreePayload & {
   speciesName?: string;
 };
 
-type TreeEditContext = EditableTableEditContext<TreeRow> & { row: { id: string } };
-type DraftCellContext = EditableTableDraftCellContextV2<TreeRow>;
+type TreeEditContext = EditableTableEditContext<TreeRow>;
+type DraftCellContext = EditableTableDraftCellContext<TreeRow>;
 type TreeColumn = EditableTableColumn<TreeRow> & { renderDraftCell?: (context: DraftCellContext) => React.ReactNode };
 
 const REMOVE_BUTTON_CLASS = 'recordedTreeRemove';
@@ -435,8 +436,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   );
 
   const SpeciesCellEditor = useCallback(
-    ({ row, cancel }: TreeEditContext) =>
-      row.id === DRAFT_ROW_ID ? (
+    ({ row, cancel, isCreating }: TreeEditContext) =>
+      isCreating ? (
         renderDraftSpecies()
       ) : (
         <SpeciesSearchSelect
@@ -479,8 +480,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   const FlagCellEditor = useCallback(
     (fieldId: DraftFlagField) => {
       const FlagEditor = (context: TreeEditContext | DraftCellContext) => {
-        const { row, isSaving } = context;
-        const isDraftRow = row.id === DRAFT_ROW_ID;
+        const { row, isSaving, isCreating: isDraftRow } = context;
         const draftValue =
           fieldId === 'isDead'
             ? (draft?.isDead ?? 'false')
@@ -519,8 +519,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   const deadEditor = useMemo(() => FlagCellEditor('isDead'), [FlagCellEditor]);
 
   const GrowthFormEditor = useCallback(
-    ({ row }: { row: { id: string } }) =>
-      row.id === DRAFT_ROW_ID ? (
+    ({ isCreating }: TreeEditContext | DraftCellContext) =>
+      isCreating ? (
         <TextField
           fullWidth
           id='addTreeGrowthForm'
@@ -573,8 +573,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
 
   const measurementEditor = useCallback(
     (draftFieldId: DraftMeasurementField, saveFieldFor: (row: TreeRow) => string) => {
-      const MeasurementEditor = ({ cell, row, save, cancel, isSaving }: TreeEditContext) =>
-        row.id === DRAFT_ROW_ID ? (
+      const MeasurementEditor = ({ cell, save, cancel, isSaving, isCreating }: TreeEditContext) =>
+        isCreating ? (
           renderDraftMeasurement(draftFieldId)
         ) : (
           <TextField
@@ -605,8 +605,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   );
 
   const RemoveCell = useCallback(
-    ({ row }: { row: { id: string; original: TreeRow } }) =>
-      row.id === DRAFT_ROW_ID ? null : (
+    ({ row, isCreating }: EditableTableCellContext<TreeRow>) =>
+      isCreating ? null : (
         <IconButton
           aria-label={strings.formatString(strings.REMOVE_SPECIES_NAMED, getTreeLabel(row.original)) as string}
           className={REMOVE_BUTTON_CLASS}
@@ -672,8 +672,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   const [noteModalRow, setNoteModalRow] = useState<TreeRow | undefined>(undefined);
 
   const DescriptionCell = useCallback(
-    ({ row }: { row: { id: string; original: TreeRow } }) =>
-      row.id === DRAFT_ROW_ID ? null : (
+    ({ row, isCreating }: EditableTableCellContext<TreeRow>) =>
+      isCreating ? null : (
         <IconButton size='small' onClick={() => setNoteModalRow(row.original)}>
           <Icon name='note' style={{ fill: theme.palette.TwClrIcn }} size='medium' />
         </IconButton>
