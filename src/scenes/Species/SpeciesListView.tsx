@@ -10,7 +10,7 @@ import PageSnackbar from 'src/components/PageSnackbar';
 import BlockingSpinner from 'src/components/common/BlockingSpinner';
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import Link from 'src/components/common/Link';
 import OptionsMenu from 'src/components/common/OptionsMenu';
 import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
@@ -933,7 +933,6 @@ export default function SpeciesListView(): JSX.Element {
       </Box>
       <Card flushMobile>
         <EditableTable
-          supportsV2
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
           columns={editableColumns}
           data={results}
@@ -981,12 +980,10 @@ export default function SpeciesListView(): JSX.Element {
             return { id: `row${visualIndex + 1}-${column.id}` };
           }}
           tableOptions={{
-            enableGlobalFilterRankedResults: false,
             autoResetPageIndex,
             state: {
               isLoading: isLoadingPage,
-              showLoadingOverlay: false,
-              showSkeletons: false,
+              showProgressBars: false,
               sorting,
               columnFilters,
               columnOrder,
@@ -1012,9 +1009,6 @@ export default function SpeciesListView(): JSX.Element {
                   backgroundColor: theme.palette.TwClrBaseGray025,
                 },
               },
-            },
-            muiTablePaperProps: {
-              elevation: 0,
             },
             muiTopToolbarProps: {
               sx: {

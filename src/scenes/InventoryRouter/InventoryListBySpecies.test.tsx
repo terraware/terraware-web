@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { rstest } from '@rstest/core';
+import { getStrings } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
@@ -86,7 +87,7 @@ const renderList = () =>
 
 const selectNurseryFilter = async (user: ReturnType<typeof renderList>['user'], nurseryName: string) => {
   await user.click(screen.getByRole('button', { name: 'Show/Hide filters' }));
-  await user.click(screen.getByRole('combobox', { name: `Filter by ${strings.NURSERIES}` }));
+  await user.click(screen.getByRole('combobox', { name: `${getStrings().FILTER}: ${strings.NURSERIES}` }));
   const listbox = await screen.findByRole('listbox');
   await user.click(within(listbox).getByRole('option', { name: nurseryName }));
   await user.keyboard('{Escape}');

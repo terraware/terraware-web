@@ -2,12 +2,7 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 import { Link } from 'react-router';
 
 import { Box, IconButton, Tooltip, useTheme } from '@mui/material';
-import {
-  EditableTableColumn,
-  EditableTableToggleGlobalFilterButtonV2,
-  Icon,
-  isMrtTable,
-} from '@terraware/web-components';
+import { EditableTableColumn, EditableTableToggleGlobalFilterButtonV2, Icon } from '@terraware/web-components';
 import { Dayjs } from 'dayjs';
 import {
   MRT_Cell,
@@ -18,7 +13,7 @@ import {
 } from 'material-react-table';
 
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS, DEFAULT_SEARCH_DEBOUNCE_MS } from 'src/constants';
 import { useProjects } from 'src/hooks/useProjects';
@@ -581,7 +576,6 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
 
   return (
     <EditableTable
-      supportsV2
       key='seeds-withdrawals-table'
       clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
       columns={columns}
@@ -604,7 +598,6 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
       renderToolbarInternalActions={(context) => (
         <EditableTableToolbar
           {...context}
-          showGlobalFilterButton={isMrtTable(context.table)}
           showColumnFiltersButton
           showColumnsButton
           showDensityButton
@@ -622,15 +615,13 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
                   </IconButton>
                 </span>
               </Tooltip>
-              {!isMrtTable(context.table) && (
-                <Box
-                  component='fieldset'
-                  disabled={showGlobalFilter && !!searchValue}
-                  sx={{ display: 'contents', '& button:disabled': { color: 'action.disabled' } }}
-                >
-                  <EditableTableToggleGlobalFilterButtonV2 table={context.table} />
-                </Box>
-              )}
+              <Box
+                component='fieldset'
+                disabled={showGlobalFilter && !!searchValue}
+                sx={{ display: 'contents', '& button:disabled': { color: 'action.disabled' } }}
+              >
+                <EditableTableToggleGlobalFilterButtonV2 table={context.table} />
+              </Box>
             </>
           }
         />
@@ -670,16 +661,12 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
         manualFiltering: true,
         rowCount: totalRowCount,
         enableColumnPinning: true,
-        enableGrouping: false,
         muiTableBodyProps: {
           sx: {
             '& tr:nth-of-type(odd) > td': {
               backgroundColor: theme.palette.TwClrBaseGray025,
             },
           },
-        },
-        muiTablePaperProps: {
-          elevation: 0,
         },
         muiTopToolbarProps: {
           sx: {
