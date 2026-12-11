@@ -1435,6 +1435,7 @@ NO_NURSERIES_WITH_REQUESTED_SPECIES,Aucune pépinière ne dispose de quantités 
 NO_OBSERVATIONS_HAVE_BEEN_SCHEDULED,Aucune observation n'a été planifiée,c05456cd
 NO_OBSERVATIONS_MATCH_FILTERS,Aucune observation ne correspond aux filtres.,217eb7a1
 NO_PENDING_REQUESTS_FOR_SELECTED_PLANTING_SITE,Il n'y a aucune demande en attente pour le site de plantation sélectionné.,10a348ac
+NO_PENDING_REQUESTS_SAVE_AND_REQUEST,"Aucune demande en attente. Une demande apparaît ici lorsqu’un planificateur utilise « Enregistrer et demander » pour une date de plantation, et que la demande n’a pas encore été satisfaite.",7484675b
 NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION,Il n’y a aucune Observation terminée incluant des placettes permanentes.,e52e1b0d
 NO_PLANTING_DATES_SCHEDULED,Aucune date de plantation n'a été programmée. Les dates de plantation sont facultatives. Ajoutez-en une pour demander des plants à la pépinière pour un jour précis.,ea13b75c
 NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,Aucune saison de plantation n'a été créée. Créez-en une pour définir des objectifs d'espèces et suivre l'avancement des plantations.,672c5ba4
@@ -1468,7 +1469,6 @@ NO_VOTERS,Pas de votants,7db4c3bf
 NO_VOTERS_FOR_PROJECT,Il n'y a pas de votants pour ce projet. Contactez un administrateur de l'accélérateur pour ajouter des votants.,6753a8bc
 NO_WATER,Pas d'eau,18e0714e
 NO_WITHDRAWABLE_QUANTITIES_FOUND,Aucune quantité retirable n'a été trouvée,ab95517f
-NO_WITHDRAWALS_HAVE_BEEN_REQUESTED,Aucun retrait n'a été demandé. Une demande apparaîtra ici lorsqu'un planificateur utilisera « Enregistrer et demander » pour une date de plantation.,90a1a6bf
 NON_NATIVE,Non-autochtone,572d9365
 NONE,Aucun,8cff1f65
 NONE_SELECTED,Aucun·e sélectionné·e,61621b35

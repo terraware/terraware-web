@@ -1436,6 +1436,7 @@ NO_NURSERIES_WITH_REQUESTED_SPECIES,Ningún vivero tiene cantidades de la especi
 NO_OBSERVATIONS_HAVE_BEEN_SCHEDULED,No se han programado observaciones,c05456cd
 NO_OBSERVATIONS_MATCH_FILTERS,Ninguna observación coincide con los filtros.,217eb7a1
 NO_PENDING_REQUESTS_FOR_SELECTED_PLANTING_SITE,No hay solicitudes pendientes para el Sitio de Plantación seleccionado.,10a348ac
+NO_PENDING_REQUESTS_SAVE_AND_REQUEST,"No hay solicitudes pendientes. Una solicitud aparece aquí cuando un planificador utiliza Guardar y Solicitar para una Fecha de Plantación, y la solicitud no ha sido atendida.",7484675b
 NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION,No hay Observaciones completadas que incluyan parcelas permanentes.,e52e1b0d
 NO_PLANTING_DATES_SCHEDULED,No se han programado Fechas de Plantación. Las Fechas de Plantación son opcionales. Agregue una para solicitar plantas al vivero para un día específico.,ea13b75c
 NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,No se han creado temporadas de plantación. Cree una para establecer objetivos de especies y hacer seguimiento al progreso de la plantación.,672c5ba4
@@ -1469,7 +1470,6 @@ NO_VOTERS,No hay votantes,7db4c3bf
 NO_VOTERS_FOR_PROJECT,Este proyecto no tiene votantes. Póngase en contacto con un administrador acelerador para agregar votantes.,6753a8bc
 NO_WATER,Sin agua,18e0714e
 NO_WITHDRAWABLE_QUANTITIES_FOUND,No se encontraron cantidades retirables,ab95517f
-NO_WITHDRAWALS_HAVE_BEEN_REQUESTED,No se han solicitado retiros. Una solicitud aparecerá aquí cuando un planificador use Guardar y Solicitar para una Fecha de Plantación.,90a1a6bf
 NON_NATIVE,No nativo,572d9365
 NONE,Ninguno,8cff1f65
 NONE_SELECTED,Ninguno seleccionado,61621b35

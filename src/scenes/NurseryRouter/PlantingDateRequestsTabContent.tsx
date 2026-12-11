@@ -164,7 +164,7 @@ const PlantingDateRequestsTabContent = (): JSX.Element => {
     ? strings.NO_PENDING_REQUESTS_FOR_SELECTED_PLANTING_SITE
     : hasNoRequests
       ? statusFilter === ALL_OPEN_FILTER
-        ? strings.NO_WITHDRAWALS_HAVE_BEEN_REQUESTED
+        ? strings.NO_PENDING_REQUESTS_SAVE_AND_REQUEST
         : strings.NO_REQUESTS_FOR_SELECTED_FILTERS
       : undefined;
   const [withdrawRequest, setWithdrawRequest] = useState<PlantingDateRequestRow | undefined>(undefined);
