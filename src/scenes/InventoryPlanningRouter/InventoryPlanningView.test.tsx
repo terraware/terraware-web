@@ -306,6 +306,12 @@ describe('InventoryPlanningView rows and filters', () => {
 });
 
 describe('InventoryPlanningView editing an allocation', () => {
+  const overscheduledSpring = (): InventoryPlanningSeasonSearch => ({
+    ...springSearchResult(),
+    allocatedSpecies: [{ species_id: `${KOA_ID}`, 'quantity(raw)': '50' }],
+    scheduledDates: [{ scheduledDateSpecies: [{ species_id: `${KOA_ID}`, 'quantity(raw)': '80' }] }],
+  });
+
   const expandKoa = async (user: ReturnType<typeof renderWithProviders>['user']) => {
     await user.click(await screen.findByText(KOA));
     expect(await screen.findByText(SPRING)).toBeInTheDocument();
@@ -379,17 +385,39 @@ describe('InventoryPlanningView editing an allocation', () => {
     expect(within(seasonRow(SPRING)).getByText(`${KOA_ALLOCATED}`)).toBeInTheDocument();
   });
 
-  it('sends nothing when the quantity is left unchanged', async () => {
+  it.each([
+    { label: 'an allocated balance', spring: springSearchResult, displayed: KOA_ALLOCATED },
+    { label: 'an overscheduled zero balance', spring: overscheduledSpring, displayed: 0 },
+  ])('sends nothing when $label is left untouched', async ({ spring, displayed }) => {
+    seasonSearchResults = [spring(), autumnSearchResult()];
     const saves = acceptAllocationSaves();
 
     const { user } = renderWithProviders(<InventoryPlanningView />);
     await expandKoa(user);
 
     await user.click(editAllocation(SPRING));
+    expect(allocationField()).toHaveValue(displayed);
     await user.tab();
 
-    await waitFor(() => expect(within(seasonRow(SPRING)).getByText(`${KOA_ALLOCATED}`)).toBeInTheDocument());
+    await waitFor(() => expect(within(seasonRow(SPRING)).getByText(`${displayed}`)).toBeInTheDocument());
     expect(saves).toHaveLength(0);
+  });
+
+  it('saves the scheduled quantity when zero is explicitly entered for an overscheduled season', async () => {
+    seasonSearchResults = [overscheduledSpring(), autumnSearchResult()];
+    const saves = acceptAllocationSaves();
+
+    const { user } = renderWithProviders(<InventoryPlanningView />);
+    await expandKoa(user);
+
+    await user.click(editAllocation(SPRING));
+    expect(allocationField()).toHaveValue(0);
+    await user.clear(allocationField());
+    await user.type(allocationField(), '0');
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(saves).toHaveLength(1));
+    expect(await saves[0].json()).toEqual({ quantity: 80, speciesId: KOA_ID });
   });
 
   it('saves the quantity when the field loses focus', async () => {

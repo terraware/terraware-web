@@ -457,22 +457,22 @@ const SeasonDetailRow = ({
   const theme = useTheme();
   const snackbar = useSnackbar();
   const [editing, setEditing] = useState(false);
-  const [draftValue, setDraftValue] = useState<string>(season.availableToSchedule.toString());
+  const [draftValue, setDraftValue] = useState<string>();
   const [upsertAllocatedSpecies, { isLoading: isSaving }] = useUpsertAllocatedSpeciesMutation();
 
   const allocatedColor = getAllocationColor(season.target, season.allocated, theme);
-  const parsedDraft = Number(draftValue);
+  const editorValue = draftValue ?? season.availableToSchedule.toString();
+  const parsedDraft = Number(editorValue);
   const draftIsValid = !Number.isNaN(parsedDraft) && parsedDraft >= 0;
   const allocationToSave = parsedDraft + season.scheduled;
   const exceedsAvailable = draftIsValid && allocationToSave > available;
 
   const onSave = async (dismissExceedsAvailableError = false) => {
-    if (!draftIsValid) {
-      setDraftValue(season.availableToSchedule.toString());
+    if (draftValue === undefined || !draftIsValid) {
       setEditing(false);
       return;
     }
-    if (parsedDraft !== season.availableToSchedule) {
+    if (allocationToSave !== season.allocated) {
       try {
         await upsertAllocatedSpecies({
           plantingSeasonId: season.plantingSeasonId,
@@ -480,7 +480,6 @@ const SeasonDetailRow = ({
         }).unwrap();
       } catch (e) {
         snackbar.toastError();
-        setDraftValue(season.availableToSchedule.toString());
         setEditing(false);
         return;
       }
@@ -527,7 +526,7 @@ const SeasonDetailRow = ({
               id={`alloc-${season.plantingSeasonId}-${speciesId}`}
               type='number'
               label=''
-              value={draftValue}
+              value={editorValue}
               onChange={(value) => setDraftValue(String(value ?? ''))}
               onKeyDown={(key) => {
                 if (key === 'Enter') {
@@ -552,7 +551,7 @@ const SeasonDetailRow = ({
               <Button
                 icon='iconEdit'
                 onClick={() => {
-                  setDraftValue(season.availableToSchedule.toString());
+                  setDraftValue(undefined);
                   setEditing(true);
                 }}
                 priority='ghost'
