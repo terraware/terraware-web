@@ -3,7 +3,6 @@ import React from 'react';
 import { rstest } from '@rstest/core';
 import { screen, within } from '@testing-library/react';
 
-import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import {
   buildFacility,
@@ -14,10 +13,9 @@ import {
   mockPost,
   renderWithProviders,
 } from 'src/test-utils';
+import { TABLES } from 'src/types/Tables';
 
 import InventorySeedlingsTable from './InventorySeedlingsTable';
-
-rstest.mock('src/features', () => ({ useFeatureEnabled: rstest.fn() }));
 
 beforeEach(() => {
   localStorage.clear();
@@ -45,8 +43,8 @@ beforeEach(() => {
 
 afterEach(() => rstest.restoreAllMocks());
 
-it.each([false, true])('offers Filter by in the seedling batch column menu (V2: %s)', async (flag) => {
-  rstest.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+it('offers Filter by in the seedling batch column menu', async () => {
+  sessionStorage.setItem(`${TABLES.inventoryBatchesForNursery.storageKey}-pageIndex-101`, '2');
   const { user } = renderWithProviders(
     <InventorySeedlingsTable
       facilityId={101}

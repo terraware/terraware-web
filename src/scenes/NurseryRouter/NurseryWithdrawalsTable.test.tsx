@@ -103,7 +103,7 @@ const showFilters = async (user: UserEvent) => {
 
 const openPurposeFilter = async (user: UserEvent) => {
   await showFilters(user);
-  await user.click(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` }));
+  await user.click(screen.getByRole('combobox', { name: `${getStrings().FILTER}: ${strings.PURPOSE}` }));
   return screen.findByRole('listbox');
 };
 
@@ -282,7 +282,6 @@ describe('NurseryWithdrawalsTable purpose column', () => {
 
 it('shows valid V2 filter choices when the API returns null options', async () => {
   mockGet('/api/v1/users/me', { user: buildUser() });
-  mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2: true } });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/planting-seasons', { seasons: [] });
@@ -317,7 +316,6 @@ it('shows valid V2 filter choices when the API returns null options', async () =
 it('applies the planting date from the URL to both V2 list and export requests', async () => {
   const date = '2025-02-01';
   mockGet('/api/v1/users/me', { user: buildUser() });
-  mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2: true } });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/planting-seasons', { seasons: [] });
@@ -358,9 +356,8 @@ it('applies the planting date from the URL to both V2 list and export requests',
   await expectRequest(23);
 });
 
-it.each([false, true])('starts a new search on page one from page three (V2: %s)', async (editableTableV2) => {
+it('starts a new search on page one from page three', async () => {
   mockGet('/api/v1/users/me', { user: buildUser() });
-  mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2 } });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/planting-seasons', { seasons: [] });

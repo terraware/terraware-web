@@ -1,20 +1,12 @@
 import React, { type JSX, useCallback, useMemo, useState } from 'react';
 
-import {
-  Box,
-  CircularProgress,
-  IconButton,
-  Checkbox as MuiCheckbox,
-  Tooltip,
-  Typography,
-  useTheme,
-} from '@mui/material';
+import { Box, CircularProgress, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import { EditableTableCellContext, EditableTableColumn, EditableTableToolbarContext } from '@terraware/web-components';
 import { MRT_Row, MRT_RowSelectionState } from 'material-react-table';
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import Link from 'src/components/common/Link';
 import TfButton from 'src/components/common/button/Button';
 import Icon from 'src/components/common/icon/Icon';
@@ -50,6 +42,8 @@ type SpeciesRow = {
 
 const TABLE = TABLES.accessionsBySpecies;
 const ALL_USED_UP_PRESET = 'allUsedUp';
+
+const DEFAULT_COLUMN_OPTIONS = { sortUndefined: 'last' } as const;
 
 const DEFAULT_COLUMN_ORDER = [
   'speciesName',
@@ -244,23 +238,6 @@ export default function AccessionsBySpeciesTable({
     [canSelectRow, strings]
   );
 
-  const SelectRowCheckboxCell = useCallback(
-    ({ row }: { row: MRT_Row<SpeciesRow> }) =>
-      renderRowSelectionCheckbox({
-        row: row.original,
-        checkbox: (
-          <MuiCheckbox
-            size='small'
-            checked={row.getIsSelected()}
-            disabled={!canSelectRow(row)}
-            onChange={row.getToggleSelectedHandler()}
-            inputProps={{ 'aria-label': 'Toggle select row' }}
-          />
-        ),
-      }),
-    [canSelectRow, renderRowSelectionCheckbox]
-  );
-
   const uniqueSpeciesNames = useMemo(
     () => Array.from(new Set(speciesRows.map((r) => r.speciesName).filter((name): name is string => !!name))).sort(),
     [speciesRows]
@@ -408,7 +385,6 @@ export default function AccessionsBySpeciesTable({
         />
       )}
       <EditableTable
-        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={speciesColumns}
         data={speciesRows}
@@ -455,12 +431,7 @@ export default function AccessionsBySpeciesTable({
           return { id: `row${visualIndex + 1}-${column.id}` };
         }}
         tableOptions={{
-          enableGlobalFilterRankedResults: false,
-          defaultColumn: {
-            enableEditing: false,
-            filterVariant: 'text',
-            sortUndefined: 'last',
-          },
+          defaultColumn: DEFAULT_COLUMN_OPTIONS,
           state: {
             sorting,
             columnOrder,
@@ -485,7 +456,6 @@ export default function AccessionsBySpeciesTable({
           ...(canWithdraw
             ? {
                 enableRowSelection: canSelectRow,
-                displayColumnDefOptions: { 'mrt-row-select': { Cell: SelectRowCheckboxCell } },
                 onRowSelectionChange: setRowSelection,
                 renderToolbarAlertBannerContent: ({ selectedAlert }: { selectedAlert: React.ReactNode }) => (
                   <Box display='flex' flexDirection='column' width='100%'>
@@ -543,7 +513,6 @@ export default function AccessionsBySpeciesTable({
               },
             },
           },
-          muiTablePaperProps: { elevation: 0 },
           muiTopToolbarProps: {
             sx: {
               ...mobileTopToolbarSx,

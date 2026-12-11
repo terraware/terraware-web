@@ -14,7 +14,7 @@ import {
 } from 'material-react-table';
 
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import TextTruncated from 'src/components/common/TextTruncated';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS, DEFAULT_SEARCH_DEBOUNCE_MS } from 'src/constants';
@@ -921,7 +921,6 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
         <ReassignSeedlingsModal deliveryId={reassignDeliveryId} onClose={() => setReassignDeliveryId(undefined)} />
       )}
       <EditableTable
-        supportsV2
         key='nursery-withdrawals-table'
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
@@ -996,16 +995,12 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
           manualFiltering: true,
           rowCount: totalRowCount || 0,
           enableColumnPinning: true,
-          enableGrouping: false,
           muiTableBodyProps: {
             sx: {
               '& tr:nth-of-type(odd) > td': {
                 backgroundColor: theme.palette.TwClrBaseGray025,
               },
             },
-          },
-          muiTablePaperProps: {
-            elevation: 0,
           },
           muiTopToolbarProps: {
             sx: {
