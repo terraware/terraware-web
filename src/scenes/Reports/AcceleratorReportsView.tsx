@@ -16,7 +16,7 @@ import useExportReportCsv from 'src/components/AcceleratorReports/useExportRepor
 import { useReportExport } from 'src/components/AcceleratorReports/useReportExport';
 import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import Page from 'src/components/Page';
-import ProjectsDropdown from 'src/components/ProjectsDropdown';
+import { PageHeaderProjectSelector } from 'src/components/PageHeader/PageHeaderProjectFilter';
 import { APP_PATHS } from 'src/constants';
 import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
 import useNavigateTo from 'src/hooks/useNavigateTo';
@@ -291,18 +291,16 @@ const AcceleratorReportsView = ({
     <Page
       hierarchicalCrumbs={false}
       leftComponent={
-        <ProjectsDropdown
-          availableProjects={projects}
-          record={{ projectId: selectedProject?.id }}
-          setRecord={setProjectFilter}
-          transparentBackground
+        <PageHeaderProjectSelector
+          projectFilter={{ projectId: selectedProject?.id }}
+          projects={projects}
+          setProjectFilter={setProjectFilter}
+          showSingleProjectDropdown
         />
       }
       rightComponent={rightComponent}
       stickyHeader
       title={strings.REPORTS}
-      titleContainerStyle={{ columnGap: 2, rowGap: 1 }}
-      titleStyle={{ paddingTop: { md: '16px' } }}
     >
       {printing && (
         <ReportPrint
