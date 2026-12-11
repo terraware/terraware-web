@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useMemo, useState } from 'react';
+import React, { type JSX, createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Box, Checkbox, Divider, IconButton, Typography, useTheme } from '@mui/material';
@@ -457,6 +457,8 @@ type SpeciesDraft = {
 };
 type SubstratumDraft = { selected: boolean; species: SpeciesDraft[]; speciesInitialized?: boolean };
 
+const HasUnsavedPlantingDateChanges = createContext(false);
+
 const getSpeciesDraftQuantity = (draft: SpeciesDraft): number =>
   Math.max(0, Number(draft.quantityInput ?? draft.quantity));
 
@@ -649,7 +651,7 @@ const PlantingDateForm = ({
     }));
   };
 
-  const buildPayloadSpecies = (): ScheduledPlantingDateSpeciesPayload[] => {
+  const speciesPayload = useMemo<ScheduledPlantingDateSpeciesPayload[]>(() => {
     return Object.entries(substrataDrafts).flatMap(([substratumIdStr, draft]) => {
       if (!draft.selected) {
         return [];
@@ -669,7 +671,22 @@ const PlantingDateForm = ({
         ];
       });
     });
-  };
+  }, [substrataDrafts]);
+
+  const savedSpecies = editingScheduledDate?.species ?? [];
+  const hasUnsavedChanges =
+    date !== (editingScheduledDate?.date ?? '') ||
+    speciesPayload.length !== savedSpecies.length ||
+    speciesPayload.some(
+      ({ quantity, speciesId, substratumId }) =>
+        !savedSpecies.some(
+          (saved) => saved.substratumId === substratumId && saved.speciesId === speciesId && saved.quantity === quantity
+        )
+    ) ||
+    (!isEditing &&
+      Object.values(substrataDrafts).some(
+        (draft) => draft.selected && draft.species.some((s) => !!s.quantityInput?.trim())
+      ));
 
   const performSave = async (notifyOptions?: { note: string }) => {
     if (!date) {
@@ -679,7 +696,6 @@ const PlantingDateForm = ({
     if (isDuplicateDate) {
       return false;
     }
-    const speciesPayload = buildPayloadSpecies();
     const payload = {
       date,
       species: speciesPayload,
@@ -801,29 +817,31 @@ const PlantingDateForm = ({
         />
       </Box>
 
-      {(plantingSite.strata ?? []).map((stratum) => (
-        <StratumDraftSection
-          key={stratum.id}
-          stratum={stratum}
-          substrataDrafts={substrataDrafts}
-          species={species}
-          speciesTargets={speciesTargets}
-          scheduledDates={scheduledDates}
-          allocatedBySpecies={allocatedBySpecies}
-          scheduledThisDateBySpecies={scheduledThisDateBySpecies}
-          excludeScheduledDateId={editingScheduledDate?.scheduledPlantingDateId}
-          onToggleSubstratum={(substratumId, selected) =>
-            updateSubstratum(substratumId, (draft) => ({ ...draft, selected }))
-          }
-          onUpdateSubstratumSpecies={(substratumId, updater) =>
-            updateSubstratum(substratumId, (draft) => ({
-              ...draft,
-              species: updater(draft.species),
-              speciesInitialized: true,
-            }))
-          }
-        />
-      ))}
+      <HasUnsavedPlantingDateChanges.Provider value={hasUnsavedChanges}>
+        {(plantingSite.strata ?? []).map((stratum) => (
+          <StratumDraftSection
+            key={stratum.id}
+            stratum={stratum}
+            substrataDrafts={substrataDrafts}
+            species={species}
+            speciesTargets={speciesTargets}
+            scheduledDates={scheduledDates}
+            allocatedBySpecies={allocatedBySpecies}
+            scheduledThisDateBySpecies={scheduledThisDateBySpecies}
+            excludeScheduledDateId={editingScheduledDate?.scheduledPlantingDateId}
+            onToggleSubstratum={(substratumId, selected) =>
+              updateSubstratum(substratumId, (draft) => ({ ...draft, selected }))
+            }
+            onUpdateSubstratumSpecies={(substratumId, updater) =>
+              updateSubstratum(substratumId, (draft) => ({
+                ...draft,
+                species: updater(draft.species),
+                speciesInitialized: true,
+              }))
+            }
+          />
+        ))}
+      </HasUnsavedPlantingDateChanges.Provider>
 
       <Box
         display='flex'
@@ -1552,6 +1570,7 @@ const NoAllocationWarning = (): JSX.Element => {
   const { strings: localizedStrings } = useLocalization();
   const theme = useTheme();
   const navigate = useNavigate();
+  const hasUnsavedChanges = useContext(HasUnsavedPlantingDateChanges);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   return (
@@ -1564,7 +1583,12 @@ const NoAllocationWarning = (): JSX.Element => {
             <Link
               to={APP_PATHS.INVENTORY_PLANNING}
               onClick={(event) => {
-                if (event && 'button' in event && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+                if (
+                  hasUnsavedChanges &&
+                  event &&
+                  'button' in event &&
+                  !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                ) {
                   event.preventDefault();
                   setConfirmLeave(true);
                 }

@@ -286,7 +286,12 @@ describe('PlantingDateForm quantity limits', () => {
     expect(await screen.findByText('250')).toBeInTheDocument();
   });
 
-  it.each([500, 100, 0])('warns when more plants are scheduled than remain from %i allocated', async (allocated) => {
+  it.each([
+    [500, '450'],
+    [100, '450'],
+    [0, '450'],
+    [0, ''],
+  ])('shows allocation guidance with %i plants allocated and a quantity of "%s"', async (allocated, quantity) => {
     allocatedBySpecies = { [KOA_ID]: allocated };
     scheduledDates = [buildScheduledDate({ date: '2026-07-01', scheduledPlantingDateId: 12 })];
 
@@ -295,12 +300,20 @@ describe('PlantingDateForm quantity limits', () => {
     await user.click(await screen.findByRole('button', { name: strings.ADD_DATE }));
     await user.click(substratumCheckbox('A-1'));
     await addSpecies(user, 'A-1', KOA);
-    await user.type(newSpeciesQuantityField(SUBSTRATUM_A1_ID), '450');
+    if (quantity) {
+      await user.type(newSpeciesQuantityField(SUBSTRATUM_A1_ID), quantity);
+    }
 
     if (allocated === 0) {
       await user.tab();
       const allocationLink = screen.getByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING });
       expect(allocationLink).toHaveAttribute('href', '/inventory-planning');
+      if (!quantity) {
+        await user.click(allocationLink);
+        expect(screen.queryByText(strings.UNSAVED_CHANGES)).not.toBeInTheDocument();
+        expect(screen.getByTestId('location')).toHaveTextContent('/inventory-planning');
+        return;
+      }
       const originalPath = screen.getByTestId('location').textContent;
 
       await user.click(allocationLink);
