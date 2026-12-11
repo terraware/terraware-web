@@ -1057,7 +1057,6 @@ INTERMEDIATE,Intermedia,09764770
 INTERMEDIATE_COOL_TEMPERATURE_SENSITIVE,Intermedio - Sensible a la temperatura fría,86d69e60
 INTERMEDIATE_PARTIAL_DESICCATION_TOLERANT,Intermedio - Tolerante a la desecación parcial,55af1663
 INTERMEDIATE_SHORT_LIVED,Intermedio - De corta duración,5b578af6
-INTERNAL_COMMENT,Comentario interno,e40b8805
 INTERNAL_COMMENTS,Comentarios internos,d0352e65
 INTERNAL_INTERESTS,Intereses internos,d07513bb
 INTERNAL_LEADS,Responsables internos,ea24d417
@@ -1562,7 +1561,6 @@ OBSERVATION_SCHEDULED,Observación programada,2022ad09
 OBSERVATION_SMALL_SITE_WARNING,Está programando una Observación para un lugar que posiblemente sea demasiado pequeño para la asignación de zonas de seguimiento. Se le notificará si hay problemas con la asignación de las zonas de seguimiento y el inicio de la Observación. También puede realizar una Observación de zona ad hoc para este lugar.,5fa79765
 OBSERVATION_START_DATE,Fecha de inicio de la observación,b1807781
 OBSERVATION_X,Observación {0},31e2593f
-OBSERVATION_X_WITH_DATE,Observación {0} · {1},b3ce3033
 OBSERVATIONS,Observaciones,8169f17c
 OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,Las observaciones pueden durar hasta 2 meses.,f479b21a
 OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION,"Necesitará la aplicación móvil de Terraware para completar sus observaciones.
