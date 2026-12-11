@@ -8,9 +8,8 @@ import {
   EditableTableEditContext,
   Icon,
 } from '@terraware/web-components';
-import { MRT_TableInstance, createRow } from 'material-react-table';
 
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable from 'src/components/common/EditableTableV2';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useLocalization } from 'src/providers';
 import {
@@ -307,78 +306,70 @@ export default function QuadratSpeciesEditableTable({
     return Number.isInteger(abundance) && abundance >= MIN_ABUNDANCE && abundance <= MAX_ABUNDANCE;
   }, [draft, position]);
 
-  const startAdding = useCallback((table?: MRT_TableInstance<TableRow>) => {
+  const startAdding = useCallback(() => {
     draftIdRef.current += 1;
     setDraft({ id: draftIdRef.current });
-    if (table) {
-      table.setCreatingRow(createRow(table));
-    }
   }, []);
 
-  const cancelAdding = useCallback((table?: MRT_TableInstance<TableRow>) => {
+  const cancelAdding = useCallback(() => {
     draftIdRef.current += 1;
     setDraft(undefined);
-    table?.setCreatingRow(null);
   }, []);
 
-  const submitAdding = useCallback(
-    async (table?: MRT_TableInstance<TableRow>) => {
-      const newSpecies = draft?.species;
-      if (!newSpecies || !isDraftValid || savingDraftIds.includes(draft.id)) {
-        return;
-      }
-      const flags = {
-        ...(draft.isInvasive === undefined ? {} : { isInvasive: draft.isInvasive === 'true' }),
-        ...(draft.isThreatened === undefined ? {} : { isThreatened: draft.isThreatened === 'true' }),
-      };
-      const updates: UpdateObservationRequestPayload['updates'] = position
-        ? [
-            {
-              type: 'CreateQuadratSpecies',
-              position,
-              speciesId: newSpecies.id,
-              abundance: Number(draft.abundanceCount),
-            } as CreateQuadratSpeciesOperationPayload,
-            ...(Object.keys(flags).length === 0
-              ? []
-              : [
-                  {
-                    type: 'BiomassSpecies',
-                    speciesId: newSpecies.id,
-                    ...flags,
-                  } as BiomassSpeciesUpdateOperationPayload,
-                ]),
-          ]
-        : [
-            {
-              type: 'CreateBiomassSpecies',
-              speciesId: newSpecies.id,
-              isInvasive: draft.isInvasive === 'true',
-              isThreatened: draft.isThreatened === 'true',
-            } as CreateBiomassSpeciesOperationPayload,
-          ];
-      const addedKey = String(newSpecies.id);
-      const addedValues: Partial<SpeciesRow> = position ? { abundanceCount: Number(draft.abundanceCount) } : {};
-      const addedFlags: Partial<SpeciesRow> = position
-        ? flags
-        : { isInvasive: draft.isInvasive === 'true', isThreatened: draft.isThreatened === 'true' };
-      const draftId = draft.id;
-      setSavingDraftIds((previous) => [...previous, draftId]);
-      const saved = await updateObservation({ updates });
-      setSavingDraftIds((previous) => previous.filter((id) => id !== draftId));
-      if (!saved) {
-        return;
-      }
-      setRowEdits((previous) => ({ ...previous, [addedKey]: addedValues }));
-      setSpeciesFlags((previous) => ({ ...previous, [addedKey]: { ...previous[addedKey], ...addedFlags } }));
-      setRemovedKeys((previous) => previous.filter((key) => key !== addedKey));
-      if (draftIdRef.current === draftId) {
-        setDraft(undefined);
-        table?.setCreatingRow(null);
-      }
-    },
-    [draft, isDraftValid, position, savingDraftIds, updateObservation]
-  );
+  const submitAdding = useCallback(async () => {
+    const newSpecies = draft?.species;
+    if (!newSpecies || !isDraftValid || savingDraftIds.includes(draft.id)) {
+      return;
+    }
+    const flags = {
+      ...(draft.isInvasive === undefined ? {} : { isInvasive: draft.isInvasive === 'true' }),
+      ...(draft.isThreatened === undefined ? {} : { isThreatened: draft.isThreatened === 'true' }),
+    };
+    const updates: UpdateObservationRequestPayload['updates'] = position
+      ? [
+          {
+            type: 'CreateQuadratSpecies',
+            position,
+            speciesId: newSpecies.id,
+            abundance: Number(draft.abundanceCount),
+          } as CreateQuadratSpeciesOperationPayload,
+          ...(Object.keys(flags).length === 0
+            ? []
+            : [
+                {
+                  type: 'BiomassSpecies',
+                  speciesId: newSpecies.id,
+                  ...flags,
+                } as BiomassSpeciesUpdateOperationPayload,
+              ]),
+        ]
+      : [
+          {
+            type: 'CreateBiomassSpecies',
+            speciesId: newSpecies.id,
+            isInvasive: draft.isInvasive === 'true',
+            isThreatened: draft.isThreatened === 'true',
+          } as CreateBiomassSpeciesOperationPayload,
+        ];
+    const addedKey = String(newSpecies.id);
+    const addedValues: Partial<SpeciesRow> = position ? { abundanceCount: Number(draft.abundanceCount) } : {};
+    const addedFlags: Partial<SpeciesRow> = position
+      ? flags
+      : { isInvasive: draft.isInvasive === 'true', isThreatened: draft.isThreatened === 'true' };
+    const draftId = draft.id;
+    setSavingDraftIds((previous) => [...previous, draftId]);
+    const saved = await updateObservation({ updates });
+    setSavingDraftIds((previous) => previous.filter((id) => id !== draftId));
+    if (!saved) {
+      return;
+    }
+    setRowEdits((previous) => ({ ...previous, [addedKey]: addedValues }));
+    setSpeciesFlags((previous) => ({ ...previous, [addedKey]: { ...previous[addedKey], ...addedFlags } }));
+    setRemovedKeys((previous) => previous.filter((key) => key !== addedKey));
+    if (draftIdRef.current === draftId) {
+      setDraft(undefined);
+    }
+  }, [draft, isDraftValid, position, savingDraftIds, updateObservation]);
 
   const renderAddSpeciesActions = useCallback(
     (onStart: () => void, onCancel: () => void, onSave: () => void) =>
@@ -411,27 +402,6 @@ export default function QuadratSpeciesEditableTable({
         </Box>
       ),
     [draft, isDraftValid, savingDraftIds, strings]
-  );
-
-  const rowPropsWithDropdownOnTop = useCallback(
-    ({
-      row,
-      table,
-    }: {
-      row: { id: string };
-      table: { getState: () => { editingCell?: { row: { id: string } } | null } };
-    }) => {
-      const isDraftRow = row.id === DRAFT_ROW_ID;
-      return {
-        hover: !isDraftRow,
-        sx: {
-          cursor: 'default',
-          '& td': { borderBottom: 'none' },
-          ...(isDraftRow || table.getState().editingCell?.row.id === row.id ? { zIndex: 3 } : {}),
-        },
-      };
-    },
-    []
   );
 
   const SpeciesCellEditor = useCallback(
@@ -696,7 +666,6 @@ export default function QuadratSpeciesEditableTable({
         />
       )}
       <EditableTable<TableRow>
-        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
         data={speciesWithData ?? []}
@@ -717,32 +686,13 @@ export default function QuadratSpeciesEditableTable({
         enablePagination={false}
         enableTopToolbar={false}
         initialSorting={[{ id: 'speciesName', desc: false }]}
+        tableOptions={{ getRowId: (row) => row.rowKey }}
         sx={
           canManageSpecies
             ? {
                 [`& .${REMOVE_BUTTON_CLASS}`]: { opacity: 0, transition: 'opacity 150ms' },
                 [`& tr:hover .${REMOVE_BUTTON_CLASS}, & tr:focus-within .${REMOVE_BUTTON_CLASS}`]: { opacity: 1 },
                 '@media (hover: none)': { [`& .${REMOVE_BUTTON_CLASS}`]: { opacity: 1 } },
-              }
-            : undefined
-        }
-        mrtDraftOptions={
-          canManageSpecies
-            ? {
-                createDisplayMode: 'row',
-                positionCreatingRow: 'bottom',
-                enableRowActions: true,
-                positionActionsColumn: 'last',
-                displayColumnDefOptions: {
-                  'mrt-row-actions': { Cell: RemoveCell, enableHiding: false, header: '', size: 60 },
-                },
-                renderBottomToolbarCustomActions: ({ table }) =>
-                  renderAddSpeciesActions(
-                    () => startAdding(table),
-                    () => cancelAdding(table),
-                    () => void submitAdding(table)
-                  ),
-                muiTableBodyRowProps: rowPropsWithDropdownOnTop,
               }
             : undefined
         }
