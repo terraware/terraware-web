@@ -472,7 +472,7 @@ const SeasonDetailRow = ({
       setEditing(false);
       return;
     }
-    if (allocationToSave !== season.allocated) {
+    if (parsedDraft !== season.availableToSchedule) {
       try {
         await upsertAllocatedSpecies({
           plantingSeasonId: season.plantingSeasonId,
