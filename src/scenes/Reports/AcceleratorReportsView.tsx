@@ -291,34 +291,18 @@ const AcceleratorReportsView = ({
     <Page
       hierarchicalCrumbs={false}
       leftComponent={
-        <Box
-          sx={{
-            width: { xs: '100%', md: 'fit-content' },
-            '& .select': {
-              alignItems: 'center',
-              columnGap: 1.5,
-              flexWrap: { md: 'nowrap' },
-            },
-            '& .select .textfield-label': {
-              width: { md: 'auto' },
-              marginBottom: { md: 0 },
-            },
-            '& .select .textfield-container': {
-              flex: { md: '0 0 240px' },
-            },
-          }}
-        >
-          <ProjectsDropdown
-            availableProjects={projects}
-            record={{ projectId: selectedProject?.id }}
-            setRecord={setProjectFilter}
-          />
-        </Box>
+        <ProjectsDropdown
+          availableProjects={projects}
+          record={{ projectId: selectedProject?.id }}
+          setRecord={setProjectFilter}
+          transparentBackground
+        />
       }
       rightComponent={rightComponent}
       stickyHeader
       title={strings.REPORTS}
       titleContainerStyle={{ columnGap: 2, rowGap: 1 }}
+      titleStyle={{ paddingTop: { md: '16px' } }}
     >
       {printing && (
         <ReportPrint

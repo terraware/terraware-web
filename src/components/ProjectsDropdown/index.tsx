@@ -21,6 +21,7 @@ type ProjectsDropdownProps<T extends { projectId?: number | string } | undefined
   record: T;
   required?: boolean;
   setRecord: (setFn: (previousValue: T) => T) => void;
+  transparentBackground?: boolean;
   unselectLabel?: string;
   unselectValue?: string | number;
   useDealName?: boolean;
@@ -36,6 +37,7 @@ function ProjectsDropdown<T extends { projectId?: number | string } | undefined>
   record,
   required,
   setRecord,
+  transparentBackground,
   unselectLabel,
   unselectValue,
   useDealName,
@@ -88,7 +90,7 @@ function ProjectsDropdown<T extends { projectId?: number | string } | undefined>
       fullWidth
       required={required}
       sx={{
-        backgroundColor: '#fff',
+        backgroundColor: transparentBackground ? undefined : '#fff',
         minWidth: isDesktop ? '240px' : 'auto',
       }}
       placeholder={placeholder}
