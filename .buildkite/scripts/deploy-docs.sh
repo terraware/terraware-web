@@ -10,14 +10,20 @@ set -euo pipefail
 # Allow generated docs to be committed to gh-pages branch
 rm -f docs/.gitignore
 
-echo "--- :yarn: Output license report"
-yarn license-report
+echo "--- :yarn: Install dependencies"
+yarn install --immutable
 
 echo "--- :yarn: Generate strings"
 yarn generate-strings
 
 echo "--- :jest: Run unit tests to generate coverage"
 yarn test-coverage
+
+echo "--- :yarn: Output license report"
+# license-report reads package.json files from node_modules, which Plug'n'Play doesn't
+# create; the script runs it through pnpify.
+yarn install --immutable
+yarn license-report
 
 echo "--- :git: Generate unreleased commits log"
 

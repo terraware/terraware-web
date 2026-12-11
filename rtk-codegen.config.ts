@@ -240,7 +240,7 @@ const config: ConfigFile = {
       filterEndpoints: (_, operation) => operation.path.startsWith('/api/v1/withdrawalCustomPurposes'),
     },
   },
-  prettierConfigFile: '.prettierrc',
+  prettierConfigFile: '.prettierrc.cjs',
   flattenArg: true,
 };
 

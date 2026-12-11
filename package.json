@@ -7,8 +7,8 @@
     "node": ">=26.0.0"
   },
   "scripts": {
-    "start": "NODE_OPTIONS=--max_old_space_size=8192 rsbuild dev",
-    "build": "NODE_OPTIONS=--max_old_space_size=8192 rsbuild build",
+    "start": "NODE_OPTIONS=\"$NODE_OPTIONS --max_old_space_size=8192\" rsbuild dev",
+    "build": "NODE_OPTIONS=\"$NODE_OPTIONS --max_old_space_size=8192\" rsbuild build",
     "preview": "rsbuild preview",
     "start:dev": "rsbuild dev",
     "build-with-version": "export PUBLIC_TERRAWARE_FE_BUILD_VERSION=$(git rev-parse --short HEAD) && yarn build",
@@ -19,8 +19,8 @@
     "generate-collateral": "yarn build-version-file && yarn generate-strings",
     "generate-strings": "node scripts/generate-strings.js && node scripts/unused-strings.js",
     "alphabetize-strings": "node scripts/alphabetize-strings.js",
-    "generate-queries": "TS_NODE_SKIP_PROJECT=true TS_NODE_COMPILER_OPTIONS='{\"ignoreDeprecations\":\"6.0\"}' npx @rtk-query/codegen-openapi rtk-codegen.config.ts",
-    "license-report": "license-report --only=prod --department.value=terraware --relatedTo.value=terraware-web --output=html > docs/license-report.html",
+    "generate-queries": "TS_NODE_SKIP_PROJECT=true TS_NODE_COMPILER_OPTIONS='{\"ignoreDeprecations\":\"6.0\"}' rtk-query-codegen-openapi rtk-codegen.config.ts",
+    "license-report": "pnpify license-report --only=prod --department.value=terraware --relatedTo.value=terraware-web --output=html > docs/license-report.html",
     "lint": "eslint src",
     "lint:dev": "yarn lint --rule 'react/jsx-no-bind: 0' --rule 'react-hooks/immutability: 0' --rule 'react-hooks/refs: 0' --rule 'react-hooks/set-state-in-effect: 0' --rule 'react-hooks/static-components: 0'",
     "ts": "tsc --project ./tsconfig.json",
@@ -43,13 +43,12 @@
     "playwright:debug": "yarn run playwright test playwright/e2e --debug --project=dev",
     "playwright:demo": "SLOW_MO=750 TIMEOUT=600000 yarn run playwright test playwright/e2e --headed --project=dev",
     "playwright:run:prod": "yarn run playwright test 'playwright/e2e/suites/interaction' --project=prod",
-    "test:e2e": "yarn run wait-on -t 60000 http://localhost:3001 && NODE_OPTIONS=--max-old-space-size=16384 yarn run playwright:run:prod",
+    "test:e2e": "yarn run wait-on -t 60000 http://localhost:3001 && NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=16384\" yarn run playwright:run:prod",
     "screenshots:update": "./scripts/update-screenshots.sh",
     "screenshots:update:all-pages": "./scripts/update-screenshots-all-pages.sh",
     "screenshots:check": "./scripts/screenshot-weekly-check.sh",
     "dump:local": "./scripts/dump.sh local",
     "dump:docker": "./scripts/dump.sh docker",
-    "postinstall": "patch-package",
     "translate": "yarn run autotranslate",
     "translate:start": "yarn run autotranslate --watch"
   },
@@ -63,6 +62,7 @@
     "@mapbox/search-js-core": "^1.6.0",
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",
+    "@mui/system": "^7.3.11",
     "@mui/x-date-pickers": "^8.29.6",
     "@mux/mux-player-react": "^3.14.1",
     "@playcanvas/react": "^0.11.7",
@@ -74,6 +74,7 @@
     "@rsbuild/plugin-type-check": "^1.6.1",
     "@rstest/core": "^0.12.6",
     "@terraware/web-components": "5.4.0",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@turf/area": "^7.5.1",
@@ -114,6 +115,7 @@
     "react-mixpanel-browser": "^4.1.0",
     "react-redux": "^9.3.1",
     "react-router": "^8.5.3",
+    "redux": "^4.2.1",
     "sanitize-filename": "^1.6.5",
     "slate": "^0.147.8",
     "slate-dom": "^0.147.3",
@@ -182,6 +184,7 @@
     "@types/webpack-env": "^1.18.8",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
+    "@yarnpkg/pnpify": "^4.1.8",
     "babel-plugin-named-exports-order": "^0.0.2",
     "chokidar": "^6.0.0",
     "csv": "^6.6.4",
@@ -207,7 +210,6 @@
     "llm-autotranslate": "^1.2.0",
     "msw": "^3.0.9",
     "msw-storybook-addon": "^3.0.3",
-    "patch-package": "^8.0.1",
     "playwright": "^1.65.2",
     "playwright-core": "^1.65.2",
     "prettier": "^3.10.2",
@@ -239,7 +241,12 @@
     "wrap-ansi": "10.0.2",
     "ws": "^8.23.1"
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
+  "dependenciesMeta": {
+    "swc-plugin-coverage-instrument": {
+      "unplugged": true
+    }
+  },
+  "packageManager": "yarn@4.19.0",
   "msw": {
     "workerDirectory": [
       ".storybook/public"
