@@ -9,7 +9,7 @@ import {
   Icon,
 } from '@terraware/web-components';
 
-import EditableTable from 'src/components/common/EditableTableV2';
+import EditableTable from 'src/components/common/EditableTable';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useLocalization } from 'src/providers';
 import {

@@ -14,7 +14,7 @@ import {
 import Page from 'src/components/Page';
 import CurrentView, { DEFAULT_VIEW } from 'src/components/common/CurrentView';
 import DatePicker from 'src/components/common/DatePicker';
-import EditableTable, { EditableTableProps, EditableTableToolbar } from 'src/components/common/EditableTableV2';
+import EditableTable, { EditableTableProps, EditableTableToolbar } from 'src/components/common/EditableTable';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';

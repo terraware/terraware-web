@@ -14,7 +14,7 @@ import {
 } from 'material-react-table';
 
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import TextTruncated from 'src/components/common/TextTruncated';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS, DEFAULT_SEARCH_DEBOUNCE_MS } from 'src/constants';

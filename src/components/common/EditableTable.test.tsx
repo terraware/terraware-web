@@ -8,7 +8,7 @@ import { LocalizationContext } from 'src/providers/contexts';
 import { renderWithProviders } from 'src/test-utils';
 import { setTestLocale } from 'src/test-utils/setupStrings';
 
-import EditableTable, { EditableTableToolbar } from './EditableTableV2';
+import EditableTable, { EditableTableToolbar } from './EditableTable';
 
 const columns: EditableTableColumn<{ name: string }>[] = [
   { id: 'name', accessorKey: 'name', header: 'Name', filterVariant: 'text' },

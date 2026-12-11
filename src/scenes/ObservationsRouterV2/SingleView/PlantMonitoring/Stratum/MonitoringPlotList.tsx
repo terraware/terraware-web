@@ -9,7 +9,7 @@ import { MRT_Cell, MRT_ColumnFiltersState } from 'material-react-table';
 import PendingSurvivalRate from 'src/components/SurvivalRate/PendingSurvivalRate';
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import TableRowPopupMenu from 'src/components/common/table/TableRowPopupMenu';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
