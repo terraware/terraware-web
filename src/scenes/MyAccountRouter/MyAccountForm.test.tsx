@@ -1,8 +1,9 @@
 import React from 'react';
 
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import MyAccountForm from 'src/scenes/MyAccountRouter/MyAccountForm';
+import MyAccountPage from 'src/scenes/MyAccountRouter/MyAccountPage';
 import strings from 'src/strings';
 import { buildFunderUser, buildUser, captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
 
@@ -100,8 +101,12 @@ describe('MyAccountForm email notification settings', () => {
   it('reflects the saved settings and disables every switch when not editing', async () => {
     mockEmailSettings(ALL_CATEGORIES);
 
-    renderForm(false);
+    renderWithProviders(<MyAccountPage edit={false} includeHeader />);
 
+    expect(screen.getAllByRole('tab')).toEqual([screen.getByRole('tab', { name: strings.MY_ACCOUNT, selected: true })]);
+    expect(
+      within(screen.getByRole('tabpanel')).getByRole('button', { name: strings.EDIT_ACCOUNT })
+    ).toBeInTheDocument();
     const master = await findMasterSwitch();
     expect(master).toBeChecked();
     expect(settingSwitch(strings.NURSERY)).not.toBeChecked();
