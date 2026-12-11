@@ -83,6 +83,8 @@ const BIOMASS_STATS_COLUMNS: BiomassStatsColumnSpec[] = [
 
 export const BIOMASS_STATS_COLUMN_IDS = [PLOTS_OBSERVED_COLUMN, ...BIOMASS_STATS_COLUMNS].map(({ id }) => id);
 
+export const BIOMASS_STATS_HIDDEN_BY_DEFAULT = Object.fromEntries(BIOMASS_STATS_COLUMNS.map(({ id }) => [id, false]));
+
 export type UseBiomassStatsColumnsOptions = {
   /** Only strata report how many plots a calculation covers. */
   includePlotsObserved?: boolean;

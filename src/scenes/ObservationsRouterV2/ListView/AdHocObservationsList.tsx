@@ -21,6 +21,7 @@ import { ObservationResultsPayload } from 'src/queries/generated/observations';
 import { PlantingSitePayload } from 'src/queries/generated/plantingSites';
 import useBiomassStatsColumns, {
   BIOMASS_STATS_COLUMN_IDS,
+  BIOMASS_STATS_HIDDEN_BY_DEFAULT,
   BiomassStatsFields,
 } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import {
@@ -66,6 +67,7 @@ const DEFAULT_COLUMN_ORDER = [
 ];
 
 const DEFAULT_COLUMN_VISIBILITY = {
+  ...BIOMASS_STATS_HIDDEN_BY_DEFAULT,
   plantingSiteName: false,
   plotDescription: false,
   stratum: false,
