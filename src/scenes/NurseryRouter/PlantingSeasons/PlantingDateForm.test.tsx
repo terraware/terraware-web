@@ -520,6 +520,25 @@ describe('PlantingDateForm requesting the plants from the nursery', () => {
 });
 
 describe('PlantingDateForm editing an existing date', () => {
+  it('protects a typed quantity before a species is chosen', async () => {
+    scheduledDates = [
+      buildScheduledDate({
+        species: [{ allocatedQuantity: 0, quantity: 100, speciesId: KOA_ID, substratumId: SUBSTRATUM_A1_ID }],
+      }),
+    ];
+    const { user } = renderTab();
+
+    await user.click(await screen.findByRole('button', { name: strings.EDIT }));
+    await user.click(screen.getByRole('button', { name: strings.ADD_SPECIES }));
+    const quantityField = newSpeciesQuantityField(SUBSTRATUM_A1_ID);
+    await user.type(quantityField, '25');
+    await user.click(screen.getByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING }));
+    await user.click(within(dialogTitled(strings.UNSAVED_CHANGES)).getByRole('button', { name: strings.STAY_ON_PAGE }));
+
+    expect(quantityField).toHaveValue(25);
+    expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
+  });
+
   it('updates the date being edited', async () => {
     scheduledDates = [buildScheduledDate()];
     withdrawnByDate = { [SCHEDULED_DATE]: 0 };

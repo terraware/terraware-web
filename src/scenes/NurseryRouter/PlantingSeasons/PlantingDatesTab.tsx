@@ -683,10 +683,11 @@ const PlantingDateForm = ({
           (saved) => saved.substratumId === substratumId && saved.speciesId === speciesId && saved.quantity === quantity
         )
     ) ||
-    (!isEditing &&
-      Object.values(substrataDrafts).some(
-        (draft) => draft.selected && draft.species.some((s) => !!s.quantityInput?.trim())
-      ));
+    Object.values(substrataDrafts).some(
+      (draft) =>
+        draft.selected &&
+        draft.species.some((s) => (!isEditing || s.speciesId === undefined) && !!s.quantityInput?.trim())
+    );
 
   const performSave = async (notifyOptions?: { note: string }) => {
     if (!date) {
