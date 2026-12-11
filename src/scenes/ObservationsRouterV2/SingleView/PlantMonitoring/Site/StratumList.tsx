@@ -16,7 +16,10 @@ import { useGetOneObservationResults } from 'src/hooks/observations';
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers/hooks';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
-import useBiomassStatsColumns, { BiomassStatsFields } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import useBiomassStatsColumns, {
+  BIOMASS_STATS_COLUMN_IDS,
+  BiomassStatsFields,
+} from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import {
   useObservationCalculationsContext,
   useTrackCalculationsExported,
@@ -25,6 +28,7 @@ import {
 import useObservationExports from 'src/scenes/ObservationsRouterV2/useObservationExports';
 import { TABLES } from 'src/types/Tables';
 import { getBiomassStratumTotals, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
+import { removeEmptyRangeFilters } from 'src/utils/tableColumnFilters';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
@@ -43,6 +47,15 @@ type StratumRow = BiomassStatsFields & {
 type StratumListProps = {
   isBiomass?: boolean;
 };
+
+const normalizeColumnFilters = removeEmptyRangeFilters(
+  'plantingDensity',
+  'survivalRate',
+  'totalLive',
+  'totalPlants',
+  'totalSpecies',
+  ...BIOMASS_STATS_COLUMN_IDS
+);
 
 export default function StratumList({ isBiomass = false }: StratumListProps): JSX.Element {
   const { isMobile } = useDeviceInfo();
@@ -69,7 +82,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     setShowGlobalFilter,
     showColumnFilters,
     showGlobalFilter,
-  } = useTableState(tableDefinition, { persistFilters: true });
+  } = useTableState(tableDefinition, { persistFilters: true, normalizeColumnFilters });
 
   const { data: observationResultsResponse, isLoading } = useGetOneObservationResults({ observationId });
   const [getPlantingSite, plantingSiteResponse] = useLazyGetPlantingSiteQuery();
