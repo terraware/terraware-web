@@ -25,14 +25,12 @@ const HighlightsBox = (props: ReportBoxProps) => {
 
   const snackbar = useSnackbar();
 
-  useEffect(() => setHighlights(report?.highlights), [report?.highlights]);
-  useEffect(() => onEditChange?.(internalEditing), [internalEditing, onEditChange]);
-
   useEffect(() => {
-    if (highlights !== undefined && highlights !== report?.highlights) {
-      onChange?.(highlights);
+    if (!editing) {
+      setHighlights(report?.highlights);
     }
-  }, [highlights, report?.highlights, onChange]);
+  }, [editing, report?.highlights]);
+  useEffect(() => onEditChange?.(internalEditing), [internalEditing, onEditChange]);
 
   useEffect(() => {
     if (reviewReportResponse.isError) {
@@ -65,9 +63,13 @@ const HighlightsBox = (props: ReportBoxProps) => {
 
   const isEditing = useMemo(() => editing || internalEditing, [editing, internalEditing]);
 
-  const setHighlightsCallback = useCallback((value: any) => {
-    setHighlights(value as string);
-  }, []);
+  const setHighlightsCallback = useCallback(
+    (value: string) => {
+      setHighlights(value);
+      onChange?.(value);
+    },
+    [onChange]
+  );
 
   const truncateConfig = useMemo(
     () => ({

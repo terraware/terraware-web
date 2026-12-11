@@ -22,14 +22,12 @@ const FinancialSummariesBox = (props: ReportBoxProps) => {
 
   const snackbar = useSnackbar();
 
-  useEffect(() => setFinancialSummaries(report?.financialSummaries), [report?.financialSummaries]);
-  useEffect(() => onEditChange?.(internalEditing), [internalEditing, onEditChange]);
-
   useEffect(() => {
-    if (financialSummaries !== undefined && financialSummaries !== report?.financialSummaries) {
-      onChange?.(financialSummaries);
+    if (!editing) {
+      setFinancialSummaries(report?.financialSummaries);
     }
-  }, [financialSummaries, report?.financialSummaries, onChange]);
+  }, [editing, report?.financialSummaries]);
+  useEffect(() => onEditChange?.(internalEditing), [internalEditing, onEditChange]);
 
   useEffect(() => {
     if (reviewReportResponse.isError) {
@@ -60,9 +58,13 @@ const FinancialSummariesBox = (props: ReportBoxProps) => {
     setInternalEditing(false);
   }, [report?.financialSummaries, setInternalEditing]);
 
-  const setFinancialSummariesCallback = useCallback((value: any) => {
-    setFinancialSummaries(value as string);
-  }, []);
+  const setFinancialSummariesCallback = useCallback(
+    (value: string) => {
+      setFinancialSummaries(value);
+      onChange?.(value);
+    },
+    [onChange]
+  );
 
   const isEditing = useMemo(() => editing || internalEditing, [editing, internalEditing]);
 
