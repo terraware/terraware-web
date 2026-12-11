@@ -12,12 +12,66 @@ import { Project } from 'src/types/Project';
 
 const SELECTED_PROJECT_SESSION_KEY = 'selected-project-id';
 
-type PageHeaderProjectFilterProps = {
-  currentAcceleratorProject?: Project;
+type PageHeaderProjectSelectorProps = {
   projectFilter: { projectId?: number | string };
   projects: Project[];
+  setProjectFilter: (update: (previous: { projectId?: number | string }) => { projectId?: number | string }) => void;
+  showSingleProjectDropdown?: boolean;
+};
+
+type PageHeaderProjectFilterProps = Omit<PageHeaderProjectSelectorProps, 'setProjectFilter'> & {
+  currentAcceleratorProject?: Project;
   setCurrentAcceleratorProject: (projectId: string | number) => void;
   setProjectFilter: React.Dispatch<React.SetStateAction<{ projectId?: number | string }>>;
+};
+
+export const PageHeaderProjectSelector = ({
+  projectFilter,
+  projects,
+  setProjectFilter,
+  showSingleProjectDropdown,
+}: PageHeaderProjectSelectorProps) => {
+  const { strings } = useLocalization();
+  const { isAcceleratorRoute } = useAcceleratorConsole();
+  const { isDesktop } = useDeviceInfo();
+
+  return (
+    <Grid
+      container
+      sx={{
+        alignItems: 'center',
+        flexWrap: 'nowrap',
+        marginY: isDesktop ? 0 : theme.spacing(1),
+      }}
+    >
+      {isDesktop && (
+        <Grid>
+          <Separator height='40px' />
+        </Grid>
+      )}
+      {projects.length > 0 && (
+        <Grid>
+          {projects.length > 1 || showSingleProjectDropdown ? (
+            <Box display='flex'>
+              <Typography component='span' lineHeight='40px' marginRight='12px' whiteSpace='nowrap'>
+                {isAcceleratorRoute ? strings.DEAL_NAME : strings.PROJECT}
+              </Typography>
+              <ProjectsDropdown
+                availableProjects={projects}
+                label=''
+                record={projectFilter}
+                setRecord={setProjectFilter}
+                transparentBackground
+                useDealName={isAcceleratorRoute}
+              />
+            </Box>
+          ) : (
+            <Typography>{projects[0].name}</Typography>
+          )}
+        </Grid>
+      )}
+    </Grid>
+  );
 };
 
 const PageHeaderProjectFilter = ({
@@ -27,10 +81,6 @@ const PageHeaderProjectFilter = ({
   setCurrentAcceleratorProject,
   setProjectFilter,
 }: PageHeaderProjectFilterProps) => {
-  const { strings } = useLocalization();
-  const { isAcceleratorRoute } = useAcceleratorConsole();
-  const { isDesktop } = useDeviceInfo();
-
   // initialize project filter with session storage value or defaults
   useEffect(() => {
     if (projectFilter.projectId) {
@@ -75,40 +125,7 @@ const PageHeaderProjectFilter = ({
   }, [projects, projectFilter.projectId, setCurrentAcceleratorProject]);
 
   return (
-    <Grid
-      container
-      sx={{
-        alignItems: 'center',
-        flexWrap: 'nowrap',
-        marginY: isDesktop ? 0 : theme.spacing(1),
-      }}
-    >
-      {isDesktop && (
-        <Grid>
-          <Separator height='40px' />
-        </Grid>
-      )}
-      {projects?.length > 0 && (
-        <Grid>
-          {projects?.length > 1 ? (
-            <Box display='flex'>
-              <Typography component='span' lineHeight='40px' marginRight='12px' whiteSpace='nowrap'>
-                {isAcceleratorRoute ? strings.DEAL_NAME : strings.PROJECT}
-              </Typography>
-              <ProjectsDropdown
-                availableProjects={projects}
-                label=''
-                record={projectFilter}
-                setRecord={setProjectFilter}
-                useDealName={isAcceleratorRoute}
-              />
-            </Box>
-          ) : (
-            <Typography>{projects[0].name}</Typography>
-          )}
-        </Grid>
-      )}
-    </Grid>
+    <PageHeaderProjectSelector projectFilter={projectFilter} projects={projects} setProjectFilter={setProjectFilter} />
   );
 };
 

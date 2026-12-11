@@ -5,16 +5,13 @@ import { Box, useTheme } from '@mui/material';
 import AcceleratorReportTargetsTable from 'src/components/AcceleratorReports/AcceleratorReportTargetsTable';
 import Card from 'src/components/common/Card';
 import SegmentControl, { SegmentOption } from 'src/components/common/SegmentControl';
-import EmptyStateContent from 'src/components/emptyStatePages/EmptyStateContent';
-import useBoolean from 'src/hooks/useBoolean';
 import { useLocalization, useUser } from 'src/providers';
 import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 
 import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
-import EditSettings from './EditSettings';
 import ReportTabV2 from './ReportTabV2';
 import ReportsSettings from './ReportsSettings';
-import { useReportEventContext } from './reportAnalytics';
+import ReportsSetupEmptyState from './ReportsSetupEmptyState';
 import useReportConfigStatus from './useReportConfigStatus';
 
 export type ReportsSegment = 'reports' | 'targets' | 'indicators';
@@ -44,8 +41,6 @@ const ReportsContent = ({
   const { isAllowed } = useUser();
   const canEditSettings = isAllowed('UPDATE_REPORTS_SETTINGS');
   const { needsSetup, loadingConfig } = useReportConfigStatus(projectId);
-  const [settingsOpen, , openSettings, closeSettings] = useBoolean(false);
-  const analytics = useReportEventContext(projectId, false);
   const dateOnly =
     !!(project || acceleratorProject) && !isReportingPartner(project?.phase ?? acceleratorProject?.phase);
 
@@ -63,19 +58,7 @@ const ReportsContent = ({
   }
 
   if (needsSetup) {
-    return (
-      <Card>
-        <EmptyStateContent
-          title={strings.THIS_PROJECT_HAS_NO_REPORTS}
-          subtitle={canEditSettings ? strings.REPORTS_PRE_SETUP_SUBTITLE_2 : []}
-          buttonText={strings.REPORTS_SETUP_CTA}
-          onClickButton={canEditSettings ? openSettings : undefined}
-        />
-        {canEditSettings && settingsOpen && (
-          <EditSettings analytics={analytics} dateOnly={dateOnly} onClose={closeSettings} projectId={projectId} />
-        )}
-      </Card>
-    );
+    return <ReportsSetupEmptyState canEditSettings={canEditSettings} dateOnly={dateOnly} projectId={projectId} />;
   }
 
   // each segment puts this at the top of its own card, so the selector sits on the same white surface

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { selectDropdownOption, selectWithLabel } from '../../utils/activityUtils';
+import { selectActivityLogProject } from '../../utils/activityUtils';
 import { makeReportSubmittable } from '../../utils/reportUtils';
 import { changeToSuperAdmin } from '../../utils/userUtils';
 import { exactOptions, selectOrg, waitFor } from '../../utils/utils';
@@ -63,7 +63,7 @@ test.describe('ReportSubmitTests', () => {
     await expect(page.getByRole('button', { name: 'Reports', ...exactOptions })).toBeVisible({ timeout: 10000 });
     await page.getByRole('button', { name: 'Reports', ...exactOptions }).click();
 
-    await selectDropdownOption(selectWithLabel(page, 'Project'), 'Phase 1 Project');
+    await selectActivityLogProject(page, 'Phase 1 Project');
     await expect(page).toHaveURL((url) => url.pathname === `/reports/${reportId}`, { timeout: 10000 });
 
     await expect(page.getByRole('button', { name: 'Submit for Approval' })).toBeVisible({ timeout: 10000 });

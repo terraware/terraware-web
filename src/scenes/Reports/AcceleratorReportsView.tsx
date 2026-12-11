@@ -16,19 +16,22 @@ import useExportReportCsv from 'src/components/AcceleratorReports/useExportRepor
 import { useReportExport } from 'src/components/AcceleratorReports/useReportExport';
 import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import Page from 'src/components/Page';
-import ProjectsDropdown from 'src/components/ProjectsDropdown';
+import { PageHeaderProjectSelector } from 'src/components/PageHeader/PageHeaderProjectFilter';
 import { APP_PATHS } from 'src/constants';
 import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
 import useNavigateTo from 'src/hooks/useNavigateTo';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
-import { useLocalization } from 'src/providers';
+import { useLocalization, useOrganization, useUser } from 'src/providers';
 import {
+  api as acceleratorReportsApi,
   useGetOneAcceleratorReportQuery,
   useMarkCompleteMutation,
   useMarkIncompleteMutation,
 } from 'src/queries/generated/acceleratorReports';
 import ReportsSettings from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/ReportsSettings';
+import ReportsSetupEmptyState from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/ReportsSetupEmptyState';
+import useReportConfigStatus from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/useReportConfigStatus';
 import { Project } from 'src/types/Project';
 import useSnackbar from 'src/utils/useSnackbar';
 
@@ -52,6 +55,8 @@ const AcceleratorReportsView = ({
   tab,
 }: AcceleratorReportsViewProps) => {
   const { strings } = useLocalization();
+  const { selectedOrganization } = useOrganization();
+  const { isAllowed } = useUser();
   const theme = useTheme();
   const navigate = useSyncNavigate();
   const snackbar = useSnackbar();
@@ -67,6 +72,17 @@ const AcceleratorReportsView = ({
   const requestedReport = currentData?.report;
   const linkedProject = projects.find((project) => project.id === requestedReport?.projectId);
   const selectedProject = linkedProject ?? projects.find((project) => project.id === projectId) ?? projects[0];
+  const { currentData: reportList } = acceleratorReportsApi.endpoints.listAcceleratorReports.useQueryState(
+    selectedProject ? { projectId: selectedProject.id } : skipToken
+  );
+  const reportListedForProject = reportList?.reports.some(({ id }) => id === selectedReportId);
+  const resolvingReport = selectedReportId !== undefined && !requestedReport && !reportListedForProject && !isError;
+  const { loadingConfig, needsSetup } = useReportConfigStatus(resolvingReport ? undefined : selectedProject?.id);
+  const showReportTabs = !resolvingReport && !loadingConfig && !needsSetup;
+  const canEditSettings =
+    isAllowed('UPDATE_REPORTS_SETTINGS') ||
+    selectedOrganization?.role === 'Admin' ||
+    selectedOrganization?.role === 'Owner';
   const report = linkedProject ? requestedReport : undefined;
   const isPartner = isReportingPartner(selectedProject?.phase);
   const indicators = useMemo(() => getProgressIndicators(report), [report]);
@@ -150,7 +166,7 @@ const AcceleratorReportsView = ({
             nonPartner={!isPartner}
             onSelectAll={selectAll}
             onClearAll={clearAll}
-            projectId={selectedReportId === undefined || linkedProject || isError ? selectedProject?.id : undefined}
+            projectId={selectedProject?.id}
             report={report}
           />
         ),
@@ -177,20 +193,7 @@ const AcceleratorReportsView = ({
           ]
         : []),
     ];
-  }, [
-    activeTab,
-    clearAll,
-    exportActions,
-    isError,
-    isPartner,
-    linkedProject,
-    report,
-    selectAll,
-    selectedProject,
-    selectedReportId,
-    showIndicators,
-    strings,
-  ]);
+  }, [activeTab, clearAll, exportActions, isPartner, report, selectAll, selectedProject, showIndicators, strings]);
 
   const onChangeTab = useCallback(
     (newTab: string) => {
@@ -202,7 +205,7 @@ const AcceleratorReportsView = ({
 
   const { isLoading } = useAcceleratorReportActions(selectedReportId);
 
-  const { remember } = useScrollRestoration(selectedReportId, report !== undefined);
+  const { remember } = useScrollRestoration(selectedReportId, showReportTabs && report !== undefined);
 
   const goToEdit = useCallback(() => {
     if (selectedReportId !== undefined) {
@@ -291,17 +294,17 @@ const AcceleratorReportsView = ({
     <Page
       hierarchicalCrumbs={false}
       leftComponent={
-        <ProjectsDropdown
-          availableProjects={projects}
-          record={{ projectId: selectedProject?.id }}
-          setRecord={setProjectFilter}
+        <PageHeaderProjectSelector
+          projectFilter={{ projectId: selectedProject?.id }}
+          projects={projects}
+          setProjectFilter={setProjectFilter}
+          showSingleProjectDropdown
         />
       }
-      rightComponent={rightComponent}
+      rightComponent={showReportTabs ? rightComponent : undefined}
       stickyHeader
       title={strings.REPORTS}
-      titleContainerStyle={{ columnGap: 2, rowGap: 1 }}
-      titleStyle={{ paddingTop: { md: '16px' } }}
+      titleContainerStyle={{ minHeight: '56px' }}
     >
       {printing && (
         <ReportPrint
@@ -316,9 +319,20 @@ const AcceleratorReportsView = ({
       )}
 
       <Box display='flex' flexDirection='column' flexGrow={1} width={'100%'}>
-        <ReportExportContext.Provider value={exportContext}>
-          <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
-        </ReportExportContext.Provider>
+        {needsSetup && selectedProject && (
+          <ReportsSetupEmptyState
+            key={selectedProject.id}
+            canEditSettings={canEditSettings}
+            dateOnly={!isPartner}
+            isParticipant
+            projectId={selectedProject.id}
+          />
+        )}
+        {showReportTabs && (
+          <ReportExportContext.Provider value={exportContext}>
+            <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
+          </ReportExportContext.Provider>
+        )}
       </Box>
     </Page>
   );
