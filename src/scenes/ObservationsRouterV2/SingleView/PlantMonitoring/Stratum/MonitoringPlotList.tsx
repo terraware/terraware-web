@@ -9,7 +9,7 @@ import { MRT_Cell, MRT_ColumnFiltersState } from 'material-react-table';
 import PendingSurvivalRate from 'src/components/SurvivalRate/PendingSurvivalRate';
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import Link from 'src/components/common/Link';
 import TableRowPopupMenu from 'src/components/common/table/TableRowPopupMenu';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
@@ -391,7 +391,6 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
   return (
     <Card radius={'8px'} style={{ width: '100%' }}>
       <EditableTable
-        supportsV2
         key='observation-stratum-monitoring-plot-table'
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
@@ -439,8 +438,6 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
           id: `row${row.index + 1}-${column.id}`,
         })}
         tableOptions={{
-          enableGlobalFilterRankedResults: false,
-          defaultColumn: { enableEditing: false },
           state: {
             columnFilters,
             columnOrder,
@@ -457,7 +454,6 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
           onShowColumnFiltersChange: setShowColumnFilters,
           onShowGlobalFilterChange: setShowGlobalFilter,
           enableColumnPinning: true,
-          enableGrouping: false,
           muiTableBodyRowProps: ({ row }) => ({
             id: `row${row.index + 1}`,
             sx: {
@@ -471,7 +467,6 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
               },
             },
           },
-          muiTablePaperProps: { elevation: 0 },
           muiTopToolbarProps: {
             sx: {
               ...mobileTopToolbarSx,

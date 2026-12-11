@@ -8,7 +8,7 @@ import { MRT_Cell } from 'material-react-table';
 import PendingSurvivalRate from 'src/components/SurvivalRate/PendingSurvivalRate';
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import TextTruncated from 'src/components/common/TextTruncated';
@@ -340,18 +340,13 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
 
   const commonTableOptions = useMemo(
     () => ({
-      defaultColumn: { enableEditing: false },
       enableColumnPinning: true,
-      enableGrouping: false,
       muiTableBodyProps: {
         sx: {
           '& tr:nth-of-type(odd) > td': {
             backgroundColor: theme.palette.TwClrBaseGray025,
           },
         },
-      },
-      muiTablePaperProps: {
-        elevation: 0,
       },
       muiTopToolbarProps: {
         sx: {
@@ -380,7 +375,6 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
   return (
     <Card radius={'8px'} style={{ width: '100%' }}>
       <EditableTable
-        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
         data={rows}
@@ -423,7 +417,6 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
           />
         )}
         tableOptions={{
-          enableGlobalFilterRankedResults: false,
           ...commonTableOptions,
           state: {
             columnOrder: tableState.columnOrder,
