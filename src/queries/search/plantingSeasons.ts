@@ -1,5 +1,12 @@
+import { getAvailableToSchedule } from 'src/utils/plantingSeasonQuantities';
+
 import { baseApi as api } from '../baseApi';
 import { QueryTagTypes } from '../tags';
+import {
+  ScheduledPlantingDateSearch,
+  scheduledPlantingDateSpeciesFields,
+  sumScheduledQuantitiesBySpecies,
+} from './scheduledPlantingDateSpecies';
 
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -19,6 +26,7 @@ const injectedRtkApi = api.injectEndpoints({
             'speciesTargets.substratum_name',
             'allocatedSpecies.species_id',
             'allocatedSpecies.quantity(raw)',
+            ...scheduledPlantingDateSpeciesFields,
             'withdrawals.batchWithdrawals_readyQuantityWithdrawn(raw)',
             'withdrawals.batchWithdrawals_batch_species_id',
           ],
@@ -34,6 +42,7 @@ const injectedRtkApi = api.injectEndpoints({
       }),
       providesTags: (_result, _error, plantingSeasonId) => [
         { type: QueryTagTypes.PlantingSeasons, id: plantingSeasonId },
+        { type: QueryTagTypes.PlantingSeasonDates, id: plantingSeasonId },
       ],
       transformResponse: (response: PlantingSeasonSummaryApiResponse): PlantingSeasonSpeciesSummaryRow[] => {
         const season = response.results[0];
@@ -58,6 +67,7 @@ const injectedRtkApi = api.injectEndpoints({
         (season.allocatedSpecies ?? []).forEach((entry) => {
           allocatedBySpecies.set(Number(entry.species_id), Number(entry['quantity(raw)']));
         });
+        const scheduledBySpecies = sumScheduledQuantitiesBySpecies(season.scheduledDates);
 
         const withdrawnBySpecies = new Map<number, number>();
         (season.withdrawals ?? []).forEach((entry) => {
@@ -78,12 +88,14 @@ const injectedRtkApi = api.injectEndpoints({
           const target = targetBySpecies.get(speciesId) ?? 0;
           const withdrawn = withdrawnBySpecies.get(speciesId) ?? 0;
           const info = speciesInfoById.get(speciesId) ?? {};
+          const allocated = allocatedBySpecies.get(speciesId) ?? 0;
           return {
             speciesId,
             scientificName: info.scientificName,
             commonName: info.commonName,
             target,
-            allocated: allocatedBySpecies.get(speciesId) ?? 0,
+            allocated,
+            availableToSchedule: getAvailableToSchedule(allocated, scheduledBySpecies.get(speciesId) ?? 0),
             withdrawn,
             leftToPlant: Math.max(0, target - withdrawn),
           };
@@ -116,6 +128,7 @@ type PlantingSeasonSummaryApiResult = {
   name: string;
   speciesTargets?: PlantingSeasonSpeciesTargetResult[];
   allocatedSpecies?: PlantingSeasonAllocatedSpeciesResult[];
+  scheduledDates?: ScheduledPlantingDateSearch[];
   withdrawals?: PlantingSeasonWithdrawalResult[];
 };
 
@@ -129,6 +142,7 @@ type PlantingSeasonSpeciesSummaryRow = {
   commonName?: string;
   target: number;
   allocated: number;
+  availableToSchedule: number;
   withdrawn: number;
   leftToPlant: number;
 };

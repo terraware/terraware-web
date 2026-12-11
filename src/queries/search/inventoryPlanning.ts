@@ -1,5 +1,12 @@
+import { getAvailableToSchedule } from 'src/utils/plantingSeasonQuantities';
+
 import { baseApi as api } from '../baseApi';
 import { QueryTagTypes } from '../tags';
+import {
+  ScheduledPlantingDateSearch,
+  scheduledPlantingDateSpeciesFields,
+  sumScheduledQuantitiesBySpecies,
+} from './scheduledPlantingDateSpecies';
 
 type InventoryPlanningArgs = {
   organizationId: number;
@@ -21,6 +28,8 @@ export type InventoryPlanningSeasonRow = {
   status: PlantingSeasonStatus;
   target: number;
   allocated: number;
+  scheduled: number;
+  availableToSchedule: number;
 };
 
 export type InventoryPlanningSpeciesRow = {
@@ -30,6 +39,7 @@ export type InventoryPlanningSpeciesRow = {
   available: number;
   target: number;
   allocated: number;
+  availableToSchedule: number;
   seasons: InventoryPlanningSeasonRow[];
 };
 
@@ -90,6 +100,7 @@ const injectedRtkApi = api.injectEndpoints({
               'speciesTargets.quantity(raw)',
               'allocatedSpecies.species_id',
               'allocatedSpecies.quantity(raw)',
+              ...scheduledPlantingDateSpeciesFields,
               'withdrawals.batchWithdrawals_readyQuantityWithdrawn(raw)',
               'withdrawals.batchWithdrawals_batch_species_id',
             ],
@@ -102,9 +113,10 @@ const injectedRtkApi = api.injectEndpoints({
           },
         };
       },
-      providesTags: [
+      providesTags: (result) => [
         { type: QueryTagTypes.InventoryPlanning, id: 'LIST' },
         { type: QueryTagTypes.PlantingSeasons, id: 'LIST' },
+        ...(result ?? []).map(({ id }) => ({ type: QueryTagTypes.PlantingSeasonDates, id: Number(id) })),
       ],
       transformResponse: (response: InventoryPlanningSeasonSearchResponse) => response.results,
     }),
@@ -184,6 +196,7 @@ export type InventoryPlanningSeasonSearch = {
   plantingSite_name: string;
   speciesTargets?: InventoryPlanningSpeciesTargetSearch[];
   allocatedSpecies?: InventoryPlanningAllocatedSpeciesSearch[];
+  scheduledDates?: ScheduledPlantingDateSearch[];
   withdrawals?: InventoryPlanningWithdrawalSearch[];
 };
 
@@ -234,6 +247,7 @@ export const aggregateInventoryPlanningRows = (
     (season.allocatedSpecies ?? []).forEach((entry) => {
       allocatedBySpecies.set(Number(entry.species_id), Number(entry['quantity(raw)']));
     });
+    const scheduledBySpecies = sumScheduledQuantitiesBySpecies(season.scheduledDates);
     const withdrawnBySpecies = new Map<number, number>();
     (season.withdrawals ?? []).forEach((entry) => {
       const speciesId = Number(entry.batchWithdrawals_batch_species_id);
@@ -247,6 +261,7 @@ export const aggregateInventoryPlanningRows = (
     speciesIdsInSeason.forEach((speciesId) => {
       const target = Math.max(0, (targetsBySpecies.get(speciesId) ?? 0) - (withdrawnBySpecies.get(speciesId) ?? 0));
       const allocated = allocatedBySpecies.get(speciesId) ?? 0;
+      const scheduled = scheduledBySpecies.get(speciesId) ?? 0;
 
       let acc = speciesAcc.get(speciesId);
       if (!acc) {
@@ -278,6 +293,8 @@ export const aggregateInventoryPlanningRows = (
         status: season.status,
         target,
         allocated,
+        scheduled,
+        availableToSchedule: getAvailableToSchedule(allocated, scheduled),
       });
     });
   });
@@ -294,6 +311,7 @@ export const aggregateInventoryPlanningRows = (
         available: availableBySpecies[speciesId] ?? 0,
         target: totalTarget,
         allocated: totalAllocated,
+        availableToSchedule: seasonRows.reduce((sum, s) => sum + s.availableToSchedule, 0),
         seasons: seasonRows,
       };
     })

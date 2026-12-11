@@ -19,7 +19,7 @@ type DisplayRow = {
   scientificName: string;
   commonName?: string;
   target: number;
-  allocated: number;
+  availableToSchedule: number;
   withdrawn: number;
   leftToPlant: number;
 };
@@ -46,7 +46,7 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
           scientificName: speciesInfo?.scientificName ?? row.scientificName ?? `#${row.speciesId}`,
           commonName: speciesInfo?.commonName ?? row.commonName,
           target: row.target,
-          allocated: row.allocated,
+          availableToSchedule: row.availableToSchedule,
           withdrawn: row.withdrawn,
           leftToPlant: row.leftToPlant,
         };
@@ -59,11 +59,11 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
       rows.reduce(
         (acc, r) => ({
           target: acc.target + r.target,
-          allocated: acc.allocated + r.allocated,
+          availableToSchedule: acc.availableToSchedule + r.availableToSchedule,
           withdrawn: acc.withdrawn + r.withdrawn,
           leftToPlant: acc.leftToPlant + r.leftToPlant,
         }),
-        { target: 0, allocated: 0, withdrawn: 0, leftToPlant: 0 }
+        { target: 0, availableToSchedule: 0, withdrawn: 0, leftToPlant: 0 }
       ),
     [rows]
   );
@@ -106,7 +106,7 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
             {strings.TARGET}
           </Typography>
           <Typography fontSize='14px' fontWeight={600} textAlign='right'>
-            {strings.ALLOCATED}
+            {strings.AVAILABLE_TO_SCHEDULE}
           </Typography>
           <Typography fontSize='14px' fontWeight={600} textAlign='right'>
             {strings.WITHDRAWN}
@@ -144,7 +144,7 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
               {format(row.target)}
             </Typography>
             <Typography fontSize='16px' textAlign='right'>
-              {format(row.allocated)}
+              {format(row.availableToSchedule)}
             </Typography>
             <Typography fontSize='16px' textAlign='right'>
               {format(row.withdrawn)}
@@ -171,7 +171,7 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
             {format(totals.target)}
           </Typography>
           <Typography fontSize='16px' fontWeight={600} textAlign='right'>
-            {format(totals.allocated)}
+            {format(totals.availableToSchedule)}
           </Typography>
           <Typography fontSize='16px' fontWeight={600} textAlign='right'>
             {format(totals.withdrawn)}

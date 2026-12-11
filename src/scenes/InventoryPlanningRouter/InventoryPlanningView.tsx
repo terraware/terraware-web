@@ -214,6 +214,7 @@ type SpeciesTableProps = {
 
 const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element => {
   const theme = useTheme();
+  const { strings: localizedStrings } = useLocalization();
   const [expandedSpeciesIds, setExpandedSpeciesIds] = useState<Set<number>>(new Set());
 
   const toggle = (speciesId: number) => {
@@ -244,7 +245,11 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
           <HeaderCell label={strings.SPECIES} />
           <HeaderCell label={strings.AVAILABLE_TITLE} tooltip={strings.INVENTORY_PLANNING_AVAILABLE_TOOLTIP} alignEnd />
           <HeaderCell label={strings.TARGET} tooltip={strings.INVENTORY_PLANNING_TARGET_TOOLTIP} alignEnd />
-          <HeaderCell label={strings.ALLOCATED} tooltip={strings.INVENTORY_PLANNING_ALLOCATED_TOOLTIP} alignEnd />
+          <HeaderCell
+            label={localizedStrings.ALLOCATED}
+            tooltip={localizedStrings.INVENTORY_PLANNING_ALLOCATED_TOOLTIP}
+            alignEnd
+          />
           <Box sx={allocatedForTargetCellSx}>
             <HeaderCell label={strings.ALLOCATED_FOR_TARGET} tooltip={strings.ALLOCATED_FOR_TARGET_TOOLTIP} alignEnd />
           </Box>
@@ -387,7 +392,7 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
           {row.target.toLocaleString(activeLocale || undefined)}
         </Typography>
         <Typography fontSize='16px' textAlign='right'>
-          {row.allocated > 0 ? row.allocated.toLocaleString(activeLocale || undefined) : '-'}
+          {row.allocated > 0 ? row.availableToSchedule.toLocaleString(activeLocale || undefined) : '-'}
         </Typography>
         <Box
           display='flex'
@@ -452,29 +457,29 @@ const SeasonDetailRow = ({
   const theme = useTheme();
   const snackbar = useSnackbar();
   const [editing, setEditing] = useState(false);
-  const [draftValue, setDraftValue] = useState<string>(season.allocated.toString());
+  const [draftValue, setDraftValue] = useState<string>();
   const [upsertAllocatedSpecies, { isLoading: isSaving }] = useUpsertAllocatedSpeciesMutation();
 
   const allocatedColor = getAllocationColor(season.target, season.allocated, theme);
-  const parsedDraft = Number(draftValue);
+  const editorValue = draftValue ?? season.availableToSchedule.toString();
+  const parsedDraft = Number(editorValue);
   const draftIsValid = !Number.isNaN(parsedDraft) && parsedDraft >= 0;
-  const exceedsAvailable = draftIsValid && parsedDraft > available;
+  const allocationToSave = parsedDraft + season.scheduled;
+  const exceedsAvailable = draftIsValid && allocationToSave > available;
 
   const onSave = async (dismissExceedsAvailableError = false) => {
-    if (!draftIsValid) {
-      setDraftValue(season.allocated.toString());
+    if (draftValue === undefined || !draftIsValid) {
       setEditing(false);
       return;
     }
-    if (parsedDraft !== season.allocated) {
+    if (allocationToSave !== season.allocated) {
       try {
         await upsertAllocatedSpecies({
           plantingSeasonId: season.plantingSeasonId,
-          upsertPlantingSeasonAllocatedSpeciesRequestPayload: { speciesId, quantity: parsedDraft },
+          upsertPlantingSeasonAllocatedSpeciesRequestPayload: { speciesId, quantity: allocationToSave },
         }).unwrap();
       } catch (e) {
         snackbar.toastError();
-        setDraftValue(season.allocated.toString());
         setEditing(false);
         return;
       }
@@ -521,7 +526,7 @@ const SeasonDetailRow = ({
               id={`alloc-${season.plantingSeasonId}-${speciesId}`}
               type='number'
               label=''
-              value={draftValue}
+              value={editorValue}
               onChange={(value) => setDraftValue(String(value ?? ''))}
               onKeyDown={(key) => {
                 if (key === 'Enter') {
@@ -540,13 +545,13 @@ const SeasonDetailRow = ({
         ) : (
           <>
             <Typography fontSize='16px' color={allocatedColor} fontWeight={600}>
-              {season.allocated.toLocaleString(activeLocale || undefined)}
+              {season.availableToSchedule.toLocaleString(activeLocale || undefined)}
             </Typography>
             {season.status !== 'Closed' && (
               <Button
                 icon='iconEdit'
                 onClick={() => {
-                  setDraftValue(season.allocated.toString());
+                  setDraftValue(undefined);
                   setEditing(true);
                 }}
                 priority='ghost'

@@ -1078,7 +1078,7 @@ INVENTORY_IMPORT_COMPLETE,¡Importación de datos del inventario finalizada!,760
 INVENTORY_ONBOARDING_NURSERIES_MSG,Defina los viveros asignados al inventario de plántulas,393e62d3
 INVENTORY_ONBOARDING_SPECIES_MSG,Defina una lista de especies utilizadas en su inventario de plántulas,bafd0703
 INVENTORY_PLANNING,Planificación de inventario,2e1d8c1f
-INVENTORY_PLANNING_ALLOCATED_TOOLTIP,Cantidad de plantas de esta especie planificadas para cumplir los objetivos dentro de las temporadas de plantación.,8ae090b0
+INVENTORY_PLANNING_ALLOCATED_TOOLTIP,Asigne plantas de esta especie a Temporadas de Plantación. El número se reduce por las plantas programadas para Fechas de Plantación en la temporada.,a8205bdd
 INVENTORY_PLANNING_AVAILABLE_TOOLTIP,Cantidad de plántulas de esta especie que se encuentran en las fases de crecimiento de Aclimatación y Listas para plantar.,94c83729
 INVENTORY_PLANNING_DESCRIPTION,Asigne inventario para los objetivos de especies de la Temporada de Plantación.,0496b829
 INVENTORY_PLANNING_TARGET_TOOLTIP,Cantidad de plantas objetivo de esta especie en la Temporada de Plantación que aún quedan por plantar.,a05fc008
