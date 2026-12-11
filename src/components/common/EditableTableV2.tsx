@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 
 import {
   EditableTableInstanceV2,
@@ -16,6 +16,22 @@ import { MRT_FilterFns, MRT_RowData } from 'material-react-table';
 import TableToolbarActions from './table/TableToolbarActions';
 
 type ToolbarContext<TData extends MRT_RowData> = { table: EditableTableInstanceV2<TData> };
+
+const RestoreValidPage = <TData extends MRT_RowData>({
+  table,
+  isLoading,
+}: ToolbarContext<TData> & { isLoading: boolean }) => {
+  const pageIndex = table.store.state.pagination.pageIndex;
+  const lastPageIndex = Math.max(0, table.getPageCount() - 1);
+
+  useEffect(() => {
+    if (!isLoading && pageIndex > lastPageIndex) {
+      table.setPageIndex(lastPageIndex);
+    }
+  }, [isLoading, lastPageIndex, pageIndex, table]);
+
+  return null;
+};
 
 export const globalFilterFn = (
   row: { getValue: (columnId: string) => unknown },
@@ -92,7 +108,7 @@ export const EditableTableToolbar = <TData extends MRT_RowData>({
 );
 
 const EditableTable = <TData extends MRT_RowData>(props: EditableTableProps<TData>) => {
-  const { renderToolbarInternalActions, tableOptions } = props;
+  const { renderToolbarInternalActions, renderTopToolbarCustomActions, tableOptions } = props;
   const {
     state,
     initialState,
@@ -110,12 +126,26 @@ const EditableTable = <TData extends MRT_RowData>(props: EditableTableProps<TDat
     onDensityChange,
     ...options
   } = tableOptions ?? {};
+  const isLoading = state?.isLoading ?? props.isLoading ?? false;
+  const clampPageIndex =
+    props.enablePagination !== false && !options.manualPagination && options.autoResetPageIndex !== undefined;
+
   return (
     <WebEditableTable<TData>
       {...props}
       renderToolbarInternalActions={
         renderToolbarInternalActions &&
         (({ table }) => renderToolbarInternalActions({ table: table as EditableTableInstanceV2<TData> }))
+      }
+      renderTopToolbarCustomActions={
+        clampPageIndex
+          ? (context) => (
+              <>
+                <RestoreValidPage table={context.table as EditableTableInstanceV2<TData>} isLoading={isLoading} />
+                {renderTopToolbarCustomActions?.(context)}
+              </>
+            )
+          : renderTopToolbarCustomActions
       }
       positionGlobalFilter={props.positionGlobalFilter ?? 'right'}
       showColumnFiltersButton={props.showColumnFiltersButton ?? props.enableColumnFilters}
@@ -125,7 +155,7 @@ const EditableTable = <TData extends MRT_RowData>(props: EditableTableProps<TDat
       onShowGlobalFilterChange={onShowGlobalFilterChange ?? props.onShowGlobalFilterChange}
       density={state?.density ?? props.density}
       onDensityChange={onDensityChange ?? props.onDensityChange}
-      isLoading={state?.isLoading ?? props.isLoading}
+      isLoading={isLoading}
       showLoadingProgress={state?.showProgressBars ?? props.showLoadingProgress}
       enableHeaderColumnDragging={props.enableHeaderColumnDragging ?? props.enableColumnDragging}
       enableColumnPinning={enableColumnPinning ?? props.enableColumnPinning}

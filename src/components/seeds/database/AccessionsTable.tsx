@@ -4,7 +4,6 @@ import { Box, CircularProgress, IconButton, Tooltip, Typography, useTheme } from
 import {
   EditableTableCellContext,
   EditableTableColumn,
-  EditableTableInstanceV2,
   EditableTableToolbarContext,
   Icon,
 } from '@terraware/web-components';
@@ -46,25 +45,6 @@ import useStateLocation, { getLocation } from 'src/utils/useStateLocation';
 import { useLocationTimeZone } from 'src/utils/useTimeZoneUtils';
 
 const TABLE = TABLES.accessions;
-
-const RestoreValidPage = ({
-  table,
-  isLoading,
-}: {
-  table: EditableTableInstanceV2<SearchResponseElementWithId>;
-  isLoading: boolean;
-}) => {
-  const pageIndex = table.store.state.pagination.pageIndex;
-  const lastPageIndex = Math.max(0, table.getPageCount() - 1);
-
-  useEffect(() => {
-    if (!isLoading && pageIndex > lastPageIndex) {
-      table.setPageIndex(lastPageIndex);
-    }
-  }, [isLoading, lastPageIndex, pageIndex, table]);
-
-  return null;
-};
 
 const normalizeDateBounds = normalizeDateFilterBounds('collectedTime', 'receivedDate');
 const removeEmptyRanges = removeEmptyRangeFilters(
@@ -822,9 +802,7 @@ export default function AccessionsTable({
             showColumnsButton
             showDensityButton
             showFullScreenButton
-          >
-            <RestoreValidPage table={table} isLoading={isLoadingPage} />
-          </EditableTableToolbar>
+          />
         )}
         renderTopToolbarCustomActions={({ table }) => (
           <CurrentView

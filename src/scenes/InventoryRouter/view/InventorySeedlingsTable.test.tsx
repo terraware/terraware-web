@@ -13,6 +13,7 @@ import {
   mockPost,
   renderWithProviders,
 } from 'src/test-utils';
+import { TABLES } from 'src/types/Tables';
 
 import InventorySeedlingsTable from './InventorySeedlingsTable';
 
@@ -43,6 +44,7 @@ beforeEach(() => {
 afterEach(() => rstest.restoreAllMocks());
 
 it('offers Filter by in the seedling batch column menu', async () => {
+  sessionStorage.setItem(`${TABLES.inventoryBatchesForNursery.storageKey}-pageIndex-101`, '2');
   const { user } = renderWithProviders(
     <InventorySeedlingsTable
       facilityId={101}
