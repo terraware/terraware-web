@@ -242,6 +242,20 @@ const IndicatorProgressRow = ({
   // notes to funder are written in Console for funders to read, so the project view sees neither
   const showProgressNotes = !!isConsoleView || !!funderReportView;
 
+  const projectComments = (
+    <>
+      <Typography fontSize='14px' fontWeight={600}>
+        {strings.PROJECTS_COMMENTS}
+      </Typography>
+
+      {indicator.projectsComments ? (
+        <Typography fontSize='14px'>{indicator.projectsComments}</Typography>
+      ) : (
+        <EmptyFieldPlaceholder text={strings.NO_COMMENTS_ADDED} />
+      )}
+    </>
+  );
+
   const progressNotes = (
     <>
       <Typography fontSize='14px' fontWeight={600}>
@@ -458,7 +472,7 @@ const IndicatorProgressRow = ({
       </Box>
 
       {printMode ? (
-        showProgressNotes && <Box paddingTop={theme.spacing(2)}>{progressNotes}</Box>
+        <Box paddingTop={theme.spacing(2)}>{showProgressNotes ? progressNotes : projectComments}</Box>
       ) : (
         <Collapse in={expanded}>
           {editing ? (
@@ -564,15 +578,7 @@ const IndicatorProgressRow = ({
             >
               {!funderReportView && (
                 <Box flex='1 1 45%' minWidth={0}>
-                  <Typography fontSize='14px' fontWeight={600}>
-                    {strings.PROJECTS_COMMENTS}
-                  </Typography>
-
-                  {indicator.projectsComments ? (
-                    <Typography fontSize='14px'>{indicator.projectsComments}</Typography>
-                  ) : (
-                    <EmptyFieldPlaceholder text={strings.NO_COMMENTS_ADDED} />
-                  )}
+                  {projectComments}
                 </Box>
               )}
 
