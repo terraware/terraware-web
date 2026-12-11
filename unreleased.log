@@ -1,3 +1,4 @@
+196d93e2 Upgrade to llm-autotranslate 1.2.0 (#7534)
 7b5af000 Make V2 the only EditableTable implementation (#7518)
 8eb9b09c Make seed-bank and inventory tables always use V2 (#7516)
 a65a2d68 Make biomass and observation tables always use V2 (#7513)
