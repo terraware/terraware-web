@@ -1,4 +1,5 @@
 import React, { type JSX, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import { Box, Checkbox, Divider, IconButton, Typography, useTheme } from '@mui/material';
 import { Button, Dropdown, DropdownItem, Icon, Tooltip } from '@terraware/web-components';
@@ -10,6 +11,7 @@ import DatePicker from 'src/components/common/DatePicker';
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import Link from 'src/components/common/Link';
 import TextField from 'src/components/common/Textfield/Textfield';
+import UnsavedChangesDialog from 'src/components/common/UnsavedChangesDialog';
 import { APP_PATHS } from 'src/constants';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useLocalization, useOrganization } from 'src/providers';
@@ -1549,17 +1551,40 @@ const SpeciesRow = ({
 const NoAllocationWarning = (): JSX.Element => {
   const { strings: localizedStrings } = useLocalization();
   const theme = useTheme();
+  const navigate = useNavigate();
+  const [confirmLeave, setConfirmLeave] = useState(false);
 
   return (
-    <Box display='flex' gap={theme.spacing(0.5)} width='100%' alignItems='flex-start'>
-      <Icon name='warning' size='small' fillColor={theme.palette.TwClrIcnWarning} />
-      <Typography fontSize='14px' color={theme.palette.TwClrTxtWarning}>
-        {localizedStrings.formatString(
-          localizedStrings.NO_PLANTS_ALLOCATED_TO_SEASON,
-          <Link to={APP_PATHS.INVENTORY_PLANNING}>{localizedStrings.ALLOCATE_IN_INVENTORY_PLANNING}</Link>
-        )}
-      </Typography>
-    </Box>
+    <>
+      <Box display='flex' gap={theme.spacing(0.5)} width='100%' alignItems='flex-start'>
+        <Icon name='warning' size='small' fillColor={theme.palette.TwClrIcnWarning} />
+        <Typography fontSize='14px' color={theme.palette.TwClrTxtWarning}>
+          {localizedStrings.formatString(
+            localizedStrings.NO_PLANTS_ALLOCATED_TO_SEASON,
+            <Link
+              to={APP_PATHS.INVENTORY_PLANNING}
+              onClick={(event) => {
+                if (event && 'button' in event && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+                  event.preventDefault();
+                  setConfirmLeave(true);
+                }
+              }}
+            >
+              {localizedStrings.ALLOCATE_IN_INVENTORY_PLANNING}
+            </Link>
+          )}
+        </Typography>
+      </Box>
+      {confirmLeave && (
+        <UnsavedChangesDialog
+          onStay={() => setConfirmLeave(false)}
+          onLeave={() => {
+            setConfirmLeave(false);
+            void navigate(APP_PATHS.INVENTORY_PLANNING);
+          }}
+        />
+      )}
+    </>
   );
 };
 

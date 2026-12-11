@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocation } from 'react-router';
 
 import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
@@ -140,8 +141,18 @@ beforeEach(() => {
   );
 });
 
+const LocationProbe = () => {
+  const { pathname } = useLocation();
+  return <div data-testid='location'>{pathname}</div>;
+};
+
 const renderTab = (plantingSeason: PlantingSeasonPayload = buildPlantingSeason()) =>
-  renderWithProviders(<PlantingDatesTab plantingSeason={plantingSeason} plantingSite={plantingSite} />);
+  renderWithProviders(
+    <>
+      <PlantingDatesTab plantingSeason={plantingSeason} plantingSite={plantingSite} />
+      <LocationProbe />
+    </>
+  );
 
 const plantingDateField = () => screen.getByPlaceholderText(DATE_PLACEHOLDER);
 
@@ -288,10 +299,22 @@ describe('PlantingDateForm quantity limits', () => {
 
     if (allocated === 0) {
       await user.tab();
-      expect(screen.getByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING })).toHaveAttribute(
-        'href',
-        '/inventory-planning'
+      const allocationLink = screen.getByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING });
+      expect(allocationLink).toHaveAttribute('href', '/inventory-planning');
+      const originalPath = screen.getByTestId('location').textContent;
+
+      await user.click(allocationLink);
+      await user.click(
+        within(dialogTitled(strings.UNSAVED_CHANGES)).getByRole('button', { name: strings.STAY_ON_PAGE })
       );
+      expect(screen.getByTestId('location').textContent).toBe(originalPath);
+      expect(newSpeciesQuantityField(SUBSTRATUM_A1_ID)).toHaveValue(450);
+
+      await user.click(allocationLink);
+      await user.click(
+        within(dialogTitled(strings.UNSAVED_CHANGES)).getByRole('button', { name: strings.LEAVE_WITHOUT_SAVING })
+      );
+      expect(screen.getByTestId('location')).toHaveTextContent('/inventory-planning');
     } else {
       expect(
         await screen.findByText(
