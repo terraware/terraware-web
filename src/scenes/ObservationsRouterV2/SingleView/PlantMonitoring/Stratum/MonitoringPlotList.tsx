@@ -2,9 +2,9 @@ import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import { IconButton, Tooltip, Typography, useTheme } from '@mui/material';
-import { EditableTableColumn, Icon } from '@terraware/web-components';
+import { EditableTableCellContext, EditableTableColumn, Icon } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
-import { MRT_Cell, MRT_ColumnFiltersState } from 'material-react-table';
+import { MRT_ColumnFiltersState } from 'material-react-table';
 
 import PendingSurvivalRate from 'src/components/SurvivalRate/PendingSurvivalRate';
 import Card from 'src/components/common/Card';
@@ -203,8 +203,8 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
     [downloadPlotCalculationsCsv, observationId, strings, timeZone, trackExported]
   );
 
-  const PlotNumberCell = useCallback(({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => {
-    const row = cell.row.original;
+  const PlotNumberCell = useCallback(({ row: { original } }: EditableTableCellContext<MonitoringPlotRow>) => {
+    const row = original;
     const url = APP_PATHS.OBSERVATION_MONITORING_PLOT_DETAILS_V2.replace(':observationId', row.observationId.toString())
       .replace(':stratumName', row.stratumName)
       .replace(':monitoringPlotId', row.monitoringPlotId.toString());
@@ -216,23 +216,23 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
     );
   }, []);
 
-  const TextCell = useCallback(({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => {
+  const TextCell = useCallback(({ cell }: EditableTableCellContext<MonitoringPlotRow>) => {
     const value = cell.getValue() as string | undefined;
     return value !== undefined && value !== null ? <p style={{ margin: 0 }}>{value}</p> : null;
   }, []);
 
   const CompletedDateCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => {
-      const dateStr = cell.row.original.completedDate;
+    ({ row: { original } }: EditableTableCellContext<MonitoringPlotRow>) => {
+      const dateStr = original.completedDate;
       return dateStr ? <p style={{ margin: 0 }}>{getDateDisplayValue(dateStr, timeZone)}</p> : null;
     },
     [timeZone]
   );
 
-  const NumberCell = useCallback(({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => {
+  const NumberCell = useCallback(({ cell, column, row: { original } }: EditableTableCellContext<MonitoringPlotRow>) => {
     const value = cell.getValue() as number | undefined;
-    const row = cell.row.original;
-    const columnId = cell.column.id as keyof MonitoringPlotRow;
+    const row = original;
+    const columnId = column.id as keyof MonitoringPlotRow;
     const NO_DATA_FIELDS: (keyof MonitoringPlotRow)[] = ['totalPlants', 'totalSpecies'];
     if (!row.completedDate && value === 0 && NO_DATA_FIELDS.includes(columnId)) {
       return <p style={{ margin: 0 }}>{''}</p>;
@@ -240,24 +240,26 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
     return typeof value === 'number' ? <p style={{ margin: 0 }}>{value}</p> : null;
   }, []);
 
-  const SurvivalRateCell = useCallback(({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => {
+  const SurvivalRateCell = useCallback(({ cell, row: { original } }: EditableTableCellContext<MonitoringPlotRow>) => {
     const value = cell.getValue() as number | undefined;
     return value !== undefined && value !== null ? (
       <p style={{ margin: 0 }}>
-        <PendingSurvivalRate pending={cell.row.original.survivalRatePending}>{`${value}%`}</PendingSurvivalRate>
+        <PendingSurvivalRate pending={original.survivalRatePending}>{`${value}%`}</PendingSurvivalRate>
       </p>
     ) : (
       <p style={{ margin: 0 }}>{''}</p>
     );
   }, []);
 
-  const IsPermanentCell = useCallback(({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => {
+  const IsPermanentCell = useCallback(({ cell }: EditableTableCellContext<MonitoringPlotRow>) => {
     const value = cell.getValue() as string;
     return <p style={{ margin: 0 }}>{value}</p>;
   }, []);
 
   const ActionsMenuCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<MonitoringPlotRow> }) => <MonitoringPlotActionsMenuContent row={cell.row.original} />,
+    ({ row: { original } }: EditableTableCellContext<MonitoringPlotRow>) => (
+      <MonitoringPlotActionsMenuContent row={original} />
+    ),
     []
   );
 

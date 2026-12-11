@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 
-import { EditableTableColumn } from '@terraware/web-components';
-import { MRT_Cell } from 'material-react-table';
+import { EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import { useLocalization } from 'src/providers';
@@ -113,10 +112,10 @@ const useBiomassStatsColumns = <T extends BiomassStatsFields>({
   const decimalsByColumnId = useMemo(() => new Map(specs.map((spec) => [spec.id, spec.decimals])), [specs]);
 
   const StatCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<T> }) => {
-      const value = cell.getValue<number | undefined>();
+    ({ cell, column }: EditableTableCellContext<T>) => {
+      const value = cell.getValue() as number | undefined;
       return typeof value === 'number' ? (
-        <FormattedNumber value={value} decimals={decimalsByColumnId.get(cell.column.id)} />
+        <FormattedNumber value={value} decimals={decimalsByColumnId.get(column.id)} />
       ) : null;
     },
     [decimalsByColumnId]

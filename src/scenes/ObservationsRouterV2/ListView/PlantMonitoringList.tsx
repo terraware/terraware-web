@@ -2,8 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
-import { EditableTableColumn } from '@terraware/web-components';
-import { MRT_Cell } from 'material-react-table';
+import { EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 
 import PendingSurvivalRate from 'src/components/SurvivalRate/PendingSurvivalRate';
 import Card from 'src/components/common/Card';
@@ -222,8 +221,8 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
   );
 
   const ObservationDateCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<PlantMonitoringRow> }) => {
-      const row = cell.row.original;
+    ({ row: { original } }: EditableTableCellContext<PlantMonitoringRow>) => {
+      const row = original;
       const url = APP_PATHS.OBSERVATION_DETAILS_V2.replace(':observationId', row.observationId.toString());
       return (
         <Box>
@@ -245,8 +244,8 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
   );
 
   const StrataCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<PlantMonitoringRow> }) => {
-      const value = cell.row.original.strata;
+    ({ row: { original } }: EditableTableCellContext<PlantMonitoringRow>) => {
+      const value = original.strata;
       if (!value) {
         return null;
       }
@@ -256,27 +255,29 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
     [strings.TRUNCATED_TEXT_MORE_LINK]
   );
 
-  const NumberCell = useCallback(({ cell }: { cell: MRT_Cell<PlantMonitoringRow> }) => {
+  const NumberCell = useCallback(({ cell }: EditableTableCellContext<PlantMonitoringRow>) => {
     const value = cell.getValue() as number | undefined;
     return typeof value === 'number' ? <FormattedNumber value={value} /> : null;
   }, []);
 
   const SurvivalRateCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<PlantMonitoringRow> }) => (
-      <PendingSurvivalRate pending={cell.row.original.survivalRatePending}>
+    ({ cell, row: { original } }: EditableTableCellContext<PlantMonitoringRow>) => (
+      <PendingSurvivalRate pending={original.survivalRatePending}>
         {cell.getValue() as number | undefined}
       </PendingSurvivalRate>
     ),
     []
   );
 
-  const CompletedDateCell = useCallback(({ cell }: { cell: MRT_Cell<PlantMonitoringRow> }) => {
-    const dateStr = cell.row.original.completedDate;
+  const CompletedDateCell = useCallback(({ row: { original } }: EditableTableCellContext<PlantMonitoringRow>) => {
+    const dateStr = original.completedDate;
     return dateStr ? <span>{dateStr.substring(0, 10)}</span> : null;
   }, []);
 
   const ActionsMenuCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<PlantMonitoringRow> }) => <PlantMonitoringActionsMenuContent row={cell.row.original} />,
+    ({ row: { original } }: EditableTableCellContext<PlantMonitoringRow>) => (
+      <PlantMonitoringActionsMenuContent row={original} />
+    ),
     []
   );
 

@@ -2,15 +2,14 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 import { Link } from 'react-router';
 
 import { Box, IconButton, Tooltip, useTheme } from '@mui/material';
-import { EditableTableColumn, EditableTableToggleGlobalFilterButtonV2, Icon } from '@terraware/web-components';
-import { Dayjs } from 'dayjs';
 import {
-  MRT_Cell,
-  MRT_ColumnOrderState,
-  MRT_PaginationState,
-  MRT_SortingState,
-  MRT_VisibilityState,
-} from 'material-react-table';
+  EditableTableCellContext,
+  EditableTableColumn,
+  EditableTableToggleGlobalFilterButtonV2,
+  Icon,
+} from '@terraware/web-components';
+import { Dayjs } from 'dayjs';
+import { MRT_ColumnOrderState, MRT_PaginationState, MRT_SortingState, MRT_VisibilityState } from 'material-react-table';
 
 import CurrentView from 'src/components/common/CurrentView';
 import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
@@ -275,8 +274,8 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   );
 
   const DateCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchSeedWithdrawalPayload> }) => {
-      const row = cell.row.original;
+    ({ cell, row: { original } }: EditableTableCellContext<SearchSeedWithdrawalPayload>) => {
+      const row = original;
       const value = cell.getValue() as string;
       return (
         <Link to={getWithdrawalDetailsLocation(row.id)} style={accessionLinkStyles}>
@@ -288,8 +287,8 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   );
 
   const AccessionNumberCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchSeedWithdrawalPayload> }) => {
-      const row = cell.row.original;
+    ({ cell, row: { original } }: EditableTableCellContext<SearchSeedWithdrawalPayload>) => {
+      const row = original;
       const value = cell.getValue() as string;
       return (
         <Link to={getAccessionLocation(row.accessionId)} style={accessionLinkStyles}>
@@ -301,12 +300,12 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   );
 
   const PurposeCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchSeedWithdrawalPayload> }) => (
+    ({ cell, row: { original } }: EditableTableCellContext<SearchSeedWithdrawalPayload>) => (
       <span>
         {seedWithdrawalPurposeLabel(
           cell.getValue() as SeedWithdrawalPurpose | undefined,
           strings,
-          cell.row.original.customPurpose
+          original.customPurpose
         )}
       </span>
     ),
@@ -314,7 +313,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   );
 
   const EstimatedCountCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchSeedWithdrawalPayload> }) => {
+    ({ cell }: EditableTableCellContext<SearchSeedWithdrawalPayload>) => {
       const value = cell.getValue() as number | undefined;
       return <span>{value !== undefined ? numberFormatter.format(value) : ''}</span>;
     },
@@ -322,15 +321,15 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
   );
 
   const EstimatedWeightCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchSeedWithdrawalPayload> }) => (
-      <span>{seedWithdrawalEstimatedWeight(cell.row.original)}</span>
+    ({ row: { original } }: EditableTableCellContext<SearchSeedWithdrawalPayload>) => (
+      <span>{seedWithdrawalEstimatedWeight(original)}</span>
     ),
     []
   );
 
   const QuantityCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchSeedWithdrawalPayload> }) => (
-      <span>{seedWithdrawalQuantity(cell.row.original)}</span>
+    ({ row: { original } }: EditableTableCellContext<SearchSeedWithdrawalPayload>) => (
+      <span>{seedWithdrawalQuantity(original)}</span>
     ),
     []
   );

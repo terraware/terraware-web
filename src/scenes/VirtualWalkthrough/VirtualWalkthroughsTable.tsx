@@ -3,8 +3,7 @@ import { useSearchParams } from 'react-router';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import MuxPlayer from '@mux/mux-player-react';
-import { Confirm, EditableTableColumn } from '@terraware/web-components';
-import { MRT_Cell } from 'material-react-table';
+import { Confirm, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 
 import CurrentView from 'src/components/common/CurrentView';
 import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
@@ -121,12 +120,12 @@ export default function VirtualWalkthroughsTable({
   );
 
   const ThumbnailCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<OrganizationVirtualWalkthrough> }) => {
-      const file = cell.row.original;
+    ({ cell, row: { original } }: EditableTableCellContext<OrganizationVirtualWalkthrough>) => {
+      const file = original;
       if (file.splatStatus === 'Preparing' || file.splatStatus === 'Errored') {
         return null;
       }
-      const fileId = cell.getValue<number>();
+      const fileId = cell.getValue() as number;
       const isReady = file.splatStatus === 'Ready';
 
       let thumbnailSrc: string;
@@ -181,16 +180,16 @@ export default function VirtualWalkthroughsTable({
   );
 
   const StatusCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<OrganizationVirtualWalkthrough> }) => {
-      const file = cell.row.original;
+    ({ row: { original } }: EditableTableCellContext<OrganizationVirtualWalkthrough>) => {
+      const file = original;
       return <Typography fontSize='14px'>{getStatusLabel(file)}</Typography>;
     },
     [getStatusLabel]
   );
 
   const VideoLinkCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<OrganizationVirtualWalkthrough> }) => {
-      const file = cell.row.original;
+    ({ row: { original } }: EditableTableCellContext<OrganizationVirtualWalkthrough>) => {
+      const file = original;
       return <Link onClick={() => handleOpenVideo(file)}>{`media_${file.fileId}`}</Link>;
     },
     [handleOpenVideo]
@@ -240,8 +239,8 @@ export default function VirtualWalkthroughsTable({
   }, [deleteSplat, splatToRemove]);
 
   const FlagCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<OrganizationVirtualWalkthrough> }) => {
-      const file = cell.row.original;
+    ({ row: { original } }: EditableTableCellContext<OrganizationVirtualWalkthrough>) => {
+      const file = original;
       if (file.needsAttention) {
         return <Link onClick={() => setNeedsAttention(file, false)}>{strings.UNDO_NEEDS_ATTENTION}</Link>;
       }
@@ -254,8 +253,8 @@ export default function VirtualWalkthroughsTable({
   );
 
   const LocationCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<OrganizationVirtualWalkthrough> }) => {
-      const file = cell.row.original;
+    ({ row: { original } }: EditableTableCellContext<OrganizationVirtualWalkthrough>) => {
+      const file = original;
       if (file.type === 'Plot') {
         return (
           <Typography fontSize='14px'>
@@ -279,8 +278,8 @@ export default function VirtualWalkthroughsTable({
   );
 
   const RemoveCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<OrganizationVirtualWalkthrough> }) => {
-      const file = cell.row.original;
+    ({ row: { original } }: EditableTableCellContext<OrganizationVirtualWalkthrough>) => {
+      const file = original;
       return (
         <Link onClick={() => setSplatToRemove(file)} style={{ color: theme.palette.TwClrTxtDanger }}>
           {strings.REMOVE}
