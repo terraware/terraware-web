@@ -13,6 +13,7 @@ import {
 } from 'src/queries/generated/observations';
 import strings from 'src/strings';
 import { buildPlantingSite, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
+import { TABLES } from 'src/types/Tables';
 
 import StratumList from './StratumList';
 
@@ -181,10 +182,21 @@ describe('StratumList', () => {
   });
 
   it('shows plant monitoring columns instead of the biomass ones', async () => {
-    renderStrata([{ ...buildStratumResults('Upper Slope'), observedDensity: 1200, survivalRate: 80 }], false);
+    localStorage.setItem(
+      `${TABLES.observationStrata.storageKey}_columnFilters`,
+      JSON.stringify([{ id: 'plantingDensity', value: [null, null] }])
+    );
+    renderStrata(
+      [
+        { ...buildStratumResults('Upper Slope'), observedDensity: 1200, survivalRate: 80 },
+        buildStratumResults('Lower Slope'),
+      ],
+      false
+    );
 
     const table = await screen.findByRole('table');
     await screen.findByRole('cell', { name: 'Upper Slope' });
+    expect(screen.getByRole('cell', { name: 'Lower Slope' })).toBeVisible();
 
     expect(headerLabels(table)).toEqual(expect.arrayContaining([strings.PLANT_DENSITY, strings.SURVIVAL_RATE]));
     expect(headerLabels(table)).toEqual(expect.not.arrayContaining(biomassHeaders()));

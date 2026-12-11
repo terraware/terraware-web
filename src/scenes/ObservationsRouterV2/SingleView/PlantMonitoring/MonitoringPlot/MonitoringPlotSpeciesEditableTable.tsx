@@ -9,9 +9,8 @@ import {
   EditableTableEditContext,
   Icon,
 } from '@terraware/web-components';
-import { MRT_Row, MRT_TableInstance, createRow } from 'material-react-table';
 
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable from 'src/components/common/EditableTableV2';
 import { useGetOneObservationResults } from 'src/hooks/observations';
 import { useLocalization } from 'src/providers';
 import {
@@ -245,41 +244,33 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
     return values.some((value) => Number(value) > 0);
   }, [draft, draftCountFields]);
 
-  const startAdding = useCallback((table?: MRT_TableInstance<ObservationSpeciesResults>) => {
+  const startAdding = useCallback(() => {
     setDraft({});
-    if (table) {
-      table.setCreatingRow(createRow(table));
-    }
   }, []);
 
-  const cancelAdding = useCallback((table?: MRT_TableInstance<ObservationSpeciesResults>) => {
+  const cancelAdding = useCallback(() => {
     setDraft(undefined);
-    table?.setCreatingRow(null);
   }, []);
 
-  const submitAdding = useCallback(
-    async (table?: MRT_TableInstance<ObservationSpeciesResults>) => {
-      const species = draft?.species;
-      if (!species || !isDraftValid) {
-        return;
-      }
-      setDraft(undefined);
-      table?.setCreatingRow(null);
-      await updateObservation([
-        {
-          type: 'MonitoringSpecies',
-          certainty: 'Known',
-          speciesId: species.id,
-          totalExisting: Number(draft?.totalExisting ?? 0),
-          totalLive: Number(draft?.totalLive ?? 0),
-          totalDead: Number(draft?.totalDead ?? 0),
-        },
-      ]);
-      // A species removed earlier in this session still has zeroes cached against its key.
-      clearOptimisticValues(String(species.id));
-    },
-    [clearOptimisticValues, draft, isDraftValid, updateObservation]
-  );
+  const submitAdding = useCallback(async () => {
+    const species = draft?.species;
+    if (!species || !isDraftValid) {
+      return;
+    }
+    setDraft(undefined);
+    await updateObservation([
+      {
+        type: 'MonitoringSpecies',
+        certainty: 'Known',
+        speciesId: species.id,
+        totalExisting: Number(draft?.totalExisting ?? 0),
+        totalLive: Number(draft?.totalLive ?? 0),
+        totalDead: Number(draft?.totalDead ?? 0),
+      },
+    ]);
+    // A species removed earlier in this session still has zeroes cached against its key.
+    clearOptimisticValues(String(species.id));
+  }, [clearOptimisticValues, draft, isDraftValid, updateObservation]);
 
   const renderDraftSpecies = useCallback(
     () => (
@@ -509,29 +500,6 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
    * the bottom toolbar that carries the Add species actions. Raising the row past the toolbar's
    * z-index of 2 lets the dropdown paint over it.
    */
-  const rowPropsWithDropdownOnTop = useCallback(
-    ({
-      row,
-      table,
-    }: {
-      row: MRT_Row<ObservationSpeciesResults>;
-      table: MRT_TableInstance<ObservationSpeciesResults>;
-    }) => {
-      const editingCell = table.getState().editingCell;
-      const isDraftRow = row.id === DRAFT_ROW_ID;
-      const hasOpenDropdown = isDraftRow || editingCell?.row.id === row.id;
-      return {
-        hover: !isDraftRow,
-        sx: {
-          cursor: 'default',
-          '& td': { borderBottom: 'none' },
-          ...(hasOpenDropdown ? { zIndex: 3 } : {}),
-        },
-      };
-    },
-    []
-  );
-
   return (
     <div id='monitoringPlotSpeciesTable'>
       {pendingSpeciesChange && (
@@ -552,7 +520,6 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
         />
       )}
       <EditableTable<ObservationSpeciesResults>
-        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
         data={monitoringPlotSpecies}
@@ -594,27 +561,6 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
           [`& .${REMOVE_BUTTON_CLASS}`]: { opacity: 0, transition: 'opacity 150ms' },
           [`& tr:hover .${REMOVE_BUTTON_CLASS}, & tr:focus-within .${REMOVE_BUTTON_CLASS}`]: { opacity: 1 },
           '@media (hover: none)': { [`& .${REMOVE_BUTTON_CLASS}`]: { opacity: 1 } },
-        }}
-        mrtDraftOptions={{
-          createDisplayMode: 'row',
-          // Injected after sorting, so the row being added stays at the bottom of the table.
-          positionCreatingRow: 'bottom',
-          enableRowActions: true,
-          positionActionsColumn: 'last',
-          displayColumnDefOptions: {
-            'mrt-row-actions': { Cell: RemoveCell, enableHiding: false, header: '', size: 60 },
-          },
-          ...(isObserved
-            ? {
-                renderBottomToolbarCustomActions: ({ table }) =>
-                  renderAddSpeciesActions(
-                    () => startAdding(table),
-                    () => cancelAdding(table),
-                    () => void submitAdding(table)
-                  ),
-              }
-            : {}),
-          muiTableBodyRowProps: rowPropsWithDropdownOnTop,
         }}
       />
     </div>
