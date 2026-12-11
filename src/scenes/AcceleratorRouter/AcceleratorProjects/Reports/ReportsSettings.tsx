@@ -16,7 +16,7 @@ import { useDeviceInfo } from '@terraware/web-components/utils';
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
-import EditableTable from 'src/components/common/EditableTableV2';
+import EditableTable from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';

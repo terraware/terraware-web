@@ -8,7 +8,6 @@ export type FeatureName =
   | 'Virtual Monitoring Plots'
   | 'Scheduled Biomass Monitoring Observations'
   | 'Baseline Survey'
-  | 'Editable Table V2'
   | 'Non-Partner Reports'
   | 'Reporting Usability Improvements'
   | 'Year-by-Year Report Target Settings'
@@ -72,15 +71,6 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Schedule Baseline Survey observations. Requires Scheduled Biomass Monitoring Observations.'],
-    disclosure: ['This is a WIP'],
-  },
-  {
-    name: 'Editable Table V2',
-    preferenceName: 'editableTableV2',
-    active: true,
-    enabled: false,
-    allowInternalProduction: false,
-    description: ['Use the new TanStack-based editable table component.'],
     disclosure: ['This is a WIP'],
   },
   {

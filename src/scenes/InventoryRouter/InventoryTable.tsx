@@ -14,7 +14,7 @@ import { MRT_ColumnFiltersState, MRT_RowSelectionState, MRT_SortingState } from 
 
 import ProjectAssignModal from 'src/components/ProjectAssignModal';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import TextTruncated from 'src/components/common/TextTruncated';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';

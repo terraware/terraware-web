@@ -10,7 +10,7 @@ import {
   Icon,
 } from '@terraware/web-components';
 
-import EditableTable from 'src/components/common/EditableTableV2';
+import EditableTable from 'src/components/common/EditableTable';
 import { useGetOneObservationResults } from 'src/hooks/observations';
 import { useLocalization } from 'src/providers';
 import {
