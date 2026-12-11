@@ -266,6 +266,19 @@ describe('getIndicatorCsvColumns', () => {
     });
   });
 
+  test.each(['participant', 'console'] as const)(
+    'omits partner-only columns in a non-partner %s export',
+    (audience) => {
+      const columns = getIndicatorCsvColumns(audience, true);
+      const partnerColumns = getIndicatorCsvColumns(audience);
+      for (const field of ['category', 'level', 'progressNotes']) {
+        expect(columns).not.toContain(field);
+        expect(partnerColumns).toContain(field);
+      }
+      expect(columns).toContain('projectsComments');
+    }
+  );
+
   test('reports which indicators reach funders only in the console export', () => {
     expect(getIndicatorCsvColumns('console')).toContain('isPublishable');
     expect(getIndicatorCsvColumns('participant')).not.toContain('isPublishable');
