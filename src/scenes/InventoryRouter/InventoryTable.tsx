@@ -5,17 +5,16 @@ import {
   Button,
   EditableTableCellContext,
   EditableTableColumn,
-  EditableTableToolbarContext,
+  EditableTableInstanceV2,
   Icon,
   TableColumnType,
-  isMrtTable,
 } from '@terraware/web-components';
 import _, { isArray } from 'lodash';
 import { MRT_ColumnFiltersState, MRT_RowSelectionState, MRT_SortingState } from 'material-react-table';
 
 import ProjectAssignModal from 'src/components/ProjectAssignModal';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import Link from 'src/components/common/Link';
 import TextTruncated from 'src/components/common/TextTruncated';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
@@ -79,12 +78,12 @@ const ColumnFilterObserver = ({
   table,
   onChange,
 }: {
-  table: EditableTableToolbarContext<SearchResponseElement>['table'];
+  table: EditableTableInstanceV2<SearchResponseElement>;
   onChange: (filters: MRT_ColumnFiltersState) => void;
 }) => {
   'use no memo';
 
-  const columnFilters = (isMrtTable(table) ? table.getState() : table.store.state).columnFilters;
+  const columnFilters = table.store.state.columnFilters;
   useEffect(() => {
     onChange(columnFilters);
   }, [columnFilters, onChange]);
@@ -603,7 +602,7 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
   });
 
   const handleExport = useCallback(
-    (table: EditableTableToolbarContext<SearchResponseElement>['table']) => {
+    (table: EditableTableInstanceV2<SearchResponseElement>) => {
       const visibleColumns = table
         .getVisibleLeafColumns()
         .filter((col) => !col.id.startsWith('mrt-') && col.id !== 'quantitiesMenu');
@@ -682,7 +681,6 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
           <Grid container spacing={0} marginTop={0}>
             <Grid size={12}>
               <EditableTable
-                supportsV2
                 clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
                 columns={editableColumns}
                 data={results}
@@ -763,7 +761,6 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                       : {},
                 })}
                 tableOptions={{
-                  enableGlobalFilterRankedResults: false,
                   autoResetPageIndex,
                   state: {
                     isLoading: isLoadingPage,
@@ -827,9 +824,6 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                         backgroundColor: theme.palette.TwClrBaseGray025,
                       },
                     },
-                  },
-                  muiTablePaperProps: {
-                    elevation: 0,
                   },
                   muiTopToolbarProps: {
                     sx: {

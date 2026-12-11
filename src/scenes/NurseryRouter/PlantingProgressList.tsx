@@ -5,7 +5,7 @@ import { BusySpinner, Button, EditableTableCellContext, EditableTableColumn } fr
 import { Icon } from '@terraware/web-components';
 
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
@@ -342,7 +342,6 @@ export default function PlantingProgressList(): JSX.Element {
     <Box>
       <Box>{isLoading && <BusySpinner withSkrim={true} />}</Box>
       <EditableTable
-        supportsV2
         key={tableStateStorageKey}
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={hasStrata ? columnsWithStrata : columnsWithoutStrata}
@@ -394,7 +393,6 @@ export default function PlantingProgressList(): JSX.Element {
           />
         )}
         tableOptions={{
-          enableGlobalFilterRankedResults: false,
           state: {
             rowSelection,
             columnVisibility: activeState.columnVisibility,
@@ -413,7 +411,6 @@ export default function PlantingProgressList(): JSX.Element {
           onDensityChange,
           enableRowSelection: true,
           enableColumnPinning: true,
-          enableGrouping: false,
           getRowId: (row, index) => String(index),
           renderToolbarAlertBannerContent: ({ selectedAlert }) => (
             <Box display='flex' gap={1} alignItems='center' justifyContent='space-between' width='100%'>
@@ -442,10 +439,6 @@ export default function PlantingProgressList(): JSX.Element {
                 backgroundColor: theme.palette.TwClrBaseGray025,
               },
             },
-          },
-          muiTablePaperProps: {
-            elevation: 0,
-            sx: { padding: 0 },
           },
           muiTopToolbarProps: {
             sx: {
