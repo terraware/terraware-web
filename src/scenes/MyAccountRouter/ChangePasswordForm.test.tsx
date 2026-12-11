@@ -80,7 +80,7 @@ describe('My Account Security tab reauthentication', () => {
     );
   };
 
-  it('asks for a fresh login before showing password fields when the session is already stale', async () => {
+  it('waits for confirmation before starting a fresh login when the session is already stale', async () => {
     const submittedUrls: string[] = [];
     const captureLogin = (event: SubmitEvent) => {
       event.preventDefault();
@@ -98,19 +98,23 @@ describe('My Account Security tab reauthentication', () => {
       expect(screen.getByRole('tab', { name: strings.MY_ACCOUNT })).toHaveAttribute('aria-selected', 'true');
       expect(submittedUrls).toHaveLength(0);
       await user.click(securityTab);
+      const confirm = await screen.findByRole('button', { name: strings.CONFIRM_ITS_YOU });
+      expect(screen.getByRole('alert')).toHaveTextContent(strings.SIGN_IN_AGAIN_TO_CHANGE_PASSWORD);
+      expect(submittedUrls).toHaveLength(0);
+      await user.click(confirm);
       await waitFor(() => expect(submittedUrls).toHaveLength(1));
     } finally {
       document.removeEventListener('submit', captureLogin);
     }
     expect(submittedUrls).toEqual([
-      '/api/oauth2/authorization/keycloak?reauthenticate=true&returnTo=%2Fmyaccount%3ForganizationId%3D1%26tab%3Dsecurity%26securityReauthentication%3Dtrue',
+      '/api/oauth2/authorization/keycloak?reauthenticate=true&returnTo=%2Fmyaccount%3ForganizationId%3D1%26tab%3Dsecurity',
     ]);
     expect(screen.queryByLabelText(/^New password/)).not.toBeInTheDocument();
   });
 
   it('returns to the confirmation step and discards passwords if the login expires during entry', async () => {
     mockError('put', PASSWORD_URL, 409);
-    const { user } = await renderAccount(false, '/myaccount/security?securityReauthentication=true');
+    const { user } = await renderAccount(false, '/myaccount/security');
 
     await user.type(await screen.findByLabelText(/^New password/), 'replacement');
     await user.type(confirmField(), 'replacement');

@@ -51,7 +51,6 @@ const MyAccountContent = (props: MyAccountContentProps): JSX.Element => {
         next.set('tab', tab);
       } else {
         next.delete('tab');
-        next.delete('securityReauthentication');
       }
       return next;
     });

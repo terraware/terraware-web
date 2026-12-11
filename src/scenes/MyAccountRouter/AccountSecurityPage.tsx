@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useLocation } from 'react-router';
 
 import { Alert, Box, Stack } from '@mui/material';
@@ -16,26 +16,6 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
   const { currentData, isError, isFetching } = useGetMySecurityQuery(undefined, { refetchOnMountOrArgChange: true });
   const [loginExpired, setLoginExpired] = useState(false);
   const showReauthentication = () => setLoginExpired(true);
-  const loginForm = useRef<HTMLFormElement>(null);
-  const reauthenticationStarted = useRef(false);
-  const returnParams = new URLSearchParams(search);
-  const alreadyReturned = returnParams.has('securityReauthentication');
-  returnParams.set('securityReauthentication', 'true');
-  const returnTo = `${pathname}?${returnParams.toString()}`;
-  const needsReauthentication = currentData?.canChangePassword && currentData.reauthenticationRequired;
-
-  useEffect(() => {
-    if (
-      !isFetching &&
-      needsReauthentication &&
-      !alreadyReturned &&
-      !reauthenticationStarted.current &&
-      loginForm.current
-    ) {
-      reauthenticationStarted.current = true;
-      loginForm.current.requestSubmit();
-    }
-  }, [alreadyReturned, isFetching, needsReauthentication]);
 
   return (
     <AccountContentBox hasNav={hasNav}>
@@ -46,7 +26,6 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
           currentData.reauthenticationRequired || loginExpired ? (
             <Stack
               component='form'
-              ref={loginForm}
               action='/api/oauth2/authorization/keycloak'
               method='get'
               spacing={2}
@@ -54,7 +33,7 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
             >
               <Alert severity='info'>{strings.SIGN_IN_AGAIN_TO_CHANGE_PASSWORD}</Alert>
               <input type='hidden' name='reauthenticate' value='true' />
-              <input type='hidden' name='returnTo' value={returnTo} />
+              <input type='hidden' name='returnTo' value={pathname + search} />
               <Button
                 label={strings.CONFIRM_ITS_YOU}
                 onClick={(event) => event?.currentTarget.form?.requestSubmit()}
