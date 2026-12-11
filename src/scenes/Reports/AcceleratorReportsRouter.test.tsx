@@ -53,7 +53,7 @@ const analytics = {
 
 const Location = () => <output aria-label='Location'>{useLocation().pathname}</output>;
 
-const renderReports = (route = '/reports', projects = [project]) => {
+const renderReports = (route = '/reports', projects = [project], selectedOrganization = organization) => {
   mockGet('/api/v1/projects', { projects });
   return renderWithProviders(
     <>
@@ -67,7 +67,7 @@ const renderReports = (route = '/reports', projects = [project]) => {
     {
       route,
       dataRouter: true,
-      organization: { selectedOrganization: organization },
+      organization: { selectedOrganization },
       currentUser: { user: currentUser },
       participant: { allAcceleratorProjects: [project], currentAcceleratorProject: project },
     }
@@ -548,7 +548,9 @@ it('creates report settings when the project has no configuration', async () => 
   mockGet(`${reportsPath}/configs`, { configs: [] });
   const requests = captureRequests('put', `${reportsPath}/configs`);
   const { user } = renderReports('/reports/indicators');
-  await user.click(await screen.findByRole('button', { name: strings.EDIT_SETTINGS }));
+  expect(await screen.findByText(strings.THIS_PROJECT_HAS_NO_REPORTS)).toBeVisible();
+  expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: strings.REPORTS_SETUP_CTA }));
   const dialog = within(screen.getByRole('dialog', { name: strings.EDIT_SETTINGS }));
   const config = { reportingStartDate: '2026-04-01', reportingEndDate: '2026-06-30' };
   for (const [label, date] of [
@@ -558,6 +560,7 @@ it('creates report settings when the project has no configuration', async () => 
     await user.click(dialog.getByRole('textbox', { name: label }));
     await user.paste(date);
   }
+  mockGet(`${reportsPath}/configs`, { configs: [config] });
   await user.click(dialog.getByRole('button', { name: strings.SAVE }));
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(await requests[0].json()).toEqual({ config });
@@ -573,6 +576,16 @@ it('creates report settings when the project has no configuration', async () => 
       })
     )
   );
+  expect(await screen.findByRole('tab', { name: strings.INDICATORS })).toBeVisible();
+});
+
+it('shows an unconfigured project without a setup action to a Terraformation Contact', async () => {
+  mockGet(`${reportsPath}/configs`, { configs: [] });
+  renderReports('/reports', [project], { ...organization, role: 'Terraformation Contact' });
+
+  expect(await screen.findByText(strings.THIS_PROJECT_HAS_NO_REPORTS)).toBeVisible();
+  expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: strings.REPORTS_SETUP_CTA })).not.toBeInTheDocument();
 });
 
 it('shows date-only settings for an Application project and preserves its saved URL', async () => {
@@ -669,7 +682,8 @@ it('lets a mixed organization switch from a partner project to a non-partner pro
   expect(await screen.findByRole('link', { name: 'https://example.org/logframe' })).toBeVisible();
   await user.click(screen.getByDisplayValue(project.name));
   await user.click(await screen.findByText(otherProject.name));
-  expect(await screen.findByRole('button', { name: strings.EDIT_SETTINGS })).toBeVisible();
+  expect(await screen.findByRole('button', { name: strings.REPORTS_SETUP_CTA })).toBeVisible();
+  expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   expect(screen.queryByText(strings.LOG_FRAME_AND_ME_PLAN_URL)).not.toBeInTheDocument();
 });
 

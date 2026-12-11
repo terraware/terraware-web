@@ -53,7 +53,7 @@ export const PageHeaderProjectSelector = ({
         <Grid>
           {projects.length > 1 || showSingleProjectDropdown ? (
             <Box display='flex'>
-              <Typography component='label' htmlFor='projectId' lineHeight='40px' marginRight='12px' whiteSpace='nowrap'>
+              <Typography component='span' lineHeight='40px' marginRight='12px' whiteSpace='nowrap'>
                 {isAcceleratorRoute ? strings.DEAL_NAME : strings.PROJECT}
               </Typography>
               <ProjectsDropdown

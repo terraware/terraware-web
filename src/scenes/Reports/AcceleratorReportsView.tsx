@@ -22,13 +22,15 @@ import useAcceleratorReportActions from 'src/hooks/useAcceleratorReportActions';
 import useNavigateTo from 'src/hooks/useNavigateTo';
 import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
-import { useLocalization } from 'src/providers';
+import { useLocalization, useOrganization, useUser } from 'src/providers';
 import {
   useGetOneAcceleratorReportQuery,
   useMarkCompleteMutation,
   useMarkIncompleteMutation,
 } from 'src/queries/generated/acceleratorReports';
 import ReportsSettings from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/ReportsSettings';
+import ReportsSetupEmptyState from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/ReportsSetupEmptyState';
+import useReportConfigStatus from 'src/scenes/AcceleratorRouter/AcceleratorProjects/Reports/useReportConfigStatus';
 import { Project } from 'src/types/Project';
 import useSnackbar from 'src/utils/useSnackbar';
 
@@ -52,6 +54,8 @@ const AcceleratorReportsView = ({
   tab,
 }: AcceleratorReportsViewProps) => {
   const { strings } = useLocalization();
+  const { selectedOrganization } = useOrganization();
+  const { isAllowed } = useUser();
   const theme = useTheme();
   const navigate = useSyncNavigate();
   const snackbar = useSnackbar();
@@ -67,6 +71,12 @@ const AcceleratorReportsView = ({
   const requestedReport = currentData?.report;
   const linkedProject = projects.find((project) => project.id === requestedReport?.projectId);
   const selectedProject = linkedProject ?? projects.find((project) => project.id === projectId) ?? projects[0];
+  const resolvingReport = selectedReportId !== undefined && !requestedReport && !isError;
+  const { loadingConfig, needsSetup } = useReportConfigStatus(resolvingReport ? undefined : selectedProject?.id);
+  const canEditSettings =
+    isAllowed('UPDATE_REPORTS_SETTINGS') ||
+    selectedOrganization?.role === 'Admin' ||
+    selectedOrganization?.role === 'Owner';
   const report = linkedProject ? requestedReport : undefined;
   const isPartner = isReportingPartner(selectedProject?.phase);
   const indicators = useMemo(() => getProgressIndicators(report), [report]);
@@ -298,9 +308,10 @@ const AcceleratorReportsView = ({
           showSingleProjectDropdown
         />
       }
-      rightComponent={rightComponent}
+      rightComponent={loadingConfig || needsSetup ? undefined : rightComponent}
       stickyHeader
       title={strings.REPORTS}
+      titleContainerStyle={{ minHeight: '56px' }}
     >
       {printing && (
         <ReportPrint
@@ -315,9 +326,21 @@ const AcceleratorReportsView = ({
       )}
 
       <Box display='flex' flexDirection='column' flexGrow={1} width={'100%'}>
-        <ReportExportContext.Provider value={exportContext}>
-          <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
-        </ReportExportContext.Provider>
+        {!resolvingReport &&
+          !loadingConfig &&
+          (needsSetup && selectedProject ? (
+            <ReportsSetupEmptyState
+              key={selectedProject.id}
+              canEditSettings={canEditSettings}
+              dateOnly={!isPartner}
+              isParticipant
+              projectId={selectedProject.id}
+            />
+          ) : (
+            <ReportExportContext.Provider value={exportContext}>
+              <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
+            </ReportExportContext.Provider>
+          ))}
       </Box>
     </Page>
   );
