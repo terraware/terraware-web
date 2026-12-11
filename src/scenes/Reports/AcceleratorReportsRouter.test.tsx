@@ -285,17 +285,19 @@ class TestResizeObserver {
 }
 
 it.each([
-  ['Year by Year', true, false],
-  ['End Date', true, true],
-  ['Year by Year', false, true],
-] as const)('prints a revised selection for %s (flag %s)', async (method, enabled, showLifetime) => {
+  ['Year by Year', true, false, false],
+  ['End Date', true, true, true],
+  ['Year by Year', false, true, false],
+] as const)('prints a revised selection for %s (flag %s)', async (method, enabled, showLifetime, nonPartner) => {
   using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
   void resizeObserver;
   rs.mocked(useFeatureEnabled).mockImplementation(
-    (feature) => enabled && feature === 'Year-by-Year Report Target Settings'
+    (feature) =>
+      (enabled && feature === 'Year-by-Year Report Target Settings') ||
+      (nonPartner && feature === 'Non-Partner Reports')
   );
   const otherProject = { ...project, id: 8, name: 'Coastal site' };
-  const projects = [project, otherProject];
+  const projects = [nonPartner ? { ...project, phase: 'Application' as const } : project, otherProject];
   for (const item of projects) {
     const path = `/api/v1/accelerator/projects/${item.id}/reports`;
     mockGet(path, { reports: [] });
@@ -317,9 +319,11 @@ it.each([
         classId: 'Lifetime Cumulative',
         endOfProjectTarget: 200,
         name: 'Restoration',
+        progressNotes: 'Terraformation assessment',
+        projectsComments: 'Project repair update',
         status: 'On-Track',
       }),
-      buildReportIndicator({ id: 2, name: 'Training', status: 'At Risk' }),
+      buildReportIndicator({ id: 2, name: 'Training', projectsComments: 'Project training update', status: 'At Risk' }),
     ],
   });
   mockGet(reportsPath, { reports: [report] });
@@ -355,6 +359,10 @@ it.each([
     expect(first.document.body.textContent).toContain(strings.APPROVED);
     expect(first.document.body.textContent).toContain('1 At Risk');
     expect(first.document.body.textContent).toContain('Restoration');
+    expect(first.document.body.textContent).toContain(strings.PROJECTS_COMMENTS);
+    expect(first.document.body.textContent).toContain('Project repair update');
+    expect(first.document.body.textContent).toContain('Project training update');
+    expect(first.document.body.textContent).not.toContain('Terraformation assessment');
     if (showLifetime) {
       expect(within(first.document.body).getByText(strings.LIFETIME)).toBeTruthy();
       expect(screen.getByText(strings.LIFETIME)).toBeVisible();
@@ -373,6 +381,8 @@ it.each([
     expect(revised.document.body.textContent).not.toContain(achievement);
     expect(revised.document.body.textContent).not.toContain(strings.APPROVED);
     expect(revised.document.body.textContent).toContain('0 At Risk');
+    expect(revised.document.body.textContent).toContain('Project repair update');
+    expect(revised.document.body.textContent).not.toContain('Project training update');
 
     await user.click(screen.getByRole('tab', { name: strings.TARGETS }));
     await user.click(screen.getByDisplayValue(project.name));
