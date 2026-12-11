@@ -8,7 +8,7 @@ import { MRT_Cell } from 'material-react-table';
 
 import PendingSurvivalRate from 'src/components/SurvivalRate/PendingSurvivalRate';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import Link from 'src/components/common/Link';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
@@ -216,7 +216,6 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
 
   return (
     <EditableTable
-      supportsV2
       key='observation-site-stratum-table'
       clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
       columns={columns}
@@ -264,8 +263,6 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
         id: `row${row.index + 1}-${column.id}`,
       })}
       tableOptions={{
-        enableGlobalFilterRankedResults: false,
-        defaultColumn: { enableEditing: false },
         state: {
           columnFilters,
           columnOrder,
@@ -282,7 +279,6 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
         onShowColumnFiltersChange: setShowColumnFilters,
         onShowGlobalFilterChange: setShowGlobalFilter,
         enableColumnPinning: true,
-        enableGrouping: false,
         muiTableBodyRowProps: ({ row }) => ({
           id: `row${row.index + 1}`,
           sx: {
@@ -296,7 +292,6 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
             },
           },
         },
-        muiTablePaperProps: { elevation: 0 },
         muiTopToolbarProps: {
           sx: {
             ...mobileTopToolbarSx,

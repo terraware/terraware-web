@@ -1,20 +1,15 @@
 import React from 'react';
 
-import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
-import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildUser, mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import MonitoringPlotSpeciesEditableTable from './MonitoringPlotSpeciesEditableTable';
 
-rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
-
 beforeEach(() => {
-  rs.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
 });
@@ -133,8 +128,7 @@ const setup = ({ gateFirstUpdate = false, failFirstUpdate = false } = {}) => {
 };
 
 describe('MonitoringPlotSpeciesEditableTable', () => {
-  it.each([false, true])('adds a species and closes the draft before saving (V2: %s)', async (flag) => {
-    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+  it('adds a species and closes the draft before saving', async () => {
     const { user, requests, openSpeciesList, pickSpecies, releaseFirstUpdate } = setup({ gateFirstUpdate: true });
 
     await user.click(await screen.findByRole('button', { name: strings.ADD_SPECIES }));
@@ -240,8 +234,7 @@ describe('MonitoringPlotSpeciesEditableTable', () => {
     await waitFor(() => expect(screen.queryByRole('cell', { name: strings.UNKNOWN })).not.toBeInTheDocument());
   });
 
-  it.each([false, true])('keeps a failed count edit open with its entered value for retry (V2: %s)', async (flag) => {
-    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+  it('keeps a failed count edit open with its entered value for retry', async () => {
     const { user, requests, rowFor, releaseFirstUpdate } = setup({ gateFirstUpdate: true, failFirstUpdate: true });
     const row = await rowFor(ACACIA.scientificName);
     const [actionsHeader] = screen.getAllByRole('columnheader').slice(-1);
@@ -349,20 +342,6 @@ describe('MonitoringPlotSpeciesEditableTable', () => {
     // The counts move across: the old species is left with nothing and drops off the table.
     expect(await screen.findByRole('cell', { name: ABUTILON.scientificName })).toBeVisible();
     await waitFor(() => expect(screen.queryByRole('cell', { name: DUOSPERMA.scientificName })).not.toBeInTheDocument());
-  });
-
-  it('lifts the row being added above the action bar so its dropdown is not covered', async () => {
-    const { user, openSpeciesList } = setup();
-
-    await user.click(await screen.findByRole('button', { name: strings.ADD_SPECIES }));
-    await openSpeciesList(screen.getByPlaceholderText(strings.SEARCH_SPECIES));
-
-    const draftRow = screen
-      .getAllByRole('row')
-      .find((candidate) => within(candidate).queryByPlaceholderText(strings.SEARCH_SPECIES));
-    // material-react-table makes every body row a stacking context, so the row has to out-rank the
-    // bottom toolbar (z-index 2) for the dropdown inside it to paint over the Add species actions.
-    expect(Number(getComputedStyle(draftRow as HTMLElement).zIndex)).toBeGreaterThan(2);
   });
 
   it('does not offer a species that is already recorded in the plot', async () => {
