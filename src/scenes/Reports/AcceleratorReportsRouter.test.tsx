@@ -625,6 +625,40 @@ it('waits for report settings before restoring the scroll position on return fro
   }
 });
 
+it('tracks one report view when opening Reports automatically selects the latest report', async () => {
+  using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
+  void resizeObserver;
+  const report = buildAcceleratorReport({ projectId: project.id, highlights: 'Restored nursery beds' });
+  const detailRequested = Promise.withResolvers<void>();
+  const releaseDetail = Promise.withResolvers<void>();
+  mockGet(reportsPath, { reports: [report] });
+  server.use(
+    http.get(`/api/v1/accelerator/reports/${report.id}`, async () => {
+      detailRequested.resolve();
+      await releaseDetail.promise;
+      return HttpResponse.json({ report });
+    })
+  );
+
+  try {
+    renderReports();
+    await act(async () => {
+      await detailRequested.promise;
+    });
+    expect(screen.getByRole('tab', { name: strings.REPORTS })).toBeVisible();
+    releaseDetail.resolve();
+    expect(await screen.findByText('Restored nursery beds')).toBeVisible();
+    expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`/reports/${report.id}`);
+    expect(mixpanel.track).toHaveBeenCalledWith(
+      MIXPANEL_EVENTS.REPORT_VIEWED,
+      expect.objectContaining({ viewer_persona: 'forester' })
+    );
+    expect(mixpanel.track.mock.calls.filter(([event]) => event === MIXPANEL_EVENTS.REPORT_VIEWED)).toHaveLength(1);
+  } finally {
+    releaseDetail.resolve();
+  }
+});
+
 it('shows date-only settings for an Application project and preserves its saved URL', async () => {
   const requests = captureRequests('post', `${reportsPath}/configs`);
   const { user } = renderReports('/reports/indicators', [{ ...project, phase: 'Application' }]);

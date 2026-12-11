@@ -24,6 +24,7 @@ import useScrollRestoration from 'src/hooks/useScrollRestoration';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization, useOrganization, useUser } from 'src/providers';
 import {
+  api as acceleratorReportsApi,
   useGetOneAcceleratorReportQuery,
   useMarkCompleteMutation,
   useMarkIncompleteMutation,
@@ -71,7 +72,11 @@ const AcceleratorReportsView = ({
   const requestedReport = currentData?.report;
   const linkedProject = projects.find((project) => project.id === requestedReport?.projectId);
   const selectedProject = linkedProject ?? projects.find((project) => project.id === projectId) ?? projects[0];
-  const resolvingReport = selectedReportId !== undefined && !requestedReport && !isError;
+  const { currentData: reportList } = acceleratorReportsApi.endpoints.listAcceleratorReports.useQueryState(
+    selectedProject ? { projectId: selectedProject.id } : skipToken
+  );
+  const reportListedForProject = reportList?.reports.some(({ id }) => id === selectedReportId);
+  const resolvingReport = selectedReportId !== undefined && !requestedReport && !reportListedForProject && !isError;
   const { loadingConfig, needsSetup } = useReportConfigStatus(resolvingReport ? undefined : selectedProject?.id);
   const showReportTabs = !resolvingReport && !loadingConfig && !needsSetup;
   const canEditSettings =
@@ -161,7 +166,7 @@ const AcceleratorReportsView = ({
             nonPartner={!isPartner}
             onSelectAll={selectAll}
             onClearAll={clearAll}
-            projectId={selectedReportId === undefined || linkedProject || isError ? selectedProject?.id : undefined}
+            projectId={selectedProject?.id}
             report={report}
           />
         ),
@@ -188,20 +193,7 @@ const AcceleratorReportsView = ({
           ]
         : []),
     ];
-  }, [
-    activeTab,
-    clearAll,
-    exportActions,
-    isError,
-    isPartner,
-    linkedProject,
-    report,
-    selectAll,
-    selectedProject,
-    selectedReportId,
-    showIndicators,
-    strings,
-  ]);
+  }, [activeTab, clearAll, exportActions, isPartner, report, selectAll, selectedProject, showIndicators, strings]);
 
   const onChangeTab = useCallback(
     (newTab: string) => {
