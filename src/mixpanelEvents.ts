@@ -212,6 +212,7 @@ export type MixpanelUserProfile = {
 // while a new event is being designed. When instrumenting a Phase 1 event for the
 // first time, add its shape to this map.
 type PlotPrecisionLevel = PlotSettingsResponsePayload['defaultPlotPrecisionLevel'];
+type PlotSettingsMode = 'Preset' | 'Custom' | 'Direct';
 type PlotRecommendationProperties = {
   planting_site_id: number;
   stratum_id: number;
@@ -229,8 +230,8 @@ export type MixpanelEventPropertyMap = {
   };
   [MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED]: {
     planting_site_id: number;
-    precision_level: PlotPrecisionLevel;
-    previous_precision_level: PlotPrecisionLevel;
+    default_precision_level: PlotPrecisionLevel;
+    previous_default_precision_level: PlotPrecisionLevel;
     strata_changed: number;
     custom_strata: number;
     direct_strata: number;
@@ -239,8 +240,20 @@ export type MixpanelEventPropertyMap = {
     levels_previewed: PlotPrecisionLevel[];
     observation_in_progress: boolean;
   } & (
-    | { source: 'editor' }
-    | { source: 'recommendation'; direction: PlotRecommendationProperties['direction']; observation_id: number }
+    | { scope: 'site'; source: 'editor' }
+    | ({
+        scope: 'strata';
+        stratum_ids: number[];
+        stratum_previous_modes: PlotSettingsMode[];
+        stratum_modes: PlotSettingsMode[];
+        stratum_previous_precision_levels: (PlotPrecisionLevel | null)[];
+        stratum_precision_levels: (PlotPrecisionLevel | null)[];
+        stratum_plots_before: number[];
+        stratum_plots_after: number[];
+      } & (
+        | { source: 'editor' }
+        | { source: 'recommendation'; direction: PlotRecommendationProperties['direction']; observation_id: number }
+      ))
   );
   [MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_VIEWED]: PlotRecommendationProperties;
   [MIXPANEL_EVENTS.PLOT_COUNT_RECOMMENDATION_DISMISSED]: PlotRecommendationProperties;

@@ -194,13 +194,34 @@ const PlotPrecisionReview = ({ change, siteWideLevel, settings, levelsPreviewed,
     void updateSettings(change).then((result) => {
       if ('data' in result) {
         markSubmitted();
-        trackSaved(settings, result.data, { source: 'editor', levels_previewed: levelsPreviewed });
+        trackSaved(
+          settings,
+          result.data,
+          siteWideLevel
+            ? { scope: 'site', source: 'editor', levels_previewed: levelsPreviewed }
+            : {
+                scope: 'strata',
+                source: 'editor',
+                levels_previewed: levelsPreviewed,
+                stratumIds: change.updatePlotSettingsRequestPayload.strata?.map(({ stratumId }) => stratumId) ?? [],
+              }
+        );
         onSave();
       } else {
         trackSaveFailed(result.error);
       }
     });
-  }, [change, levelsPreviewed, markSubmitted, onSave, settings, trackSaveFailed, trackSaved, updateSettings]);
+  }, [
+    change,
+    levelsPreviewed,
+    markSubmitted,
+    onSave,
+    settings,
+    siteWideLevel,
+    trackSaveFailed,
+    trackSaved,
+    updateSettings,
+  ]);
 
   return (
     <ReviewDialog
@@ -274,8 +295,14 @@ export const PlotRecommendationReview = ({
         if (settings) {
           void readRefreshedSettings(store, siteId).then((data) => {
             if (data) {
-              const recommendationContext = { direction, observation_id: recommendation.observationId };
-              trackSaved(settings, data, { ...recommendationContext, source: 'recommendation', levels_previewed: [] });
+              trackSaved(settings, data, {
+                scope: 'strata',
+                source: 'recommendation',
+                direction,
+                observation_id: recommendation.observationId,
+                stratumIds: [recommendation.stratumId],
+                levels_previewed: [],
+              });
             }
           });
         }

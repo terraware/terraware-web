@@ -18,11 +18,24 @@ const monitoringSettings = (settings: PlotSettingsResponsePayload) =>
 const plotCount = (setting?: PlotSelectionSettingPayload) =>
   (setting?.numPermanentPlots ?? 0) + (setting?.numTemporaryPlots ?? 0);
 
+const monitoringSettingsChanged = (before?: PlotSelectionSettingPayload, after?: PlotSelectionSettingPayload) =>
+  before?.mode !== after?.mode ||
+  before?.plotPrecisionLevel !== after?.plotPrecisionLevel ||
+  before?.numPermanentPlots !== after?.numPermanentPlots ||
+  before?.numTemporaryPlots !== after?.numTemporaryPlots;
+
+const plotMode = ({ mode }: PlotSelectionSettingPayload) => (mode === 'Precision Level' ? 'Preset' : mode);
+const precisionLevel = ({ mode, plotPrecisionLevel }: PlotSelectionSettingPayload) =>
+  mode === 'Precision Level' ? (plotPrecisionLevel ?? null) : null;
+
 type UpdateProperties = MixpanelEventPropertyMap[MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED];
 type SaveContext = Pick<UpdateProperties, 'levels_previewed'> &
   (
-    | { source: 'editor' }
-    | Pick<Extract<UpdateProperties, { source: 'recommendation' }>, 'source' | 'direction' | 'observation_id'>
+    | { scope: 'site'; source: 'editor' }
+    | ({ scope: 'strata'; stratumIds: number[] } & (
+        | { source: 'editor' }
+        | Pick<Extract<UpdateProperties, { source: 'recommendation' }>, 'source' | 'direction' | 'observation_id'>
+      ))
   );
 
 const useTrackPlotSettingsSave = (siteId: number) => {
@@ -40,21 +53,45 @@ const useTrackPlotSettingsSave = (siteId: number) => {
       void request
         .finally(() => request.unsubscribe())
         .then(({ data }) => {
-          if (data) {
-            trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED, {
-              ...context,
-              planting_site_id: siteId,
-              previous_precision_level: before.defaultPlotPrecisionLevel,
-              precision_level: after.defaultPlotPrecisionLevel,
-              strata_changed: [...stratumIds].filter((id) => plotCount(previous.get(id)) !== plotCount(updated.get(id)))
-                .length,
-              custom_strata: saved.filter((setting) => setting?.mode === 'Custom').length,
-              direct_strata: saved.filter((setting) => setting?.mode === 'Direct').length,
-              plots_before: [...previous.values()].reduce((sum, setting) => sum + plotCount(setting), 0),
-              plots_after: saved.reduce((sum, setting) => sum + plotCount(setting), 0),
-              observation_in_progress: data.observations.some(({ state }) => state === 'InProgress'),
-            });
+          if (!data) {
+            return;
           }
+          const properties = {
+            planting_site_id: siteId,
+            previous_default_precision_level: before.defaultPlotPrecisionLevel,
+            default_precision_level: after.defaultPlotPrecisionLevel,
+            strata_changed: [...stratumIds].filter((id) => monitoringSettingsChanged(previous.get(id), updated.get(id)))
+              .length,
+            custom_strata: saved.filter((setting) => setting?.mode === 'Custom').length,
+            direct_strata: saved.filter((setting) => setting?.mode === 'Direct').length,
+            plots_before: [...previous.values()].reduce((sum, setting) => sum + plotCount(setting), 0),
+            plots_after: saved.reduce((sum, setting) => sum + plotCount(setting), 0),
+            observation_in_progress: data.observations.some(({ state }) => state === 'InProgress'),
+          };
+          if (context.scope === 'site') {
+            trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED, { ...properties, ...context });
+            return;
+          }
+          const { stratumIds: editedIds, ...stratumContext } = context;
+          const beforeEdits = editedIds.map((id) => previous.get(id));
+          const afterEdits = editedIds.map((id) => updated.get(id));
+          if (
+            !beforeEdits.every((setting) => setting !== undefined) ||
+            !afterEdits.every((setting) => setting !== undefined)
+          ) {
+            return;
+          }
+          trackEvent(MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED, {
+            ...properties,
+            ...stratumContext,
+            stratum_ids: editedIds,
+            stratum_previous_modes: beforeEdits.map(plotMode),
+            stratum_modes: afterEdits.map(plotMode),
+            stratum_previous_precision_levels: beforeEdits.map(precisionLevel),
+            stratum_precision_levels: afterEdits.map(precisionLevel),
+            stratum_plots_before: beforeEdits.map(plotCount),
+            stratum_plots_after: afterEdits.map(plotCount),
+          });
         });
     },
     [dispatch, siteId, trackEvent]
