@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/19</span>
+                <span class='fraction'>19/19</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>8/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/19</span>
+                <span class='fraction'>19/19</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -215,22 +215,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -266,7 +266,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -293,20 +293,20 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">9x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">9x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -346,23 +346,23 @@ export interface MatchSpeciesModalProps {
   unrecognizedSpecies: string[];
 }
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >MatchSpeciesModal(</span>props: MatchSpeciesModalProps): JSX.Element {
-  const { onClose, onSave, unrecognizedSpecies } = <span class="cstat-no" title="statement not covered" >props;</span>
-  const { strings } = <span class="cstat-no" title="statement not covered" >useLocalization();</span>
+export default function MatchSpeciesModal(props: MatchSpeciesModalProps): JSX.Element {
+  const { onClose, onSave, unrecognizedSpecies } = props;
+  const { strings } = useLocalization();
 &nbsp;
-  const [records, setRecords] = <span class="cstat-no" title="statement not covered" >useForm&lt;MergeOtherSpeciesPayloadPartial[]&gt;(</span>
-    unrecognizedSpecies.map(<span class="fstat-no" title="function not covered" >(speciesName) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >      return { otherSpeciesName: speciesName };</span>
+  const [records, setRecords] = useForm&lt;MergeOtherSpeciesPayloadPartial[]&gt;(
+    unrecognizedSpecies.map((speciesName) =&gt; {
+      return { otherSpeciesName: speciesName };
     })
   );
 &nbsp;
-  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
+  const theme = useTheme();
 &nbsp;
-  const save = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    onSave(records);</span>
+  const save = () =&gt; {
+    onSave(records);
   };
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;DialogBox
       onClose={onClose}
       open={true}
@@ -398,7 +398,7 @@ export default function <span class="fstat-no" title="function not covered" >Mat
       &lt;/Grid&gt;
 &nbsp;
       &lt;Grid container textAlign={'left'}&gt;
-        {unrecognizedSpecies.map(<span class="fstat-no" title="function not covered" >(speciesName, index) =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
+        {unrecognizedSpecies.map((speciesName, index) =&gt; (
           &lt;MatchSpeciesRow
             key={index}
             matchSpeciesPayload={{ otherSpeciesName: speciesName }}
@@ -424,21 +424,21 @@ interface MatchSpeciesRowProps {
   index: number;
 }
 &nbsp;
-function <span class="fstat-no" title="function not covered" >MatchSpeciesRow(</span>props: MatchSpeciesRowProps): JSX.Element {
-  const { matchSpeciesPayload, setRecords, index } = <span class="cstat-no" title="statement not covered" >props;</span>
-  const [record, setRecord] = <span class="cstat-no" title="statement not covered" >useForm&lt;MergeOtherSpeciesPayloadPartial&gt;(matchSpeciesPayload);</span>
-  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
+function MatchSpeciesRow(props: MatchSpeciesRowProps): JSX.Element {
+  const { matchSpeciesPayload, setRecords, index } = props;
+  const [record, setRecord] = useForm&lt;MergeOtherSpeciesPayloadPartial&gt;(matchSpeciesPayload);
+  const theme = useTheme();
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  useEffect(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    setRecords(<span class="fstat-no" title="function not covered" >(prev) =&gt; {</span></span>
-      const prevCopy = <span class="cstat-no" title="statement not covered" >[...prev];</span>
-      const found = prevCopy.findIndex(<span class="fstat-no" title="function not covered" >(pr) =&gt; <span class="cstat-no" title="statement not covered" >pr.otherSpeciesName === record.otherSpeciesName)</span></span>;
-<span class="cstat-no" title="statement not covered" >      prevCopy.splice(found, 1);</span>
-<span class="cstat-no" title="statement not covered" >      return [...prevCopy, record];</span>
+  useEffect(() =&gt; {
+    setRecords((prev) =&gt; {
+      const prevCopy = [...prev];
+      const found = prevCopy.findIndex((pr) =&gt; pr.otherSpeciesName === record.otherSpeciesName);
+      prevCopy.splice(found, 1);
+      return [...prevCopy, record];
     });
   }, [record, setRecords]);
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;&gt;
       &lt;Grid
         borderBottom={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
@@ -466,7 +466,7 @@ function <span class="fstat-no" title="function not covered" >MatchSpeciesRow(</
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-11T18:24:47.008Z
+                at 2026-12-11T19:35:46.252Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
