@@ -1,9 +1,8 @@
 import React, { type JSX, useCallback, useMemo } from 'react';
 
 import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
-import { EditableTableColumn, Icon, getTableSettings } from '@terraware/web-components';
+import { EditableTableCellContext, EditableTableColumn, Icon, getTableSettings } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
-import { MRT_Cell } from 'material-react-table';
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
@@ -179,8 +178,8 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
   const showSiteName = plantingSiteId === ALL_PLANTING_SITES;
 
   const PlotNumberCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<AdHocRow> }) => {
-      const row = cell.row.original;
+    ({ row: { original } }: EditableTableCellContext<AdHocRow>) => {
+      const row = original;
       const url = APP_PATHS.OBSERVATION_DETAILS_V2.replace(':observationId', row.observationId.toString());
       return (
         <Box>
@@ -207,14 +206,14 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
   );
 
   const CompletedDateCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<AdHocRow> }) => {
-      const dateStr = cell.row.original.completedDate;
+    ({ row: { original } }: EditableTableCellContext<AdHocRow>) => {
+      const dateStr = original.completedDate;
       return dateStr ? <span>{getDateDisplayValue(dateStr, defaultTimezone)}</span> : null;
     },
     [defaultTimezone]
   );
 
-  const NumberCell = useCallback(({ cell }: { cell: MRT_Cell<AdHocRow> }) => {
+  const NumberCell = useCallback(({ cell }: EditableTableCellContext<AdHocRow>) => {
     const value = cell.getValue() as number | undefined;
     return typeof value === 'number' ? <FormattedNumber value={value} /> : null;
   }, []);
