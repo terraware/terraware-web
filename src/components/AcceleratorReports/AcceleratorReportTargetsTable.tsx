@@ -5,7 +5,7 @@ import { Box, useTheme } from '@mui/material';
 import { Badge, Checkbox, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable from 'src/components/common/EditableTableV2';
 import { useFeatureEnabled } from 'src/features';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
@@ -579,7 +579,6 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
         </Box>
       )}
       <EditableTable
-        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={tableColumns}
         data={allIndicatorRows}

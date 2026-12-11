@@ -14,7 +14,7 @@ import {
 import Page from 'src/components/Page';
 import CurrentView, { DEFAULT_VIEW } from 'src/components/common/CurrentView';
 import DatePicker from 'src/components/common/DatePicker';
-import EditableTable, { EditableTableToolbar, SharedEditableTableProps } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableProps, EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
@@ -819,7 +819,7 @@ const MatrixView = () => {
 
   const tableProps = useMemo<
     Pick<
-      SharedEditableTableProps<ProjectsWithVariablesSearchResult>,
+      EditableTableProps<ProjectsWithVariablesSearchResult>,
       | 'tableOptions'
       | 'positionGlobalFilter'
       | 'enableColumnDragging'
@@ -898,8 +898,6 @@ const MatrixView = () => {
         title: typeof column.columnDef.header === 'string' ? column.columnDef.header : undefined,
       }),
       tableOptions: {
-        enableGlobalFilterRankedResults: false,
-        initialState: { showColumnFilters: false },
         muiTopToolbarProps: { sx: mobileTopToolbarSx },
         state: {
           columnFilters: visibleColumnFilters,
@@ -917,7 +915,6 @@ const MatrixView = () => {
         onColumnOrderChange: setColumnOrder,
         onColumnVisibilityChange: setColumnVisibility,
         muiTableBodyRowProps: { sx: { '& td': { borderBottom: 'none' } } },
-        muiTableProps: { sx: { tableLayout: 'fixed' } },
       },
     }),
     [
@@ -947,7 +944,6 @@ const MatrixView = () => {
       {loading === true && <BusySpinner />}
       <Card sx={{ borderRadius: '24px', padding: theme.spacing(3), boxShadow: 'none' }}>
         <EditableTable
-          supportsV2
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
           columns={matrixColumns}
           data={projects}
