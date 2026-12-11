@@ -235,7 +235,7 @@ describe('PlantingDateRequestsTabContent', () => {
 
     const { user } = renderWithProviders(<PlantingDateRequestsTabContent />);
 
-    expect(await screen.findByText(strings.NO_PENDING_REQUESTS)).toBeInTheDocument();
+    expect(await screen.findByText(strings.NO_WITHDRAWALS_HAVE_BEEN_REQUESTED)).toBeInTheDocument();
 
     await selectDropdownOption(user, 'filter-status', strings.FULFILLED);
 

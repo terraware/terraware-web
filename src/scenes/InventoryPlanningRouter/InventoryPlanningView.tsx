@@ -213,6 +213,7 @@ type SpeciesTableProps = {
 };
 
 const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element => {
+  const { strings } = useLocalization();
   const theme = useTheme();
   const [expandedSpeciesIds, setExpandedSpeciesIds] = useState<Set<number>>(new Set());
 
@@ -252,7 +253,7 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
         {rows.length === 0 && (
           <Box padding={theme.spacing(4, 2)} textAlign='center'>
             <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
-              {strings.NO_ACTIVE_PLANTING_SEASONS_FOR_FILTERS}
+              {strings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS}
             </Typography>
           </Box>
         )}

@@ -176,6 +176,7 @@ const PlantingDatesTab = ({ plantingSeason, plantingSite }: PlantingDatesTabProp
 const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean }): JSX.Element => {
   const theme = useTheme();
   const { isMobile } = useDeviceInfo();
+  const { strings } = useLocalization();
   const mobileAddPlantingDateButtonSx = isMobile
     ? {
         borderRadius: '28px',
@@ -193,6 +194,9 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean 
       <Box display='flex' flexDirection='column' alignItems='stretch' gap={theme.spacing(3)}>
         <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxtSecondary}>
           {strings.PLANTING_DATES_TAB_DESCRIPTION}
+        </Typography>
+        <Typography fontSize='16px' color={theme.palette.TwClrBaseBlack}>
+          {strings.NO_PLANTING_DATES_SCHEDULED}
         </Typography>
         {!readOnly && (
           <Button

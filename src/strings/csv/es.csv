@@ -1406,8 +1406,7 @@ NICE,¡Muy bien!,d5008f62
 NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE,"9 de cada 10 veces, su estimación estará dentro del rango indicado de la verdadera densidad de plantas de su sitio. Ocasionalmente, estará fuera de ese rango.",0e6a98c0
 NO,No,3c5beb81
 NO_ACHIEVEMENTS_ADDED,No se han agregado logros,d69c8f4b
-NO_ACTIVE_PLANTING_SEASONS_FOR_FILTERS,No hay Temporadas de Plantación activas para el Sitio de Plantación seleccionado.,2f97b045
-NO_ACTIVE_SEASONS_FOR_SITE,No hay temporadas activas para el Sitio de Plantación seleccionado,7909d317
+NO_ACTIVE_SEASONS_FOR_SITE,No hay temporadas de plantación abiertas con objetivos de especies para este sitio.,25064f5c
 NO_ACTIVITIES_TO_SHOW,No hay actividades para mostrar.,1b075899
 NO_AD_HOC_PLOT_OBSERVATIONS_RECORDED,No se han registrado observaciones ad hoc de parcelas.,915eeb22
 NO_ADDITIONAL_COMMENTS_ADDED,No se han agregado comentarios adicionales,d0c4bf68
@@ -1436,10 +1435,11 @@ NO_NURSERIES_NON_ADMIN_MSG,"Antes de poder agregar y administrar el inventario d
 NO_NURSERIES_WITH_REQUESTED_SPECIES,Ningún vivero tiene cantidades de la especie solicitada listas para plantar.,cbc1672d
 NO_OBSERVATIONS_HAVE_BEEN_SCHEDULED,No se han programado observaciones,c05456cd
 NO_OBSERVATIONS_MATCH_FILTERS,Ninguna observación coincide con los filtros.,217eb7a1
-NO_PENDING_REQUESTS,No hay solicitudes pendientes.,89bea434
 NO_PENDING_REQUESTS_FOR_SELECTED_PLANTING_SITE,No hay solicitudes pendientes para el Sitio de Plantación seleccionado.,10a348ac
 NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION,No hay Observaciones completadas que incluyan parcelas permanentes.,e52e1b0d
-NO_PLANTING_DATES_SCHEDULED,No se han programado fechas de plantación.,92de1320
+NO_PLANTING_DATES_SCHEDULED,No se han programado Fechas de Plantación. Las Fechas de Plantación son opcionales. Agregue una para solicitar plantas al vivero para un día específico.,ea13b75c
+NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,No se han creado temporadas de plantación. Cree una para establecer objetivos de especies y hacer seguimiento al progreso de la plantación.,672c5ba4
+NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS,No hay temporadas de plantación con objetivos de especies. Agregue objetivos de especies a una temporada para planificar el inventario correspondiente.,23df0195
 NO_PLANTING_SITES_NON_ADMIN_MSG,"Solo los administradores pueden agregar sitios de plantación; por favor, comuníquese con el suyo para recibir asistencia.",8f016d3f
 NO_PLANTS_SET,No se han establecido plantas,fa8fa11f
 NO_PROJECT,Sin proyectos,49f65c3d
@@ -1469,6 +1469,7 @@ NO_VOTERS,No hay votantes,7db4c3bf
 NO_VOTERS_FOR_PROJECT,Este proyecto no tiene votantes. Póngase en contacto con un administrador acelerador para agregar votantes.,6753a8bc
 NO_WATER,Sin agua,18e0714e
 NO_WITHDRAWABLE_QUANTITIES_FOUND,No se encontraron cantidades retirables,ab95517f
+NO_WITHDRAWALS_HAVE_BEEN_REQUESTED,No se han solicitado retiros. Una solicitud aparecerá aquí cuando un planificador use Guardar y Solicitar para una Fecha de Plantación.,90a1a6bf
 NON_NATIVE,No nativo,572d9365
 NONE,Ninguno,8cff1f65
 NONE_SELECTED,Ninguno seleccionado,61621b35
@@ -1493,7 +1494,6 @@ NOT_OBSERVED,No observado,4a9890a2
 NOT_SET,No establecido,6b047afe
 NOT_SUBMITTED,No se ha enviado,e40a2b1d
 NOT_VERIFIED,No verificado,fbd9066a
-NOT_WITHDRAWN_TO_DATE,No retirado hasta la fecha,bbb78c00
 NOT_YET,Aún no,77976aa8
 NOT_YET_REQUESTED,Aún no solicitado,be16eae0
 NOT_YET_WITHDRAWN,Aún no retirado,3b0fb56f

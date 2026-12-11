@@ -136,6 +136,6 @@ describe('WithdrawalOverview', () => {
 
     expect(screen.getByText(strings.PLANTING_SEASON)).toBeInTheDocument();
     expect(screen.getByText(strings.PLANTING_DATE)).toBeInTheDocument();
-    expect(screen.getByText(strings.NOT_WITHDRAWN_TO_DATE)).toBeInTheDocument();
+    expect(screen.getByText(strings.NONE)).toBeInTheDocument();
   });
 });

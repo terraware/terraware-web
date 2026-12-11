@@ -71,12 +71,9 @@ export default function WithdrawalOverview({
             title: strings.PLANTING_DATE,
             data: hasSiteReassignment
               ? strings
-                  .formatString(
-                    strings.REASSIGNED_TO_NO_DATE,
-                    withdrawalSummary?.plantingDate ?? strings.NOT_WITHDRAWN_TO_DATE
-                  )
+                  .formatString(strings.REASSIGNED_TO_NO_DATE, withdrawalSummary?.plantingDate ?? strings.NONE)
                   .toString()
-              : (withdrawalSummary?.plantingDate ?? strings.NOT_WITHDRAWN_TO_DATE),
+              : (withdrawalSummary?.plantingDate ?? strings.NONE),
           },
         ]
       : [];
