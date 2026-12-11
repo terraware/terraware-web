@@ -21,6 +21,7 @@ import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites
 import { useReassignPlotModal } from 'src/scenes/ObservationsRouterV2/Reassign';
 import useBiomassStatsColumns, {
   BIOMASS_STATS_COLUMN_IDS,
+  BIOMASS_STATS_HIDDEN_BY_DEFAULT,
   BiomassStatsFields,
 } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import {
@@ -112,6 +113,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
     columnFilters,
     columnOrder,
     columnVisibility,
+    defaultViewSettings,
     density,
     onDensityChange,
     setColumnFilters,
@@ -121,7 +123,25 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
     setShowGlobalFilter,
     showColumnFilters,
     showGlobalFilter,
-  } = useTableState(tableDefinition, { normalizeColumnFilters, persistFilters: true });
+  } = useTableState(tableDefinition, {
+    normalizeColumnFilters,
+    persistFilters: true,
+    defaultColumnVisibility: isBiomass ? BIOMASS_STATS_HIDDEN_BY_DEFAULT : {},
+    defaultColumnOrder: [
+      'monitoringPlotNumber',
+      'substratumName',
+      'completedDate',
+      'status',
+      'isPermanent',
+      'totalLive',
+      'totalPlants',
+      'totalSpecies',
+      'plantingDensity',
+      'survivalRate',
+      ...BIOMASS_STATS_COLUMN_IDS,
+      'actionsMenu',
+    ],
+  });
 
   const { data: observationResultsResponse, isLoading } = useGetOneObservationResults({ observationId });
   const [getPlantingSite, plantingSiteResponse] = useLazyGetPlantingSiteQuery();
@@ -429,7 +449,12 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
           />
         )}
         renderTopToolbarCustomActions={({ table }) => (
-          <CurrentView organizationId={selectedOrganization?.id} table={table} tableDefinition={tableDefinition} />
+          <CurrentView
+            defaultSettings={defaultViewSettings}
+            organizationId={selectedOrganization?.id}
+            table={table}
+            tableDefinition={tableDefinition}
+          />
         )}
         enableColumnActions={true}
         enableHiding={true}
@@ -443,7 +468,7 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
           defaultColumn: { enableEditing: false },
           state: {
             columnFilters,
-            columnOrder,
+            columnOrder: [...columnOrder.filter((id) => id !== 'actionsMenu'), 'actionsMenu'],
             columnVisibility,
             density,
             showColumnFilters,
