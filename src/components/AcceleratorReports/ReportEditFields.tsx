@@ -16,6 +16,7 @@ const INDICATOR_FIELDS: Record<string, keyof AcceleratorReportPayload> = {
 };
 
 type ReportEditFieldsProps = {
+  allowAutoCalculatedOverrides?: boolean;
   onChangeCallback: (id: string) => (value: unknown) => void;
   record: AcceleratorReportPayload;
   isConsoleView?: boolean;
@@ -23,6 +24,7 @@ type ReportEditFieldsProps = {
 };
 
 const ReportEditFields = ({
+  allowAutoCalculatedOverrides,
   onChangeCallback,
   record,
   isConsoleView,
@@ -55,6 +57,7 @@ const ReportEditFields = ({
       <HighlightsBox editing onChange={onChangeCallback('highlights')} projectId={projectId} report={record} />
 
       <ProjectIndicatorProgressSection
+        allowAutoCalculatedOverrides={allowAutoCalculatedOverrides}
         editing
         indicators={indicators}
         onChangeIndicator={onChangeIndicator}

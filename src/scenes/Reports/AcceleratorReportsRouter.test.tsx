@@ -742,6 +742,58 @@ it('completes and reopens a non-partner report without locking its editor', asyn
   expect(screen.getByRole('button', { name: strings.MARK_COMPLETE })).toBeEnabled();
 });
 
+it.each([
+  { projectType: 'non-partner', nonPartner: true },
+  { projectType: 'partner', nonPartner: false },
+])('gates indicator overrides for a $projectType project', async ({ nonPartner }) => {
+  using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
+  void resizeObserver;
+  rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
+  const report = buildAcceleratorReport({
+    projectId: project.id,
+    autoCalculatedIndicators: [
+      {
+        category: 'Biodiversity',
+        classId: 'Not Cumulative',
+        indicator: 'Seeds Collected',
+        isPublishable: true,
+        level: 'Output',
+        precision: 0,
+        systemValue: 40,
+        unit: 'Seeds',
+      },
+    ],
+  });
+  const reportPath = `/api/v1/accelerator/reports/${report.id}`;
+  mockGet(reportsPath, { reports: [report] });
+  mockGet(reportPath, { report });
+  const requests = captureRequests('post', reportPath);
+  const { user } = renderReports(`/reports/${report.id}/edit`, [
+    nonPartner ? { ...project, phase: 'Application' } : project,
+  ]);
+
+  await user.click(await screen.findByRole('button', { name: 'Seeds Collected' }));
+  const value = screen.getByRole('spinbutton');
+  expect(value).toBeDisabled();
+  if (!nonPartner) {
+    expect(screen.queryByLabelText(strings.OVERWRITE_TERRAWARE_TRACKING_DATA)).not.toBeInTheDocument();
+    return;
+  }
+
+  await user.click(within(screen.getByLabelText(strings.OVERWRITE_TERRAWARE_TRACKING_DATA)).getByRole('button'));
+  expect(value).toBeEnabled();
+  expect(screen.queryByText(strings.NOTES_TO_FUNDER)).not.toBeInTheDocument();
+  await user.clear(value);
+  await user.type(value, '25');
+  await user.click(screen.getByRole('button', { name: strings.SAVE }));
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(await requests[0].json()).toEqual(
+    expect.objectContaining({
+      autoCalculatedIndicators: [{ indicator: 'Seeds Collected', overrideValue: 25 }],
+    })
+  );
+});
+
 it('lets a mixed organization switch from a partner project to a non-partner project', async () => {
   const otherProject = { ...project, id: 8, name: 'Woodland', phase: undefined };
   mockGet('/api/v1/accelerator/projects/8/reports/configs', { configs: [] });
