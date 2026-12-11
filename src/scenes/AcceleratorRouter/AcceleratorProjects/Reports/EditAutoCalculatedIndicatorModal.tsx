@@ -29,6 +29,7 @@ import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldToo
 import { useTrackIndicatorUpdate } from './reportAnalytics';
 
 export interface EditAutoCalculatedIndicatorModalProps {
+  hidePartnerFields?: boolean;
   onClose: () => void;
   autoCalculatedIndicator: ProjectAutoCalculatedIndicatorPayload;
   participantProjectId?: number;
@@ -37,6 +38,7 @@ export interface EditAutoCalculatedIndicatorModalProps {
 export default function EditAutoCalculatedIndicatorModal({
   onClose,
   autoCalculatedIndicator,
+  hidePartnerFields,
   participantProjectId,
 }: EditAutoCalculatedIndicatorModalProps): JSX.Element {
   const { strings } = useLocalization();
@@ -158,13 +160,15 @@ export default function EditAutoCalculatedIndicatorModal({
               value={record.active}
             />
           </Grid>
-          <Grid size={6}>
-            <IndicatorPublishableCheckbox
-              onChange={onChangeCallback('isPublishable')}
-              readOnly={isParticipant}
-              value={record.isPublishable}
-            />
-          </Grid>
+          {!hidePartnerFields && (
+            <Grid size={6}>
+              <IndicatorPublishableCheckbox
+                onChange={onChangeCallback('isPublishable')}
+                readOnly={isParticipant}
+                value={record.isPublishable}
+              />
+            </Grid>
+          )}
           <Grid size={12}>
             <TextField
               id='notes'
@@ -236,36 +240,40 @@ export default function EditAutoCalculatedIndicatorModal({
           <Grid size={12}>
             <Divider />
           </Grid>
-          <Grid size={4}>
-            <TextField
-              display
-              id='category'
-              label={strings.CATEGORY}
-              tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
-              type='text'
-              value={indicatorCategoryLabel(autoCalculatedIndicator.category, strings)}
-            />
-          </Grid>
-          <Grid size={4}>
-            <TextField
-              display
-              id='level'
-              label={strings.INDICATOR_LEVEL}
-              tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
-              type='text'
-              value={indicatorLevelLabel(autoCalculatedIndicator.level, strings)}
-            />
-          </Grid>
-          <Grid size={4}>
-            <TextField
-              display
-              id='frequency'
-              label={strings.FREQUENCY_OF_REPORTING}
-              tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
-              type='text'
-              value={indicatorFrequencyLabel(autoCalculatedIndicator.frequency, strings)}
-            />
-          </Grid>
+          {!hidePartnerFields && (
+            <>
+              <Grid size={4}>
+                <TextField
+                  display
+                  id='category'
+                  label={strings.CATEGORY}
+                  tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
+                  type='text'
+                  value={indicatorCategoryLabel(autoCalculatedIndicator.category, strings)}
+                />
+              </Grid>
+              <Grid size={4}>
+                <TextField
+                  display
+                  id='level'
+                  label={strings.INDICATOR_LEVEL}
+                  tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
+                  type='text'
+                  value={indicatorLevelLabel(autoCalculatedIndicator.level, strings)}
+                />
+              </Grid>
+              <Grid size={4}>
+                <TextField
+                  display
+                  id='frequency'
+                  label={strings.FREQUENCY_OF_REPORTING}
+                  tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
+                  type='text'
+                  value={indicatorFrequencyLabel(autoCalculatedIndicator.frequency, strings)}
+                />
+              </Grid>
+            </>
+          )}
           {!isParticipant && (
             <Grid size={4}>
               <TextField
