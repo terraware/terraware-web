@@ -204,7 +204,7 @@
     "jsdom": "^31.0.1",
     "knip": "^6.53.0",
     "license-report": "^6.8.6",
-    "llm-autotranslate": "^1.1.1",
+    "llm-autotranslate": "^1.2.0",
     "msw": "^3.0.9",
     "msw-storybook-addon": "^3.0.3",
     "patch-package": "^8.0.1",
