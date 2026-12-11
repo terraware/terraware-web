@@ -2,7 +2,7 @@ import React from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 
 import { rs } from '@rstest/core';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 
 import { APP_PATHS } from 'src/constants';
@@ -586,6 +586,43 @@ it('shows an unconfigured project without a setup action to a Terraformation Con
   expect(await screen.findByText(strings.THIS_PROJECT_HAS_NO_REPORTS)).toBeVisible();
   expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.REPORTS_SETUP_CTA })).not.toBeInTheDocument();
+});
+
+it('waits for report settings before restoring the scroll position on return from editing', async () => {
+  using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
+  void resizeObserver;
+  const report = buildAcceleratorReport({ projectId: project.id, highlights: 'Restored nursery beds' });
+  const configRequested = Promise.withResolvers<void>();
+  const releaseConfig = Promise.withResolvers<void>();
+  mockGet(reportsPath, { reports: [report] });
+  mockGet(`/api/v1/accelerator/reports/${report.id}`, { report });
+  server.use(
+    http.get(`${reportsPath}/configs`, async () => {
+      configRequested.resolve();
+      await releaseConfig.promise;
+      return HttpResponse.json({ configs: [{ reportingStartDate: '2026-01-01' }] });
+    })
+  );
+
+  const storageKey = `scrollRestoration:${report.id}`;
+  sessionStorage.setItem(storageKey, JSON.stringify({ offset: 240 }));
+  const scrollTo = rs.spyOn(window, 'scrollTo').mockReturnValue(undefined);
+  try {
+    renderReports(`/reports/${report.id}`);
+    await act(async () => {
+      await configRequested.promise;
+      await new Promise(requestAnimationFrame);
+    });
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    releaseConfig.resolve();
+    expect(await screen.findByText('Restored nursery beds')).toBeVisible();
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 240));
+  } finally {
+    releaseConfig.resolve();
+    scrollTo.mockRestore();
+    sessionStorage.removeItem(storageKey);
+  }
 });
 
 it('shows date-only settings for an Application project and preserves its saved URL', async () => {

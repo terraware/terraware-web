@@ -73,6 +73,7 @@ const AcceleratorReportsView = ({
   const selectedProject = linkedProject ?? projects.find((project) => project.id === projectId) ?? projects[0];
   const resolvingReport = selectedReportId !== undefined && !requestedReport && !isError;
   const { loadingConfig, needsSetup } = useReportConfigStatus(resolvingReport ? undefined : selectedProject?.id);
+  const showReportTabs = !resolvingReport && !loadingConfig && !needsSetup;
   const canEditSettings =
     isAllowed('UPDATE_REPORTS_SETTINGS') ||
     selectedOrganization?.role === 'Admin' ||
@@ -212,7 +213,7 @@ const AcceleratorReportsView = ({
 
   const { isLoading } = useAcceleratorReportActions(selectedReportId);
 
-  const { remember } = useScrollRestoration(selectedReportId, report !== undefined);
+  const { remember } = useScrollRestoration(selectedReportId, showReportTabs && report !== undefined);
 
   const goToEdit = useCallback(() => {
     if (selectedReportId !== undefined) {
@@ -308,7 +309,7 @@ const AcceleratorReportsView = ({
           showSingleProjectDropdown
         />
       }
-      rightComponent={loadingConfig || needsSetup ? undefined : rightComponent}
+      rightComponent={showReportTabs ? rightComponent : undefined}
       stickyHeader
       title={strings.REPORTS}
       titleContainerStyle={{ minHeight: '56px' }}
@@ -326,21 +327,20 @@ const AcceleratorReportsView = ({
       )}
 
       <Box display='flex' flexDirection='column' flexGrow={1} width={'100%'}>
-        {!resolvingReport &&
-          !loadingConfig &&
-          (needsSetup && selectedProject ? (
-            <ReportsSetupEmptyState
-              key={selectedProject.id}
-              canEditSettings={canEditSettings}
-              dateOnly={!isPartner}
-              isParticipant
-              projectId={selectedProject.id}
-            />
-          ) : (
-            <ReportExportContext.Provider value={exportContext}>
-              <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
-            </ReportExportContext.Provider>
-          ))}
+        {needsSetup && selectedProject && (
+          <ReportsSetupEmptyState
+            key={selectedProject.id}
+            canEditSettings={canEditSettings}
+            dateOnly={!isPartner}
+            isParticipant
+            projectId={selectedProject.id}
+          />
+        )}
+        {showReportTabs && (
+          <ReportExportContext.Provider value={exportContext}>
+            <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
+          </ReportExportContext.Provider>
+        )}
       </Box>
     </Page>
   );
