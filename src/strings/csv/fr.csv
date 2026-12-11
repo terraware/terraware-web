@@ -1,4 +1,5 @@
 Key,Text,Hash
+A_DATE_IS_REQUIRED,Une date est requise.,040de7d6
 ABUNDANCE,Abondance,c1524928
 ACCELERATOR,Accélérateur,05854ca8
 ACCELERATOR_CONSOLE,Console d’accélération,4d54c8c9
@@ -115,6 +116,7 @@ ADD_PROJECT,Ajouter un projet,89a74ee0
 ADD_PROJECT_SUBTITLE,Organisez vos données par projets.,f6e3343c
 ADD_PROPOSED_PROJECT_BOUNDARY,Ajouter les limites du projet proposé,aae677c3
 ADD_QUANTITY,Ajouter une quantité,7194cf77
+ADD_QUANTITY_TO_REQUEST_PLANTS,Ajoutez une quantité pour au moins une espèce afin de demander des plants à la pépinière.,166487ec
 ADD_SEED_BANK,Ajouter une banque de semences,eaaefa38
 ADD_SEED_BANK_SUBTITLE,Comment traitez-vous et stockez-vous vos semences ? Créez votre banque de semences afin de pouvoir suivre l'endroit où vos semences sont stockées.,93e0f17c
 ADD_SEED_BANKS,Ajouter une banque de semences,f7c08783
@@ -174,6 +176,7 @@ ALL_SPECIES,Toutes les espèces,5622801f
 ALL_STATUSES,Tous les statuts,81aeaa55
 ALL_STRATA,Toutes les strates,acfdca71
 ALL_VARIABLES,Toutes les variables,1fe9cddb
+ALLOCATE_IN_INVENTORY_PLANNING,Allouer dans la planification des stocks,3ee8e69c
 ALLOCATED,Alloué,1105670f
 ALLOCATED_FOR_TARGET,Alloué pour l'objectif,b2860a99
 ALLOCATED_FOR_TARGET_TOOLTIP,Pourcentage de l'objectif total par espèce qui a été alloué.,b2c6ce5b
@@ -378,6 +381,7 @@ CHANGE_TREE_SPECIES_MESSAGE_TRUNKS,L’arbre {0} sera enregistré comme {1}. Cel
 CHANGES,Changements,47809a57
 CHANGES_SAVED,Changements sauvés !,709a9559
 CHANGES_START_WITH_THE_NEXT_OBSERVATION,Les modifications prendront effet lors de la prochaine observation. Les observations en cours ne sont pas affectées.,c30137fd
+CHANGES_WONT_BE_SENT_TO_NURSERY,Vos modifications ne seront pas envoyées à la pépinière. Utilisez « Enregistrer et demander » pour envoyer la demande.,7ba58794
 CHECK_DATE,Date de contrôle,2e9f3043
 CHECK_DATE_REQUIRED,Date de vérification *,f21d44e5
 CHECK_IN,Vérifier,1b4b654e
@@ -1352,6 +1356,7 @@ MONTH_12,Décembre,dc3ea137
 MORE_INFO,Plus d'informations,50ec3d8a
 MORE_OPTIONS,Autres options,40289137
 MORE_THAN_20M_FROM_ASSIGNED_LOCATION,(à plus de 20 m de l'emplacement attribué),f3b60390
+MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La quantité dépasse les {0} plants alloués qu’il reste à planifier. Vous pouvez quand même enregistrer.,a5ee59e8
 MORTALITY_RATE_IN_FIELD_REQUIRED,Taux de mortalité sur le terrain (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Taux de mortalité (%) *,c7d13833
 MOSS,Mousse,5b67a19f
@@ -1440,6 +1445,7 @@ NO_PENDING_REQUESTS_FOR_SELECTED_PLANTING_SITE,Il n'y a aucune demande en attent
 NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION,Il n’y a aucune Observation terminée incluant des placettes permanentes.,e52e1b0d
 NO_PLANTING_DATES_SCHEDULED,Aucune date de plantation n'a été planifiée.,92de1320
 NO_PLANTING_SITES_NON_ADMIN_MSG,Seuls les administrateurs peuvent ajouter des sites de plantation ; veuillez contacter le vôtre pour obtenir de l'aide.,8f016d3f
+NO_PLANTS_ALLOCATED_TO_SEASON,Aucun plant alloué à cette saison pour cette espèce. {0},4c64f2df
 NO_PLANTS_SET,Aucun plant défini,fa8fa11f
 NO_PROJECT,Pas de projet,49f65c3d
 NO_PROJECT_SELECTED,Aucun projet sélectionné,b1bb5cd3
@@ -2192,7 +2198,6 @@ SAVE_PHOTOS_AND_VIDEOS_DESCRIPTION,Vous êtes en train de modifier les photos et
 SAVE_PLANT_DENSITY,Enregistrer la densité de plantation,73135113
 SAVE_PROJECT_BOUNDARIES,Sauvegarder les limites du projet,d206ddd9
 SAVE_TABLE_NEW_VIEW,Enregistrer le tableau actuel comme nouvelle vue,cbdc26c6
-SAVE_TOOLTIP,Enregistrer mettra uniquement à jour les informations modifiées et n’enverra pas de demande de retrait de plants à la pépinière pour cette date de plantation.,0a966017
 SAVE_VERSION,Enregistrer la version,5afacff0
 SAVE_VERSION_ELLIPSIS,Enregistrer la version...,f3ac25ba
 SAVE_VERSION_MESSAGE,"Sauvegarder une version équivaut à créer une capture d'écran de l'état actuel du document. Vous pouvez continuer à modifier le document, mais vous ne pouvez pas modifier la version enregistrée.",90b2fd9b
@@ -2203,6 +2208,7 @@ SAVED_VIEW_CREATED,{0} a été enregistré dans Mes vues,e8a17db1
 SAVED_VIEW_DELETED,{0} supprimée,77fb1505
 SAVED_VIEW_UPDATED,{0} mis à jour,aa7ecb38
 SAVED_VIEWS_PRIVATE,Vous seul pouvez voir les vues que vous enregistrez.,374179a6
+SAVES_DATE_AS_PLAN_ONLY,Enregistre cette date uniquement comme planification. La pépinière ne sera pas notifiée et ne pourra pas enregistrer de retraits pour cette date.,abf42f2c
 SAVING,Enregistrement en cours...,d4ce4849
 SAVING_UPDATES_ALL_PROJECTS,"L’enregistrement met à jour cet indicateur dans tous les projets, pas seulement {0}.",3578be83
 SCARIFY,Scarification,b34359c6

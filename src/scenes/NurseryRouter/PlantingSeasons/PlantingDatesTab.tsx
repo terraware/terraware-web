@@ -1,4 +1,5 @@
-import React, { type JSX, useEffect, useMemo, useState } from 'react';
+import React, { type JSX, createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import { Box, Checkbox, Divider, IconButton, Typography, useTheme } from '@mui/material';
 import { Button, Dropdown, DropdownItem, Icon, Tooltip } from '@terraware/web-components';
@@ -8,7 +9,10 @@ import { DateTime } from 'luxon';
 import Card from 'src/components/common/Card';
 import DatePicker from 'src/components/common/DatePicker';
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
+import Link from 'src/components/common/Link';
 import TextField from 'src/components/common/Textfield/Textfield';
+import UnsavedChangesDialog from 'src/components/common/UnsavedChangesDialog';
+import { APP_PATHS } from 'src/constants';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useLocalization, useOrganization } from 'src/providers';
 import {
@@ -146,6 +150,9 @@ const PlantingDatesTab = ({ plantingSeason, plantingSite }: PlantingDatesTabProp
                 scheduledDates={scheduledDates}
                 allocatedBySpecies={allocatedBySpecies}
                 editingScheduledDate={editing.mode === 'edit' ? editing.scheduledDate : undefined}
+                existingRequest={
+                  editing.mode === 'edit' && requestStatusesByDate?.[editing.scheduledDate.date] !== undefined
+                }
                 onClose={() => setEditing(undefined)}
               />
             ) : (
@@ -436,6 +443,7 @@ type PlantingDateFormProps = {
   scheduledDates: ScheduledDatePayload[];
   allocatedBySpecies: Map<number, number>;
   editingScheduledDate?: ScheduledDatePayload;
+  existingRequest: boolean;
   onClose: () => void;
 };
 
@@ -448,6 +456,8 @@ type SpeciesDraft = {
   isNew?: boolean;
 };
 type SubstratumDraft = { selected: boolean; species: SpeciesDraft[]; speciesInitialized?: boolean };
+
+const HasUnsavedPlantingDateChanges = createContext(false);
 
 const getSpeciesDraftQuantity = (draft: SpeciesDraft): number =>
   Math.max(0, Number(draft.quantityInput ?? draft.quantity));
@@ -498,10 +508,12 @@ const PlantingDateForm = ({
   scheduledDates,
   allocatedBySpecies,
   editingScheduledDate,
+  existingRequest,
   onClose,
 }: PlantingDateFormProps): JSX.Element => {
   const theme = useTheme();
   const snackbar = useSnackbar();
+  const { strings: localizedStrings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const { isMobile } = useDeviceInfo();
   const [createScheduledPlantingDate, { isLoading: isCreating }] = useCreateScheduledPlantingDateMutation();
@@ -586,6 +598,23 @@ const PlantingDateForm = ({
     [selectedSpeciesQuantities]
   );
 
+  const saveTooltip = isSaving
+    ? localizedStrings.SAVING
+    : isDuplicateDate
+      ? localizedStrings.PLANTING_DATE_ALREADY_SCHEDULED
+      : existingRequest
+        ? localizedStrings.CHANGES_WONT_BE_SENT_TO_NURSERY
+        : localizedStrings.SAVES_DATE_AS_PLAN_ONLY;
+  const saveAndRequestTooltip = isSaving
+    ? localizedStrings.SAVING
+    : !date
+      ? localizedStrings.A_DATE_IS_REQUIRED
+      : isDuplicateDate
+        ? localizedStrings.PLANTING_DATE_ALREADY_SCHEDULED
+        : !hasAnySpeciesWithQuantity
+          ? localizedStrings.ADD_QUANTITY_TO_REQUEST_PLANTS
+          : localizedStrings.SAVE_AND_REQUEST_TOOLTIP;
+
   const scheduledThisDateBySpecies = useMemo(() => {
     const map = new Map<number, number>();
     Object.values(substrataDrafts).forEach((draft) => {
@@ -622,7 +651,7 @@ const PlantingDateForm = ({
     }));
   };
 
-  const buildPayloadSpecies = (): ScheduledPlantingDateSpeciesPayload[] => {
+  const speciesPayload = useMemo<ScheduledPlantingDateSpeciesPayload[]>(() => {
     return Object.entries(substrataDrafts).flatMap(([substratumIdStr, draft]) => {
       if (!draft.selected) {
         return [];
@@ -642,7 +671,23 @@ const PlantingDateForm = ({
         ];
       });
     });
-  };
+  }, [substrataDrafts]);
+
+  const savedSpecies = editingScheduledDate?.species ?? [];
+  const hasUnsavedChanges =
+    date !== (editingScheduledDate?.date ?? '') ||
+    speciesPayload.length !== savedSpecies.length ||
+    speciesPayload.some(
+      ({ quantity, speciesId, substratumId }) =>
+        !savedSpecies.some(
+          (saved) => saved.substratumId === substratumId && saved.speciesId === speciesId && saved.quantity === quantity
+        )
+    ) ||
+    Object.values(substrataDrafts).some(
+      (draft) =>
+        draft.selected &&
+        draft.species.some((s) => (!isEditing || s.speciesId === undefined) && !!s.quantityInput?.trim())
+    );
 
   const performSave = async (notifyOptions?: { note: string }) => {
     if (!date) {
@@ -652,7 +697,6 @@ const PlantingDateForm = ({
     if (isDuplicateDate) {
       return false;
     }
-    const speciesPayload = buildPayloadSpecies();
     const payload = {
       date,
       species: speciesPayload,
@@ -764,35 +808,41 @@ const PlantingDateForm = ({
           value={date}
           onDateChange={(value?: DateTime) => setDate(value?.toISODate() ?? '')}
           errorText={
-            validate && !date ? strings.REQUIRED_FIELD : isDuplicateDate ? strings.PLANTING_DATE_ALREADY_SCHEDULED : ''
+            validate && !date
+              ? localizedStrings.A_DATE_IS_REQUIRED
+              : isDuplicateDate
+                ? strings.PLANTING_DATE_ALREADY_SCHEDULED
+                : ''
           }
           defaultTimeZone={timeZoneId}
         />
       </Box>
 
-      {(plantingSite.strata ?? []).map((stratum) => (
-        <StratumDraftSection
-          key={stratum.id}
-          stratum={stratum}
-          substrataDrafts={substrataDrafts}
-          species={species}
-          speciesTargets={speciesTargets}
-          scheduledDates={scheduledDates}
-          allocatedBySpecies={allocatedBySpecies}
-          scheduledThisDateBySpecies={scheduledThisDateBySpecies}
-          excludeScheduledDateId={editingScheduledDate?.scheduledPlantingDateId}
-          onToggleSubstratum={(substratumId, selected) =>
-            updateSubstratum(substratumId, (draft) => ({ ...draft, selected }))
-          }
-          onUpdateSubstratumSpecies={(substratumId, updater) =>
-            updateSubstratum(substratumId, (draft) => ({
-              ...draft,
-              species: updater(draft.species),
-              speciesInitialized: true,
-            }))
-          }
-        />
-      ))}
+      <HasUnsavedPlantingDateChanges.Provider value={hasUnsavedChanges}>
+        {(plantingSite.strata ?? []).map((stratum) => (
+          <StratumDraftSection
+            key={stratum.id}
+            stratum={stratum}
+            substrataDrafts={substrataDrafts}
+            species={species}
+            speciesTargets={speciesTargets}
+            scheduledDates={scheduledDates}
+            allocatedBySpecies={allocatedBySpecies}
+            scheduledThisDateBySpecies={scheduledThisDateBySpecies}
+            excludeScheduledDateId={editingScheduledDate?.scheduledPlantingDateId}
+            onToggleSubstratum={(substratumId, selected) =>
+              updateSubstratum(substratumId, (draft) => ({ ...draft, selected }))
+            }
+            onUpdateSubstratumSpecies={(substratumId, updater) =>
+              updateSubstratum(substratumId, (draft) => ({
+                ...draft,
+                species: updater(draft.species),
+                speciesInitialized: true,
+              }))
+            }
+          />
+        ))}
+      </HasUnsavedPlantingDateChanges.Provider>
 
       <Box
         display='flex'
@@ -832,7 +882,7 @@ const PlantingDateForm = ({
             size={isMobile ? 'medium' : undefined}
             sx={mobileFooterButtonSx}
           />
-          <Tooltip title={strings.SAVE_TOOLTIP}>
+          <Tooltip title={saveTooltip}>
             <span style={tooltipButtonWrapperStyle}>
               <Button
                 label={strings.SAVE}
@@ -845,7 +895,7 @@ const PlantingDateForm = ({
               />
             </span>
           </Tooltip>
-          <Tooltip title={strings.SAVE_AND_REQUEST_TOOLTIP} slotProps={{ tooltip: { sx: { maxWidth: '262px' } } }}>
+          <Tooltip title={saveAndRequestTooltip} slotProps={{ tooltip: { sx: { maxWidth: '262px' } } }}>
             <span style={tooltipButtonWrapperStyle}>
               <Button
                 label={strings.SAVE_AND_REQUEST}
@@ -1242,6 +1292,7 @@ const AddSpeciesRow = ({
 }: AddSpeciesRowProps): JSX.Element => {
   const theme = useTheme();
   const { isMobile } = useDeviceInfo();
+  const { strings: localizedStrings } = useLocalization();
   const [quantityFocused, setQuantityFocused] = useState(false);
   const selectedSpeciesId = draft.speciesId;
   const allocated =
@@ -1327,15 +1378,17 @@ const AddSpeciesRow = ({
           onKeyDown={submitQuantityOnEnter}
           onFocus={() => setQuantityFocused(true)}
           min={0}
-          errorText={
-            quantityFocused && belowMinimum
-              ? strings.QUANTITY_MUST_BE_GREATER_THAN_ZERO
-              : quantityFocused && exceedsGoal
-                ? strings.formatString(strings.EXCEEDS_AVAILABLE_X, availableForValidation).toString()
-                : ''
+          errorText={quantityFocused && belowMinimum ? localizedStrings.QUANTITY_MUST_BE_GREATER_THAN_ZERO : ''}
+          warningText={
+            quantityFocused && exceedsGoal && allocated > 0
+              ? localizedStrings
+                  .formatString(localizedStrings.MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE, availableForValidation)
+                  .toString()
+              : ''
           }
           sx={addSpeciesQuantityTextFieldSx}
         />
+        {selectedSpeciesId !== undefined && allocated === 0 && <NoAllocationWarning />}
       </Box>
       <Typography fontSize='14px' sx={{ marginTop: theme.spacing(1) }}>
         {selectedSpeciesId === undefined ? '' : availableToSchedule.toLocaleString()}
@@ -1412,6 +1465,7 @@ const SpeciesRow = ({
 }: SpeciesRowProps): JSX.Element => {
   const theme = useTheme();
   const { isMobile } = useDeviceInfo();
+  const { strings: localizedStrings } = useLocalization();
   const [editing, setEditing] = useState(false);
   const [quantityFocused, setQuantityFocused] = useState(false);
   const [draftQuantity, setDraftQuantity] = useState<string>(draft.quantity > 0 ? draft.quantity.toString() : '');
@@ -1464,7 +1518,7 @@ const SpeciesRow = ({
           </Typography>
         )}
       </Box>
-      <Box display='flex' alignItems='center' gap={theme.spacing(1)}>
+      <Box display='flex' alignItems='center' flexWrap={allocated === 0 ? 'wrap' : undefined} gap={theme.spacing(1)}>
         {editing ? (
           <TextField
             id={`quantity-${substratumId}-${draft.speciesId}`}
@@ -1476,12 +1530,13 @@ const SpeciesRow = ({
             onKeyDown={submitQuantityOnEnter}
             onFocus={() => setQuantityFocused(true)}
             min={0}
-            errorText={
-              quantityFocused && belowMinimum
-                ? strings.QUANTITY_MUST_BE_GREATER_THAN_ZERO
-                : quantityFocused && exceedsGoal
-                  ? strings.formatString(strings.EXCEEDS_AVAILABLE_X, availableForValidation).toString()
-                  : ''
+            errorText={quantityFocused && belowMinimum ? localizedStrings.QUANTITY_MUST_BE_GREATER_THAN_ZERO : ''}
+            warningText={
+              quantityFocused && exceedsGoal && allocated > 0
+                ? localizedStrings
+                    .formatString(localizedStrings.MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE, availableForValidation)
+                    .toString()
+                : ''
             }
             autoFocus
             sx={quantityTextFieldSx}
@@ -1503,11 +1558,58 @@ const SpeciesRow = ({
             />
           </>
         )}
+        {allocated === 0 && <NoAllocationWarning />}
       </Box>
       <Typography fontSize='14px'>{availableToSchedule.toLocaleString()}</Typography>
       <Typography fontSize='14px'>{targetQuantityRemaining.toLocaleString()}</Typography>
       <Button icon='iconTrashCan' onClick={removeRow} priority='ghost' size='small' type='passive' />
     </Box>
+  );
+};
+
+const NoAllocationWarning = (): JSX.Element => {
+  const { strings: localizedStrings } = useLocalization();
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const hasUnsavedChanges = useContext(HasUnsavedPlantingDateChanges);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  return (
+    <>
+      <Box display='flex' gap={theme.spacing(0.5)} width='100%' alignItems='flex-start'>
+        <Icon name='warning' size='small' fillColor={theme.palette.TwClrIcnWarning} />
+        <Typography fontSize='14px' color={theme.palette.TwClrTxtWarning}>
+          {localizedStrings.formatString(
+            localizedStrings.NO_PLANTS_ALLOCATED_TO_SEASON,
+            <Link
+              to={APP_PATHS.INVENTORY_PLANNING}
+              onClick={(event) => {
+                if (
+                  hasUnsavedChanges &&
+                  event &&
+                  'button' in event &&
+                  !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                ) {
+                  event.preventDefault();
+                  setConfirmLeave(true);
+                }
+              }}
+            >
+              {localizedStrings.ALLOCATE_IN_INVENTORY_PLANNING}
+            </Link>
+          )}
+        </Typography>
+      </Box>
+      {confirmLeave && (
+        <UnsavedChangesDialog
+          onStay={() => setConfirmLeave(false)}
+          onLeave={() => {
+            setConfirmLeave(false);
+            void navigate(APP_PATHS.INVENTORY_PLANNING);
+          }}
+        />
+      )}
+    </>
   );
 };
 
