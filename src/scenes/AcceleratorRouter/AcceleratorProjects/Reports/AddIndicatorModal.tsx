@@ -31,11 +31,16 @@ import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldToo
 import { useReportEventContext } from './reportAnalytics';
 
 export interface AddIndicatorModalProps {
+  hidePartnerFields?: boolean;
   onClose: () => void;
   participantProjectId?: number;
 }
 
-export default function AddIndicatorModal({ onClose, participantProjectId }: AddIndicatorModalProps): JSX.Element {
+export default function AddIndicatorModal({
+  hidePartnerFields,
+  onClose,
+  participantProjectId,
+}: AddIndicatorModalProps): JSX.Element {
   const { strings } = useLocalization();
   const theme = useTheme();
   const snackbar = useSnackbar();
@@ -267,53 +272,59 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                       value={newIndicator.active}
                     />
                   </Grid>
-                  <Grid size={8}>
-                    <IndicatorPublishableCheckbox
-                      onChange={onChangeCallback('isPublishable')}
-                      readOnly={isParticipant}
-                      value={newIndicator.isPublishable}
-                    />
-                  </Grid>
+                  {!hidePartnerFields && (
+                    <Grid size={8}>
+                      <IndicatorPublishableCheckbox
+                        onChange={onChangeCallback('isPublishable')}
+                        readOnly={isParticipant}
+                        value={newIndicator.isPublishable}
+                      />
+                    </Grid>
+                  )}
                 </>
               )}
               <Grid size={12}>
                 <Divider />
               </Grid>
-              <Grid size={4}>
-                <Dropdown
-                  fullWidth
-                  id='category'
-                  label={strings.CATEGORY}
-                  onChange={onChangeCallback('category')}
-                  options={indicatorComponentOptions()}
-                  required
-                  selectedValue={newIndicator.category}
-                  tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
-                />
-              </Grid>
-              <Grid size={4}>
-                <Dropdown
-                  fullWidth
-                  id='level'
-                  label={strings.INDICATOR_LEVEL}
-                  onChange={onChangeCallback('level')}
-                  options={indicatorTypeOptions()}
-                  required
-                  selectedValue={newIndicator.level}
-                  tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
-                />
-              </Grid>
-              <Grid size={4}>
-                <Dropdown
-                  fullWidth
-                  id='frequency'
-                  label={strings.FREQUENCY_OF_REPORTING}
-                  onChange={onChangeCallback('frequency')}
-                  options={frequencyOptions()}
-                  selectedValue={newIndicator.frequency}
-                  tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
-                />
-              </Grid>
+              {!hidePartnerFields && (
+                <>
+                  <Grid size={4}>
+                    <Dropdown
+                      fullWidth
+                      id='category'
+                      label={strings.CATEGORY}
+                      onChange={onChangeCallback('category')}
+                      options={indicatorComponentOptions()}
+                      required
+                      selectedValue={newIndicator.category}
+                      tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
+                    />
+                  </Grid>
+                  <Grid size={4}>
+                    <Dropdown
+                      fullWidth
+                      id='level'
+                      label={strings.INDICATOR_LEVEL}
+                      onChange={onChangeCallback('level')}
+                      options={indicatorTypeOptions()}
+                      required
+                      selectedValue={newIndicator.level}
+                      tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
+                    />
+                  </Grid>
+                  <Grid size={4}>
+                    <Dropdown
+                      fullWidth
+                      id='frequency'
+                      label={strings.FREQUENCY_OF_REPORTING}
+                      onChange={onChangeCallback('frequency')}
+                      options={frequencyOptions()}
+                      selectedValue={newIndicator.frequency}
+                      tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
+                    />
+                  </Grid>
+                </>
+              )}
               {!isCommon && (
                 <Grid size={4}>
                   <TextField
