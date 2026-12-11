@@ -9,9 +9,8 @@ import {
   EditableTableEditContext,
   Icon,
 } from '@terraware/web-components';
-import { MRT_TableInstance, createRow } from 'material-react-table';
 
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable from 'src/components/common/EditableTableV2';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useLocalization } from 'src/providers';
 import {
@@ -298,85 +297,77 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     );
   }, [draft, draftFields]);
 
-  const startAdding = useCallback((table?: MRT_TableInstance<TreeRow>) => {
+  const startAdding = useCallback(() => {
     draftIdRef.current += 1;
     setDraft({ id: draftIdRef.current });
-    if (table) {
-      table.setCreatingRow(createRow(table));
-    }
   }, []);
 
-  const cancelAdding = useCallback((table?: MRT_TableInstance<TreeRow>) => {
+  const cancelAdding = useCallback(() => {
     draftIdRef.current += 1;
     setDraft(undefined);
-    table?.setCreatingRow(null);
   }, []);
 
-  const submitAdding = useCallback(
-    (table?: MRT_TableInstance<TreeRow>) => {
-      const species = draft?.species;
-      if (!species || !draft?.treeGrowthForm || !isDraftValid || savingDraftIds.includes(draft.id)) {
-        return;
+  const submitAdding = useCallback(() => {
+    const species = draft?.species;
+    if (!species || !draft?.treeGrowthForm || !isDraftValid || savingDraftIds.includes(draft.id)) {
+      return;
+    }
+    const isShrub = draft.treeGrowthForm === 'Shrub';
+    const payload: CreateRecordedTreeOperationPayload = {
+      type: 'CreateRecordedTree',
+      speciesId: species.id,
+      treeGrowthForm: draft.treeGrowthForm,
+      isDead: draft.isDead === 'true',
+      ...(isShrub
+        ? { shrubDiameter: Number(draft.shrubDiameter) }
+        : {
+            diameterAtBreastHeight: Number(draft.diameterAtBreastHeight),
+            height: Number(draft.height),
+            pointOfMeasurement: Number(draft.pointOfMeasurement),
+          }),
+      ...(isCrownDiameterEditable(draft.treeGrowthForm) && !isShrub && draft.treeCrownDiameter
+        ? { treeCrownDiameter: Number(draft.treeCrownDiameter) }
+        : {}),
+    };
+    const speciesFlags = {
+      ...(draft.isInvasive === undefined ? {} : { isInvasive: draft.isInvasive === 'true' }),
+      ...(draft.isThreatened === undefined ? {} : { isThreatened: draft.isThreatened === 'true' }),
+    };
+    const updates: UpdateObservationRequestPayload['updates'] = [
+      payload,
+      ...(Object.keys(speciesFlags).length === 0
+        ? []
+        : [
+            {
+              type: 'BiomassSpecies',
+              speciesId: species.id,
+              ...speciesFlags,
+            } as BiomassSpeciesUpdateOperationPayload,
+          ]),
+    ];
+    const draftId = draft.id;
+    const send = async () => {
+      setSavingDraftIds((previous) => [...previous, draftId]);
+      const saved = await updateObservation({ updates });
+      setSavingDraftIds((previous) => previous.filter((id) => id !== draftId));
+      if (saved && draftIdRef.current === draftId) {
+        setDraft(undefined);
       }
-      const isShrub = draft.treeGrowthForm === 'Shrub';
-      const payload: CreateRecordedTreeOperationPayload = {
-        type: 'CreateRecordedTree',
-        speciesId: species.id,
-        treeGrowthForm: draft.treeGrowthForm,
-        isDead: draft.isDead === 'true',
-        ...(isShrub
-          ? { shrubDiameter: Number(draft.shrubDiameter) }
-          : {
-              diameterAtBreastHeight: Number(draft.diameterAtBreastHeight),
-              height: Number(draft.height),
-              pointOfMeasurement: Number(draft.pointOfMeasurement),
-            }),
-        ...(isCrownDiameterEditable(draft.treeGrowthForm) && !isShrub && draft.treeCrownDiameter
-          ? { treeCrownDiameter: Number(draft.treeCrownDiameter) }
-          : {}),
-      };
-      const speciesFlags = {
-        ...(draft.isInvasive === undefined ? {} : { isInvasive: draft.isInvasive === 'true' }),
-        ...(draft.isThreatened === undefined ? {} : { isThreatened: draft.isThreatened === 'true' }),
-      };
-      const updates: UpdateObservationRequestPayload['updates'] = [
-        payload,
-        ...(Object.keys(speciesFlags).length === 0
-          ? []
-          : [
-              {
-                type: 'BiomassSpecies',
-                speciesId: species.id,
-                ...speciesFlags,
-              } as BiomassSpeciesUpdateOperationPayload,
-            ]),
-      ];
-      const draftId = draft.id;
-      const send = async () => {
-        setSavingDraftIds((previous) => [...previous, draftId]);
-        const saved = await updateObservation({ updates });
-        setSavingDraftIds((previous) => previous.filter((id) => id !== draftId));
-        if (saved && draftIdRef.current === draftId) {
-          setDraft(undefined);
-          table?.setCreatingRow(null);
-        }
-      };
+    };
 
-      const outlier = [...draftFields.required, ...draftFields.optional]
-        .filter((field) => draft[field] !== undefined && draft[field] !== '')
-        .find((field) => Number(draft[field]) > measurementRanges[field].max);
-      if (outlier) {
-        setPendingMeasurement({
-          keep: () => void send(),
-          label: measurementRanges[outlier].label,
-          value: String(draft[outlier]),
-        });
-        return;
-      }
-      void send();
-    },
-    [draft, draftFields, isCrownDiameterEditable, isDraftValid, measurementRanges, savingDraftIds, updateObservation]
-  );
+    const outlier = [...draftFields.required, ...draftFields.optional]
+      .filter((field) => draft[field] !== undefined && draft[field] !== '')
+      .find((field) => Number(draft[field]) > measurementRanges[field].max);
+    if (outlier) {
+      setPendingMeasurement({
+        keep: () => void send(),
+        label: measurementRanges[outlier].label,
+        value: String(draft[outlier]),
+      });
+      return;
+    }
+    void send();
+  }, [draft, draftFields, isCrownDiameterEditable, isDraftValid, measurementRanges, savingDraftIds, updateObservation]);
 
   /** A change applies to the whole tree, so every trunk of it is restated and re-rendered. */
   const trunksOfTree = useCallback(
@@ -871,35 +862,14 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     [strings, trunksOfTree]
   );
 
-  const rowPropsWithDropdownOnTop = useCallback(
-    ({
-      row,
-      table,
-    }: {
-      row: { id: string };
-      table: { getState: () => { editingCell?: { row: { id: string } } | null } };
-    }) => {
-      const isDraftRow = row.id === DRAFT_ROW_ID;
-      return {
-        hover: !isDraftRow,
-        sx: {
-          cursor: 'default',
-          '& td': { borderBottom: 'none' },
-          ...(isDraftRow || table.getState().editingCell?.row.id === row.id ? { zIndex: 3 } : {}),
-        },
-      };
-    },
-    []
-  );
-
   const renderAddActions = useCallback(
-    (table?: MRT_TableInstance<TreeRow>) =>
+    () =>
       draft === undefined ? (
         <Button
           icon='iconAdd'
           id='addTreeOrShrub'
           label={strings.ADD_TREE_OR_SHRUB}
-          onClick={() => startAdding(table)}
+          onClick={() => startAdding()}
           priority='ghost'
           type='productive'
         />
@@ -908,7 +878,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           <Button
             id='cancelAddTreeOrShrub'
             label={strings.CANCEL}
-            onClick={() => cancelAdding(table)}
+            onClick={() => cancelAdding()}
             priority='secondary'
             size='medium'
             type='passive'
@@ -917,7 +887,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
             disabled={!isDraftValid || savingDraftIds.includes(draft.id)}
             id='confirmAddTreeOrShrub'
             label={strings.ADD_TREE_OR_SHRUB}
-            onClick={() => submitAdding(table)}
+            onClick={() => submitAdding()}
             size='medium'
           />
         </Box>
@@ -1023,7 +993,6 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         />
       )}
       <EditableTable<TreeRow>
-        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={columns}
         data={treesWithData ?? []}
@@ -1054,20 +1023,10 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           '@media (hover: none)': { [`& .${REMOVE_BUTTON_CLASS}`]: { opacity: 1 } },
         }}
         tableOptions={{
+          getRowId: (row) => String(row.id),
           initialState: {
             columnPinning: { right: ['mrt-row-actions'] },
             sorting: [{ id: 'speciesName', desc: false }],
-          },
-        }}
-        mrtDraftOptions={{
-          createDisplayMode: 'row',
-          positionCreatingRow: 'bottom',
-          ...(isObserved ? { renderBottomToolbarCustomActions: ({ table }) => renderAddActions(table) } : {}),
-          muiTableBodyRowProps: rowPropsWithDropdownOnTop,
-          enableRowActions: true,
-          positionActionsColumn: 'last',
-          displayColumnDefOptions: {
-            'mrt-row-actions': { Cell: RemoveCell, enableHiding: false, header: '', size: 60 },
           },
         }}
       />
