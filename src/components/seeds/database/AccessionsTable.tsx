@@ -1,6 +1,6 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Box, Checkbox, CircularProgress, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
+import { Box, CircularProgress, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import {
   EditableTableCellContext,
   EditableTableColumn,
@@ -12,7 +12,7 @@ import { MRT_ColumnFiltersState, MRT_Row, MRT_RowSelectionState } from 'material
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
-import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
+import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTableV2';
 import Link from 'src/components/common/Link';
 import TextTruncated from 'src/components/common/TextTruncated';
 import Button from 'src/components/common/button/Button';
@@ -80,6 +80,8 @@ const DEFAULT_VISIBLE_COLUMNS = [
   'estimatedWeightGrams',
   'estimatedCount',
 ];
+
+const DEFAULT_COLUMN_OPTIONS = { sortUndefined: 'last' } as const;
 
 const DEFAULT_COLUMN_ORDER = [
   'accessionNumber',
@@ -216,23 +218,6 @@ export default function AccessionsTable({
       );
     },
     [canSelectRow]
-  );
-
-  const SelectRowCheckboxCell = useCallback(
-    ({ row }: { row: MRT_Row<SearchResponseElementWithId> }) =>
-      renderRowSelectionCheckbox({
-        row: row.original,
-        checkbox: (
-          <Checkbox
-            size='small'
-            checked={row.getIsSelected()}
-            disabled={!canSelectRow(row)}
-            onChange={row.getToggleSelectedHandler()}
-            inputProps={{ 'aria-label': 'Toggle select row' }}
-          />
-        ),
-      }),
-    [canSelectRow, renderRowSelectionCheckbox]
   );
 
   const bulkWithdrawSelectedRows = useCallback(() => {
@@ -788,7 +773,6 @@ export default function AccessionsTable({
         />
       )}
       <EditableTable
-        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={editableColumns}
         data={searchResults}
@@ -833,13 +817,8 @@ export default function AccessionsTable({
           return { id: `row${visualIndex + 1}-${column.id}` };
         }}
         tableOptions={{
-          enableGlobalFilterRankedResults: false,
           autoResetPageIndex,
-          defaultColumn: {
-            enableEditing: false,
-            filterVariant: 'text',
-            sortUndefined: 'last',
-          },
+          defaultColumn: DEFAULT_COLUMN_OPTIONS,
           state: {
             isLoading: isLoadingPage,
             sorting,
@@ -865,7 +844,6 @@ export default function AccessionsTable({
           ...(canWithdraw
             ? {
                 enableRowSelection: canSelectRow,
-                displayColumnDefOptions: { 'mrt-row-select': { Cell: SelectRowCheckboxCell } },
                 onRowSelectionChange: setRowSelection,
                 renderToolbarAlertBannerContent: ({ selectedAlert }: { selectedAlert: React.ReactNode }) => (
                   <Box display='flex' flexDirection='column' width='100%'>
@@ -925,9 +903,6 @@ export default function AccessionsTable({
                 backgroundColor: theme.palette.TwClrBaseGray025,
               },
             },
-          },
-          muiTablePaperProps: {
-            elevation: 0,
           },
           muiTopToolbarProps: {
             sx: {
