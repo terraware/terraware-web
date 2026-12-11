@@ -2,10 +2,13 @@ import React from 'react';
 
 import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
+import { http } from 'msw';
 
-import { ObservationResultsPayload } from 'src/queries/generated/observations';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { ObservationResultsPayload, api as observationsApi } from 'src/queries/generated/observations';
 import { StratumResponsePayload } from 'src/queries/generated/plantingSites';
 import { api as projectsApi } from 'src/queries/generated/projects';
+import { QueryTagTypes } from 'src/queries/tags';
 import strings from 'src/strings';
 import {
   buildOrganization,
@@ -16,11 +19,16 @@ import {
   dialogTitled,
   mockGet,
   renderWithProviders,
+  server,
 } from 'src/test-utils';
+import { ALL_OBSERVATION_TYPES } from 'src/types/Observations';
 
 import PlantMonitoringView from './index';
 
 rstest.mock('src/scenes/ObservationsRouterV2/Map', () => ({ default: () => null }));
+const mixpanel = { track: rstest.fn() };
+rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+beforeEach(() => mixpanel.track.mockClear());
 
 const SITE_URL = '/api/v1/tracking/sites/1';
 const snapshot = {
@@ -105,6 +113,29 @@ const mockResolution = (resolution: 'Accepted' | 'Dismissed') => {
   mockGet(SITE_URL, { site: buildPlantingSite({ strata: siteStrata }) });
 };
 
+const mockSettings = (northPlots: number) =>
+  mockGet(`${SITE_URL}/plotSettings`, {
+    defaultPlotPrecisionLevel: 'High',
+    strata: [
+      {
+        stratumId: 12,
+        settings: [
+          {
+            observationType: 'Monitoring',
+            mode: 'Precision Level',
+            plotPrecisionLevel: 'High',
+            numPermanentPlots: northPlots,
+            numTemporaryPlots: 1,
+          },
+        ],
+      },
+      {
+        stratumId: 13,
+        settings: [{ observationType: 'Monitoring', mode: 'Direct', numPermanentPlots: 9, numTemporaryPlots: 0 }],
+      },
+    ],
+  });
+
 const renderView = (
   role: 'Owner' | 'Contributor' = 'Owner',
   suffix = '',
@@ -112,14 +143,7 @@ const renderView = (
   results = observation
 ) => {
   mockGet(SITE_URL, { site: buildPlantingSite({ strata, projectId }) });
-  mockGet(`${SITE_URL}/plotSettings`, {
-    strata: [
-      {
-        stratumId: 12,
-        settings: [{ observationType: 'Monitoring', mode: 'Precision Level', plotPrecisionLevel: 'High' }],
-      },
-    ],
-  });
+  mockSettings(19);
   mockGet('/api/v1/users/me/preferences', { preferences: { plotSelectionParams: true } });
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
@@ -153,7 +177,7 @@ it('shows one summary of open recommendations from this observation and no resol
 
 it('shows only the selected stratum and confirms the latest decrease using its source observation', async () => {
   const requests = captureRequests('post', `${SITE_URL}/plotSettings/recommendations/accept`);
-  const { user } = renderView('Owner', '/stratum/Old%20North');
+  const { user, store } = renderView('Owner', '/stratum/Old%20North');
 
   const decrease = strings.formatString(
     strings.X_IS_LESS_VARIABLE_THAN_WE_ASSUMED,
@@ -200,10 +224,37 @@ it('shows only the selected stratum and confirms the latest decrease using its s
   expect(requests).toHaveLength(0);
 
   mockResolution('Accepted');
+  mockSettings(7);
+  const refreshedSettings = Promise.withResolvers<void>();
+  server.use(http.get(`${SITE_URL}/plotSettings`, () => refreshedSettings.promise));
+  mockGet('/api/v1/tracking/observations', { observations: [] });
   await user.click(review.getByRole('button', { name: strings.CONFIRM }));
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(await requests[0].json()).toEqual({ stratumId: 12, observationId: 34 });
   await waitFor(() => expect(screen.queryByText(strings.REVIEW_PRECISION_CHANGES)).not.toBeInTheDocument());
+  refreshedSettings.resolve();
+  await waitFor(() =>
+    expect(mixpanel.track.mock.calls.filter(([event]) => event === MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED)).toEqual([
+      [
+        MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED,
+        expect.objectContaining({
+          planting_site_id: 1,
+          source: 'recommendation',
+          precision_level: 'High',
+          previous_precision_level: 'High',
+          strata_changed: 1,
+          custom_strata: 0,
+          direct_strata: 1,
+          plots_before: 29,
+          plots_after: 17,
+          levels_previewed: [],
+          observation_in_progress: false,
+          direction: 'decrease',
+          observation_id: 34,
+        }),
+      ],
+    ])
+  );
   await waitFor(() =>
     expect(screen.queryByRole('heading', { name: strings.PLOT_COUNT_RECOMMENDATION })).not.toBeInTheDocument()
   );
@@ -211,6 +262,12 @@ it('shows only the selected stratum and confirms the latest decrease using its s
   expect(screen.getByText('12%')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.ACCEPT })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: strings.DISMISS })).not.toBeInTheDocument();
+  const selectObservations = observationsApi.endpoints.listObservations.select({
+    plantingSiteId: 1,
+    observationType: ALL_OBSERVATION_TYPES,
+  });
+  store.dispatch(observationsApi.util.invalidateTags([{ type: QueryTagTypes.Observation, id: 'LIST' }]));
+  await waitFor(() => expect(selectObservations(store.getState()).isUninitialized).toBe(true));
 });
 
 it('dismisses the selected recommendation with the X and removes its entire banner', async () => {
