@@ -449,6 +449,7 @@ const SeasonDetailRow = ({
   activeLocale,
   isFirst,
 }: SeasonDetailRowProps): JSX.Element => {
+  const { strings: localizedStrings } = useLocalization();
   const theme = useTheme();
   const snackbar = useSnackbar();
   const [editing, setEditing] = useState(false);
@@ -460,7 +461,7 @@ const SeasonDetailRow = ({
   const draftIsValid = !Number.isNaN(parsedDraft) && parsedDraft >= 0;
   const exceedsAvailable = draftIsValid && parsedDraft > available;
 
-  const onSave = async (dismissExceedsAvailableError = false) => {
+  const onSave = async (dismissExceedsAvailableWarning = false) => {
     if (!draftIsValid) {
       setDraftValue(season.allocated.toString());
       setEditing(false);
@@ -479,7 +480,7 @@ const SeasonDetailRow = ({
         return;
       }
     }
-    if (!exceedsAvailable || dismissExceedsAvailableError) {
+    if (!exceedsAvailable || dismissExceedsAvailableWarning) {
       setEditing(false);
     }
   };
@@ -532,8 +533,12 @@ const SeasonDetailRow = ({
               min={0}
               autoFocus
               disabled={isSaving}
-              errorText={
-                exceedsAvailable ? strings.formatString(strings.EXCEEDS_AVAILABLE_X, available).toString() : ''
+              warningText={
+                exceedsAvailable
+                  ? localizedStrings
+                      .formatString(localizedStrings.MORE_THAN_X_PLANTS_IN_NURSERIES, available)
+                      .toString()
+                  : ''
               }
             />
           </Box>
