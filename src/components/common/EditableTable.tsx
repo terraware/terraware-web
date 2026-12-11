@@ -17,7 +17,6 @@ import {
 import { EditableTableProps } from '@terraware/web-components/components/EditableTable';
 import { omit } from 'lodash';
 import {
-  MRT_FilterFns,
   MRT_RowData,
   MRT_ShowHideColumnsButton,
   MRT_TableOptions,
@@ -33,6 +32,7 @@ import { MRT_Localization_FR } from 'material-react-table/locales/fr';
 import { useFeatureEnabled } from 'src/features';
 import { useLocalization } from 'src/providers';
 
+import { globalFilterFn } from './EditableTableV2';
 import TableToolbarActions from './table/TableToolbarActions';
 
 type SharedOptions<TData extends MRT_RowData> = Pick<
@@ -292,18 +292,7 @@ const EditableTable = <TData extends MRT_RowData>(props: Props<TData>) => {
           ...(defaultColumn?.sortUndefined !== undefined && {
             defaultColumn: { sortUndefined: defaultColumn.sortUndefined },
           }),
-          globalFilterFn: (row, columnId, value, addMeta) => {
-            const cellValue = row.getValue(columnId);
-            if (cellValue === null || cellValue === undefined) {
-              return false;
-            }
-            return MRT_FilterFns.fuzzy(
-              row as unknown as Parameters<typeof MRT_FilterFns.fuzzy>[0],
-              columnId,
-              value,
-              (meta) => addMeta?.(meta)
-            );
-          },
+          globalFilterFn,
           state,
           initialState,
         }}

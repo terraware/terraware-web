@@ -1,11 +1,6 @@
 import React from 'react';
 
-import {
-  EditableTable,
-  EditableTableInstance,
-  EditableTableToolbarContext,
-  EditableTableV2,
-} from '@terraware/web-components';
+import { EditableTableInstance, EditableTableToolbarContext, EditableTableV2 } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
 
 import strings from 'src/strings';
@@ -20,7 +15,7 @@ type Row = { name: string; count: number };
 const storageKey = `${TABLES.species.storageKey}-currentView`;
 afterEach(() => localStorage.removeItem(storageKey));
 
-it.each([false, true])('restores and resets saved open ranges and public pinning (V2: %s)', async (v2) => {
+it('restores and resets saved open ranges and public pinning', async () => {
   const settings = {
     columnFilters: [{ id: 'count', value: [2, null] }],
     columnOrder: ['count', 'name'],
@@ -34,9 +29,8 @@ it.each([false, true])('restores and resets saved open ranges and public pinning
     views: [{ id: 42, name: 'Counts', baseView: 'default', settings, tableName: TABLES.species.stableId }],
   });
   let table!: EditableTableInstance<Row>;
-  const Table = v2 ? EditableTableV2<Row> : EditableTable<Row>;
   const { user } = renderWithProviders(
-    <Table
+    <EditableTableV2<Row>
       clearAllFiltersLabel='Clear'
       columns={[
         { id: 'name', accessorKey: 'name', header: 'Name' },

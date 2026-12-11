@@ -16,7 +16,7 @@ import { useDeviceInfo } from '@terraware/web-components/utils';
 import { useAutoCalculatedIndicatorDefinition } from 'src/components/AcceleratorReports/autoCalculatedIndicatorDefinitions';
 import { IndicatorClass, indicatorClassLabel } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
-import EditableTable from 'src/components/common/EditableTable';
+import EditableTable from 'src/components/common/EditableTableV2';
 import Link from 'src/components/common/Link';
 import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';
@@ -622,7 +622,6 @@ export default function ReportsSettings({
           </Box>
         )}
         <EditableTable
-          supportsV2
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
           columns={visibleIndicatorColumns}
           data={indicatorRows}
