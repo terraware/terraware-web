@@ -1057,7 +1057,6 @@ INTERMEDIATE,Intermediate,
 INTERMEDIATE_COOL_TEMPERATURE_SENSITIVE,Intermediate - Cool Temperature Sensitive,
 INTERMEDIATE_PARTIAL_DESICCATION_TOLERANT,Intermediate - Partial Desiccation Tolerant,
 INTERMEDIATE_SHORT_LIVED,Intermediate - Short Lived,
-INTERNAL_COMMENT,Internal Comment,
 INTERNAL_COMMENTS,Internal Comments,
 INTERNAL_INTERESTS,Internal Interests,
 INTERNAL_LEADS,Internal Leads,
@@ -1562,7 +1561,6 @@ OBSERVATION_SCHEDULED,Observation scheduled!,
 OBSERVATION_SMALL_SITE_WARNING,"You are scheduling an Observation for a site that is potentially too small for the assignment of monitoring plots. You will be notified if there are problems with assigning the monitoring plots and starting the Observation. Alternatively, you can conduct an Ad Hoc Plot Observation for this site.",
 OBSERVATION_START_DATE,Observation Start Date,
 OBSERVATION_X,Observation {0},{0} is the observation ID
-OBSERVATION_X_WITH_DATE,Observation {0} · {1},{0} is the observation ID and {1} its date
 OBSERVATIONS,Observations,
 OBSERVATIONS_CAN_LAST_UP_TO_2_MONTHS,Observations can last up to 2 months,
 OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION,"You will need the Terraware Mobile App to complete your observations.
