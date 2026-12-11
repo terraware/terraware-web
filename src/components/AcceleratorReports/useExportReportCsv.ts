@@ -27,6 +27,7 @@ import {
   reportIndicatorStatusLabel,
   unpublishedPropertyList,
 } from 'src/components/AcceleratorReports/utils';
+import { useFeatureEnabled } from 'src/features';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import { useLocalization } from 'src/providers';
 import {
@@ -130,7 +131,7 @@ export const makeReportCsvRows = ({
             value: {
               kind: 'reportStatus' as const,
               isConsoleView: audience === 'console',
-              nonPartner,
+              nonPartner: audience === 'participant' ? nonPartner : undefined,
               value: reviewFields.status,
             },
           },
@@ -191,12 +192,14 @@ export type IndicatorCsvColumn =
   | 'isPublishable';
 
 /** The columns this audience sees, in the order they appear in the sheet. */
-export const getIndicatorCsvColumns = (audience: ReportCsvAudience): IndicatorCsvColumn[] => [
+export const getIndicatorCsvColumns = (
+  audience: ReportCsvAudience,
+  hidePartnerFields = false
+): IndicatorCsvColumn[] => [
   'refId',
   'name',
   'type',
-  'category',
-  'level',
+  ...(hidePartnerFields ? [] : (['category', 'level'] as const)),
   'classId',
   'description',
   'unit',
@@ -210,7 +213,7 @@ export const getIndicatorCsvColumns = (audience: ReportCsvAudience): IndicatorCs
   'endOfProjectTarget',
   // the project's own comments and reference material are for internal readers
   ...(audience === 'funder' ? [] : (['projectsComments'] as IndicatorCsvColumn[])),
-  'progressNotes',
+  ...(hidePartnerFields ? [] : (['progressNotes'] as const)),
   ...(audience === 'funder' ? [] : (['supportingDocumentUrl'] as IndicatorCsvColumn[])),
   // the published payload has no Terraware-calculated values to report on
   ...(audience === 'funder' ? [] : (['systemValue', 'overrideValue'] as IndicatorCsvColumn[])),
@@ -297,6 +300,7 @@ const useExportReportCsv = () => {
   const { activeLocale, strings } = useLocalization();
   const snackbar = useSnackbar();
   const { isAcceleratorRoute } = useAcceleratorConsole();
+  const nonPartnerReportsEnabled = useFeatureEnabled('Non-Partner Reports');
   const autoCalculatedDefinition = useAutoCalculatedIndicatorDefinition();
 
   const [getAcceleratorReport] = useLazyGetOneAcceleratorReportQuery();
@@ -397,7 +401,7 @@ const useExportReportCsv = () => {
 
   const makeIndicatorsCsv = useCallback(
     (params: ReportCsvParams) => {
-      const columnKeys = getIndicatorCsvColumns(params.audience);
+      const columnKeys = getIndicatorCsvColumns(params.audience, nonPartnerReportsEnabled && params.nonPartner);
       const columns: ColumnHeader[] = columnKeys.map((key) => ({ key, displayLabel: indicatorColumnLabels[key] }));
 
       // The export carries the same definitions the report shows, rather than the server's wording.
@@ -413,7 +417,7 @@ const useExportReportCsv = () => {
 
       return makeCsv(columns, rows as CsvData[]);
     },
-    [autoCalculatedDefinition, indicatorColumnLabels, localizeValue]
+    [autoCalculatedDefinition, indicatorColumnLabels, localizeValue, nonPartnerReportsEnabled]
   );
 
   const downloadCsvZip = useCallback(
