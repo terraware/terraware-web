@@ -12,6 +12,7 @@ import { useLocalization } from 'src/providers';
 import { ReportTargetPlanningMethod } from 'src/queries/generated/acceleratorReports';
 
 export type IndicatorProgressSectionContentProps = {
+  allowAutoCalculatedOverrides?: boolean;
   editing?: boolean;
   funderReportView?: boolean;
   indicators: ProgressIndicator[];
@@ -24,6 +25,7 @@ export type IndicatorProgressSectionContentProps = {
 };
 
 export const IndicatorProgressSectionContent = ({
+  allowAutoCalculatedOverrides,
   editing,
   funderReportView,
   indicators,
@@ -88,6 +90,7 @@ export const IndicatorProgressSectionContent = ({
 
       {indicators.map((indicator, index) => (
         <IndicatorProgressRow
+          allowAutoCalculatedOverrides={allowAutoCalculatedOverrides}
           editing={editing}
           funderReportView={funderReportView}
           indicator={indicator}

@@ -27,6 +27,7 @@ const TICK_OVERHANG = 3;
 const TICK_HOVER_WIDTH = 9;
 
 type IndicatorProgressRowProps = {
+  allowAutoCalculatedOverrides?: boolean;
   editing?: boolean;
   funderReportView?: boolean;
   indicator: ProgressIndicator;
@@ -39,6 +40,7 @@ type IndicatorProgressRowProps = {
 };
 
 const IndicatorProgressRow = ({
+  allowAutoCalculatedOverrides,
   editing,
   funderReportView,
   indicator,
@@ -203,7 +205,7 @@ const IndicatorProgressRow = ({
 
   const hasOverride = indicator.overrideValue !== undefined;
 
-  const canOverwrite = isAutoCalculated && !!isConsoleView;
+  const canOverwrite = isAutoCalculated && (isConsoleView || allowAutoCalculatedOverrides);
   const valueDisabled = isAutoCalculated && (!canOverwrite || (!hasOverride && !overwriting));
 
   const onChangeValue = useCallback(
@@ -450,7 +452,7 @@ const IndicatorProgressRow = ({
 
         {!printMode && (
           <Box flexShrink={0} paddingLeft={theme.spacing(1)} width={theme.spacing(7)}>
-            <IconButton onClick={onToggle} size='small'>
+            <IconButton aria-expanded={expanded} aria-label={indicator.name} onClick={onToggle} size='small'>
               <Icon name={expanded ? 'chevronUp' : 'chevronDown'} size='large' />
             </IconButton>
           </Box>
