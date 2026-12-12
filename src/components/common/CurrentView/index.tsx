@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Box } from '@mui/material';
 import { EditableTableInstance } from '@terraware/web-components';
-import { MRT_RowData } from 'material-react-table';
 
 import DeleteViewModal from 'src/components/common/DeleteViewModal';
 import SaveViewModal from 'src/components/common/SaveViewModal';
@@ -43,7 +42,7 @@ const loadStoredView = (storageKey: string): StoredView => {
   }
 };
 
-export type CurrentViewProps<TData extends MRT_RowData> = {
+export type CurrentViewProps<TData extends object> = {
   defaultPreset?: string;
   defaultSettings?: Partial<TableSettings>;
   defaultViewLabel?: string | null;
@@ -55,7 +54,7 @@ export type CurrentViewProps<TData extends MRT_RowData> = {
   tableDefinition: TableDefinition;
 };
 
-const CurrentView = <TData extends MRT_RowData>({
+const CurrentView = <TData extends object>({
   defaultPreset = DEFAULT_VIEW,
   defaultSettings,
   defaultViewLabel,

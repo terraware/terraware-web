@@ -73,6 +73,8 @@
     "@rsbuild/plugin-svgr": "^2.0.6",
     "@rsbuild/plugin-type-check": "^1.6.1",
     "@rstest/core": "^0.12.6",
+    "@tanstack/match-sorter-utils": "^9.2.6",
+    "@tanstack/react-table": "^9.3.1",
     "@terraware/web-components": "5.5.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
