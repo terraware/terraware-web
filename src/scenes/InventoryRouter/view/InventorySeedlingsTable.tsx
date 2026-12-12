@@ -8,8 +8,8 @@ import {
   EditableTableToolbarContext,
   Icon,
   TableColumnType,
+  isDataColumnId,
 } from '@terraware/web-components';
-import { MRT_RowSelectionState } from 'material-react-table';
 
 import ProjectAssignModal from 'src/components/ProjectAssignModal';
 import CurrentView from 'src/components/common/CurrentView';
@@ -74,7 +74,7 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
   const tableDefinition = TABLES_BY_ORIGIN[origin];
 
   const [filters, setFilters] = useForm<InventoryFiltersUnion>({});
-  const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({});
+  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
   const [openDeleteModal, setOpenDeleteModal] = useState<boolean>(false);
   const [openProjectAssignModal, setOpenProjectAssignModal] = useState<boolean>(false);
   const [openNewBatchModal, setOpenNewBatchModal] = useState<boolean>(false);
@@ -262,7 +262,7 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
     (table: EditableTableToolbarContext<SearchResponseElement>['table']) => {
       const visibleColumns = table
         .getVisibleLeafColumns()
-        .filter((col) => !col.id.startsWith('mrt-') && col.id !== 'quantitiesMenu' && col.id !== 'withdraw');
+        .filter((col) => isDataColumnId(col.id) && col.id !== 'quantitiesMenu' && col.id !== 'withdraw');
       const filteredRows = table.getSortedRowModel().rows;
 
       const escape = (val: unknown): string => {

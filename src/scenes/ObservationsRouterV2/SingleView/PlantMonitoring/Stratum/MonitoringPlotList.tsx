@@ -2,9 +2,9 @@ import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import { IconButton, Tooltip, Typography, useTheme } from '@mui/material';
+import { ColumnFiltersState } from '@tanstack/react-table';
 import { EditableTableCellContext, EditableTableColumn, Icon } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
-import { MRT_ColumnFiltersState } from 'material-react-table';
 
 import PendingSurvivalRate from 'src/components/SurvivalRate/PendingSurvivalRate';
 import Card from 'src/components/common/Card';
@@ -48,7 +48,7 @@ const removeEmptyRanges = removeEmptyRangeFilters(
   'totalSpecies',
   ...BIOMASS_STATS_COLUMN_IDS
 );
-const normalizeColumnFilters = (filters: MRT_ColumnFiltersState) => removeEmptyRanges(normalizeDateBounds(filters));
+const normalizeColumnFilters = (filters: ColumnFiltersState) => removeEmptyRanges(normalizeDateBounds(filters));
 
 type MonitoringPlotRow = BiomassStatsFields & {
   observationId: number;

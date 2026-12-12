@@ -2,15 +2,15 @@ import React, { type JSX, useCallback, useEffect, useMemo, useRef, useState } fr
 import { Link } from 'react-router';
 
 import { IconButton, Tooltip, useTheme } from '@mui/material';
+import {
+  ColumnFiltersState,
+  ColumnOrderState,
+  ColumnVisibilityState,
+  PaginationState,
+  SortingState,
+} from '@tanstack/react-table';
 import { EditableTableCellContext, EditableTableColumn, Icon } from '@terraware/web-components';
 import dayjs, { Dayjs } from 'dayjs';
-import {
-  MRT_ColumnFiltersState,
-  MRT_ColumnOrderState,
-  MRT_PaginationState,
-  MRT_SortingState,
-  MRT_VisibilityState,
-} from 'material-react-table';
 
 import CurrentView from 'src/components/common/CurrentView';
 import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
@@ -67,11 +67,11 @@ const PURPOSE_QUERY_PARAM = 'purpose';
 const MENU_COLUMN_ID = 'menu';
 const normalizeColumnFilters = normalizeDateFilterBounds('withdrawnDate', PLANTING_DATE_COLUMN_ID);
 const HIDDEN_BY_DEFAULT_COLUMN_IDS = [PLANTING_SEASON_COLUMN_ID, PLANTING_DATE_COLUMN_ID];
-const DEFAULT_COLUMN_VISIBILITY: MRT_VisibilityState = {
+const DEFAULT_COLUMN_VISIBILITY: ColumnVisibilityState = {
   [PLANTING_SEASON_COLUMN_ID]: false,
   [PLANTING_DATE_COLUMN_ID]: false,
 };
-const DEFAULT_COLUMN_ORDER: MRT_ColumnOrderState = [
+const DEFAULT_COLUMN_ORDER: ColumnOrderState = [
   'withdrawnDate',
   'purpose',
   'nurseryName',
@@ -117,7 +117,7 @@ const MenuCellComponent = ({
   return null;
 };
 
-const normalizeMenuColumnOrder = (columnOrder: MRT_ColumnOrderState): MRT_ColumnOrderState => {
+const normalizeMenuColumnOrder = (columnOrder: ColumnOrderState): ColumnOrderState => {
   const sourceOrder = columnOrder.length > 0 ? columnOrder : DEFAULT_COLUMN_ORDER;
   const seen = new Set<string>();
   const uniqueColumnOrder = sourceOrder.filter((columnId) => {
@@ -138,14 +138,14 @@ const normalizeMenuColumnOrder = (columnOrder: MRT_ColumnOrderState): MRT_Column
 
 const isHiddenByDefaultColumn = (columnId: string): boolean => HIDDEN_BY_DEFAULT_COLUMN_IDS.includes(columnId);
 
-const normalizeColumnVisibility = (columnVisibility: MRT_VisibilityState): MRT_VisibilityState =>
+const normalizeColumnVisibility = (columnVisibility: ColumnVisibilityState): ColumnVisibilityState =>
   HIDDEN_BY_DEFAULT_COLUMN_IDS.reduce(
     (visibility, columnId) =>
       columnId in visibility ? visibility : { ...visibility, [columnId]: DEFAULT_COLUMN_VISIBILITY[columnId] ?? false },
     columnVisibility
   );
 
-const getHiddenByDefaultColumnVisibility = (columnVisibility: MRT_VisibilityState): Record<string, boolean> =>
+const getHiddenByDefaultColumnVisibility = (columnVisibility: ColumnVisibilityState): Record<string, boolean> =>
   HIDDEN_BY_DEFAULT_COLUMN_IDS.reduce<Record<string, boolean>>(
     (visibility, columnId) => ({ ...visibility, [columnId]: columnVisibility[columnId] === true }),
     {}
@@ -162,7 +162,7 @@ const getDateFilterValue = (dateFilterValue: unknown): { minDate?: string; maxDa
   return minDate || maxDate ? { minDate, maxDate } : undefined;
 };
 
-const moveHiddenByDefaultColumnsBeforeMenu = (columnOrder: MRT_ColumnOrderState): MRT_ColumnOrderState => {
+const moveHiddenByDefaultColumnsBeforeMenu = (columnOrder: ColumnOrderState): ColumnOrderState => {
   const normalizedColumnOrder = normalizeMenuColumnOrder(columnOrder);
 
   return [
@@ -268,7 +268,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   }, [hiddenByDefaultColumnVisibility, setColumnOrder]);
 
   const handleColumnOrderChange = useCallback(
-    (updater: React.SetStateAction<MRT_ColumnOrderState>) => {
+    (updater: React.SetStateAction<ColumnOrderState>) => {
       setColumnOrder((currentColumnOrder) =>
         normalizeMenuColumnOrder(typeof updater === 'function' ? updater(currentColumnOrder) : updater)
       );
@@ -288,12 +288,11 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
     [setColumnVisibility]
   );
 
-  // Material React Table state
-  const [pagination, setPagination] = useState<MRT_PaginationState>({
+  const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: ITEMS_PER_PAGE,
   });
-  const [sorting, setSorting] = useState<MRT_SortingState>([
+  const [sorting, setSorting] = useState<SortingState>([
     {
       id: 'withdrawnDate',
       desc: true,
@@ -575,10 +574,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
         accessorKey: 'purpose',
         enableEditing: false,
         filterVariant: 'multi-select',
-        // EditableTable types this as string[] but hands it straight to material-react-table, which
-        // also takes {label, value} pairs. Labelled options are what keep the stored selection
-        // stable across locales.
-        filterSelectOptions: purposeFilterOptions as unknown as string[],
+        filterSelectOptions: purposeFilterOptions,
         filterFn: () => true,
         Cell: PurposeCell,
       },
@@ -838,7 +834,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
     ) {
       return;
     }
-    const seeded: MRT_ColumnFiltersState = [];
+    const seeded: ColumnFiltersState = [];
     if (siteName) {
       seeded.push({ id: 'destinationName', value: [siteName] });
     }

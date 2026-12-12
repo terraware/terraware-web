@@ -2,9 +2,8 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 import { useSearchParams } from 'react-router';
 
 import { Box, ClickAwayListener, IconButton, Popover, Tooltip, useTheme } from '@mui/material';
-import { Badge, DropdownItem, Message } from '@terraware/web-components';
-import { EditableTableColumn, EditableTableInstance, Icon } from '@terraware/web-components';
-import { MRT_Cell, MRT_Row } from 'material-react-table';
+import { Badge, DropdownItem, Message, isDataColumnId } from '@terraware/web-components';
+import { EditableTableCellContext, EditableTableColumn, EditableTableInstance, Icon } from '@terraware/web-components';
 
 import PageSnackbar from 'src/components/PageSnackbar';
 import BlockingSpinner from 'src/components/common/BlockingSpinner';
@@ -56,9 +55,7 @@ import { SpeciesSearchResultRow } from './types';
 const TABLE = TABLES.species;
 const EMPTY_ACCELERATOR_PROJECT_NAMES_BY_SPECIES_ID: Record<number, string[]> = {};
 
-type SpeciesFilterRow = MRT_Row<SpeciesSearchResultRow> | SpeciesSearchResultRow;
-
-const originalSpecies = (row: SpeciesFilterRow): SpeciesSearchResultRow => ('original' in row ? row.original : row);
+type SpeciesCellContext = EditableTableCellContext<SpeciesSearchResultRow>;
 
 const nativityOf = (element?: SpeciesProjectElement): Nativity | undefined =>
   element?.overriddenNativity ?? element?.calculatedNativity;
@@ -401,12 +398,10 @@ export default function SpeciesListView(): JSX.Element {
     () =>
       Array.from(
         new Map(
-          species
-            .filter((sp) => sp.seedStorageBehavior)
-            .map((sp) => [
-              sp.seedStorageBehavior,
-              { value: sp.seedStorageBehavior, label: getSeedStorageBehaviorString(sp) },
-            ])
+          species.flatMap((sp) => {
+            const value = sp.seedStorageBehavior;
+            return value ? [[value, { value, label: getSeedStorageBehaviorString(sp) }] as const] : [];
+          })
         ).values()
       ).sort((a, b) => a.label.localeCompare(b.label, activeLocale ?? undefined)),
     [species, activeLocale]
@@ -445,7 +440,7 @@ export default function SpeciesListView(): JSX.Element {
     });
     const visibleColumns = table
       .getVisibleLeafColumns()
-      .filter((col) => !col.id.startsWith('mrt-') && col.id !== 'problems' && typeof col.columnDef.header === 'string');
+      .filter((col) => isDataColumnId(col.id) && col.id !== 'problems' && typeof col.columnDef.header === 'string');
     const csvColumns = visibleColumns.map((col) => ({
       key: col.id,
       displayLabel: col.columnDef.header as string,
@@ -513,8 +508,7 @@ export default function SpeciesListView(): JSX.Element {
   };
 
   // Cell renderers
-  const ScientificNameCell = useCallback(({ cell }: { cell: MRT_Cell<SpeciesSearchResultRow> }) => {
-    const row = cell.row.original;
+  const ScientificNameCell = useCallback(({ cell, row: { original: row } }: SpeciesCellContext) => {
     const value = cell.getValue() as string;
     return (
       <Link fontSize='16px' to={APP_PATHS.SPECIES_DETAILS.replace(':speciesId', String(row.id))}>
@@ -523,8 +517,8 @@ export default function SpeciesListView(): JSX.Element {
     );
   }, []);
 
-  const GrowthFormsCell = useCallback(({ cell }: { cell: MRT_Cell<SpeciesSearchResultRow> }) => {
-    const list = cell.row.original.growthForms ?? [];
+  const GrowthFormsCell = useCallback(({ row: { original } }: SpeciesCellContext) => {
+    const list = original.growthForms ?? [];
     return (
       <TextTruncated
         fontSize={16}
@@ -536,8 +530,8 @@ export default function SpeciesListView(): JSX.Element {
     );
   }, []);
 
-  const EcosystemTypesCell = useCallback(({ cell }: { cell: MRT_Cell<SpeciesSearchResultRow> }) => {
-    const list = cell.row.original.ecosystemTypes ?? [];
+  const EcosystemTypesCell = useCallback(({ row: { original } }: SpeciesCellContext) => {
+    const list = original.ecosystemTypes ?? [];
     return (
       <TextTruncated
         fontSize={16}
@@ -549,13 +543,13 @@ export default function SpeciesListView(): JSX.Element {
     );
   }, []);
 
-  const AcceleratorProjectsCell = useCallback(({ cell }: { cell: MRT_Cell<SpeciesSearchResultRow> }) => {
+  const AcceleratorProjectsCell = useCallback(({ cell }: SpeciesCellContext) => {
     const value = cell.getValue() as string | undefined;
     const list = value ? value.split(', ') : [];
     return <TextTruncated fontSize={16} stringList={list} moreText={strings.TRUNCATED_TEXT_MORE_LINK} />;
   }, []);
 
-  const ProjectCell = useCallback(({ cell }: { cell: MRT_Cell<SpeciesSearchResultRow> }) => {
+  const ProjectCell = useCallback(({ cell }: SpeciesCellContext) => {
     const value = cell.getValue() as string | undefined;
     const list = value ? value.split(', ') : [];
     return (
@@ -570,9 +564,9 @@ export default function SpeciesListView(): JSX.Element {
   }, []);
 
   const ProblemsCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SpeciesSearchResultRow> }) => (
+    ({ row: { original } }: SpeciesCellContext) => (
       <ProblemsCellComponent
-        row={cell.row.original}
+        row={original}
         reloadData={reloadDataProblemsHandler}
         onRowClick={(id) => navigate(APP_PATHS.SPECIES_EDIT.replace(':speciesId', String(id)))}
       />
@@ -581,8 +575,8 @@ export default function SpeciesListView(): JSX.Element {
   );
 
   const StatusCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SpeciesSearchResultRow> }) => {
-      const nativities = statusBySpeciesId.get(cell.row.original.id) ?? [];
+    ({ row: { original } }: SpeciesCellContext) => {
+      const nativities = statusBySpeciesId.get(original.id) ?? [];
       if (nativities.length === 0) {
         return (
           <Badge
@@ -610,7 +604,7 @@ export default function SpeciesListView(): JSX.Element {
       return [];
     }
 
-    const cols: any[] = [
+    return [
       ...(showProblemsColumn
         ? [
             {
@@ -619,8 +613,8 @@ export default function SpeciesListView(): JSX.Element {
                 <Box component='span' sx={{ marginLeft: '12px' }}>
                   <Icon name='warning' style={{ fill: theme.palette.TwClrIcnSecondary }} />
                 </Box>
-              ),
-              accessorKey: 'problems',
+              ) as unknown as string,
+              accessorKey: 'problems' as const,
               enableEditing: false,
               enableHiding: false,
               sortUndefined: 'last' as const,
@@ -668,8 +662,8 @@ export default function SpeciesListView(): JSX.Element {
                 ...NATIVITY_VALUES.map((value) => ({ value, label: getNativityLabel(value) })),
                 { value: 'Not Set', label: strings.NOT_SET },
               ],
-              filterFn: (row: SpeciesFilterRow, _columnId: string, filterValue: string) => {
-                const nativities = statusBySpeciesId.get(originalSpecies(row).id) ?? [];
+              filterFn: (row: SpeciesSearchResultRow, _columnId: string, filterValue: string) => {
+                const nativities = statusBySpeciesId.get(row.id) ?? [];
                 return nativities.length ? nativities.includes(filterValue as Nativity) : filterValue === 'Not Set';
               },
               sortUndefined: 'last' as const,
@@ -684,16 +678,16 @@ export default function SpeciesListView(): JSX.Element {
               header: strings.PROJECT,
               accessorFn: (row: SpeciesSearchResultRow) => (projectNamesBySpeciesId.get(row.id) ?? []).join(', '),
               enableEditing: false,
-              filterVariant: 'multi-select',
+              filterVariant: 'multi-select' as const,
               filterSelectOptions: availableProjectNames,
-              filterFn: (row: SpeciesFilterRow, _columnId: string, filterValue: string[]) => {
+              filterFn: (row: SpeciesSearchResultRow, _columnId: string, filterValue: string[]) => {
                 if (!filterValue?.length) {
                   return true;
                 }
-                const names = projectNamesBySpeciesId.get(originalSpecies(row).id) ?? [];
+                const names = projectNamesBySpeciesId.get(row.id) ?? [];
                 return filterValue.some((value) => names.includes(value));
               },
-              sortUndefined: 'last',
+              sortUndefined: 'last' as const,
               Cell: ProjectCell,
             },
           ]
@@ -707,8 +701,8 @@ export default function SpeciesListView(): JSX.Element {
               enableEditing: false,
               filterVariant: 'multi-select' as const,
               filterSelectOptions: uniqueAcceleratorProjects,
-              filterFn: (row: SpeciesFilterRow, _columnId: string, values: string[]) => {
-                const names = (originalSpecies(row).acceleratorProjects ?? []).join(', ');
+              filterFn: (row: SpeciesSearchResultRow, _columnId: string, values: string[]) => {
+                const names = (row.acceleratorProjects ?? []).join(', ');
                 return !values.length || values.some((name) => names.includes(name));
               },
               sortUndefined: 'last' as const,
@@ -723,8 +717,7 @@ export default function SpeciesListView(): JSX.Element {
         enableEditing: false,
         filterVariant: 'select',
         filterSelectOptions: uniqueConservationCategories,
-        filterFn: (row: SpeciesFilterRow, _columnId: string, value: string) =>
-          originalSpecies(row).conservationCategory === value,
+        filterFn: (row: SpeciesSearchResultRow, _columnId: string, value: string) => row.conservationCategory === value,
         sortUndefined: 'last',
       },
       {
@@ -737,8 +730,8 @@ export default function SpeciesListView(): JSX.Element {
           { value: 'Yes', label: strings.YES },
           { value: 'No', label: strings.NO },
         ],
-        filterFn: (row: SpeciesFilterRow, _columnId: string, value: string) =>
-          Boolean(originalSpecies(row).rare) === (value === 'Yes'),
+        filterFn: (row: SpeciesSearchResultRow, _columnId: string, value: string) =>
+          Boolean(row.rare) === (value === 'Yes'),
         sortUndefined: 'last',
       },
       {
@@ -748,12 +741,10 @@ export default function SpeciesListView(): JSX.Element {
         enableEditing: false,
         filterVariant: 'multi-select',
         filterSelectOptions: uniqueGrowthForms,
-        filterFn: (row: SpeciesFilterRow, _columnId: string, values: string[]) =>
+        filterFn: (row: SpeciesSearchResultRow, _columnId: string, values: string[]) =>
           values.length === 0 ||
           values.some((value) =>
-            originalSpecies(row).growthForms?.includes(
-              uniqueGrowthForms.find((option) => option.value === value)?.label ?? value
-            )
+            row.growthForms?.includes(uniqueGrowthForms.find((option) => option.value === value)?.label ?? value)
           ),
         sortUndefined: 'last',
         Cell: GrowthFormsCell,
@@ -765,8 +756,8 @@ export default function SpeciesListView(): JSX.Element {
         enableEditing: false,
         filterVariant: 'select',
         filterSelectOptions: uniqueSeedStorageBehaviors,
-        filterFn: (row: SpeciesFilterRow, _columnId: string, value: string) =>
-          originalSpecies(row).seedStorageBehavior ===
+        filterFn: (row: SpeciesSearchResultRow, _columnId: string, value: string) =>
+          row.seedStorageBehavior ===
           (uniqueSeedStorageBehaviors.find((option) => option.value === value)?.label ?? value),
         sortUndefined: 'last',
       },
@@ -777,19 +768,15 @@ export default function SpeciesListView(): JSX.Element {
         enableEditing: false,
         filterVariant: 'multi-select',
         filterSelectOptions: uniqueEcosystemTypes,
-        filterFn: (row: SpeciesFilterRow, _columnId: string, values: string[]) =>
+        filterFn: (row: SpeciesSearchResultRow, _columnId: string, values: string[]) =>
           values.length === 0 ||
           values.some((value) =>
-            originalSpecies(row).ecosystemTypes?.includes(
-              uniqueEcosystemTypes.find((option) => option.value === value)?.label ?? value
-            )
+            row.ecosystemTypes?.includes(uniqueEcosystemTypes.find((option) => option.value === value)?.label ?? value)
           ),
         sortUndefined: 'last',
         Cell: EcosystemTypesCell,
       },
     ];
-
-    return cols as EditableTableColumn<SpeciesSearchResultRow>[];
   }, [
     activeLocale,
     showProblemsColumn,

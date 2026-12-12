@@ -2,6 +2,7 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 import { Link } from 'react-router';
 
 import { Box, IconButton, Tooltip, useTheme } from '@mui/material';
+import { ColumnOrderState, ColumnVisibilityState, PaginationState, SortingState } from '@tanstack/react-table';
 import {
   EditableTableCellContext,
   EditableTableColumn,
@@ -9,7 +10,6 @@ import {
   Icon,
 } from '@terraware/web-components';
 import { Dayjs } from 'dayjs';
-import { MRT_ColumnOrderState, MRT_PaginationState, MRT_SortingState, MRT_VisibilityState } from 'material-react-table';
 
 import CurrentView from 'src/components/common/CurrentView';
 import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
@@ -55,14 +55,14 @@ const NOTES_COLUMN_ID = 'notes';
 const ESTIMATED_COUNT_COLUMN_ID = 'estimatedCount';
 const ESTIMATED_WEIGHT_COLUMN_ID = 'estimatedWeightQuantity';
 
-const DEFAULT_COLUMN_VISIBILITY: MRT_VisibilityState = {
+const DEFAULT_COLUMN_VISIBILITY: ColumnVisibilityState = {
   [ESTIMATED_COUNT_COLUMN_ID]: false,
   [ESTIMATED_WEIGHT_COLUMN_ID]: false,
   [PROJECT_COLUMN_ID]: false,
   [NOTES_COLUMN_ID]: false,
 };
 
-const DEFAULT_COLUMN_ORDER: MRT_ColumnOrderState = [
+const DEFAULT_COLUMN_ORDER: ColumnOrderState = [
   'date',
   'accessionNumber',
   'speciesName',
@@ -147,11 +147,11 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
     persistFilters: true,
   });
 
-  const [pagination, setPagination] = useState<MRT_PaginationState>({
+  const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: ITEMS_PER_PAGE,
   });
-  const [sorting, setSorting] = useState<MRT_SortingState>([{ id: 'date', desc: true }]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'date', desc: true }]);
 
   const { speciesOptions, seedBankOptions, destinationOptions } = useMemo(
     () => ({
@@ -368,10 +368,7 @@ export default function SeedsWithdrawalsTable(): JSX.Element {
         accessorKey: 'purpose',
         enableEditing: false,
         filterVariant: 'multi-select',
-        // EditableTable types this as string[] but hands it straight to material-react-table, which
-        // also takes {label, value} pairs. Labelled options are what keep the stored selection
-        // stable across locales.
-        filterSelectOptions: purposeFilterOptions as unknown as string[],
+        filterSelectOptions: purposeFilterOptions,
         filterFn: () => true,
         Cell: PurposeCell,
       },
