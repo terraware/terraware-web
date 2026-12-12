@@ -9565,6 +9565,14 @@ playcanvas@2.24.3:
     "@types/webxr" "^0.5.24"
     "@webgpu/types" "^0.1.70"
 
+playcanvas@2.24.4:
+  version "2.24.4"
+  resolved "https://registry.yarnpkg.com/playcanvas/-/playcanvas-2.24.4.tgz#529a169db1772eed270d6e46891ac4bfc76952ea"
+  integrity sha512-utt5GBS6PV//UPhYZutjJbeRo7RlDvz4U0kPY3Fe6UypqsX03x/eR3CBb/NtpDQwa8ZQ3VuhQrSIqkFDgH6TLQ==
+  dependencies:
+    "@types/webxr" "^0.5.24"
+    "@webgpu/types" "^0.1.70"
+
 player.style@^0.3.0:
   version "0.3.5"
   resolved "https://registry.yarnpkg.com/player.style/-/player.style-0.3.5.tgz#a89c9a0887cf05be25d3f588133d19086861c66b"
