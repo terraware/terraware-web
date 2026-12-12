@@ -215,7 +215,7 @@ describe('helpers', () => {
     ]);
   });
 
-  test('isDataColumnId excludes MRT display columns', () => {
+  test('isDataColumnId excludes display columns', () => {
     expect(isDataColumnId('name')).toBe(true);
     expect(isDataColumnId('mrt-row-select')).toBe(false);
   });

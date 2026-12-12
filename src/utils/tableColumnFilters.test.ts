@@ -23,7 +23,7 @@ it('drops restored cleared numeric ranges without dropping a zero bound or unrel
   ).toEqual([partial, unrelated]);
 });
 
-it('restores a V2 date bound for MRT without converting date-like select values', () => {
+it('restores a date bound without converting date-like select values', () => {
   const filters = [
     { id: 'completedDate', value: ['', '2024-06-30'] },
     { id: 'name', value: ['2024-06-30'] },

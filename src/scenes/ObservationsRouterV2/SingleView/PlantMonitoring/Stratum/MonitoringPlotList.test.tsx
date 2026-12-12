@@ -205,7 +205,7 @@ describe('MonitoringPlotList', () => {
     expect(screen.queryByRole('link', { name: '5678' })).not.toBeInTheDocument();
   });
 
-  // Material React Table hands the typed text straight through, so a French maximum arrives as "1,5".
+  // The filter receives the typed text, so a French maximum arrives as "1,5".
   it('reads a maximum written with a decimal comma', async () => {
     localStorage.setItem(
       `${TABLES.biomassObservationMonitoringPlots.storageKey}_columnFilters`,

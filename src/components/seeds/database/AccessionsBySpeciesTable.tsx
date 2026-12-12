@@ -1,8 +1,12 @@
 import React, { type JSX, useCallback, useMemo, useState } from 'react';
 
 import { Box, CircularProgress, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
-import { EditableTableCellContext, EditableTableColumn, EditableTableToolbarContext } from '@terraware/web-components';
-import { MRT_Row, MRT_RowSelectionState } from 'material-react-table';
+import {
+  EditableTableCellContext,
+  EditableTableColumn,
+  EditableTableToolbarContext,
+  isDataColumnId,
+} from '@terraware/web-components';
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
@@ -75,7 +79,7 @@ export default function AccessionsBySpeciesTable({
   // Accession Details withdraw button uses.
   const canWithdraw = isAllowed('EDIT_ACCESSION', { organization: selectedOrganization });
 
-  const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({});
+  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
   const [withdrawAccessionIds, setWithdrawAccessionIds] = useState<number[]>();
 
   const uniqueProjectNames = useMemo(
@@ -296,7 +300,7 @@ export default function AccessionsBySpeciesTable({
           if (!filterValue.length) {
             return true;
           }
-          const cellValue = ((row as unknown as Partial<MRT_Row<SpeciesRow>>).original ?? row).project_name ?? '';
+          const cellValue = row.project_name ?? '';
           const rowProjects = cellValue
             .split(', ')
             .map((p) => p.trim())
@@ -333,7 +337,7 @@ export default function AccessionsBySpeciesTable({
       const filteredRows = table.getSortedRowModel().rows;
       const visibleColumns = table
         .getVisibleLeafColumns()
-        .filter((col) => !col.id.startsWith('mrt-') && typeof col.columnDef.header === 'string');
+        .filter((col) => isDataColumnId(col.id) && typeof col.columnDef.header === 'string');
       const csvColumns = visibleColumns.map((col) => ({
         key: col.id,
         displayLabel: col.columnDef.header as string,
