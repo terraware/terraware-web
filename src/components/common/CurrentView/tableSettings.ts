@@ -1,4 +1,6 @@
+import { ColumnFiltersState, ColumnOrderState } from '@tanstack/react-table';
 import {
+  EditableTableColumnPinning,
   EditableTableInstance,
   TableSettings,
   applyTableSettings as applySettings,
@@ -9,19 +11,13 @@ import {
 } from '@terraware/web-components';
 import dayjs from 'dayjs';
 import { isEqual } from 'lodash';
-import {
-  MRT_ColumnFiltersState,
-  MRT_ColumnOrderState,
-  MRT_ColumnPinningState,
-  MRT_RowData,
-} from 'material-react-table';
 
 import normalizePersistedColumnFilters from 'src/utils/tableColumnFilters';
 
 export type { TableSettings } from '@terraware/web-components';
 export { getTableSettings, isDataColumnId } from '@terraware/web-components';
 
-export const getDefaultTableSettings = <TData extends MRT_RowData>(
+export const getDefaultTableSettings = <TData extends object>(
   table: EditableTableInstance<TData>,
   overrides?: Partial<TableSettings>
 ): TableSettings => {
@@ -31,7 +27,7 @@ export const getDefaultTableSettings = <TData extends MRT_RowData>(
   };
 };
 
-export const applyTableSettings = <TData extends MRT_RowData>(
+export const applyTableSettings = <TData extends object>(
   table: EditableTableInstance<TData>,
   settings: Partial<TableSettings>,
   defaults: TableSettings
@@ -51,7 +47,7 @@ export const isBlankFilterValue = (value: unknown) => value === undefined || val
 const isEmptyFilter = (filter: { value: unknown }) =>
   isBlankFilterValue(filter.value) || (Array.isArray(filter.value) && filter.value.every(isBlankFilterValue));
 
-export const nonEmptyFilters = (filters: MRT_ColumnFiltersState) => filters.filter((filter) => !isEmptyFilter(filter));
+export const nonEmptyFilters = (filters: ColumnFiltersState) => filters.filter((filter) => !isEmptyFilter(filter));
 
 const toComparableFilterValue = (value: unknown) => {
   if (dayjs.isDayjs(value)) {
@@ -60,7 +56,7 @@ const toComparableFilterValue = (value: unknown) => {
   return value ?? '';
 };
 
-const comparableFilters = (filters: MRT_ColumnFiltersState) =>
+const comparableFilters = (filters: ColumnFiltersState) =>
   nonEmptyFilters(filters).map((filter) => ({
     ...filter,
     value: Array.isArray(filter.value)
@@ -68,12 +64,12 @@ const comparableFilters = (filters: MRT_ColumnFiltersState) =>
       : toComparableFilterValue(filter.value),
   }));
 
-const normalizePinning = (pinning: MRT_ColumnPinningState) => ({
+const normalizePinning = (pinning: EditableTableColumnPinning) => ({
   left: (pinning.left ?? []).filter(isDataColumnId),
   right: (pinning.right ?? []).filter(isDataColumnId),
 });
 
-export const isTableModified = <TData extends MRT_RowData>(
+export const isTableModified = <TData extends object>(
   table: EditableTableInstance<TData>,
   viewSettings: Partial<TableSettings>,
   defaults: TableSettings
@@ -89,7 +85,7 @@ export const isTableModified = <TData extends MRT_RowData>(
   const unpinnedVisibleColumnIds = columns
     .filter((column) => column.isVisible && !column.pinned)
     .map((column) => column.id);
-  const orderColumns = (order: MRT_ColumnOrderState) => [
+  const orderColumns = (order: ColumnOrderState) => [
     ...order.filter((columnId) => unpinnedVisibleColumnIds.includes(columnId)),
     ...unpinnedVisibleColumnIds.filter((columnId) => !order.includes(columnId)),
   ];

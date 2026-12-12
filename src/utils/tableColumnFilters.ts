@@ -1,5 +1,5 @@
+import { ColumnFiltersState } from '@tanstack/react-table';
 import dayjs from 'dayjs';
-import { MRT_ColumnFiltersState } from 'material-react-table';
 
 const isISODateTimeString = (value: unknown) =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value);
@@ -13,7 +13,7 @@ const normalizeEntry = (entry: unknown) => {
 
 export const normalizeDateFilterBounds =
   (...columnIds: string[]) =>
-  (filters: MRT_ColumnFiltersState): MRT_ColumnFiltersState =>
+  (filters: ColumnFiltersState): ColumnFiltersState =>
     filters.map((filter) =>
       columnIds.includes(filter.id) && Array.isArray(filter.value)
         ? {
@@ -27,7 +27,7 @@ export const normalizeDateFilterBounds =
 
 export const removeEmptyRangeFilters =
   (...columnIds: string[]) =>
-  (filters: MRT_ColumnFiltersState): MRT_ColumnFiltersState =>
+  (filters: ColumnFiltersState): ColumnFiltersState =>
     filters.filter(
       ({ id, value }) =>
         !columnIds.includes(id) ||
@@ -43,9 +43,9 @@ export const removeEmptyRangeFilters =
  * [undefined, undefined] reloads as [null, null].
  */
 const normalizePersistedColumnFilters = (
-  filters: MRT_ColumnFiltersState,
+  filters: ColumnFiltersState,
   multiSelectColumnIds: Set<string> = new Set()
-): MRT_ColumnFiltersState =>
+): ColumnFiltersState =>
   filters.map((filter) => {
     if (Array.isArray(filter.value)) {
       return { ...filter, value: (filter.value as unknown[]).map(normalizeEntry) };

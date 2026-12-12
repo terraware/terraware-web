@@ -1,5 +1,6 @@
 import React, { ReactNode, useEffect } from 'react';
 
+import { RankingInfo, rankItem, rankings } from '@tanstack/match-sorter-utils';
 import {
   EditableTableInstance,
   EditableTableOptions,
@@ -11,13 +12,12 @@ import {
   EditableTable as WebEditableTable,
   EditableTableProps as WebEditableTableProps,
 } from '@terraware/web-components';
-import { MRT_FilterFns, MRT_RowData } from 'material-react-table';
 
 import TableToolbarActions from './table/TableToolbarActions';
 
-type ToolbarContext<TData extends MRT_RowData> = { table: EditableTableInstance<TData> };
+type ToolbarContext<TData extends object> = { table: EditableTableInstance<TData> };
 
-const RestoreValidPage = <TData extends MRT_RowData>({
+const RestoreValidPage = <TData extends object>({
   table,
   isLoading,
 }: ToolbarContext<TData> & { isLoading: boolean }) => {
@@ -36,19 +36,19 @@ const RestoreValidPage = <TData extends MRT_RowData>({
 export const globalFilterFn = (
   row: { getValue: (columnId: string) => unknown },
   columnId: string,
-  value: Parameters<typeof MRT_FilterFns.fuzzy>[2],
-  addMeta?: Parameters<typeof MRT_FilterFns.fuzzy>[3]
+  value: string,
+  addMeta?: (ranking: RankingInfo) => void
 ) => {
   const cellValue = row.getValue(columnId);
   if (cellValue === null || cellValue === undefined) {
     return false;
   }
-  return MRT_FilterFns.fuzzy(row as unknown as Parameters<typeof MRT_FilterFns.fuzzy>[0], columnId, value, (meta) =>
-    addMeta?.(meta)
-  );
+  const ranking = rankItem(cellValue, value, { threshold: rankings.MATCHES });
+  addMeta?.(ranking);
+  return ranking.passed;
 };
 
-type TableOptions<TData extends MRT_RowData> = Omit<EditableTableOptions<TData>, 'state' | 'enableRowSelection'> &
+type TableOptions<TData extends object> = Omit<EditableTableOptions<TData>, 'state' | 'enableRowSelection'> &
   Pick<
     WebEditableTableProps<TData>,
     | 'onShowColumnFiltersChange'
@@ -72,7 +72,7 @@ type TableOptions<TData extends MRT_RowData> = Omit<EditableTableOptions<TData>,
     localization?: { noRecordsToDisplay?: ReactNode };
   };
 
-export type EditableTableProps<TData extends MRT_RowData> = Omit<
+export type EditableTableProps<TData extends object> = Omit<
   WebEditableTableProps<TData>,
   'tableOptions' | 'renderToolbarInternalActions'
 > & {
@@ -80,7 +80,7 @@ export type EditableTableProps<TData extends MRT_RowData> = Omit<
   renderToolbarInternalActions?: (context: ToolbarContext<TData>) => ReactNode;
 };
 
-export const EditableTableToolbar = <TData extends MRT_RowData>({
+export const EditableTableToolbar = <TData extends object>({
   table,
   children,
   leadingActions,
@@ -109,7 +109,7 @@ export const EditableTableToolbar = <TData extends MRT_RowData>({
   </TableToolbarActions>
 );
 
-const EditableTable = <TData extends MRT_RowData>(props: EditableTableProps<TData>) => {
+const EditableTable = <TData extends object>(props: EditableTableProps<TData>) => {
   const { renderToolbarInternalActions, renderTopToolbarCustomActions, tableOptions } = props;
   const {
     state,
