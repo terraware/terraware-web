@@ -11,6 +11,13 @@ fact that the problem is fixed in the later PR.
 
 We will use that to help decide when it's safe to partially merge a stack.
 
+## PR size
+
+If the PR changes more than 350 lines, not counting `yarn.lock`, generated
+API code and translated string files, and its description doesn't say why it
+can't be split, post one comment pointing to the PR size rule in AGENTS.md
+and suggesting a split. Don't flag a PR whose description explains the size.
+
 ## Wait for Codex
 
 We also use Codex to review PRs, and it's annoying when multiple review tools
