@@ -18,6 +18,7 @@ import { useLocalization, useOrganization } from 'src/providers/hooks';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
 import useBiomassStatsColumns, {
   BIOMASS_STATS_COLUMN_IDS,
+  BIOMASS_STATS_HIDDEN_BY_DEFAULT,
   BiomassStatsFields,
 } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import {
@@ -73,6 +74,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     columnFilters,
     columnOrder,
     columnVisibility,
+    defaultViewSettings,
     density,
     onDensityChange,
     setColumnFilters,
@@ -82,7 +84,11 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     setShowGlobalFilter,
     showColumnFilters,
     showGlobalFilter,
-  } = useTableState(tableDefinition, { persistFilters: true, normalizeColumnFilters });
+  } = useTableState(tableDefinition, {
+    persistFilters: true,
+    normalizeColumnFilters,
+    defaultColumnVisibility: isBiomass ? BIOMASS_STATS_HIDDEN_BY_DEFAULT : {},
+  });
 
   const { data: observationResultsResponse, isLoading } = useGetOneObservationResults({ observationId });
   const [getPlantingSite, plantingSiteResponse] = useLazyGetPlantingSiteQuery();
@@ -266,7 +272,12 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
         />
       )}
       renderTopToolbarCustomActions={({ table }) => (
-        <CurrentView organizationId={selectedOrganization?.id} table={table} tableDefinition={tableDefinition} />
+        <CurrentView
+          defaultSettings={defaultViewSettings}
+          organizationId={selectedOrganization?.id}
+          table={table}
+          tableDefinition={tableDefinition}
+        />
       )}
       enableColumnActions={true}
       enableHiding={true}

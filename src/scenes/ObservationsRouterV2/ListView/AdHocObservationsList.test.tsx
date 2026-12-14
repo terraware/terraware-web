@@ -11,8 +11,10 @@ import {
   ObservationMonitoringPlotResultsPayload,
   ObservationResultsPayload,
 } from 'src/queries/generated/observations';
+import { BIOMASS_STATS_COLUMN_IDS } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import strings from 'src/strings';
 import { buildPlantingSite, buildUser, mockGet, mockPost, renderWithProviders } from 'src/test-utils';
+import { TABLES } from 'src/types/Tables';
 
 import ObservationFiltersProvider from '../ObservationFiltersProvider';
 import AdHocObservationsList from './AdHocObservationsList';
@@ -151,6 +153,13 @@ const cellUnder = (table: HTMLElement, rowName: RegExp, header: string): string 
   return cells[index].textContent ?? '';
 };
 
+const showBiomassColumns = () => {
+  localStorage.setItem(
+    `${TABLES.adHocObservations.storageKey}-columnVisibility`,
+    JSON.stringify(Object.fromEntries(BIOMASS_STATS_COLUMN_IDS.map((id) => [id, true])))
+  );
+};
+
 beforeEach(() => {
   trackEvent.mockClear();
 });
@@ -161,7 +170,15 @@ describe('AdHocObservationsList', () => {
     sessionStorage.clear();
   });
 
+  it('hides calculated columns by default', async () => {
+    renderList([buildBiomassObservation({ numTrees: 42 })]);
+    await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
+    const table = await screen.findByRole('table');
+    expect(headerLabels(table)).toEqual(expect.not.arrayContaining(biomassHeaders()));
+  });
+
   it('shows the biomass calculations an ad-hoc plot reports', async () => {
+    showBiomassColumns();
     renderList([
       buildBiomassObservation({
         numTrees: 42,
@@ -318,6 +335,7 @@ describe('AdHocObservationsList', () => {
   });
 
   it('leaves the biomass cells blank for a plant monitoring observation', async () => {
+    showBiomassColumns();
     renderList([buildPlantMonitoringObservation()]);
 
     const table = await screen.findByRole('table');
