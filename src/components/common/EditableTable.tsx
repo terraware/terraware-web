@@ -1,26 +1,27 @@
 import React, { ReactNode, useEffect } from 'react';
 
+import { rankItem, rankings } from '@tanstack/match-sorter-utils';
 import {
+  EditableTableGlobalFilterFn,
   EditableTableInstance,
   EditableTableOptions,
+  EditableTableRowData,
   EditableTableShowHideColumnsButton,
   EditableTableToggleDensePaddingButton,
   EditableTableToggleFiltersButton,
   EditableTableToggleFullScreenButton,
   EditableTableToggleGlobalFilterButton,
+  EditableTableToolbarContext,
   EditableTable as WebEditableTable,
   EditableTableProps as WebEditableTableProps,
 } from '@terraware/web-components';
-import { MRT_FilterFns, MRT_RowData } from 'material-react-table';
 
 import TableToolbarActions from './table/TableToolbarActions';
 
-type ToolbarContext<TData extends MRT_RowData> = { table: EditableTableInstance<TData> };
-
-const RestoreValidPage = <TData extends MRT_RowData>({
+const RestoreValidPage = <TData extends EditableTableRowData>({
   table,
   isLoading,
-}: ToolbarContext<TData> & { isLoading: boolean }) => {
+}: EditableTableToolbarContext<TData> & { isLoading: boolean }) => {
   const pageIndex = table.store.state.pagination.pageIndex;
   const lastPageIndex = Math.max(0, table.getPageCount() - 1);
 
@@ -33,22 +34,22 @@ const RestoreValidPage = <TData extends MRT_RowData>({
   return null;
 };
 
-export const globalFilterFn = (
-  row: { getValue: (columnId: string) => unknown },
-  columnId: string,
-  value: Parameters<typeof MRT_FilterFns.fuzzy>[2],
-  addMeta?: Parameters<typeof MRT_FilterFns.fuzzy>[3]
+export const globalFilterFn = <TData extends EditableTableRowData>(
+  ...[row, columnId, value, addMeta]: Parameters<EditableTableGlobalFilterFn<TData>>
 ) => {
   const cellValue = row.getValue(columnId);
   if (cellValue === null || cellValue === undefined) {
     return false;
   }
-  return MRT_FilterFns.fuzzy(row as unknown as Parameters<typeof MRT_FilterFns.fuzzy>[0], columnId, value, (meta) =>
-    addMeta?.(meta)
-  );
+  const ranking = rankItem(cellValue, value, { threshold: rankings.MATCHES });
+  addMeta?.(ranking);
+  return ranking.passed;
 };
 
-type TableOptions<TData extends MRT_RowData> = Omit<EditableTableOptions<TData>, 'state' | 'enableRowSelection'> &
+type TableOptions<TData extends EditableTableRowData> = Omit<
+  EditableTableOptions<TData>,
+  'state' | 'enableRowSelection'
+> &
   Pick<
     WebEditableTableProps<TData>,
     | 'onShowColumnFiltersChange'
@@ -72,15 +73,15 @@ type TableOptions<TData extends MRT_RowData> = Omit<EditableTableOptions<TData>,
     localization?: { noRecordsToDisplay?: ReactNode };
   };
 
-export type EditableTableProps<TData extends MRT_RowData> = Omit<
+export type EditableTableProps<TData extends EditableTableRowData> = Omit<
   WebEditableTableProps<TData>,
   'tableOptions' | 'renderToolbarInternalActions'
 > & {
   tableOptions?: TableOptions<TData>;
-  renderToolbarInternalActions?: (context: ToolbarContext<TData>) => ReactNode;
+  renderToolbarInternalActions?: (context: EditableTableToolbarContext<TData>) => ReactNode;
 };
 
-export const EditableTableToolbar = <TData extends MRT_RowData>({
+export const EditableTableToolbar = <TData extends EditableTableRowData>({
   table,
   children,
   leadingActions,
@@ -89,7 +90,7 @@ export const EditableTableToolbar = <TData extends MRT_RowData>({
   showColumnsButton,
   showDensityButton,
   showFullScreenButton,
-}: ToolbarContext<TData> & {
+}: EditableTableToolbarContext<TData> & {
   children?: ReactNode;
   leadingActions?: ReactNode;
   showGlobalFilterButton?: boolean;
@@ -109,7 +110,7 @@ export const EditableTableToolbar = <TData extends MRT_RowData>({
   </TableToolbarActions>
 );
 
-const EditableTable = <TData extends MRT_RowData>(props: EditableTableProps<TData>) => {
+const EditableTable = <TData extends EditableTableRowData>(props: EditableTableProps<TData>) => {
   const { renderToolbarInternalActions, renderTopToolbarCustomActions, tableOptions } = props;
   const {
     state,
