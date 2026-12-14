@@ -286,6 +286,26 @@ describe('SpeciesDetailView', () => {
       expect(currentPath()).toBe(`/species/${SPECIES_ID}`);
     });
 
+    it('keeps edits available to retry when saving fails', async () => {
+      mockError('put', `${SPECIES_URL}/:speciesId`);
+      const { user, store, wasReloaded } = renderDetailView({ organization: buildOrganization({ role: 'Manager' }) });
+
+      await waitForSpecies();
+      await enterEditMode(user);
+      await user.type(familyInput(), 'Malvaceae');
+      await user.click(saveButton());
+
+      await waitFor(() =>
+        expect(store.getState().snackbar.snackbars.toast).toMatchObject({
+          priority: 'critical',
+          msg: strings.GENERIC_ERROR,
+        })
+      );
+      expect(familyInput()).toHaveValue('Malvaceae');
+      expect(saveButton()).toBeEnabled();
+      expect(wasReloaded()).toBe(false);
+    });
+
     it('sends the update and returns to the read view on save', async () => {
       const updates = captureRequests('put', `${SPECIES_URL}/:speciesId`);
 
