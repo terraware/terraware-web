@@ -9,8 +9,8 @@ import { mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import AddIndicatorModal from './AddIndicatorModal';
 
-const renderModal = (onClose = () => undefined) =>
-  renderWithProviders(<AddIndicatorModal onClose={onClose} />, {
+const renderModal = (onClose = () => undefined, hidePartnerFields = false) =>
+  renderWithProviders(<AddIndicatorModal hidePartnerFields={hidePartnerFields} onClose={onClose} />, {
     route: '/accelerator/projects/7/reports',
     path: '/accelerator/projects/:projectId/*',
   });
@@ -90,16 +90,27 @@ it.each([
     })
   );
 
-  const { user } = renderModal();
+  const { user } = renderModal(undefined, true);
   if (kind === 'common') {
     await user.click(screen.getByRole('radio', { name: new RegExp(strings.COMMON) }));
   }
+  for (const label of [strings.CATEGORY, strings.INDICATOR_LEVEL, strings.FREQUENCY_OF_REPORTING]) {
+    expect(screen.queryByText(label, { exact: false })).not.toBeInTheDocument();
+  }
+  expect(
+    screen.queryByRole('checkbox', { name: new RegExp(strings.PUBLISH_TO_FUNDER_PORTAL) })
+  ).not.toBeInTheDocument();
   await user.type(document.querySelector('#name input') as HTMLInputElement, 'Community approval score');
   await user.click(screen.getByRole('button', { name: strings.ADD_INDICATOR }));
 
   await waitFor(() => expect(requests).toHaveLength(1));
   const { indicator } = (await requests[0].json()) as { indicator: Record<string, unknown> };
   expect(indicator.name).toBe('Community approval score');
+  expect(indicator).toMatchObject({ category: 'Biodiversity', level: 'Goal' });
+  expect(indicator).not.toHaveProperty('frequency');
+  if (kind === 'project') {
+    expect(indicator.isPublishable).toBe(false);
+  }
   expect(indicator.unit).toBeUndefined();
   expect(indicator).not.toHaveProperty('refId');
 });

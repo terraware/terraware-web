@@ -27,11 +27,15 @@ const seededIndicator: ExistingProjectIndicatorPayload = {
   projectId: PROJECT_ID,
 };
 
-const renderModal = (projectIndicator = seededIndicator) => {
+const renderModal = (projectIndicator = seededIndicator, hidePartnerFields = false) => {
   mockGet('/build-version.txt');
   mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, organizationId: 12 } });
   return renderWithProviders(
-    <EditProjectIndicatorModal projectIndicator={projectIndicator} onClose={() => undefined} />,
+    <EditProjectIndicatorModal
+      hidePartnerFields={hidePartnerFields}
+      projectIndicator={projectIndicator}
+      onClose={() => undefined}
+    />,
     {
       route: `/accelerator/projects/${PROJECT_ID}/reports`,
       path: '/accelerator/projects/:projectId/*',
@@ -92,12 +96,27 @@ it('keeps decimals and funder publishing as they were after clicking their info 
 
 it('still turns an indicator off when its label is clicked', async () => {
   const requests = captureRequests('put', SAVE_PATH);
-  const { user } = renderModal();
+  const { user } = renderModal({ ...seededIndicator, isPublishable: true, frequency: 'Quarterly' }, true);
+
+  for (const label of [
+    strings.CATEGORY,
+    strings.INDICATOR_LEVEL,
+    strings.FREQUENCY_OF_REPORTING,
+    strings.PUBLISH_TO_FUNDER_PORTAL,
+  ]) {
+    expect(screen.queryByText(label, { exact: false })).not.toBeInTheDocument();
+  }
 
   await user.click(screen.getByText(strings.ACTIVE));
   expect(checkboxFor(strings.ACTIVE)).not.toBeChecked();
 
   await user.click(screen.getByRole('button', { name: strings.SAVE }));
   await waitFor(() => expect(requests).toHaveLength(1));
-  expect(await savedIndicator(requests[0])).toMatchObject({ active: false });
+  expect(await savedIndicator(requests[0])).toMatchObject({
+    active: false,
+    category: 'Climate',
+    frequency: 'Quarterly',
+    isPublishable: true,
+    level: 'Outcome',
+  });
 });

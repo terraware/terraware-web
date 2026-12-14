@@ -69,18 +69,12 @@ export const RequestedSpeciesTable = ({
   const { format } = useNumberFormatter();
 
   const headerCell: SxProps<Theme> = {
-    position: 'sticky',
-    top: 0,
-    zIndex: 1,
     backgroundColor: theme.palette.TwClrBg,
     borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
     padding: theme.spacing(1),
   };
 
   const totalCell: SxProps<Theme> = {
-    position: 'sticky',
-    bottom: 0,
-    zIndex: 1,
     backgroundColor: theme.palette.TwClrBgSecondary,
     padding: theme.spacing(1.5, 1),
   };
@@ -89,6 +83,8 @@ export const RequestedSpeciesTable = ({
     <Box
       display='grid'
       gridTemplateColumns={requestedSpeciesColumns}
+      gridTemplateRows={species.length ? 'auto minmax(64px, auto) auto' : 'auto 0 auto'}
+      minHeight={species.length ? '160px' : 0}
       marginLeft={theme.spacing(-1)}
       marginRight={theme.spacing(-1)}
     >
@@ -107,13 +103,20 @@ export const RequestedSpeciesTable = ({
         </Typography>
       </Row>
 
-      {species.map((speciesDetail) => (
-        <SpeciesRow
-          key={speciesDetail.speciesId}
-          species={speciesDetail}
-          showRemaining={remainingPlants !== undefined}
-        />
-      ))}
+      <Box
+        display='grid'
+        gridColumn='1 / -1'
+        gridTemplateColumns='subgrid'
+        sx={{ overflowY: 'auto', overflowX: 'hidden' }}
+      >
+        {species.map((speciesDetail) => (
+          <SpeciesRow
+            key={speciesDetail.speciesId}
+            species={speciesDetail}
+            showRemaining={remainingPlants !== undefined}
+          />
+        ))}
+      </Box>
 
       <Row>
         <Typography fontSize='16px' fontWeight={600} sx={totalCell}>
@@ -161,7 +164,7 @@ const SpeciesRow = ({
 
   return (
     <Row>
-      <Typography fontSize='16px' fontStyle='italic' sx={cell}>
+      <Typography fontSize='16px' fontStyle='italic' sx={{ ...cell, minWidth: 0, overflowWrap: 'anywhere' }}>
         {species.scientificName}
       </Typography>
       <Typography fontSize='16px' whiteSpace='nowrap' sx={{ ...cell, justifyContent: 'flex-end' }}>

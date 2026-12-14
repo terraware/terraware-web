@@ -144,3 +144,7 @@ export const hasPendingResults = (results: ObservationResultsPayload | undefined
           (substratum) => substratum.pending || substratum.monitoringPlots.some((plot) => plot.pending)
         )
     ));
+
+/** A stem of a multi-stem tree. Older servers call this growth form "Trunk" rather than "Stem". */
+export const isStemGrowthForm = (treeGrowthForm: string): boolean =>
+  treeGrowthForm === 'Stem' || treeGrowthForm === 'Trunk';

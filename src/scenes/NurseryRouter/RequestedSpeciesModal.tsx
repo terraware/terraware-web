@@ -42,48 +42,55 @@ const RequestedSpeciesModal = ({
   }, [onClose, open]);
 
   return (
-    <DialogBox
-      onClose={onClose}
-      open={open}
-      title={strings.VIEW_SPECIES_QUANTITIES}
-      size='x-large'
-      scrolled={true}
-      skrim={true}
-      middleButtons={[
-        <Button
-          key='close-requested-species'
-          id='closeRequestedSpecies'
-          label={strings.CLOSE}
-          priority='secondary'
-          type='passive'
-          onClick={onClose}
-          size='medium'
-        />,
-        <Button
-          key='withdraw-requested-species'
-          id='withdrawRequestedSpecies'
-          label={strings.WITHDRAW}
-          onClick={onWithdrawClick}
-          size='medium'
-        />,
-      ]}
+    <Box
+      sx={{
+        '& .dialog-box--body': { display: 'flex', flexDirection: 'column', minHeight: 0 },
+        '& .dialog-box--boundary': { display: 'flex', flexDirection: 'column', minHeight: '200px' },
+      }}
     >
-      <Box textAlign='left'>
-        <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
-          {subtitle}
-        </Typography>
+      <DialogBox
+        onClose={onClose}
+        open={open}
+        title={strings.VIEW_SPECIES_QUANTITIES}
+        size='x-large'
+        scrolled={true}
+        skrim={true}
+        middleButtons={[
+          <Button
+            key='close-requested-species'
+            id='closeRequestedSpecies'
+            label={strings.CLOSE}
+            priority='secondary'
+            type='passive'
+            onClick={onClose}
+            size='medium'
+          />,
+          <Button
+            key='withdraw-requested-species'
+            id='withdrawRequestedSpecies'
+            label={strings.WITHDRAW}
+            onClick={onWithdrawClick}
+            size='medium'
+          />,
+        ]}
+      >
+        <Box textAlign='left' display='flex' flexDirection='column' minHeight={0}>
+          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+            {subtitle}
+          </Typography>
 
-        <Box marginTop={theme.spacing(2)}>
-          <RequestedSpeciesTable
-            species={species}
-            requestedPlants={request.requestedPlants}
-            withdrawnPlants={request.withdrawnPlants}
-            remainingPlants={remainingPlants}
-            status={request.status}
-          />
+          <Box marginTop={theme.spacing(2)} display='flex' flexDirection='column' minHeight={0}>
+            <RequestedSpeciesTable
+              species={species}
+              requestedPlants={request.requestedPlants}
+              withdrawnPlants={request.withdrawnPlants}
+              remainingPlants={remainingPlants}
+              status={request.status}
+            />
+          </Box>
         </Box>
-      </Box>
-    </DialogBox>
+      </DialogBox>
+    </Box>
   );
 };
 

@@ -114,8 +114,8 @@ const expectDefaultSort = async (page: Page) =>
   expect(page.getByRole('columnheader', { name: 'Species' })).toHaveAttribute('aria-sort', 'ascending');
 
 const toggleColumn = async (page: Page, name: string) => {
-  await page.getByLabel('Show/Hide columns').click();
-  await page.getByRole('menu').getByText(name, exactOptions).click();
+  await page.getByRole('button', { name: 'Columns', exact: true }).click();
+  await page.getByRole('menu').getByRole('switch', { name, exact: true }).click();
   await page.keyboard.press('Escape');
 };
 
@@ -290,8 +290,9 @@ test.describe('SavedTableViewsTests', () => {
 
     await hideCommonNameColumn(page);
     await sortBySpecies(page);
-    await page.getByRole('columnheader', { name: 'Species' }).getByText('Species', exactOptions).click();
-    await expect(page.getByRole('columnheader', { name: 'Species' })).toHaveAttribute('aria-sort', 'none');
+    await page.getByRole('button', { name: 'Column actions: Species', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Clear sorting', exact: true }).click();
+    await expect(page.getByRole('columnheader', { name: 'Species' })).not.toHaveAttribute('aria-sort', /.+/);
 
     await saveCurrentView(page, viewName, [NO_FILTERS, 'Columns: Species, Project, Total Seeds']);
     await expectCurrentView(page, viewName);

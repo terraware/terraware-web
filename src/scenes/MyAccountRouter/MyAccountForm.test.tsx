@@ -4,7 +4,15 @@ import { screen, waitFor } from '@testing-library/react';
 
 import MyAccountForm from 'src/scenes/MyAccountRouter/MyAccountForm';
 import strings from 'src/strings';
-import { buildFunderUser, buildUser, captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
+import {
+  buildFunderUser,
+  buildUser,
+  captureRequests,
+  mockError,
+  mockGet,
+  mockPut,
+  renderWithProviders,
+} from 'src/test-utils';
 
 const EMAIL_SETTINGS_URL = '/api/v1/users/me/emailNotifications';
 const ME_URL = '/api/v1/users/me';
@@ -221,5 +229,44 @@ describe('MyAccountForm email notification settings', () => {
     expect(settingSwitch(strings.EMAIL_NOTIFICATIONS)).toBeChecked();
     expect(screen.getByRole('button', { name: strings.SAVE })).toBeDisabled();
     expect(emailRequests).toHaveLength(0);
+  });
+});
+
+describe('MyAccountForm save errors', () => {
+  it('reports a profile save failure and does not send changed email settings', async () => {
+    mockEmailSettings(ALL_CATEGORIES);
+    mockProfileSaveSideEffects();
+    mockError('put', ME_URL);
+    const emailRequests = captureRequests('put', EMAIL_SETTINGS_URL);
+    const { user, store } = renderForm(true);
+
+    await user.click(await findMasterSwitch());
+    await user.click(screen.getByRole('button', { name: strings.SAVE }));
+
+    await waitFor(() =>
+      expect(store.getState().snackbar.snackbars.toast).toMatchObject({
+        priority: 'critical',
+        msg: strings.GENERIC_ERROR,
+      })
+    );
+    expect(emailRequests).toHaveLength(0);
+  });
+
+  it('reports failure when notification settings cannot be saved', async () => {
+    mockEmailSettings(ALL_CATEGORIES);
+    mockProfileSaveSideEffects();
+    mockPut(ME_URL);
+    mockError('put', EMAIL_SETTINGS_URL);
+    const { user, store } = renderForm(true);
+
+    await user.click(await findMasterSwitch());
+    await user.click(screen.getByRole('button', { name: strings.SAVE }));
+
+    await waitFor(() =>
+      expect(store.getState().snackbar.snackbars.toast).toMatchObject({
+        priority: 'critical',
+        msg: strings.GENERIC_ERROR,
+      })
+    );
   });
 });

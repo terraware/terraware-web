@@ -1,10 +1,8 @@
 import React from 'react';
 
 import { rstest } from '@rstest/core';
+import { getStrings } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
-import { MRT_Localization_EN } from 'material-react-table/locales/en';
-import { MRT_Localization_ES } from 'material-react-table/locales/es';
-import { MRT_Localization_FR } from 'material-react-table/locales/fr';
 
 import { LocalizationContext } from 'src/providers/contexts';
 import { useLocalization } from 'src/providers/hooks';
@@ -13,13 +11,6 @@ import { buildSpecies, buildUser, mockGet, renderWithProviders } from 'src/test-
 import { setTestLocale } from 'src/test-utils/setupStrings';
 
 import SpeciesListView from './SpeciesListView';
-
-const tableLocalization = () =>
-  strings.getLanguage() === 'es'
-    ? MRT_Localization_ES
-    : strings.getLanguage() === 'fr'
-      ? MRT_Localization_FR
-      : MRT_Localization_EN;
 
 const LocalizedSpeciesList = ({ locale }: { locale: string }) => {
   const localization = useLocalization();
@@ -107,7 +98,7 @@ describe('SpeciesListView localization', () => {
     });
     await screen.findByRole('link', { name: 'Acacia koa' });
 
-    await user.click(screen.getByRole('button', { name: tableLocalization().showHideFilters }));
+    await user.click(screen.getByRole('button', { name: getStrings().TABLE_TOGGLE_FILTERS }));
     await user.click(screen.getByRole('combobox', { name: new RegExp(strings[columnKey]) }));
     await user.click(await screen.findByRole('option', { name: strings[valueKey] }));
     await user.keyboard('{Escape}');
@@ -167,7 +158,7 @@ describe('SpeciesListView localization', () => {
   ] as const)('keeps a selected %s filter when switching languages', async (columnKey, valueKey) => {
     const { user, rerender } = renderWithProviders(<LocalizedSpeciesList locale='en' />);
     await screen.findByRole('link', { name: 'Acacia koa' });
-    await user.click(screen.getByRole('button', { name: tableLocalization().showHideFilters }));
+    await user.click(screen.getByRole('button', { name: getStrings().TABLE_TOGGLE_FILTERS }));
     await user.click(screen.getByRole('combobox', { name: new RegExp(strings[columnKey]) }));
     await user.click(await screen.findByRole('option', { name: strings[valueKey] }));
     await user.keyboard('{Escape}');
@@ -196,7 +187,7 @@ describe('SpeciesListView localization', () => {
       localization: { activeLocale: 'es', selectedLocale: 'es' },
     });
     await screen.findByRole('link', { name: 'Acacia koa' });
-    await user.click(screen.getByRole('button', { name: tableLocalization().showHideFilters }));
+    await user.click(screen.getByRole('button', { name: getStrings().TABLE_TOGGLE_FILTERS }));
     await user.click(screen.getByRole('combobox', { name: new RegExp(strings[columnKey]) }));
     const option = await screen.findByRole('option', { name: strings[valueKey] });
     await user.click(option);
@@ -208,44 +199,40 @@ describe('SpeciesListView localization', () => {
     expect(screen.getByRole('link', { name: 'Unknown species' })).toBeVisible();
   });
 
-  it.each([false, true])(
-    'restores valid filters from a saved view and discards invalid ones (V2: %s)',
-    async (flag) => {
-      mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2: flag } });
-      const view = {
-        id: 42,
-        name: 'Trees in mangroves',
-        baseView: 'default',
-        tableName: 'species',
-        settings: {
-          columnFilters: [
-            { id: 'growthForms', value: ['Tree'] },
-            { id: 'seedStorageBehavior', value: 'Orthodox' },
-            { id: 'ecosystemTypes', value: ['Mangroves'] },
-            { id: 'conservationCategory', value: 'En danger (EN)' },
-            { id: 'rare', value: 'Sí' },
-          ],
-        },
-      };
-      localStorage.setItem('species-list-table-currentView', JSON.stringify({ savedViewId: '42' }));
-      mockGet('/api/v1/users/me/savedTableViews', { views: [view] });
-      renderWithProviders(<SpeciesListView />, {
-        localization: { activeLocale: 'fr', selectedLocale: 'fr' },
-      });
+  it('restores valid filters from a saved view and discards invalid ones', async () => {
+    const view = {
+      id: 42,
+      name: 'Trees in mangroves',
+      baseView: 'default',
+      tableName: 'species',
+      settings: {
+        columnFilters: [
+          { id: 'growthForms', value: ['Tree'] },
+          { id: 'seedStorageBehavior', value: 'Orthodox' },
+          { id: 'ecosystemTypes', value: ['Mangroves'] },
+          { id: 'conservationCategory', value: 'En danger (EN)' },
+          { id: 'rare', value: 'Sí' },
+        ],
+      },
+    };
+    localStorage.setItem('species-list-table-currentView', JSON.stringify({ savedViewId: '42' }));
+    mockGet('/api/v1/users/me/savedTableViews', { views: [view] });
+    renderWithProviders(<SpeciesListView />, {
+      localization: { activeLocale: 'fr', selectedLocale: 'fr' },
+    });
 
-      await waitFor(() => {
-        expect(screen.getByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) })).toHaveTextContent(view.name);
-        expect(screen.getByRole('link', { name: 'Acacia koa' })).toBeVisible();
-        expect(screen.queryByRole('link', { name: 'Dryopteris filix-mas' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: 'Unknown species' })).not.toBeInTheDocument();
-      });
-      expect(JSON.parse(localStorage.getItem('species-list-table_columnFilters') ?? '[]')).toEqual([
-        { id: 'growthForms', value: ['Tree'] },
-        { id: 'seedStorageBehavior', value: 'Orthodox' },
-        { id: 'ecosystemTypes', value: ['Mangroves'] },
-      ]);
-    }
-  );
+    await waitFor(() => {
+      expect(screen.getByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) })).toHaveTextContent(view.name);
+      expect(screen.getByRole('link', { name: 'Acacia koa' })).toBeVisible();
+      expect(screen.queryByRole('link', { name: 'Dryopteris filix-mas' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Unknown species' })).not.toBeInTheDocument();
+    });
+    expect(JSON.parse(localStorage.getItem('species-list-table_columnFilters') ?? '[]')).toEqual([
+      { id: 'growthForms', value: ['Tree'] },
+      { id: 'seedStorageBehavior', value: 'Orthodox' },
+      { id: 'ecosystemTypes', value: ['Mangroves'] },
+    ]);
+  });
 
   it('keeps missing seed storage behavior after populated values when sorted ascending', async () => {
     const { user } = renderWithProviders(<SpeciesListView />);
@@ -279,8 +266,7 @@ describe('SpeciesListView localization', () => {
     ).toBeVisible();
   });
 
-  it.each([false, true])('exports translated species field values to CSV (V2: %s)', async (flag) => {
-    mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2: flag } });
+  it('exports translated species field values to CSV', async () => {
     const download = rstest.spyOn(URL, 'createObjectURL');
     const click = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     try {

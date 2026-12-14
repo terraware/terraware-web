@@ -65,7 +65,6 @@ const BASELINE_ROW = /April 2026/;
 
 type ListPreferences = {
   baselineSurveyObservations?: boolean;
-  editableTableV2?: boolean;
   scheduledBiomassMonitoringObservations?: boolean;
 };
 
@@ -148,12 +147,10 @@ describe('PlantMonitoringList', () => {
     sessionStorage.clear();
   });
 
-  it.each([false, true])('keeps row actions but no controls in their header with V2: %s', async (editableTableV2) => {
-    renderList({ editableTableV2 });
+  it('keeps row actions but no controls in their header', async () => {
+    renderList({});
 
-    if (editableTableV2) {
-      await screen.findByRole('button', { name: `${getStrings().TABLE_COLUMN_ACTIONS}: ${strings.OBSERVATION}` });
-    }
+    await screen.findByRole('button', { name: `${getStrings().TABLE_COLUMN_ACTIONS}: ${strings.OBSERVATION}` });
     const row = await screen.findByRole('row', { name: PLANT_ROW });
     expect(within(row).getByLabelText(strings.MORE_OPTIONS)).toBeVisible();
     const actionHeader = screen.getByRole('columnheader', { name: '' });
@@ -372,12 +369,11 @@ describe('PlantMonitoringList', () => {
   it.each([
     { observations: [PLANT_OBSERVATION], message: () => strings.NO_OBSERVATIONS_MATCH_FILTERS },
     { observations: [], message: () => strings.NO_ASSIGNED_PLOT_OBSERVATIONS_RECORDED },
-    { observations: [PLANT_OBSERVATION], message: () => strings.NO_OBSERVATIONS_MATCH_FILTERS, v2: true },
   ])(
-    'shows the appropriate empty message for a baseline filter ($observations.length observations, V2: $v2)',
-    async ({ observations, message, v2 }) => {
+    'shows the appropriate empty message for a baseline filter ($observations.length observations)',
+    async ({ observations, message }) => {
       renderList(
-        { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: true, editableTableV2: v2 },
+        { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: true },
         { observationType: 'Baseline Survey', observations }
       );
       expect(await screen.findByText(message())).toBeVisible();

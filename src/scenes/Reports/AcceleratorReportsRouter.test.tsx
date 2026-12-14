@@ -285,17 +285,19 @@ class TestResizeObserver {
 }
 
 it.each([
-  ['Year by Year', true, false],
-  ['End Date', true, true],
-  ['Year by Year', false, true],
-] as const)('prints a revised selection for %s (flag %s)', async (method, enabled, showLifetime) => {
+  ['Year by Year', true, false, false],
+  ['End Date', true, true, true],
+  ['Year by Year', false, true, false],
+] as const)('prints a revised selection for %s (flag %s)', async (method, enabled, showLifetime, nonPartner) => {
   using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
   void resizeObserver;
   rs.mocked(useFeatureEnabled).mockImplementation(
-    (feature) => enabled && feature === 'Year-by-Year Report Target Settings'
+    (feature) =>
+      (enabled && feature === 'Year-by-Year Report Target Settings') ||
+      (nonPartner && feature === 'Non-Partner Reports')
   );
   const otherProject = { ...project, id: 8, name: 'Coastal site' };
-  const projects = [project, otherProject];
+  const projects = [nonPartner ? { ...project, phase: 'Application' as const } : project, otherProject];
   for (const item of projects) {
     const path = `/api/v1/accelerator/projects/${item.id}/reports`;
     mockGet(path, { reports: [] });
@@ -317,9 +319,11 @@ it.each([
         classId: 'Lifetime Cumulative',
         endOfProjectTarget: 200,
         name: 'Restoration',
+        progressNotes: 'Terraformation assessment',
+        projectsComments: 'Project repair update',
         status: 'On-Track',
       }),
-      buildReportIndicator({ id: 2, name: 'Training', status: 'At Risk' }),
+      buildReportIndicator({ id: 2, name: 'Training', projectsComments: 'Project training update', status: 'At Risk' }),
     ],
   });
   mockGet(reportsPath, { reports: [report] });
@@ -355,6 +359,10 @@ it.each([
     expect(first.document.body.textContent).toContain(strings.APPROVED);
     expect(first.document.body.textContent).toContain('1 At Risk');
     expect(first.document.body.textContent).toContain('Restoration');
+    expect(first.document.body.textContent).toContain(strings.PROJECTS_COMMENTS);
+    expect(first.document.body.textContent).toContain('Project repair update');
+    expect(first.document.body.textContent).toContain('Project training update');
+    expect(first.document.body.textContent).not.toContain('Terraformation assessment');
     if (showLifetime) {
       expect(within(first.document.body).getByText(strings.LIFETIME)).toBeTruthy();
       expect(screen.getByText(strings.LIFETIME)).toBeVisible();
@@ -373,6 +381,8 @@ it.each([
     expect(revised.document.body.textContent).not.toContain(achievement);
     expect(revised.document.body.textContent).not.toContain(strings.APPROVED);
     expect(revised.document.body.textContent).toContain('0 At Risk');
+    expect(revised.document.body.textContent).toContain('Project repair update');
+    expect(revised.document.body.textContent).not.toContain('Project training update');
 
     await user.click(screen.getByRole('tab', { name: strings.TARGETS }));
     await user.click(screen.getByDisplayValue(project.name));
@@ -742,6 +752,58 @@ it('completes and reopens a non-partner report without locking its editor', asyn
   expect(screen.getByRole('button', { name: strings.MARK_COMPLETE })).toBeEnabled();
 });
 
+it.each([
+  { projectType: 'non-partner', nonPartner: true },
+  { projectType: 'partner', nonPartner: false },
+])('gates indicator overrides for a $projectType project', async ({ nonPartner }) => {
+  using resizeObserver = rs.stubGlobal('ResizeObserver', TestResizeObserver);
+  void resizeObserver;
+  rs.mocked(useFeatureEnabled).mockImplementation((feature) => feature === 'Non-Partner Reports');
+  const report = buildAcceleratorReport({
+    projectId: project.id,
+    autoCalculatedIndicators: [
+      {
+        category: 'Biodiversity',
+        classId: 'Not Cumulative',
+        indicator: 'Seeds Collected',
+        isPublishable: true,
+        level: 'Output',
+        precision: 0,
+        systemValue: 40,
+        unit: 'Seeds',
+      },
+    ],
+  });
+  const reportPath = `/api/v1/accelerator/reports/${report.id}`;
+  mockGet(reportsPath, { reports: [report] });
+  mockGet(reportPath, { report });
+  const requests = captureRequests('post', reportPath);
+  const { user } = renderReports(`/reports/${report.id}/edit`, [
+    nonPartner ? { ...project, phase: 'Application' } : project,
+  ]);
+
+  await user.click(await screen.findByRole('button', { name: 'Seeds Collected' }));
+  const value = screen.getByRole('spinbutton');
+  expect(value).toBeDisabled();
+  if (!nonPartner) {
+    expect(screen.queryByLabelText(strings.OVERWRITE_TERRAWARE_TRACKING_DATA)).not.toBeInTheDocument();
+    return;
+  }
+
+  await user.click(within(screen.getByLabelText(strings.OVERWRITE_TERRAWARE_TRACKING_DATA)).getByRole('button'));
+  expect(value).toBeEnabled();
+  expect(screen.queryByText(strings.NOTES_TO_FUNDER)).not.toBeInTheDocument();
+  await user.clear(value);
+  await user.type(value, '25');
+  await user.click(screen.getByRole('button', { name: strings.SAVE }));
+  await waitFor(() => expect(requests).toHaveLength(1));
+  expect(await requests[0].json()).toEqual(
+    expect.objectContaining({
+      autoCalculatedIndicators: [{ indicator: 'Seeds Collected', overrideValue: 25 }],
+    })
+  );
+});
+
 it('lets a mixed organization switch from a partner project to a non-partner project', async () => {
   const otherProject = { ...project, id: 8, name: 'Woodland', phase: undefined };
   mockGet('/api/v1/accelerator/projects/8/reports/configs', { configs: [] });
@@ -774,10 +836,15 @@ it.each([
     expect(publishable).toBeDisabled();
     expect(publishable).toBeChecked();
     expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
+    const newName = 'Viable seedlings distributed';
     if (kind === 'project') {
-      expect(dialog.getByText(indicators[kind].name)).toBeVisible();
+      const nameInput = dialog.getByDisplayValue(indicators[kind].name);
+      expect(nameInput).toBeVisible();
+      await user.clear(nameInput);
+      await user.type(nameInput, newName);
+    } else {
+      expect(dialog.queryByDisplayValue(indicators[kind].name)).not.toBeInTheDocument();
     }
-    expect(dialog.queryByDisplayValue(indicators[kind].name)).not.toBeInTheDocument();
     await user.clear(dialog.getByDisplayValue('1.1'));
     await user.click(dialog.getByRole('checkbox', { name: strings.ACTIVE }));
     await user.click(dialog.getByRole('button', { name: strings.SAVE }));
@@ -789,11 +856,15 @@ it.each([
     await waitFor(() =>
       expect(mixpanel.track).toHaveBeenCalledWith(
         MIXPANEL_EVENTS.INDICATOR_UPDATED,
-        expect.objectContaining({ ...analytics, indicator_type: indicatorType, changed_fields: ['active', 'ref_id'] })
+        expect.objectContaining({
+          ...analytics,
+          indicator_type: indicatorType,
+          changed_fields: kind === 'project' ? ['name', 'active', 'ref_id'] : ['active', 'ref_id'],
+        })
       )
     );
     if (kind === 'project') {
-      expect(indicator.name).toBe(indicators.project.name);
+      expect(indicator.name).toBe(newName);
     }
   }
 );

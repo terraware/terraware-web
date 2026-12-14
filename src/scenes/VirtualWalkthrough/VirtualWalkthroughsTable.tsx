@@ -349,7 +349,6 @@ export default function VirtualWalkthroughsTable({
   return (
     <>
       <EditableTable
-        supportsV2
         columns={columns}
         data={mediaFiles}
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
@@ -378,7 +377,6 @@ export default function VirtualWalkthroughsTable({
           <CurrentView organizationId={organizationId} table={table} tableDefinition={TABLE} />
         )}
         tableOptions={{
-          enableGlobalFilterRankedResults: false,
           muiTopToolbarProps: { sx: mobileTopToolbarSx },
           state: { columnFilters, showColumnFilters, showGlobalFilter },
           onColumnFiltersChange: setColumnFilters,

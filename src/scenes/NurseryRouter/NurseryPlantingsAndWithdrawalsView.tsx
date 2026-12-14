@@ -1,15 +1,13 @@
 /**
  * Nursery withdrawals
  */
-import React, { type JSX, useEffect, useMemo, useRef } from 'react';
+import React, { type JSX, useEffect, useMemo } from 'react';
 
-import { Box, Grid, Typography, useTheme } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { Tabs } from '@terraware/web-components';
 
-import PageSnackbar from 'src/components/PageSnackbar';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
+import Page from 'src/components/Page';
 import PlantingSeasonNotificationBanners from 'src/components/common/PlantingSeasonNotificationBanners';
-import TfMain from 'src/components/common/TfMain';
 import { useLocalization, useOrganization } from 'src/providers';
 import { useLazyListPlantingSeasonsQuery } from 'src/queries/generated/plantingSeasons';
 import { useLazyListPlantingDateRequestsQuery } from 'src/queries/search/plantingDateRequests';
@@ -21,7 +19,6 @@ import PlantingDateRequestsTabContent from './PlantingDateRequestsTabContent';
 export default function NurseryPlantingsAndWithdrawalsView(): JSX.Element {
   const { strings } = useLocalization();
   const theme = useTheme();
-  const contentRef = useRef(null);
   const { selectedOrganization } = useOrganization();
   const organizationId = selectedOrganization?.id;
 
@@ -67,35 +64,21 @@ export default function NurseryPlantingsAndWithdrawalsView(): JSX.Element {
   });
 
   return (
-    <TfMain>
-      <Box display='flex' flexDirection='column' flexGrow={1}>
-        <Grid container sx={{ marginTop: 0 }} display='flex' flexDirection='column' flexGrow={1}>
-          <PageHeaderWrapper nextElement={contentRef.current}>
-            <Grid container spacing={3} sx={{ paddingLeft: theme.spacing(3), paddingBottom: theme.spacing(2) }}>
-              <Grid size={8}>
-                <Typography sx={{ marginTop: 0, marginBottom: 0, fontSize: '24px', fontWeight: 600 }}>
-                  {strings.SEEDLINGS_WITHDRAWALS}
-                </Typography>
-              </Grid>
-            </Grid>
-            <PageSnackbar />
-          </PageHeaderWrapper>
-          <Box ref={contentRef} display='flex' flexDirection='column' flexGrow={1} maxWidth='100%'>
-            {hasPlantingSeasons ? (
-              <>
-                <PlantingSeasonNotificationBanners
-                  organizationId={organizationId}
-                  notificationPage='Withdrawals'
-                  marginBottom={theme.spacing(3)}
-                />
-                <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
-              </>
-            ) : (
-              <NurseryWithdrawals />
-            )}
-          </Box>
-        </Grid>
+    <Page title={strings.SEEDLINGS_WITHDRAWALS} contentStyle={{ display: 'contents' }}>
+      <Box display='flex' flexDirection='column' flexGrow={1} maxWidth='100%'>
+        {hasPlantingSeasons ? (
+          <>
+            <PlantingSeasonNotificationBanners
+              organizationId={organizationId}
+              notificationPage='Withdrawals'
+              marginBottom={theme.spacing(3)}
+            />
+            <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
+          </>
+        ) : (
+          <NurseryWithdrawals />
+        )}
       </Box>
-    </TfMain>
+    </Page>
   );
 }

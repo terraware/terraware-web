@@ -196,6 +196,10 @@ test.describe('InventoryPlanningTests', () => {
     await page.keyboard.press('Escape');
 
     await selectFilter(page, 'filter-planting-site', 'Empty Site');
-    await expect(page.getByText('There are no active Planting Seasons for the selected Planting Site.')).toBeVisible();
+    await expect(
+      page.getByText(
+        'No planting seasons with species targets. Add species targets to a season to plan inventory for it.'
+      )
+    ).toBeVisible();
   });
 });

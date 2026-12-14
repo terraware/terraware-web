@@ -213,6 +213,7 @@ type SpeciesTableProps = {
 };
 
 const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element => {
+  const { strings: localizedStrings } = useLocalization();
   const theme = useTheme();
   const [expandedSpeciesIds, setExpandedSpeciesIds] = useState<Set<number>>(new Set());
 
@@ -241,18 +242,34 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
           }}
         >
           <Box />
-          <HeaderCell label={strings.SPECIES} />
-          <HeaderCell label={strings.AVAILABLE_TITLE} tooltip={strings.INVENTORY_PLANNING_AVAILABLE_TOOLTIP} alignEnd />
-          <HeaderCell label={strings.TARGET} tooltip={strings.INVENTORY_PLANNING_TARGET_TOOLTIP} alignEnd />
-          <HeaderCell label={strings.ALLOCATED} tooltip={strings.INVENTORY_PLANNING_ALLOCATED_TOOLTIP} alignEnd />
+          <HeaderCell label={localizedStrings.SPECIES} />
+          <HeaderCell
+            label={localizedStrings.AVAILABLE_TITLE}
+            tooltip={localizedStrings.INVENTORY_PLANNING_AVAILABLE_TOOLTIP}
+            alignEnd
+          />
+          <HeaderCell
+            label={localizedStrings.TARGET}
+            tooltip={localizedStrings.INVENTORY_PLANNING_TARGET_TOOLTIP}
+            alignEnd
+          />
+          <HeaderCell
+            label={localizedStrings.ALLOCATED}
+            tooltip={localizedStrings.INVENTORY_PLANNING_ALLOCATED_TOOLTIP}
+            alignEnd
+          />
           <Box sx={allocatedForTargetCellSx}>
-            <HeaderCell label={strings.ALLOCATED_FOR_TARGET} tooltip={strings.ALLOCATED_FOR_TARGET_TOOLTIP} alignEnd />
+            <HeaderCell
+              label={localizedStrings.ALLOCATED_FOR_TARGET}
+              tooltip={localizedStrings.ALLOCATED_FOR_TARGET_TOOLTIP}
+              alignEnd
+            />
           </Box>
         </Box>
         {rows.length === 0 && (
           <Box padding={theme.spacing(4, 2)} textAlign='center'>
             <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
-              {strings.NO_ACTIVE_PLANTING_SEASONS_FOR_FILTERS}
+              {localizedStrings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS}
             </Typography>
           </Box>
         )}
@@ -449,6 +466,7 @@ const SeasonDetailRow = ({
   activeLocale,
   isFirst,
 }: SeasonDetailRowProps): JSX.Element => {
+  const { strings: localizedStrings } = useLocalization();
   const theme = useTheme();
   const snackbar = useSnackbar();
   const [editing, setEditing] = useState(false);
@@ -460,7 +478,7 @@ const SeasonDetailRow = ({
   const draftIsValid = !Number.isNaN(parsedDraft) && parsedDraft >= 0;
   const exceedsAvailable = draftIsValid && parsedDraft > available;
 
-  const onSave = async (dismissExceedsAvailableError = false) => {
+  const onSave = async (dismissExceedsAvailableWarning = false) => {
     if (!draftIsValid) {
       setDraftValue(season.allocated.toString());
       setEditing(false);
@@ -479,7 +497,7 @@ const SeasonDetailRow = ({
         return;
       }
     }
-    if (!exceedsAvailable || dismissExceedsAvailableError) {
+    if (!exceedsAvailable || dismissExceedsAvailableWarning) {
       setEditing(false);
     }
   };
@@ -532,8 +550,12 @@ const SeasonDetailRow = ({
               min={0}
               autoFocus
               disabled={isSaving}
-              errorText={
-                exceedsAvailable ? strings.formatString(strings.EXCEEDS_AVAILABLE_X, available).toString() : ''
+              warningText={
+                exceedsAvailable
+                  ? localizedStrings
+                      .formatString(localizedStrings.MORE_THAN_X_PLANTS_IN_NURSERIES, available)
+                      .toString()
+                  : ''
               }
             />
           </Box>

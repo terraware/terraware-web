@@ -119,7 +119,7 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
             >
               <Box component='img' src='/assets/calendar.svg' alt='' sx={{ height: 64, width: 64 }} />
               <Typography fontSize='16px' color={theme.palette.TwClrTxtSecondary}>
-                {strings.THERE_ARE_NO_PLANTING_SEASONS}
+                {strings.NO_PLANTING_SEASONS_HAVE_BEEN_CREATED}
               </Typography>
             </Box>
           </Card>

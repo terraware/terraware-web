@@ -1,14 +1,11 @@
-import React, { type JSX, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type JSX, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { Button, Message, Tabs } from '@terraware/web-components';
 
-import PageSnackbar from 'src/components/PageSnackbar';
-import BackToLink from 'src/components/common/BackToLink';
+import Page from 'src/components/Page';
 import OptionsMenu from 'src/components/common/OptionsMenu';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
-import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS } from 'src/constants';
 import { useLocalization } from 'src/providers/hooks';
 import { DeliveryPayload, useLazyGetDeliveryQuery } from 'src/queries/generated/deliveries';
@@ -84,7 +81,6 @@ export default function NurseryWithdrawalsDetailsView({ species }: NurseryWithdr
   const withdrawalSummary = useMemo(() => getNurserySummaryResponse.currentData?.[0], [getNurserySummaryResponse]);
 
   const { isMobile } = useDeviceInfo();
-  const contentRef = useRef(null);
   const { OUTPLANT, NURSERY_TRANSFER } = NurseryWithdrawalPurposes;
 
   const [undoWithdrawalModalOpened, setUndoWithdrawalModalOpened] = useState(false);
@@ -174,62 +170,42 @@ export default function NurseryWithdrawalsDetailsView({ species }: NurseryWithdr
   });
 
   return (
-    <TfMain>
+    <Page
+      title={withdrawal?.withdrawnDate}
+      crumbs={[{ name: strings.WITHDRAWAL_HISTORY, to: `${APP_PATHS.NURSERY_WITHDRAWALS}?tab=withdrawal_history` }]}
+      hierarchicalCrumbs={false}
+      contentStyle={{ display: 'contents' }}
+      rightComponent={
+        !withdrawal?.undoneByWithdrawalId && (
+          <Box>
+            {withdrawal?.purpose === OUTPLANT && hasSubstrata && (
+              <Box sx={{ display: 'inline', paddingLeft: 1 }}>
+                <Button
+                  size='medium'
+                  priority='secondary'
+                  onClick={handleReassign}
+                  label={strings.REASSIGN}
+                  disabled={withdrawalSummary?.hasReassignments}
+                />
+              </Box>
+            )}
+            {withdrawal?.purpose !== NURSERY_TRANSFER && !withdrawal?.undoesWithdrawalId && (
+              <OptionsMenu
+                onOptionItemClick={() => setUndoWithdrawalModalOpened(true)}
+                optionItems={[{ label: strings.UNDO_WITHDRAWAL, value: 'undo' }]}
+              />
+            )}
+          </Box>
+        )
+      }
+    >
       {undoWithdrawalModalOpened && withdrawalSummary && (
         <UndoWithdrawalModal onClose={() => setUndoWithdrawalModalOpened(false)} row={withdrawalSummary} />
       )}
       {reassignModalOpened && delivery && (
         <ReassignSeedlingsModal deliveryId={delivery.id} onClose={() => setReassignModalOpened(false)} />
       )}
-      <PageHeaderWrapper nextElement={contentRef.current} nextElementInitialMargin={-24}>
-        <Box marginBottom={theme.spacing(2)}>
-          <Box>
-            <BackToLink
-              id='back'
-              to={`${APP_PATHS.NURSERY_WITHDRAWALS}?tab=withdrawal_history`}
-              name={strings.WITHDRAWAL_HISTORY}
-              style={{
-                marginLeft: 0,
-                marginTop: theme.spacing(2),
-              }}
-            />
-          </Box>
-          <Box
-            padding={isMobile ? theme.spacing(3, 0, 4, 0) : theme.spacing(3, 3, 3, 3)}
-            display='flex'
-            justifyContent='space-between'
-            alignItems='center'
-          >
-            <Typography color={theme.palette.TwClrTxt} fontSize='24px' lineHeight='32px' fontWeight={600}>
-              {withdrawal?.withdrawnDate}
-            </Typography>
-
-            {!withdrawal?.undoneByWithdrawalId && (
-              <Box>
-                {withdrawal?.purpose === OUTPLANT && hasSubstrata && (
-                  <Box sx={{ display: 'inline', paddingLeft: 1 }}>
-                    <Button
-                      size='medium'
-                      priority='secondary'
-                      onClick={handleReassign}
-                      label={strings.REASSIGN}
-                      disabled={withdrawalSummary?.hasReassignments}
-                    />
-                  </Box>
-                )}
-                {withdrawal?.purpose !== NURSERY_TRANSFER && !withdrawal?.undoesWithdrawalId && (
-                  <OptionsMenu
-                    onOptionItemClick={() => setUndoWithdrawalModalOpened(true)}
-                    optionItems={[{ label: strings.UNDO_WITHDRAWAL, value: 'undo' }]}
-                  />
-                )}
-              </Box>
-            )}
-          </Box>
-          <PageSnackbar />
-        </Box>
-      </PageHeaderWrapper>
-      <div ref={contentRef}>
+      <div>
         {withdrawal?.undoneByWithdrawalId && (
           <Box sx={{ marginTop: 0, marginBottom: 4 }}>
             <Message
@@ -266,6 +242,6 @@ export default function NurseryWithdrawalsDetailsView({ species }: NurseryWithdr
           </Box>
         )}
       </div>
-    </TfMain>
+    </Page>
   );
 }

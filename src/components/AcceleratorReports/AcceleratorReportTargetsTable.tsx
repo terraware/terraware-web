@@ -579,7 +579,6 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
         </Box>
       )}
       <EditableTable
-        supportsV2
         clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
         columns={tableColumns}
         data={allIndicatorRows}
