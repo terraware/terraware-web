@@ -19,6 +19,9 @@ const injectedRtkApi = api.injectEndpoints({
     updateMyself: build.mutation<UpdateMyselfApiResponse, UpdateMyselfApiArg>({
       query: (queryArg) => ({ url: `/api/v1/users/me`, method: 'PUT', body: queryArg }),
     }),
+    getMySecurity: build.query<GetMySecurityApiResponse, GetMySecurityApiArg>({
+      query: () => ({ url: `/api/v1/users/me/security` }),
+    }),
     getUser: build.query<GetUserApiResponse, GetUserApiArg>({
       query: (queryArg) => ({ url: `/api/v1/users/${queryArg}` }),
     }),
@@ -34,6 +37,9 @@ export type GetMyselfApiResponse = /** status 200 OK */ GetUserResponsePayload;
 export type GetMyselfApiArg = void;
 export type UpdateMyselfApiResponse = /** status 200 OK */ SimpleSuccessResponsePayload;
 export type UpdateMyselfApiArg = UpdateUserRequestPayload;
+export type GetMySecurityApiResponse =
+  /** status 200 The requested operation succeeded. */ GetUserSecurityResponsePayload;
+export type GetMySecurityApiArg = void;
 export type GetUserApiResponse = /** status 200 The requested operation succeeded. */ GetUserResponsePayload;
 export type GetUserApiArg = number;
 export type SuccessOrError = 'ok' | 'error';
@@ -81,6 +87,11 @@ export type UpdateUserRequestPayload = {
   /** Time zone name in IANA tz database format */
   timeZone?: string;
 };
+export type GetUserSecurityResponsePayload = {
+  canChangePassword: boolean;
+  reauthenticationRequired: boolean;
+  status: SuccessOrError;
+};
 export const {
   useSearchUsersQuery,
   useLazySearchUsersQuery,
@@ -88,6 +99,8 @@ export const {
   useGetMyselfQuery,
   useLazyGetMyselfQuery,
   useUpdateMyselfMutation,
+  useGetMySecurityQuery,
+  useLazyGetMySecurityQuery,
   useGetUserQuery,
   useLazyGetUserQuery,
 } = injectedRtkApi;
