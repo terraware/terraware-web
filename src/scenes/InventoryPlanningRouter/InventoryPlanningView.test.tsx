@@ -232,7 +232,7 @@ describe('InventoryPlanningView rows and filters', () => {
 
     renderWithProviders(<InventoryPlanningView />);
 
-    expect(await screen.findByText(strings.NO_ACTIVE_PLANTING_SEASONS_FOR_FILTERS)).toBeInTheDocument();
+    expect(await screen.findByText(strings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS)).toBeInTheDocument();
     expect(screen.queryByText(KOA)).not.toBeInTheDocument();
   });
 

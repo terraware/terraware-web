@@ -213,6 +213,7 @@ type SpeciesTableProps = {
 };
 
 const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element => {
+  const { strings: localizedStrings } = useLocalization();
   const theme = useTheme();
   const [expandedSpeciesIds, setExpandedSpeciesIds] = useState<Set<number>>(new Set());
 
@@ -241,18 +242,34 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
           }}
         >
           <Box />
-          <HeaderCell label={strings.SPECIES} />
-          <HeaderCell label={strings.AVAILABLE_TITLE} tooltip={strings.INVENTORY_PLANNING_AVAILABLE_TOOLTIP} alignEnd />
-          <HeaderCell label={strings.TARGET} tooltip={strings.INVENTORY_PLANNING_TARGET_TOOLTIP} alignEnd />
-          <HeaderCell label={strings.ALLOCATED} tooltip={strings.INVENTORY_PLANNING_ALLOCATED_TOOLTIP} alignEnd />
+          <HeaderCell label={localizedStrings.SPECIES} />
+          <HeaderCell
+            label={localizedStrings.AVAILABLE_TITLE}
+            tooltip={localizedStrings.INVENTORY_PLANNING_AVAILABLE_TOOLTIP}
+            alignEnd
+          />
+          <HeaderCell
+            label={localizedStrings.TARGET}
+            tooltip={localizedStrings.INVENTORY_PLANNING_TARGET_TOOLTIP}
+            alignEnd
+          />
+          <HeaderCell
+            label={localizedStrings.ALLOCATED}
+            tooltip={localizedStrings.INVENTORY_PLANNING_ALLOCATED_TOOLTIP}
+            alignEnd
+          />
           <Box sx={allocatedForTargetCellSx}>
-            <HeaderCell label={strings.ALLOCATED_FOR_TARGET} tooltip={strings.ALLOCATED_FOR_TARGET_TOOLTIP} alignEnd />
+            <HeaderCell
+              label={localizedStrings.ALLOCATED_FOR_TARGET}
+              tooltip={localizedStrings.ALLOCATED_FOR_TARGET_TOOLTIP}
+              alignEnd
+            />
           </Box>
         </Box>
         {rows.length === 0 && (
           <Box padding={theme.spacing(4, 2)} textAlign='center'>
             <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
-              {strings.NO_ACTIVE_PLANTING_SEASONS_FOR_FILTERS}
+              {localizedStrings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS}
             </Typography>
           </Box>
         )}
