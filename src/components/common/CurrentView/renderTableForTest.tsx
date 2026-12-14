@@ -1,10 +1,15 @@
 import React from 'react';
 
-import { EditableTable, EditableTableInstance, EditableTableProps } from '@terraware/web-components';
+import {
+  EditableTable,
+  EditableTableInstance,
+  EditableTableProps,
+  EditableTableRowData,
+} from '@terraware/web-components';
 
 import { renderWithProviders } from 'src/test-utils';
 
-export const renderTableForTest = <TData extends object>(
+export const renderTableForTest = <TData extends EditableTableRowData>(
   props: Omit<EditableTableProps<TData>, 'clearAllFiltersLabel'>
 ) => {
   let current!: EditableTableInstance<TData>;
