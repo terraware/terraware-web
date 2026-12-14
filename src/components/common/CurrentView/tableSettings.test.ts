@@ -1,7 +1,8 @@
-import { act, renderHook } from '@testing-library/react';
+import { EditableTableColumn, EditableTableOptions, setColumnPinning } from '@terraware/web-components';
+import { act, screen, within } from '@testing-library/react';
 import dayjs from 'dayjs';
-import { MRT_ColumnDef, MRT_TableOptions, useMaterialReactTable } from 'material-react-table';
 
+import { renderTableForTest } from './renderTableForTest';
 import {
   TableSettings,
   applyTableSettings,
@@ -15,26 +16,21 @@ import {
 
 type Row = { name: string; status: string; count: number; date: string };
 
-const columns: MRT_ColumnDef<Row>[] = [
-  { accessorKey: 'name', header: 'Name' },
-  { accessorKey: 'status', header: 'Status' },
-  { accessorKey: 'count', header: 'Count' },
-  { accessorKey: 'date', header: 'Date' },
+const columns: EditableTableColumn<Row>[] = [
+  { id: 'name', accessorKey: 'name', header: 'Name' },
+  { id: 'status', accessorKey: 'status', header: 'Status' },
+  { id: 'count', accessorKey: 'count', header: 'Count' },
+  { id: 'date', accessorKey: 'date', header: 'Date' },
 ];
 
 const data: Row[] = [{ name: 'Alpha', status: 'Active', count: 1, date: '2024-01-01' }];
 
-const renderTable = (options: Partial<MRT_TableOptions<Row>> = {}) =>
-  renderHook(() =>
-    useMaterialReactTable<Row>({
-      columns,
-      data,
-      enableColumnOrdering: true,
-      enableColumnPinning: true,
-      enableGlobalFilterRankedResults: false,
-      ...options,
-    })
-  ).result;
+const renderTable = ({
+  enableColumnOrdering = true,
+  enableColumnPinning = true,
+  ...tableOptions
+}: EditableTableOptions<Row> & { enableColumnOrdering?: boolean } = {}) =>
+  renderTableForTest({ columns, data, enableColumnOrdering, enableColumnPinning, tableOptions });
 
 const emptySettings: TableSettings = {
   columnFilters: [],
@@ -50,6 +46,7 @@ describe('getTableSettings', () => {
     const result = renderTable({
       initialState: {
         columnFilters: [{ id: 'name', value: 'Alpha' }],
+        columnOrder: ['name', 'status', 'count', 'date'],
         columnVisibility: { status: false },
         globalFilter: 'search',
         sorting: [{ id: 'name', desc: true }],
@@ -64,7 +61,7 @@ describe('getTableSettings', () => {
     expect(settings.globalFilter).toBe('search');
     expect(settings.sorting).toEqual([{ id: 'name', desc: true }]);
     expect(settings.columnPinning.left).toEqual(['name']);
-    expect(settings.columnOrder).toEqual(expect.arrayContaining(['name', 'status', 'count', 'date']));
+    expect(settings.columnOrder).toEqual(['name', 'status', 'count', 'date']);
   });
 
   test('defaults a missing global filter to an empty string', () => {
@@ -156,8 +153,10 @@ describe('applyTableSettings', () => {
       applyTableSettings(result.current, {}, { ...emptySettings, columnOrder: ['date', 'count', 'status', 'name'] })
     );
 
-    expect(getTableSettings(result.current).columnOrder).toEqual(['mrt-row-select', 'date', 'count', 'status', 'name']);
-    expect(result.current.getVisibleLeafColumns()[0].id).toBe('mrt-row-select');
+    expect(getTableSettings(result.current).columnOrder).toEqual(['date', 'count', 'status', 'name']);
+    expect(
+      within(screen.getAllByRole('columnheader')[0]).getByRole('checkbox', { name: 'Select all rows' })
+    ).toBeInTheDocument();
   });
 
   test('moves a misplaced row selection column back to the start', () => {
@@ -167,7 +166,10 @@ describe('applyTableSettings', () => {
       applyTableSettings(result.current, { columnOrder: ['name', 'status', 'mrt-row-select', 'count'] }, emptySettings)
     );
 
-    expect(getTableSettings(result.current).columnOrder).toEqual(['mrt-row-select', 'name', 'status', 'count', 'date']);
+    expect(getTableSettings(result.current).columnOrder).toEqual(['name', 'status', 'count']);
+    expect(
+      within(screen.getAllByRole('columnheader')[0]).getByRole('checkbox', { name: 'Select all rows' })
+    ).toBeInTheDocument();
   });
 
   test('restores date filters that were serialized as ISO strings', () => {
@@ -220,7 +222,7 @@ describe('helpers', () => {
 });
 
 describe('isTableModified', () => {
-  const setup = (options: Partial<MRT_TableOptions<Row>> = {}, overrides?: Partial<TableSettings>) => {
+  const setup = (options: Parameters<typeof renderTable>[0] = {}, overrides?: Partial<TableSettings>) => {
     const result = renderTable(options);
     const defaults = getDefaultTableSettings(result.current, overrides);
     return { result, defaults };
@@ -459,7 +461,7 @@ describe('isTableModified', () => {
     test('is modified when a column is pinned', () => {
       const { result, defaults } = setup();
 
-      act(() => result.current.setColumnPinning({ left: ['name'], right: [] }));
+      act(() => setColumnPinning(result.current, { left: ['name'], right: [] }));
 
       expect(isTableModified(result.current, {}, defaults)).toBe(true);
     });
@@ -467,7 +469,7 @@ describe('isTableModified', () => {
     test('ignores pinned display columns and missing sides', () => {
       const { result, defaults } = setup({ enableRowSelection: true });
 
-      act(() => result.current.setColumnPinning({ left: ['mrt-row-select', 'name'] }));
+      act(() => setColumnPinning(result.current, { left: ['mrt-row-select', 'name'] }));
 
       expect(isTableModified(result.current, { columnPinning: { left: ['name'], right: [] } }, defaults)).toBe(false);
     });
@@ -476,7 +478,7 @@ describe('isTableModified', () => {
       const { result, defaults } = setup();
 
       act(() => {
-        result.current.setColumnPinning({ left: ['date'], right: [] });
+        setColumnPinning(result.current, { left: ['date'], right: [] });
         result.current.setColumnOrder(['date', 'name', 'status', 'count']);
       });
 
