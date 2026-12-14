@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94% </span>
+                <span class="strong">94.33% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>47/50</span>
+                <span class='fraction'>50/53</span>
             </div>
         
             
@@ -426,7 +426,23 @@
 <a name='L361'></a><a href='#L361'>361</a>
 <a name='L362'></a><a href='#L362'>362</a>
 <a name='L363'></a><a href='#L363'>363</a>
-<a name='L364'></a><a href='#L364'>364</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L364'></a><a href='#L364'>364</a>
+<a name='L365'></a><a href='#L365'>365</a>
+<a name='L366'></a><a href='#L366'>366</a>
+<a name='L367'></a><a href='#L367'>367</a>
+<a name='L368'></a><a href='#L368'>368</a>
+<a name='L369'></a><a href='#L369'>369</a>
+<a name='L370'></a><a href='#L370'>370</a>
+<a name='L371'></a><a href='#L371'>371</a>
+<a name='L372'></a><a href='#L372'>372</a>
+<a name='L373'></a><a href='#L373'>373</a>
+<a name='L374'></a><a href='#L374'>374</a>
+<a name='L375'></a><a href='#L375'>375</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -679,6 +695,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -822,11 +844,16 @@ import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldToo
 import { useReportEventContext } from './reportAnalytics';
 &nbsp;
 export interface AddIndicatorModalProps {
+  hidePartnerFields?: boolean;
   onClose: () =&gt; void;
   participantProjectId?: number;
 }
 &nbsp;
-export default function AddIndicatorModal({ onClose, participantProjectId }: AddIndicatorModalProps): JSX.Element {
+export default function AddIndicatorModal({
+  hidePartnerFields,
+  onClose,
+  participantProjectId,
+}: AddIndicatorModalProps): JSX.Element {
   const { strings } = useLocalization();
   const theme = useTheme();
   const snackbar = useSnackbar();
@@ -1058,53 +1085,59 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
                       value={newIndicator.active}
                     /&gt;
                   &lt;/Grid&gt;
-                  &lt;Grid size={8}&gt;
-                    &lt;IndicatorPublishableCheckbox
-                      onChange={onChangeCallback('isPublishable')}
-                      readOnly={isParticipant}
-                      value={newIndicator.isPublishable}
-                    /&gt;
-                  &lt;/Grid&gt;
+                  {!hidePartnerFields &amp;&amp; (
+                    &lt;Grid size={8}&gt;
+                      &lt;IndicatorPublishableCheckbox
+                        onChange={onChangeCallback('isPublishable')}
+                        readOnly={isParticipant}
+                        value={newIndicator.isPublishable}
+                      /&gt;
+                    &lt;/Grid&gt;
+                  )}
                 &lt;/&gt;
               )}
               &lt;Grid size={12}&gt;
                 &lt;Divider /&gt;
               &lt;/Grid&gt;
-              &lt;Grid size={4}&gt;
-                &lt;Dropdown
-                  fullWidth
-                  id='category'
-                  label={strings.CATEGORY}
-                  onChange={onChangeCallback('category')}
-                  options={indicatorComponentOptions()}
-                  required
-                  selectedValue={newIndicator.category}
-                  tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
-                /&gt;
-              &lt;/Grid&gt;
-              &lt;Grid size={4}&gt;
-                &lt;Dropdown
-                  fullWidth
-                  id='level'
-                  label={strings.INDICATOR_LEVEL}
-                  onChange={onChangeCallback('level')}
-                  options={indicatorTypeOptions()}
-                  required
-                  selectedValue={newIndicator.level}
-                  tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
-                /&gt;
-              &lt;/Grid&gt;
-              &lt;Grid size={4}&gt;
-                &lt;Dropdown
-                  fullWidth
-                  id='frequency'
-                  label={strings.FREQUENCY_OF_REPORTING}
-                  onChange={onChangeCallback('frequency')}
-                  options={frequencyOptions()}
-                  selectedValue={newIndicator.frequency}
-                  tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
-                /&gt;
-              &lt;/Grid&gt;
+              {!hidePartnerFields &amp;&amp; (
+                &lt;&gt;
+                  &lt;Grid size={4}&gt;
+                    &lt;Dropdown
+                      fullWidth
+                      id='category'
+                      label={strings.CATEGORY}
+                      onChange={onChangeCallback('category')}
+                      options={indicatorComponentOptions()}
+                      required
+                      selectedValue={newIndicator.category}
+                      tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
+                    /&gt;
+                  &lt;/Grid&gt;
+                  &lt;Grid size={4}&gt;
+                    &lt;Dropdown
+                      fullWidth
+                      id='level'
+                      label={strings.INDICATOR_LEVEL}
+                      onChange={onChangeCallback('level')}
+                      options={indicatorTypeOptions()}
+                      required
+                      selectedValue={newIndicator.level}
+                      tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
+                    /&gt;
+                  &lt;/Grid&gt;
+                  &lt;Grid size={4}&gt;
+                    &lt;Dropdown
+                      fullWidth
+                      id='frequency'
+                      label={strings.FREQUENCY_OF_REPORTING}
+                      onChange={onChangeCallback('frequency')}
+                      options={frequencyOptions()}
+                      selectedValue={newIndicator.frequency}
+                      tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
+                    /&gt;
+                  &lt;/Grid&gt;
+                &lt;/&gt;
+              )}
               {!isCommon &amp;&amp; (
                 &lt;Grid size={4}&gt;
                   &lt;TextField
@@ -1159,7 +1192,7 @@ export default function AddIndicatorModal({ onClose, participantProjectId }: Add
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T18:46:52.162Z
+                at 2026-12-14T20:06:22.081Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

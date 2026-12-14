@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">56.25% </span>
+                <span class="strong">65% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>9/16</span>
+                <span class='fraction'>13/20</span>
             </div>
         
             
@@ -325,7 +325,15 @@
 <a name='L260'></a><a href='#L260'>260</a>
 <a name='L261'></a><a href='#L261'>261</a>
 <a name='L262'></a><a href='#L262'>262</a>
-<a name='L263'></a><a href='#L263'>263</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -493,6 +501,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -616,13 +630,14 @@ import { IndicatorCheckbox, useIndicatorFieldTooltip } from './indicatorFieldToo
 import { useTrackIndicatorUpdate } from './reportAnalytics';
 &nbsp;
 export interface EditProjectIndicatorModalProps {
+  hidePartnerFields?: boolean;
   onClose: () =&gt; void;
   projectIndicator: ExistingProjectIndicatorPayload;
   participantProjectId?: number;
 }
 &nbsp;
 export default function EditProjectIndicatorModal(props: EditProjectIndicatorModalProps): JSX.Element {
-  const { onClose, participantProjectId, projectIndicator } = props;
+  const { hidePartnerFields, onClose, participantProjectId, projectIndicator } = props;
   const { strings } = useLocalization();
   const theme = useTheme();
 &nbsp;
@@ -769,51 +784,57 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               value={record.active}
             /&gt;
           &lt;/Grid&gt;
-          &lt;Grid size={8}&gt;
-            &lt;IndicatorPublishableCheckbox
-              onChange={onChangeCallback('isPublishable')}
-              readOnly={isParticipant}
-              value={record.isPublishable}
-            /&gt;
-          &lt;/Grid&gt;
+          {!hidePartnerFields &amp;&amp; (
+            &lt;Grid size={8}&gt;
+              &lt;IndicatorPublishableCheckbox
+                onChange={onChangeCallback('isPublishable')}
+                readOnly={isParticipant}
+                value={record.isPublishable}
+              /&gt;
+            &lt;/Grid&gt;
+          )}
           &lt;Grid size={12}&gt;
             &lt;Divider /&gt;
           &lt;/Grid&gt;
-          &lt;Grid size={4}&gt;
-            &lt;Dropdown
-              fullWidth
-              id='category'
-              label={strings.CATEGORY}
-              onChange={onChangeCallback('category')}
-              options={indicatorComponentOptions()}
-              required
-              selectedValue={record.category}
-              tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
-            /&gt;
-          &lt;/Grid&gt;
-          &lt;Grid size={4}&gt;
-            &lt;Dropdown
-              fullWidth
-              id='level'
-              label={strings.INDICATOR_LEVEL}
-              onChange={onChangeCallback('level')}
-              options={indicatorTypeOptions()}
-              required
-              selectedValue={record.level}
-              tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
-            /&gt;
-          &lt;/Grid&gt;
-          &lt;Grid size={4}&gt;
-            &lt;Dropdown
-              fullWidth
-              id='frequency'
-              label={strings.FREQUENCY_OF_REPORTING}
-              onChange={onChangeCallback('frequency')}
-              options={frequencyOptions()}
-              selectedValue={record.frequency}
-              tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
-            /&gt;
-          &lt;/Grid&gt;
+          {!hidePartnerFields &amp;&amp; (
+            &lt;&gt;
+              &lt;Grid size={4}&gt;
+                &lt;Dropdown
+                  fullWidth
+                  id='category'
+                  label={strings.CATEGORY}
+                  onChange={onChangeCallback('category')}
+                  options={indicatorComponentOptions()}
+                  required
+                  selectedValue={record.category}
+                  tooltipTitle={fieldTooltip(strings.CATEGORY_TOOLTIP)}
+                /&gt;
+              &lt;/Grid&gt;
+              &lt;Grid size={4}&gt;
+                &lt;Dropdown
+                  fullWidth
+                  id='level'
+                  label={strings.INDICATOR_LEVEL}
+                  onChange={onChangeCallback('level')}
+                  options={indicatorTypeOptions()}
+                  required
+                  selectedValue={record.level}
+                  tooltipTitle={fieldTooltip(strings.INDICATOR_LEVEL_TOOLTIP)}
+                /&gt;
+              &lt;/Grid&gt;
+              &lt;Grid size={4}&gt;
+                &lt;Dropdown
+                  fullWidth
+                  id='frequency'
+                  label={strings.FREQUENCY_OF_REPORTING}
+                  onChange={onChangeCallback('frequency')}
+                  options={frequencyOptions()}
+                  selectedValue={record.frequency}
+                  tooltipTitle={fieldTooltip(strings.FREQUENCY_OF_REPORTING_TOOLTIP)}
+                /&gt;
+              &lt;/Grid&gt;
+            &lt;/&gt;
+          )}
           &lt;Grid size={4}&gt;
             &lt;TextField
               id='primaryDataSource'
@@ -856,7 +877,7 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T18:46:52.162Z
+                at 2026-12-14T20:06:22.081Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

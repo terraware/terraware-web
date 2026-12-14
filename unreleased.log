@@ -1,3 +1,6 @@
+5ef60b49 Warn when a season allocation exceeds nursery stock (#7524)
+876b1192 SW-9447 Clarify planting season empty states (#7522)
+6e1d6c4b Hide partner-only indicator fields for non-partner projects (#7525)
 212d5366 SW-9026 Account settings component tests (#7550)
 071d8fbd SW-9025 Organization create/edit component tests (#7549)
 b1edee35 SW-9024 People add/edit/remove component tests (#7548)
