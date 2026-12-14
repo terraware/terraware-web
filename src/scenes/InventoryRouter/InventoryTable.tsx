@@ -5,7 +5,7 @@ import {
   Button,
   EditableTableCellContext,
   EditableTableColumn,
-  EditableTableInstanceV2,
+  EditableTableInstance,
   Icon,
   TableColumnType,
 } from '@terraware/web-components';
@@ -78,7 +78,7 @@ const ColumnFilterObserver = ({
   table,
   onChange,
 }: {
-  table: EditableTableInstanceV2<SearchResponseElement>;
+  table: EditableTableInstance<SearchResponseElement>;
   onChange: (filters: MRT_ColumnFiltersState) => void;
 }) => {
   'use no memo';
@@ -602,7 +602,7 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
   });
 
   const handleExport = useCallback(
-    (table: EditableTableInstanceV2<SearchResponseElement>) => {
+    (table: EditableTableInstance<SearchResponseElement>) => {
       const visibleColumns = table
         .getVisibleLeafColumns()
         .filter((col) => !col.id.startsWith('mrt-') && col.id !== 'quantitiesMenu');

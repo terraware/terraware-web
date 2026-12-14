@@ -3,8 +3,9 @@ import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
 import { Box, IconButton, MenuItem, TextField, useTheme } from '@mui/material';
 import {
   Button,
+  EditableTableCellContext,
   EditableTableColumn,
-  EditableTableDraftCellContextV2,
+  EditableTableDraftCellContext,
   EditableTableEditContext,
   Icon,
 } from '@terraware/web-components';
@@ -40,8 +41,8 @@ type SpeciesRow = {
 
 type TableRow = SpeciesRow & { rowKey: string };
 
-type SpeciesEditContext = EditableTableEditContext<TableRow> & { row: { id: string } };
-type DraftCellContext = EditableTableDraftCellContextV2<TableRow>;
+type SpeciesEditContext = EditableTableEditContext<TableRow>;
+type DraftCellContext = EditableTableDraftCellContext<TableRow>;
 type SpeciesColumn = EditableTableColumn<TableRow> & {
   renderDraftCell?: (context: DraftCellContext) => React.ReactNode;
 };
@@ -249,8 +250,8 @@ export default function QuadratSpeciesEditableTable({
   );
 
   const RemoveCell = useCallback(
-    ({ row }: { row: { id: string; original: TableRow } }) =>
-      row.id === DRAFT_ROW_ID ? null : (
+    ({ row, isCreating }: EditableTableCellContext<TableRow>) =>
+      isCreating ? null : (
         <IconButton
           aria-label={strings.formatString(strings.REMOVE_SPECIES_NAMED, row.original.speciesName ?? '') as string}
           className={REMOVE_BUTTON_CLASS}
@@ -406,7 +407,7 @@ export default function QuadratSpeciesEditableTable({
 
   const SpeciesCellEditor = useCallback(
     (context: SpeciesEditContext | DraftCellContext) =>
-      context.row.id === DRAFT_ROW_ID ? (
+      context.isCreating ? (
         <SpeciesSearchSelect
           id='addQuadratSpecies'
           onChange={(picked) => updateDraft({ species: picked })}
@@ -439,16 +440,15 @@ export default function QuadratSpeciesEditableTable({
   const FlagCellEditor = useCallback(
     (fieldId: 'isInvasive' | 'isThreatened') => {
       const FlagEditor = (context: SpeciesEditContext | DraftCellContext) => {
-        const { row, isSaving } = context;
-        const isDraftRow = row.id === DRAFT_ROW_ID;
+        const { row, isSaving, isCreating } = context;
         return (
           <TextField
             disabled={isSaving}
             fullWidth
-            id={`${isDraftRow ? 'add' : 'edit'}QuadratSpecies-${fieldId}`}
+            id={`${isCreating ? 'add' : 'edit'}QuadratSpecies-${fieldId}`}
             onChange={(event) => {
               const value = event.target.value;
-              if (isDraftRow) {
+              if (isCreating) {
                 updateDraft({ [fieldId]: value });
               } else if ('save' in context) {
                 void context.save(value).catch(() => undefined);
@@ -457,7 +457,7 @@ export default function QuadratSpeciesEditableTable({
             select
             SelectProps={{ displayEmpty: true }}
             size='small'
-            value={(isDraftRow ? draft?.[fieldId] : row.original[fieldId] ? 'true' : 'false') ?? ''}
+            value={(isCreating ? draft?.[fieldId] : row.original[fieldId] ? 'true' : 'false') ?? ''}
           >
             <MenuItem disabled value=''>
               {strings.SELECT}
@@ -476,8 +476,8 @@ export default function QuadratSpeciesEditableTable({
   const threatenedEditor = useMemo(() => FlagCellEditor('isThreatened'), [FlagCellEditor]);
 
   const AbundancePercentCell = useCallback(
-    ({ cell, row }: { cell: { getValue: () => unknown }; row: { id: string } }) =>
-      row.id === DRAFT_ROW_ID ? <>{'–'}</> : <>{(cell.getValue() as number | undefined) ?? ''}</>,
+    ({ cell, isCreating }: EditableTableCellContext<TableRow>) =>
+      isCreating ? <>{'–'}</> : <>{(cell.getValue() as number | undefined) ?? ''}</>,
     []
   );
 
@@ -501,15 +501,15 @@ export default function QuadratSpeciesEditableTable({
               header: strings.HERBACEOUS_ABUNDANCE_SQUARE_COUNT,
               ...(() => {
                 const renderAbundance = (context: SpeciesEditContext | DraftCellContext) => {
-                  const { row, isSaving } = context;
+                  const { row, isSaving, isCreating } = context;
                   return (
                     <TextField
                       disabled={isSaving}
                       type='number'
                       defaultValue={row.original.abundanceCount ?? ''}
-                      id={row.id === DRAFT_ROW_ID ? 'addQuadratSpeciesAbundance' : undefined}
+                      id={isCreating ? 'addQuadratSpeciesAbundance' : undefined}
                       inputProps={{ min: MIN_ABUNDANCE, max: MAX_ABUNDANCE }}
-                      placeholder={row.id === DRAFT_ROW_ID ? '1–25' : undefined}
+                      placeholder={isCreating ? '1–25' : undefined}
                       onChange={(event) => {
                         const val = event.target.value;
                         if (val.length > 2) {
@@ -518,12 +518,12 @@ export default function QuadratSpeciesEditableTable({
                         if (Number(event.target.value) > MAX_ABUNDANCE) {
                           event.target.value = String(MAX_ABUNDANCE);
                         }
-                        if (row.id === DRAFT_ROW_ID) {
+                        if (isCreating) {
                           updateDraft({ abundanceCount: event.target.value });
                         }
                       }}
                       onBlur={(event) => {
-                        if (row.id === DRAFT_ROW_ID || !('save' in context)) {
+                        if (isCreating || !('save' in context)) {
                           return;
                         }
                         const numValue = Number(event.target.value);

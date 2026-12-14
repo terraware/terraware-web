@@ -2,13 +2,7 @@ import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, IconButton, TextField, useTheme } from '@mui/material';
-import {
-  Button,
-  EditableTableColumn,
-  EditableTableColumnV2,
-  EditableTableEditContext,
-  Icon,
-} from '@terraware/web-components';
+import { Button, EditableTableColumn, EditableTableEditContext, Icon } from '@terraware/web-components';
 
 import EditableTable from 'src/components/common/EditableTable';
 import { useGetOneObservationResults } from 'src/hooks/observations';
@@ -35,8 +29,7 @@ const REMOVE_BUTTON_CLASS = 'monitoringPlotSpeciesRemove';
 type CountFieldId = 'totalExisting' | 'totalLive' | 'totalDead';
 
 type SpeciesEditContext = EditableTableEditContext<ObservationSpeciesResults> & { row: { id: string } };
-type SpeciesColumn = EditableTableColumn<ObservationSpeciesResults> &
-  Pick<EditableTableColumnV2<ObservationSpeciesResults>, 'renderDraftCell'>;
+type SpeciesColumn = EditableTableColumn<ObservationSpeciesResults>;
 
 /** A species being added. Counts stay as strings so a half-typed value isn't coerced to 0. */
 type DraftSpecies = {

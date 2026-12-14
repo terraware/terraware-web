@@ -1,9 +1,9 @@
 import React from 'react';
 
-import { EditableTable, EditableTableColumn } from '@terraware/web-components';
+import { EditableTableColumn, getStrings } from '@terraware/web-components';
 import { act, renderHook, screen } from '@testing-library/react';
-import { MRT_Localization_EN } from 'material-react-table/locales/en';
 
+import EditableTable from 'src/components/common/EditableTable';
 import strings from 'src/strings';
 import { renderWithProviders } from 'src/test-utils';
 
@@ -36,7 +36,8 @@ const Table = ({ data, isLoading = false }: { data: Row[]; isLoading?: boolean }
       enableColumnFilters
       stickyFilters
       storageKey={storageKey}
-      tableOptions={{ state: { pagination, isLoading: isLoadingPage }, onPaginationChange, autoResetPageIndex }}
+      isLoading={isLoadingPage}
+      tableOptions={{ state: { pagination }, onPaginationChange, autoResetPageIndex }}
     />
   );
 };
@@ -102,8 +103,8 @@ describe('persisted table page', () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByText(MRT_Localization_EN.noRecordsToDisplay)).toBeVisible();
-    expect(screen.getByRole('button', { name: MRT_Localization_EN.goToPreviousPage })).toBeDisabled();
+    expect(screen.getByText(getStrings().NO_RECORDS_TO_DISPLAY)).toBeVisible();
+    expect(screen.getByRole('button', { name: getStrings().PREVIOUS_PAGE })).toBeDisabled();
   });
 
   it('returns to the first page when the user changes restored filters', async () => {
