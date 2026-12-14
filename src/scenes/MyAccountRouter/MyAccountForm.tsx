@@ -2,7 +2,7 @@ import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'reac
 
 import { Box, FormControlLabel, Grid, Radio, RadioGroup, Typography, useTheme } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
-import { Button, DropdownItem } from '@terraware/web-components';
+import { Button } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 
 import DisclaimerModal from 'src/components/Disclaimer/DisclaimerModal';
@@ -11,12 +11,9 @@ import RegionSelector from 'src/components/RegionSelector';
 import TimeZoneSelector from 'src/components/TimeZoneSelector';
 import WeightSystemSelector from 'src/components/WeightSystemSelector';
 import Link from 'src/components/common/Link';
-import OptionsMenu from 'src/components/common/OptionsMenu';
 import PageForm from 'src/components/common/PageForm';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
 import TextWithLink from 'src/components/common/TextWithLink';
 import TextField from 'src/components/common/Textfield/Textfield';
-import TitleDescription from 'src/components/common/TitleDescription';
 import UnsavedChangesBadge from 'src/components/common/UnsavedChangesBadge';
 import Table from 'src/components/common/table';
 import { TableColumnType } from 'src/components/common/table/types';
@@ -62,7 +59,7 @@ export type MyAccountFormProps = {
   organizations?: Organization[];
   reloadUser: () => void;
   user: User;
-  includeHeader?: boolean;
+  inlineActions?: boolean;
   deleteOpen?: boolean;
   backToView?: () => void;
   onDeleteCancel?: () => void;
@@ -96,7 +93,7 @@ const MyAccountForm = ({
   organizations,
   reloadUser,
   user,
-  includeHeader,
+  inlineActions,
   deleteOpen,
   backToView,
   onDeleteCancel,
@@ -112,7 +109,6 @@ const MyAccountForm = ({
   const [personOrganizations, setPersonOrganizations] = useState<PersonOrganization[]>([]);
   const navigate = useSyncNavigate();
   const [record, setRecord, onChange, onChangeCallback] = useForm<User>(user);
-  const [openDeleteAccountModal, setOpenDeleteAccountModal] = useState<boolean>(false);
   const [openDisclaimerModal, setOpenDisclaimerModal] = useState<boolean>(false);
   const [removedOrg, setRemovedOrg] = useState<Organization>();
   const [leaveOrganizationModalOpened, setLeaveOrganizationModalOpened] = useState(false);
@@ -139,8 +135,6 @@ const MyAccountForm = ({
   );
   const [emailSettings, setEmailSettings] = useState(savedEmailSettings);
   const docLinks = useDocLinks();
-  const [contentElement, setContentElement] = useState<HTMLElement | null>(null);
-  const contentRef = useCallback((node: HTMLElement | null) => setContentElement(node), []);
   const [saving, setSaving] = useState(false);
   const { countries, selectedLocale, setSelectedLocale } = useLocalization();
   const timeZones = useTimeZones();
@@ -363,12 +357,6 @@ const MyAccountForm = ({
     }
   };
 
-  const onOptionItemClick = (optionItem: DropdownItem) => {
-    if (optionItem.value === 'delete-account') {
-      setOpenDeleteAccountModal(true);
-    }
-  };
-
   const userIsFunder = useMemo(() => user.userType === 'Funder', [user]);
 
   const onEditClick = () => navigate(APP_PATHS.MY_ACCOUNT_EDIT);
@@ -379,7 +367,7 @@ const MyAccountForm = ({
       saveID='saveAccountChange'
       onCancel={onCancel}
       onSave={() => void saveChanges()}
-      hideEdit={!!includeHeader || !edit}
+      hideEdit={inlineActions || !edit}
       busy={saving}
       saveDisabled={!isDirty}
       desktopOffset={desktopOffset}
@@ -413,90 +401,57 @@ const MyAccountForm = ({
           />
         </>
       )}
-      {(openDeleteAccountModal || deleteOpen) && (
-        <DeleteAccountModal
-          onCancel={() => {
-            if (onDeleteCancel) {
-              onDeleteCancel();
-            } else {
-              setOpenDeleteAccountModal(false);
-            }
-          }}
-        />
-      )}
+      {deleteOpen && onDeleteCancel && <DeleteAccountModal onCancel={onDeleteCancel} />}
       {userIsFunder && openDisclaimerModal && (
         <DisclaimerModal content={disclaimer?.content} open={openDisclaimerModal} setOpen={setOpenDisclaimerModal} />
       )}
-      {includeHeader && (
-        <PageHeaderWrapper nextElement={contentElement} hasNav={hasNav} alwaysVisible={edit} elevated={edit && isDirty}>
-          <Box
-            display='flex'
-            justifyContent='space-between'
-            alignItems='center'
-            flexWrap='wrap'
-            gap={theme.spacing(1.5)}
-            marginBottom={theme.spacing(2)}
-            padding={hasNav === false ? theme.spacing(0, 5) : theme.spacing(0, 0, 0, 3)}
-            marginTop={edit || (organizations && organizations.length > 0) ? 0 : theme.spacing(12)}
-          >
-            <Box alignItems='center' display='flex' flexWrap='wrap' gap={theme.spacing(1.5)}>
-              <TitleDescription title={strings.MY_ACCOUNT} style={{ padding: 0 }} />
-              {edit && isDirty && <UnsavedChangesBadge />}
-            </Box>
-            {edit && (
-              <Box alignItems='center' display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
-                <Button
-                  disabled={saving}
-                  id='cancelAccountChange'
-                  label={strings.CANCEL}
-                  onClick={onCancel}
-                  priority='secondary'
-                  size='medium'
-                  type='passive'
-                />
-                <Button
-                  disabled={!isDirty || saving}
-                  id='saveAccountChange'
-                  label={strings.SAVE}
-                  onClick={() => void saveChanges()}
-                  size='medium'
-                />
+      <Box
+        sx={{
+          backgroundColor: theme.palette.TwClrBg,
+          borderRadius: theme.spacing(2),
+          margin: theme.spacing(0, hasNav === false ? 4 : 0),
+          padding: theme.spacing(4),
+        }}
+      >
+        <Box sx={isMobile ? { width: 'calc(100vw - 72px)' } : {}}>
+          <Grid container spacing={3}>
+            <Grid size={12} display='flex' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={1}>
+              <Box alignItems='center' display='flex' flexWrap='wrap' gap={1.5}>
+                <Typography fontSize='20px' fontWeight={600}>
+                  {userIsFunder ? strings.FUNDER : strings.GENERAL}
+                </Typography>
+                {inlineActions && edit && isDirty && <UnsavedChangesBadge />}
               </Box>
-            )}
-            {!edit && (
-              <Box display='flex' height='fit-content'>
+              {inlineActions && edit && (
+                <Box alignItems='center' display='flex' gap={1} justifyContent='flex-end'>
+                  <Button
+                    disabled={saving}
+                    id='cancelAccountChange'
+                    label={strings.CANCEL}
+                    onClick={onCancel}
+                    priority='secondary'
+                    size='medium'
+                    type='passive'
+                  />
+                  <Button
+                    disabled={!isDirty || saving}
+                    id='saveAccountChange'
+                    label={strings.SAVE}
+                    onClick={() => void saveChanges()}
+                    size='medium'
+                  />
+                </Box>
+              )}
+              {inlineActions && !edit && (
                 <Button
                   id='edit-account'
                   icon='iconEdit'
                   label={isMobile ? '' : strings.EDIT_ACCOUNT}
                   onClick={onEditClick}
                   size='medium'
-                  priority='primary'
+                  priority='secondary'
                 />
-                <OptionsMenu
-                  onOptionItemClick={onOptionItemClick}
-                  optionItems={[{ label: strings.DELETE_ACCOUNT, value: 'delete-account', type: 'destructive' }]}
-                />
-              </Box>
-            )}
-          </Box>
-        </PageHeaderWrapper>
-      )}
-      <Box
-        ref={contentRef}
-        sx={{
-          backgroundColor: theme.palette.TwClrBg,
-          borderRadius: theme.spacing(2),
-          margin: theme.spacing(0, hasNav === false ? 4 : 0),
-          padding: includeHeader ? theme.spacing(3) : theme.spacing(4),
-        }}
-      >
-        <Box sx={isMobile ? { width: 'calc(100vw - 72px)' } : {}}>
-          <Grid container spacing={3}>
-            <Grid size={12}>
-              <Typography fontSize='20px' fontWeight={600}>
-                {userIsFunder ? strings.FUNDER : strings.GENERAL}
-              </Typography>
+              )}
             </Grid>
             <Grid size={isMobile ? 12 : 4}>
               <TextField
