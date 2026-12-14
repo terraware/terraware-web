@@ -116,14 +116,13 @@ const buildPlantMonitoringObservation = (): ObservationResultsPayload => ({
 const renderList = (
   observations: ObservationResultsPayload[],
   biomassCalculationsEnabled = true,
-  editableTableV2 = false,
   plantingSiteId: PlantingSiteId = ALL_PLANTING_SITES
 ) => {
   sessionStorage.setItem(PLOT_TYPE_SESSION_KEY, 'adHoc');
 
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', {
-    preferences: { editableTableV2, scheduledBiomassMonitoringObservations: biomassCalculationsEnabled },
+    preferences: { scheduledBiomassMonitoringObservations: biomassCalculationsEnabled },
   });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/tracking/sites', { sites: [buildPlantingSite({ id: 1 })] });
@@ -291,23 +290,19 @@ describe('AdHocObservationsList', () => {
 
   // The description comes from biomass data, so a plant monitoring plot has none. Deciding from the
   // first row alone would drop the column out of search entirely.
-  it.each([false, true])('finds a later plot by its description, with V2: %s', async (editableTableV2) => {
-    const { user } = renderList(
-      [
-        buildPlantMonitoringObservation(),
-        {
-          ...buildBiomassObservation({ numTrees: 42 }),
-          adHocPlot: buildAdHocPlot({
-            biomassMeasurements: { ...buildBiomassMeasurements(), description: 'Creek restoration' },
-            biomassStats: { numTrees: 42 },
-            monitoringPlotNumber: 5678,
-          }),
-          observationId: 57,
-        },
-      ],
-      true,
-      editableTableV2
-    );
+  it('finds a later plot by its description', async () => {
+    const { user } = renderList([
+      buildPlantMonitoringObservation(),
+      {
+        ...buildBiomassObservation({ numTrees: 42 }),
+        adHocPlot: buildAdHocPlot({
+          biomassMeasurements: { ...buildBiomassMeasurements(), description: 'Creek restoration' },
+          biomassStats: { numTrees: 42 },
+          monitoringPlotNumber: 5678,
+        }),
+        observationId: 57,
+      },
+    ]);
 
     await screen.findByRole('link', { name: '5678' });
     await searchFor(user, 'Creek restoration');
@@ -374,7 +369,7 @@ describe('AdHocObservationsList analytics', () => {
   });
 
   it('reports the planting site the list is scoped to', async () => {
-    renderList([buildBiomassObservation({ numTrees: 42 })], true, false, 1);
+    renderList([buildBiomassObservation({ numTrees: 42 })], true, 1);
 
     await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
 
@@ -394,7 +389,7 @@ describe('AdHocObservationsList analytics', () => {
   });
 
   it('reports an export with the rows the download covered', async () => {
-    const { user } = renderList([buildBiomassObservation({ numTrees: 42 })], true, false, 1);
+    const { user } = renderList([buildBiomassObservation({ numTrees: 42 })], true, 1);
 
     await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
     await user.click(screen.getByLabelText(strings.EXPORT));
@@ -442,7 +437,6 @@ describe('AdHocObservationsList analytics', () => {
         },
       ],
       true,
-      false,
       1
     );
 
@@ -457,7 +451,7 @@ describe('AdHocObservationsList analytics', () => {
   });
 
   it('does not report an export of a list with no biomass plots', async () => {
-    const { user } = renderList([plantMonitoringWithBoundary()], true, false, 1);
+    const { user } = renderList([plantMonitoringWithBoundary()], true, 1);
 
     await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
     await user.click(screen.getByLabelText(strings.EXPORT));
@@ -468,7 +462,7 @@ describe('AdHocObservationsList analytics', () => {
 
   // The archive carries no calculations while the feature is off, so neither event should claim it did.
   it('does not report an export while the biomass feature is off', async () => {
-    const { user } = renderList([buildBiomassObservation({ numTrees: 42 })], false, false, 1);
+    const { user } = renderList([buildBiomassObservation({ numTrees: 42 })], false, 1);
 
     await screen.findByRole('link', { name: `${PLOT_NUMBER}` });
     await user.click(screen.getByLabelText(strings.EXPORT));

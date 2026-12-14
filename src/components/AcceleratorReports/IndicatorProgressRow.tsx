@@ -27,6 +27,7 @@ const TICK_OVERHANG = 3;
 const TICK_HOVER_WIDTH = 9;
 
 type IndicatorProgressRowProps = {
+  allowAutoCalculatedOverrides?: boolean;
   editing?: boolean;
   funderReportView?: boolean;
   indicator: ProgressIndicator;
@@ -39,6 +40,7 @@ type IndicatorProgressRowProps = {
 };
 
 const IndicatorProgressRow = ({
+  allowAutoCalculatedOverrides,
   editing,
   funderReportView,
   indicator,
@@ -203,7 +205,7 @@ const IndicatorProgressRow = ({
 
   const hasOverride = indicator.overrideValue !== undefined;
 
-  const canOverwrite = isAutoCalculated && !!isConsoleView;
+  const canOverwrite = isAutoCalculated && (isConsoleView || allowAutoCalculatedOverrides);
   const valueDisabled = isAutoCalculated && (!canOverwrite || (!hasOverride && !overwriting));
 
   const onChangeValue = useCallback(
@@ -241,6 +243,20 @@ const IndicatorProgressRow = ({
 
   // notes to funder are written in Console for funders to read, so the project view sees neither
   const showProgressNotes = !!isConsoleView || !!funderReportView;
+
+  const projectComments = (
+    <>
+      <Typography fontSize='14px' fontWeight={600}>
+        {strings.PROJECTS_COMMENTS}
+      </Typography>
+
+      {indicator.projectsComments ? (
+        <Typography fontSize='14px'>{indicator.projectsComments}</Typography>
+      ) : (
+        <EmptyFieldPlaceholder text={strings.NO_COMMENTS_ADDED} />
+      )}
+    </>
+  );
 
   const progressNotes = (
     <>
@@ -450,7 +466,7 @@ const IndicatorProgressRow = ({
 
         {!printMode && (
           <Box flexShrink={0} paddingLeft={theme.spacing(1)} width={theme.spacing(7)}>
-            <IconButton onClick={onToggle} size='small'>
+            <IconButton aria-expanded={expanded} aria-label={indicator.name} onClick={onToggle} size='small'>
               <Icon name={expanded ? 'chevronUp' : 'chevronDown'} size='large' />
             </IconButton>
           </Box>
@@ -458,7 +474,7 @@ const IndicatorProgressRow = ({
       </Box>
 
       {printMode ? (
-        showProgressNotes && <Box paddingTop={theme.spacing(2)}>{progressNotes}</Box>
+        <Box paddingTop={theme.spacing(2)}>{showProgressNotes ? progressNotes : projectComments}</Box>
       ) : (
         <Collapse in={expanded}>
           {editing ? (
@@ -564,15 +580,7 @@ const IndicatorProgressRow = ({
             >
               {!funderReportView && (
                 <Box flex='1 1 45%' minWidth={0}>
-                  <Typography fontSize='14px' fontWeight={600}>
-                    {strings.PROJECTS_COMMENTS}
-                  </Typography>
-
-                  {indicator.projectsComments ? (
-                    <Typography fontSize='14px'>{indicator.projectsComments}</Typography>
-                  ) : (
-                    <EmptyFieldPlaceholder text={strings.NO_COMMENTS_ADDED} />
-                  )}
+                  {projectComments}
                 </Box>
               )}
 

@@ -220,7 +220,6 @@ describe('SeedsWithdrawalsTable', () => {
   });
 
   it('sends an open-ended server date range from the V2 filter', async () => {
-    mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2: true } });
     const results = [buildSearchResult()];
     const { user } = renderTable(results);
     await screen.findByRole('cell', { name: 'Acacia koa' });
@@ -244,8 +243,7 @@ describe('SeedsWithdrawalsTable', () => {
     });
   });
 
-  it.each([false, true])('returns to page one and keeps active search visible (V2: %s)', async (editableTableV2) => {
-    mockGet('/api/v1/users/me/preferences', { preferences: { editableTableV2 } });
+  it('returns to page one and keeps active search visible', async () => {
     mockGet('/api/v1/projects', { projects: [] });
     mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     mockPost('/api/v1/search/count', { count: 250 });
@@ -262,7 +260,7 @@ describe('SeedsWithdrawalsTable', () => {
       organization: { selectedOrganization: buildOrganization({ id: ORG_ID }) },
     });
 
-    const nextPageLabel = editableTableV2 ? 'Next page' : 'Go to next page';
+    const nextPageLabel = getStrings().NEXT_PAGE;
     await waitFor(() => expect(screen.getByRole('button', { name: nextPageLabel })).toBeEnabled());
     expect(await screen.findByRole('cell', { name: 'Acacia koa' })).toBeVisible();
 
@@ -335,7 +333,7 @@ describe('SeedsWithdrawalsTable', () => {
 
     expect(await screen.findByRole('cell', { name: 'Ada Lovelace' })).toBeVisible();
 
-    await userEvent.click(screen.getByRole('button', { name: /show.*hide columns/i }));
+    await userEvent.click(screen.getByRole('button', { name: getStrings().TABLE_COLUMNS }));
     await userEvent.click(await screen.findByRole('switch', { name: new RegExp(strings.ESTIMATED_SEED_COUNT) }));
     await userEvent.click(screen.getByRole('switch', { name: new RegExp(strings.ESTIMATED_WEIGHT) }));
     await userEvent.keyboard('{Escape}');
@@ -452,7 +450,7 @@ const renderTableRecordingSearches = ({
 const openPurposeFilter = async (user: UserEvent) => {
   await screen.findByRole('table');
   await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
-  await user.click(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` }));
+  await user.click(screen.getByRole('combobox', { name: `${getStrings().FILTER}: ${strings.PURPOSE}` }));
   return screen.findByRole('listbox');
 };
 
@@ -632,7 +630,7 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
 
   it('keeps searching for a saved custom purpose that this organization still has', async () => {
     persistFilter([`customPurpose:${SALE.id}`]);
-    const { searches, user } = renderTableRecordingSearches();
+    const { searches } = renderTableRecordingSearches();
 
     await screen.findByRole('table');
 
@@ -645,8 +643,7 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
       { timeout: WAIT_FOR_REQUEST_MS }
     );
 
-    await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
-    expect(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` })).toHaveTextContent(
+    expect(screen.getByRole('combobox', { name: `${getStrings().FILTER}: ${strings.PURPOSE}` })).toHaveTextContent(
       otherLabel('Sale')
     );
   });
@@ -655,7 +652,7 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
   // not know: every search and export would fail until the user noticed and cleared the filter.
   it('drops a saved custom purpose that this organization does not have', async () => {
     persistFilter(['customPurpose:999']);
-    const { searches, user } = renderTableRecordingSearches();
+    const { searches } = renderTableRecordingSearches();
 
     await screen.findByRole('table');
 
@@ -663,9 +660,8 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
     await waitFor(() => expect(purposeCondition(searches)).toBeUndefined(), { timeout: WAIT_FOR_REQUEST_MS });
 
     // Back to its placeholder: the filter shown is the filter being searched on.
-    await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
-    expect(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` })).toHaveTextContent(
-      `Filter by ${strings.PURPOSE}`
+    expect(screen.getByRole('combobox', { name: `${getStrings().FILTER}: ${strings.PURPOSE}` })).toHaveTextContent(
+      getStrings().FILTER_BY_COLUMN.replace('{column}', strings.PURPOSE)
     );
   });
 
@@ -772,7 +768,7 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
     await waitFor(() => expect(searchesAfterFailure.length).toBeGreaterThan(0), { timeout: WAIT_FOR_REQUEST_MS });
     unmount();
 
-    const { searches, user } = renderTableRecordingSearches({
+    const { searches } = renderTableRecordingSearches({
       results: [buildSearchResult({ 'purpose(raw)': 'Other', customPurpose: 'Sale' })],
     });
 
@@ -787,8 +783,7 @@ describe('SeedsWithdrawalsTable restoring a saved purpose filter', () => {
 
     expect(screen.getByRole('button', { name: strings.EXPORT })).toBeEnabled();
 
-    await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
-    expect(screen.getByRole('combobox', { name: `Filter by ${strings.PURPOSE}` })).toHaveTextContent(
+    expect(screen.getByRole('combobox', { name: `${getStrings().FILTER}: ${strings.PURPOSE}` })).toHaveTextContent(
       otherLabel('Sale')
     );
   });

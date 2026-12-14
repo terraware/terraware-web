@@ -22,14 +22,12 @@ const AdditionalCommentsBox = (props: ReportBoxProps) => {
   const [reviewReport, reviewReportResponse] = useReviewAcceleratorReportMutation();
   const snackbar = useSnackbar();
 
-  useEffect(() => setAdditionalComments(report?.additionalComments), [report?.additionalComments]);
-  useEffect(() => onEditChange?.(internalEditing), [internalEditing, onEditChange]);
-
   useEffect(() => {
-    if (additionalComments !== undefined && additionalComments !== report?.additionalComments) {
-      onChange?.(additionalComments);
+    if (!editing) {
+      setAdditionalComments(report?.additionalComments);
     }
-  }, [additionalComments, report?.additionalComments, onChange]);
+  }, [editing, report?.additionalComments]);
+  useEffect(() => onEditChange?.(internalEditing), [internalEditing, onEditChange]);
 
   useEffect(() => {
     if (reviewReportResponse.isError) {
@@ -63,9 +61,13 @@ const AdditionalCommentsBox = (props: ReportBoxProps) => {
     setInternalEditing(false);
   }, [report?.additionalComments, setInternalEditing]);
 
-  const setAdditionalCommentsCallback = useCallback((value: any) => {
-    setAdditionalComments(value as string);
-  }, []);
+  const setAdditionalCommentsCallback = useCallback(
+    (value: string) => {
+      setAdditionalComments(value);
+      onChange?.(value);
+    },
+    [onChange]
+  );
 
   const isEditing = useMemo(() => editing || internalEditing, [editing, internalEditing]);
 

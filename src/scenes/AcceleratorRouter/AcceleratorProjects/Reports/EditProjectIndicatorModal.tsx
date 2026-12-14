@@ -110,12 +110,11 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
         <Grid container spacing={2}>
           <Grid size={8}>
             <TextField
-              display={isParticipant}
               errorText={validate && !record.name ? strings.REQUIRED_FIELD : ''}
               id='name'
               label={strings.INDICATOR_NAME}
               onChange={onChangeCallback('name')}
-              required={!isParticipant}
+              required
               type='text'
               value={record.name}
             />

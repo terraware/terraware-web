@@ -73,7 +73,9 @@ test.describe('ObservationDetailsTests', () => {
     await expect(page.locator('#observationSurvivalRateChart')).toBeVisible();
 
     // table column headers
-    await expect(page.getByRole('columnheader', { name: 'Monitoring Plot Sorted by' })).toBeVisible();
+    const monitoringPlotHeader = page.getByRole('columnheader', { name: /^Monitoring Plot(?: Drag column:|$)/ });
+    await expect(monitoringPlotHeader).toBeVisible();
+    await expect(monitoringPlotHeader).toHaveAttribute('aria-sort', 'ascending');
     await expect(page.getByRole('columnheader', { name: 'Substratum' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Date' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Status' })).toBeVisible();

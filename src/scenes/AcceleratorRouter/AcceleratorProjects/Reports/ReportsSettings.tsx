@@ -622,7 +622,6 @@ export default function ReportsSettings({
           </Box>
         )}
         <EditableTable
-          supportsV2
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
           columns={visibleIndicatorColumns}
           data={indicatorRows}

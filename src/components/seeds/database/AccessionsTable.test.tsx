@@ -1,10 +1,8 @@
 import React from 'react';
 
-import { rs } from '@rstest/core';
 import { getStrings } from '@terraware/web-components';
 import { act, screen, waitFor } from '@testing-library/react';
 
-import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildOrganization, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
 import { SearchResponseElementWithId } from 'src/types/Search';
@@ -13,8 +11,6 @@ import { TABLES } from 'src/types/Tables';
 import AccessionsTable from './AccessionsTable';
 
 const ORG_ID = 1;
-
-rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
 
 const buildRow = (overrides: Partial<Record<string, unknown>> = {}): SearchResponseElementWithId => {
   const row = {
@@ -41,7 +37,6 @@ const renderTable = (
   });
 
 beforeEach(() => {
-  rs.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
@@ -54,7 +49,7 @@ describe('AccessionsTable range filters restored from storage', () => {
     localStorage.removeItem(columnFiltersKey);
   });
 
-  it('opens in MRT after saving a V2 collection date range', () => {
+  it('restores a saved collection date range', () => {
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'collectedTime', value: ['2026-03-01', ''] }]));
 
     renderTable([
@@ -66,8 +61,7 @@ describe('AccessionsTable range filters restored from storage', () => {
     expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
   });
 
-  it('shows accessions without a count when the stored MRT range was cleared', async () => {
-    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2');
+  it('shows accessions without a count when the stored range was cleared', async () => {
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'estimatedCount', value: ['', ''] }]));
 
     const { user } = renderTable([
@@ -120,6 +114,23 @@ describe('AccessionsTable saved page', () => {
     expect(screen.queryByRole('link', { name: 'ACC-001' })).not.toBeInTheDocument();
     expect(sessionStorage.getItem(pageIndexKey)).toBe('2');
   });
+
+  it('opens the last available page when the saved page no longer has any accessions', async () => {
+    sessionStorage.setItem(pageIndexKey, '2');
+    localStorage.setItem(pageSizeKey, '10');
+    const rows = Array.from({ length: 21 }, (_, index) =>
+      buildRow({ id: String(index + 1), accessionNumber: `ACC-${String(index + 1).padStart(3, '0')}` })
+    );
+    const { unmount } = renderTable(rows);
+    expect(screen.getByRole('link', { name: 'ACC-021' })).toBeVisible();
+    unmount();
+
+    renderTable(rows.slice(0, -1));
+
+    expect(await screen.findByRole('link', { name: 'ACC-020' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'ACC-001' })).not.toBeInTheDocument();
+    expect(sessionStorage.getItem(pageIndexKey)).toBe('1');
+  });
 });
 
 describe('AccessionsTable status filter', () => {
@@ -134,8 +145,7 @@ describe('AccessionsTable status filter', () => {
     localStorage.removeItem(columnFiltersKey);
   });
 
-  it.each([false, true])('matches rows by raw status when the displayed status is localized (V2: %s)', (flag) => {
-    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+  it('matches rows by raw status when the displayed status is localized', () => {
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'state', value: ['In Storage'] }]));
 
     renderTable(localizedRows());
@@ -178,7 +188,7 @@ describe('AccessionsTable bulk withdrawal', () => {
       buildRow({ id: '2', accessionNumber: 'ACC-002', species_id: 10, speciesName: 'Acacia koa' }),
     ]);
 
-    await user.click(screen.getByRole('checkbox', { name: 'Toggle select all' }));
+    await user.click(screen.getByRole('checkbox', { name: getStrings().TABLE_SELECT_ALL_ROWS }));
 
     expect(
       screen.getByText(strings.formatString(strings.BULK_WITHDRAW_SPECIES_BANNER, 'Acacia koa').toString())
@@ -186,16 +196,13 @@ describe('AccessionsTable bulk withdrawal', () => {
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeEnabled();
   });
 
-  it.each([false, true])('blocks withdrawal when the selected rows are of different species (V2: %s)', async (flag) => {
-    rs.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+  it('blocks withdrawal when the selected rows are of different species', async () => {
     const { user } = renderTable([
       buildRow({ id: '1', accessionNumber: 'ACC-001', species_id: 10, speciesName: 'Acacia koa' }),
       buildRow({ id: '2', accessionNumber: 'ACC-002', species_id: 20, speciesName: 'Metrosideros polymorpha' }),
     ]);
 
-    await user.click(
-      screen.getByRole('checkbox', { name: flag ? getStrings().TABLE_SELECT_ALL_ROWS : 'Toggle select all' })
-    );
+    await user.click(screen.getByRole('checkbox', { name: getStrings().TABLE_SELECT_ALL_ROWS }));
 
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeDisabled();
     expect(
@@ -214,7 +221,7 @@ describe('AccessionsTable bulk withdrawal', () => {
       }),
     ]);
 
-    await user.click(screen.getByRole('checkbox', { name: 'Toggle select all' }));
+    await user.click(screen.getByRole('checkbox', { name: getStrings().TABLE_SELECT_ALL_ROWS }));
 
     expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeDisabled();
   });
@@ -232,7 +239,7 @@ describe('AccessionsTable bulk withdrawal', () => {
     ]);
 
     // Awaiting Check-In accessions can't be withdrawn, so their checkbox is disabled up front.
-    const rowCheckboxes = screen.getAllByRole('checkbox', { name: 'Toggle select row' });
+    const rowCheckboxes = screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
     expect(rowCheckboxes[0]).toBeEnabled();
     expect(rowCheckboxes[1]).toBeDisabled();
 
@@ -251,7 +258,7 @@ describe('AccessionsTable bulk withdrawal', () => {
       }),
     ]);
 
-    const checkbox = screen.getByRole('checkbox', { name: 'Toggle select row' });
+    const checkbox = screen.getByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
     expect(checkbox).toBeDisabled();
 
     await user.hover(screen.getByLabelText(strings.WITHDRAW_ACCESSION_NO_QUANTITY));
@@ -269,7 +276,7 @@ describe('AccessionsTable bulk withdrawal', () => {
       }),
     ]);
 
-    expect(screen.getByRole('checkbox', { name: 'Toggle select row' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW })).toBeDisabled();
 
     await user.hover(screen.getByLabelText(strings.WITHDRAW_ACCESSION_NO_QUANTITY));
 
@@ -279,7 +286,7 @@ describe('AccessionsTable bulk withdrawal', () => {
   it('explains that a used-up accession is unavailable', async () => {
     const { user } = renderTable([buildRow({ id: '1', accessionNumber: 'ACC-001', state: 'Used Up' })]);
 
-    const checkbox = screen.getByRole('checkbox', { name: 'Toggle select row' });
+    const checkbox = screen.getByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
     expect(checkbox).toBeDisabled();
 
     await user.hover(screen.getByLabelText(strings.WITHDRAW_ACCESSION_USED_UP));
@@ -294,10 +301,10 @@ describe('AccessionsTable bulk withdrawal', () => {
       buildRow({ id: '3', accessionNumber: 'ACC-003', species_id: 20, speciesName: 'Metrosideros polymorpha' }),
     ]);
 
-    const rowCheckboxes = screen.getAllByRole('checkbox', { name: 'Toggle select row' });
+    const rowCheckboxes = screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
     await user.click(rowCheckboxes[0]);
 
-    const after = screen.getAllByRole('checkbox', { name: 'Toggle select row' });
+    const after = screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
     // Same-species row stays selectable; the different-species row is disabled.
     expect(after[1]).toBeEnabled();
     expect(after[2]).toBeDisabled();
@@ -314,10 +321,10 @@ describe('AccessionsTable bulk withdrawal', () => {
       }),
     ]);
 
-    const rowCheckboxes = screen.getAllByRole('checkbox', { name: 'Toggle select row' });
+    const rowCheckboxes = screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
     await user.click(rowCheckboxes[0]);
 
-    expect(screen.getAllByRole('checkbox', { name: 'Toggle select row' })[1]).toBeDisabled();
+    expect(screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW })[1]).toBeDisabled();
   });
 
   it('keeps the species banner while selecting additional same-species rows', async () => {
@@ -327,7 +334,7 @@ describe('AccessionsTable bulk withdrawal', () => {
     ]);
 
     const bannerText = strings.formatString(strings.BULK_WITHDRAW_SPECIES_BANNER, 'Acacia koa').toString();
-    const rowCheckboxes = screen.getAllByRole('checkbox', { name: 'Toggle select row' });
+    const rowCheckboxes = screen.getAllByRole('checkbox', { name: getStrings().TABLE_SELECT_ROW });
 
     await user.click(rowCheckboxes[0]);
     expect(screen.getByText(bannerText)).toBeInTheDocument();

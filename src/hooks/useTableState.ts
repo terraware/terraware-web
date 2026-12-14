@@ -205,9 +205,20 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
 
   const isLoadingPage = persistPageIndex?.isLoading ?? false;
   useEffect(() => {
-    if (!isLoadingPage) {
-      setIsRestoringPageIndex(false);
+    if (isLoadingPage) {
+      return;
     }
+    // TanStack queues page resets when it computes a row model. Keep restoration active until
+    // any reset queued by the newly loaded rows has run.
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) {
+        setIsRestoringPageIndex(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [pageIndexStorageKey, isLoadingPage]);
 
   useEffect(() => {

@@ -90,25 +90,29 @@ const AchievementsBox = (props: ReportBoxProps) => {
 
   const achievementsText = useMemo(() => achievementsAsText(achievements), [achievements]);
 
-  const onAchievementsTextChange = useCallback((text: string) => setAchievements(textAsAchievements(text)), []);
+  const onAchievementsTextChange = useCallback(
+    (text: string) => {
+      const next = textAsAchievements(text);
+      setAchievements(next);
+      onChange?.(next.filter((s) => !!s));
+    },
+    [onChange]
+  );
 
   const getNonEmptyAchievements = useCallback(() => {
     return achievements.filter((s) => !!s);
   }, [achievements]);
 
-  useEffect(() => setAchievements(report?.achievements || []), [report?.achievements]);
+  useEffect(() => {
+    if (!editing) {
+      setAchievements(report?.achievements || []);
+    }
+  }, [editing, report?.achievements]);
   useEffect(() => onEditChange?.(internalEditing), [internalEditing, onEditChange]);
 
   const addRow = useCallback(() => {
     setAchievements(achievements.concat(''));
   }, [achievements]);
-
-  useEffect(() => {
-    const filteredAchievements = getNonEmptyAchievements();
-    if (filteredAchievements && JSON.stringify(filteredAchievements) !== JSON.stringify(report?.achievements)) {
-      onChange?.(filteredAchievements);
-    }
-  }, [getNonEmptyAchievements, onChange, report?.achievements]);
 
   const firstRendered = useRef(false);
 
@@ -161,16 +165,20 @@ const AchievementsBox = (props: ReportBoxProps) => {
 
   const updateAchievement = useCallback(
     (index: number) => (newAchievement: string) => {
-      setAchievements((_achievements) => _achievements.map((ach, i) => (index === i ? newAchievement : ach)));
+      const next = achievements.map((ach, i) => (index === i ? newAchievement : ach));
+      setAchievements(next);
+      onChange?.(next.filter((s) => !!s));
     },
-    []
+    [achievements, onChange]
   );
 
   const deleteAchievement = useCallback(
     (index: number) => () => {
-      setAchievements((_achievements) => _achievements.filter((_, i) => index !== i));
+      const next = achievements.filter((_, i) => index !== i);
+      setAchievements(next);
+      onChange?.(next.filter((s) => !!s));
     },
-    []
+    [achievements, onChange]
   );
 
   const isEmpty = (isEditing ? achievements : getNonEmptyAchievements()).length === 0;
