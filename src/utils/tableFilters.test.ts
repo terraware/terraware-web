@@ -2,9 +2,6 @@ import { exactMultiSelectFilterFn, makeDateRangeFilterFn, makeNumberRangeFilterF
 
 type TestRow = { date?: string; other?: string };
 
-// At runtime MRT wraps the row; simulate that here.
-const makeRow = (original: TestRow): TestRow => ({ original }) as unknown as TestRow;
-
 const filterFn = makeDateRangeFilterFn<TestRow>('date');
 
 const dayjsLike = (dateStr: string | null) => ({
@@ -14,67 +11,58 @@ const dayjsLike = (dateStr: string | null) => ({
 
 describe('makeDateRangeFilterFn', () => {
   test('returns true when both filter bounds are empty', () => {
-    expect(filterFn(makeRow({ date: '2024-03-01' }), 'date', [null, null])).toBe(true);
-    expect(filterFn(makeRow({ date: '2024-03-01' }), 'date', [undefined, undefined])).toBe(true);
-    expect(filterFn(makeRow({}), 'date', [null, null])).toBe(true);
+    expect(filterFn({ date: '2024-03-01' }, 'date', [null, null])).toBe(true);
+    expect(filterFn({ date: '2024-03-01' }, 'date', [undefined, undefined])).toBe(true);
+    expect(filterFn({}, 'date', [null, null])).toBe(true);
   });
 
   test('returns false when row has no date and a bound is set', () => {
-    expect(filterFn(makeRow({}), 'date', [dayjsLike('2024-01-01'), null])).toBe(false);
-    expect(filterFn(makeRow({ date: undefined }), 'date', [null, dayjsLike('2024-12-31')])).toBe(false);
+    expect(filterFn({}, 'date', [dayjsLike('2024-01-01'), null])).toBe(false);
+    expect(filterFn({ date: undefined }, 'date', [null, dayjsLike('2024-12-31')])).toBe(false);
   });
 
   test('filters by min date (dayjs objects)', () => {
-    expect(filterFn(makeRow({ date: '2024-03-01' }), 'date', [dayjsLike('2024-03-01'), null])).toBe(true);
-    expect(filterFn(makeRow({ date: '2024-03-01' }), 'date', [dayjsLike('2024-03-02'), null])).toBe(false);
-    expect(filterFn(makeRow({ date: '2024-03-01' }), 'date', [dayjsLike('2024-02-28'), null])).toBe(true);
+    expect(filterFn({ date: '2024-03-01' }, 'date', [dayjsLike('2024-03-01'), null])).toBe(true);
+    expect(filterFn({ date: '2024-03-01' }, 'date', [dayjsLike('2024-03-02'), null])).toBe(false);
+    expect(filterFn({ date: '2024-03-01' }, 'date', [dayjsLike('2024-02-28'), null])).toBe(true);
   });
 
   test('filters by max date (dayjs objects)', () => {
-    expect(filterFn(makeRow({ date: '2024-03-01' }), 'date', [null, dayjsLike('2024-03-01')])).toBe(true);
-    expect(filterFn(makeRow({ date: '2024-03-01' }), 'date', [null, dayjsLike('2024-02-28')])).toBe(false);
-    expect(filterFn(makeRow({ date: '2024-03-01' }), 'date', [null, dayjsLike('2024-03-02')])).toBe(true);
+    expect(filterFn({ date: '2024-03-01' }, 'date', [null, dayjsLike('2024-03-01')])).toBe(true);
+    expect(filterFn({ date: '2024-03-01' }, 'date', [null, dayjsLike('2024-02-28')])).toBe(false);
+    expect(filterFn({ date: '2024-03-01' }, 'date', [null, dayjsLike('2024-03-02')])).toBe(true);
   });
 
   test('filters by both bounds (dayjs objects)', () => {
-    expect(filterFn(makeRow({ date: '2024-06-15' }), 'date', [dayjsLike('2024-06-01'), dayjsLike('2024-06-30')])).toBe(
-      true
-    );
-    expect(filterFn(makeRow({ date: '2024-05-31' }), 'date', [dayjsLike('2024-06-01'), dayjsLike('2024-06-30')])).toBe(
-      false
-    );
-    expect(filterFn(makeRow({ date: '2024-07-01' }), 'date', [dayjsLike('2024-06-01'), dayjsLike('2024-06-30')])).toBe(
-      false
-    );
+    expect(filterFn({ date: '2024-06-15' }, 'date', [dayjsLike('2024-06-01'), dayjsLike('2024-06-30')])).toBe(true);
+    expect(filterFn({ date: '2024-05-31' }, 'date', [dayjsLike('2024-06-01'), dayjsLike('2024-06-30')])).toBe(false);
+    expect(filterFn({ date: '2024-07-01' }, 'date', [dayjsLike('2024-06-01'), dayjsLike('2024-06-30')])).toBe(false);
   });
 
   test('accepts ISO timestamp strings — only the date part is compared', () => {
-    expect(
-      filterFn(makeRow({ date: '2024-03-15T10:30:00Z' }), 'date', [dayjsLike('2024-03-01'), dayjsLike('2024-03-31')])
-    ).toBe(true);
-    expect(
-      filterFn(makeRow({ date: '2024-04-01T00:00:00Z' }), 'date', [dayjsLike('2024-03-01'), dayjsLike('2024-03-31')])
-    ).toBe(false);
+    expect(filterFn({ date: '2024-03-15T10:30:00Z' }, 'date', [dayjsLike('2024-03-01'), dayjsLike('2024-03-31')])).toBe(
+      true
+    );
+    expect(filterFn({ date: '2024-04-01T00:00:00Z' }, 'date', [dayjsLike('2024-03-01'), dayjsLike('2024-03-31')])).toBe(
+      false
+    );
   });
 
   test('accepts plain YYYY-MM-DD strings as filter bounds', () => {
-    expect(filterFn(makeRow({ date: '2024-03-15' }), 'date', ['2024-03-01', '2024-03-31'])).toBe(true);
-    expect(filterFn(makeRow({ date: '2024-04-01' }), 'date', ['2024-03-01', '2024-03-31'])).toBe(false);
     expect(filterFn({ date: '2024-03-15' }, 'date', ['2024-03-01', '2024-03-31'])).toBe(true);
+    expect(filterFn({ date: '2024-04-01' }, 'date', ['2024-03-01', '2024-03-31'])).toBe(false);
     expect(filterFn({ date: '2024-04-01' }, 'date', [null, '2024-03-31'])).toBe(false);
   });
 
   test('invalid dayjs object is treated as no bound', () => {
     const invalidDayjs = { format: () => '', isValid: () => false };
-    expect(filterFn(makeRow({ date: '2024-03-15' }), 'date', [invalidDayjs, null])).toBe(true);
-    expect(filterFn(makeRow({ date: '2024-03-15' }), 'date', [null, invalidDayjs])).toBe(true);
+    expect(filterFn({ date: '2024-03-15' }, 'date', [invalidDayjs, null])).toBe(true);
+    expect(filterFn({ date: '2024-03-15' }, 'date', [null, invalidDayjs])).toBe(true);
   });
 });
 
 describe('exactMultiSelectFilterFn', () => {
-  // At runtime MRT calls the filter with a Row wrapper that exposes getValue.
-  const makeSpeciesRow = (speciesName: unknown) =>
-    ({ getValue: () => speciesName }) as unknown as { speciesName: unknown };
+  const makeSpeciesRow = (speciesName: unknown) => ({ speciesName });
 
   test('returns true when no options are selected', () => {
     expect(exactMultiSelectFilterFn(makeSpeciesRow('Acacia'), 'speciesName', [])).toBe(true);
@@ -102,11 +90,10 @@ describe('exactMultiSelectFilterFn', () => {
 });
 
 describe('makeNumberRangeFilterFn', () => {
-  type Measured = { value?: number };
-  const read = (row: Measured) => row.value;
+  type Measured = { value?: number | null };
+  const read = (row: Measured) => row.value ?? undefined;
   const numberRangeFilterFn = makeNumberRangeFilterFn<Measured>('en', read);
-  // MRT wraps the record; V2 passes it as it is.
-  const rangeRow = (value: unknown) => ({ original: { value } }) as unknown as Measured;
+  const rangeRow = (value?: number | null): Measured => ({ value });
 
   test('keeps every row when neither bound is set', () => {
     expect(numberRangeFilterFn(rangeRow(undefined), 'numTrees', ['', ''])).toBe(true);
@@ -149,18 +136,18 @@ describe('makeNumberRangeFilterFn', () => {
     expect(numberRangeFilterFn(rangeRow(9), 'numTrees', ['tall', ''])).toBe(false);
   });
 
-  test('reads the record itself when the table passes one, as V2 does', () => {
+  test('reads the measurement using the column accessor', () => {
     expect(numberRangeFilterFn({ value: 42 }, 'value', ['', '70'])).toBe(true);
     expect(numberRangeFilterFn({}, 'value', ['', '70'])).toBe(false);
   });
 
-  // The cells round to the place they show, so both tables have to compare the rounded value.
+  // The cells round to the place they show, so compare the rounded value.
   test('compares the value the column shows, not the one behind it', () => {
-    const rounded = makeNumberRangeFilterFn<Measured>('en', (row) =>
-      row.value === undefined ? undefined : Math.round(row.value * 10) / 10
-    );
+    const rounded = makeNumberRangeFilterFn<Measured>('en', (row) => {
+      const value = read(row);
+      return value === undefined ? undefined : Math.round(value * 10) / 10;
+    });
 
     expect(rounded({ value: 60.25 }, 'value', ['60.3', ''])).toBe(true);
-    expect(rounded({ original: { value: 60.25 } } as unknown as Measured, 'value', ['60.3', ''])).toBe(true);
   });
 });

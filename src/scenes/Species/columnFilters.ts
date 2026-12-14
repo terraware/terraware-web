@@ -1,4 +1,4 @@
-import { MRT_ColumnFiltersState } from 'material-react-table';
+import { EditableTableColumnFiltersState } from '@terraware/web-components';
 
 import { conservationCategories, ecosystemTypes, growthForms, storageBehaviors } from 'src/types/Species';
 
@@ -13,7 +13,7 @@ const validValues: Record<string, string[]> = {
   seedStorageBehavior: storageBehaviors().map(({ value }) => value),
 };
 
-const normalizeSpeciesColumnFilters = (filters: MRT_ColumnFiltersState): MRT_ColumnFiltersState =>
+const normalizeSpeciesColumnFilters = (filters: EditableTableColumnFiltersState): EditableTableColumnFiltersState =>
   filters.filter(({ id, value }) => {
     const allowed = validValues[id];
     if (!allowed) {
