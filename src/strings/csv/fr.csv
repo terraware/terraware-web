@@ -374,7 +374,7 @@ CHANGE_SPECIES_CONFIRMATION,Changer d'espèce ?,014eca39
 CHANGE_SPECIES_CONFIRMATION_MESSAGE,Les valeurs enregistrées pour {0} seront transférées à {1}.,6c77f2aa
 CHANGE_TO,Passez à {0},8423817d
 CHANGE_TREE_SPECIES_MESSAGE,L’arbre {0} sera enregistré comme {1}. Ses mesures restent inchangées.,c852d92f
-CHANGE_TREE_SPECIES_MESSAGE_TRUNKS,L’arbre {0} sera enregistré comme {1}. Cela s’applique à ses {2} troncs. Leurs mesures restent inchangées.,41f4c47d
+CHANGE_TREE_SPECIES_MESSAGE_STEMS,L’arbre {0} sera enregistré comme {1}. Cela s’applique aux {2} tiges de l’arbre. Leurs mesures restent inchangées.,c649d4c7
 CHANGES,Changements,47809a57
 CHANGES_SAVED,Changements sauvés !,709a9559
 CHANGES_START_WITH_THE_NEXT_OBSERVATION,Les modifications prendront effet lors de la prochaine observation. Les observations en cours ne sont pas affectées.,c30137fd

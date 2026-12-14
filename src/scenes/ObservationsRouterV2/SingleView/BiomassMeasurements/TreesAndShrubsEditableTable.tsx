@@ -27,7 +27,7 @@ import TreeNoteModal from 'src/scenes/ObservationsRouterV2/SingleView/BiomassMea
 import SpeciesSearchSelect from 'src/scenes/ObservationsRouterV2/SingleView/SpeciesSearchSelect';
 import { ExistingTreePayload } from 'src/types/Observations';
 import { Species } from 'src/types/Species';
-import { isMonitoringPlotObserved, isStemGrowthForm } from 'src/utils/observation';
+import { isMonitoringPlotObserved } from 'src/utils/observation';
 
 import useBiomassPlot from './useBiomassPlot';
 
@@ -82,7 +82,7 @@ const speciesStateOf = (edits: Partial<TreeRow> = {}): Partial<TreeRow> =>
 
 /** Stems of a multi-stem tree are numbered within the tree, as in 5_2. */
 const getTreeLabel = (row: TreeRow): string =>
-  isStemGrowthForm(row.treeGrowthForm) ? `${row.treeNumber}_${row.trunkNumber}` : String(row.treeNumber);
+  row.treeGrowthForm === 'Stem' ? `${row.treeNumber}_${row.stemNumber}` : String(row.treeNumber);
 
 export default function TreesAndShrubsEditableTable(): JSX.Element {
   const theme = useTheme();
@@ -370,8 +370,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     void send();
   }, [draft, draftFields, isCrownDiameterEditable, isDraftValid, measurementRanges, savingDraftIds, updateObservation]);
 
-  /** A change applies to the whole tree, so every trunk of it is restated and re-rendered. */
-  const trunksOfTree = useCallback(
+  /** A change applies to the whole tree, so every stem of it is restated and re-rendered. */
+  const stemsOfTree = useCallback(
     (row: TreeRow) =>
       (biomassMeasurement?.trees ?? []).filter(
         (tree) => tree.treeGrowthForm !== 'Shrub' && tree.treeNumber === row.treeNumber
@@ -385,7 +385,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     }
     const { row, species } = pendingSpeciesChange;
     setPendingSpeciesChange(undefined);
-    const changed = row.treeGrowthForm === 'Shrub' ? [row] : trunksOfTree(row);
+    const changed = row.treeGrowthForm === 'Shrub' ? [row] : stemsOfTree(row);
     const speciesBefore = new Map(changed.map((tree) => [tree.id, speciesStateOf(optimisticValues[tree.id])]));
     setOptimisticValues((previous) =>
       changed.reduce(
@@ -413,7 +413,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         }, previous)
       );
     }
-  }, [optimisticValues, pendingSpeciesChange, trunksOfTree, updateObservation]);
+  }, [optimisticValues, pendingSpeciesChange, stemsOfTree, updateObservation]);
 
   const updateDraftSpecies = useCallback(
     (species: Species | undefined) =>
@@ -748,7 +748,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         Cell: BoleHeightCell,
         // Bole height is only recorded for a tree's first stem.
         enableEditing: (row) =>
-          row.original.treeGrowthForm !== 'Shrub' && row.original.trunkNumber === 1 && forestType !== 'Mangrove',
+          row.original.treeGrowthForm !== 'Shrub' && row.original.stemNumber === 1 && forestType !== 'Mangrove',
         editConfig: {
           onSave: (row, value) =>
             saveRecordedTree('boleHeight', row, value === '' ? null : value).catch(() => undefined),
@@ -839,21 +839,21 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
 
   const speciesChangeMessage = useCallback(
     (row: TreeRow, species: Species) => {
-      const trunkCount = trunksOfTree(row).length;
+      const stemCount = stemsOfTree(row).length;
       const treeNumber = String(row.treeNumber);
       if (row.treeGrowthForm === 'Shrub') {
         return strings.formatString(strings.CHANGE_SHRUB_SPECIES_MESSAGE, treeNumber, species.scientificName) as string;
       }
-      return trunkCount > 1
+      return stemCount > 1
         ? (strings.formatString(
-            strings.CHANGE_TREE_SPECIES_MESSAGE_TRUNKS,
+            strings.CHANGE_TREE_SPECIES_MESSAGE_STEMS,
             treeNumber,
             species.scientificName,
-            String(trunkCount)
+            String(stemCount)
           ) as string)
         : (strings.formatString(strings.CHANGE_TREE_SPECIES_MESSAGE, treeNumber, species.scientificName) as string);
     },
-    [strings, trunksOfTree]
+    [strings, stemsOfTree]
   );
 
   const renderAddActions = useCallback(
@@ -999,6 +999,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
                 isThreatened: draft.isThreatened === 'true',
                 treeGrowthForm: draft.treeGrowthForm ?? 'Tree',
                 treeNumber: 0,
+                stemNumber: 0,
                 trunkNumber: 0,
               }
             : null
