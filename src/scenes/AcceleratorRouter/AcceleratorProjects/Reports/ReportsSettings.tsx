@@ -577,7 +577,7 @@ export default function ReportsSettings({
               </Grid>
             )}
             {editSettingsButton && (
-              <Grid marginTop={2} size={gridSize} textAlign={isMobile ? 'left' : 'right'}>
+              <Grid marginTop={2} offset={!isMobile && dateOnly ? gridSize : 0} size={gridSize} textAlign='right'>
                 {editSettingsButton}
               </Grid>
             )}
