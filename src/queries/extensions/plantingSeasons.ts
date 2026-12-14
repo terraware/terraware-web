@@ -56,6 +56,7 @@ api.enhanceEndpoints({
     upsertAllocatedSpecies: {
       invalidatesTags: (_result, _error, arg) => [
         { type: QueryTagTypes.PlantingSeasons, id: arg.plantingSeasonId },
+        { type: QueryTagTypes.PlantingSeasonDates, id: arg.plantingSeasonId },
         { type: QueryTagTypes.InventoryPlanning, id: 'LIST' },
       ],
     },

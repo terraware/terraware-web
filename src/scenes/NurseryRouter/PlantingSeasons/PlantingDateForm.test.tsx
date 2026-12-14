@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation } from 'react-router';
+import { Link, Route, Routes, useLocation } from 'react-router';
 
 import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
@@ -9,6 +9,7 @@ import {
   PlantingSeasonPayload,
   ScheduledDatePayload,
   SpeciesTargetPayload,
+  api,
 } from 'src/queries/generated/plantingSeasons';
 import PlantingDatesTab from 'src/scenes/NurseryRouter/PlantingSeasons/PlantingDatesTab';
 import strings from 'src/strings';
@@ -520,6 +521,53 @@ describe('PlantingDateForm requesting the plants from the nursery', () => {
 });
 
 describe('PlantingDateForm editing an existing date', () => {
+  it('shows the updated allocation when returning from Inventory Planning', async () => {
+    allocatedBySpecies = { [KOA_ID]: 0 };
+    scheduledDates = [
+      buildScheduledDate({
+        species: [{ allocatedQuantity: 0, quantity: 100, speciesId: KOA_ID, substratumId: SUBSTRATUM_A1_ID }],
+      }),
+    ];
+    server.use(
+      http.put(`/api/v1/planting-seasons/${PLANTING_SEASON_ID}/allocated-species`, () => {
+        allocatedBySpecies[KOA_ID] = 250;
+        scheduledDates = [
+          buildScheduledDate({
+            species: [{ allocatedQuantity: 250, quantity: 100, speciesId: KOA_ID, substratumId: SUBSTRATUM_A1_ID }],
+          }),
+        ];
+        return HttpResponse.json({ status: 'ok' });
+      })
+    );
+
+    const { user, store } = renderWithProviders(
+      <Routes>
+        <Route
+          path='/'
+          element={<PlantingDatesTab plantingSeason={buildPlantingSeason()} plantingSite={plantingSite} />}
+        />
+        <Route path='/inventory-planning' element={<Link to='/'>Back to Planting Dates</Link>} />
+      </Routes>
+    );
+
+    await user.click(await screen.findByRole('button', { name: strings.EDIT }));
+    await user.click(screen.getByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING }));
+    await store
+      .dispatch(
+        api.endpoints.upsertAllocatedSpecies.initiate({
+          plantingSeasonId: PLANTING_SEASON_ID,
+          upsertPlantingSeasonAllocatedSpeciesRequestPayload: { speciesId: KOA_ID, quantity: 250 },
+        })
+      )
+      .unwrap();
+
+    await user.click(screen.getByRole('link', { name: 'Back to Planting Dates' }));
+    await user.click(await screen.findByRole('button', { name: strings.EDIT }));
+
+    expect(within(speciesRow(KOA)).getByText('150')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING })).not.toBeInTheDocument();
+  });
+
   it('protects a typed quantity before a species is chosen', async () => {
     scheduledDates = [
       buildScheduledDate({
