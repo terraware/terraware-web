@@ -5,13 +5,11 @@ import { Box, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material
 import { Button, DropdownItem, Icon, Tabs } from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
-import PageSnackbar from 'src/components/PageSnackbar';
-import BackToLink from 'src/components/common/BackToLink';
+import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import ProgressChart from 'src/components/common/Chart/ProgressChart';
 import Link from 'src/components/common/Link';
 import OptionsMenu from 'src/components/common/OptionsMenu';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
 import PlantingSeasonNotificationBanners from 'src/components/common/PlantingSeasonNotificationBanners';
 import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS } from 'src/constants';
@@ -28,6 +26,7 @@ import { useGetPlantingSeasonSpeciesSummaryQuery } from 'src/queries/search/plan
 import strings from 'src/strings';
 import { NurseryWithdrawalPurposes } from 'src/types/Batch';
 import { getMediumDate } from 'src/utils/dateFormatter';
+import { isContributor } from 'src/utils/organization';
 import useSnackbar from 'src/utils/useSnackbar';
 import useStickyTabs from 'src/utils/useStickyTabs';
 
@@ -106,6 +105,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
   };
 
   const isClosed = plantingSeasonData?.season?.status === 'Closed';
+  const canEdit = !isClosed && !isContributor(selectedOrganization);
 
   const optionItems = useMemo<DropdownItem[]>(
     () => [
@@ -304,7 +304,16 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
   }
 
   return (
-    <TfMain>
+    <Page
+      crumbs={[
+        { name: strings.PLANTING_PLANS, to: APP_PATHS.PLANTING_PLANS },
+        { name: plantingSite.name, to: `${backTo}?section=plantingSeasons` },
+        { name: season.name, to: APP_PATHS.PLANTING_SEASONS_VIEW.replace(':plantingSeasonId', String(season.id)) },
+      ]}
+      hierarchicalCrumbs={false}
+      titleContainerStyle={{ display: 'none' }}
+      contentStyle={{ display: 'contents' }}
+    >
       {editModalOpen && (
         <EditPlantingSeasonModal
           onClose={() => setEditModalOpen(false)}
@@ -326,14 +335,6 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
         onConfirm={() => void onConfirmClose()}
         busy={isClosing}
       />
-      <PageHeaderWrapper>
-        <BackToLink
-          id='back'
-          name={`${strings.PLANTING_SEASONS} / ${season.name} (${plantingSite.name})`}
-          to={backTo}
-        />
-        <PageSnackbar />
-      </PageHeaderWrapper>
       <Card
         style={{
           width: '100%',
@@ -487,7 +488,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                 <Typography fontSize='20px' fontWeight={600}>
                   {season.name}
                 </Typography>
-                {!isClosed && (
+                {canEdit && (
                   <Button
                     icon='iconEdit'
                     onClick={() => setEditModalOpen(true)}
@@ -502,7 +503,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                 <Typography color={theme.palette.TwClrTxtSecondary}>{plantingSite.name}</Typography>
                 <Box display='flex' alignItems='center' gap={theme.spacing(1)}>
                   <Typography color={theme.palette.TwClrTxt}>{dateRange}</Typography>
-                  {!isClosed && (
+                  {canEdit && (
                     <Button
                       icon='iconEdit'
                       onClick={() => setEditModalOpen(true)}
@@ -620,7 +621,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
       <Box marginTop={theme.spacing(3)}>
         <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
       </Box>
-    </TfMain>
+    </Page>
   );
 };
 

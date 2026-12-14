@@ -16,7 +16,11 @@ import { useGetOneObservationResults } from 'src/hooks/observations';
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization } from 'src/providers/hooks';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
-import useBiomassStatsColumns, { BiomassStatsFields } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
+import useBiomassStatsColumns, {
+  BIOMASS_STATS_COLUMN_IDS,
+  BIOMASS_STATS_HIDDEN_BY_DEFAULT,
+  BiomassStatsFields,
+} from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import {
   useObservationCalculationsContext,
   useTrackCalculationsExported,
@@ -25,6 +29,7 @@ import {
 import useObservationExports from 'src/scenes/ObservationsRouterV2/useObservationExports';
 import { TABLES } from 'src/types/Tables';
 import { getBiomassStratumTotals, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
+import { removeEmptyRangeFilters } from 'src/utils/tableColumnFilters';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
@@ -44,6 +49,15 @@ type StratumListProps = {
   isBiomass?: boolean;
 };
 
+const normalizeColumnFilters = removeEmptyRangeFilters(
+  'plantingDensity',
+  'survivalRate',
+  'totalLive',
+  'totalPlants',
+  'totalSpecies',
+  ...BIOMASS_STATS_COLUMN_IDS
+);
+
 export default function StratumList({ isBiomass = false }: StratumListProps): JSX.Element {
   const { isMobile } = useDeviceInfo();
   const tableDefinition = isBiomass ? TABLES.biomassObservationStrata : TABLES.observationStrata;
@@ -60,6 +74,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     columnFilters,
     columnOrder,
     columnVisibility,
+    defaultViewSettings,
     density,
     onDensityChange,
     setColumnFilters,
@@ -69,7 +84,11 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     setShowGlobalFilter,
     showColumnFilters,
     showGlobalFilter,
-  } = useTableState(tableDefinition, { persistFilters: true });
+  } = useTableState(tableDefinition, {
+    persistFilters: true,
+    normalizeColumnFilters,
+    defaultColumnVisibility: isBiomass ? BIOMASS_STATS_HIDDEN_BY_DEFAULT : {},
+  });
 
   const { data: observationResultsResponse, isLoading } = useGetOneObservationResults({ observationId });
   const [getPlantingSite, plantingSiteResponse] = useLazyGetPlantingSiteQuery();
@@ -216,7 +235,6 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
 
   return (
     <EditableTable
-      supportsV2
       key='observation-site-stratum-table'
       clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
       columns={columns}
@@ -254,7 +272,12 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
         />
       )}
       renderTopToolbarCustomActions={({ table }) => (
-        <CurrentView organizationId={selectedOrganization?.id} table={table} tableDefinition={tableDefinition} />
+        <CurrentView
+          defaultSettings={defaultViewSettings}
+          organizationId={selectedOrganization?.id}
+          table={table}
+          tableDefinition={tableDefinition}
+        />
       )}
       enableColumnActions={true}
       enableHiding={true}
@@ -264,8 +287,6 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
         id: `row${row.index + 1}-${column.id}`,
       })}
       tableOptions={{
-        enableGlobalFilterRankedResults: false,
-        defaultColumn: { enableEditing: false },
         state: {
           columnFilters,
           columnOrder,
@@ -282,7 +303,6 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
         onShowColumnFiltersChange: setShowColumnFilters,
         onShowGlobalFilterChange: setShowGlobalFilter,
         enableColumnPinning: true,
-        enableGrouping: false,
         muiTableBodyRowProps: ({ row }) => ({
           id: `row${row.index + 1}`,
           sx: {
@@ -296,7 +316,6 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
             },
           },
         },
-        muiTablePaperProps: { elevation: 0 },
         muiTopToolbarProps: {
           sx: {
             ...mobileTopToolbarSx,

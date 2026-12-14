@@ -232,7 +232,7 @@ describe('InventoryPlanningView rows and filters', () => {
 
     renderWithProviders(<InventoryPlanningView />);
 
-    expect(await screen.findByText(strings.NO_ACTIVE_PLANTING_SEASONS_FOR_FILTERS)).toBeInTheDocument();
+    expect(await screen.findByText(strings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS)).toBeInTheDocument();
     expect(screen.queryByText(KOA)).not.toBeInTheDocument();
   });
 
@@ -436,7 +436,7 @@ describe('InventoryPlanningView editing an allocation', () => {
   });
 
   it('warns when the quantity is more than the inventory on hand', async () => {
-    acceptAllocationSaves();
+    const saves = acceptAllocationSaves();
 
     const { user } = renderWithProviders(<InventoryPlanningView />);
     await expandKoa(user);
@@ -446,8 +446,11 @@ describe('InventoryPlanningView editing an allocation', () => {
     await user.type(allocationField(), `${KOA_AVAILABLE + 1}`);
 
     expect(
-      screen.getByText(strings.formatString(strings.EXCEEDS_AVAILABLE_X, KOA_AVAILABLE).toString())
+      screen.getByText(strings.formatString(strings.MORE_THAN_X_PLANTS_IN_NURSERIES, KOA_AVAILABLE).toString())
     ).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(saves).toHaveLength(1));
+    expect(await saves[0].json()).toEqual({ quantity: KOA_AVAILABLE + 1, speciesId: KOA_ID });
   });
 });
 

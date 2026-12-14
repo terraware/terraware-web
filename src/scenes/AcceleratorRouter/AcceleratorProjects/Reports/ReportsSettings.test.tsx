@@ -7,7 +7,9 @@ import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { api as reportsApi } from 'src/queries/generated/acceleratorReports';
 import strings from 'src/strings';
 import { buildUser, captureRequests, mockGet, mockPut, renderWithProviders } from 'src/test-utils';
+import { Project } from 'src/types/Project';
 
+import { AcceleratorProjectContext } from '../AcceleratorProjectContext';
 import ReportsSettings from './ReportsSettings';
 
 const mixpanel = { track: rs.fn() };
@@ -17,6 +19,18 @@ const PROJECT_ID = 7;
 const indicatorsPath = `/api/v1/indicators/projects/${PROJECT_ID}`;
 const configsPath = `/api/v1/accelerator/projects/${PROJECT_ID}/reports/configs`;
 const metadata = { active: true, category: 'Climate', level: 'Outcome', classId: 'Lifetime Cumulative', precision: 2 };
+const settingsForProject = (phase?: Project['phase']) => (
+  <AcceleratorProjectContext.Provider
+    value={{
+      crumbs: [],
+      project: { id: PROJECT_ID, name: 'Forest project', organizationId: 12, phase },
+      projectId: PROJECT_ID,
+      reload: rs.fn(),
+    }}
+  >
+    <ReportsSettings />
+  </AcceleratorProjectContext.Provider>
+);
 
 it('shows the common indicators seeded by the first reporting configuration', async () => {
   mockGet('/build-version.txt');
@@ -30,7 +44,7 @@ it('shows the common indicators seeded by the first reporting configuration', as
   const commonRequests = captureRequests('get', `${indicatorsPath}/common`, { indicators: [] });
   mockPut(configsPath, {});
 
-  const { store } = renderWithProviders(<ReportsSettings />, {
+  const { store } = renderWithProviders(settingsForProject(), {
     currentUser: { user: buildUser({ id: 11, globalRoles: ['Read Only', 'Accelerator Admin'] }) },
     route: `/accelerator/projects/${PROJECT_ID}/reports`,
     path: '/accelerator/projects/:projectId/*',
@@ -65,7 +79,47 @@ it('shows the common indicators seeded by the first reporting configuration', as
   );
 
   expect(await screen.findByText('Seeds Collected')).toBeVisible();
+  expect(screen.getByRole('columnheader', { name: new RegExp(strings.PUBLISH_TO_FUNDER_PORTAL) })).toBeVisible();
 });
+
+it.each([
+  { phase: 'Application', hidden: true },
+  { phase: 'Phase 1 - Feasibility Study', hidden: false },
+] as const)(
+  'sets partner-only columns for projects in $phase when non-partner reporting is enabled',
+  async ({ phase, hidden }) => {
+    mockGet('/build-version.txt');
+    mockGet('/api/v1/users/me');
+    mockGet('/api/v1/users/me/preferences', { preferences: { nonPartnerReports: true } });
+    mockGet(`/api/v1/projects/${PROJECT_ID}`, { project: { id: PROJECT_ID, organizationId: 12, phase } });
+    mockGet(configsPath, { configs: [] });
+    mockGet(`${indicatorsPath}/common`, { indicators: [] });
+    mockGet(`${indicatorsPath}/autoCalculated`, { indicators: [] });
+    mockGet(`${indicatorsPath}/project`, {
+      indicators: [{ ...metadata, id: 1, name: 'Forest cover', isPublishable: false, projectId: PROJECT_ID }],
+    });
+
+    renderWithProviders(settingsForProject(phase), {
+      route: `/accelerator/projects/${PROJECT_ID}/reports`,
+      path: '/accelerator/projects/:projectId/*',
+    });
+
+    expect(await screen.findByText('Forest cover')).toBeVisible();
+    for (const label of [
+      strings.CATEGORY,
+      strings.INDICATOR_LEVEL,
+      strings.FREQUENCY_OF_REPORTING,
+      strings.PUBLISH_TO_FUNDER_PORTAL,
+    ]) {
+      const column = screen.queryByRole('columnheader', { name: new RegExp(label) });
+      if (hidden) {
+        expect(column).not.toBeInTheDocument();
+      } else {
+        expect(column).toBeVisible();
+      }
+    }
+  }
+);
 
 it('shows the clearer definition of an auto-calculated indicator once it is opted into', async () => {
   const serverDescription = 'Seeds collected, as the server words it.';

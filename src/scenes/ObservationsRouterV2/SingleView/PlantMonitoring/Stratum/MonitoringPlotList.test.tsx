@@ -10,6 +10,7 @@ import {
   ObservationMonitoringPlotResultsPayload,
   ObservationResultsPayload,
 } from 'src/queries/generated/observations';
+import { BIOMASS_STATS_COLUMN_IDS } from 'src/scenes/ObservationsRouterV2/biomassStatsColumns';
 import strings from 'src/strings';
 import { buildPlantingSite, buildUser, mockGet, renderWithProviders } from 'src/test-utils';
 import { TABLES } from 'src/types/Tables';
@@ -123,6 +124,13 @@ const cellUnder = (table: HTMLElement, rowName: RegExp, header: string): string 
   return cells[index].textContent ?? '';
 };
 
+const showBiomassColumns = () => {
+  localStorage.setItem(
+    `${TABLES.biomassObservationMonitoringPlots.storageKey}-columnVisibility`,
+    JSON.stringify(Object.fromEntries(BIOMASS_STATS_COLUMN_IDS.map((id) => [id, true])))
+  );
+};
+
 beforeEach(() => {
   trackEvent.mockClear();
 });
@@ -133,7 +141,19 @@ describe('MonitoringPlotList', () => {
     sessionStorage.clear();
   });
 
+  it('hides calculated columns by default', async () => {
+    renderPlots([buildMonitoringPlotResults(1234, { biomassStats: { numTrees: 42 } })], true);
+    await screen.findByRole('link', { name: '1234' });
+    const table = await screen.findByRole('table');
+    expect(headerLabels(table)).toEqual(expect.not.arrayContaining(biomassHeaders()));
+  });
+
   it('shows the biomass calculations a monitoring plot reports', async () => {
+    showBiomassColumns();
+    localStorage.setItem(
+      `${TABLES.biomassObservationMonitoringPlots.storageKey}-columnOrder`,
+      JSON.stringify(['actionsMenu', 'numTrees'])
+    );
     const biomassStats: BiomassStatsPayload = {
       numTrees: 42,
       numShrubs: 17,
@@ -157,6 +177,8 @@ describe('MonitoringPlotList', () => {
     await screen.findByRole('link', { name: '1234' });
 
     expect(headerLabels(table)).toEqual(expect.arrayContaining([strings.MONITORING_PLOT, ...biomassHeaders()]));
+    const cells = within(within(table).getByRole('row', { name: /1234/ })).getAllByRole('cell');
+    expect(within(cells[cells.length - 1]).getByRole('button')).toBeInTheDocument();
 
     const value = (header: string) => cellUnder(table, /1234/, header);
     expect(value(strings.TREES)).toBe('42');
@@ -245,6 +267,7 @@ describe('MonitoringPlotList', () => {
   });
 
   it('leaves the biomass cells blank for a plot with no calculations yet', async () => {
+    showBiomassColumns();
     renderPlots([buildMonitoringPlotResults(1234, { status: 'Claimed' })], true);
 
     const table = await screen.findByRole('table');

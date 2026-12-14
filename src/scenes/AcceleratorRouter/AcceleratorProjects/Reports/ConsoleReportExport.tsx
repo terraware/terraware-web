@@ -8,6 +8,7 @@ import { useReportExport } from 'src/components/AcceleratorReports/useReportExpo
 import { getReportPartnerStatus } from 'src/components/AcceleratorReports/useReportExportAnalytics';
 import { getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
+import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 
 import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
 
@@ -21,17 +22,19 @@ export const ConsoleReportExportProvider = ({ children, reportId }: { children: 
   const projectName = acceleratorProject?.dealName || project?.name;
   const indicators = useMemo(() => getProgressIndicators(report), [report]);
   const { exportAcceleratorReport } = useExportReportCsv();
+  const reportProject = project?.id === report?.projectId ? project : undefined;
+  const reportAcceleratorProject = acceleratorProject?.projectId === report?.projectId ? acceleratorProject : undefined;
+  const projectWithPhase = reportProject ?? reportAcceleratorProject;
+  const nonPartner = !!projectWithPhase && !isReportingPartner(projectWithPhase.phase);
   const onCsv = useCallback(
     async (selection?: ReportExportSelection) => {
       if (reportId !== undefined) {
-        return exportAcceleratorReport({ projectName, reportId, selection });
+        return exportAcceleratorReport({ nonPartner, projectName, reportId, selection });
       }
       return false;
     },
-    [exportAcceleratorReport, projectName, reportId]
+    [exportAcceleratorReport, nonPartner, projectName, reportId]
   );
-  const reportProject = project?.id === report?.projectId ? project : undefined;
-  const reportAcceleratorProject = acceleratorProject?.projectId === report?.projectId ? acceleratorProject : undefined;
   const state = useReportExport(
     'console',
     report,
@@ -39,7 +42,7 @@ export const ConsoleReportExportProvider = ({ children, reportId }: { children: 
     reportId,
     reportProject?.organizationId,
     onCsv,
-    getReportPartnerStatus(reportProject ?? reportAcceleratorProject),
+    getReportPartnerStatus(projectWithPhase),
     { includeStatus: true }
   );
 

@@ -25,7 +25,10 @@ beforeEach(() => {
 });
 
 describe('SpeciesListView refetch behaviour', () => {
-  it('restores the saved page after the forced refresh of cached species finishes', async () => {
+  it.each([
+    { count: 30, pageIndex: '2', firstSpecies: 'Species 021' },
+    { count: 20, pageIndex: '1', firstSpecies: 'Species 011' },
+  ])('restores page $pageIndex after refresh to $count species', async ({ count, pageIndex, firstSpecies }) => {
     const pageIndexKey = 'species-list-table-pageIndex';
     const pageSizeKey = 'species-list-table-pageSize';
     const cachedSpecies = Array.from({ length: 30 }, (_, index) =>
@@ -45,7 +48,7 @@ describe('SpeciesListView refetch behaviour', () => {
         await held;
         return HttpResponse.json({
           status: 'ok',
-          species: cachedSpecies.map((species) => ({
+          species: cachedSpecies.slice(0, count).map((species) => ({
             ...species,
             scientificName: `${species.scientificName} refreshed`,
           })),
@@ -77,9 +80,9 @@ describe('SpeciesListView refetch behaviour', () => {
         await held;
       });
 
-      expect(await screen.findByRole('link', { name: 'Species 021 refreshed' })).toBeVisible();
+      expect(await screen.findByRole('link', { name: `${firstSpecies} refreshed` })).toBeVisible();
       expect(screen.queryByRole('link', { name: 'Species 001 refreshed' })).not.toBeInTheDocument();
-      expect(sessionStorage.getItem(pageIndexKey)).toBe('2');
+      expect(sessionStorage.getItem(pageIndexKey)).toBe(pageIndex);
     } finally {
       releaseRefetch();
       sessionStorage.removeItem(pageIndexKey);

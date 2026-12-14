@@ -489,7 +489,6 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
           </Box>
 
           <EditableTable
-            supportsV2
             clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
             columns={editableColumns}
             data={filteredBatches}
@@ -541,7 +540,6 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
                   : {},
             })}
             tableOptions={{
-              enableGlobalFilterRankedResults: false,
               autoResetPageIndex,
               state: {
                 isLoading: isLoadingPage,
@@ -599,9 +597,6 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
                     backgroundColor: theme.palette.TwClrBaseGray025,
                   },
                 },
-              },
-              muiTablePaperProps: {
-                elevation: 0,
               },
               muiTopToolbarProps: {
                 sx: {

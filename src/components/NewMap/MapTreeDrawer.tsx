@@ -7,6 +7,7 @@ import { useGetOneObservationResults } from 'src/hooks/observations';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useLocalization } from 'src/providers';
 import { ExistingTreePayload } from 'src/queries/generated/observations';
+import { isStemGrowthForm } from 'src/utils/observation';
 
 type MapTreeDrawerProps = {
   observationId: number;
@@ -24,19 +25,14 @@ const MapTreeDrawer = ({ observationId, tree }: MapTreeDrawerProps): JSX.Element
   }, [data?.observation]);
 
   const treeNumber = useMemo(
-    () => (tree.treeGrowthForm === 'Trunk' ? `${tree.treeNumber}_${tree.trunkNumber}` : `${tree.treeNumber}`),
+    () => (isStemGrowthForm(tree.treeGrowthForm) ? `${tree.treeNumber}_${tree.trunkNumber}` : `${tree.treeNumber}`),
     [tree.treeGrowthForm, tree.treeNumber, tree.trunkNumber]
   );
 
-  const treeGrowthForm = useMemo(() => {
-    switch (tree.treeGrowthForm) {
-      case 'Tree':
-      case 'Trunk':
-        return strings.TREE;
-      case 'Shrub':
-        return strings.SHRUB;
-    }
-  }, [tree.treeGrowthForm, strings.TREE, strings.SHRUB]);
+  const treeGrowthForm = useMemo(
+    () => (tree.treeGrowthForm === 'Shrub' ? strings.SHRUB : strings.TREE),
+    [tree.treeGrowthForm, strings]
+  );
 
   const treeSpecies = useMemo(() => {
     if (tree.speciesId) {

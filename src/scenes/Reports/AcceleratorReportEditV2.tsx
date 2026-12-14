@@ -41,6 +41,7 @@ const AcceleratorReportEditV2 = ({ projects }: { projects?: Project[] }): JSX.El
   const ineligible = requestedReport && projects && !project;
   const report = ineligible ? undefined : requestedReport;
   const nonPartner = !!project && !isReportingPartner(project.phase);
+  const nonPartnerReportsEnabled = useFeatureEnabled('Non-Partner Reports');
   const editable = canEditReport(report?.status, nonPartner);
 
   const { goToAcceleratorReport } = useNavigateTo();
@@ -151,7 +152,12 @@ const AcceleratorReportEditV2 = ({ projects }: { projects?: Project[] }): JSX.El
           </Box>
 
           {editable && record && (
-            <ReportEditFields onChangeCallback={onChangeCallback} record={record} validate={validate} />
+            <ReportEditFields
+              allowAutoCalculatedOverrides={nonPartnerReportsEnabled && nonPartner}
+              onChangeCallback={onChangeCallback}
+              record={record}
+              validate={validate}
+            />
           )}
         </Card>
       </Box>

@@ -1,9 +1,7 @@
 import React from 'react';
 
-import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 
-import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import {
   buildPlantingSite,
@@ -16,10 +14,7 @@ import {
 
 import PlantingProgressList from './PlantingProgressList';
 
-rstest.mock('src/features', () => ({ useFeatureEnabled: rstest.fn() }));
-
-it.each([false, true])('marks only the selected substratum complete (V2: %s)', async (flag) => {
-  rstest.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+it('marks only the selected substratum complete', async () => {
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/tracking/sites', {

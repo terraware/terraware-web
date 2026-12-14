@@ -4,17 +4,13 @@ import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
-import { useFeatureEnabled } from 'src/features';
 import strings from 'src/strings';
 import { buildPlantingSite, buildUser, mockGet, renderWithProviders, server } from 'src/test-utils';
 
 import BiomassMeasurementsDetails from './BiomassMeasurementsDetails';
 import TreesAndShrubsEditableTable from './TreesAndShrubsEditableTable';
 
-rstest.mock('src/features', () => ({ useFeatureEnabled: rstest.fn() }));
-
 beforeEach(() => {
-  rstest.mocked(useFeatureEnabled).mockReturnValue(false);
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
 });
@@ -518,8 +514,8 @@ describe('TreesAndShrubsEditableTable removal', () => {
     expect(screen.getByRole('cell', { name: 'Acacia koa' })).toBeInTheDocument();
   });
 
-  it('names a trunk by its tree and trunk number, and a shrub as a shrub', async () => {
-    const { removeRow } = setup('Trunk', 'Mangrove', 2);
+  it.each(['Trunk', 'Stem'])('names a %s by its tree and stem number', async (treeGrowthForm) => {
+    const { removeRow } = setup(treeGrowthForm, 'Mangrove', 2);
     await screen.findByRole('cell', { name: 'Acacia koa' });
 
     await removeRow('1_2');
@@ -604,8 +600,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
     }
   };
 
-  it.each([false, true])('adds a tree with its required measurements (V2: %s)', async (flag) => {
-    rstest.mocked(useFeatureEnabled).mockImplementation((name) => name === 'Editable Table V2' && flag);
+  it('adds a tree with its required measurements', async () => {
     const { user, requests } = setupTrunks();
     const [actionsHeader] = (await screen.findAllByRole('columnheader')).slice(-1);
     expect(within(actionsHeader).queryByRole('button', { name: /^Column Actions/i })).not.toBeInTheDocument();

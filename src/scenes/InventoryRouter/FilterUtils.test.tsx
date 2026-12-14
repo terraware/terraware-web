@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { rstest } from '@rstest/core';
+import { getStrings } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
 
 import strings from 'src/strings';
@@ -134,7 +135,7 @@ describe('nursery deletion with the sticky Species column filter', () => {
       await user.click(rowCheckbox());
       expect(rowCheckbox()).toBeChecked();
       await user.click(screen.getByRole('button', { name: 'Show/Hide filters' }));
-      await user.click(screen.getByRole('combobox', { name: `Filter by ${strings.SPECIES}` }));
+      await user.click(screen.getByRole('combobox', { name: `${getStrings().FILTER}: ${strings.SPECIES}` }));
       await user.click(screen.getByRole('option', { name: 'Acacia koa' }));
       await user.keyboard('{Escape}');
       await waitFor(() => expect(rowCheckbox()).not.toBeChecked());
