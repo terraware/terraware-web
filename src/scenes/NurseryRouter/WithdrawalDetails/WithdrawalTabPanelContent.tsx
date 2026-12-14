@@ -42,7 +42,7 @@ export default function WithdrawalTabPanelContent({
         delivery={delivery}
         reassignmentDeliveries={reassignmentDeliveries}
       />
-      <Box marginTop={theme.spacing(3)}>
+      <Box marginTop={theme.spacing(3)} sx={{ minWidth: 0, overflowX: 'auto' }}>
         <OutplantWithdrawalTable species={species} delivery={delivery} batches={batches} withdrawal={withdrawal} />
       </Box>
       <Box marginTop={theme.spacing(3)}>
