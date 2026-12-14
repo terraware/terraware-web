@@ -18,7 +18,8 @@ const chooseFile = async (rendered: ReturnType<typeof renderWithProviders>, name
 describe('ImportSpeciesModal', () => {
   it('uploads the selected file for the selected organization', async () => {
     const requests = captureRequests('post', UPLOAD_URL, { id: 17 });
-    const rendered = renderWithProviders(<ImportSpeciesModal open onClose={rs.fn()} />, {
+    const onClose = rs.fn();
+    const rendered = renderWithProviders(<ImportSpeciesModal open onClose={onClose} />, {
       organization: { selectedOrganization: buildOrganization({ id: 42 }) },
     });
     await chooseFile(rendered);
@@ -28,6 +29,9 @@ describe('ImportSpeciesModal', () => {
     expect(await screen.findByText(strings.IMPORTING_SPECIES)).toBeInTheDocument();
     expect(requests).toHaveLength(1);
     expect(new URL(requests[0].url).searchParams.get('organizationId')).toBe('42');
+
+    await rendered.user.click(screen.getByRole('button'));
+    expect(onClose).toHaveBeenCalledWith(false);
   });
 
   it('shows an upload failure and lets the user choose another file', async () => {
