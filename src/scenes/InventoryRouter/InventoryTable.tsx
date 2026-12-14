@@ -5,12 +5,15 @@ import {
   Button,
   EditableTableCellContext,
   EditableTableColumn,
+  EditableTableColumnFiltersState,
   EditableTableInstance,
+  EditableTableRowSelectionState,
+  EditableTableSortingState,
   Icon,
   TableColumnType,
+  isDataColumnId,
 } from '@terraware/web-components';
 import _, { isArray } from 'lodash';
-import { MRT_ColumnFiltersState, MRT_RowSelectionState, MRT_SortingState } from 'material-react-table';
 
 import ProjectAssignModal from 'src/components/ProjectAssignModal';
 import CurrentView from 'src/components/common/CurrentView';
@@ -79,7 +82,7 @@ const ColumnFilterObserver = ({
   onChange,
 }: {
   table: EditableTableInstance<SearchResponseElement>;
-  onChange: (filters: MRT_ColumnFiltersState) => void;
+  onChange: (filters: EditableTableColumnFiltersState) => void;
 }) => {
   'use no memo';
 
@@ -90,7 +93,7 @@ const ColumnFilterObserver = ({
   return null;
 };
 
-const DEFAULT_SORTING_BY_ORIGIN: Record<InventoryTableProps['origin'], MRT_SortingState> = {
+const DEFAULT_SORTING_BY_ORIGIN: Record<InventoryTableProps['origin'], EditableTableSortingState> = {
   Batches: [{ id: 'batchNumber', desc: false }],
   Nursery: [{ id: 'facility_name', desc: false }],
   Species: [{ id: 'scientificName', desc: false }],
@@ -123,8 +126,8 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
 
   const theme = useTheme();
   const { sessionFilters, setSessionFilters } = useSessionFilters(origin.toLowerCase());
-  const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({});
-  const [columnFilters, setColumnFilters] = useState<MRT_ColumnFiltersState>([]);
+  const [rowSelection, setRowSelection] = useState<EditableTableRowSelectionState>({});
+  const [columnFilters, setColumnFilters] = useState<EditableTableColumnFiltersState>([]);
   const [pillListPortalEl, setPillListPortalEl] = useState<HTMLElement | null>(null);
   const [openDeleteModal, setOpenDeleteModal] = useState<boolean>(false);
   const [openProjectAssignModal, setOpenProjectAssignModal] = useState<boolean>(false);
@@ -605,7 +608,7 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
     (table: EditableTableInstance<SearchResponseElement>) => {
       const visibleColumns = table
         .getVisibleLeafColumns()
-        .filter((col) => !col.id.startsWith('mrt-') && col.id !== 'quantitiesMenu');
+        .filter((col) => isDataColumnId(col.id) && col.id !== 'quantitiesMenu');
       const filteredRows = table.getSortedRowModel().rows;
 
       const escape = (val: unknown): string => {
