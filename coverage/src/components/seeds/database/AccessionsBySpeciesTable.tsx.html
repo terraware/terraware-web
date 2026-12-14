@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">53.33% </span>
+                <span class="strong">53.84% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>56/105</span>
+                <span class='fraction'>56/104</span>
             </div>
         
             
@@ -596,7 +596,17 @@
 <a name='L531'></a><a href='#L531'>531</a>
 <a name='L532'></a><a href='#L532'>532</a>
 <a name='L533'></a><a href='#L533'>533</a>
-<a name='L534'></a><a href='#L534'>534</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L534'></a><a href='#L534'>534</a>
+<a name='L535'></a><a href='#L535'>535</a>
+<a name='L536'></a><a href='#L536'>536</a>
+<a name='L537'></a><a href='#L537'>537</a>
+<a name='L538'></a><a href='#L538'>538</a>
+<a name='L539'></a><a href='#L539'>539</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1132,8 +1142,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { type JSX, useCallback, useMemo, useState } from 'react';
 &nbsp;
 import { Box, CircularProgress, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
-import { EditableTableCellContext, EditableTableColumn, EditableTableToolbarContext } from '@terraware/web-components';
-import { MRT_Row, MRT_RowSelectionState } from 'material-react-table';
+import {
+  EditableTableCellContext,
+  EditableTableColumn,
+  EditableTableRowSelectionState,
+  EditableTableToolbarContext,
+  isDataColumnId,
+} from '@terraware/web-components';
 &nbsp;
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
@@ -1206,7 +1221,7 @@ export default function AccessionsBySpeciesTable({
   // Accession Details withdraw button uses.
   const canWithdraw = isAllowed('EDIT_ACCESSION', { organization: selectedOrganization });
 &nbsp;
-  const [rowSelection, setRowSelection] = useState&lt;MRT_RowSelectionState&gt;({});
+  const [rowSelection, setRowSelection] = useState&lt;EditableTableRowSelectionState&gt;({});
   const [withdrawAccessionIds, setWithdrawAccessionIds] = useState&lt;number[]&gt;();
 &nbsp;
   const uniqueProjectNames = useMemo(
@@ -1423,11 +1438,11 @@ export default function AccessionsBySpeciesTable({
         accessorKey: 'project_name',
         filterVariant: 'multi-select',
         filterSelectOptions: uniqueProjectNames,
-        filterFn: <span class="fstat-no" title="function not covered" >(row: SpeciesRow, _columnId, filterValue: string[]) =&gt; {</span>
+        filterFn: <span class="fstat-no" title="function not covered" >(row, _columnId, filterValue: string[]) =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >          if (!filterValue.length) {</span>
 <span class="cstat-no" title="statement not covered" >            return true;</span>
           }
-          const cellValue = <span class="cstat-no" title="statement not covered" >((row as unknown as Partial&lt;MRT_Row&lt;SpeciesRow&gt;&gt;).original ?? row).project_name ?? '';</span>
+          const cellValue = <span class="cstat-no" title="statement not covered" >row.project_name ?? '';</span>
           const rowProjects = cellValue
             .split(', ')
             .map(<span class="fstat-no" title="function not covered" >(p) =&gt; <span class="cstat-no" title="statement not covered" >p.trim())</span></span>
@@ -1464,7 +1479,7 @@ export default function AccessionsBySpeciesTable({
       const filteredRows = <span class="cstat-no" title="statement not covered" >table.getSortedRowModel().rows;</span>
       const visibleColumns = table
         .getVisibleLeafColumns()
-        .filter(<span class="fstat-no" title="function not covered" >(col) =&gt; <span class="cstat-no" title="statement not covered" >!col.id.startsWith('mrt-') &amp;&amp; typeof col.columnDef.header === 'string')</span></span>;
+        .filter(<span class="fstat-no" title="function not covered" >(col) =&gt; <span class="cstat-no" title="statement not covered" >isDataColumnId(col.id) &amp;&amp; typeof col.columnDef.header === 'string')</span></span>;
       const csvColumns = visibleColumns.map(<span class="fstat-no" title="function not covered" >(col) =&gt; <span class="cstat-no" title="statement not covered" >({</span></span>
         key: col.id,
         displayLabel: col.columnDef.header as string,
@@ -1669,7 +1684,7 @@ export default function AccessionsBySpeciesTable({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T21:05:39.673Z
+                at 2026-12-14T21:25:39.838Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

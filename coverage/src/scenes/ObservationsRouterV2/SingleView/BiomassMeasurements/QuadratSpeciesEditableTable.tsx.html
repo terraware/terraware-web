@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.46% </span>
+                <span class="strong">93.43% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>186/199</span>
+                <span class='fraction'>185/198</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.85% </span>
+                <span class="strong">94.82% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>166/175</span>
+                <span class='fraction'>165/174</span>
             </div>
         
             
@@ -819,6 +819,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
@@ -1208,7 +1209,6 @@
 <span class="cline-any cline-yes">298x</span>
 <span class="cline-any cline-yes">211x</span>
 <span class="cline-any cline-yes">211x</span>
-<span class="cline-any cline-yes">211x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1472,8 +1472,9 @@
 import { Box, IconButton, MenuItem, TextField, useTheme } from '@mui/material';
 import {
   Button,
+  EditableTableCellContext,
   EditableTableColumn,
-  EditableTableDraftCellContextV2,
+  EditableTableDraftCellContext,
   EditableTableEditContext,
   Icon,
 } from '@terraware/web-components';
@@ -1509,8 +1510,8 @@ type SpeciesRow = {
 &nbsp;
 type TableRow = SpeciesRow &amp; { rowKey: string };
 &nbsp;
-type SpeciesEditContext = EditableTableEditContext&lt;TableRow&gt; &amp; { row: { id: string } };
-type DraftCellContext = EditableTableDraftCellContextV2&lt;TableRow&gt;;
+type SpeciesEditContext = EditableTableEditContext&lt;TableRow&gt;;
+type DraftCellContext = EditableTableDraftCellContext&lt;TableRow&gt;;
 type SpeciesColumn = EditableTableColumn&lt;TableRow&gt; &amp; {
   renderDraftCell?: (context: DraftCellContext) =&gt; React.ReactNode;
 };
@@ -1718,8 +1719,8 @@ export default function QuadratSpeciesEditableTable({
   );
 &nbsp;
   const RemoveCell = useCallback(
-    ({ row }: { row: { id: string; original: TableRow } }) =&gt;
-      row.id === DRAFT_ROW_ID ? <span class="branch-0 cbranch-no" title="branch not covered" >null </span>: (
+    ({ row, isCreating }: EditableTableCellContext&lt;TableRow&gt;) =&gt;
+      isCreating ? <span class="branch-0 cbranch-no" title="branch not covered" >null </span>: (
         &lt;IconButton
           aria-label={strings.formatString(strings.REMOVE_SPECIES_NAMED, row.original.speciesName ?? '') as string}
           className={REMOVE_BUTTON_CLASS}
@@ -1875,7 +1876,7 @@ export default function QuadratSpeciesEditableTable({
 &nbsp;
   const SpeciesCellEditor = useCallback(
     (context: SpeciesEditContext | DraftCellContext) =&gt;
-      context.row.id === DRAFT_ROW_ID ? (
+      context.isCreating ? (
         &lt;SpeciesSearchSelect
           id='addQuadratSpecies'
           onChange={(picked) =&gt; updateDraft({ species: picked })}
@@ -1908,16 +1909,15 @@ export default function QuadratSpeciesEditableTable({
   const FlagCellEditor = useCallback(
     (fieldId: 'isInvasive' | 'isThreatened') =&gt; {
       const FlagEditor = (context: SpeciesEditContext | DraftCellContext) =&gt; {
-        const { row, isSaving } = context;
-        const isDraftRow = row.id === DRAFT_ROW_ID;
+        const { row, isSaving, isCreating } = context;
         return (
           &lt;TextField
             disabled={isSaving}
             fullWidth
-            id={`${isDraftRow ? 'add' : 'edit'}QuadratSpecies-${fieldId}`}
+            id={`${isCreating ? 'add' : 'edit'}QuadratSpecies-${fieldId}`}
             onChange={(event) =&gt; {
               const value = event.target.value;
-              if (isDraftRow) {
+              if (isCreating) {
                 updateDraft({ [fieldId]: value });
               } else <span class="missing-if-branch" title="else path not taken" >E</span>if ('save' in context) {
                 void context.save(value).catch(<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >undefined)</span></span>;
@@ -1926,7 +1926,7 @@ export default function QuadratSpeciesEditableTable({
             select
             SelectProps={{ displayEmpty: true }}
             size='small'
-            value={(isDraftRow ? draft?.[fieldId] : row.original[fieldId] ? 'true' : 'false') ?? ''}
+            value={(isCreating ? draft?.[fieldId] : row.original[fieldId] ? 'true' : 'false') ?? ''}
           &gt;
             &lt;MenuItem disabled value=''&gt;
               {strings.SELECT}
@@ -1945,8 +1945,8 @@ export default function QuadratSpeciesEditableTable({
   const threatenedEditor = useMemo(() =&gt; FlagCellEditor('isThreatened'), [FlagCellEditor]);
 &nbsp;
   const AbundancePercentCell = useCallback(
-    ({ cell, row }: { cell: { getValue: () =&gt; unknown }; row: { id: string } }) =&gt;
-      row.id === DRAFT_ROW_ID ? <span class="branch-0 cbranch-no" title="branch not covered" >&lt;&gt;{'–'}&lt;/&gt; </span>: &lt;&gt;{(cell.getValue() as number | undefined) ?? ''}&lt;/&gt;,
+    ({ cell, isCreating }: EditableTableCellContext&lt;TableRow&gt;) =&gt;
+      isCreating ? <span class="branch-0 cbranch-no" title="branch not covered" >&lt;&gt;{'–'}&lt;/&gt; </span>: &lt;&gt;{(cell.getValue() as number | undefined) ?? ''}&lt;/&gt;,
     []
   );
 &nbsp;
@@ -1970,15 +1970,15 @@ export default function QuadratSpeciesEditableTable({
               header: strings.HERBACEOUS_ABUNDANCE_SQUARE_COUNT,
               ...(() =&gt; {
                 const renderAbundance = (context: SpeciesEditContext | DraftCellContext) =&gt; {
-                  const { row, isSaving } = context;
+                  const { row, isSaving, isCreating } = context;
                   return (
                     &lt;TextField
                       disabled={isSaving}
                       type='number'
                       defaultValue={row.original.abundanceCount ?? ''}
-                      id={row.id === DRAFT_ROW_ID ? 'addQuadratSpeciesAbundance' : undefined}
+                      id={isCreating ? 'addQuadratSpeciesAbundance' : undefined}
                       inputProps={{ min: MIN_ABUNDANCE, max: MAX_ABUNDANCE }}
-                      placeholder={row.id === DRAFT_ROW_ID ? '1–25' : undefined}
+                      placeholder={isCreating ? '1–25' : undefined}
                       onChange={(event) =&gt; {
                         const val = event.target.value;
                         if (val.length &gt; 2) {
@@ -1987,12 +1987,12 @@ export default function QuadratSpeciesEditableTable({
                         if (Number(event.target.value) &gt; MAX_ABUNDANCE) {
                           event.target.value = String(MAX_ABUNDANCE);
                         }
-                        if (row.id === DRAFT_ROW_ID) {
+                        if (isCreating) {
                           updateDraft({ abundanceCount: event.target.value });
                         }
                       }}
                       onBlur={(event) =&gt; {
-                        if (row.id === DRAFT_ROW_ID || !('save' in context)) {
+                        if (isCreating || !('save' in context)) {
                           return;
                         }
                         const numValue = Number(event.target.value);
@@ -2176,7 +2176,7 @@ export default function QuadratSpeciesEditableTable({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T21:05:39.673Z
+                at 2026-12-14T21:25:39.838Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

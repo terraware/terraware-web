@@ -1092,7 +1092,11 @@
 <a name='L1027'></a><a href='#L1027'>1027</a>
 <a name='L1028'></a><a href='#L1028'>1028</a>
 <a name='L1029'></a><a href='#L1029'>1029</a>
-<a name='L1030'></a><a href='#L1030'>1030</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L1030'></a><a href='#L1030'>1030</a>
+<a name='L1031'></a><a href='#L1031'>1031</a>
+<a name='L1032'></a><a href='#L1032'>1032</a>
+<a name='L1033'></a><a href='#L1033'>1033</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1234,6 +1238,8 @@
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">14x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">28x</span>
@@ -1241,6 +1247,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">14x</span>
 <span class="cline-any cline-yes">28x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1258,6 +1266,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
@@ -1378,7 +1388,6 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1656,9 +1665,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">98x</span>
 <span class="cline-any cline-yes">26x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -2125,16 +2131,17 @@
 import { Link } from 'react-router';
 &nbsp;
 import { IconButton, Tooltip, useTheme } from '@mui/material';
-import { EditableTableColumn, Icon } from '@terraware/web-components';
-import dayjs, { Dayjs } from 'dayjs';
 import {
-  MRT_Cell,
-  MRT_ColumnFiltersState,
-  MRT_ColumnOrderState,
-  MRT_PaginationState,
-  MRT_SortingState,
-  MRT_VisibilityState,
-} from 'material-react-table';
+  EditableTableCellContext,
+  EditableTableColumn,
+  EditableTableColumnFiltersState,
+  EditableTableColumnOrderState,
+  EditableTableColumnVisibilityState,
+  EditableTablePaginationState,
+  EditableTableSortingState,
+  Icon,
+} from '@terraware/web-components';
+import dayjs, { Dayjs } from 'dayjs';
 &nbsp;
 import CurrentView from 'src/components/common/CurrentView';
 import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
@@ -2191,11 +2198,11 @@ const PURPOSE_QUERY_PARAM = 'purpose';
 const MENU_COLUMN_ID = 'menu';
 const normalizeColumnFilters = normalizeDateFilterBounds('withdrawnDate', PLANTING_DATE_COLUMN_ID);
 const HIDDEN_BY_DEFAULT_COLUMN_IDS = [PLANTING_SEASON_COLUMN_ID, PLANTING_DATE_COLUMN_ID];
-const DEFAULT_COLUMN_VISIBILITY: MRT_VisibilityState = {
+const DEFAULT_COLUMN_VISIBILITY: EditableTableColumnVisibilityState = {
   [PLANTING_SEASON_COLUMN_ID]: false,
   [PLANTING_DATE_COLUMN_ID]: false,
 };
-const DEFAULT_COLUMN_ORDER: MRT_ColumnOrderState = [
+const DEFAULT_COLUMN_ORDER: EditableTableColumnOrderState = [
   'withdrawnDate',
   'purpose',
   'nurseryName',
@@ -2241,7 +2248,7 @@ const MenuCellComponent = ({
 <span class="cstat-no" title="statement not covered" >  return null;</span>
 };
 &nbsp;
-const normalizeMenuColumnOrder = (columnOrder: MRT_ColumnOrderState): MRT_ColumnOrderState =&gt; {
+const normalizeMenuColumnOrder = (columnOrder: EditableTableColumnOrderState): EditableTableColumnOrderState =&gt; {
   const sourceOrder = columnOrder.length &gt; 0 ? columnOrder : <span class="branch-1 cbranch-no" title="branch not covered" >DEFAULT_COLUMN_ORDER;</span>
   const seen = new Set&lt;string&gt;();
   const uniqueColumnOrder = sourceOrder.filter((columnId) =&gt; {
@@ -2262,15 +2269,19 @@ const normalizeMenuColumnOrder = (columnOrder: MRT_ColumnOrderState): MRT_Column
 &nbsp;
 const isHiddenByDefaultColumn = (columnId: string): boolean =&gt; HIDDEN_BY_DEFAULT_COLUMN_IDS.includes(columnId);
 &nbsp;
-const normalizeColumnVisibility = (columnVisibility: MRT_VisibilityState): MRT_VisibilityState =&gt;
+const normalizeColumnVisibility = (
+  columnVisibility: EditableTableColumnVisibilityState
+): EditableTableColumnVisibilityState =&gt;
   HIDDEN_BY_DEFAULT_COLUMN_IDS.reduce(
     (visibility, columnId) =&gt;
       columnId in visibility ? visibility : <span class="branch-1 cbranch-no" title="branch not covered" >{ ...visibility, [columnId]: DEFAULT_COLUMN_VISIBILITY[columnId] ?? false },</span>
     columnVisibility
   );
 &nbsp;
-const getHiddenByDefaultColumnVisibility = (columnVisibility: MRT_VisibilityState): Record&lt;string, boolean&gt; =&gt;
-  HIDDEN_BY_DEFAULT_COLUMN_IDS.reduce&lt;Record&lt;string, boolean&gt;&gt;(
+const getHiddenByDefaultColumnVisibility = (
+  columnVisibility: EditableTableColumnVisibilityState
+): EditableTableColumnVisibilityState =&gt;
+  HIDDEN_BY_DEFAULT_COLUMN_IDS.reduce&lt;EditableTableColumnVisibilityState&gt;(
     (visibility, columnId) =&gt; ({ ...visibility, [columnId]: columnVisibility[columnId] === true }),
     {}
   );
@@ -2286,7 +2297,9 @@ const getDateFilterValue = (dateFilterValue: unknown): { minDate?: string; maxDa
   return minDate || <span class="branch-1 cbranch-no" title="branch not covered" >maxDate </span>? { minDate, maxDate } : <span class="branch-1 cbranch-no" title="branch not covered" >undefined;</span>
 };
 &nbsp;
-const moveHiddenByDefaultColumnsBeforeMenu = (columnOrder: MRT_ColumnOrderState): MRT_ColumnOrderState =&gt; {
+const moveHiddenByDefaultColumnsBeforeMenu = (
+  columnOrder: EditableTableColumnOrderState
+): EditableTableColumnOrderState =&gt; {
   const normalizedColumnOrder = normalizeMenuColumnOrder(columnOrder);
 &nbsp;
   return [
@@ -2392,7 +2405,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   }, [hiddenByDefaultColumnVisibility, setColumnOrder]);
 &nbsp;
   const handleColumnOrderChange = useCallback(
-<span class="fstat-no" title="function not covered" >    (updater: React.SetStateAction&lt;MRT_ColumnOrderState&gt;) =&gt; {</span>
+<span class="fstat-no" title="function not covered" >    (updater: React.SetStateAction&lt;EditableTableColumnOrderState&gt;) =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >      setColumnOrder(<span class="fstat-no" title="function not covered" >(currentColumnOrder) =&gt;</span></span>
 <span class="cstat-no" title="statement not covered" >        normalizeMenuColumnOrder(typeof updater === 'function' ? updater(currentColumnOrder) : updater)</span>
       );
@@ -2412,12 +2425,11 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
     [setColumnVisibility]
   );
 &nbsp;
-  // Material React Table state
-  const [pagination, setPagination] = useState&lt;MRT_PaginationState&gt;({
+  const [pagination, setPagination] = useState&lt;EditableTablePaginationState&gt;({
     pageIndex: 0,
     pageSize: ITEMS_PER_PAGE,
   });
-  const [sorting, setSorting] = useState&lt;MRT_SortingState&gt;([
+  const [sorting, setSorting] = useState&lt;EditableTableSortingState&gt;([
     {
       id: 'withdrawnDate',
       desc: true,
@@ -2580,8 +2592,8 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
 &nbsp;
   // Cell renderer components
   const WithdrawnDateCell = useCallback(
-    ({ cell }: { cell: MRT_Cell&lt;SearchNurseryWithdrawalPayload&gt; }) =&gt; {
-      const row = cell.row.original;
+    ({ cell, row: { original } }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {
+      const row = original;
       const value = cell.getValue() as string;
       const linkStyles = {
         fontSize: '16px',
@@ -2603,8 +2615,8 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 &nbsp;
   const PurposeCell = useCallback(
-    ({ cell }: { cell: MRT_Cell&lt;SearchNurseryWithdrawalPayload&gt; }) =&gt; {
-      const row = cell.row.original;
+    ({ cell, row: { original } }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {
+      const row = original;
       const value = cell.getValue() as NurseryWithdrawalPurpose;
       const linkStyles = {
         fontSize: '16px',
@@ -2633,7 +2645,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 &nbsp;
   const SpeciesNamesCell = useCallback(
-    ({ cell }: { cell: MRT_Cell&lt;SearchNurseryWithdrawalPayload&gt; }) =&gt; {
+    ({ cell }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {
       const value = cell.getValue() as string[] | undefined;
       return value ? (
         &lt;TextTruncated fontSize={16} stringList={value} moreText={strings.TRUNCATED_TEXT_MORE_LINK} /&gt;
@@ -2643,7 +2655,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 &nbsp;
   const StratumNameCell = useCallback(
-    ({ cell }: { cell: MRT_Cell&lt;SearchNurseryWithdrawalPayload&gt; }) =&gt; {
+    ({ cell }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {
       const value = cell.getValue() as string | undefined;
       return value ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
         &lt;TextTruncated fontSize={16} stringList={[value]} moreText={strings.TRUNCATED_TEXT_MORE_LINK} /&gt;
@@ -2653,7 +2665,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 &nbsp;
   const SubstratumNameCell = useCallback(
-    ({ cell }: { cell: MRT_Cell&lt;SearchNurseryWithdrawalPayload&gt; }) =&gt; {
+    ({ cell }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {
       const value = cell.getValue();
       return value ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
         &lt;TextTruncated fontSize={16} stringList={[value as string]} moreText={strings.TRUNCATED_TEXT_MORE_LINK} /&gt;
@@ -2663,7 +2675,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 &nbsp;
   const TotalWithdrawnCell = useCallback(
-    ({ cell }: { cell: MRT_Cell&lt;SearchNurseryWithdrawalPayload&gt; }) =&gt; {
+    ({ cell }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {
       const value = cell.getValue() as number | undefined;
       return value !== undefined ? &lt;span&gt;{numberFormatter.format(value || <span class="branch-1 cbranch-no" title="branch not covered" >0)</span>}&lt;/span&gt; : <span class="branch-1 cbranch-no" title="branch not covered" >null;</span>
     },
@@ -2671,15 +2683,15 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 &nbsp;
   const PlantingDateCell = useCallback(
-<span class="fstat-no" title="function not covered" >    ({ cell }: { cell: MRT_Cell&lt;SearchNurseryWithdrawalPayload&gt; }) =&gt; {</span>
+<span class="fstat-no" title="function not covered" >    ({ cell }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {</span>
       const value = <span class="cstat-no" title="statement not covered" >cell.getValue() </span>as string | undefined;
 <span class="cstat-no" title="statement not covered" >      return value ? &lt;span&gt;{getMediumDate(value, activeLocale)}&lt;/span&gt; : null;</span>
     },
     [activeLocale]
   );
 &nbsp;
-  const MenuCell = useCallback(({ cell }: { cell: MRT_Cell&lt;SearchNurseryWithdrawalPayload&gt; }) =&gt; {
-    const row = cell.row.original;
+  const MenuCell = useCallback(({ row: { original } }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {
+    const row = original;
     return &lt;MenuCellComponent row={row} onUndo={setUndoModalRow} onReassign={setReassignDeliveryId} /&gt;;
   }, []);
 &nbsp;
@@ -2699,10 +2711,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
         accessorKey: 'purpose',
         enableEditing: false,
         filterVariant: 'multi-select',
-        // EditableTable types this as string[] but hands it straight to material-react-table, which
-        // also takes {label, value} pairs. Labelled options are what keep the stored selection
-        // stable across locales.
-        filterSelectOptions: purposeFilterOptions as unknown as string[],
+        filterSelectOptions: purposeFilterOptions,
         filterFn: <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >true,</span></span>
         Cell: PurposeCell,
       },
@@ -2732,7 +2741,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
         filterVariant: 'multi-select',
         filterSelectOptions: uniqueProjectNames,
         filterFn: <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >true,</span></span> // Disable client-side filtering, handled by backend
-        Cell: ({ cell }) =&gt; {
+        Cell: ({ cell }: EditableTableCellContext&lt;SearchNurseryWithdrawalPayload&gt;) =&gt; {
           const value = cell.getValue() as string[] | undefined;
           return value ? &lt;span&gt;{value.filter(<span class="fstat-no" title="function not covered" >(name) =&gt; <span class="cstat-no" title="statement not covered" >!!name)</span></span>.join(', ')}&lt;/span&gt; : <span class="branch-1 cbranch-no" title="branch not covered" >null;</span>
         },
@@ -2962,7 +2971,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
     ) {
       return;
     }
-    const seeded: MRT_ColumnFiltersState = [];
+    const seeded: EditableTableColumnFiltersState = [];
     <span class="missing-if-branch" title="if path not taken" >I</span>if (siteName) {
 <span class="cstat-no" title="statement not covered" >      seeded.push({ id: 'destinationName', value: [siteName] });</span>
     }
@@ -3157,7 +3166,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T21:05:39.673Z
+                at 2026-12-14T21:25:39.838Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

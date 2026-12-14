@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.35% </span>
+                <span class="strong">93.33% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>253/271</span>
+                <span class='fraction'>252/270</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.48% </span>
+                <span class="strong">94.46% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>240/254</span>
+                <span class='fraction'>239/253</span>
             </div>
         
             
@@ -1132,6 +1132,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
@@ -1573,7 +1574,6 @@
 <span class="cline-any cline-yes">410x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">846x</span>
-<span class="cline-any cline-yes">523x</span>
 <span class="cline-any cline-yes">523x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">523x</span>
@@ -2127,8 +2127,9 @@ import { Box, IconButton, MenuItem, TextField, useTheme } from '@mui/material';
 import {
   Button,
   DialogBox,
+  EditableTableCellContext,
   EditableTableColumn,
-  EditableTableDraftCellContextV2,
+  EditableTableDraftCellContext,
   EditableTableEditContext,
   Icon,
 } from '@terraware/web-components';
@@ -2157,8 +2158,8 @@ type TreeRow = ExistingTreePayload &amp; {
   speciesName?: string;
 };
 &nbsp;
-type TreeEditContext = EditableTableEditContext&lt;TreeRow&gt; &amp; { row: { id: string } };
-type DraftCellContext = EditableTableDraftCellContextV2&lt;TreeRow&gt;;
+type TreeEditContext = EditableTableEditContext&lt;TreeRow&gt;;
+type DraftCellContext = EditableTableDraftCellContext&lt;TreeRow&gt;;
 type TreeColumn = EditableTableColumn&lt;TreeRow&gt; &amp; { renderDraftCell?: (context: DraftCellContext) =&gt; React.ReactNode };
 &nbsp;
 const REMOVE_BUTTON_CLASS = 'recordedTreeRemove';
@@ -2558,8 +2559,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   );
 &nbsp;
   const SpeciesCellEditor = useCallback(
-    ({ row, cancel }: TreeEditContext) =&gt;
-      row.id === DRAFT_ROW_ID ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
+    ({ row, cancel, isCreating }: TreeEditContext) =&gt;
+      isCreating ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
         renderDraftSpecies()
       ) : (
         &lt;SpeciesSearchSelect
@@ -2602,8 +2603,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   const FlagCellEditor = useCallback(
     (fieldId: DraftFlagField) =&gt; {
       const FlagEditor = (context: TreeEditContext | DraftCellContext) =&gt; {
-        const { row, isSaving } = context;
-        const isDraftRow = row.id === DRAFT_ROW_ID;
+        const { row, isSaving, isCreating: isDraftRow } = context;
         const draftValue =
           fieldId === 'isDead'
             ? (draft?.isDead ?? 'false')
@@ -2642,8 +2642,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   const deadEditor = useMemo(() =&gt; FlagCellEditor('isDead'), [FlagCellEditor]);
 &nbsp;
   const GrowthFormEditor = useCallback(
-    ({ row }: { row: { id: string } }) =&gt;
-      row.id === DRAFT_ROW_ID ? (
+    ({ isCreating }: TreeEditContext | DraftCellContext) =&gt;
+      isCreating ? (
         &lt;TextField
           fullWidth
           id='addTreeGrowthForm'
@@ -2696,8 +2696,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
 &nbsp;
   const measurementEditor = useCallback(
     (draftFieldId: DraftMeasurementField, saveFieldFor: (row: TreeRow) =&gt; string) =&gt; {
-      const MeasurementEditor = ({ cell, row, save, cancel, isSaving }: TreeEditContext) =&gt;
-        row.id === DRAFT_ROW_ID ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
+      const MeasurementEditor = ({ cell, save, cancel, isSaving, isCreating }: TreeEditContext) =&gt;
+        isCreating ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
           renderDraftMeasurement(draftFieldId)
         ) : (
           &lt;TextField
@@ -2728,8 +2728,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   );
 &nbsp;
   const RemoveCell = useCallback(
-    ({ row }: { row: { id: string; original: TreeRow } }) =&gt;
-      row.id === DRAFT_ROW_ID ? <span class="branch-0 cbranch-no" title="branch not covered" >null </span>: (
+    ({ row, isCreating }: EditableTableCellContext&lt;TreeRow&gt;) =&gt;
+      isCreating ? <span class="branch-0 cbranch-no" title="branch not covered" >null </span>: (
         &lt;IconButton
           aria-label={strings.formatString(strings.REMOVE_SPECIES_NAMED, getTreeLabel(row.original)) as string}
           className={REMOVE_BUTTON_CLASS}
@@ -2789,8 +2789,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   const [noteModalRow, setNoteModalRow] = useState&lt;TreeRow | undefined&gt;(undefined);
 &nbsp;
   const DescriptionCell = useCallback(
-    ({ row }: { row: { id: string; original: TreeRow } }) =&gt;
-      row.id === DRAFT_ROW_ID ? <span class="branch-0 cbranch-no" title="branch not covered" >null </span>: (
+    ({ row, isCreating }: EditableTableCellContext&lt;TreeRow&gt;) =&gt;
+      isCreating ? <span class="branch-0 cbranch-no" title="branch not covered" >null </span>: (
         &lt;IconButton size='small' onClick={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >setNoteModalRow(row.original)}</span></span>&gt;
           &lt;Icon name='note' style={{ fill: theme.palette.TwClrIcn }} size='medium' /&gt;
         &lt;/IconButton&gt;
@@ -3157,7 +3157,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T21:05:39.673Z
+                at 2026-12-14T21:25:39.838Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

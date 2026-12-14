@@ -482,9 +482,7 @@
 <a name='L417'></a><a href='#L417'>417</a>
 <a name='L418'></a><a href='#L418'>418</a>
 <a name='L419'></a><a href='#L419'>419</a>
-<a name='L420'></a><a href='#L420'>420</a>
-<a name='L421'></a><a href='#L421'>421</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L420'></a><a href='#L420'>420</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -908,8 +906,7 @@ import { useSearchParams } from 'react-router';
 &nbsp;
 import { Box, Typography, useTheme } from '@mui/material';
 import MuxPlayer from '@mux/mux-player-react';
-import { Confirm, EditableTableColumn } from '@terraware/web-components';
-import { MRT_Cell } from 'material-react-table';
+import { Confirm, EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 &nbsp;
 import CurrentView from 'src/components/common/CurrentView';
 import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
@@ -1026,12 +1023,12 @@ export default function VirtualWalkthroughsTable({
   );
 &nbsp;
   const ThumbnailCell = useCallback(
-<span class="fstat-no" title="function not covered" >    ({ cell }: { cell: MRT_Cell&lt;OrganizationVirtualWalkthrough&gt; }) =&gt; {</span>
-      const file = <span class="cstat-no" title="statement not covered" >cell.row.original;</span>
+<span class="fstat-no" title="function not covered" >    ({ cell, row: { original } }: EditableTableCellContext&lt;OrganizationVirtualWalkthrough&gt;) =&gt; {</span>
+      const file = <span class="cstat-no" title="statement not covered" >original;</span>
 <span class="cstat-no" title="statement not covered" >      if (file.splatStatus === 'Preparing' || file.splatStatus === 'Errored') {</span>
 <span class="cstat-no" title="statement not covered" >        return null;</span>
       }
-      const fileId = <span class="cstat-no" title="statement not covered" >cell.getValue&lt;number&gt;();</span>
+      const fileId = <span class="cstat-no" title="statement not covered" >cell.getValue() </span>as number;
       const isReady = <span class="cstat-no" title="statement not covered" >file.splatStatus === 'Ready';</span>
 &nbsp;
       let thumbnailSrc: string;
@@ -1086,16 +1083,16 @@ export default function VirtualWalkthroughsTable({
   );
 &nbsp;
   const StatusCell = useCallback(
-<span class="fstat-no" title="function not covered" >    ({ cell }: { cell: MRT_Cell&lt;OrganizationVirtualWalkthrough&gt; }) =&gt; {</span>
-      const file = <span class="cstat-no" title="statement not covered" >cell.row.original;</span>
+<span class="fstat-no" title="function not covered" >    ({ row: { original } }: EditableTableCellContext&lt;OrganizationVirtualWalkthrough&gt;) =&gt; {</span>
+      const file = <span class="cstat-no" title="statement not covered" >original;</span>
 <span class="cstat-no" title="statement not covered" >      return &lt;Typography fontSize='14px'&gt;{getStatusLabel(file)}&lt;/Typography&gt;;</span>
     },
     [getStatusLabel]
   );
 &nbsp;
   const VideoLinkCell = useCallback(
-<span class="fstat-no" title="function not covered" >    ({ cell }: { cell: MRT_Cell&lt;OrganizationVirtualWalkthrough&gt; }) =&gt; {</span>
-      const file = <span class="cstat-no" title="statement not covered" >cell.row.original;</span>
+<span class="fstat-no" title="function not covered" >    ({ row: { original } }: EditableTableCellContext&lt;OrganizationVirtualWalkthrough&gt;) =&gt; {</span>
+      const file = <span class="cstat-no" title="statement not covered" >original;</span>
 <span class="cstat-no" title="statement not covered" >      return &lt;Link onClick={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >handleOpenVideo(file)}</span></span>&gt;{`media_${file.fileId}`}&lt;/Link&gt;;</span>
     },
     [handleOpenVideo]
@@ -1145,8 +1142,8 @@ export default function VirtualWalkthroughsTable({
   }, [deleteSplat, splatToRemove]);
 &nbsp;
   const FlagCell = useCallback(
-<span class="fstat-no" title="function not covered" >    ({ cell }: { cell: MRT_Cell&lt;OrganizationVirtualWalkthrough&gt; }) =&gt; {</span>
-      const file = <span class="cstat-no" title="statement not covered" >cell.row.original;</span>
+<span class="fstat-no" title="function not covered" >    ({ row: { original } }: EditableTableCellContext&lt;OrganizationVirtualWalkthrough&gt;) =&gt; {</span>
+      const file = <span class="cstat-no" title="statement not covered" >original;</span>
 <span class="cstat-no" title="statement not covered" >      if (file.needsAttention) {</span>
 <span class="cstat-no" title="statement not covered" >        return &lt;Link onClick={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >setNeedsAttention(file, false)}</span></span>&gt;{strings.UNDO_NEEDS_ATTENTION}&lt;/Link&gt;;</span>
       }
@@ -1159,8 +1156,8 @@ export default function VirtualWalkthroughsTable({
   );
 &nbsp;
   const LocationCell = useCallback(
-<span class="fstat-no" title="function not covered" >    ({ cell }: { cell: MRT_Cell&lt;OrganizationVirtualWalkthrough&gt; }) =&gt; {</span>
-      const file = <span class="cstat-no" title="statement not covered" >cell.row.original;</span>
+<span class="fstat-no" title="function not covered" >    ({ row: { original } }: EditableTableCellContext&lt;OrganizationVirtualWalkthrough&gt;) =&gt; {</span>
+      const file = <span class="cstat-no" title="statement not covered" >original;</span>
 <span class="cstat-no" title="statement not covered" >      if (file.type === 'Plot') {</span>
 <span class="cstat-no" title="statement not covered" >        return (</span>
           &lt;Typography fontSize='14px'&gt;
@@ -1184,8 +1181,8 @@ export default function VirtualWalkthroughsTable({
   );
 &nbsp;
   const RemoveCell = useCallback(
-<span class="fstat-no" title="function not covered" >    ({ cell }: { cell: MRT_Cell&lt;OrganizationVirtualWalkthrough&gt; }) =&gt; {</span>
-      const file = <span class="cstat-no" title="statement not covered" >cell.row.original;</span>
+<span class="fstat-no" title="function not covered" >    ({ row: { original } }: EditableTableCellContext&lt;OrganizationVirtualWalkthrough&gt;) =&gt; {</span>
+      const file = <span class="cstat-no" title="statement not covered" >original;</span>
 <span class="cstat-no" title="statement not covered" >      return (</span>
         &lt;Link onClick={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >setSplatToRemove(file)}</span></span> style={{ color: theme.palette.TwClrTxtDanger }}&gt;
           {strings.REMOVE}
@@ -1330,7 +1327,7 @@ export default function VirtualWalkthroughsTable({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T21:05:39.673Z
+                at 2026-12-14T21:25:39.838Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

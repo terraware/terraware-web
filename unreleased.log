@@ -1,3 +1,8 @@
+4f5b5d40 Remove unused table dependencies (#7540)
+54605dbf Migrate feature tables to the public EditableTable API (#7539)
+f3de4f30 Use public EditableTable types in shared table code (#7538)
+8e69e06d Upgrade web-components to 5.5.0 (#7536)
+5968e806 Use the public EditableTable cell context in table callbacks (#7535)
 2eba3e92 SW-9469 Introduce tabs on My Account (#7500)
 5ef60b49 Warn when a season allocation exceeds nursery stock (#7524)
 876b1192 SW-9447 Clarify planting season empty states (#7522)

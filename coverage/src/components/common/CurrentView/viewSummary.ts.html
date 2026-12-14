@@ -178,7 +178,15 @@
 <a name='L113'></a><a href='#L113'>113</a>
 <a name='L114'></a><a href='#L114'>114</a>
 <a name='L115'></a><a href='#L115'>115</a>
-<a name='L116'></a><a href='#L116'>116</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -190,11 +198,11 @@
 <span class="cline-any cline-yes">24x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">24x</span>
-<span class="cline-any cline-yes">363x</span>
+<span class="cline-any cline-yes">398x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">24x</span>
-<span class="cline-any cline-yes">148x</span>
-<span class="cline-any cline-yes">148x</span>
+<span class="cline-any cline-yes">183x</span>
+<span class="cline-any cline-yes">183x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">24x</span>
@@ -282,20 +290,24 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">51x</span>
-<span class="cline-any cline-yes">43x</span>
+<span class="cline-any cline-yes">88x</span>
+<span class="cline-any cline-yes">78x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">51x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">88x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { EditableTableInstance, getTableColumns, getVisibleTableColumns } from '@terraware/web-components';
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import {
+  EditableTableInstance,
+  EditableTableRowData,
+  getTableColumns,
+  getVisibleTableColumns,
+} from '@terraware/web-components';
 import dayjs from 'dayjs';
-import { MRT_RowData } from 'material-react-table';
 &nbsp;
 import strings from 'src/strings';
 &nbsp;
@@ -304,10 +316,10 @@ import { TableSettings, isBlankFilterValue, isDataColumnId, nonEmptyFilters } fr
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
 const RANGE_VARIANTS = ['date-range', 'datetime-range', 'range', 'range-slider', 'time-range'];
 &nbsp;
-const getColumn = &lt;TData extends MRT_RowData&gt;(table: EditableTableInstance&lt;TData&gt;, columnId: string) =&gt;
+const getColumn = &lt;TData extends EditableTableRowData&gt;(table: EditableTableInstance&lt;TData&gt;, columnId: string) =&gt;
   getTableColumns(table, 'display').find((column) =&gt; column.id === columnId);
 &nbsp;
-const getColumnHeader = &lt;TData extends MRT_RowData&gt;(table: EditableTableInstance&lt;TData&gt;, columnId: string) =&gt; {
+const getColumnHeader = &lt;TData extends EditableTableRowData&gt;(table: EditableTableInstance&lt;TData&gt;, columnId: string) =&gt; {
   const header = getColumn(table, columnId)?.header;
   return typeof header === 'string' ? header : columnId;
 };
@@ -322,7 +334,7 @@ const formatValue = (value: unknown) =&gt; {
   return String(value);
 };
 &nbsp;
-const formatFilterValue = &lt;TData extends MRT_RowData&gt;(
+const formatFilterValue = &lt;TData extends EditableTableRowData&gt;(
   table: EditableTableInstance&lt;TData&gt;,
   columnId: string,
   value: unknown
@@ -354,12 +366,12 @@ const formatFilterValue = &lt;TData extends MRT_RowData&gt;(
     : toLabel(value);
 };
 &nbsp;
-const formatSort = &lt;TData extends MRT_RowData&gt;(
+const formatSort = &lt;TData extends EditableTableRowData&gt;(
   table: EditableTableInstance&lt;TData&gt;,
   sorting: TableSettings['sorting']
 ) =&gt; sorting.map((sort) =&gt; `${getColumnHeader(table, sort.id)} ${sort.desc ? '↓' : '↑'}`).join(', ');
 &nbsp;
-export const getSaveViewSummary = &lt;TData extends MRT_RowData&gt;(
+export const getSaveViewSummary = &lt;TData extends EditableTableRowData&gt;(
   table: EditableTableInstance&lt;TData&gt;,
   settings: TableSettings,
   baseViewLabel?: string
@@ -392,7 +404,7 @@ export const getSaveViewSummary = &lt;TData extends MRT_RowData&gt;(
   ];
 };
 &nbsp;
-export const getViewSummary = &lt;TData extends MRT_RowData&gt;(
+export const getViewSummary = &lt;TData extends EditableTableRowData&gt;(
   table: EditableTableInstance&lt;TData&gt;,
   settings: TableSettings,
   baseViewLabel?: string
@@ -415,7 +427,7 @@ export const getViewSummary = &lt;TData extends MRT_RowData&gt;(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T21:05:39.673Z
+                at 2026-12-14T21:25:39.838Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>
