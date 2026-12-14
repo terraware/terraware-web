@@ -100,6 +100,8 @@ export default function ReportsSettings({
   const dateOnly =
     participantDateOnly ??
     (!!(project || acceleratorProject) && !isReportingPartner(project?.phase ?? acceleratorProject?.phase));
+  const nonPartnerReportsEnabled = useFeatureEnabled('Non-Partner Reports');
+  const hidePartnerFields = nonPartnerReportsEnabled && dateOnly;
   const isParticipant = participantProjectId !== undefined;
   const usabilityImprovements = useFeatureEnabled('Reporting Usability Improvements');
   const [listRequestTypes, listRequestTypesResponse] = useLazyListRequestTypesQuery();
@@ -491,8 +493,16 @@ export default function ReportsSettings({
     [strings, NameCell, CommonCell, CategoryCell, ReferenceCell, PrimaryDataSourceCell, BooleanCell, ClassIdCell]
   );
   const visibleIndicatorColumns = useMemo(
-    () => (isParticipant ? indicatorColumns.filter((column) => column.id !== 'tfOwnerReviewer') : indicatorColumns),
-    [indicatorColumns, isParticipant]
+    () =>
+      indicatorColumns.filter(
+        ({ id }) =>
+          !(isParticipant && id === 'tfOwnerReviewer') &&
+          !(
+            hidePartnerFields &&
+            ['category', 'level', 'isPublishable', 'frequencyOfReporting'].some((field) => field === id)
+          )
+      ),
+    [hidePartnerFields, indicatorColumns, isParticipant]
   );
 
   return (
@@ -511,6 +521,7 @@ export default function ReportsSettings({
       )}
       {canEdit && editProjectIndicatorModalOpened && selectedProjectIndicator && (
         <EditProjectIndicatorModal
+          hidePartnerFields={hidePartnerFields}
           onClose={closeEditProjectIndicatorModal}
           projectIndicator={selectedProjectIndicator}
           participantProjectId={participantProjectId}
@@ -518,16 +529,22 @@ export default function ReportsSettings({
       )}
       {canEdit && editCommonIndicatorModalOpened && selectedCommonIndicator && (
         <EditCommonIndicatorModal
+          hidePartnerFields={hidePartnerFields}
           onClose={closeEditCommonIndicatorModal}
           commonIndicator={selectedCommonIndicator}
           participantProjectId={participantProjectId}
         />
       )}
       {canEdit && addIndicatorModalOpened && (
-        <AddIndicatorModal onClose={closeAddIndicatorModal} participantProjectId={participantProjectId} />
+        <AddIndicatorModal
+          hidePartnerFields={hidePartnerFields}
+          onClose={closeAddIndicatorModal}
+          participantProjectId={participantProjectId}
+        />
       )}
       {canEdit && editAutoCalculatedIndicatorModalOpened && selectedAutoCalculatedIndicator && (
         <EditAutoCalculatedIndicatorModal
+          hidePartnerFields={hidePartnerFields}
           onClose={closeEditAutoCalculatedIndicatorModal}
           autoCalculatedIndicator={selectedAutoCalculatedIndicator}
           participantProjectId={participantProjectId}
