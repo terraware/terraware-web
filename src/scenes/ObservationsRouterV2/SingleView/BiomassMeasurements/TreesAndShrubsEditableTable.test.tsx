@@ -514,8 +514,8 @@ describe('TreesAndShrubsEditableTable removal', () => {
     expect(screen.getByRole('cell', { name: 'Acacia koa' })).toBeInTheDocument();
   });
 
-  it('names a trunk by its tree and trunk number, and a shrub as a shrub', async () => {
-    const { removeRow } = setup('Trunk', 'Mangrove', 2);
+  it.each(['Trunk', 'Stem'])('names a %s by its tree and stem number', async (treeGrowthForm) => {
+    const { removeRow } = setup(treeGrowthForm, 'Mangrove', 2);
     await screen.findByRole('cell', { name: 'Acacia koa' });
 
     await removeRow('1_2');
