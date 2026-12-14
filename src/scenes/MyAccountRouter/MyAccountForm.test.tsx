@@ -1,8 +1,10 @@
 import React from 'react';
+import { Route, Routes } from 'react-router';
 
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import MyAccountForm from 'src/scenes/MyAccountRouter/MyAccountForm';
+import MyAccountPage from 'src/scenes/MyAccountRouter/MyAccountPage';
 import strings from 'src/strings';
 import {
   buildFunderUser,
@@ -13,6 +15,8 @@ import {
   mockPut,
   renderWithProviders,
 } from 'src/test-utils';
+
+import MyAccountRouter from './index';
 
 const EMAIL_SETTINGS_URL = '/api/v1/users/me/emailNotifications';
 const ME_URL = '/api/v1/users/me';
@@ -108,8 +112,12 @@ describe('MyAccountForm email notification settings', () => {
   it('reflects the saved settings and disables every switch when not editing', async () => {
     mockEmailSettings(ALL_CATEGORIES);
 
-    renderForm(false);
+    renderWithProviders(<MyAccountPage edit={false} />);
 
+    expect(screen.getAllByRole('tab')).toEqual([screen.getByRole('tab', { name: strings.GENERAL, selected: true })]);
+    expect(
+      within(screen.getByRole('tabpanel')).getByRole('button', { name: strings.EDIT_ACCOUNT })
+    ).toBeInTheDocument();
     const master = await findMasterSwitch();
     expect(master).toBeChecked();
     expect(settingSwitch(strings.NURSERY)).not.toBeChecked();
@@ -117,6 +125,33 @@ describe('MyAccountForm email notification settings', () => {
     for (const element of screen.getAllByRole('switch')) {
       expect(element).toBeDisabled();
     }
+  });
+
+  it('keeps edit actions in the General tab and returns to read-only when cancelled', async () => {
+    mockEmailSettings(ALL_CATEGORIES);
+    mockGet(ME_URL, { user: buildUser() });
+    mockGet('/api/v1/users/me/preferences', { preferences: {} });
+    const { user } = renderWithProviders(
+      <Routes>
+        <Route path='/myaccount/*' element={<MyAccountRouter />} />
+      </Routes>,
+      { route: '/myaccount/edit' }
+    );
+
+    expect(screen.getByRole('tab', { name: strings.GENERAL, selected: true })).toBeInTheDocument();
+    const panel = within(screen.getByRole('tabpanel'));
+    const cancel = panel.getByRole('button', { name: strings.CANCEL });
+    const save = panel.getByRole('button', { name: strings.SAVE });
+    expect(save).toBeDisabled();
+
+    await user.click(await findMasterSwitch());
+    expect(save).toBeEnabled();
+    expect(panel.getByText(strings.UNSAVED_CHANGES)).toBeInTheDocument();
+
+    await user.click(cancel);
+    expect(await screen.findByRole('button', { name: strings.EDIT_ACCOUNT })).toBeInTheDocument();
+    expect(settingSwitch(strings.EMAIL_NOTIFICATIONS)).toBeChecked();
+    expect(settingSwitch(strings.EMAIL_NOTIFICATIONS)).toBeDisabled();
   });
 
   it('disables the category switches while email notifications are turned off', async () => {

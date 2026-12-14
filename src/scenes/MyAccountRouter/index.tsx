@@ -16,27 +16,11 @@ const MyAccountRouter = ({ className, hasNav }: Props) => {
     <Routes>
       <Route
         path={'/edit'}
-        element={
-          <MyAccountPage
-            includeHeader={true}
-            className={className}
-            edit={true}
-            hasNav={hasNav}
-            organizations={organizations}
-          />
-        }
+        element={<MyAccountPage className={className} edit={true} hasNav={hasNav} organizations={organizations} />}
       />
       <Route
         path={'/*'}
-        element={
-          <MyAccountPage
-            includeHeader={true}
-            className={className}
-            edit={false}
-            hasNav={hasNav}
-            organizations={organizations}
-          />
-        }
+        element={<MyAccountPage className={className} edit={false} hasNav={hasNav} organizations={organizations} />}
       />
     </Routes>
   );
