@@ -26,7 +26,7 @@ import TreeNoteModal from 'src/scenes/ObservationsRouterV2/SingleView/BiomassMea
 import SpeciesSearchSelect from 'src/scenes/ObservationsRouterV2/SingleView/SpeciesSearchSelect';
 import { ExistingTreePayload } from 'src/types/Observations';
 import { Species } from 'src/types/Species';
-import { isMonitoringPlotObserved } from 'src/utils/observation';
+import { isMonitoringPlotObserved, isStemGrowthForm } from 'src/utils/observation';
 
 import useBiomassPlot from './useBiomassPlot';
 
@@ -79,9 +79,9 @@ const isMeasurement = (value: string | undefined, field: DraftMeasurementField):
 const speciesStateOf = (edits: Partial<TreeRow> = {}): Partial<TreeRow> =>
   Object.fromEntries(SPECIES_SCOPED_FIELDS.filter((field) => edits[field] !== undefined).map((f) => [f, edits[f]]));
 
-/** Trunks of a multi-trunk tree are numbered within the tree, as in 5_2. */
+/** Stems of a multi-stem tree are numbered within the tree, as in 5_2. */
 const getTreeLabel = (row: TreeRow): string =>
-  row.treeGrowthForm === 'Trunk' ? `${row.treeNumber}_${row.trunkNumber}` : String(row.treeNumber);
+  isStemGrowthForm(row.treeGrowthForm) ? `${row.treeNumber}_${row.trunkNumber}` : String(row.treeNumber);
 
 export default function TreesAndShrubsEditableTable(): JSX.Element {
   const theme = useTheme();
@@ -625,15 +625,9 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   );
 
   const GrowthFormCell = useCallback(
-    ({ row }: { row: { original: TreeRow } }) => {
-      switch (row.original.treeGrowthForm) {
-        case 'Tree':
-        case 'Trunk':
-          return <>{strings.TREE}</>;
-        case 'Shrub':
-          return <>{strings.SHRUB}</>;
-      }
-    },
+    ({ row }: { row: { original: TreeRow } }) => (
+      <>{row.original.treeGrowthForm === 'Shrub' ? strings.SHRUB : strings.TREE}</>
+    ),
     [strings]
   );
 
