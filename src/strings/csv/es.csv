@@ -1353,6 +1353,7 @@ MONTH_12,Diciembre,dc3ea137
 MORE_INFO,Más información,50ec3d8a
 MORE_OPTIONS,Más opciones,40289137
 MORE_THAN_20M_FROM_ASSIGNED_LOCATION,(a más de 20 m de la ubicación asignada),f3b60390
+MORE_THAN_X_PLANTS_IN_NURSERIES,"Más de las {0} plantas que actualmente se encuentran en sus viveros. Aun así, puede guardar.",1f2a6330
 MORTALITY_RATE_IN_FIELD_REQUIRED,Tasa de mortalidad en el campo (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Tasa de mortalidad (%) *,c7d13833
 MOSS,Musgo,5b67a19f
