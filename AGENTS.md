@@ -45,6 +45,7 @@ See `package.json` for the latest list of dependencies and versions.
 - Shared utilities should go in existing utility/helper directories
 - Prefer modifying existing files rather than introducing new abstractions unless necessary
 - Avoid creating new top-level directories unless necessary
+- Once the first draft of a change exists, list what it adds that similar code in the codebase doesn't do: a new hook, store or state pattern where an existing one would work, validation or error handling that similar screens don't have, or props and flags the task doesn't need. Remove each one unless the task asks for it; if you keep one, say why in the PR description.
 
 ## Code Style Guidelines
 
