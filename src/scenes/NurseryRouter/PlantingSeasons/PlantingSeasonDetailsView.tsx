@@ -28,6 +28,7 @@ import { useGetPlantingSeasonSpeciesSummaryQuery } from 'src/queries/search/plan
 import strings from 'src/strings';
 import { NurseryWithdrawalPurposes } from 'src/types/Batch';
 import { getMediumDate } from 'src/utils/dateFormatter';
+import { isContributor } from 'src/utils/organization';
 import useSnackbar from 'src/utils/useSnackbar';
 import useStickyTabs from 'src/utils/useStickyTabs';
 
@@ -106,6 +107,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
   };
 
   const isClosed = plantingSeasonData?.season?.status === 'Closed';
+  const canEdit = !isClosed && !isContributor(selectedOrganization);
 
   const optionItems = useMemo<DropdownItem[]>(
     () => [
@@ -487,7 +489,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                 <Typography fontSize='20px' fontWeight={600}>
                   {season.name}
                 </Typography>
-                {!isClosed && (
+                {canEdit && (
                   <Button
                     icon='iconEdit'
                     onClick={() => setEditModalOpen(true)}
@@ -502,7 +504,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                 <Typography color={theme.palette.TwClrTxtSecondary}>{plantingSite.name}</Typography>
                 <Box display='flex' alignItems='center' gap={theme.spacing(1)}>
                   <Typography color={theme.palette.TwClrTxt}>{dateRange}</Typography>
-                  {!isClosed && (
+                  {canEdit && (
                     <Button
                       icon='iconEdit'
                       onClick={() => setEditModalOpen(true)}
