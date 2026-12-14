@@ -2,10 +2,9 @@ import React, { type JSX, useCallback, useEffect, useMemo, useRef, useState } fr
 import { Link } from 'react-router';
 
 import { IconButton, Tooltip, useTheme } from '@mui/material';
-import { EditableTableColumn, Icon } from '@terraware/web-components';
+import { EditableTableCellContext, EditableTableColumn, Icon } from '@terraware/web-components';
 import dayjs, { Dayjs } from 'dayjs';
 import {
-  MRT_Cell,
   MRT_ColumnFiltersState,
   MRT_ColumnOrderState,
   MRT_PaginationState,
@@ -457,8 +456,8 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
 
   // Cell renderer components
   const WithdrawnDateCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchNurseryWithdrawalPayload> }) => {
-      const row = cell.row.original;
+    ({ cell, row: { original } }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
+      const row = original;
       const value = cell.getValue() as string;
       const linkStyles = {
         fontSize: '16px',
@@ -480,8 +479,8 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 
   const PurposeCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchNurseryWithdrawalPayload> }) => {
-      const row = cell.row.original;
+    ({ cell, row: { original } }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
+      const row = original;
       const value = cell.getValue() as NurseryWithdrawalPurpose;
       const linkStyles = {
         fontSize: '16px',
@@ -510,7 +509,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 
   const SpeciesNamesCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchNurseryWithdrawalPayload> }) => {
+    ({ cell }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
       const value = cell.getValue() as string[] | undefined;
       return value ? (
         <TextTruncated fontSize={16} stringList={value} moreText={strings.TRUNCATED_TEXT_MORE_LINK} />
@@ -520,7 +519,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 
   const StratumNameCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchNurseryWithdrawalPayload> }) => {
+    ({ cell }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
       const value = cell.getValue() as string | undefined;
       return value ? (
         <TextTruncated fontSize={16} stringList={[value]} moreText={strings.TRUNCATED_TEXT_MORE_LINK} />
@@ -530,7 +529,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 
   const SubstratumNameCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchNurseryWithdrawalPayload> }) => {
+    ({ cell }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
       const value = cell.getValue();
       return value ? (
         <TextTruncated fontSize={16} stringList={[value as string]} moreText={strings.TRUNCATED_TEXT_MORE_LINK} />
@@ -540,7 +539,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 
   const TotalWithdrawnCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchNurseryWithdrawalPayload> }) => {
+    ({ cell }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
       const value = cell.getValue() as number | undefined;
       return value !== undefined ? <span>{numberFormatter.format(value || 0)}</span> : null;
     },
@@ -548,15 +547,15 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
   );
 
   const PlantingDateCell = useCallback(
-    ({ cell }: { cell: MRT_Cell<SearchNurseryWithdrawalPayload> }) => {
+    ({ cell }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
       const value = cell.getValue() as string | undefined;
       return value ? <span>{getMediumDate(value, activeLocale)}</span> : null;
     },
     [activeLocale]
   );
 
-  const MenuCell = useCallback(({ cell }: { cell: MRT_Cell<SearchNurseryWithdrawalPayload> }) => {
-    const row = cell.row.original;
+  const MenuCell = useCallback(({ row: { original } }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
+    const row = original;
     return <MenuCellComponent row={row} onUndo={setUndoModalRow} onReassign={setReassignDeliveryId} />;
   }, []);
 
@@ -609,7 +608,7 @@ export default function NurseryWithdrawalsTable(): JSX.Element {
         filterVariant: 'multi-select',
         filterSelectOptions: uniqueProjectNames,
         filterFn: () => true, // Disable client-side filtering, handled by backend
-        Cell: ({ cell }) => {
+        Cell: ({ cell }: EditableTableCellContext<SearchNurseryWithdrawalPayload>) => {
           const value = cell.getValue() as string[] | undefined;
           return value ? <span>{value.filter((name) => !!name).join(', ')}</span> : null;
         },
