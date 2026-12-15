@@ -19,7 +19,11 @@ export default function Renderer(props: RendererProps<TableRowType>): JSX.Elemen
 
   const getValue = (iValue: React.ReactNode, style?: object) => {
     const styleProps = style || {};
-    return <Typography sx={{ ...styleProps, cursor: 'pointer' }}>{iValue}</Typography>;
+    return (
+      <Typography component='span' sx={{ ...styleProps, cursor: 'pointer', display: 'block' }}>
+        {iValue}
+      </Typography>
+    );
   };
 
   const renderId = () => (
