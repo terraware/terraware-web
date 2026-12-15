@@ -227,6 +227,25 @@ export type SeedQuantityPayloadRead = {
   quantity: number;
   units: 'Seeds' | 'Grams' | 'Milligrams' | 'Kilograms' | 'Ounces' | 'Pounds';
 };
+export type AccessionStateTimePayload = {
+  /** Total whole days spent in this state, rounded to the nearest day. 0 means less than one day. */
+  days: number;
+  /** True if the accession is currently in this state. */
+  inProgress: boolean;
+  /** True if any counted visit to this state is a lower bound. */
+  isLowerBound: boolean;
+  /** Number of counted visits to this state. */
+  periods: number;
+};
+export type AccessionTimeInStatePayload = {
+  awaitingCheckIn?: AccessionStateTimePayload;
+  awaitingProcessing?: AccessionStateTimePayload;
+  drying?: AccessionStateTimePayload;
+  inStorage?: AccessionStateTimePayload;
+  /** True if the accession's state history could be replayed and time-in-state values are available. */
+  isAvailable: boolean;
+  processing?: AccessionStateTimePayload;
+};
 export type ViabilityTestResultPayload = {
   recordingDate: string;
   seedsGerminated: number;
@@ -362,6 +381,8 @@ export type AccessionPayloadV2 = {
   subsetCount?: number;
   /** Weight of subset of seeds. Units must be a weight measurement, not "Seeds". */
   subsetWeight?: SeedQuantityPayload;
+  /** How long the accession has spent in each active state. Absent if time in state has not been calculated yet. */
+  timeInState?: AccessionTimeInStatePayload;
   /** Total number of seeds withdrawn. If withdrawals are measured by weight, this is an estimate based on the accession's subset count and weight. */
   totalWithdrawnCount?: number;
   /** Total weight of seeds withdrawn. If withdrawals are measured by seed count, this is an estimate based on the accession's subset count and weight. */
@@ -425,6 +446,8 @@ export type AccessionPayloadV2Read = {
   subsetCount?: number;
   /** Weight of subset of seeds. Units must be a weight measurement, not "Seeds". */
   subsetWeight?: SeedQuantityPayloadRead;
+  /** How long the accession has spent in each active state. Absent if time in state has not been calculated yet. */
+  timeInState?: AccessionTimeInStatePayload;
   /** Total number of seeds withdrawn. If withdrawals are measured by weight, this is an estimate based on the accession's subset count and weight. */
   totalWithdrawnCount?: number;
   /** Total weight of seeds withdrawn. If withdrawals are measured by seed count, this is an estimate based on the accession's subset count and weight. */

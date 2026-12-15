@@ -7,6 +7,7 @@ import {
   buildAccession,
   buildOrganization,
   buildSeedBank,
+  buildUser,
   mockGet,
   mockPost,
   renderWithProviders,
@@ -16,8 +17,14 @@ import { Organization } from 'src/types/Organization';
 
 import Accession2View from './Accession2View';
 
-const renderView = (accession: Accession = buildAccession(), role: Organization['role'] = 'Owner') => {
+const renderView = (
+  accession: Accession = buildAccession(),
+  role: Organization['role'] = 'Owner',
+  accessionTimeInStatus = false
+) => {
   mockGet('/api/v2/seedbank/accessions/42', { accession });
+  mockGet('/api/v1/users/me/preferences', { preferences: { accessionTimeInStatus } });
+  mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/species', { species: [] });
   mockGet('/api/v1/organizations/:organizationId/users', { users: [] });
   mockGet('/api/v1/projects', { projects: [] });
@@ -29,6 +36,75 @@ const renderView = (accession: Accession = buildAccession(), role: Organization[
     organization: { selectedOrganization: buildOrganization({ role, facilities: [buildSeedBank()] }) },
   });
 };
+
+describe('Accession2View time in status', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  const section = () => screen.findByRole('region', { name: strings.TIME_IN_STATUS });
+
+  it('shows updated durations after check-in', async () => {
+    const { user } = renderView(
+      buildAccession({ state: 'Awaiting Check-In', timeInState: { isAvailable: true } }),
+      'Owner',
+      true
+    );
+    mockPost('/api/v1/seedbank/accessions/42/checkIn');
+    await section();
+
+    mockGet('/api/v2/seedbank/accessions/42', {
+      accession: buildAccession({
+        state: 'Awaiting Processing',
+        timeInState: {
+          isAvailable: true,
+          awaitingCheckIn: { days: 3, inProgress: false, isLowerBound: false, periods: 1 },
+        },
+      }),
+    });
+    await user.click(screen.getByRole('button', { name: strings.CHECK_IN }));
+
+    expect(await within(await section()).findByText(strings.formatString(strings.X_DAYS, 3).toString())).toBeVisible();
+  });
+
+  it('shows durations and distinguishes unvisited, ongoing, and lower-bound statuses', async () => {
+    renderView(
+      buildAccession({
+        state: 'In Storage',
+        timeInState: {
+          isAvailable: true,
+          awaitingProcessing: { days: 14, inProgress: false, isLowerBound: false, periods: 1 },
+          processing: { days: 0, inProgress: false, isLowerBound: false, periods: 1 },
+          inStorage: { days: 2, inProgress: true, isLowerBound: true, periods: 1 },
+        },
+      }),
+      'Owner',
+      true
+    );
+
+    const values = within(await section());
+    expect(values.getByText(strings.formatString(strings.X_DAYS, 14).toString())).toBeVisible();
+    expect(values.getByText(strings.LESS_THAN_ONE_DAY)).toBeVisible();
+    expect(values.getByText(strings.formatString(strings.AT_LEAST_X_DAYS, 2).toString())).toBeVisible();
+    expect(values.getByText(strings.IN_PROGRESS)).toBeVisible();
+    expect(values.getAllByText('—')).toHaveLength(2);
+    expect(values.queryByText(strings.USED_UP)).not.toBeInTheDocument();
+  });
+
+  it.each([true, false])('keeps the section visible without any durations (isAvailable=%s)', async (isAvailable) => {
+    renderView(buildAccession({ timeInState: { isAvailable } }), 'Owner', true);
+
+    expect(within(await section()).getAllByText(isAvailable ? '—' : strings.NOT_AVAILABLE)).toHaveLength(5);
+  });
+
+  it.each([
+    { enabled: false, timeInState: { isAvailable: true } },
+    { enabled: true, timeInState: undefined },
+  ])('hides the section unless both the flag and payload are present (%j)', async ({ enabled, timeInState }) => {
+    renderView(buildAccession({ timeInState }), 'Owner', enabled);
+
+    await screen.findByText('24-1-1-001');
+    expect(screen.queryByRole('region', { name: strings.TIME_IN_STATUS })).not.toBeInTheDocument();
+  });
+});
 
 // Overview cards have no region role or labelled edit buttons; scope by their visible title.
 const card = (title: string) => {
