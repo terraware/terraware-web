@@ -6,7 +6,7 @@ import { useLocalization } from 'src/providers';
 import { AcceleratorReportStatus } from 'src/types/AcceleratorReport';
 
 import AcceleratorReportStatusBadge from './AcceleratorReportStatusBadge';
-import ReportExportCheckbox, { reportExportDimmedSx } from './ReportExportCheckbox';
+import ReportExportCheckbox, { reportExportUncheckedContentSx } from './ReportExportCheckbox';
 
 const ReportStatusExportRow = ({ status, nonPartner }: { status: AcceleratorReportStatus; nonPartner?: boolean }) => {
   const theme = useTheme();
@@ -21,7 +21,7 @@ const ReportStatusExportRow = ({ status, nonPartner }: { status: AcceleratorRepo
       justifyContent='space-between'
       marginBottom={theme.spacing(3)}
       padding={theme.spacing(2)}
-      sx={{ '&:has(.report-export-unchecked) > :not(:first-child)': reportExportDimmedSx }}
+      sx={reportExportUncheckedContentSx}
     >
       <ReportExportCheckbox section='status'>
         <Typography component='span' fontSize='20px' fontWeight={600}>
