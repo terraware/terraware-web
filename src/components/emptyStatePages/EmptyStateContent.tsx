@@ -116,10 +116,7 @@ export default function EmptyStateContent(props: EmptyStateContentProps): JSX.El
                   flex: '1 1 auto',
                   maxWidth: '220px',
                   textAlign: 'center',
-                  margin: isMobile ? theme.spacing(4, 3, 0, 3) : theme.spacing(0, 3),
-                  '&:first-child': {
-                    marginTop: 0,
-                  },
+                  margin: isMobile && index > 0 ? theme.spacing(4, 3, 0, 3) : theme.spacing(0, 3),
                   padding: isMobile ? '20px 0' : '0 5px',
                 }}
                 size={gridSize()}

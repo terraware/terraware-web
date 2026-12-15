@@ -289,6 +289,7 @@ describe('ChangeQuantityModal', () => {
       if (quantity) {
         await enterMove(user, quantity);
       }
+      expect(moveInput()).toHaveValue(quantity ? 0 : null);
       await save(user);
 
       expect(await screen.findByText(strings.REQUIRED_FIELD)).toBeInTheDocument();

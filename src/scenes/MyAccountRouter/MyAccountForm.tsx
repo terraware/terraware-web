@@ -46,9 +46,9 @@ import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 import { getUTC } from 'src/utils/useTimeZoneUtils';
 
+import AccountContentBox from './AccountContentBox';
 import AssignNewOwnerDialog from './AssignNewOwnerModal';
 import CannotRemoveOrgDialog from './CannotRemoveOrgModal';
-import DeleteAccountModal from './DeleteAccountModal';
 import DeleteOrgDialog from './DeleteOrgModal';
 import EmailNotificationSettings, { EmailNotificationSettingsValue } from './EmailNotificationSettings';
 import LeaveOrganizationDialog from './LeaveOrganizationModal';
@@ -60,9 +60,7 @@ export type MyAccountFormProps = {
   reloadUser: () => void;
   user: User;
   inlineActions?: boolean;
-  deleteOpen?: boolean;
   backToView?: () => void;
-  onDeleteCancel?: () => void;
   desktopOffset?: string;
 };
 
@@ -94,9 +92,7 @@ const MyAccountForm = ({
   reloadUser,
   user,
   inlineActions,
-  deleteOpen,
   backToView,
-  onDeleteCancel,
   desktopOffset,
 }: MyAccountFormProps): JSX.Element => {
   const { isMobile } = useDeviceInfo();
@@ -401,18 +397,10 @@ const MyAccountForm = ({
           />
         </>
       )}
-      {deleteOpen && onDeleteCancel && <DeleteAccountModal onCancel={onDeleteCancel} />}
       {userIsFunder && openDisclaimerModal && (
         <DisclaimerModal content={disclaimer?.content} open={openDisclaimerModal} setOpen={setOpenDisclaimerModal} />
       )}
-      <Box
-        sx={{
-          backgroundColor: theme.palette.TwClrBg,
-          borderRadius: theme.spacing(2),
-          margin: theme.spacing(0, hasNav === false ? 4 : 0),
-          padding: theme.spacing(4),
-        }}
-      >
+      <AccountContentBox hasNav={hasNav}>
         <Box sx={isMobile ? { width: 'calc(100vw - 72px)' } : {}}>
           <Grid container spacing={3}>
             <Grid size={12} display='flex' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={1}>
@@ -640,7 +628,7 @@ const MyAccountForm = ({
             </Grid>
           </Grid>
         ) : null}
-      </Box>
+      </AccountContentBox>
     </PageForm>
   );
 };

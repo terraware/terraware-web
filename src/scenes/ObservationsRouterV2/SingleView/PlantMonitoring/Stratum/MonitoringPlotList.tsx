@@ -442,13 +442,16 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
             showFullScreenButton
             leadingActions={
               isBiomass && (
-                <Tooltip title={strings.EXPORT}>
-                  <IconButton
-                    disabled={context.table.getFilteredRowModel().rows.length === 0}
-                    onClick={() => void onExport(context.table.getFilteredRowModel().rows.map((row) => row.original))}
-                  >
-                    <Icon name='iconExport' size='medium' />
-                  </IconButton>
+                <Tooltip describeChild title={strings.EXPORT}>
+                  <span>
+                    <IconButton
+                      aria-label={strings.EXPORT}
+                      disabled={context.table.getFilteredRowModel().rows.length === 0}
+                      onClick={() => void onExport(context.table.getFilteredRowModel().rows.map((row) => row.original))}
+                    >
+                      <Icon name='iconExport' size='medium' />
+                    </IconButton>
+                  </span>
                 </Tooltip>
               )
             }
