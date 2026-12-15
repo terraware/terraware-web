@@ -41,6 +41,7 @@ import { useGetPlantingSeasonSpeciesSummaryQuery } from 'src/queries/search/plan
 import strings from 'src/strings';
 import { Species } from 'src/types/Species';
 import { getMediumDate } from 'src/utils/dateFormatter';
+import { isManagerOrHigher } from 'src/utils/organization';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import DeletePlantingDateModal from './DeletePlantingDateModal';
@@ -69,6 +70,7 @@ const compareSpeciesScientificNames = (
 const PlantingDatesTab = ({ plantingSeason, plantingSite }: PlantingDatesTabProps): JSX.Element => {
   const theme = useTheme();
   const { isMobile } = useDeviceInfo();
+  const { selectedOrganization } = useOrganization();
   const { species } = useOrganizationSpecies();
   const { data: scheduledDatesData } = useGetScheduledPlantingDatesQuery(plantingSeason.id);
   const { data: speciesTargetsData } = useGetSpeciesTargetsQuery(plantingSeason.id);
@@ -79,7 +81,7 @@ const PlantingDatesTab = ({ plantingSeason, plantingSite }: PlantingDatesTabProp
 
   const [editing, setEditing] = useState<EditingState | undefined>();
 
-  const readOnly = plantingSeason.status === 'Closed';
+  const readOnly = plantingSeason.status === 'Closed' || !isManagerOrHigher(selectedOrganization);
   const scheduledDates = useMemo(() => scheduledDatesData?.scheduledDates ?? [], [scheduledDatesData?.scheduledDates]);
   const speciesTargets = useMemo(() => speciesTargetsData?.targets ?? [], [speciesTargetsData?.targets]);
   const allocatedBySpecies = useMemo(() => {
