@@ -63,7 +63,6 @@ const renderTable = (
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  rstest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   mockGet('/api/v1/species', { species: [buildSpecies({ id: 11, scientificName: 'Acacia koa' })] });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/facilities/:facilityId/subLocations', { subLocations: [] });
@@ -71,8 +70,6 @@ beforeEach(() => {
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
 });
-
-afterEach(() => rstest.restoreAllMocks());
 
 describe('InventoryTable empty-row preset view', () => {
   it.each([

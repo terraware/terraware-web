@@ -10,6 +10,13 @@ import './test-utils/msw/setup';
 // undefined. See src/test-utils/README.md.
 import './test-utils/setupStrings';
 
+// Without a canvas backend, jsdom logs an error before returning null. TextTruncated and Chart
+// already handle a missing 2D context. Tests that need drawing can supply their own context.
+const getContext = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+  return type === '2d' ? null : getContext.call(this, type, ...args);
+};
+
 // jsdom implements no IntersectionObserver. This stub is inert, so a test that needs intersections
 // to fire has to install its own.
 global.IntersectionObserver = class {
