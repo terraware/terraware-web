@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">42.85% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/14</span>
+                <span class='fraction'>6/14</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">25% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>1/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">33.33% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/3</span>
+                <span class='fraction'>1/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">42.85% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/14</span>
+                <span class='fraction'>6/14</span>
             </div>
         
             
@@ -146,6 +146,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -153,17 +160,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -212,13 +212,13 @@ export interface DeleteAccountModalProps {
   onCancel: () =&gt; void;
 }
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >DeleteAccountModal(</span>{ onCancel }: DeleteAccountModalProps): JSX.Element {
-  const [busy, setBusy] = <span class="cstat-no" title="statement not covered" >useState&lt;boolean&gt;(false);</span>
-  const snackbar = <span class="cstat-no" title="statement not covered" >useSnackbar();</span>
-  const mixpanel = <span class="cstat-no" title="statement not covered" >useMixpanel();</span>
-  const [deleteMyself] = <span class="cstat-no" title="statement not covered" >useDeleteMyselfMutation();</span>
+export default function DeleteAccountModal({ onCancel }: DeleteAccountModalProps): JSX.Element {
+  const [busy, setBusy] = useState&lt;boolean&gt;(false);
+  const snackbar = useSnackbar();
+  const mixpanel = useMixpanel();
+  const [deleteMyself] = useDeleteMyselfMutation();
 &nbsp;
-  const deleteUser = <span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >async () =&gt; {</span></span>
+  const deleteUser = <span class="fstat-no" title="function not covered" >async () =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >    setBusy(true);</span>
     const result = <span class="cstat-no" title="statement not covered" >await deleteMyself();</span>
 <span class="cstat-no" title="statement not covered" >    if (!('error' in result)) {</span>
@@ -230,9 +230,9 @@ export default function <span class="fstat-no" title="function not covered" >Del
     }
   };
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;&gt;
-      {busy &amp;&amp; &lt;BusySpinner withSkrim={true} /&gt;}
+      {busy &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >&lt;BusySpinner withSkrim={true} /&gt;}</span>
       &lt;DialogBox
         onClose={onCancel}
         open={true}
@@ -271,7 +271,7 @@ export default function <span class="fstat-no" title="function not covered" >Del
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-15T19:40:11.950Z
+                at 2026-12-15T20:25:28.565Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

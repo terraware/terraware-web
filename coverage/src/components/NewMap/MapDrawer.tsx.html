@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">20% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>5/5</span>
+                <span class='fraction'>1/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">57.89% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>11/19</span>
+                <span class='fraction'>0/19</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>1/1</span>
+                <span class='fraction'>0/1</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">20% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>5/5</span>
+                <span class='fraction'>1/5</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line high'></div>
+    <div class='status-line low'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -163,7 +163,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -176,11 +176,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">15x</span>
-<span class="cline-any cline-yes">15x</span>
-<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -237,7 +237,7 @@ type MapDrawerProp = {
   style?: CSSProperties;
 };
 &nbsp;
-const MapDrawer = (props: MapDrawerProp) =&gt; {
+const MapDrawer = <span class="fstat-no" title="function not covered" >(props: MapDrawerProp) =&gt; {</span>
   const {
     children,
     drawerRef,
@@ -250,26 +250,26 @@ const MapDrawer = (props: MapDrawerProp) =&gt; {
     open,
     size,
     style,
-  } = props;
-  const theme = useTheme();
-  const { isDesktop } = useDeviceInfo();
+  } = <span class="cstat-no" title="statement not covered" >props;</span>
+  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
+  const { isDesktop } = <span class="cstat-no" title="statement not covered" >useDeviceInfo();</span>
 &nbsp;
-  return open ? (
+<span class="cstat-no" title="statement not covered" >  return open ? (</span>
     &lt;Box
-      className={`map-drawer map-drawer${isDesktop ? `--${size}` : <span class="branch-1 cbranch-no" title="branch not covered" >'--mobile'}</span>`}
-      borderLeft={isDesktop &amp;&amp; !hideBorder ? <span class="branch-0 cbranch-no" title="branch not covered" >`1px solid ${theme.palette.TwClrBrdrTertiary}` </span>: undefined}
-      borderRight={isDesktop &amp;&amp; !hideBorder ? <span class="branch-0 cbranch-no" title="branch not covered" >`1px solid ${theme.palette.TwClrBrdrTertiary}` </span>: undefined}
-      position={ear ? <span class="branch-0 cbranch-no" title="branch not covered" >'relative' </span>: undefined}
+      className={`map-drawer map-drawer${isDesktop ? `--${size}` : '--mobile'}`}
+      borderLeft={isDesktop &amp;&amp; !hideBorder ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined}
+      borderRight={isDesktop &amp;&amp; !hideBorder ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined}
+      position={ear ? 'relative' : undefined}
       style={style}
     &gt;
-      {ear &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
+      {ear &amp;&amp; (
         &lt;Box position='absolute' left={0} top='50%' zIndex={1} sx={{ transform: 'translate(-100%, -50%)' }}&gt;
           {ear}
         &lt;/Box&gt;
       )}
       {!hideHeader &amp;&amp; (
         &lt;Box className='map-drawer--header'&gt;
-          {<span class="branch-1 cbranch-no" title="branch not covered" >!hideCloseButton </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
+          {!hideCloseButton &amp;&amp; (
             &lt;IconButton onClick={onClose} size='small'&gt;
               &lt;Icon name='close' className='icon-close' /&gt;
             &lt;/IconButton&gt;
@@ -281,7 +281,7 @@ const MapDrawer = (props: MapDrawerProp) =&gt; {
         {children}
       &lt;/Box&gt;
     &lt;/Box&gt;
-  ) : <span class="branch-1 cbranch-no" title="branch not covered" >null;</span>
+  ) : null;
 };
 &nbsp;
 export default MapDrawer;
@@ -292,7 +292,7 @@ export default MapDrawer;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-15T19:40:11.950Z
+                at 2026-12-15T20:25:28.565Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
