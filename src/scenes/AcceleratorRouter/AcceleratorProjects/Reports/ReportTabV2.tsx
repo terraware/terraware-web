@@ -204,12 +204,14 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
 
           <AdditionalCommentsBox projectId={projectId} report={selectedReport} />
 
-          <QuarterlyHighlightsBox
-            onViewHighlights={goToQuarterlyHighlights}
-            projectId={projectId}
-            projectHighlightPhotoValueId={acceleratorProject?.projectHighlightPhotoValueId}
-            report={selectedReport}
-          />
+          {!exporting?.selection && (
+            <QuarterlyHighlightsBox
+              onViewHighlights={goToQuarterlyHighlights}
+              projectId={projectId}
+              projectHighlightPhotoValueId={acceleratorProject?.projectHighlightPhotoValueId}
+              report={selectedReport}
+            />
+          )}
         </>
       )}
     </Card>
