@@ -13395,6 +13395,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"playcanvas@npm:2.24.4":
+  version: 2.24.4
+  resolution: "playcanvas@npm:2.24.4"
+  dependencies:
+    "@types/webxr": "npm:^0.5.24"
+    "@webgpu/types": "npm:^0.1.70"
+  checksum: 10c0/18f6da9555dd3d3232d1b975645d21415551079ea7de933d264eb709f6ab19ae156f54c434d5285f22c0b89bed5d31992b9b04428358f0bf561e87936b626dc3
+  languageName: node
+  linkType: hard
+
 "player.style@npm:^0.3.0":
   version: 0.3.5
   resolution: "player.style@npm:0.3.5"
@@ -15690,7 +15700,7 @@ __metadata:
     mapbox-gl: "npm:^3.37.0"
     msw: "npm:^3.0.10"
     msw-storybook-addon: "npm:^3.0.3"
-    playcanvas: "npm:2.24.3"
+    playcanvas: "npm:2.24.4"
     playwright: "npm:^1.66.0"
     playwright-core: "npm:^1.66.0"
     prettier: "npm:^3.10.3"
