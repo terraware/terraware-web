@@ -116,11 +116,13 @@ it('selects and exports only checked report sections with Console attribution', 
   );
 
   await screen.findByText('Keep this highlight');
+  expect(screen.getByText(strings.QUARTERLY_HIGHLIGHTS)).toBeVisible();
   const editComments = { name: `${strings.EDIT}: ${strings.INTERNAL_COMMENTS}` };
   expect(screen.getByRole('button', editComments)).toBeEnabled();
   await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
   await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
   expect(screen.queryByRole('button', editComments)).not.toBeInTheDocument();
+  expect(screen.queryByText(strings.QUARTERLY_HIGHLIGHTS)).not.toBeInTheDocument();
   expect(screen.getByText('Sensitive comment')).toBeVisible();
   expect(screen.queryByRole('checkbox', { name: strings.INTERNAL_COMMENTS })).not.toBeInTheDocument();
   expect(screen.getByRole('checkbox', { name: strings.STATUS })).toBeChecked();
@@ -159,4 +161,5 @@ it('selects and exports only checked report sections with Console attribution', 
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
   expect(screen.queryByRole('checkbox', { name: strings.HIGHLIGHTS })).not.toBeInTheDocument();
   expect(screen.getByRole('button', editComments)).toBeEnabled();
+  expect(screen.getByText(strings.QUARTERLY_HIGHLIGHTS)).toBeVisible();
 });

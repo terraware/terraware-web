@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode, useMemo } from 'react';
+import React, { type JSX, type ReactNode, useContext, useMemo } from 'react';
 
 import { Box, useTheme } from '@mui/material';
 
@@ -10,6 +10,7 @@ import HighlightsBox from 'src/components/AcceleratorReports/HighlightsBox';
 import { ProjectIndicatorProgressSection } from 'src/components/AcceleratorReports/IndicatorProgressSection';
 import { ProjectHealthBarContent } from 'src/components/AcceleratorReports/ProjectHealthBar';
 import QuarterlyHighlightsBox from 'src/components/AcceleratorReports/QuarterlyHighlightsBox';
+import { ReportExportContext } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import { ProgressIndicator } from 'src/components/AcceleratorReports/utils';
 import Card from 'src/components/common/Card';
 import { AcceleratorReportPayload } from 'src/queries/generated/acceleratorReports';
@@ -36,6 +37,7 @@ const FunderReportContentV2 = ({
 }: FunderReportContentV2Props): JSX.Element => {
   const theme = useTheme();
   const isWorkingReport = isAcceleratorReport(report);
+  const exportContext = useContext(ReportExportContext);
 
   // the highlights box holds its own copy of the text, so it is remounted when the report changes
   const reportKey = useMemo(
@@ -68,7 +70,7 @@ const FunderReportContentV2 = ({
 
       <AdditionalCommentsBox projectId={projectId} report={report} />
 
-      {onViewQuarterlyHighlights && (
+      {onViewQuarterlyHighlights && !exportContext && (
         <QuarterlyHighlightsBox
           onViewHighlights={onViewQuarterlyHighlights}
           projectId={projectId}

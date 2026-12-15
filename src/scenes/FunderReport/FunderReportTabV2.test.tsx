@@ -68,7 +68,7 @@ const renderPublishedReport = (targetPlanningMethod: PublishedReportPayload['tar
   const funder = buildFunderUser();
   mockGet('/api/v1/users/me', { user: funder });
   mockGet('/api/v1/users/me/preferences', { preferences: { yearByYearReportTargetSettings: true } });
-  const view = renderWithProviders(<FunderReportTabV2 selectedProjectId={2} />, {
+  const view = renderWithProviders(<FunderReportTabV2 selectedProjectId={2} onViewQuarterlyHighlights={rs.fn()} />, {
     currentUser: { user: funder },
   });
   return { ...view, funder };
@@ -224,4 +224,15 @@ it('prints only the selected published report content in the funder portal', asy
   } finally {
     open.mockRestore();
   }
+});
+
+it('hides quarterly highlights during export selection and restores them on cancel', async () => {
+  const { user } = renderPublishedReport('Year by Year');
+
+  expect(await screen.findByText(strings.QUARTERLY_HIGHLIGHTS)).toBeVisible();
+  await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
+  await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
+  expect(screen.queryByText(strings.QUARTERLY_HIGHLIGHTS)).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: strings.CANCEL }));
+  expect(screen.getByText(strings.QUARTERLY_HIGHLIGHTS)).toBeVisible();
 });
