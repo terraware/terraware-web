@@ -4,7 +4,7 @@ import { Box, Typography, useTheme } from '@mui/material';
 import { Icon } from '@terraware/web-components';
 
 import IndicatorProgressRow from 'src/components/AcceleratorReports/IndicatorProgressRow';
-import ReportExportCheckbox, { reportExportUncheckedSx } from 'src/components/AcceleratorReports/ReportExportCheckbox';
+import ReportExportCheckbox, { reportExportDimmedSx } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import { ProgressIndicator, getProgressIndicators } from 'src/components/AcceleratorReports/utils';
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
@@ -50,7 +50,7 @@ export const IndicatorProgressSectionContent = ({
         display='flex'
         justifyContent='space-between'
         marginBottom={theme.spacing(2)}
-        sx={reportExportUncheckedSx}
+        sx={{ '&:has(.report-export-unchecked) > :not(:first-child)': reportExportDimmedSx }}
       >
         <ReportExportCheckbox section='progress'>
           <Typography component='span' fontSize='20px' fontWeight={600}>
