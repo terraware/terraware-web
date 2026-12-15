@@ -6,13 +6,10 @@ import { Button, DropdownItem, Icon, Tabs } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 
 import ConvertedValue from 'src/components/ConvertedValue';
-import PageSnackbar from 'src/components/PageSnackbar';
+import Page from 'src/components/Page';
 import ProjectOverviewItemCard from 'src/components/ProjectOverviewItemCard';
-import BackToLink from 'src/components/common/BackToLink';
 import OptionsMenu from 'src/components/common/OptionsMenu';
 import OverviewItemCard from 'src/components/common/OverviewItemCard';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
-import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS, VIABILITY_TEST_QUERY_PARAM } from 'src/constants';
 import useAccession from 'src/hooks/useAccession';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
@@ -78,7 +75,6 @@ export default function Accession2View(): JSX.Element {
   const { isMobile, isTablet } = useDeviceInfo();
   const theme = useTheme();
   const themeObj = useTheme();
-  const contentRef = useRef(null);
   const { activeLocale } = useLocalization();
   const locationTimeZone = useLocationTimeZone();
   const numberFormatter = useNumberFormatter();
@@ -106,14 +102,12 @@ export default function Accession2View(): JSX.Element {
     width: '20px',
   };
 
+  const facilityId = accession?.facilityId;
   const seedBankTimeZone = useMemo(() => {
-    const facility =
-      accession?.facilityId && selectedOrganization
-        ? getSeedBank(selectedOrganization, accession.facilityId)
-        : undefined;
+    const facility = facilityId && selectedOrganization ? getSeedBank(selectedOrganization, facilityId) : undefined;
     const tz = locationTimeZone.get(facility);
     return tz.id;
-  }, [accession?.facilityId, selectedOrganization, locationTimeZone]);
+  }, [facilityId, selectedOrganization, locationTimeZone]);
 
   // TODO: Remove this hook once project assign endpoint correctly invalidates accession
   const reloadData = useCallback(() => {
@@ -422,7 +416,54 @@ export default function Accession2View(): JSX.Element {
   }, [accession, location, navigate, query]);
 
   return (
-    <TfMain>
+    <Page
+      crumbs={[{ name: strings.ACCESSIONS, to: APP_PATHS.ACCESSIONS }]}
+      contentStyle={{ display: 'contents' }}
+      leftComponentGridSize={0}
+      rightComponentGridSize={0}
+      title={
+        <Box padding={isMobile ? themeObj.spacing(3, 0, 2, 0) : themeObj.spacing(3, 1, 0, 1)}>
+          <Typography color={themeObj.palette.TwClrTxt} fontSize='14px'>
+            {accession?.accessionNumber}
+          </Typography>
+          <Box display='flex' justifyContent='space-between' alignItems='center'>
+            <Typography color={themeObj.palette.TwClrTxt} fontSize='20px' fontStyle='italic' fontWeight={600}>
+              {findSpeciesById(accession?.speciesId)?.scientificName ?? accession?.speciesScientificName}
+            </Typography>
+            {!isMobile && userCanEdit && (
+              <Box display='flex' alignItems='center'>
+                {accession && isAwaitingCheckin ? (
+                  <Button onClick={() => void checkInAccession()} label={strings.CHECK_IN} size='small' />
+                ) : (
+                  renderWithdrawalButton()
+                )}
+                {renderActionMenuButton()}
+              </Box>
+            )}
+          </Box>
+          <Typography color={themeObj.palette.TwClrTxt} fontSize='14px'>
+            {findSpeciesById(accession?.speciesId)?.commonName ?? accession?.speciesCommonName}
+          </Typography>
+          {isMobile && userCanEdit && (
+            <Box display='flex' alignItems='center' paddingRight={2} marginTop={2}>
+              <Box paddingLeft={2} width='100%'>
+                {accession && isAwaitingCheckin ? (
+                  <Button
+                    onClick={() => void checkInAccession()}
+                    label={strings.CHECK_IN}
+                    size='medium'
+                    style={fullSizeButtonStyles}
+                  />
+                ) : (
+                  renderWithdrawalButton(true)
+                )}
+              </Box>
+              {renderActionMenuButton()}
+            </Box>
+          )}
+        </Box>
+      }
+    >
       {accession && (
         <>
           {selectedTest && (
@@ -490,70 +531,7 @@ export default function Accession2View(): JSX.Element {
           )}
         </>
       )}
-      <PageHeaderWrapper nextElement={contentRef.current}>
-        <>
-          <Box>
-            <BackToLink
-              id='back'
-              to={APP_PATHS.ACCESSIONS}
-              name={strings.ACCESSIONS}
-              style={{
-                marginLeft: 0,
-                marginTop: theme.spacing(2),
-              }}
-            />
-          </Box>
-          <Box padding={isMobile ? themeObj.spacing(3, 0, 4, 0) : themeObj.spacing(3, 3, 2, 3)}>
-            <Typography color={themeObj.palette.TwClrTxt} fontSize='14px'>
-              {accession?.accessionNumber}
-            </Typography>
-            <Box display='flex' justifyContent='space-between' alignItems='center'>
-              <Typography color={themeObj.palette.TwClrTxt} fontSize='20px' fontStyle='italic' fontWeight={600}>
-                {findSpeciesById(accession?.speciesId)?.scientificName ?? accession?.speciesScientificName}
-              </Typography>
-              {!isMobile && userCanEdit && (
-                <Box display='flex' alignItems='center'>
-                  {accession && isAwaitingCheckin ? (
-                    <Button onClick={() => void checkInAccession()} label={strings.CHECK_IN} size='small' />
-                  ) : (
-                    renderWithdrawalButton()
-                  )}
-                  {renderActionMenuButton()}
-                </Box>
-              )}
-            </Box>
-            <Typography color={themeObj.palette.TwClrTxt} fontSize='14px'>
-              {findSpeciesById(accession?.speciesId)?.commonName ?? accession?.speciesCommonName}
-            </Typography>
-            {isMobile && userCanEdit && (
-              <Box display='flex' alignItems='center' paddingRight={2} marginTop={2}>
-                <Box paddingLeft={2} width='100%'>
-                  {accession && isAwaitingCheckin ? (
-                    <Button
-                      onClick={() => void checkInAccession()}
-                      label={strings.CHECK_IN}
-                      size='medium'
-                      style={fullSizeButtonStyles}
-                    />
-                  ) : (
-                    renderWithdrawalButton(true)
-                  )}
-                </Box>
-                {renderActionMenuButton()}
-              </Box>
-            )}
-            <PageSnackbar />
-          </Box>
-        </>
-      </PageHeaderWrapper>
-
-      <Grid
-        container
-        ref={contentRef}
-        spacing={themeObj.spacing(3)}
-        marginBottom={themeObj.spacing(3)}
-        alignItems={'stretch'}
-      >
+      <Grid container spacing={themeObj.spacing(3)} marginBottom={themeObj.spacing(3)} alignItems={'stretch'}>
         {accession?.state && (
           <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
             <OverviewItemCard
@@ -710,6 +688,6 @@ export default function Accession2View(): JSX.Element {
       >
         <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
       </Box>
-    </TfMain>
+    </Page>
   );
 }
