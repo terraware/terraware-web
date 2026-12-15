@@ -1,14 +1,12 @@
-import React, { type JSX, useMemo, useRef, useState } from 'react';
+import React, { type JSX, useMemo, useState } from 'react';
 
-import { Box, Grid, Typography, useTheme } from '@mui/material';
+import { Box, Grid, useTheme } from '@mui/material';
 import { Button, TableColumnType } from '@terraware/web-components';
 import TextField from '@terraware/web-components/components/Textfield/Textfield';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
-import PageSnackbar from 'src/components/PageSnackbar';
+import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
-import TfMain from 'src/components/common/TfMain';
 import Table from 'src/components/common/table';
 import TableSettingsButton from 'src/components/common/table/TableSettingsButton';
 import { APP_PATHS } from 'src/constants';
@@ -43,7 +41,6 @@ export default function NurseriesListView({ organization }: NurseriesListProps):
   const navigate = useSyncNavigate();
   const [temporalSearchValue, setTemporalSearchValue] = useState('');
   const debouncedSearchTerm = useDebounce(temporalSearchValue, DEFAULT_SEARCH_DEBOUNCE_MS);
-  const contentRef = useRef(null);
 
   const goToNewNursery = () => {
     const newNurseryLocation = {
@@ -75,33 +72,23 @@ export default function NurseriesListView({ organization }: NurseriesListProps):
   );
 
   return (
-    <TfMain>
-      <PageHeaderWrapper nextElement={contentRef.current}>
-        <Grid container paddingBottom={theme.spacing(2)} paddingLeft={isMobile ? 0 : theme.spacing(3)}>
-          <Grid alignItems='center' size={9}>
-            <Typography fontSize='24px' fontWeight={600}>
-              {strings.NURSERIES}
-            </Typography>
-          </Grid>
-          <Grid sx={{ textAlign: 'right' }} size={3}>
-            {isAdmin(organization) &&
-              (isMobile ? (
-                <Button id='new-nursery' icon='plus' onClick={goToNewNursery} size='medium' />
-              ) : (
-                <Button
-                  id='new-nursery'
-                  icon='plus'
-                  label={strings.ADD_NURSERY}
-                  onClick={goToNewNursery}
-                  size='medium'
-                />
-              ))}
-          </Grid>
-          <PageSnackbar />
-        </Grid>
-      </PageHeaderWrapper>
+    <Page
+      title={strings.NURSERIES}
+      contentStyle={{ display: 'block' }}
+      rightComponent={
+        isAdmin(organization) && (
+          <Button
+            id='new-nursery'
+            icon='plus'
+            label={isMobile ? undefined : strings.ADD_NURSERY}
+            onClick={goToNewNursery}
+            size='medium'
+          />
+        )
+      }
+    >
       <Card flushMobile>
-        <Grid container ref={contentRef}>
+        <Grid container>
           <Grid
             marginBottom={theme.spacing(2)}
             flexDirection={'row'}
@@ -138,6 +125,6 @@ export default function NurseriesListView({ organization }: NurseriesListProps):
           </Grid>
         </Grid>
       </Card>
-    </TfMain>
+    </Page>
   );
 }
