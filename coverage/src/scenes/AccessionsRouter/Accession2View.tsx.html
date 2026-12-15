@@ -756,29 +756,7 @@
 <a name='L691'></a><a href='#L691'>691</a>
 <a name='L692'></a><a href='#L692'>692</a>
 <a name='L693'></a><a href='#L693'>693</a>
-<a name='L694'></a><a href='#L694'>694</a>
-<a name='L695'></a><a href='#L695'>695</a>
-<a name='L696'></a><a href='#L696'>696</a>
-<a name='L697'></a><a href='#L697'>697</a>
-<a name='L698'></a><a href='#L698'>698</a>
-<a name='L699'></a><a href='#L699'>699</a>
-<a name='L700'></a><a href='#L700'>700</a>
-<a name='L701'></a><a href='#L701'>701</a>
-<a name='L702'></a><a href='#L702'>702</a>
-<a name='L703'></a><a href='#L703'>703</a>
-<a name='L704'></a><a href='#L704'>704</a>
-<a name='L705'></a><a href='#L705'>705</a>
-<a name='L706'></a><a href='#L706'>706</a>
-<a name='L707'></a><a href='#L707'>707</a>
-<a name='L708'></a><a href='#L708'>708</a>
-<a name='L709'></a><a href='#L709'>709</a>
-<a name='L710'></a><a href='#L710'>710</a>
-<a name='L711'></a><a href='#L711'>711</a>
-<a name='L712'></a><a href='#L712'>712</a>
-<a name='L713'></a><a href='#L713'>713</a>
-<a name='L714'></a><a href='#L714'>714</a>
-<a name='L715'></a><a href='#L715'>715</a>
-<a name='L716'></a><a href='#L716'>716</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L694'></a><a href='#L694'>694</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -826,10 +804,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">116x</span>
 <span class="cline-any cline-yes">116x</span>
 <span class="cline-any cline-yes">116x</span>
 <span class="cline-any cline-yes">116x</span>
@@ -887,10 +861,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">116x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">116x</span>
 <span class="cline-any cline-yes">42x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">42x</span>
 <span class="cline-any cline-yes">42x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1322,22 +1294,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1501,13 +1457,10 @@ import { Button, DropdownItem, Icon, Tabs } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 &nbsp;
 import ConvertedValue from 'src/components/ConvertedValue';
-import PageSnackbar from 'src/components/PageSnackbar';
+import Page from 'src/components/Page';
 import ProjectOverviewItemCard from 'src/components/ProjectOverviewItemCard';
-import BackToLink from 'src/components/common/BackToLink';
 import OptionsMenu from 'src/components/common/OptionsMenu';
 import OverviewItemCard from 'src/components/common/OverviewItemCard';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
-import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS, VIABILITY_TEST_QUERY_PARAM } from 'src/constants';
 import useAccession from 'src/hooks/useAccession';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
@@ -1573,7 +1526,6 @@ export default function Accession2View(): JSX.Element {
   const { isMobile, isTablet } = useDeviceInfo();
   const theme = useTheme();
   const themeObj = useTheme();
-  const contentRef = useRef(null);
   const { activeLocale } = useLocalization();
   const locationTimeZone = useLocationTimeZone();
   const numberFormatter = useNumberFormatter();
@@ -1601,14 +1553,12 @@ export default function Accession2View(): JSX.Element {
     width: '20px',
   };
 &nbsp;
+  const facilityId = accession?.facilityId;
   const seedBankTimeZone = useMemo(() =&gt; {
-    const facility =
-      accession?.facilityId &amp;&amp; selectedOrganization
-        ? getSeedBank(selectedOrganization, accession.facilityId)
-        : undefined;
+    const facility = facilityId &amp;&amp; selectedOrganization ? getSeedBank(selectedOrganization, facilityId) : undefined;
     const tz = locationTimeZone.get(facility);
     return tz.id;
-  }, [accession?.facilityId, selectedOrganization, locationTimeZone]);
+  }, [facilityId, selectedOrganization, locationTimeZone]);
 &nbsp;
   // TODO: Remove this hook once project assign endpoint correctly invalidates accession
   const reloadData = useCallback(<span class="fstat-no" title="function not covered" >() =&gt; {</span>
@@ -1917,7 +1867,54 @@ export default function Accession2View(): JSX.Element {
   }, [accession, location, navigate, query]);
 &nbsp;
   return (
-    &lt;TfMain&gt;
+    &lt;Page
+      crumbs={[{ name: strings.ACCESSIONS, to: APP_PATHS.ACCESSIONS }]}
+      contentStyle={{ display: 'contents' }}
+      leftComponentGridSize={0}
+      rightComponentGridSize={0}
+      title={
+        &lt;Box padding={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >themeObj.spacing(3, 0, 2, 0) </span>: themeObj.spacing(3, 1, 0, 1)}&gt;
+          &lt;Typography color={themeObj.palette.TwClrTxt} fontSize='14px'&gt;
+            {accession?.accessionNumber}
+          &lt;/Typography&gt;
+          &lt;Box display='flex' justifyContent='space-between' alignItems='center'&gt;
+            &lt;Typography color={themeObj.palette.TwClrTxt} fontSize='20px' fontStyle='italic' fontWeight={600}&gt;
+              {findSpeciesById(accession?.speciesId)?.scientificName ?? accession?.speciesScientificName}
+            &lt;/Typography&gt;
+            {!isMobile &amp;&amp; userCanEdit &amp;&amp; (
+              &lt;Box display='flex' alignItems='center'&gt;
+                {accession &amp;&amp; isAwaitingCheckin ? (
+                  &lt;Button onClick={() =&gt; void checkInAccession()} label={strings.CHECK_IN} size='small' /&gt;
+                ) : (
+                  renderWithdrawalButton()
+                )}
+                {renderActionMenuButton()}
+              &lt;/Box&gt;
+            )}
+          &lt;/Box&gt;
+          &lt;Typography color={themeObj.palette.TwClrTxt} fontSize='14px'&gt;
+            {findSpeciesById(accession?.speciesId)?.commonName ?? accession?.speciesCommonName}
+          &lt;/Typography&gt;
+          {isMobile &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >userCanEdit </span>&amp;&amp; (
+            &lt;Box display='flex' alignItems='center' paddingRight={2} marginTop={2}&gt;
+              &lt;Box paddingLeft={2} width='100%'&gt;
+                {<span class="branch-2 cbranch-no" title="branch not covered" >accession </span>&amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >isAwaitingCheckin </span>? (
+                  &lt;Button
+                    onClick={() =&gt; void checkInAccession()}
+                    label={strings.CHECK_IN}
+                    size='medium'
+                    style={fullSizeButtonStyles}
+                  /&gt;
+                ) : (
+                  renderWithdrawalButton(true)
+                )}
+              &lt;/Box&gt;
+              {renderActionMenuButton()}
+            &lt;/Box&gt;
+          )}
+        &lt;/Box&gt;
+      }
+    &gt;
       {accession &amp;&amp; (
         &lt;&gt;
           {selectedTest &amp;&amp; (
@@ -1985,70 +1982,7 @@ export default function Accession2View(): JSX.Element {
           )}
         &lt;/&gt;
       )}
-      &lt;PageHeaderWrapper nextElement={contentRef.current}&gt;
-        &lt;&gt;
-          &lt;Box&gt;
-            &lt;BackToLink
-              id='back'
-              to={APP_PATHS.ACCESSIONS}
-              name={strings.ACCESSIONS}
-              style={{
-                marginLeft: 0,
-                marginTop: theme.spacing(2),
-              }}
-            /&gt;
-          &lt;/Box&gt;
-          &lt;Box padding={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >themeObj.spacing(3, 0, 4, 0) </span>: themeObj.spacing(3, 3, 2, 3)}&gt;
-            &lt;Typography color={themeObj.palette.TwClrTxt} fontSize='14px'&gt;
-              {accession?.accessionNumber}
-            &lt;/Typography&gt;
-            &lt;Box display='flex' justifyContent='space-between' alignItems='center'&gt;
-              &lt;Typography color={themeObj.palette.TwClrTxt} fontSize='20px' fontStyle='italic' fontWeight={600}&gt;
-                {findSpeciesById(accession?.speciesId)?.scientificName ?? accession?.speciesScientificName}
-              &lt;/Typography&gt;
-              {!isMobile &amp;&amp; userCanEdit &amp;&amp; (
-                &lt;Box display='flex' alignItems='center'&gt;
-                  {accession &amp;&amp; isAwaitingCheckin ? (
-                    &lt;Button onClick={() =&gt; void checkInAccession()} label={strings.CHECK_IN} size='small' /&gt;
-                  ) : (
-                    renderWithdrawalButton()
-                  )}
-                  {renderActionMenuButton()}
-                &lt;/Box&gt;
-              )}
-            &lt;/Box&gt;
-            &lt;Typography color={themeObj.palette.TwClrTxt} fontSize='14px'&gt;
-              {findSpeciesById(accession?.speciesId)?.commonName ?? accession?.speciesCommonName}
-            &lt;/Typography&gt;
-            {isMobile &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >userCanEdit </span>&amp;&amp; (
-              &lt;Box display='flex' alignItems='center' paddingRight={2} marginTop={2}&gt;
-                &lt;Box paddingLeft={2} width='100%'&gt;
-                  {<span class="branch-2 cbranch-no" title="branch not covered" >accession </span>&amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >isAwaitingCheckin </span>? (
-                    &lt;Button
-                      onClick={() =&gt; void checkInAccession()}
-                      label={strings.CHECK_IN}
-                      size='medium'
-                      style={fullSizeButtonStyles}
-                    /&gt;
-                  ) : (
-                    renderWithdrawalButton(true)
-                  )}
-                &lt;/Box&gt;
-                {renderActionMenuButton()}
-              &lt;/Box&gt;
-            )}
-            &lt;PageSnackbar /&gt;
-          &lt;/Box&gt;
-        &lt;/&gt;
-      &lt;/PageHeaderWrapper&gt;
-&nbsp;
-      &lt;Grid
-        container
-        ref={contentRef}
-        spacing={themeObj.spacing(3)}
-        marginBottom={themeObj.spacing(3)}
-        alignItems={'stretch'}
-      &gt;
+      &lt;Grid container spacing={themeObj.spacing(3)} marginBottom={themeObj.spacing(3)} alignItems={'stretch'}&gt;
         {accession?.state &amp;&amp; (
           &lt;Grid flexBasis={overviewGridFlexBasis} flexGrow={1}&gt;
             &lt;OverviewItemCard
@@ -2205,7 +2139,7 @@ export default function Accession2View(): JSX.Element {
       &gt;
         &lt;Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} /&gt;
       &lt;/Box&gt;
-    &lt;/TfMain&gt;
+    &lt;/Page&gt;
   );
 }
 &nbsp;</pre></td></tr></table></pre>
@@ -2215,7 +2149,7 @@ export default function Accession2View(): JSX.Element {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-15T18:23:02.967Z
+                at 2026-12-15T19:40:11.950Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

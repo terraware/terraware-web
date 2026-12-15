@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">88.88% </span>
+                <span class="strong">80% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>8/9</span>
+                <span class='fraction'>8/10</span>
             </div>
         
             
@@ -37,16 +37,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">83.33% </span>
+                <span class="strong">71.42% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>5/6</span>
+                <span class='fraction'>5/7</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">88.88% </span>
+                <span class="strong">80% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>8/9</span>
+                <span class='fraction'>8/10</span>
             </div>
         
             
@@ -156,10 +156,23 @@
 <a name='L91'></a><a href='#L91'>91</a>
 <a name='L92'></a><a href='#L92'>92</a>
 <a name='L93'></a><a href='#L93'>93</a>
-<a name='L94'></a><a href='#L94'>94</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">196x</span>
-<span class="cline-any cline-yes">196x</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-yes">197x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">9x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -176,6 +189,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">6x</span>
@@ -239,7 +255,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">196x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -248,7 +263,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">196x</span>
+<span class="cline-any cline-yes">197x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">197x</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { baseApi as api } from '../baseApi';
 &nbsp;
 const injectedRtkApi = api.injectEndpoints({
@@ -270,6 +296,9 @@ const injectedRtkApi = api.injectEndpoints({
     updateMyself: build.mutation&lt;UpdateMyselfApiResponse, UpdateMyselfApiArg&gt;({
       query: (queryArg) =&gt; ({ url: `/api/v1/users/me`, method: 'PUT', body: queryArg }),
     }),
+    getMySecurity: build.query&lt;GetMySecurityApiResponse, GetMySecurityApiArg&gt;({
+      query: <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >({ url: `/api/v1/users/me/security` }),</span></span>
+    }),
     getUser: build.query&lt;GetUserApiResponse, GetUserApiArg&gt;({
       query: (queryArg) =&gt; ({ url: `/api/v1/users/${queryArg}` }),
     }),
@@ -285,6 +314,9 @@ export type GetMyselfApiResponse = /** status 200 OK */ GetUserResponsePayload;
 export type GetMyselfApiArg = void;
 export type UpdateMyselfApiResponse = /** status 200 OK */ SimpleSuccessResponsePayload;
 export type UpdateMyselfApiArg = UpdateUserRequestPayload;
+export type GetMySecurityApiResponse =
+  /** status 200 The requested operation succeeded. */ GetUserSecurityResponsePayload;
+export type GetMySecurityApiArg = void;
 export type GetUserApiResponse = /** status 200 The requested operation succeeded. */ GetUserResponsePayload;
 export type GetUserApiArg = number;
 export type SuccessOrError = 'ok' | 'error';
@@ -332,6 +364,11 @@ export type UpdateUserRequestPayload = {
   /** Time zone name in IANA tz database format */
   timeZone?: string;
 };
+export type GetUserSecurityResponsePayload = {
+  canChangePassword: boolean;
+  reauthenticationRequired: boolean;
+  status: SuccessOrError;
+};
 export const {
   useSearchUsersQuery,
   useLazySearchUsersQuery,
@@ -339,6 +376,8 @@ export const {
   useGetMyselfQuery,
   useLazyGetMyselfQuery,
   useUpdateMyselfMutation,
+  useGetMySecurityQuery,
+  useLazyGetMySecurityQuery,
   useGetUserQuery,
   useLazyGetUserQuery,
 } = injectedRtkApi;
@@ -349,7 +388,7 @@ export const {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-15T18:23:02.967Z
+                at 2026-12-15T19:40:11.950Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
