@@ -147,7 +147,7 @@ const mockSettings = (northPlots: number) =>
   });
 
 const renderView = (
-  role: 'Owner' | 'Contributor' = 'Owner',
+  role: 'Owner' | 'Contributor' | 'Manager' = 'Owner',
   suffix = '',
   projectId?: number,
   results = observation
@@ -216,6 +216,17 @@ it('shows one summary of open recommendations from this observation and no resol
   expect(impressions).toHaveLength(3);
   expect(impressions[2][1]).toEqual(expect.objectContaining({ ...northRecommendationProperties, stratum_id: 15 }));
 });
+
+it.each(['Contributor', 'Manager'] as const)(
+  'shows recommendations without resolution actions for a %s',
+  async (role) => {
+    renderView(role, '/stratum/Old%20North');
+
+    expect(await screen.findByRole('heading', { name: strings.PLOT_COUNT_RECOMMENDATION })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: strings.ACCEPT })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: strings.DISMISS })).not.toBeInTheDocument();
+  }
+);
 
 it('shows only the selected stratum and confirms the latest decrease using its source observation', async () => {
   const requests = captureRequests('post', `${SITE_URL}/plotSettings/recommendations/accept`);

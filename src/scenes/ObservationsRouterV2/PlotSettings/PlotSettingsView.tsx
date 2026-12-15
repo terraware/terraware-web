@@ -225,9 +225,10 @@ const PlotSettingsView = () => {
               <Typography>{strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS}</Typography>
             </Box>
             <RadioGroup
-              aria-label={strings.PRECISION}
+              role={canEdit ? 'radiogroup' : undefined}
+              aria-label={canEdit ? strings.PRECISION : undefined}
               value={perStratum ? 'stratum' : 'site'}
-              onChange={changeScope}
+              onChange={canEdit ? changeScope : undefined}
               sx={{ gap: 2 }}
             >
               <Box
