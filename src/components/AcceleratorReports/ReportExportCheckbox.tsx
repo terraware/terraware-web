@@ -45,6 +45,11 @@ const ReportExportCheckbox = ({ children, indicatorKey, section }: ReportExportC
       indeterminate={partial}
       label={children}
       name={id}
+      sx={{
+        '&:not(.Mui-checked):not(.MuiCheckbox-indeterminate):not(.Mui-disabled) .MuiSvgIcon-root': {
+          fill: 'text.primary',
+        },
+      }}
       onChange={(checked) => (section ? onSectionChange(section, checked) : onIndicatorChange(indicatorKey, checked))}
       value={selected && !partial}
     />

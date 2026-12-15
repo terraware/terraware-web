@@ -8,7 +8,7 @@ import { useFeatureEnabled } from 'src/features';
 import { SCROLL_ANCHOR } from 'src/hooks/useScrollRestoration';
 import strings from 'src/strings';
 
-import ReportExportCheckbox, { reportExportUncheckedSx } from './ReportExportCheckbox';
+import ReportExportCheckbox, { reportExportDimmedSx } from './ReportExportCheckbox';
 import { ReportExportSection } from './reportExportSelection';
 
 type EditableReportBoxProps = {
@@ -61,7 +61,7 @@ const EditableReportBox = ({
       <Box {...(anchorId === undefined ? {} : { [SCROLL_ANCHOR]: anchorId })}>
         <Box
           sx={{
-            ...reportExportUncheckedSx,
+            '&:has(.report-export-unchecked) > :not(:first-child)': reportExportDimmedSx,
             borderRadius: 2,
             '&:hover': {
               background:
