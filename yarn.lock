@@ -3797,13 +3797,14 @@
   dependencies:
     "@tanstack/store" "^0.11.2"
 
-"@terraware/web-components@5.5.3":
-  version "5.5.3"
-  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.5.3.tgz#e7d1b636d3b6cedda3075523e54d6eb263ac45db"
-  integrity sha512-cg0NLT3RGuBDtJ3AExH1yb8pb09SBq3V0YEcFqDu31OtnvtYSt3dxUpaJvz+ngTnHtv1T2TPST8sR98K3IBOQw==
+"@terraware/web-components@5.5.8":
+  version "5.5.8"
+  resolved "https://registry.yarnpkg.com/@terraware/web-components/-/web-components-5.5.8.tgz#a08c2e3500e77fcc21fc8a0cb9c809e705baf147"
+  integrity sha512-qlpPPPIq5DX57dcMiIGtQF3+iNWRIMVgqOZ9ECV6RZFBRQXdMSooJD+f6taiyGGzEkhb+81x/2KjglxU04IT+A==
   dependencies:
     "@dnd-kit/core" "^6.0.7"
     "@dnd-kit/sortable" "^10.0.0"
+    "@dnd-kit/utilities" "^3.2.2"
     "@mui/lab" "^7.0.1-beta.25"
     "@playcanvas/react" "0.11.7"
     "@tanstack/match-sorter-utils" "^9.2.6"
@@ -3814,6 +3815,7 @@
     geojson "^0.5.0"
     highlight-words "2.1.1"
     is-hotkey "^0.2.0"
+    lodash "^4.17.21"
     luxon "^3.3.0"
     marked "^18.4.1"
     playcanvas "2.24.3"
