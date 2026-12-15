@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { rstest } from '@rstest/core';
 import { screen, within } from '@testing-library/react';
 
 import strings from 'src/strings';
@@ -20,7 +19,6 @@ import InventorySeedlingsTable from './InventorySeedlingsTable';
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  rstest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   mockGet('/api/v1/species', { species: [buildSpecies({ id: 11, scientificName: 'Acacia koa' })] });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/users/me', { user: buildUser() });
@@ -40,8 +38,6 @@ beforeEach(() => {
     ],
   });
 });
-
-afterEach(() => rstest.restoreAllMocks());
 
 it('offers Filter by in the seedling batch column menu', async () => {
   sessionStorage.setItem(`${TABLES.inventoryBatchesForNursery.storageKey}-pageIndex-101`, '2');

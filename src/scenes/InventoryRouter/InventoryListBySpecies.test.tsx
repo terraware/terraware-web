@@ -57,7 +57,6 @@ rstest.setConfig({ testTimeout: 15_000 });
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  rstest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   mockGet('/api/v1/species', { species: [buildSpecies({ id: 11, scientificName: 'Acacia koa' })] });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/facilities/:facilityId/subLocations', { subLocations: [] });
@@ -72,8 +71,6 @@ beforeEach(() => {
     })
   );
 });
-
-afterEach(() => rstest.restoreAllMocks());
 
 const renderList = () =>
   renderWithProviders(<InventoryListBySpecies />, {

@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { rstest } from '@rstest/core';
 import { getStrings } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
 
@@ -86,15 +85,12 @@ describe('nursery deletion with the sticky Species column filter', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
-    rstest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     mockGet('/api/v1/species', { species });
     mockGet('/api/v1/projects', { projects: [] });
     mockGet('/api/v1/users/me', { user: buildUser() });
     mockGet('/api/v1/users/me/preferences', { preferences: {} });
     mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   });
-
-  afterEach(() => rstest.restoreAllMocks());
 
   it.each(['resolved', 'unresolved', 'empty', 'failed'] as const)(
     'uses the visible multi-select filter when the lookup is %s',
