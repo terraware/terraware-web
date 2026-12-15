@@ -53,6 +53,7 @@ const config: ConfigFile = {
       filterEndpoints: (_, operation) =>
         operation.path === '/api/v1/users' ||
         operation.path === '/api/v1/users/me' ||
+        operation.path === '/api/v1/users/me/security' ||
         operation.path === '/api/v1/users/{userId}',
     },
     './src/queries/generated/documentProducerDocuments.ts': {
