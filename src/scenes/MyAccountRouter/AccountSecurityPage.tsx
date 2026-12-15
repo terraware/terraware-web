@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useLocation } from 'react-router';
 
-import { Alert, Box, Stack } from '@mui/material';
-import { Button } from '@terraware/web-components';
+import { Box, Stack } from '@mui/material';
+import { Button, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
 import { useGetMySecurityQuery } from 'src/queries/generated/users';
@@ -21,7 +21,9 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
     <AccountContentBox hasNav={hasNav}>
       <Box sx={{ maxWidth: 480, width: '100%' }}>
         {isError ? (
-          <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>
+          <div role='alert'>
+            <Message body={strings.GENERIC_ERROR} priority='critical' type='page' />
+          </div>
         ) : isFetching ? null : currentData?.canChangePassword ? (
           currentData.reauthenticationRequired || loginExpired ? (
             <Stack
@@ -31,7 +33,9 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
               spacing={2}
               alignItems='flex-start'
             >
-              <Alert severity='info'>{strings.SIGN_IN_AGAIN_TO_MANAGE_SECURITY_SETTINGS}</Alert>
+              <div role='alert'>
+                <Message body={strings.SIGN_IN_AGAIN_TO_MANAGE_SECURITY_SETTINGS} priority='info' type='page' />
+              </div>
               <input type='hidden' name='reauthenticate' value='true' />
               <input type='hidden' name='returnTo' value={pathname + search} />
               <Button
@@ -44,7 +48,9 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
             <ChangePasswordForm onReauthenticationRequired={showReauthentication} />
           )
         ) : currentData ? (
-          <Alert severity='info'>{strings.PASSWORD_CHANGE_UNAVAILABLE}</Alert>
+          <div role='alert'>
+            <Message body={strings.PASSWORD_CHANGE_UNAVAILABLE} priority='info' type='page' />
+          </div>
         ) : null}
       </Box>
     </AccountContentBox>
