@@ -116,7 +116,6 @@ ADD_PROJECT,Agregar proyecto,89a74ee0
 ADD_PROJECT_SUBTITLE,Organice sus datos por proyectos.,f6e3343c
 ADD_PROPOSED_PROJECT_BOUNDARY,Introducir límite del proyecto propuesto,aae677c3
 ADD_QUANTITY,Añadir Cantidad,7194cf77
-ADD_QUANTITY_TO_REQUEST_PLANTS,Agregue una cantidad para al menos una especie para solicitar plantas al vivero.,166487ec
 ADD_SEED_BANK,Añadir Banco de Semillas,eaaefa38
 ADD_SEED_BANK_SUBTITLE,¿Cómo procesa y almacena sus semillas? Configure su banco de semillas para que pueda monitorear dónde guarda sus semillas.,93e0f17c
 ADD_SEED_BANKS,Añadir Bancos de Semillas,f7c08783
@@ -1360,8 +1359,8 @@ MONTH_12,Diciembre,dc3ea137
 MORE_INFO,Más información,50ec3d8a
 MORE_OPTIONS,Más opciones,40289137
 MORE_THAN_20M_FROM_ASSIGNED_LOCATION,(a más de 20 m de la ubicación asignada),f3b60390
-MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La cantidad supera las {0} plantas asignadas que quedan por programar. Aún puede guardar.,a5ee59e8
 MORE_THAN_X_PLANTS_IN_NURSERIES,"Más de las {0} plantas que actualmente se encuentran en sus viveros. Aun así, puede guardar.",1f2a6330
+MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La cantidad supera las {0} plantas asignadas que quedan por programar. Aún puede guardar.,a5ee59e8
 MORTALITY_RATE_IN_FIELD_REQUIRED,Tasa de mortalidad en el campo (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Tasa de mortalidad (%) *,c7d13833
 MOSS,Musgo,5b67a19f
@@ -1448,8 +1447,8 @@ NO_OBSERVATIONS_MATCH_FILTERS,Ninguna observación coincide con los filtros.,217
 NO_PENDING_REQUESTS_FOR_SELECTED_PLANTING_SITE,No hay solicitudes pendientes para el Sitio de Plantación seleccionado.,10a348ac
 NO_PENDING_REQUESTS_SAVE_AND_REQUEST,"No hay solicitudes pendientes. Una solicitud aparece aquí cuando un planificador utiliza Guardar y Solicitar para una Fecha de Plantación, y la solicitud no ha sido atendida.",7484675b
 NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION,No hay Observaciones completadas que incluyan parcelas permanentes.,e52e1b0d
-NO_PLANTING_DATES_SCHEDULED,No se han programado Fechas de Plantación. Las Fechas de Plantación son opcionales. Agregue una para solicitar plantas al vivero para un día específico.,ea13b75c
-NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,No se han creado temporadas de plantación. Cree una para establecer objetivos de especies y hacer seguimiento al progreso de la plantación.,672c5ba4
+NO_PLANTING_DATES_SCHEDULED,No hay fechas de plantación. Las fechas de plantación son opcionales. Añada una para solicitar plantas al vivero para un día específico.,c8e0305f
+NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,No hay temporadas de plantación. Cree una para establecer objetivos por especie y hacer seguimiento del progreso de la plantación.,d87aa200
 NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS,No hay temporadas de plantación con objetivos de especies. Agregue objetivos de especies a una temporada para planificar el inventario correspondiente.,23df0195
 NO_PLANTING_SITES_NON_ADMIN_MSG,"Solo los administradores pueden agregar sitios de plantación; por favor, comuníquese con el suyo para recibir asistencia.",8f016d3f
 NO_PLANTS_ALLOCATED_TO_SEASON,No hay plantas asignadas a esta temporada para esta especie. {0},4c64f2df
