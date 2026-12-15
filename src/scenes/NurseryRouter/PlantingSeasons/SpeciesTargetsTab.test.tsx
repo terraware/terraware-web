@@ -9,6 +9,7 @@ import { PlantingSeasonPayload, SpeciesTargetPayload } from 'src/queries/generat
 import SpeciesTargetsTab from 'src/scenes/NurseryRouter/PlantingSeasons/SpeciesTargetsTab';
 import strings from 'src/strings';
 import {
+  buildOrganization,
   buildPlantingSite,
   buildSpecies,
   buildStratum,
@@ -570,4 +571,23 @@ describe('SpeciesTargetsTab once the season is closed', () => {
 
     expect(await screen.findByText(strings.SET_SPECIES_TARGETS_DESCRIPTION)).toBeInTheDocument();
   });
+});
+
+describe('SpeciesTargetsTab permissions', () => {
+  it.each(['Contributor', 'Manager'] as const)(
+    'shows target mutation controls for %s only when permitted',
+    async (role) => {
+      speciesTargets = [{ quantity: 300, speciesId: KOA_ID, substratumId: SUBSTRATUM_A1_ID }];
+      renderWithProviders(<SpeciesTargetsTab plantingSeason={buildPlantingSeason()} plantingSite={plantingSite} />, {
+        organization: { selectedOrganization: buildOrganization({ role }) },
+      });
+
+      expect(await within(substratumSection('A-1')).findByText(KOA)).toBeInTheDocument();
+      expect(within(substratumSection('A-1')).getByText('300')).toBeInTheDocument();
+      expect(Boolean(within(substratumSection('A-1')).queryByRole('button', { name: strings.ADD_SPECIES }))).toBe(
+        role === 'Manager'
+      );
+      expect(within(speciesRow('A-1', KOA)).queryAllByRole('button')).toHaveLength(role === 'Manager' ? 2 : 0);
+    }
+  );
 });

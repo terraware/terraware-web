@@ -7,6 +7,7 @@ import { useDeviceInfo } from '@terraware/web-components/utils';
 import Card from 'src/components/common/Card';
 import TextField from 'src/components/common/Textfield/Textfield';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
+import { useOrganization } from 'src/providers';
 import {
   PlantingSeasonPayload,
   SpeciesTargetPayload,
@@ -21,6 +22,7 @@ import {
 } from 'src/queries/generated/plantingSites';
 import strings from 'src/strings';
 import { Species } from 'src/types/Species';
+import { isManagerOrHigher } from 'src/utils/organization';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import DeleteSpeciesGoalModal from './DeleteSpeciesGoalModal';
@@ -62,8 +64,9 @@ const SpeciesTargetsTab = ({ plantingSeason, plantingSite }: SpeciesTargetsTabPr
   const theme = useTheme();
   const { data: speciesTargetsData } = useGetSpeciesTargetsQuery(plantingSeason.id);
   const { species } = useOrganizationSpecies();
+  const { selectedOrganization } = useOrganization();
 
-  const readOnly = plantingSeason.status === 'Closed';
+  const readOnly = plantingSeason.status === 'Closed' || !isManagerOrHigher(selectedOrganization);
 
   const targetsBySubstratum = useMemo(() => {
     const map = new Map<number, SpeciesTargetPayload[]>();

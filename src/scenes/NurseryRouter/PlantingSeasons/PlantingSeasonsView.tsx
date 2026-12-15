@@ -12,6 +12,7 @@ import useStickyPlantingSiteId, { ALL_PLANTING_SITES } from 'src/hooks/useSticky
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization, useOrganization } from 'src/providers';
 import { useLazyListPlantingSeasonsQuery } from 'src/queries/generated/plantingSeasons';
+import { isManagerOrHigher } from 'src/utils/organization';
 import useQuery from 'src/utils/useQuery';
 import useStateLocation, { getLocation } from 'src/utils/useStateLocation';
 
@@ -138,7 +139,7 @@ const PlantingSeasonsView = (): JSX.Element => {
       <Typography fontSize='14px' color={theme.palette.TwClrTxt} lineHeight='20px'>
         {strings.MANAGE_PLANTING_TARGETS_WITHIN_PLANTING_SEASONS}
       </Typography>
-      {seasonRows.length > 0 && addButton(true)}
+      {isManagerOrHigher(selectedOrganization) && seasonRows.length > 0 && addButton(true)}
     </Box>
   );
 
@@ -148,7 +149,9 @@ const PlantingSeasonsView = (): JSX.Element => {
   return (
     <Page
       title={isCompact ? mobileTitleArea : desktopTitleArea}
-      rightComponent={!isCompact && seasonRows.length > 0 ? addButton() : undefined}
+      rightComponent={
+        !isCompact && isManagerOrHigher(selectedOrganization) && seasonRows.length > 0 ? addButton() : undefined
+      }
       leftComponentGridSize={isCompact ? 0 : undefined}
       rightComponentGridSize={isCompact ? 0 : undefined}
     >
@@ -176,7 +179,7 @@ const PlantingSeasonsView = (): JSX.Element => {
             <Typography fontSize='16px' color={theme.palette.TwClrTxtSecondary}>
               {strings.THERE_ARE_NO_PLANTING_SEASONS}
             </Typography>
-            {addButton()}
+            {isManagerOrHigher(selectedOrganization) && addButton()}
           </Box>
         </Card>
       ) : (
