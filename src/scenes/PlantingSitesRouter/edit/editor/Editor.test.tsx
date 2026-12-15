@@ -244,7 +244,7 @@ describe('Editor', () => {
       await waitFor(() => expect(puts).toHaveLength(1));
       expect(await puts[0].json()).toMatchObject({ boundary: SITE_BOUNDARY });
       expect(await screen.findByText(strings.PLANTING_SITE_SAVED_AS_DRAFT)).toBeInTheDocument();
-      expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB);
+      await waitFor(() => expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB));
     });
   });
 
@@ -352,7 +352,7 @@ describe('Editor', () => {
 
       await waitFor(() => expect(posts).toHaveLength(1));
       expect(await screen.findByText(strings.PLANTING_SITE_CREATED)).toBeInTheDocument();
-      expect(currentPath()).toBe(PLANTING_SITES_TAB);
+      await waitFor(() => expect(currentPath()).toBe(PLANTING_SITES_TAB));
     });
 
     it('moves to the strata step instead when the user continues setup', async () => {
@@ -438,7 +438,7 @@ describe('Editor', () => {
 
       await waitFor(() => expect(puts).toHaveLength(1));
       expect(await screen.findByText(strings.PLANTING_SITE_SAVED_AS_DRAFT)).toBeInTheDocument();
-      expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB);
+      await waitFor(() => expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB));
     });
   });
 
