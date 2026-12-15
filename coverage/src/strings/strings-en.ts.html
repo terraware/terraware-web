@@ -3690,8 +3690,20 @@
 <a name='L3625'></a><a href='#L3625'>3625</a>
 <a name='L3626'></a><a href='#L3626'>3626</a>
 <a name='L3627'></a><a href='#L3627'>3627</a>
-<a name='L3628'></a><a href='#L3628'>3628</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L3628'></a><a href='#L3628'>3628</a>
+<a name='L3629'></a><a href='#L3629'>3629</a>
+<a name='L3630'></a><a href='#L3630'>3630</a>
+<a name='L3631'></a><a href='#L3631'>3631</a>
+<a name='L3632'></a><a href='#L3632'>3632</a>
+<a name='L3633'></a><a href='#L3633'>3633</a>
+<a name='L3634'></a><a href='#L3634'>3634</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7322,6 +7334,7 @@ export const strings = {
   LIST_SEPARATOR: ', ',
   LIST_SEPARATOR_SECONDARY: '; ',
   TRUNCATED_TEXT_MORE_SEPARATOR: '...',
+  A_DATE_IS_REQUIRED: 'A date is required.',
   ABUNDANCE: 'Abundance',
   ACCELERATOR: 'Accelerator',
   ACCELERATOR_CONSOLE: 'Accelerator Console',
@@ -7453,6 +7466,7 @@ export const strings = {
   ADD_PROJECT_SUBTITLE: 'Organize your data by projects.',
   ADD_PROPOSED_PROJECT_BOUNDARY: 'Add Proposed Project Boundary',
   ADD_QUANTITY: 'Add Quantity',
+  ADD_QUANTITY_TO_REQUEST_PLANTS: 'Add a quantity for at least one species to request plants from the nursery.',
   ADD_SEED_BANK: 'Add Seed Bank',
   ADD_SEED_BANK_SUBTITLE:
     'How do you process and store your seeds? Set up your seed bank so you can keep track of where your seeds are stored.',
@@ -7516,6 +7530,7 @@ export const strings = {
   ALL_STATUSES: 'All Statuses',
   ALL_STRATA: 'All Strata',
   ALL_VARIABLES: 'All Variables',
+  ALLOCATE_IN_INVENTORY_PLANNING: 'Allocate in Inventory Planning',
   ALLOCATED: 'Allocated',
   ALLOCATED_FOR_TARGET: 'Allocated for Target',
   ALLOCATED_FOR_TARGET_TOOLTIP: 'Percentage of the total species target that has been allocated.',
@@ -7756,6 +7771,7 @@ export const strings = {
   CHANGES_SAVED: 'Changes Saved!',
   CHANGES_START_WITH_THE_NEXT_OBSERVATION:
     'Changes start with the next observation. Observations in progress are not affected.',
+  CHANGES_WONT_BE_SENT_TO_NURSERY: 'Your changes won’t be sent to the nursery. Use Save &amp; Request to send the request.',
   CHECK_DATE: 'Check Date',
   CHECK_DATE_REQUIRED: 'Check Date *',
   CHECK_IN: 'Check In',
@@ -8831,6 +8847,7 @@ export const strings = {
   MORE_OPTIONS: 'More Options',
   MORE_THAN_20M_FROM_ASSIGNED_LOCATION: '(&gt;20m from assigned location)',
   MORE_THAN_X_PLANTS_IN_NURSERIES: 'More than the {0} plants currently in your nurseries. You can still save.',
+  MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE: 'More than the {0} allocated plants left to schedule. You can still save.',
   MORTALITY_RATE_IN_FIELD_REQUIRED: 'Mortality Rate in Field (%) *',
   MORTALITY_RATE_PERCENT_REQUIRED: 'Mortality Rate (%) *',
   MOSS: 'Moss',
@@ -8931,6 +8948,7 @@ export const strings = {
   NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS:
     'No planting seasons with species targets. Add species targets to a season to plan inventory for it.',
   NO_PLANTING_SITES_NON_ADMIN_MSG: 'Only admins can add planting sites; please reach out to yours for assistance.',
+  NO_PLANTS_ALLOCATED_TO_SEASON: 'No plants allocated to this season for this species. {0}',
   NO_PLANTS_SET: 'No plants set',
   NO_PROJECT: 'No Project',
   NO_PROJECT_SELECTED: 'No Project Selected',
@@ -9785,8 +9803,6 @@ export const strings = {
   SAVE_PLANT_DENSITY: 'Save Plant Density',
   SAVE_PROJECT_BOUNDARIES: 'Save Project Boundaries',
   SAVE_TABLE_NEW_VIEW: 'Save current table as new view',
-  SAVE_TOOLTIP:
-    'Save will only update the edited information and will not send a planting withdrawal request to the Nursery for this Planting Date.',
   SAVE_VERSION: 'Save Version',
   SAVE_VERSION_ELLIPSIS: 'Save Version...',
   SAVE_VERSION_MESSAGE:
@@ -9798,6 +9814,8 @@ export const strings = {
   SAVED_VIEW_DELETED: '{0} deleted',
   SAVED_VIEW_UPDATED: '{0} updated',
   SAVED_VIEWS_PRIVATE: 'Only you can see views you save.',
+  SAVES_DATE_AS_PLAN_ONLY:
+    'Saves this date as a plan only. The nursery won’t be notified and can’t record withdrawals against it.',
   SAVING: 'Saving...',
   SAVING_UPDATES_ALL_PROJECTS: 'Saving updates this indicator in all projects, not just {0}.',
   SCARIFY: 'Scarify',
@@ -10951,7 +10969,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T21:25:39.838Z
+                at 2026-12-15T00:25:03.399Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

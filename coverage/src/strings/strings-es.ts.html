@@ -3767,8 +3767,24 @@
 <a name='L3702'></a><a href='#L3702'>3702</a>
 <a name='L3703'></a><a href='#L3703'>3703</a>
 <a name='L3704'></a><a href='#L3704'>3704</a>
-<a name='L3705'></a><a href='#L3705'>3705</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L3705'></a><a href='#L3705'>3705</a>
+<a name='L3706'></a><a href='#L3706'>3706</a>
+<a name='L3707'></a><a href='#L3707'>3707</a>
+<a name='L3708'></a><a href='#L3708'>3708</a>
+<a name='L3709'></a><a href='#L3709'>3709</a>
+<a name='L3710'></a><a href='#L3710'>3710</a>
+<a name='L3711'></a><a href='#L3711'>3711</a>
+<a name='L3712'></a><a href='#L3712'>3712</a>
+<a name='L3713'></a><a href='#L3713'>3713</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">245x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7476,6 +7492,7 @@ export const strings = {
   LIST_SEPARATOR: ', ',
   LIST_SEPARATOR_SECONDARY: '; ',
   TRUNCATED_TEXT_MORE_SEPARATOR: '...',
+  A_DATE_IS_REQUIRED: 'Se requiere una fecha.',
   ABUNDANCE: 'Abundancia',
   ACCELERATOR: 'Acelerador',
   ACCELERATOR_CONSOLE: 'Consola del acelerador',
@@ -7607,6 +7624,7 @@ export const strings = {
   ADD_PROJECT_SUBTITLE: 'Organice sus datos por proyectos.',
   ADD_PROPOSED_PROJECT_BOUNDARY: 'Introducir límite del proyecto propuesto',
   ADD_QUANTITY: 'Añadir Cantidad',
+  ADD_QUANTITY_TO_REQUEST_PLANTS: 'Agregue una cantidad para al menos una especie para solicitar plantas al vivero.',
   ADD_SEED_BANK: 'Añadir Banco de Semillas',
   ADD_SEED_BANK_SUBTITLE:
     '¿Cómo procesa y almacena sus semillas? Configure su banco de semillas para que pueda monitorear dónde guarda sus semillas.',
@@ -7672,6 +7690,7 @@ export const strings = {
   ALL_STATUSES: 'Todos los estados',
   ALL_STRATA: 'Todos los estratos',
   ALL_VARIABLES: 'Todas las variables',
+  ALLOCATE_IN_INVENTORY_PLANNING: 'Asignar en Planificación de Inventario',
   ALLOCATED: 'Asignado',
   ALLOCATED_FOR_TARGET: 'Asignado al objetivo',
   ALLOCATED_FOR_TARGET_TOOLTIP: 'Porcentaje del objetivo total de especies que ha sido asignado.',
@@ -7914,6 +7933,8 @@ export const strings = {
   CHANGES_SAVED: '¡Cambios guardados!',
   CHANGES_START_WITH_THE_NEXT_OBSERVATION:
     'Los cambios comenzarán con la próxima observación. Las observaciones en curso no se verán afectadas.',
+  CHANGES_WONT_BE_SENT_TO_NURSERY:
+    'Sus cambios no se enviarán al vivero. Use Guardar y Solicitar para enviar la solicitud.',
   CHECK_DATE: 'Fecha de evaluación',
   CHECK_DATE_REQUIRED: 'Fecha de evaluación *',
   CHECK_IN: 'Comprobar',
@@ -9016,6 +9037,8 @@ export const strings = {
   MORE_THAN_20M_FROM_ASSIGNED_LOCATION: '(a más de 20 m de la ubicación asignada)',
   MORE_THAN_X_PLANTS_IN_NURSERIES:
     'Más de las {0} plantas que actualmente se encuentran en sus viveros. Aun así, puede guardar.',
+  MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE:
+    'La cantidad supera las {0} plantas asignadas que quedan por programar. Aún puede guardar.',
   MORTALITY_RATE_IN_FIELD_REQUIRED: 'Tasa de mortalidad en el campo (%) *',
   MORTALITY_RATE_PERCENT_REQUIRED: 'Tasa de mortalidad (%) *',
   MOSS: 'Musgo',
@@ -9121,6 +9144,7 @@ export const strings = {
     'No hay temporadas de plantación con objetivos de especies. Agregue objetivos de especies a una temporada para planificar el inventario correspondiente.',
   NO_PLANTING_SITES_NON_ADMIN_MSG:
     'Solo los administradores pueden agregar sitios de plantación; por favor, comuníquese con el suyo para recibir asistencia.',
+  NO_PLANTS_ALLOCATED_TO_SEASON: 'No hay plantas asignadas a esta temporada para esta especie. {0}',
   NO_PLANTS_SET: 'No se han establecido plantas',
   NO_PROJECT: 'Sin proyectos',
   NO_PROJECT_SELECTED: 'No se seleccionó ningún proyecto',
@@ -9996,8 +10020,6 @@ export const strings = {
   SAVE_PLANT_DENSITY: 'Guardar densidad de plantas',
   SAVE_PROJECT_BOUNDARIES: 'Guardar límites del proyecto',
   SAVE_TABLE_NEW_VIEW: 'Guardar la tabla actual como una nueva vista',
-  SAVE_TOOLTIP:
-    'Guardar solo actualizará la información editada y no enviará una solicitud de retiro de plantas al Vivero para esta fecha de plantación.',
   SAVE_VERSION: 'Guardar versión',
   SAVE_VERSION_ELLIPSIS: 'Guardar versión...',
   SAVE_VERSION_MESSAGE:
@@ -10009,6 +10031,8 @@ export const strings = {
   SAVED_VIEW_DELETED: '{0} eliminado',
   SAVED_VIEW_UPDATED: '{0} actualizado',
   SAVED_VIEWS_PRIVATE: 'Solo usted puede ver las vistas que guarde.',
+  SAVES_DATE_AS_PLAN_ONLY:
+    'Guarda esta fecha solo como un plan. El vivero no será notificado y no podrá registrar retiros en ella.',
   SAVING: 'Guardando...',
   SAVING_UPDATES_ALL_PROJECTS: 'Al guardar, se actualiza este indicador en todos los proyectos, no solo en {0}.',
   SCARIFY: 'Escarificar',
@@ -11182,7 +11206,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-14T21:25:39.838Z
+                at 2026-12-15T00:25:03.399Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
