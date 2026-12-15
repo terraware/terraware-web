@@ -112,11 +112,6 @@ const CurrentView = <TData extends EditableTableRowData>({
       ) ?? [],
     [defaultSettings, getBaseViewLabel, savedTableViewsData, table]
   );
-  const isSavedViewAvailable = savedTableViewsData
-    ? savedTableViewsData.views.some((view) => `${view.id}` === savedViewId)
-    : !isSavedTableViewsError;
-  const activeSavedViewId = isSavedViewAvailable ? savedViewId : undefined;
-
   const isConsole = organizationId === undefined;
   const trackingContext = useMemo<TableViewEventContext>(
     () => ({
@@ -192,21 +187,21 @@ const CurrentView = <TData extends EditableTableRowData>({
     [handleChange, myViewsCount, savedTableViewsData, trackEvent, trackingContext, userRole]
   );
 
+  const selectedSavedView = savedTableViewsData?.views.find((view) => `${view.id}` === savedViewId);
   const hasAppliedStoredView = useRef(false);
   useEffect(() => {
     if (hasAppliedStoredView.current || !savedTableViewsData) {
       return;
     }
     hasAppliedStoredView.current = true;
-    const storedView = savedTableViewsData.views.find((view) => `${view.id}` === activeSavedViewId);
-    if (storedView) {
+    if (selectedSavedView) {
       applyTableSettings(
         table,
-        storedView.settings as Partial<TableSettings>,
+        selectedSavedView.settings as Partial<TableSettings>,
         getDefaultTableSettings(table, defaultSettings)
       );
     }
-  }, [activeSavedViewId, defaultSettings, savedTableViewsData, table]);
+  }, [defaultSettings, savedTableViewsData, selectedSavedView, table]);
 
   const handleRename = useCallback(
     async (value: string, name: string) => {
@@ -230,11 +225,11 @@ const CurrentView = <TData extends EditableTableRowData>({
   const handleDeleted = useCallback(
     (deletedViewId: number) => {
       trackEvent(MIXPANEL_EVENTS.TABLE_VIEW_DELETED, trackingContext);
-      if (`${deletedViewId}` === activeSavedViewId) {
+      if (`${deletedViewId}` === savedViewId) {
         handleChange(DEFAULT_VIEW);
       }
     },
-    [activeSavedViewId, handleChange, trackEvent, trackingContext]
+    [savedViewId, handleChange, trackEvent, trackingContext]
   );
 
   const handleSaved = useCallback(
@@ -254,7 +249,6 @@ const CurrentView = <TData extends EditableTableRowData>({
     [defaultSettings, myViewsCount, preset, saveSource, table, trackEvent, trackingContext, userRole]
   );
 
-  const selectedSavedView = savedTableViewsData?.views.find((view) => `${view.id}` === activeSavedViewId);
   const isModified = isTableModified(
     table,
     (selectedSavedView?.settings ?? {}) as Partial<TableSettings>,
@@ -297,7 +291,7 @@ const CurrentView = <TData extends EditableTableRowData>({
           onRenameView={handleRename}
           onSave={openSaveViewModalFromMenu}
           presetViews={presetViews}
-          selected={activeSavedViewId ?? preset}
+          selected={selectedSavedView?.id.toString() ?? preset}
           showSave
         />
       </Box>
