@@ -109,9 +109,11 @@ describe('QuantityModal', () => {
     const requests = captureRequests('put', ACCESSION_URL);
     const { user, state } = renderModal();
     await screen.findByRole('dialog', { name: strings.EDIT_QUANTITY });
-    await enter(user, strings.SEED_COUNT, '80');
+    const originalCount = field(strings.SEED_COUNT).value;
+    await user.clear(field(strings.SEED_COUNT));
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
     expect(state.closed).toBe(true);
+    expect(field(strings.SEED_COUNT).value).toBe(originalCount);
     expect(requests).toHaveLength(0);
   });
 });

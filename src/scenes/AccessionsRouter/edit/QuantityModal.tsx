@@ -186,7 +186,7 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
   const onCloseHandler = () => {
     setRecord(accession);
     setIsSubsetOpen(false);
-    setIsByWeight(!(record.remainingQuantity?.units === 'Seeds'));
+    setIsByWeight(accession.remainingQuantity?.units !== 'Seeds');
     onClose();
   };
 
