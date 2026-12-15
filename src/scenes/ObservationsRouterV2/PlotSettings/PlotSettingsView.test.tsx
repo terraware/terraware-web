@@ -79,46 +79,51 @@ describe('Assigned Plot Settings', () => {
     }
   );
 
-  it('opens from the observations menu and displays only precision and total plots', async () => {
-    rstest.mocked(useFeatureEnabled).mockReturnValue(true);
-    mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName, projectId }) });
-    mockGet(`/api/v1/projects/${projectId}`, { project: { id: projectId, name: 'Independent Project' } });
-    mockGet(`${siteUrl}/plotSettings`, {
-      defaultPlotPrecisionLevel: 'Medium',
-      strata: [
-        {
-          stratumId: 3,
-          name: 'Pond Conversion',
-          settings: [
-            {
-              mode: 'Custom',
-              observationType: 'Monitoring',
-              confidenceLevel: 95,
-              variability: 32.5,
-              numPermanentPlots: 30,
-              numTemporaryPlots: 10,
-              expectedPrecision: 13.6,
-              targetMarginOfError: 7,
-            },
-          ],
-        },
-      ],
-    });
-    const { user } = renderFlow(APP_PATHS.OBSERVATIONS);
-    const menu = await screen.findByLabelText(strings.MORE_OPTIONS);
-    await user.click(within(menu).getByRole('button'));
-    await user.click(await screen.findByRole('menuitem', { name: strings.ASSIGNED_PLOT_SETTINGS }));
+  it.each(['Contributor', 'Manager'] as const)(
+    'opens from the observations menu and displays only precision and total plots for a %s',
+    async (role) => {
+      rstest.mocked(useFeatureEnabled).mockReturnValue(true);
+      mockGet(siteUrl, { site: buildPlantingSite({ id: siteId, name: siteName, projectId }) });
+      mockGet(`/api/v1/projects/${projectId}`, { project: { id: projectId, name: 'Independent Project' } });
+      mockGet(`${siteUrl}/plotSettings`, {
+        defaultPlotPrecisionLevel: 'Medium',
+        strata: [
+          {
+            stratumId: 3,
+            name: 'Pond Conversion',
+            settings: [
+              {
+                mode: 'Custom',
+                observationType: 'Monitoring',
+                confidenceLevel: 95,
+                variability: 32.5,
+                numPermanentPlots: 30,
+                numTemporaryPlots: 10,
+                expectedPrecision: 13.6,
+                targetMarginOfError: 7,
+              },
+            ],
+          },
+        ],
+      });
+      const { user } = renderFlow(APP_PATHS.OBSERVATIONS, role);
+      const menu = await screen.findByLabelText(strings.MORE_OPTIONS);
+      await user.click(within(menu).getByRole('button'));
+      await user.click(await screen.findByRole('menuitem', { name: strings.ASSIGNED_PLOT_SETTINGS }));
 
-    expect(await screen.findByText(strings.ASSIGNED_PLOT_SETTINGS_FOR.replace('{0}', siteName))).toBeInTheDocument();
-    expect(screen.getByText(strings.MEDIUM)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: strings.EDIT_PRECISION })).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: strings.EDIT_PER_STRATUM })).not.toBeInTheDocument();
-    const plotSettings = within(screen.getByRole('table'));
-    expect(plotSettings.queryByText(strings.PLANT_MONITORING)).not.toBeInTheDocument();
-    expect(plotSettings.getByText(strings.CUSTOM)).toBeInTheDocument();
-    expect(plotSettings.getByText('40')).toBeInTheDocument();
-    expect(screen.queryByText(/7%|margin of error/i)).not.toBeInTheDocument();
-  });
+      expect(await screen.findByText(strings.ASSIGNED_PLOT_SETTINGS_FOR.replace('{0}', siteName))).toBeInTheDocument();
+      expect(screen.getByText(strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS)).toBeInTheDocument();
+      expect(screen.getByText(strings.MEDIUM)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: strings.EDIT_PRECISION })).not.toBeInTheDocument();
+      expect(screen.queryByRole('radio', { name: strings.EDIT_PER_STRATUM })).not.toBeInTheDocument();
+      expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+      const plotSettings = within(screen.getByRole('table'));
+      expect(plotSettings.queryByText(strings.PLANT_MONITORING)).not.toBeInTheDocument();
+      expect(plotSettings.getByText(strings.CUSTOM)).toBeInTheDocument();
+      expect(plotSettings.getByText('40')).toBeInTheDocument();
+      expect(screen.queryByText(/7%|margin of error/i)).not.toBeInTheDocument();
+    }
+  );
 
   it('previews site-wide Monitoring totals and expected precision without saving', async () => {
     rstest.mocked(useFeatureEnabled).mockReturnValue(true);
