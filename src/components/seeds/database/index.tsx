@@ -1,14 +1,13 @@
-import React, { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Container, Grid, useTheme } from '@mui/material';
 import { DropdownItem, Message, Tabs } from '@terraware/web-components';
 
-import PageHeader from 'src/components/PageHeader';
+import Page from 'src/components/Page';
 import BlockingSpinner from 'src/components/common/BlockingSpinner';
 import EmptyMessage from 'src/components/common/EmptyMessage';
 import { downloadCsvTemplateHandler } from 'src/components/common/ImportModal';
 import OptionsMenu from 'src/components/common/OptionsMenu';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
 import TfMain from 'src/components/common/TfMain';
 import Button from 'src/components/common/button/Button';
 import { APP_PATHS } from 'src/constants';
@@ -89,7 +88,6 @@ export default function Database(props: DatabaseProps): JSX.Element {
   const navigate = useSyncNavigate();
   const { goToNewAccession } = useNavigateTo();
   const { availableProjects: projects } = useProjects();
-  const contentRef = useRef(null);
 
   const [selectedFacility, setSelectedFacility] = useState<Facility | undefined>();
   const [selectSeedBankForImportModalOpen, setSelectSeedBankForImportModalOpen] = useState(false);
@@ -264,65 +262,54 @@ export default function Database(props: DatabaseProps): JSX.Element {
       {selectedOrganization && (
         <SelectSeedBankModal open={selectSeedBankForImportModalOpen} onClose={onSeedBankForImportSelected} />
       )}
-      <TfMain>
-        <PageHeaderWrapper nextElement={contentRef.current}>
-          <PageHeader
-            title=''
-            page={strings.ACCESSIONS}
-            parentPage={strings.SEEDS}
-            snackbarPageKey={'seeds'}
-            rightComponent={
-              isOnboarded ? (
-                <>
-                  {selectedOrganization &&
-                    (isMobile ? (
-                      <Button icon='plus' onClick={goToNewAccession} size='medium' id='newAccession' />
-                    ) : (
-                      <Button
-                        label={strings.NEW_ACCESSION}
-                        icon='plus'
-                        onClick={goToNewAccession}
-                        size='medium'
-                        id='newAccession'
-                      />
-                    ))}
-                  <OptionsMenu
-                    onOptionItemClick={onOptionItemClick}
-                    optionItems={[
-                      { label: strings.CHECKIN_ACCESSIONS, value: 'checkin' },
-                      { label: strings.IMPORT, value: 'import' },
-                    ]}
-                  />
-                </>
-              ) : undefined
-            }
-          >
-            {null}
-            {hasNewPendingAccessions && (
-              <Grid size={12}>
-                <Message
-                  onClose={dismissCheckInBanner}
-                  showCloseButton
-                  type='page'
-                  priority='info'
-                  title={strings.CHECKIN_ACCESSIONS}
-                  body={strings.formatString(strings.CHECK_IN_MESSAGE, (pendingAccessions ?? []).length).toString()}
-                  pageButtons={[
-                    <Button
-                      key='1'
-                      label={strings.VIEW}
-                      onClick={handleViewCollections}
-                      size='small'
-                      priority='secondary'
-                      type='passive'
-                    />,
-                  ]}
-                />
-              </Grid>
-            )}
-          </PageHeader>
-        </PageHeaderWrapper>
-        <Container ref={contentRef} maxWidth={false} disableGutters sx={{ padding: 0 }}>
+      <Page
+        title={strings.ACCESSIONS}
+        titleComponent='h1'
+        contentStyle={{ display: 'block' }}
+        rightComponent={
+          isOnboarded ? (
+            <>
+              <Button
+                label={isMobile ? undefined : strings.NEW_ACCESSION}
+                icon='plus'
+                onClick={goToNewAccession}
+                size='medium'
+                id='newAccession'
+              />
+              <OptionsMenu
+                onOptionItemClick={onOptionItemClick}
+                optionItems={[
+                  { label: strings.CHECKIN_ACCESSIONS, value: 'checkin' },
+                  { label: strings.IMPORT, value: 'import' },
+                ]}
+              />
+            </>
+          ) : undefined
+        }
+      >
+        {hasNewPendingAccessions && (
+          <Grid size={12} marginBottom={theme.spacing(2)}>
+            <Message
+              onClose={dismissCheckInBanner}
+              showCloseButton
+              type='page'
+              priority='info'
+              title={strings.CHECKIN_ACCESSIONS}
+              body={strings.formatString(strings.CHECK_IN_MESSAGE, (pendingAccessions ?? []).length).toString()}
+              pageButtons={[
+                <Button
+                  key='1'
+                  label={strings.VIEW}
+                  onClick={handleViewCollections}
+                  size='small'
+                  priority='secondary'
+                  type='passive'
+                />,
+              ]}
+            />
+          </Grid>
+        )}
+        <Container maxWidth={false} disableGutters sx={{ padding: 0 }}>
           {isOnboarded ? (
             <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
           ) : isAdmin(selectedOrganization) ? (
@@ -341,7 +328,7 @@ export default function Database(props: DatabaseProps): JSX.Element {
             </Container>
           )}
         </Container>
-      </TfMain>
+      </Page>
     </>
   );
 }
