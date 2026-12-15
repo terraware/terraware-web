@@ -1,3 +1,4 @@
+134d8869 SW-9518 Remove Indicator Category and Level from Funder Portal CSV Exports (#7586)
 6e0413ae SW-9515 Project health should update live according to selected indicators (#7583)
 1bf03219 SW-9517 Hide "Quarterly Highlight" section when selecting what to export (#7584)
 4504fc29 Avoid first-child selectors in empty states and report exports (#7582)
