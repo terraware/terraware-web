@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 import { EditableTableColumn, getStrings } from '@terraware/web-components';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 
 import { useLocalization } from 'src/providers';
 import { LocalizationContext } from 'src/providers/contexts';
@@ -38,8 +38,10 @@ it('switches table controls and column menus with the language while preserving 
   expect(await screen.findByRole('button', { name: 'Clear filters' })).toBeVisible();
 
   for (const locale of ['en', 'es', 'fr']) {
-    setTestLocale(locale);
-    rerender(<LocalizedTable locale={locale} />);
+    act(() => {
+      setTestLocale(locale);
+      rerender(<LocalizedTable locale={locale} />);
+    });
     const labels = getStrings();
     expect(screen.getByRole('button', { name: labels.TABLE_TOGGLE_FILTERS })).toBeVisible();
     expect(screen.getByText(labels.ROWS_PER_PAGE, { exact: false })).toBeVisible();
