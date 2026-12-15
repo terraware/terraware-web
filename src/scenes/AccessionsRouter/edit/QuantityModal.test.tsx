@@ -66,15 +66,18 @@ describe('QuantityModal', () => {
     expect(new URL(requests[0].url).searchParams.get('simulate')).toBe('false');
   });
 
-  it('allows the first quantity without a change reason', async () => {
+  it.each([0, 50])('allows a first quantity of %i without a change reason', async (quantity) => {
     const requests = captureRequests('put', ACCESSION_URL);
     const { user, state } = renderModal(buildAccession({ remainingQuantity: undefined }));
     await screen.findByText(strings.EDIT_QUANTITY);
     await user.click(screen.getByRole('radio', { name: strings.COUNT }));
     await enter(user, strings.SEED_COUNT, '50');
+    await user.clear(field(strings.SEED_COUNT));
+    expect(field(strings.SEED_COUNT)).toHaveValue(null);
+    await user.type(field(strings.SEED_COUNT), String(quantity));
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     await waitFor(() => expect(state.closed).toBe(true));
-    expect(await requests[0].json()).toMatchObject({ remainingQuantity: { quantity: 50, units: 'Seeds' } });
+    expect(await requests[0].json()).toMatchObject({ remainingQuantity: { quantity, units: 'Seeds' } });
   });
 
   it('blocks saving an incomplete subset', async () => {

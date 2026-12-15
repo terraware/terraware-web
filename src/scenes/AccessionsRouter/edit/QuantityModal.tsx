@@ -164,10 +164,7 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
       if (id === 'seedsQuantity') {
         setRecord({
           ...record,
-          remainingQuantity: {
-            quantity: value,
-            units: 'Seeds',
-          },
+          remainingQuantity: value === '' ? undefined : { quantity: Number(value), units: 'Seeds' },
         });
       } else {
         setRecord({
@@ -241,6 +238,10 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
     setRemainingQuantityNotes(value);
   };
 
+  const seedCount =
+    record.remainingQuantity &&
+    (record.remainingQuantity.units === 'Seeds' ? record.remainingQuantity.quantity : record.estimatedCount);
+
   const hasChanged =
     (!statusEdit || accession.state !== record.state) &&
     (!_.isEqual(accession.remainingQuantity, record.remainingQuantity) ||
@@ -301,14 +302,10 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
               <Textfield
                 label={strings.SEED_COUNT}
                 id='seedsQuantity'
-                onChange={(value) => onChangeRemainingQuantity('seedsQuantity', Number(value))}
+                onChange={(value) => onChangeRemainingQuantity('seedsQuantity', value)}
                 type='number'
                 min={0}
-                value={
-                  record.remainingQuantity?.units === 'Seeds'
-                    ? record.remainingQuantity?.quantity.toString()
-                    : record.estimatedCount?.toString()
-                }
+                value={seedCount ?? ''}
                 errorText={
                   quantityError
                     ? record.remainingQuantity?.quantity
@@ -329,9 +326,9 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
                   min={0}
                   disabledCharacters={['-']}
                   value={
-                    record.remainingQuantity?.units === 'Seeds'
-                      ? record.estimatedWeight?.quantity.toString()
-                      : record.remainingQuantity?.quantity.toString()
+                    (record.remainingQuantity?.units === 'Seeds'
+                      ? record.estimatedWeight?.quantity
+                      : record.remainingQuantity?.quantity) ?? ''
                   }
                   errorText={totalWeightError}
                 />
@@ -411,7 +408,7 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
                         type='number'
                         min={0}
                         disabledCharacters={['-']}
-                        value={record.subsetWeight?.quantity}
+                        value={record.subsetWeight?.quantity ?? ''}
                         errorText={subsetError || subsetWeightError}
                         tooltipTitle={strings.ENTER_SUBSET_WEIGHT_AND_COUNT}
                       />
@@ -430,7 +427,7 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
                       type='number'
                       min={1}
                       disabledCharacters={['.', ',', '-']}
-                      value={record.subsetCount}
+                      value={record.subsetCount ?? ''}
                       errorText={subsetCountError}
                     />
                   </Grid>
