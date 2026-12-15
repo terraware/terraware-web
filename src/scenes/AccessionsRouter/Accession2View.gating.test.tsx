@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 
 import strings from 'src/strings';
 import {
@@ -66,7 +66,7 @@ describe('Accession2View time in status', () => {
   });
 
   it('shows durations and distinguishes unvisited, ongoing, and lower-bound statuses', async () => {
-    renderView(
+    const { user } = renderView(
       buildAccession({
         state: 'In Storage',
         timeInState: {
@@ -74,7 +74,7 @@ describe('Accession2View time in status', () => {
           awaitingProcessing: { days: 14, inProgress: false, isLowerBound: false, periods: 1 },
           processing: { days: 0, inProgress: false, isLowerBound: false, periods: 1 },
           drying: { days: 0, inProgress: false, isLowerBound: true, periods: 1 },
-          inStorage: { days: 2, inProgress: true, isLowerBound: true, periods: 1 },
+          inStorage: { days: 2, inProgress: true, isLowerBound: true, periods: 3 },
         },
       }),
       'Owner',
@@ -89,12 +89,34 @@ describe('Accession2View time in status', () => {
     expect(values.getByText(strings.IN_PROGRESS)).toBeVisible();
     expect(values.getByText('—')).toBeVisible();
     expect(values.queryByText(strings.USED_UP)).not.toBeInTheDocument();
+
+    const titleHelp = values.getByLabelText(strings.TIME_IN_STATUS_TITLE_TOOLTIP);
+    await user.hover(titleHelp);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.TIME_IN_STATUS_TITLE_TOOLTIP);
+    await user.unhover(titleHelp);
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+
+    const lowerBoundValue = strings.formatString(strings.AT_LEAST_X_DAYS, 2).toString();
+    const lowerBound = values.getByLabelText(`${strings.IN_STORAGE}: ${lowerBoundValue} ${strings.IN_PROGRESS}`);
+    await user.hover(lowerBound);
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip).toHaveTextContent(strings.TIME_IN_STATUS_LOWER_BOUND_TOOLTIP);
+    expect(tooltip).toHaveTextContent(
+      strings.formatString(strings.TOTAL_OF_X_PERIODS_IN_Y, '3', strings.IN_STORAGE).toString()
+    );
+    expect(lowerBound).toHaveAttribute('aria-describedby', tooltip.id);
+    expect(lowerBound).toHaveAttribute('tabindex', '0');
   });
 
   it.each([true, false])('keeps the section visible without any durations (isAvailable=%s)', async (isAvailable) => {
-    renderView(buildAccession({ timeInState: { isAvailable } }), 'Owner', true);
-
-    expect(within(await section()).getAllByText(isAvailable ? '—' : strings.NOT_AVAILABLE)).toHaveLength(5);
+    const { user } = renderView(buildAccession({ timeInState: { isAvailable } }), 'Owner', true);
+    const values = within(await section());
+    const value = isAvailable ? '—' : strings.NOT_AVAILABLE;
+    expect(values.getAllByText(value)).toHaveLength(5);
+    await user.hover(values.getByLabelText(`${strings.AWAITING_CHECK_IN}: ${value}`));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      isAvailable ? strings.TIME_IN_STATUS_NOT_APPLICABLE_TOOLTIP : strings.TIME_IN_STATUS_NOT_AVAILABLE_TOOLTIP
+    );
   });
 
   it.each([

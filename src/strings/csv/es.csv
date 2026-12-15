@@ -2760,6 +2760,10 @@ TIME_IN_STAGE_TITLE,Días promedio por etapa de crecimiento para este lote,97675
 TIME_IN_STAGE_TITLE_TOOLTIP,"El número promedio de días que las plántulas pasaron en cada etapa, basado en los cambios de etapa en el Historial.",105750bf
 TIME_IN_STAGE_TITLE_TOOLTIP_COUNTING,Las plántulas que aún están en una etapa se cuentan hasta hoy. Las plántulas retiradas se cuentan hasta la fecha de su retiro.,ab898fcd
 TIME_IN_STATUS,Tiempo en el estado,598bbe78
+TIME_IN_STATUS_LOWER_BOUND_TOOLTIP,"Esta accesión ya se encontraba en este estado cuando se agregó a Terraware, por lo que el tiempo real podría ser mayor.",d0cbc7d4
+TIME_IN_STATUS_NOT_APPLICABLE_TOOLTIP,Esta accesión nunca pasó por este estado.,979a6117
+TIME_IN_STATUS_NOT_AVAILABLE_TOOLTIP,El historial de esta accesión utiliza estados de una versión anterior del banco de semillas.,7c440157
+TIME_IN_STATUS_TITLE_TOOLTIP,"Cada valor representa el tiempo total que esta accesión permaneció en el estado, según las fechas en que se registraron los cambios de estado.",2fb275a1
 TIME_OF_TIDE_MEASUREMENT,Hora de la medición de la marea,08085281
 TIME_ZONE,Zona horaria,abc27841
 TIME_ZONE_REQUIRED,Zona horaria *,f1ee0610
@@ -2838,6 +2842,7 @@ TOTAL_HECTARES_PLANTED,Total de hectáreas plantadas,5410325f
 TOTAL_HECTARES_PLANTED_TOOLTIP,"Este es el número total de hectáreas marcadas con ""Plantación completa"" en este lugar de plantación.",1dd1dbf3
 TOTAL_NUMBER_OF_PLANTS_PROPAGATED,Número total de plantas propagadas,aed39bc5
 TOTAL_NUMBER_OF_PLANTS_PROPAGATED_FOR_PROJECT,Plantas reproducidas por {0},20f06c90
+TOTAL_OF_X_PERIODS_IN_Y,Total de {0} períodos en {1},7ed08f5a
 TOTAL_PLANTED,Total sembrado,1db7377f
 TOTAL_PLANTED_AREA_HA,Superficie total sembrada (Ha) *,8398e18e
 TOTAL_PLANTED_COMPLETE,Plantado total completado,47ede772
