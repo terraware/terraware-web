@@ -370,6 +370,7 @@ CHANGE_GERMINATION_ESTABLISHMENT_STATUS,Cambiar estado de germinación/estableci
 CHANGE_HARDENING_OFF_STATUS,Cambiar estado de aclimatación,b734dbd7
 CHANGE_HISTORY,Historial de cambios,3aa8d940
 CHANGE_NON_PARTNER_REPORT_DATES_WARNING,Cambiar la fecha de inicio o fin puede ocultar informes fuera de las nuevas fechas y restablecer los informes completados a No Completado. El contenido de los informes no se eliminará. ¿Está seguro de que desea continuar?,2cc3e857
+CHANGE_PASSWORD,Cambiar contraseña,65a151af
 CHANGE_REPORT_DATES,¿Cambiar las fechas del informe?,fa2806f5
 CHANGE_REPORT_DATES_WARNING,Cambiar la fecha de inicio o de finalización puede ocultar informes fuera de las nuevas fechas y restablecer los informes completados a No Enviado. El contenido de los informes no se eliminará. ¿Está seguro de que desea continuar?,da2c746d
 CHANGE_SHRUB_SPECIES_MESSAGE,El arbusto {0} se registrará como {1}. Sus mediciones permanecerán iguales.,485c4824
@@ -441,6 +442,7 @@ COMPLIANCE,Cumplimiento,a255a475
 CONDITIONAL,Condicional,605c68a6
 CONFIDENCE_LEVEL,Nivel de confianza,53937a3c
 CONFIRM,Confirmar,fe564422
+CONFIRM_NEW_PASSWORD,Confirmar nueva contraseña,16b609f5
 CONFIRM_WITHDRAWAL,Confirmar retiro,827db4bd
 CONSERVATION_CATEGORY,Categoría de lista roja de la UICN,115916f3
 CONTACT_TYPE,Tipo de contacto,413b6c0e
@@ -1397,6 +1399,7 @@ NEEDS_TRANSLATION,Necesita traducción,ce38bfa9
 NEW_ACCESSION,Añadir accesión,6d0d1602
 NEW_APP_VERSION,Actualice para usar la versión más reciente de Terraware.,cd76916f
 NEW_APP_VERSION_MOBILE,Actualice para obtener la versión más reciente de Terraware.,6235c190
+NEW_PASSWORD,Nueva contraseña,04586e2e
 NEW_PLANTING_SITE,Nuevo Sitio de Plantación,ec2cbd8f
 NEW_SITE,Nuevo Sitio,7e99de90
 NEW_SPECIES_TARGETS_ADDED,Nuevos objetivos de especies añadidos.,7c3d77c9
@@ -1659,6 +1662,8 @@ PARTIAL_ERRORS_TITLE,Errores parciales,3fca63bf
 PARTIALLY_COVERED,Parcialmente Cubierto,0b41aed4
 PARTIALLY_FULFILLED,Parcialmente completado,14ffc92a
 PASSED_PRESCREEN,Prueba de preselección aprobada,fef6edd4
+PASSWORD_CHANGED,Su contraseña ha sido cambiada.,55351e52
+PASSWORDS_DO_NOT_MATCH,Las contraseñas no coinciden.,d2d1ed62
 PAST_END_DATE,Fecha de finalización pasada,b3c6f181
 PENDING,Pendiente,e95f9f79
 PEOPLE,Personas,84bc8e64
