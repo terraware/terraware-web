@@ -194,8 +194,12 @@ describe('SeedsWithdrawalsTable', () => {
     expect(await screen.findByRole('cell', { name: 'ACC-001' })).toBeVisible();
     expect(screen.queryByText('ACC-EXPORT-ONLY')).not.toBeInTheDocument();
 
+    using download = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     await userEvent.click(screen.getByRole('button', { name: strings.EXPORT }));
-    await waitFor(() => expect(exportRequestCount.value).toBe(1));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1), { timeout: WAIT_FOR_REQUEST_MS });
+    expect(download.mock.contexts[0]).toHaveAttribute('download', expect.stringMatching(/\.csv$/));
+    expect(download.mock.contexts[0]).toHaveAttribute('href', expect.stringContaining('ACC-EXPORT-ONLY'));
+    expect(exportRequestCount.value).toBe(1);
 
     expect(screen.queryByText('ACC-EXPORT-ONLY')).not.toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'ACC-001' })).toBeVisible();
@@ -305,9 +309,14 @@ describe('SeedsWithdrawalsTable', () => {
     });
 
     expect(await screen.findByRole('cell', { name: 'Acacia koa' })).toBeVisible();
+    using download = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     await userEvent.click(screen.getByRole('button', { name: strings.EXPORT }));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1), { timeout: WAIT_FOR_REQUEST_MS });
+    expect(download.mock.contexts[0]).toHaveAttribute('download', expect.stringMatching(/\.csv$/));
+    expect(download.mock.contexts[0]).toHaveAttribute('href', expect.stringContaining('ACC-FIRST-PAGE'));
+    expect(download.mock.contexts[0]).toHaveAttribute('href', expect.stringContaining('ACC-SECOND-PAGE'));
 
-    await waitFor(() => expect(exportCursors).toEqual([undefined, '1']), { timeout: WAIT_FOR_REQUEST_MS });
+    expect(exportCursors).toEqual([undefined, '1']);
   });
   it('shows who withdrew, and the estimates once unhidden', async () => {
     renderTable([buildSearchResult()]);

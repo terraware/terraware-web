@@ -360,7 +360,13 @@ describe('MonitoringPlotList analytics', () => {
     );
 
     await screen.findByRole('link', { name: '1234' });
+    using download = rs.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     await user.click(screen.getByLabelText(strings.EXPORT));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
+    expect(download.mock.contexts[0]).toHaveAttribute(
+      'download',
+      expect.stringContaining(strings.PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX)
+    );
 
     await waitFor(() =>
       expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([{ ...biomassContext, row_count: 2 }])
