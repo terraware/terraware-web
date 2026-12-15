@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1797373058505" clover="3.2.0">
-  <project timestamp="1797373058505" name="All files">
+<coverage generated="1797374643550" clover="3.2.0">
+  <project timestamp="1797374643550" name="All files">
     <metrics statements="31439" coveredstatements="21237" conditionals="25205" coveredconditionals="14791" methods="10710" coveredmethods="6732" elements="67354" coveredelements="42760" complexity="0" loc="31439" ncloc="31439" packages="181" files="1091" classes="1091"/>
     <package name="src">
       <metrics statements="344" coveredstatements="294" conditionals="70" coveredconditionals="23" methods="21" coveredmethods="14"/>
@@ -201,27 +201,27 @@
         <line num="148" count="25" type="stmt"/>
         <line num="149" count="275" type="stmt"/>
         <line num="155" count="25" type="stmt"/>
-        <line num="156" count="7635" type="stmt"/>
-        <line num="157" count="7635" type="stmt"/>
-        <line num="159" count="7635" type="stmt"/>
-        <line num="160" count="7635" type="stmt"/>
-        <line num="162" count="7635" type="cond" truecount="1" falsecount="1"/>
+        <line num="156" count="7632" type="stmt"/>
+        <line num="157" count="7632" type="stmt"/>
+        <line num="159" count="7632" type="stmt"/>
+        <line num="160" count="7632" type="stmt"/>
+        <line num="162" count="7632" type="cond" truecount="1" falsecount="1"/>
         <line num="163" count="0" type="stmt"/>
-        <line num="166" count="7635" type="cond" truecount="1" falsecount="1"/>
+        <line num="166" count="7632" type="cond" truecount="1" falsecount="1"/>
         <line num="167" count="0" type="stmt"/>
-        <line num="170" count="7635" type="cond" truecount="3" falsecount="1"/>
+        <line num="170" count="7632" type="cond" truecount="3" falsecount="1"/>
         <line num="171" count="0" type="stmt"/>
-        <line num="174" count="7635" type="cond" truecount="1" falsecount="1"/>
-        <line num="175" count="7635" type="stmt"/>
+        <line num="174" count="7632" type="cond" truecount="1" falsecount="1"/>
+        <line num="175" count="7632" type="stmt"/>
         <line num="178" count="0" type="cond" truecount="0" falsecount="2"/>
       </file>
       <file name="knowledgeBaseLinks.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/knowledgeBaseLinks.ts">
         <metrics statements="5" coveredstatements="5" conditionals="2" coveredconditionals="1" methods="1" coveredmethods="1"/>
         <line num="51" count="3" type="stmt"/>
         <line num="252" count="3" type="stmt"/>
-        <line num="253" count="64" type="stmt"/>
-        <line num="255" count="64" type="cond" truecount="1" falsecount="1"/>
-        <line num="256" count="64" type="stmt"/>
+        <line num="253" count="62" type="stmt"/>
+        <line num="255" count="62" type="cond" truecount="1" falsecount="1"/>
+        <line num="256" count="62" type="stmt"/>
       </file>
       <file name="mixpanelEvents.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/mixpanelEvents.ts">
         <metrics statements="71" coveredstatements="71" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
@@ -300,7 +300,7 @@
       <file name="theme.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/theme.ts">
         <metrics statements="2" coveredstatements="2" conditionals="3" coveredconditionals="2" methods="1" coveredmethods="1"/>
         <line num="9" count="190" type="stmt"/>
-        <line num="32" count="62560" type="cond" truecount="2" falsecount="1"/>
+        <line num="32" count="62570" type="cond" truecount="2" falsecount="1"/>
       </file>
       <file name="units.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/units.ts">
         <metrics statements="64" coveredstatements="18" conditionals="51" coveredconditionals="13" methods="13" coveredmethods="6"/>
@@ -559,7 +559,7 @@
         <line num="22" count="3097" type="stmt"/>
         <line num="23" count="3097" type="stmt"/>
         <line num="24" count="3097" type="stmt"/>
-        <line num="25" count="425" type="cond" truecount="1" falsecount="1"/>
+        <line num="25" count="426" type="cond" truecount="1" falsecount="1"/>
         <line num="27" count="3097" type="stmt"/>
         <line num="28" count="459" type="stmt"/>
         <line num="31" count="3097" type="stmt"/>
@@ -972,30 +972,30 @@
         <line num="188" count="220" type="stmt"/>
         <line num="213" count="286" type="stmt"/>
         <line num="237" count="6" type="stmt"/>
-        <line num="249" count="683" type="stmt"/>
-        <line num="250" count="683" type="stmt"/>
-        <line num="251" count="683" type="cond" truecount="2" falsecount="0"/>
-        <line num="252" count="683" type="stmt"/>
-        <line num="253" count="683" type="stmt"/>
-        <line num="254" count="683" type="stmt"/>
-        <line num="255" count="683" type="stmt"/>
+        <line num="249" count="682" type="stmt"/>
+        <line num="250" count="682" type="stmt"/>
+        <line num="251" count="682" type="cond" truecount="2" falsecount="0"/>
+        <line num="252" count="682" type="stmt"/>
+        <line num="253" count="682" type="stmt"/>
+        <line num="254" count="682" type="stmt"/>
+        <line num="255" count="682" type="stmt"/>
         <line num="257" count="51" type="cond" truecount="2" falsecount="0"/>
-        <line num="259" count="683" type="stmt"/>
+        <line num="259" count="682" type="stmt"/>
         <line num="260" count="149" type="cond" truecount="2" falsecount="0"/>
-        <line num="263" count="683" type="stmt"/>
+        <line num="263" count="682" type="stmt"/>
         <line num="264" count="158" type="cond" truecount="2" falsecount="0"/>
-        <line num="267" count="683" type="stmt"/>
+        <line num="267" count="682" type="stmt"/>
         <line num="268" count="59" type="cond" truecount="2" falsecount="0"/>
         <line num="269" count="28" type="cond" truecount="2" falsecount="0"/>
-        <line num="273" count="683" type="stmt"/>
-        <line num="275" count="683" type="stmt"/>
+        <line num="273" count="682" type="stmt"/>
+        <line num="275" count="682" type="stmt"/>
         <line num="276" count="26" type="stmt"/>
-        <line num="279" count="683" type="stmt"/>
+        <line num="279" count="682" type="stmt"/>
         <line num="280" count="399" type="stmt"/>
         <line num="282" count="399" type="cond" truecount="3" falsecount="1"/>
         <line num="283" count="0" type="stmt"/>
-        <line num="287" count="683" type="stmt"/>
-        <line num="290" count="683" type="stmt"/>
+        <line num="287" count="682" type="stmt"/>
+        <line num="290" count="682" type="stmt"/>
         <line num="291" count="150" type="cond" truecount="2" falsecount="0"/>
         <line num="292" count="33" type="stmt"/>
         <line num="293" count="33" type="stmt"/>
@@ -1003,31 +1003,31 @@
         <line num="297" count="32" type="stmt"/>
         <line num="299" count="32" type="cond" truecount="2" falsecount="0"/>
         <line num="300" count="26" type="stmt"/>
-        <line num="305" count="683" type="stmt"/>
+        <line num="305" count="682" type="stmt"/>
         <line num="306" count="50" type="cond" truecount="1" falsecount="1"/>
         <line num="307" count="0" type="stmt"/>
         <line num="308" count="50" type="cond" truecount="1" falsecount="1"/>
         <line num="309" count="0" type="stmt"/>
         <line num="310" count="0" type="stmt"/>
-        <line num="314" count="683" type="stmt"/>
+        <line num="314" count="682" type="stmt"/>
         <line num="315" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="316" count="1" type="stmt"/>
         <line num="317" count="1" type="cond" truecount="3" falsecount="1"/>
         <line num="318" count="1" type="stmt"/>
         <line num="319" count="1" type="stmt"/>
         <line num="322" count="0" type="stmt"/>
-        <line num="337" count="683" type="stmt"/>
+        <line num="337" count="682" type="stmt"/>
         <line num="338" count="0" type="stmt"/>
         <line num="339" count="0" type="cond" truecount="0" falsecount="2"/>
-        <line num="342" count="683" type="stmt"/>
+        <line num="342" count="682" type="stmt"/>
         <line num="343" count="204" type="stmt"/>
         <line num="344" count="0" type="stmt"/>
         <line num="345" count="0" type="cond" truecount="0" falsecount="2"/>
-        <line num="351" count="683" type="stmt"/>
+        <line num="351" count="682" type="stmt"/>
         <line num="352" count="204" type="stmt"/>
         <line num="353" count="0" type="stmt"/>
-        <line num="358" count="683" type="cond" truecount="2" falsecount="0"/>
-        <line num="360" count="683" type="stmt"/>
+        <line num="358" count="682" type="cond" truecount="2" falsecount="0"/>
+        <line num="360" count="682" type="stmt"/>
         <line num="361" count="150" type="cond" truecount="2" falsecount="0"/>
         <line num="362" count="33" type="stmt"/>
         <line num="365" count="117" type="stmt"/>
@@ -1035,7 +1035,7 @@
         <line num="374" count="58" type="stmt"/>
         <line num="375" count="60" type="cond" truecount="3" falsecount="1"/>
         <line num="381" count="1" type="stmt"/>
-        <line num="385" count="683" type="stmt"/>
+        <line num="385" count="682" type="stmt"/>
         <line num="436" count="204" type="stmt"/>
       </file>
       <file name="EditableReportBox.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/AcceleratorReports/EditableReportBox.tsx">
@@ -3620,12 +3620,12 @@
       <metrics statements="6" coveredstatements="6" conditionals="10" coveredconditionals="10" methods="4" coveredmethods="4"/>
       <file name="index.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/BreadCrumbs/index.tsx">
         <metrics statements="6" coveredstatements="6" conditionals="10" coveredconditionals="10" methods="4" coveredmethods="4"/>
-        <line num="22" count="548" type="stmt"/>
-        <line num="24" count="548" type="cond" truecount="2" falsecount="0"/>
+        <line num="22" count="547" type="stmt"/>
+        <line num="24" count="547" type="cond" truecount="2" falsecount="0"/>
         <line num="30" count="5" type="stmt"/>
         <line num="32" count="213" type="stmt"/>
-        <line num="35" count="548" type="stmt"/>
-        <line num="37" count="712" type="stmt"/>
+        <line num="35" count="547" type="stmt"/>
+        <line num="37" count="710" type="stmt"/>
       </file>
     </package>
     <package name="src.components.DeliverableView">
@@ -3717,8 +3717,8 @@
         <line num="178" count="18" type="cond" truecount="2" falsecount="0"/>
         <line num="179" count="10" type="stmt"/>
         <line num="182" count="8" type="stmt"/>
-        <line num="183" count="2" type="stmt"/>
-        <line num="184" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="183" count="1" type="stmt"/>
+        <line num="184" count="1" type="cond" truecount="1" falsecount="1"/>
         <line num="185" count="0" type="stmt"/>
         <line num="189" count="8" type="stmt"/>
         <line num="205" count="191" type="stmt"/>
@@ -5791,16 +5791,16 @@
       <metrics statements="10" coveredstatements="10" conditionals="39" coveredconditionals="37" methods="2" coveredmethods="2"/>
       <file name="index.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/Page/index.tsx">
         <metrics statements="10" coveredstatements="10" conditionals="39" coveredconditionals="37" methods="2" coveredmethods="2"/>
-        <line num="78" count="2008" type="stmt"/>
+        <line num="78" count="2007" type="stmt"/>
         <line num="79" count="480" type="stmt"/>
-        <line num="80" count="2008" type="stmt"/>
-        <line num="81" count="2008" type="stmt"/>
-        <line num="82" count="2008" type="cond" truecount="2" falsecount="0"/>
-        <line num="83" count="2008" type="cond" truecount="2" falsecount="0"/>
-        <line num="84" count="2008" type="stmt"/>
-        <line num="90" count="2008" type="cond" truecount="2" falsecount="0"/>
+        <line num="80" count="2007" type="stmt"/>
+        <line num="81" count="2007" type="stmt"/>
+        <line num="82" count="2007" type="cond" truecount="2" falsecount="0"/>
+        <line num="83" count="2007" type="cond" truecount="2" falsecount="0"/>
+        <line num="84" count="2007" type="stmt"/>
+        <line num="90" count="2007" type="cond" truecount="2" falsecount="0"/>
         <line num="91" count="86" type="stmt"/>
-        <line num="98" count="1922" type="stmt"/>
+        <line num="98" count="1921" type="stmt"/>
       </file>
     </package>
     <package name="src.components.PageHeader">
@@ -5809,10 +5809,10 @@
         <metrics statements="28" coveredstatements="7" conditionals="23" coveredconditionals="6" methods="5" coveredmethods="1"/>
         <line num="13" count="1" type="stmt"/>
         <line num="28" count="1" type="stmt"/>
-        <line num="34" count="160" type="stmt"/>
-        <line num="35" count="160" type="stmt"/>
-        <line num="36" count="160" type="stmt"/>
-        <line num="38" count="160" type="stmt"/>
+        <line num="34" count="161" type="stmt"/>
+        <line num="35" count="161" type="stmt"/>
+        <line num="36" count="161" type="stmt"/>
+        <line num="38" count="161" type="stmt"/>
         <line num="77" count="1" type="stmt"/>
         <line num="85" count="0" type="stmt"/>
         <line num="86" count="0" type="cond" truecount="0" falsecount="2"/>
@@ -6160,18 +6160,18 @@
       <metrics statements="14" coveredstatements="13" conditionals="18" coveredconditionals="15" methods="6" coveredmethods="6"/>
       <file name="index.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/ProjectsDropdown/index.tsx">
         <metrics statements="14" coveredstatements="13" conditionals="18" coveredconditionals="15" methods="6" coveredmethods="6"/>
-        <line num="46" count="774" type="stmt"/>
-        <line num="47" count="774" type="stmt"/>
-        <line num="49" count="774" type="stmt"/>
-        <line num="50" count="115" type="stmt"/>
-        <line num="52" count="115" type="cond" truecount="1" falsecount="1"/>
+        <line num="46" count="775" type="stmt"/>
+        <line num="47" count="775" type="stmt"/>
+        <line num="49" count="775" type="stmt"/>
+        <line num="50" count="116" type="stmt"/>
+        <line num="52" count="116" type="cond" truecount="1" falsecount="1"/>
         <line num="53" count="0" type="stmt"/>
-        <line num="56" count="115" type="cond" truecount="2" falsecount="0"/>
+        <line num="56" count="116" type="cond" truecount="2" falsecount="0"/>
         <line num="57" count="96" type="stmt"/>
-        <line num="63" count="115" type="stmt"/>
-        <line num="66" count="62" type="stmt"/>
-        <line num="70" count="62" type="stmt"/>
-        <line num="74" count="774" type="stmt"/>
+        <line num="63" count="116" type="stmt"/>
+        <line num="66" count="63" type="stmt"/>
+        <line num="70" count="63" type="stmt"/>
+        <line num="74" count="775" type="stmt"/>
         <line num="83" count="8" type="stmt"/>
         <line num="84" count="8" type="stmt"/>
       </file>
@@ -6269,25 +6269,25 @@
       <file name="SurvivalRateMessageV2.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/SurvivalRate/SurvivalRateMessageV2.tsx">
         <metrics statements="12" coveredstatements="12" conditionals="6" coveredconditionals="6" methods="3" coveredmethods="3"/>
         <line num="16" count="3" type="stmt"/>
-        <line num="17" count="64" type="stmt"/>
-        <line num="18" count="64" type="stmt"/>
-        <line num="19" count="64" type="stmt"/>
-        <line num="21" count="64" type="stmt"/>
+        <line num="17" count="62" type="stmt"/>
+        <line num="18" count="62" type="stmt"/>
+        <line num="19" count="62" type="stmt"/>
+        <line num="21" count="62" type="stmt"/>
         <line num="22" count="20" type="stmt"/>
-        <line num="23" count="64" type="stmt"/>
+        <line num="23" count="62" type="stmt"/>
         <line num="24" count="20" type="cond" truecount="2" falsecount="0"/>
         <line num="25" count="10" type="stmt"/>
-        <line num="29" count="64" type="cond" truecount="4" falsecount="0"/>
-        <line num="30" count="44" type="stmt"/>
+        <line num="29" count="62" type="cond" truecount="4" falsecount="0"/>
+        <line num="30" count="42" type="stmt"/>
         <line num="33" count="20" type="stmt"/>
       </file>
       <file name="SurvivalRateRecalculationMessage.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/SurvivalRate/SurvivalRateRecalculationMessage.tsx">
         <metrics statements="6" coveredstatements="5" conditionals="2" coveredconditionals="1" methods="1" coveredmethods="1"/>
         <line num="12" count="2" type="stmt"/>
-        <line num="13" count="59" type="stmt"/>
-        <line num="14" count="59" type="stmt"/>
-        <line num="16" count="59" type="cond" truecount="1" falsecount="1"/>
-        <line num="17" count="59" type="stmt"/>
+        <line num="13" count="57" type="stmt"/>
+        <line num="14" count="57" type="stmt"/>
+        <line num="16" count="57" type="cond" truecount="1" falsecount="1"/>
+        <line num="17" count="57" type="stmt"/>
         <line num="20" count="0" type="stmt"/>
       </file>
     </package>
@@ -6559,17 +6559,17 @@
       <metrics statements="721" coveredstatements="550" conditionals="667" coveredconditionals="474" methods="176" coveredmethods="128"/>
       <file name="AddLink.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/AddLink.tsx">
         <metrics statements="3" coveredstatements="3" conditionals="8" coveredconditionals="5" methods="1" coveredmethods="1"/>
-        <line num="18" count="663" type="stmt"/>
-        <line num="19" count="663" type="stmt"/>
-        <line num="21" count="663" type="stmt"/>
+        <line num="18" count="660" type="stmt"/>
+        <line num="19" count="660" type="stmt"/>
+        <line num="21" count="660" type="stmt"/>
       </file>
       <file name="Autocomplete.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/Autocomplete.tsx">
         <metrics statements="0" coveredstatements="0" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
       </file>
       <file name="BackToLink.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/BackToLink.tsx">
         <metrics statements="2" coveredstatements="2" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
-        <line num="27" count="525" type="stmt"/>
-        <line num="29" count="525" type="stmt"/>
+        <line num="27" count="524" type="stmt"/>
+        <line num="29" count="524" type="stmt"/>
       </file>
       <file name="BlockingSpinner.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/BlockingSpinner.tsx">
         <metrics statements="2" coveredstatements="2" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
@@ -6578,23 +6578,23 @@
       </file>
       <file name="Card.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/Card.tsx">
         <metrics statements="4" coveredstatements="4" conditionals="16" coveredconditionals="15" methods="1" coveredmethods="1"/>
-        <line num="28" count="4130" type="stmt"/>
-        <line num="29" count="4130" type="stmt"/>
-        <line num="30" count="4130" type="cond" truecount="2" falsecount="0"/>
-        <line num="32" count="4130" type="stmt"/>
+        <line num="28" count="4129" type="stmt"/>
+        <line num="29" count="4129" type="stmt"/>
+        <line num="30" count="4129" type="cond" truecount="2" falsecount="0"/>
+        <line num="32" count="4129" type="stmt"/>
       </file>
       <file name="Checkbox.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/Checkbox.tsx">
         <metrics statements="0" coveredstatements="0" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
       </file>
       <file name="DatePicker.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/DatePicker.tsx">
         <metrics statements="7" coveredstatements="7" conditionals="4" coveredconditionals="2" methods="2" coveredmethods="2"/>
-        <line num="17" count="7072" type="stmt"/>
-        <line num="18" count="7072" type="stmt"/>
-        <line num="20" count="7072" type="stmt"/>
-        <line num="21" count="4005" type="cond" truecount="1" falsecount="1"/>
-        <line num="24" count="4005" type="cond" truecount="1" falsecount="1"/>
-        <line num="25" count="4005" type="stmt"/>
-        <line num="29" count="7072" type="stmt"/>
+        <line num="17" count="7074" type="stmt"/>
+        <line num="18" count="7074" type="stmt"/>
+        <line num="20" count="7074" type="stmt"/>
+        <line num="21" count="4009" type="cond" truecount="1" falsecount="1"/>
+        <line num="24" count="4009" type="cond" truecount="1" falsecount="1"/>
+        <line num="25" count="4009" type="stmt"/>
+        <line num="29" count="7074" type="stmt"/>
       </file>
       <file name="DeleteViewModal.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/DeleteViewModal.tsx">
         <metrics statements="16" coveredstatements="16" conditionals="4" coveredconditionals="4" methods="4" coveredmethods="4"/>
@@ -6618,16 +6618,16 @@
       <file name="DetectAppVersion.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/DetectAppVersion.tsx">
         <metrics statements="13" coveredstatements="10" conditionals="8" coveredconditionals="3" methods="5" coveredmethods="4"/>
         <line num="10" count="53" type="stmt"/>
-        <line num="12" count="3072" type="stmt"/>
-        <line num="16" count="6200" type="stmt"/>
-        <line num="23" count="3455" type="stmt"/>
-        <line num="24" count="3455" type="stmt"/>
-        <line num="25" count="3455" type="stmt"/>
-        <line num="27" count="3455" type="stmt"/>
+        <line num="12" count="3071" type="stmt"/>
+        <line num="16" count="6199" type="stmt"/>
+        <line num="23" count="3454" type="stmt"/>
+        <line num="24" count="3454" type="stmt"/>
+        <line num="25" count="3454" type="stmt"/>
+        <line num="27" count="3454" type="stmt"/>
         <line num="28" count="437" type="cond" truecount="2" falsecount="2"/>
         <line num="29" count="0" type="stmt"/>
-        <line num="33" count="3455" type="cond" truecount="1" falsecount="1"/>
-        <line num="34" count="3455" type="stmt"/>
+        <line num="33" count="3454" type="cond" truecount="1" falsecount="1"/>
+        <line num="34" count="3454" type="stmt"/>
         <line num="37" count="0" type="stmt"/>
         <line num="53" count="0" type="stmt"/>
       </file>
@@ -6640,12 +6640,12 @@
       <file name="EditableTable.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/EditableTable.tsx">
         <metrics statements="25" coveredstatements="25" conditionals="69" coveredconditionals="69" methods="8" coveredmethods="8"/>
         <line num="21" count="30" type="stmt"/>
-        <line num="25" count="452" type="stmt"/>
-        <line num="26" count="452" type="stmt"/>
-        <line num="28" count="452" type="stmt"/>
+        <line num="25" count="453" type="stmt"/>
+        <line num="26" count="453" type="stmt"/>
+        <line num="28" count="453" type="stmt"/>
         <line num="29" count="451" type="cond" truecount="4" falsecount="0"/>
         <line num="30" count="6" type="stmt"/>
-        <line num="34" count="452" type="stmt"/>
+        <line num="34" count="453" type="stmt"/>
         <line num="37" count="30" type="stmt"/>
         <line num="40" count="417" type="stmt"/>
         <line num="41" count="417" type="cond" truecount="4" falsecount="0"/>
@@ -6654,7 +6654,7 @@
         <line num="45" count="371" type="stmt"/>
         <line num="46" count="371" type="stmt"/>
         <line num="84" count="30" type="stmt"/>
-        <line num="101" count="1334" type="stmt"/>
+        <line num="101" count="1333" type="stmt"/>
         <line num="113" count="30" type="stmt"/>
         <line num="114" count="2277" type="stmt"/>
         <line num="131" count="2277" type="cond" truecount="2" falsecount="0"/>
@@ -6878,12 +6878,12 @@
       </file>
       <file name="Link.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/Link.tsx">
         <metrics statements="6" coveredstatements="6" conditionals="10" coveredconditionals="10" methods="1" coveredmethods="1"/>
-        <line num="25" count="6185" type="stmt"/>
-        <line num="27" count="6185" type="stmt"/>
-        <line num="29" count="6185" type="stmt"/>
-        <line num="41" count="6185" type="cond" truecount="2" falsecount="0"/>
-        <line num="42" count="2974" type="stmt"/>
-        <line num="57" count="3211" type="stmt"/>
+        <line num="25" count="6181" type="stmt"/>
+        <line num="27" count="6181" type="stmt"/>
+        <line num="29" count="6181" type="stmt"/>
+        <line num="41" count="6181" type="cond" truecount="2" falsecount="0"/>
+        <line num="42" count="2973" type="stmt"/>
+        <line num="57" count="3208" type="stmt"/>
       </file>
       <file name="ListMapSelector.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/ListMapSelector.tsx">
         <metrics statements="10" coveredstatements="9" conditionals="22" coveredconditionals="16" methods="3" coveredmethods="2"/>
@@ -6999,22 +6999,22 @@
         <line num="15" count="42" type="stmt"/>
         <line num="17" count="42" type="stmt"/>
         <line num="18" count="42" type="stmt"/>
-        <line num="49" count="3126" type="stmt"/>
-        <line num="50" count="3126" type="stmt"/>
-        <line num="51" count="3126" type="stmt"/>
-        <line num="52" count="3126" type="stmt"/>
-        <line num="53" count="3126" type="stmt"/>
-        <line num="54" count="3126" type="stmt"/>
+        <line num="49" count="3125" type="stmt"/>
+        <line num="50" count="3125" type="stmt"/>
+        <line num="51" count="3125" type="stmt"/>
+        <line num="52" count="3125" type="stmt"/>
+        <line num="53" count="3125" type="stmt"/>
+        <line num="54" count="3125" type="stmt"/>
         <line num="55" count="332" type="stmt"/>
-        <line num="56" count="3126" type="stmt"/>
-        <line num="57" count="3126" type="stmt"/>
-        <line num="58" count="3126" type="stmt"/>
-        <line num="59" count="3126" type="stmt"/>
-        <line num="60" count="3126" type="stmt"/>
-        <line num="61" count="3126" type="stmt"/>
-        <line num="62" count="3126" type="stmt"/>
-        <line num="63" count="3126" type="stmt"/>
-        <line num="65" count="3126" type="stmt"/>
+        <line num="56" count="3125" type="stmt"/>
+        <line num="57" count="3125" type="stmt"/>
+        <line num="58" count="3125" type="stmt"/>
+        <line num="59" count="3125" type="stmt"/>
+        <line num="60" count="3125" type="stmt"/>
+        <line num="61" count="3125" type="stmt"/>
+        <line num="62" count="3125" type="stmt"/>
+        <line num="63" count="3125" type="stmt"/>
+        <line num="65" count="3125" type="stmt"/>
         <line num="66" count="331" type="stmt"/>
         <line num="67" count="331" type="cond" truecount="4" falsecount="0"/>
         <line num="68" count="217" type="stmt"/>
@@ -7026,38 +7026,38 @@
         <line num="77" count="114" type="stmt"/>
         <line num="78" count="114" type="stmt"/>
         <line num="79" count="114" type="stmt"/>
-        <line num="83" count="3126" type="stmt"/>
-        <line num="84" count="2450" type="stmt"/>
-        <line num="85" count="2450" type="cond" truecount="1" falsecount="1"/>
+        <line num="83" count="3125" type="stmt"/>
+        <line num="84" count="2449" type="stmt"/>
+        <line num="85" count="2449" type="cond" truecount="1" falsecount="1"/>
         <line num="86" count="0" type="stmt"/>
-        <line num="89" count="2450" type="stmt"/>
-        <line num="92" count="2450" type="cond" truecount="2" falsecount="0"/>
-        <line num="93" count="2302" type="stmt"/>
+        <line num="89" count="2449" type="stmt"/>
+        <line num="92" count="2449" type="cond" truecount="2" falsecount="0"/>
+        <line num="93" count="2301" type="stmt"/>
         <line num="96" count="0" type="stmt"/>
         <line num="97" count="148" type="stmt"/>
         <line num="99" count="148" type="stmt"/>
-        <line num="102" count="3126" type="stmt"/>
-        <line num="103" count="2454" type="cond" truecount="1" falsecount="1"/>
+        <line num="102" count="3125" type="stmt"/>
+        <line num="103" count="2453" type="cond" truecount="1" falsecount="1"/>
         <line num="104" count="0" type="stmt"/>
-        <line num="107" count="2454" type="stmt"/>
-        <line num="108" count="2454" type="stmt"/>
+        <line num="107" count="2453" type="stmt"/>
+        <line num="108" count="2453" type="stmt"/>
         <line num="109" count="4" type="stmt"/>
         <line num="110" count="4" type="stmt"/>
         <line num="111" count="4" type="stmt"/>
         <line num="117" count="4" type="cond" truecount="3" falsecount="1"/>
         <line num="119" count="4" type="stmt"/>
-        <line num="121" count="2454" type="stmt"/>
-        <line num="123" count="2454" type="stmt"/>
-        <line num="124" count="2454" type="stmt"/>
-        <line num="128" count="3126" type="stmt"/>
+        <line num="121" count="2453" type="stmt"/>
+        <line num="123" count="2453" type="stmt"/>
+        <line num="124" count="2453" type="stmt"/>
+        <line num="128" count="3125" type="stmt"/>
         <line num="129" count="339" type="cond" truecount="4" falsecount="0"/>
         <line num="131" count="1" type="stmt"/>
-        <line num="135" count="3126" type="stmt"/>
+        <line num="135" count="3125" type="stmt"/>
         <line num="136" count="662" type="cond" truecount="2" falsecount="0"/>
         <line num="137" count="327" type="cond" truecount="3" falsecount="1"/>
         <line num="138" count="327" type="cond" truecount="3" falsecount="1"/>
         <line num="139" count="327" type="stmt"/>
-        <line num="143" count="3126" type="stmt"/>
+        <line num="143" count="3125" type="stmt"/>
         <line num="144" count="331" type="cond" truecount="2" falsecount="0"/>
         <line num="145" count="114" type="stmt"/>
         <line num="146" count="114" type="stmt"/>
@@ -7070,16 +7070,16 @@
         <line num="174" count="0" type="stmt"/>
         <line num="176" count="0" type="stmt"/>
         <line num="178" count="217" type="stmt"/>
-        <line num="181" count="3126" type="cond" truecount="2" falsecount="0"/>
-        <line num="182" count="3126" type="cond" truecount="2" falsecount="0"/>
-        <line num="183" count="3126" type="cond" truecount="2" falsecount="0"/>
-        <line num="186" count="3126" type="cond" truecount="2" falsecount="0"/>
-        <line num="189" count="3126" type="cond" truecount="2" falsecount="0"/>
-        <line num="191" count="3126" type="cond" truecount="1" falsecount="1"/>
-        <line num="192" count="3126" type="cond" truecount="4" falsecount="0"/>
-        <line num="194" count="3126" type="stmt"/>
+        <line num="181" count="3125" type="cond" truecount="2" falsecount="0"/>
+        <line num="182" count="3125" type="cond" truecount="2" falsecount="0"/>
+        <line num="183" count="3125" type="cond" truecount="2" falsecount="0"/>
+        <line num="186" count="3125" type="cond" truecount="2" falsecount="0"/>
+        <line num="189" count="3125" type="cond" truecount="2" falsecount="0"/>
+        <line num="191" count="3125" type="cond" truecount="1" falsecount="1"/>
+        <line num="192" count="3125" type="cond" truecount="4" falsecount="0"/>
+        <line num="194" count="3125" type="stmt"/>
         <line num="226" count="3" type="stmt"/>
-        <line num="247" count="3126" type="cond" truecount="2" falsecount="0"/>
+        <line num="247" count="3125" type="cond" truecount="2" falsecount="0"/>
       </file>
       <file name="PhotosList.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/PhotosList.tsx">
         <metrics statements="10" coveredstatements="7" conditionals="6" coveredconditionals="4" methods="5" coveredmethods="3"/>
@@ -7289,9 +7289,9 @@
       </file>
       <file name="TfMain.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/TfMain.tsx">
         <metrics statements="3" coveredstatements="3" conditionals="4" coveredconditionals="4" methods="1" coveredmethods="1"/>
-        <line num="18" count="3103" type="stmt"/>
-        <line num="19" count="3103" type="stmt"/>
-        <line num="21" count="3103" type="stmt"/>
+        <line num="18" count="3102" type="stmt"/>
+        <line num="19" count="3102" type="stmt"/>
+        <line num="21" count="3102" type="stmt"/>
       </file>
       <file name="ThumbnailImage.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/ThumbnailImage.tsx">
         <metrics statements="67" coveredstatements="64" conditionals="39" coveredconditionals="35" methods="11" coveredmethods="11"/>
@@ -7553,37 +7553,37 @@
         <line num="23" count="24" type="stmt"/>
         <line num="24" count="24" type="stmt"/>
         <line num="32" count="24" type="stmt"/>
-        <line num="33" count="3069" type="cond" truecount="2" falsecount="0"/>
+        <line num="33" count="3071" type="cond" truecount="2" falsecount="0"/>
         <line num="49" count="24" type="stmt"/>
-        <line num="62" count="1674" type="stmt"/>
-        <line num="63" count="1674" type="cond" truecount="2" falsecount="0"/>
-        <line num="64" count="1674" type="stmt"/>
-        <line num="65" count="1674" type="stmt"/>
-        <line num="66" count="1674" type="stmt"/>
-        <line num="67" count="1674" type="stmt"/>
-        <line num="68" count="1674" type="stmt"/>
-        <line num="69" count="1674" type="stmt"/>
-        <line num="71" count="1674" type="stmt"/>
+        <line num="62" count="1675" type="stmt"/>
+        <line num="63" count="1675" type="cond" truecount="2" falsecount="0"/>
+        <line num="64" count="1675" type="stmt"/>
+        <line num="65" count="1675" type="stmt"/>
+        <line num="66" count="1675" type="stmt"/>
+        <line num="67" count="1675" type="stmt"/>
+        <line num="68" count="1675" type="stmt"/>
+        <line num="69" count="1675" type="stmt"/>
+        <line num="71" count="1675" type="stmt"/>
         <line num="73" count="34" type="cond" truecount="4" falsecount="0"/>
         <line num="74" count="5" type="stmt"/>
         <line num="76" count="29" type="stmt"/>
         <line num="82" count="2" type="stmt"/>
-        <line num="83" count="3148" type="cond" truecount="2" falsecount="0"/>
+        <line num="83" count="3150" type="cond" truecount="2" falsecount="0"/>
         <line num="85" count="116" type="stmt"/>
         <line num="87" count="44" type="stmt"/>
         <line num="89" count="63" type="stmt"/>
-        <line num="91" count="1674" type="stmt"/>
+        <line num="91" count="1675" type="stmt"/>
         <line num="92" count="42" type="stmt"/>
         <line num="93" count="42" type="stmt"/>
-        <line num="96" count="1674" type="stmt"/>
+        <line num="96" count="1675" type="stmt"/>
         <line num="98" count="6" type="cond" truecount="1" falsecount="1"/>
         <line num="99" count="6" type="stmt"/>
         <line num="100" count="6" type="stmt"/>
-        <line num="106" count="1674" type="stmt"/>
+        <line num="106" count="1675" type="stmt"/>
         <line num="108" count="4" type="stmt"/>
         <line num="109" count="4" type="stmt"/>
         <line num="117" count="236" type="cond" truecount="1" falsecount="1"/>
-        <line num="121" count="1674" type="stmt"/>
+        <line num="121" count="1675" type="stmt"/>
         <line num="122" count="8" type="cond" truecount="5" falsecount="0"/>
         <line num="123" count="2" type="stmt"/>
         <line num="125" count="6" type="stmt"/>
@@ -7594,13 +7594,13 @@
         <line num="131" count="1" type="stmt"/>
         <line num="133" count="5" type="stmt"/>
         <line num="136" count="5" type="stmt"/>
-        <line num="139" count="1674" type="stmt"/>
+        <line num="139" count="1675" type="stmt"/>
         <line num="141" count="12" type="stmt"/>
         <line num="142" count="13" type="cond" truecount="1" falsecount="1"/>
-        <line num="147" count="1674" type="stmt"/>
+        <line num="147" count="1675" type="stmt"/>
         <line num="149" count="11" type="stmt"/>
         <line num="150" count="11" type="stmt"/>
-        <line num="155" count="1674" type="stmt"/>
+        <line num="155" count="1675" type="stmt"/>
         <line num="157" count="5" type="stmt"/>
         <line num="158" count="5" type="cond" truecount="4" falsecount="0"/>
         <line num="159" count="1" type="stmt"/>
@@ -7608,27 +7608,27 @@
         <line num="161" count="4" type="cond" truecount="5" falsecount="0"/>
         <line num="162" count="2" type="stmt"/>
         <line num="163" count="2" type="stmt"/>
-        <line num="170" count="1674" type="cond" truecount="6" falsecount="0"/>
-        <line num="172" count="1674" type="stmt"/>
+        <line num="170" count="1675" type="cond" truecount="6" falsecount="0"/>
+        <line num="172" count="1675" type="stmt"/>
         <line num="174" count="1" type="stmt"/>
         <line num="175" count="1" type="stmt"/>
-        <line num="180" count="1674" type="stmt"/>
+        <line num="180" count="1675" type="stmt"/>
         <line num="182" count="2" type="stmt"/>
         <line num="183" count="2" type="stmt"/>
         <line num="189" count="107" type="stmt"/>
-        <line num="193" count="1674" type="stmt"/>
+        <line num="193" count="1675" type="stmt"/>
         <line num="195" count="107" type="stmt"/>
         <line num="196" count="107" type="cond" truecount="2" falsecount="0"/>
         <line num="197" count="6" type="stmt"/>
         <line num="198" count="101" type="cond" truecount="2" falsecount="0"/>
         <line num="199" count="1" type="stmt"/>
-        <line num="205" count="3148" type="stmt"/>
+        <line num="205" count="3150" type="stmt"/>
         <line num="267" count="126" type="stmt"/>
-        <line num="309" count="1674" type="stmt"/>
-        <line num="315" count="1716" type="cond" truecount="2" falsecount="0"/>
-        <line num="332" count="3348" type="cond" truecount="2" falsecount="0"/>
-        <line num="339" count="1602" type="cond" truecount="4" falsecount="0"/>
-        <line num="360" count="1674" type="stmt"/>
+        <line num="309" count="1675" type="stmt"/>
+        <line num="315" count="1717" type="cond" truecount="2" falsecount="0"/>
+        <line num="332" count="3350" type="cond" truecount="2" falsecount="0"/>
+        <line num="339" count="1603" type="cond" truecount="4" falsecount="0"/>
+        <line num="360" count="1675" type="stmt"/>
       </file>
       <file name="index.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/CurrentView/index.tsx">
         <metrics statements="95" coveredstatements="92" conditionals="63" coveredconditionals="60" methods="30" coveredmethods="30"/>
@@ -7638,44 +7638,44 @@
         <line num="36" count="496" type="stmt"/>
         <line num="41" count="0" type="stmt"/>
         <line num="57" count="23" type="stmt"/>
-        <line num="68" count="1458" type="stmt"/>
-        <line num="69" count="1458" type="stmt"/>
-        <line num="70" count="1458" type="stmt"/>
-        <line num="71" count="1458" type="stmt"/>
-        <line num="72" count="1458" type="stmt"/>
-        <line num="73" count="1458" type="stmt"/>
-        <line num="74" count="1458" type="stmt"/>
-        <line num="75" count="1458" type="stmt"/>
-        <line num="76" count="1458" type="stmt"/>
-        <line num="77" count="1458" type="stmt"/>
+        <line num="68" count="1459" type="stmt"/>
+        <line num="69" count="1459" type="stmt"/>
+        <line num="70" count="1459" type="stmt"/>
+        <line num="71" count="1459" type="stmt"/>
+        <line num="72" count="1459" type="stmt"/>
+        <line num="73" count="1459" type="stmt"/>
+        <line num="74" count="1459" type="stmt"/>
+        <line num="75" count="1459" type="stmt"/>
+        <line num="76" count="1459" type="stmt"/>
+        <line num="77" count="1459" type="stmt"/>
         <line num="78" count="248" type="stmt"/>
         <line num="79" count="248" type="cond" truecount="4" falsecount="0"/>
         <line num="83" count="248" type="stmt"/>
-        <line num="84" count="1458" type="stmt"/>
-        <line num="85" count="1458" type="stmt"/>
-        <line num="90" count="1458" type="stmt"/>
-        <line num="91" count="1458" type="stmt"/>
+        <line num="84" count="1459" type="stmt"/>
+        <line num="85" count="1459" type="stmt"/>
+        <line num="90" count="1459" type="stmt"/>
+        <line num="91" count="1459" type="stmt"/>
         <line num="93" count="94" type="cond" truecount="2" falsecount="0"/>
         <line num="94" count="29" type="stmt"/>
         <line num="96" count="65" type="stmt"/>
-        <line num="102" count="1395" type="cond" truecount="2" falsecount="0"/>
+        <line num="102" count="1396" type="cond" truecount="2" falsecount="0"/>
         <line num="103" count="79" type="stmt"/>
-        <line num="115" count="1458" type="stmt"/>
+        <line num="115" count="1459" type="stmt"/>
         <line num="117" count="248" type="stmt"/>
-        <line num="125" count="1458" type="stmt"/>
-        <line num="126" count="1458" type="stmt"/>
-        <line num="128" count="1458" type="stmt"/>
-        <line num="129" count="1458" type="stmt"/>
+        <line num="125" count="1459" type="stmt"/>
+        <line num="126" count="1459" type="stmt"/>
+        <line num="128" count="1459" type="stmt"/>
+        <line num="129" count="1459" type="stmt"/>
         <line num="130" count="265" type="cond" truecount="2" falsecount="0"/>
         <line num="131" count="248" type="stmt"/>
         <line num="132" count="248" type="stmt"/>
-        <line num="136" count="1458" type="stmt"/>
+        <line num="136" count="1459" type="stmt"/>
         <line num="138" count="30" type="stmt"/>
         <line num="139" count="30" type="stmt"/>
-        <line num="144" count="1458" type="stmt"/>
+        <line num="144" count="1459" type="stmt"/>
         <line num="145" count="282" type="stmt"/>
         <line num="146" count="282" type="stmt"/>
-        <line num="152" count="1458" type="stmt"/>
+        <line num="152" count="1459" type="stmt"/>
         <line num="154" count="31" type="stmt"/>
         <line num="155" count="26" type="stmt"/>
         <line num="156" count="31" type="cond" truecount="2" falsecount="0"/>
@@ -7687,20 +7687,20 @@
         <line num="166" count="19" type="stmt"/>
         <line num="167" count="19" type="stmt"/>
         <line num="168" count="19" type="stmt"/>
-        <line num="174" count="1458" type="stmt"/>
+        <line num="174" count="1459" type="stmt"/>
         <line num="176" count="22" type="stmt"/>
         <line num="177" count="29" type="cond" truecount="2" falsecount="0"/>
         <line num="178" count="29" type="stmt"/>
         <line num="185" count="29" type="stmt"/>
         <line num="190" count="113" type="stmt"/>
-        <line num="191" count="1458" type="stmt"/>
-        <line num="192" count="1458" type="stmt"/>
+        <line num="191" count="1459" type="stmt"/>
+        <line num="192" count="1459" type="stmt"/>
         <line num="193" count="1396" type="cond" truecount="4" falsecount="0"/>
         <line num="194" count="1156" type="stmt"/>
         <line num="196" count="240" type="stmt"/>
         <line num="197" count="240" type="cond" truecount="2" falsecount="0"/>
         <line num="198" count="4" type="stmt"/>
-        <line num="206" count="1458" type="stmt"/>
+        <line num="206" count="1459" type="stmt"/>
         <line num="208" count="1" type="stmt"/>
         <line num="209" count="1" type="stmt"/>
         <line num="210" count="1" type="stmt"/>
@@ -7709,16 +7709,16 @@
         <line num="214" count="0" type="stmt"/>
         <line num="221" count="4" type="stmt"/>
         <line num="224" count="3" type="stmt"/>
-        <line num="225" count="1458" type="stmt"/>
+        <line num="225" count="1459" type="stmt"/>
         <line num="227" count="3" type="stmt"/>
         <line num="228" count="3" type="cond" truecount="2" falsecount="0"/>
         <line num="229" count="2" type="stmt"/>
-        <line num="235" count="1458" type="stmt"/>
+        <line num="235" count="1459" type="stmt"/>
         <line num="237" count="4" type="cond" truecount="1" falsecount="1"/>
         <line num="238" count="4" type="stmt"/>
         <line num="247" count="4" type="stmt"/>
-        <line num="252" count="1458" type="stmt"/>
-        <line num="258" count="1458" type="stmt"/>
+        <line num="252" count="1459" type="stmt"/>
+        <line num="258" count="1459" type="stmt"/>
         <line num="260" count="8" type="cond" truecount="2" falsecount="0"/>
         <line num="261" count="1" type="stmt"/>
         <line num="263" count="8" type="stmt"/>
@@ -7726,7 +7726,7 @@
         <line num="268" count="4" type="stmt"/>
         <line num="269" count="4" type="stmt"/>
         <line num="270" count="5" type="stmt"/>
-        <line num="272" count="1458" type="stmt"/>
+        <line num="272" count="1459" type="stmt"/>
       </file>
       <file name="renderTableForTest.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/CurrentView/renderTableForTest.tsx">
         <metrics statements="5" coveredstatements="5" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="2"/>
@@ -7739,38 +7739,38 @@
       <file name="tableSettings.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/CurrentView/tableSettings.ts">
         <metrics statements="27" coveredstatements="27" conditionals="43" coveredconditionals="40" methods="18" coveredmethods="18"/>
         <line num="22" count="33" type="stmt"/>
-        <line num="26" count="1610" type="stmt"/>
+        <line num="26" count="1611" type="stmt"/>
         <line num="32" count="33" type="stmt"/>
         <line num="37" count="41" type="stmt"/>
         <line num="47" count="740" type="cond" truecount="3" falsecount="0"/>
         <line num="49" count="33" type="stmt"/>
         <line num="50" count="444" type="cond" truecount="3" falsecount="0"/>
         <line num="52" count="33" type="stmt"/>
-        <line num="53" count="2724" type="stmt"/>
+        <line num="53" count="2726" type="stmt"/>
         <line num="55" count="33" type="stmt"/>
         <line num="56" count="397" type="cond" truecount="2" falsecount="0"/>
         <line num="57" count="19" type="cond" truecount="1" falsecount="1"/>
         <line num="59" count="378" type="cond" truecount="2" falsecount="0"/>
         <line num="62" count="33" type="stmt"/>
-        <line num="63" count="2602" type="stmt"/>
-        <line num="70" count="1860" type="stmt"/>
+        <line num="63" count="2604" type="stmt"/>
+        <line num="70" count="1862" type="stmt"/>
         <line num="75" count="33" type="stmt"/>
-        <line num="80" count="1494" type="stmt"/>
-        <line num="81" count="1494" type="stmt"/>
-        <line num="82" count="14812" type="stmt"/>
-        <line num="85" count="14202" type="cond" truecount="4" falsecount="0"/>
-        <line num="89" count="14493" type="cond" truecount="2" falsecount="0"/>
-        <line num="90" count="9446" type="stmt"/>
-        <line num="91" count="2610" type="stmt"/>
+        <line num="80" count="1495" type="stmt"/>
+        <line num="81" count="1495" type="stmt"/>
+        <line num="82" count="14821" type="stmt"/>
+        <line num="85" count="14210" type="cond" truecount="4" falsecount="0"/>
+        <line num="89" count="14501" type="cond" truecount="2" falsecount="0"/>
+        <line num="90" count="9454" type="stmt"/>
+        <line num="91" count="2612" type="stmt"/>
         <line num="92" count="22758" type="stmt"/>
-        <line num="93" count="16240" type="stmt"/>
-        <line num="96" count="1494" type="stmt"/>
+        <line num="93" count="16256" type="stmt"/>
+        <line num="96" count="1495" type="stmt"/>
       </file>
       <file name="tableViewAnalytics.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/CurrentView/tableViewAnalytics.ts">
         <metrics statements="12" coveredstatements="12" conditionals="2" coveredconditionals="2" methods="9" coveredmethods="9"/>
         <line num="14" count="31" type="stmt"/>
         <line num="16" count="31" type="stmt"/>
-        <line num="21" count="1962" type="cond" truecount="2" falsecount="0"/>
+        <line num="21" count="1963" type="cond" truecount="2" falsecount="0"/>
         <line num="23" count="31" type="stmt"/>
         <line num="29" count="8" type="stmt"/>
         <line num="31" count="8" type="stmt"/>
@@ -8504,7 +8504,7 @@
       <metrics statements="125" coveredstatements="93" conditionals="66" coveredconditionals="41" methods="50" coveredmethods="31"/>
       <file name="TableCellRenderer.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/table/TableCellRenderer.tsx">
         <metrics statements="1" coveredstatements="1" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
-        <line num="12" count="1711" type="stmt"/>
+        <line num="12" count="1722" type="stmt"/>
       </file>
       <file name="TableRowPopupMenu.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/table/TableRowPopupMenu.tsx">
         <metrics statements="16" coveredstatements="16" conditionals="4" coveredconditionals="4" methods="6" coveredmethods="6"/>
@@ -8550,77 +8550,77 @@
       <file name="TableToolbarActions.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/table/TableToolbarActions.tsx">
         <metrics statements="9" coveredstatements="6" conditionals="2" coveredconditionals="1" methods="3" coveredmethods="1"/>
         <line num="13" count="30" type="stmt"/>
-        <line num="14" count="1334" type="stmt"/>
-        <line num="15" count="1334" type="stmt"/>
-        <line num="16" count="1334" type="stmt"/>
+        <line num="14" count="1333" type="stmt"/>
+        <line num="15" count="1333" type="stmt"/>
+        <line num="16" count="1333" type="stmt"/>
         <line num="18" count="0" type="stmt"/>
         <line num="19" count="0" type="stmt"/>
-        <line num="21" count="1334" type="cond" truecount="1" falsecount="1"/>
-        <line num="22" count="1334" type="stmt"/>
+        <line num="21" count="1333" type="cond" truecount="1" falsecount="1"/>
+        <line num="22" count="1333" type="stmt"/>
         <line num="29" count="0" type="stmt"/>
       </file>
       <file name="index.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/table/index.tsx">
         <metrics statements="61" coveredstatements="45" conditionals="40" coveredconditionals="27" methods="27" coveredmethods="18"/>
-        <line num="14" count="350" type="cond" truecount="2" falsecount="0"/>
-        <line num="15" count="220" type="stmt"/>
+        <line num="14" count="351" type="cond" truecount="2" falsecount="0"/>
+        <line num="15" count="221" type="stmt"/>
         <line num="17" count="130" type="stmt"/>
         <line num="22" count="0" type="stmt"/>
         <line num="25" count="14" type="stmt"/>
-        <line num="27" count="213" type="cond" truecount="2" falsecount="2"/>
+        <line num="27" count="215" type="cond" truecount="2" falsecount="2"/>
         <line num="29" count="34" type="stmt"/>
-        <line num="32" count="36" type="stmt"/>
+        <line num="32" count="37" type="stmt"/>
         <line num="35" count="0" type="stmt"/>
         <line num="42" count="0" type="stmt"/>
-        <line num="49" count="143" type="stmt"/>
-        <line num="52" count="115" type="stmt"/>
-        <line num="53" count="98" type="stmt"/>
-        <line num="61" count="350" type="stmt"/>
-        <line num="63" count="350" type="stmt"/>
+        <line num="49" count="144" type="stmt"/>
+        <line num="52" count="116" type="stmt"/>
+        <line num="53" count="99" type="stmt"/>
+        <line num="61" count="351" type="stmt"/>
+        <line num="63" count="351" type="stmt"/>
         <line num="64" count="50" type="stmt"/>
         <line num="65" count="228" type="cond" truecount="4" falsecount="0"/>
         <line num="66" count="25" type="stmt"/>
         <line num="68" count="203" type="stmt"/>
-        <line num="73" count="350" type="stmt"/>
-        <line num="102" count="350" type="stmt"/>
-        <line num="103" count="350" type="stmt"/>
-        <line num="104" count="350" type="stmt"/>
-        <line num="105" count="350" type="stmt"/>
+        <line num="73" count="351" type="stmt"/>
+        <line num="102" count="351" type="stmt"/>
+        <line num="103" count="351" type="stmt"/>
+        <line num="104" count="351" type="stmt"/>
+        <line num="105" count="351" type="stmt"/>
         <line num="107" count="50" type="cond" truecount="1" falsecount="1"/>
         <line num="111" count="0" type="stmt"/>
-        <line num="115" count="350" type="stmt"/>
+        <line num="115" count="351" type="stmt"/>
         <line num="116" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="117" count="0" type="stmt"/>
         <line num="118" count="0" type="stmt"/>
         <line num="119" count="0" type="stmt"/>
         <line num="121" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="122" count="0" type="stmt"/>
-        <line num="127" count="350" type="stmt"/>
-        <line num="128" count="344" type="stmt"/>
-        <line num="129" count="344" type="cond" truecount="4" falsecount="0"/>
-        <line num="130" count="294" type="stmt"/>
+        <line num="127" count="351" type="stmt"/>
+        <line num="128" count="345" type="stmt"/>
+        <line num="129" count="345" type="cond" truecount="4" falsecount="0"/>
+        <line num="130" count="295" type="stmt"/>
         <line num="132" count="50" type="stmt"/>
         <line num="133" count="50" type="cond" truecount="1" falsecount="1"/>
         <line num="136" count="0" type="stmt"/>
         <line num="140" count="0" type="stmt"/>
         <line num="141" count="0" type="stmt"/>
         <line num="143" count="50" type="stmt"/>
-        <line num="146" count="344" type="stmt"/>
-        <line num="149" count="350" type="stmt"/>
+        <line num="146" count="345" type="stmt"/>
+        <line num="149" count="351" type="stmt"/>
         <line num="153" count="0" type="stmt"/>
-        <line num="172" count="350" type="stmt"/>
-        <line num="173" count="350" type="cond" truecount="2" falsecount="0"/>
-        <line num="174" count="350" type="stmt"/>
-        <line num="175" count="350" type="stmt"/>
-        <line num="177" count="350" type="stmt"/>
+        <line num="172" count="351" type="stmt"/>
+        <line num="173" count="351" type="cond" truecount="2" falsecount="0"/>
+        <line num="174" count="351" type="stmt"/>
+        <line num="175" count="351" type="stmt"/>
+        <line num="177" count="351" type="stmt"/>
         <line num="178" count="152" type="cond" truecount="1" falsecount="1"/>
         <line num="181" count="2727" type="stmt"/>
         <line num="183" count="796" type="stmt"/>
         <line num="185" count="152" type="cond" truecount="1" falsecount="1"/>
         <line num="186" count="0" type="stmt"/>
-        <line num="190" count="350" type="stmt"/>
+        <line num="190" count="351" type="stmt"/>
         <line num="192" count="796" type="stmt"/>
         <line num="195" count="152" type="stmt"/>
-        <line num="198" count="350" type="stmt"/>
+        <line num="198" count="351" type="stmt"/>
         <line num="202" count="0" type="stmt"/>
       </file>
       <file name="mobileTopToolbarSx.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/table/mobileTopToolbarSx.ts">
@@ -8634,19 +8634,19 @@
       <file name="useTableDensity.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/components/common/table/useTableDensity.ts">
         <metrics statements="14" coveredstatements="10" conditionals="6" coveredconditionals="5" methods="5" coveredmethods="3"/>
         <line num="16" count="20" type="stmt"/>
-        <line num="17" count="541" type="stmt"/>
-        <line num="19" count="541" type="stmt"/>
-        <line num="23" count="541" type="stmt"/>
+        <line num="17" count="542" type="stmt"/>
+        <line num="19" count="542" type="stmt"/>
+        <line num="23" count="542" type="stmt"/>
         <line num="25" count="0" type="stmt"/>
-        <line num="30" count="541" type="stmt"/>
+        <line num="30" count="542" type="stmt"/>
         <line num="32" count="67" type="cond" truecount="2" falsecount="0"/>
         <line num="33" count="67" type="cond" truecount="1" falsecount="1"/>
         <line num="34" count="0" type="stmt"/>
-        <line num="38" count="541" type="stmt"/>
+        <line num="38" count="542" type="stmt"/>
         <line num="40" count="0" type="stmt"/>
         <line num="41" count="0" type="stmt"/>
         <line num="47" count="67" type="stmt"/>
-        <line num="54" count="541" type="stmt"/>
+        <line num="54" count="542" type="stmt"/>
       </file>
     </package>
     <package name="src.components.emptyStatePages">
@@ -9136,11 +9136,11 @@
       <file name="useAcceleratorConsole.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useAcceleratorConsole.ts">
         <metrics statements="6" coveredstatements="6" conditionals="2" coveredconditionals="2" methods="1" coveredmethods="1"/>
         <line num="7" count="175" type="stmt"/>
-        <line num="8" count="5002" type="stmt"/>
-        <line num="9" count="5002" type="stmt"/>
-        <line num="10" count="5002" type="stmt"/>
-        <line num="12" count="5002" type="cond" truecount="2" falsecount="0"/>
-        <line num="14" count="5002" type="stmt"/>
+        <line num="8" count="5003" type="stmt"/>
+        <line num="9" count="5003" type="stmt"/>
+        <line num="10" count="5003" type="stmt"/>
+        <line num="12" count="5003" type="cond" truecount="2" falsecount="0"/>
+        <line num="14" count="5003" type="stmt"/>
       </file>
       <file name="useAcceleratorProjects.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useAcceleratorProjects.ts">
         <metrics statements="16" coveredstatements="13" conditionals="6" coveredconditionals="4" methods="5" coveredmethods="5"/>
@@ -9203,9 +9203,9 @@
         <metrics statements="5" coveredstatements="5" conditionals="3" coveredconditionals="2" methods="2" coveredmethods="2"/>
         <line num="6" count="53" type="stmt"/>
         <line num="10" count="53" type="stmt"/>
-        <line num="11" count="3455" type="stmt"/>
+        <line num="11" count="3454" type="stmt"/>
         <line num="14" count="848" type="cond" truecount="2" falsecount="1"/>
-        <line num="18" count="3455" type="stmt"/>
+        <line num="18" count="3454" type="stmt"/>
       </file>
       <file name="useApplicationPortal.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useApplicationPortal.ts">
         <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
@@ -9217,12 +9217,12 @@
       <file name="useBoolean.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useBoolean.ts">
         <metrics statements="7" coveredstatements="7" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="3"/>
         <line num="3" count="14" type="stmt"/>
-        <line num="4" count="2926" type="stmt"/>
-        <line num="6" count="2926" type="stmt"/>
+        <line num="4" count="2925" type="stmt"/>
+        <line num="6" count="2925" type="stmt"/>
         <line num="7" count="14" type="stmt"/>
-        <line num="10" count="2926" type="stmt"/>
+        <line num="10" count="2925" type="stmt"/>
         <line num="11" count="11" type="stmt"/>
-        <line num="14" count="2926" type="stmt"/>
+        <line num="14" count="2925" type="stmt"/>
       </file>
       <file name="useBotanicalCountries.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useBotanicalCountries.ts">
         <metrics statements="8" coveredstatements="8" conditionals="6" coveredconditionals="6" methods="7" coveredmethods="5"/>
@@ -9430,33 +9430,33 @@
       <file name="useOrganizationSpecies.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useOrganizationSpecies.ts">
         <metrics statements="17" coveredstatements="15" conditionals="22" coveredconditionals="17" methods="8" coveredmethods="7"/>
         <line num="25" count="39" type="stmt"/>
-        <line num="26" count="4075" type="stmt"/>
-        <line num="27" count="4075" type="cond" truecount="2" falsecount="0"/>
-        <line num="28" count="4075" type="stmt"/>
-        <line num="29" count="4075" type="cond" truecount="2" falsecount="0"/>
-        <line num="31" count="4075" type="stmt"/>
-        <line num="33" count="4075" type="stmt"/>
+        <line num="26" count="4074" type="stmt"/>
+        <line num="27" count="4074" type="cond" truecount="2" falsecount="0"/>
+        <line num="28" count="4074" type="stmt"/>
+        <line num="29" count="4074" type="cond" truecount="2" falsecount="0"/>
+        <line num="31" count="4074" type="stmt"/>
+        <line num="33" count="4074" type="stmt"/>
         <line num="34" count="642" type="cond" truecount="3" falsecount="1"/>
         <line num="35" count="642" type="stmt"/>
-        <line num="39" count="4075" type="stmt"/>
+        <line num="39" count="4074" type="stmt"/>
         <line num="40" count="0" type="cond" truecount="0" falsecount="4"/>
         <line num="41" count="0" type="stmt"/>
         <line num="45" count="1285" type="cond" truecount="2" falsecount="0"/>
         <line num="48" count="1285" type="stmt"/>
         <line num="54" count="755" type="cond" truecount="4" falsecount="0"/>
-        <line num="58" count="4075" type="stmt"/>
+        <line num="58" count="4074" type="stmt"/>
         <line num="59" count="1854" type="stmt"/>
       </file>
       <file name="usePlantingSite.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/usePlantingSite.ts">
         <metrics statements="8" coveredstatements="8" conditionals="9" coveredconditionals="9" methods="4" coveredmethods="4"/>
         <line num="5" count="22" type="stmt"/>
-        <line num="6" count="1069" type="stmt"/>
+        <line num="6" count="1071" type="stmt"/>
         <line num="9" count="200" type="cond" truecount="3" falsecount="0"/>
         <line num="14" count="488" type="cond" truecount="2" falsecount="0"/>
-        <line num="18" count="1069" type="stmt"/>
+        <line num="18" count="1071" type="stmt"/>
         <line num="19" count="200" type="cond" truecount="4" falsecount="0"/>
         <line num="20" count="162" type="stmt"/>
-        <line num="24" count="1069" type="stmt"/>
+        <line num="24" count="1071" type="stmt"/>
       </file>
       <file name="usePlantingSiteHistory.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/usePlantingSiteHistory.ts">
         <metrics statements="7" coveredstatements="6" conditionals="4" coveredconditionals="3" methods="3" coveredmethods="3"/>
@@ -9483,14 +9483,14 @@
       <file name="usePollPendingSurvivalRates.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/usePollPendingSurvivalRates.ts">
         <metrics statements="12" coveredstatements="12" conditionals="14" coveredconditionals="13" methods="3" coveredmethods="3"/>
         <line num="14" count="5" type="stmt"/>
-        <line num="15" count="200" type="stmt"/>
-        <line num="16" count="200" type="cond" truecount="2" falsecount="0"/>
-        <line num="18" count="200" type="cond" truecount="2" falsecount="0"/>
-        <line num="26" count="200" type="stmt"/>
-        <line num="27" count="200" type="stmt"/>
+        <line num="15" count="199" type="stmt"/>
+        <line num="16" count="199" type="cond" truecount="2" falsecount="0"/>
+        <line num="18" count="199" type="cond" truecount="2" falsecount="0"/>
+        <line num="26" count="199" type="stmt"/>
+        <line num="27" count="199" type="stmt"/>
         <line num="28" count="58" type="cond" truecount="2" falsecount="0"/>
         <line num="29" count="3" type="stmt"/>
-        <line num="33" count="200" type="stmt"/>
+        <line num="33" count="199" type="stmt"/>
         <line num="34" count="63" type="cond" truecount="2" falsecount="0"/>
         <line num="40" count="4" type="stmt"/>
         <line num="41" count="4" type="stmt"/>
@@ -9664,9 +9664,9 @@
         <line num="13" count="177" type="stmt"/>
         <line num="14" count="4828" type="stmt"/>
         <line num="16" count="4828" type="stmt"/>
-        <line num="18" count="176" type="cond" truecount="1" falsecount="1"/>
+        <line num="18" count="175" type="cond" truecount="1" falsecount="1"/>
         <line num="19" count="0" type="stmt"/>
-        <line num="21" count="176" type="stmt"/>
+        <line num="21" count="175" type="stmt"/>
       </file>
       <file name="useTableState.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useTableState.ts">
         <metrics statements="144" coveredstatements="128" conditionals="97" coveredconditionals="91" methods="33" coveredmethods="30"/>
@@ -9821,7 +9821,7 @@
         <line num="26" count="8778" type="stmt"/>
         <line num="27" count="8778" type="stmt"/>
         <line num="29" count="8778" type="stmt"/>
-        <line num="31" count="602" type="stmt"/>
+        <line num="31" count="603" type="stmt"/>
       </file>
       <file name="useTrackModalAbandonment.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useTrackModalAbandonment.ts">
         <metrics statements="35" coveredstatements="35" conditionals="16" coveredconditionals="15" methods="6" coveredmethods="6"/>
@@ -9844,8 +9844,8 @@
         <line num="52" count="289" type="stmt"/>
         <line num="54" count="162" type="stmt"/>
         <line num="55" count="162" type="cond" truecount="2" falsecount="0"/>
-        <line num="56" count="146" type="stmt"/>
-        <line num="58" count="16" type="stmt"/>
+        <line num="56" count="145" type="stmt"/>
+        <line num="58" count="17" type="stmt"/>
         <line num="67" count="3243" type="stmt"/>
         <line num="68" count="473" type="cond" truecount="4" falsecount="0"/>
         <line num="69" count="284" type="stmt"/>
@@ -9937,9 +9937,9 @@
       <file name="useUpdateUserPreferences.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/useUpdateUserPreferences.ts">
         <metrics statements="8" coveredstatements="8" conditionals="2" coveredconditionals="1" methods="2" coveredmethods="2"/>
         <line num="5" count="176" type="stmt"/>
-        <line num="6" count="1041" type="stmt"/>
-        <line num="7" count="1041" type="stmt"/>
-        <line num="9" count="1041" type="stmt"/>
+        <line num="6" count="1042" type="stmt"/>
+        <line num="7" count="1042" type="stmt"/>
+        <line num="9" count="1042" type="stmt"/>
         <line num="11" count="13" type="stmt"/>
         <line num="12" count="13" type="cond" truecount="1" falsecount="1"/>
         <line num="13" count="13" type="stmt"/>
@@ -10051,21 +10051,21 @@
       <file name="useListObservationResults.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/observations/useListObservationResults.ts">
         <metrics statements="7" coveredstatements="7" conditionals="4" coveredconditionals="4" methods="2" coveredmethods="2"/>
         <line num="18" count="19" type="stmt"/>
-        <line num="26" count="260" type="stmt"/>
-        <line num="29" count="260" type="cond" truecount="2" falsecount="0"/>
-        <line num="31" count="260" type="stmt"/>
+        <line num="26" count="262" type="stmt"/>
+        <line num="29" count="262" type="cond" truecount="2" falsecount="0"/>
+        <line num="31" count="262" type="stmt"/>
         <line num="32" count="64" type="cond" truecount="2" falsecount="0"/>
         <line num="33" count="60" type="stmt"/>
-        <line num="40" count="260" type="stmt"/>
+        <line num="40" count="262" type="stmt"/>
       </file>
       <file name="useOneObservationResults.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/observations/useOneObservationResults.ts">
         <metrics statements="6" coveredstatements="6" conditionals="2" coveredconditionals="2" methods="2" coveredmethods="2"/>
         <line num="12" count="19" type="stmt"/>
-        <line num="13" count="1431" type="stmt"/>
-        <line num="15" count="1431" type="stmt"/>
+        <line num="13" count="1428" type="stmt"/>
+        <line num="15" count="1428" type="stmt"/>
         <line num="16" count="226" type="cond" truecount="2" falsecount="0"/>
         <line num="17" count="225" type="stmt"/>
-        <line num="21" count="1431" type="stmt"/>
+        <line num="21" count="1428" type="stmt"/>
       </file>
       <file name="useProjectSiteObservationStats.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/hooks/observations/useProjectSiteObservationStats.ts">
         <metrics statements="11" coveredstatements="11" conditionals="12" coveredconditionals="12" methods="7" coveredmethods="7"/>
@@ -10596,10 +10596,10 @@
       </file>
       <file name="hooks.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/providers/hooks.ts">
         <metrics statements="6" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="6" coveredmethods="6"/>
-        <line num="6" count="36921" type="stmt"/>
-        <line num="8" count="7402" type="stmt"/>
-        <line num="10" count="52586" type="stmt"/>
-        <line num="12" count="15426" type="stmt"/>
+        <line num="6" count="36925" type="stmt"/>
+        <line num="8" count="7405" type="stmt"/>
+        <line num="10" count="52580" type="stmt"/>
+        <line num="12" count="15432" type="stmt"/>
         <line num="14" count="178" type="stmt"/>
         <line num="16" count="178" type="stmt"/>
       </file>
@@ -13121,7 +13121,7 @@
         <line num="20" count="2124" type="stmt"/>
         <line num="28" count="198" type="stmt"/>
         <line num="30" count="198" type="stmt"/>
-        <line num="38" count="20969" type="stmt"/>
+        <line num="38" count="20968" type="stmt"/>
         <line num="39" count="198" type="stmt"/>
       </file>
     </package>
@@ -15131,7 +15131,7 @@
         <line num="28" count="287" type="cond" truecount="2" falsecount="0"/>
         <line num="29" count="287" type="cond" truecount="4" falsecount="0"/>
         <line num="30" count="287" type="cond" truecount="4" falsecount="0"/>
-        <line num="33" count="3" type="stmt"/>
+        <line num="33" count="2" type="stmt"/>
         <line num="37" count="287" type="stmt"/>
         <line num="39" count="1" type="stmt"/>
         <line num="40" count="1" type="cond" truecount="1" falsecount="1"/>
@@ -15158,8 +15158,8 @@
         <line num="77" count="10" type="stmt"/>
         <line num="78" count="10" type="cond" truecount="3" falsecount="1"/>
         <line num="81" count="287" type="stmt"/>
-        <line num="82" count="11" type="cond" truecount="2" falsecount="0"/>
-        <line num="83" count="3" type="stmt"/>
+        <line num="82" count="10" type="cond" truecount="2" falsecount="0"/>
+        <line num="83" count="2" type="stmt"/>
         <line num="87" count="287" type="stmt"/>
       </file>
       <file name="PersonForm.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/AcceleratorRouter/People/PersonForm.tsx">
@@ -16095,15 +16095,15 @@
       <metrics statements="223" coveredstatements="147" conditionals="154" coveredconditionals="95" methods="87" coveredmethods="45"/>
       <file name="Accession2Address.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/AccessionsRouter/properties/Accession2Address.tsx">
         <metrics statements="39" coveredstatements="16" conditionals="34" coveredconditionals="12" methods="11" coveredmethods="3"/>
-        <line num="21" count="119" type="stmt"/>
-        <line num="22" count="119" type="cond" truecount="2" falsecount="0"/>
-        <line num="23" count="119" type="stmt"/>
-        <line num="24" count="119" type="stmt"/>
-        <line num="25" count="119" type="stmt"/>
-        <line num="26" count="119" type="stmt"/>
-        <line num="27" count="119" type="stmt"/>
+        <line num="21" count="118" type="stmt"/>
+        <line num="22" count="118" type="cond" truecount="2" falsecount="0"/>
+        <line num="23" count="118" type="stmt"/>
+        <line num="24" count="118" type="stmt"/>
+        <line num="25" count="118" type="stmt"/>
+        <line num="26" count="118" type="stmt"/>
+        <line num="27" count="118" type="stmt"/>
         <line num="29" count="24" type="cond" truecount="1" falsecount="1"/>
-        <line num="31" count="119" type="stmt"/>
+        <line num="31" count="118" type="stmt"/>
         <line num="32" count="0" type="stmt"/>
         <line num="33" count="0" type="stmt"/>
         <line num="34" count="0" type="cond" truecount="0" falsecount="2"/>
@@ -16111,25 +16111,25 @@
         <line num="37" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="38" count="0" type="stmt"/>
         <line num="40" count="0" type="stmt"/>
-        <line num="44" count="119" type="stmt"/>
+        <line num="44" count="118" type="stmt"/>
         <line num="45" count="0" type="stmt"/>
         <line num="46" count="0" type="stmt"/>
         <line num="47" count="0" type="stmt"/>
         <line num="48" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="49" count="0" type="stmt"/>
         <line num="51" count="0" type="stmt"/>
-        <line num="55" count="119" type="stmt"/>
+        <line num="55" count="118" type="stmt"/>
         <line num="56" count="24" type="cond" truecount="3" falsecount="1"/>
         <line num="57" count="0" type="stmt"/>
         <line num="58" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="59" count="0" type="stmt"/>
-        <line num="64" count="119" type="stmt"/>
+        <line num="64" count="118" type="stmt"/>
         <line num="65" count="0" type="cond" truecount="0" falsecount="5"/>
         <line num="66" count="0" type="stmt"/>
         <line num="71" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="72" count="0" type="stmt"/>
-        <line num="77" count="119" type="cond" truecount="2" falsecount="0"/>
-        <line num="78" count="107" type="stmt"/>
+        <line num="77" count="118" type="cond" truecount="2" falsecount="0"/>
+        <line num="78" count="106" type="stmt"/>
         <line num="81" count="0" type="stmt"/>
         <line num="87" count="12" type="stmt"/>
         <line num="93" count="0" type="stmt"/>
@@ -16137,33 +16137,33 @@
       </file>
       <file name="Accession2GPS.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/AccessionsRouter/properties/Accession2GPS.tsx">
         <metrics statements="35" coveredstatements="17" conditionals="16" coveredconditionals="10" methods="14" coveredmethods="4"/>
-        <line num="22" count="119" type="stmt"/>
-        <line num="23" count="119" type="cond" truecount="2" falsecount="0"/>
-        <line num="24" count="119" type="stmt"/>
-        <line num="26" count="119" type="cond" truecount="1" falsecount="1"/>
-        <line num="27" count="119" type="stmt"/>
+        <line num="22" count="118" type="stmt"/>
+        <line num="23" count="118" type="cond" truecount="2" falsecount="0"/>
+        <line num="24" count="118" type="stmt"/>
+        <line num="26" count="118" type="cond" truecount="1" falsecount="1"/>
+        <line num="27" count="118" type="stmt"/>
         <line num="29" count="0" type="stmt"/>
-        <line num="32" count="119" type="stmt"/>
-        <line num="34" count="119" type="stmt"/>
+        <line num="32" count="118" type="stmt"/>
+        <line num="34" count="118" type="stmt"/>
         <line num="35" count="31" type="stmt"/>
         <line num="37" count="31" type="cond" truecount="2" falsecount="0"/>
         <line num="38" count="17" type="stmt"/>
-        <line num="42" count="119" type="stmt"/>
+        <line num="42" count="118" type="stmt"/>
         <line num="43" count="0" type="stmt"/>
         <line num="44" count="0" type="stmt"/>
         <line num="45" count="0" type="stmt"/>
         <line num="46" count="0" type="stmt"/>
         <line num="47" count="0" type="stmt"/>
-        <line num="51" count="119" type="stmt"/>
+        <line num="51" count="118" type="stmt"/>
         <line num="52" count="0" type="stmt"/>
         <line num="53" count="0" type="stmt"/>
         <line num="54" count="0" type="stmt"/>
         <line num="55" count="0" type="stmt"/>
-        <line num="59" count="119" type="stmt"/>
+        <line num="59" count="118" type="stmt"/>
         <line num="60" count="0" type="stmt"/>
         <line num="61" count="0" type="stmt"/>
-        <line num="65" count="119" type="cond" truecount="2" falsecount="0"/>
-        <line num="66" count="107" type="stmt"/>
+        <line num="65" count="118" type="cond" truecount="2" falsecount="0"/>
+        <line num="66" count="106" type="stmt"/>
         <line num="69" count="0" type="stmt"/>
         <line num="75" count="12" type="stmt"/>
         <line num="77" count="12" type="stmt"/>
@@ -16175,12 +16175,12 @@
       </file>
       <file name="Accession2PlantSiteDetails.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/AccessionsRouter/properties/Accession2PlantSiteDetails.tsx">
         <metrics statements="12" coveredstatements="7" conditionals="14" coveredconditionals="9" methods="6" coveredmethods="1"/>
-        <line num="20" count="119" type="stmt"/>
-        <line num="21" count="119" type="cond" truecount="2" falsecount="0"/>
-        <line num="22" count="119" type="stmt"/>
-        <line num="23" count="119" type="stmt"/>
-        <line num="25" count="119" type="cond" truecount="2" falsecount="0"/>
-        <line num="26" count="107" type="stmt"/>
+        <line num="20" count="118" type="stmt"/>
+        <line num="21" count="118" type="cond" truecount="2" falsecount="0"/>
+        <line num="22" count="118" type="stmt"/>
+        <line num="23" count="118" type="stmt"/>
+        <line num="25" count="118" type="cond" truecount="2" falsecount="0"/>
+        <line num="26" count="106" type="stmt"/>
         <line num="31" count="0" type="stmt"/>
         <line num="40" count="12" type="stmt"/>
         <line num="48" count="0" type="stmt"/>
@@ -16214,14 +16214,14 @@
       </file>
       <file name="CollectionSiteName.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/AccessionsRouter/properties/CollectionSiteName.tsx">
         <metrics statements="9" coveredstatements="8" conditionals="6" coveredconditionals="4" methods="3" coveredmethods="2"/>
-        <line num="21" count="126" type="stmt"/>
-        <line num="22" count="126" type="stmt"/>
-        <line num="24" count="126" type="stmt"/>
-        <line num="25" count="126" type="stmt"/>
+        <line num="21" count="124" type="stmt"/>
+        <line num="22" count="124" type="stmt"/>
+        <line num="24" count="124" type="stmt"/>
+        <line num="25" count="124" type="stmt"/>
         <line num="26" count="17" type="cond" truecount="1" falsecount="1"/>
         <line num="27" count="17" type="stmt"/>
-        <line num="30" count="126" type="stmt"/>
-        <line num="32" count="126" type="cond" truecount="1" falsecount="1"/>
+        <line num="30" count="124" type="stmt"/>
+        <line num="32" count="124" type="cond" truecount="1" falsecount="1"/>
         <line num="37" count="0" type="stmt"/>
       </file>
       <file name="CollectionSource.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/AccessionsRouter/properties/CollectionSource.tsx">
@@ -16238,32 +16238,32 @@
       </file>
       <file name="Collectors2.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/AccessionsRouter/properties/Collectors2.tsx">
         <metrics statements="31" coveredstatements="13" conditionals="10" coveredconditionals="5" methods="14" coveredmethods="3"/>
-        <line num="19" count="128" type="stmt"/>
-        <line num="20" count="128" type="stmt"/>
-        <line num="21" count="128" type="stmt"/>
-        <line num="23" count="128" type="stmt"/>
-        <line num="24" count="128" type="stmt"/>
+        <line num="19" count="129" type="stmt"/>
+        <line num="20" count="129" type="stmt"/>
+        <line num="21" count="129" type="stmt"/>
+        <line num="23" count="129" type="stmt"/>
+        <line num="24" count="129" type="stmt"/>
         <line num="25" count="17" type="cond" truecount="1" falsecount="1"/>
         <line num="26" count="17" type="stmt"/>
-        <line num="29" count="128" type="stmt"/>
+        <line num="29" count="129" type="stmt"/>
         <line num="31" count="0" type="stmt"/>
-        <line num="33" count="128" type="stmt"/>
+        <line num="33" count="129" type="stmt"/>
         <line num="34" count="0" type="stmt"/>
         <line num="35" count="0" type="stmt"/>
-        <line num="39" count="128" type="stmt"/>
+        <line num="39" count="129" type="stmt"/>
         <line num="40" count="0" type="stmt"/>
         <line num="41" count="0" type="stmt"/>
         <line num="42" count="0" type="stmt"/>
         <line num="43" count="0" type="stmt"/>
         <line num="44" count="0" type="stmt"/>
-        <line num="48" count="128" type="stmt"/>
+        <line num="48" count="129" type="stmt"/>
         <line num="49" count="0" type="stmt"/>
         <line num="50" count="0" type="stmt"/>
         <line num="51" count="0" type="stmt"/>
         <line num="52" count="0" type="stmt"/>
         <line num="53" count="0" type="stmt"/>
-        <line num="57" count="128" type="stmt"/>
-        <line num="59" count="128" type="stmt"/>
+        <line num="57" count="129" type="stmt"/>
+        <line num="59" count="129" type="stmt"/>
         <line num="64" count="0" type="stmt"/>
         <line num="75" count="0" type="stmt"/>
         <line num="87" count="0" type="cond" truecount="0" falsecount="2"/>
@@ -16286,31 +16286,31 @@
         <line num="32" count="42" type="stmt"/>
         <line num="34" count="42" type="stmt"/>
         <line num="41" count="42" type="stmt"/>
-        <line num="91" count="257" type="stmt"/>
-        <line num="93" count="257" type="stmt"/>
-        <line num="94" count="257" type="cond" truecount="2" falsecount="0"/>
+        <line num="91" count="256" type="stmt"/>
+        <line num="93" count="256" type="stmt"/>
+        <line num="94" count="256" type="cond" truecount="2" falsecount="0"/>
         <line num="96" count="106" type="stmt"/>
-        <line num="98" count="257" type="stmt"/>
+        <line num="98" count="256" type="stmt"/>
         <line num="99" count="106" type="cond" truecount="1" falsecount="1"/>
         <line num="100" count="106" type="stmt"/>
-        <line num="103" count="257" type="stmt"/>
+        <line num="103" count="256" type="stmt"/>
         <line num="104" count="19" type="stmt"/>
         <line num="105" count="25" type="stmt"/>
         <line num="106" count="106" type="stmt"/>
-        <line num="109" count="257" type="stmt"/>
-        <line num="110" count="257" type="stmt"/>
-        <line num="112" count="257" type="stmt"/>
+        <line num="109" count="256" type="stmt"/>
+        <line num="110" count="256" type="stmt"/>
+        <line num="112" count="256" type="stmt"/>
         <line num="113" count="106" type="stmt"/>
         <line num="114" count="106" type="stmt"/>
         <line num="115" count="19" type="cond" truecount="2" falsecount="0"/>
         <line num="116" count="3" type="stmt"/>
         <line num="119" count="106" type="stmt"/>
-        <line num="122" count="257" type="stmt"/>
+        <line num="122" count="256" type="stmt"/>
         <line num="123" count="6" type="cond" truecount="1" falsecount="1"/>
         <line num="124" count="0" type="stmt"/>
         <line num="127" count="6" type="cond" truecount="1" falsecount="1"/>
         <line num="128" count="6" type="cond" truecount="1" falsecount="1"/>
-        <line num="131" count="257" type="stmt"/>
+        <line num="131" count="256" type="stmt"/>
         <line num="139" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="142" count="8" type="cond" truecount="2" falsecount="0"/>
         <line num="143" count="4" type="stmt"/>
@@ -18419,11 +18419,11 @@
         <line num="69" count="4" type="stmt"/>
         <line num="74" count="4" type="stmt"/>
         <line num="80" count="4" type="stmt"/>
-        <line num="87" count="210" type="stmt"/>
-        <line num="89" count="210" type="stmt"/>
-        <line num="90" count="210" type="stmt"/>
+        <line num="87" count="209" type="stmt"/>
+        <line num="89" count="209" type="stmt"/>
+        <line num="90" count="209" type="stmt"/>
         <line num="91" count="29" type="stmt"/>
-        <line num="93" count="210" type="stmt"/>
+        <line num="93" count="209" type="stmt"/>
         <line num="96" count="4" type="stmt"/>
         <line num="103" count="200" type="stmt"/>
         <line num="116" count="200" type="stmt"/>
@@ -22166,7 +22166,7 @@
         <line num="247" count="0" type="stmt"/>
         <line num="251" count="89" type="stmt"/>
         <line num="298" count="170" type="stmt"/>
-        <line num="301" count="667" type="stmt"/>
+        <line num="301" count="672" type="stmt"/>
       </file>
       <file name="ObservationsEmptyOverlay.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/ObservationsEmptyOverlay.tsx">
         <metrics statements="4" coveredstatements="1" conditionals="10" coveredconditionals="0" methods="1" coveredmethods="0"/>
@@ -22194,7 +22194,7 @@
         <line num="46" count="0" type="stmt"/>
         <line num="50" count="4" type="stmt"/>
         <line num="54" count="4" type="stmt"/>
-        <line num="57" count="33" type="stmt"/>
+        <line num="57" count="34" type="stmt"/>
       </file>
       <file name="biomassCalculationsCsv.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/biomassCalculationsCsv.ts">
         <metrics statements="19" coveredstatements="19" conditionals="4" coveredconditionals="4" methods="12" coveredmethods="12"/>
@@ -22327,14 +22327,14 @@
       <file name="useFilteredObservationResults.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/useFilteredObservationResults.ts">
         <metrics statements="36" coveredstatements="27" conditionals="49" coveredconditionals="30" methods="5" coveredmethods="4"/>
         <line num="25" count="2" type="stmt"/>
-        <line num="31" count="214" type="stmt"/>
-        <line num="32" count="214" type="stmt"/>
-        <line num="33" count="214" type="stmt"/>
-        <line num="34" count="214" type="stmt"/>
-        <line num="35" count="214" type="stmt"/>
-        <line num="36" count="214" type="stmt"/>
-        <line num="38" count="214" type="stmt"/>
-        <line num="45" count="214" type="stmt"/>
+        <line num="31" count="216" type="stmt"/>
+        <line num="32" count="216" type="stmt"/>
+        <line num="33" count="216" type="stmt"/>
+        <line num="34" count="216" type="stmt"/>
+        <line num="35" count="216" type="stmt"/>
+        <line num="36" count="216" type="stmt"/>
+        <line num="38" count="216" type="stmt"/>
+        <line num="45" count="216" type="stmt"/>
         <line num="46" count="159" type="cond" truecount="2" falsecount="0"/>
         <line num="47" count="104" type="stmt"/>
         <line num="50" count="55" type="stmt"/>
@@ -22357,11 +22357,11 @@
         <line num="80" count="21" type="cond" truecount="2" falsecount="0"/>
         <line num="83" count="0" type="stmt"/>
         <line num="85" count="51" type="cond" truecount="1" falsecount="1"/>
-        <line num="98" count="214" type="stmt"/>
+        <line num="98" count="216" type="stmt"/>
         <line num="99" count="158" type="cond" truecount="4" falsecount="0"/>
         <line num="100" count="156" type="stmt"/>
         <line num="102" count="2" type="cond" truecount="2" falsecount="0"/>
-        <line num="105" count="214" type="stmt"/>
+        <line num="105" count="216" type="stmt"/>
       </file>
       <file name="useObservationExports.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/useObservationExports.ts">
         <metrics statements="158" coveredstatements="125" conditionals="89" coveredconditionals="48" methods="35" coveredmethods="28"/>
@@ -22765,19 +22765,19 @@
       <file name="ObservationFilters.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/ListView/ObservationFilters.tsx">
         <metrics statements="14" coveredstatements="13" conditionals="27" coveredconditionals="14" methods="3" coveredmethods="2"/>
         <line num="24" count="1" type="stmt"/>
-        <line num="25" count="19" type="stmt"/>
-        <line num="26" count="19" type="stmt"/>
-        <line num="27" count="19" type="stmt"/>
-        <line num="36" count="19" type="stmt"/>
-        <line num="38" count="19" type="stmt"/>
-        <line num="39" count="19" type="cond" truecount="1" falsecount="1"/>
-        <line num="40" count="19" type="stmt"/>
+        <line num="25" count="20" type="stmt"/>
+        <line num="26" count="20" type="stmt"/>
+        <line num="27" count="20" type="stmt"/>
+        <line num="36" count="20" type="stmt"/>
+        <line num="38" count="20" type="stmt"/>
+        <line num="39" count="20" type="cond" truecount="1" falsecount="1"/>
+        <line num="40" count="20" type="stmt"/>
         <line num="43" count="4" type="stmt"/>
         <line num="75" count="0" type="stmt"/>
-        <line num="90" count="19" type="cond" truecount="2" falsecount="0"/>
-        <line num="96" count="19" type="stmt"/>
-        <line num="98" count="19" type="stmt"/>
-        <line num="102" count="19" type="stmt"/>
+        <line num="90" count="20" type="cond" truecount="2" falsecount="0"/>
+        <line num="96" count="20" type="stmt"/>
+        <line num="98" count="20" type="stmt"/>
+        <line num="102" count="20" type="stmt"/>
       </file>
       <file name="ObservationTimeline.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/ListView/ObservationTimeline.tsx">
         <metrics statements="31" coveredstatements="1" conditionals="32" coveredconditionals="0" methods="7" coveredmethods="0"/>
@@ -23004,20 +23004,20 @@
       <file name="useTimelineObservations.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/ListView/useTimelineObservations.ts">
         <metrics statements="23" coveredstatements="16" conditionals="16" coveredconditionals="7" methods="8" coveredmethods="4"/>
         <line num="15" count="1" type="stmt"/>
-        <line num="16" count="19" type="stmt"/>
-        <line num="17" count="19" type="stmt"/>
-        <line num="18" count="19" type="cond" truecount="1" falsecount="1"/>
-        <line num="20" count="19" type="stmt"/>
-        <line num="22" count="19" type="cond" truecount="2" falsecount="0"/>
+        <line num="16" count="20" type="stmt"/>
+        <line num="17" count="20" type="stmt"/>
+        <line num="18" count="20" type="cond" truecount="1" falsecount="1"/>
+        <line num="20" count="20" type="stmt"/>
+        <line num="22" count="20" type="cond" truecount="2" falsecount="0"/>
         <line num="26" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="33" count="12" type="stmt"/>
-        <line num="37" count="19" type="stmt"/>
+        <line num="37" count="20" type="stmt"/>
         <line num="44" count="1" type="stmt"/>
-        <line num="45" count="19" type="stmt"/>
-        <line num="46" count="19" type="stmt"/>
-        <line num="47" count="19" type="stmt"/>
-        <line num="49" count="19" type="cond" truecount="2" falsecount="0"/>
-        <line num="51" count="19" type="stmt"/>
+        <line num="45" count="20" type="stmt"/>
+        <line num="46" count="20" type="stmt"/>
+        <line num="47" count="20" type="stmt"/>
+        <line num="49" count="20" type="cond" truecount="2" falsecount="0"/>
+        <line num="51" count="20" type="stmt"/>
         <line num="52" count="12" type="cond" truecount="2" falsecount="2"/>
         <line num="53" count="12" type="stmt"/>
         <line num="57" count="0" type="stmt"/>
@@ -24297,17 +24297,17 @@
       <file name="usePlotSettingsAccess.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/PlotSettings/usePlotSettingsAccess.ts">
         <metrics statements="12" coveredstatements="12" conditionals="23" coveredconditionals="23" methods="1" coveredmethods="1"/>
         <line num="9" count="5" type="stmt"/>
-        <line num="10" count="370" type="stmt"/>
-        <line num="12" count="370" type="cond" truecount="5" falsecount="0"/>
-        <line num="15" count="370" type="stmt"/>
-        <line num="16" count="370" type="stmt"/>
-        <line num="17" count="370" type="cond" truecount="2" falsecount="0"/>
-        <line num="18" count="370" type="cond" truecount="2" falsecount="0"/>
-        <line num="19" count="370" type="stmt"/>
-        <line num="20" count="370" type="stmt"/>
-        <line num="21" count="370" type="cond" truecount="5" falsecount="0"/>
-        <line num="23" count="370" type="cond" truecount="4" falsecount="0"/>
-        <line num="28" count="370" type="stmt"/>
+        <line num="10" count="368" type="stmt"/>
+        <line num="12" count="368" type="cond" truecount="5" falsecount="0"/>
+        <line num="15" count="368" type="stmt"/>
+        <line num="16" count="368" type="stmt"/>
+        <line num="17" count="368" type="cond" truecount="2" falsecount="0"/>
+        <line num="18" count="368" type="cond" truecount="2" falsecount="0"/>
+        <line num="19" count="368" type="stmt"/>
+        <line num="20" count="368" type="stmt"/>
+        <line num="21" count="368" type="cond" truecount="5" falsecount="0"/>
+        <line num="23" count="368" type="cond" truecount="4" falsecount="0"/>
+        <line num="28" count="368" type="stmt"/>
       </file>
       <file name="useTrackPlotSettingsSave.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/PlotSettings/useTrackPlotSettingsSave.ts">
         <metrics statements="47" coveredstatements="45" conditionals="26" coveredconditionals="21" methods="22" coveredmethods="22"/>
@@ -24516,42 +24516,42 @@
         <metrics statements="83" coveredstatements="82" conditionals="92" coveredconditionals="79" methods="45" coveredmethods="45"/>
         <line num="19" count="3" type="stmt"/>
         <line num="28" count="3" type="stmt"/>
-        <line num="29" count="676" type="stmt"/>
-        <line num="31" count="676" type="stmt"/>
+        <line num="29" count="679" type="stmt"/>
+        <line num="31" count="679" type="stmt"/>
         <line num="51" count="3" type="stmt"/>
-        <line num="58" count="421" type="stmt"/>
-        <line num="59" count="421" type="stmt"/>
-        <line num="60" count="421" type="stmt"/>
-        <line num="61" count="421" type="stmt"/>
-        <line num="62" count="421" type="stmt"/>
-        <line num="63" count="421" type="stmt"/>
+        <line num="58" count="422" type="stmt"/>
+        <line num="59" count="422" type="stmt"/>
+        <line num="60" count="422" type="stmt"/>
+        <line num="61" count="422" type="stmt"/>
+        <line num="62" count="422" type="stmt"/>
+        <line num="63" count="422" type="stmt"/>
         <line num="70" count="74" type="stmt"/>
         <line num="72" count="9" type="stmt"/>
         <line num="73" count="9" type="stmt"/>
         <line num="74" count="10" type="stmt"/>
         <line num="75" count="2" type="stmt"/>
-        <line num="80" count="421" type="stmt"/>
-        <line num="81" count="421" type="stmt"/>
-        <line num="82" count="421" type="stmt"/>
-        <line num="83" count="421" type="stmt"/>
-        <line num="84" count="421" type="cond" truecount="2" falsecount="0"/>
-        <line num="86" count="865" type="cond" truecount="2" falsecount="0"/>
-        <line num="87" count="586" type="cond" truecount="2" falsecount="0"/>
-        <line num="89" count="421" type="stmt"/>
+        <line num="80" count="422" type="stmt"/>
+        <line num="81" count="422" type="stmt"/>
+        <line num="82" count="422" type="stmt"/>
+        <line num="83" count="422" type="stmt"/>
+        <line num="84" count="422" type="cond" truecount="2" falsecount="0"/>
+        <line num="86" count="867" type="cond" truecount="2" falsecount="0"/>
+        <line num="87" count="588" type="cond" truecount="2" falsecount="0"/>
+        <line num="89" count="422" type="stmt"/>
         <line num="91" count="19" type="stmt"/>
         <line num="92" count="19" type="stmt"/>
         <line num="94" count="29" type="cond" truecount="1" falsecount="1"/>
-        <line num="103" count="638" type="cond" truecount="2" falsecount="0"/>
-        <line num="110" count="421" type="stmt"/>
-        <line num="111" count="865" type="stmt"/>
+        <line num="103" count="639" type="cond" truecount="2" falsecount="0"/>
+        <line num="110" count="422" type="stmt"/>
+        <line num="111" count="867" type="stmt"/>
         <line num="112" count="21" type="stmt"/>
         <line num="113" count="21" type="cond" truecount="4" falsecount="0"/>
         <line num="114" count="10" type="stmt"/>
         <line num="115" count="11" type="cond" truecount="3" falsecount="1"/>
         <line num="116" count="38" type="stmt"/>
         <line num="118" count="0" type="stmt"/>
-        <line num="124" count="421" type="stmt"/>
-        <line num="125" count="402" type="stmt"/>
+        <line num="124" count="422" type="stmt"/>
+        <line num="125" count="403" type="stmt"/>
         <line num="126" count="10" type="stmt"/>
         <line num="127" count="10" type="cond" truecount="2" falsecount="0"/>
         <line num="128" count="4" type="stmt"/>
@@ -24561,13 +24561,13 @@
         <line num="134" count="4" type="stmt"/>
         <line num="136" count="6" type="stmt"/>
         <line num="137" count="42" type="stmt"/>
-        <line num="147" count="804" type="cond" truecount="2" falsecount="0"/>
-        <line num="149" count="2000" type="stmt"/>
-        <line num="156" count="402" type="cond" truecount="2" falsecount="0"/>
+        <line num="147" count="806" type="cond" truecount="2" falsecount="0"/>
+        <line num="149" count="2006" type="stmt"/>
+        <line num="156" count="403" type="cond" truecount="2" falsecount="0"/>
         <line num="157" count="337" type="stmt"/>
-        <line num="161" count="421" type="stmt"/>
+        <line num="161" count="422" type="stmt"/>
         <line num="162" count="61" type="stmt"/>
-        <line num="165" count="421" type="stmt"/>
+        <line num="165" count="422" type="stmt"/>
         <line num="166" count="141" type="cond" truecount="4" falsecount="0"/>
         <line num="167" count="58" type="stmt"/>
         <line num="169" count="107" type="cond" truecount="1" falsecount="1"/>
@@ -24580,23 +24580,23 @@
         <line num="177" count="49" type="cond" truecount="2" falsecount="0"/>
         <line num="178" count="114" type="cond" truecount="1" falsecount="1"/>
         <line num="180" count="83" type="stmt"/>
-        <line num="183" count="421" type="stmt"/>
-        <line num="184" count="165" type="stmt"/>
-        <line num="187" count="421" type="stmt"/>
+        <line num="183" count="422" type="stmt"/>
+        <line num="184" count="166" type="stmt"/>
+        <line num="187" count="422" type="stmt"/>
         <line num="188" count="121" type="stmt"/>
         <line num="189" count="121" type="stmt"/>
         <line num="190" count="82" type="stmt"/>
         <line num="191" count="187" type="stmt"/>
         <line num="194" count="121" type="stmt"/>
-        <line num="197" count="421" type="stmt"/>
-        <line num="199" count="229" type="stmt"/>
-        <line num="201" count="265" type="stmt"/>
-        <line num="202" count="265" type="stmt"/>
-        <line num="212" count="2062" type="stmt"/>
-        <line num="214" count="421" type="stmt"/>
-        <line num="215" count="229" type="stmt"/>
-        <line num="216" count="229" type="cond" truecount="2" falsecount="0"/>
-        <line num="219" count="421" type="stmt"/>
+        <line num="197" count="422" type="stmt"/>
+        <line num="199" count="230" type="stmt"/>
+        <line num="201" count="267" type="stmt"/>
+        <line num="202" count="267" type="stmt"/>
+        <line num="212" count="2069" type="stmt"/>
+        <line num="214" count="422" type="stmt"/>
+        <line num="215" count="230" type="stmt"/>
+        <line num="216" count="230" type="cond" truecount="2" falsecount="0"/>
+        <line num="219" count="422" type="stmt"/>
       </file>
       <file name="Schedule.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/Schedule/Schedule.tsx">
         <metrics statements="24" coveredstatements="24" conditionals="19" coveredconditionals="17" methods="4" coveredmethods="4"/>
@@ -25037,13 +25037,13 @@
       <file name="index.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/SingleView/index.tsx">
         <metrics statements="21" coveredstatements="20" conditionals="12" coveredconditionals="11" methods="4" coveredmethods="4"/>
         <line num="11" count="1" type="stmt"/>
-        <line num="12" count="49" type="stmt"/>
-        <line num="13" count="49" type="stmt"/>
-        <line num="15" count="49" type="stmt"/>
-        <line num="17" count="49" type="stmt"/>
+        <line num="12" count="48" type="stmt"/>
+        <line num="13" count="48" type="stmt"/>
+        <line num="15" count="48" type="stmt"/>
+        <line num="17" count="48" type="stmt"/>
         <line num="21" count="20" type="stmt"/>
-        <line num="23" count="49" type="stmt"/>
-        <line num="24" count="49" type="stmt"/>
+        <line num="23" count="48" type="stmt"/>
+        <line num="24" count="48" type="stmt"/>
         <line num="25" count="26" type="cond" truecount="2" falsecount="0"/>
         <line num="26" count="10" type="stmt"/>
         <line num="28" count="16" type="stmt"/>
@@ -25052,11 +25052,11 @@
         <line num="33" count="10" type="stmt"/>
         <line num="34" count="10" type="stmt"/>
         <line num="35" count="10" type="stmt"/>
-        <line num="41" count="49" type="cond" truecount="4" falsecount="0"/>
+        <line num="41" count="48" type="cond" truecount="4" falsecount="0"/>
         <line num="42" count="20" type="stmt"/>
-        <line num="45" count="29" type="cond" truecount="3" falsecount="1"/>
+        <line num="45" count="28" type="cond" truecount="3" falsecount="1"/>
         <line num="46" count="0" type="stmt"/>
-        <line num="48" count="29" type="stmt"/>
+        <line num="48" count="28" type="stmt"/>
       </file>
       <file name="monitoringSpeciesEvents.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/SingleView/monitoringSpeciesEvents.ts">
         <metrics statements="81" coveredstatements="81" conditionals="53" coveredconditionals="49" methods="29" coveredmethods="29"/>
@@ -26060,16 +26060,16 @@
         <line num="120" count="0" type="stmt"/>
         <line num="123" count="21" type="stmt"/>
         <line num="192" count="1" type="stmt"/>
-        <line num="201" count="57" type="stmt"/>
-        <line num="202" count="57" type="stmt"/>
-        <line num="203" count="57" type="stmt"/>
-        <line num="204" count="57" type="stmt"/>
-        <line num="205" count="57" type="stmt"/>
+        <line num="201" count="56" type="stmt"/>
+        <line num="202" count="56" type="stmt"/>
+        <line num="203" count="56" type="stmt"/>
+        <line num="204" count="56" type="stmt"/>
+        <line num="205" count="56" type="stmt"/>
         <line num="208" count="21" type="cond" truecount="2" falsecount="0"/>
         <line num="211" count="55" type="cond" truecount="5" falsecount="0"/>
-        <line num="219" count="57" type="stmt"/>
-        <line num="220" count="57" type="stmt"/>
-        <line num="223" count="57" type="stmt"/>
+        <line num="219" count="56" type="stmt"/>
+        <line num="220" count="56" type="stmt"/>
+        <line num="223" count="56" type="stmt"/>
         <line num="224" count="21" type="cond" truecount="1" falsecount="1"/>
         <line num="225" count="0" type="stmt"/>
         <line num="227" count="21" type="stmt"/>
@@ -26079,7 +26079,7 @@
         <line num="231" count="9" type="cond" truecount="2" falsecount="0"/>
         <line num="232" count="7" type="stmt"/>
         <line num="233" count="7" type="stmt"/>
-        <line num="238" count="57" type="cond" truecount="2" falsecount="0"/>
+        <line num="238" count="56" type="cond" truecount="2" falsecount="0"/>
         <line num="239" count="19" type="stmt"/>
         <line num="240" count="19" type="stmt"/>
         <line num="241" count="19" type="cond" truecount="3" falsecount="1"/>
@@ -26087,8 +26087,8 @@
         <line num="245" count="11" type="stmt"/>
         <line num="246" count="11" type="stmt"/>
         <line num="247" count="19" type="stmt"/>
-        <line num="260" count="57" type="cond" truecount="2" falsecount="0"/>
-        <line num="261" count="57" type="cond" truecount="4" falsecount="0"/>
+        <line num="260" count="56" type="cond" truecount="2" falsecount="0"/>
+        <line num="261" count="56" type="cond" truecount="4" falsecount="0"/>
       </file>
       <file name="SpeciesSurvivalRateChart.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/SingleView/PlantMonitoring/SpeciesSurvivalRateChart.tsx">
         <metrics statements="14" coveredstatements="8" conditionals="21" coveredconditionals="10" methods="3" coveredmethods="2"/>
@@ -26125,22 +26125,22 @@
       <file name="index.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/SingleView/PlantMonitoring/index.tsx">
         <metrics statements="10" coveredstatements="9" conditionals="6" coveredconditionals="5" methods="2" coveredmethods="2"/>
         <line num="13" count="1" type="stmt"/>
-        <line num="14" count="49" type="stmt"/>
-        <line num="15" count="49" type="stmt"/>
-        <line num="17" count="49" type="stmt"/>
+        <line num="14" count="48" type="stmt"/>
+        <line num="15" count="48" type="stmt"/>
+        <line num="17" count="48" type="stmt"/>
         <line num="21" count="20" type="stmt"/>
-        <line num="23" count="49" type="cond" truecount="4" falsecount="0"/>
+        <line num="23" count="48" type="cond" truecount="4" falsecount="0"/>
         <line num="24" count="10" type="stmt"/>
-        <line num="27" count="39" type="cond" truecount="1" falsecount="1"/>
+        <line num="27" count="38" type="cond" truecount="1" falsecount="1"/>
         <line num="28" count="0" type="stmt"/>
-        <line num="36" count="39" type="stmt"/>
+        <line num="36" count="38" type="stmt"/>
       </file>
       <file name="useObservationSpecies.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/SingleView/PlantMonitoring/useObservationSpecies.ts">
         <metrics statements="12" coveredstatements="11" conditionals="10" coveredconditionals="6" methods="4" coveredmethods="4"/>
         <line num="8" count="2" type="stmt"/>
-        <line num="12" count="154" type="stmt"/>
-        <line num="13" count="154" type="stmt"/>
-        <line num="15" count="154" type="stmt"/>
+        <line num="12" count="153" type="stmt"/>
+        <line num="13" count="153" type="stmt"/>
+        <line num="15" count="153" type="stmt"/>
         <line num="16" count="66" type="stmt"/>
         <line num="17" count="34" type="cond" truecount="1" falsecount="1"/>
         <line num="18" count="54" type="stmt"/>
@@ -26858,55 +26858,55 @@
       <file name="index.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/ObservationsRouterV2/SingleView/PlantMonitoring/Stratum/index.tsx">
         <metrics statements="50" coveredstatements="48" conditionals="63" coveredconditionals="47" methods="16" coveredmethods="13"/>
         <line num="31" count="1" type="stmt"/>
-        <line num="37" count="28" type="stmt"/>
-        <line num="38" count="28" type="cond" truecount="2" falsecount="0"/>
-        <line num="39" count="28" type="cond" truecount="2" falsecount="2"/>
+        <line num="37" count="27" type="stmt"/>
+        <line num="38" count="27" type="cond" truecount="2" falsecount="0"/>
+        <line num="39" count="27" type="cond" truecount="2" falsecount="2"/>
         <line num="40" count="0" type="stmt"/>
-        <line num="43" count="112" type="stmt"/>
-        <line num="44" count="28" type="stmt"/>
-        <line num="45" count="28" type="stmt"/>
-        <line num="59" count="28" type="stmt"/>
+        <line num="43" count="108" type="stmt"/>
+        <line num="44" count="27" type="stmt"/>
+        <line num="45" count="27" type="stmt"/>
+        <line num="59" count="27" type="stmt"/>
         <line num="66" count="1" type="stmt"/>
-        <line num="67" count="52" type="stmt"/>
-        <line num="68" count="52" type="stmt"/>
-        <line num="69" count="52" type="stmt"/>
-        <line num="70" count="52" type="stmt"/>
-        <line num="71" count="52" type="stmt"/>
-        <line num="72" count="52" type="stmt"/>
-        <line num="73" count="52" type="stmt"/>
-        <line num="75" count="52" type="stmt"/>
-        <line num="76" count="52" type="stmt"/>
+        <line num="67" count="51" type="stmt"/>
+        <line num="68" count="51" type="stmt"/>
+        <line num="69" count="51" type="stmt"/>
+        <line num="70" count="51" type="stmt"/>
+        <line num="71" count="51" type="stmt"/>
+        <line num="72" count="51" type="stmt"/>
+        <line num="73" count="51" type="stmt"/>
+        <line num="75" count="51" type="stmt"/>
+        <line num="76" count="51" type="stmt"/>
         <line num="77" count="16" type="stmt"/>
         <line num="79" count="16" type="stmt"/>
         <line num="82" count="18" type="stmt"/>
-        <line num="83" count="52" type="cond" truecount="2" falsecount="0"/>
-        <line num="85" count="52" type="stmt"/>
-        <line num="87" count="52" type="stmt"/>
+        <line num="83" count="51" type="cond" truecount="2" falsecount="0"/>
+        <line num="85" count="51" type="stmt"/>
+        <line num="87" count="51" type="stmt"/>
         <line num="88" count="16" type="cond" truecount="2" falsecount="0"/>
         <line num="89" count="8" type="stmt"/>
-        <line num="93" count="52" type="stmt"/>
+        <line num="93" count="51" type="stmt"/>
         <line num="94" count="32" type="stmt"/>
         <line num="103" count="32" type="cond" truecount="4" falsecount="0"/>
         <line num="104" count="16" type="cond" truecount="1" falsecount="1"/>
         <line num="107" count="16" type="cond" truecount="2" falsecount="0"/>
         <line num="108" count="16" type="stmt"/>
         <line num="114" count="32" type="stmt"/>
-        <line num="117" count="52" type="stmt"/>
-        <line num="123" count="52" type="cond" truecount="2" falsecount="0"/>
-        <line num="124" count="52" type="stmt"/>
+        <line num="117" count="51" type="stmt"/>
+        <line num="123" count="51" type="cond" truecount="2" falsecount="0"/>
+        <line num="124" count="51" type="stmt"/>
         <line num="125" count="24" type="stmt"/>
         <line num="126" count="24" type="stmt"/>
-        <line num="128" count="52" type="stmt"/>
+        <line num="128" count="51" type="stmt"/>
         <line num="130" count="0" type="cond" truecount="2" falsecount="0"/>
         <line num="133" count="16" type="stmt"/>
-        <line num="136" count="52" type="stmt"/>
-        <line num="154" count="50" type="stmt"/>
-        <line num="155" count="52" type="cond" truecount="2" falsecount="0"/>
-        <line num="156" count="52" type="cond" truecount="5" falsecount="0"/>
-        <line num="157" count="28" type="cond" truecount="1" falsecount="1"/>
-        <line num="158" count="28" type="cond" truecount="1" falsecount="1"/>
-        <line num="159" count="28" type="stmt"/>
-        <line num="163" count="52" type="stmt"/>
+        <line num="136" count="51" type="stmt"/>
+        <line num="154" count="47" type="stmt"/>
+        <line num="155" count="51" type="cond" truecount="2" falsecount="0"/>
+        <line num="156" count="51" type="cond" truecount="5" falsecount="0"/>
+        <line num="157" count="27" type="cond" truecount="1" falsecount="1"/>
+        <line num="158" count="27" type="cond" truecount="1" falsecount="1"/>
+        <line num="159" count="27" type="stmt"/>
+        <line num="163" count="51" type="stmt"/>
       </file>
     </package>
     <package name="src.scenes.OptInFeatures">
@@ -27444,13 +27444,13 @@
       </file>
       <file name="TableCellRenderer.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/scenes/PeopleRouter/TableCellRenderer.tsx">
         <metrics statements="7" coveredstatements="7" conditionals="4" coveredconditionals="4" methods="2" coveredmethods="2"/>
-        <line num="10" count="1359" type="stmt"/>
-        <line num="12" count="1359" type="stmt"/>
-        <line num="13" count="257" type="stmt"/>
-        <line num="16" count="257" type="stmt"/>
-        <line num="23" count="1359" type="cond" truecount="4" falsecount="0"/>
-        <line num="24" count="257" type="stmt"/>
-        <line num="29" count="1102" type="stmt"/>
+        <line num="10" count="1370" type="stmt"/>
+        <line num="12" count="1370" type="stmt"/>
+        <line num="13" count="258" type="stmt"/>
+        <line num="16" count="258" type="stmt"/>
+        <line num="23" count="1370" type="cond" truecount="4" falsecount="0"/>
+        <line num="24" count="258" type="stmt"/>
+        <line num="29" count="1112" type="stmt"/>
       </file>
     </package>
     <package name="src.scenes.PlantingPlansRouter">
@@ -33235,7 +33235,7 @@
       <file name="queries.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/test-utils/queries.ts">
         <metrics statements="11" coveredstatements="9" conditionals="4" coveredconditionals="2" methods="2" coveredmethods="2"/>
         <line num="18" count="190" type="stmt"/>
-        <line num="19" count="104" type="stmt"/>
+        <line num="19" count="103" type="stmt"/>
         <line num="20" count="101" type="cond" truecount="1" falsecount="1"/>
         <line num="21" count="0" type="stmt"/>
         <line num="23" count="101" type="stmt"/>
@@ -33603,7 +33603,7 @@
         <line num="11" count="196" type="stmt"/>
         <line num="14" count="196" type="stmt"/>
         <line num="21" count="196" type="stmt"/>
-        <line num="22" count="21784" type="stmt"/>
+        <line num="22" count="21788" type="stmt"/>
         <line num="24" count="196" type="stmt"/>
         <line num="25" count="0" type="stmt"/>
         <line num="26" count="0" type="cond" truecount="0" falsecount="4"/>
@@ -33859,9 +33859,9 @@
       <file name="utils.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/types/utils.ts">
         <metrics statements="4" coveredstatements="4" conditionals="2" coveredconditionals="2" methods="3" coveredmethods="3"/>
         <line num="3" count="198" type="stmt"/>
-        <line num="5" count="7362" type="stmt"/>
+        <line num="5" count="7363" type="stmt"/>
         <line num="7" count="198" type="stmt"/>
-        <line num="8" count="7325" type="cond" truecount="2" falsecount="0"/>
+        <line num="8" count="7326" type="cond" truecount="2" falsecount="0"/>
       </file>
     </package>
     <package name="src.types.documentProducer">
@@ -33976,11 +33976,11 @@
         <line num="344" count="196" type="stmt"/>
         <line num="350" count="196" type="stmt"/>
         <line num="404" count="196" type="stmt"/>
-        <line num="409" count="7323" type="stmt"/>
-        <line num="410" count="7323" type="cond" truecount="1" falsecount="1"/>
+        <line num="409" count="7324" type="stmt"/>
+        <line num="410" count="7324" type="cond" truecount="1" falsecount="1"/>
         <line num="411" count="0" type="stmt"/>
-        <line num="415" count="7323" type="cond" truecount="2" falsecount="0"/>
-        <line num="416" count="20552" type="stmt"/>
+        <line num="415" count="7324" type="cond" truecount="2" falsecount="0"/>
+        <line num="416" count="20556" type="stmt"/>
         <line num="419" count="1646" type="stmt"/>
       </file>
       <file name="activityUtils.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/utils/activityUtils.ts">
@@ -34382,7 +34382,7 @@
         <line num="122" count="15" type="stmt"/>
         <line num="123" count="53" type="cond" truecount="5" falsecount="2"/>
         <line num="137" count="15" type="stmt"/>
-        <line num="138" count="190" type="cond" truecount="3" falsecount="2"/>
+        <line num="138" count="189" type="cond" truecount="3" falsecount="2"/>
         <line num="149" count="15" type="stmt"/>
         <line num="150" count="1103" type="cond" truecount="2" falsecount="0"/>
       </file>
@@ -34410,12 +34410,12 @@
         <line num="43" count="197" type="stmt"/>
         <line num="44" count="0" type="stmt"/>
         <line num="47" count="197" type="stmt"/>
-        <line num="48" count="2680" type="cond" truecount="2" falsecount="0"/>
+        <line num="48" count="2678" type="cond" truecount="2" falsecount="0"/>
         <line num="50" count="197" type="stmt"/>
         <line num="51" count="582" type="cond" truecount="2" falsecount="0"/>
         <line num="54" count="197" type="stmt"/>
         <line num="55" count="1496" type="stmt"/>
-        <line num="58" count="373" type="stmt"/>
+        <line num="58" count="375" type="stmt"/>
         <line num="60" count="197" type="stmt"/>
         <line num="61" count="2472" type="stmt"/>
         <line num="64" count="197" type="stmt"/>
@@ -34479,10 +34479,10 @@
         <line num="18" count="71" type="stmt"/>
         <line num="68" count="71" type="stmt"/>
         <line num="70" count="71" type="stmt"/>
-        <line num="71" count="539" type="cond" truecount="2" falsecount="0"/>
+        <line num="71" count="541" type="cond" truecount="2" falsecount="0"/>
         <line num="72" count="1" type="stmt"/>
-        <line num="74" count="538" type="cond" truecount="1" falsecount="1"/>
-        <line num="75" count="538" type="cond" truecount="2" falsecount="0"/>
+        <line num="74" count="540" type="cond" truecount="1" falsecount="1"/>
+        <line num="75" count="540" type="cond" truecount="2" falsecount="0"/>
         <line num="82" count="71" type="stmt"/>
         <line num="83" count="6" type="cond" truecount="2" falsecount="0"/>
         <line num="84" count="3" type="stmt"/>
@@ -34782,16 +34782,16 @@
       </file>
       <file name="useDebounce.tsx" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/utils/useDebounce.tsx">
         <metrics statements="10" coveredstatements="9" conditionals="4" coveredconditionals="3" methods="4" coveredmethods="4"/>
-        <line num="5" count="7091" type="stmt"/>
-        <line num="6" count="7091" type="stmt"/>
+        <line num="5" count="7089" type="stmt"/>
+        <line num="6" count="7089" type="stmt"/>
         <line num="8" count="806" type="stmt"/>
-        <line num="9" count="221" type="cond" truecount="2" falsecount="0"/>
+        <line num="9" count="235" type="cond" truecount="2" falsecount="0"/>
         <line num="10" count="7" type="stmt"/>
         <line num="11" count="7" type="cond" truecount="1" falsecount="1"/>
         <line num="12" count="0" type="stmt"/>
         <line num="19" count="806" type="stmt"/>
         <line num="20" count="806" type="stmt"/>
-        <line num="23" count="7091" type="stmt"/>
+        <line num="23" count="7089" type="stmt"/>
       </file>
       <file name="useDeviceInfo.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/utils/useDeviceInfo.ts">
         <metrics statements="0" coveredstatements="0" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
@@ -34799,16 +34799,16 @@
       <file name="useEnvironment.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/utils/useEnvironment.ts">
         <metrics statements="11" coveredstatements="8" conditionals="10" coveredconditionals="8" methods="3" coveredmethods="2"/>
         <line num="3" count="179" type="stmt"/>
-        <line num="4" count="7973" type="cond" truecount="2" falsecount="0"/>
+        <line num="4" count="7970" type="cond" truecount="2" falsecount="0"/>
         <line num="7" count="179" type="stmt"/>
         <line num="8" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="9" count="0" type="stmt"/>
         <line num="10" count="0" type="stmt"/>
         <line num="15" count="179" type="stmt"/>
-        <line num="16" count="7973" type="cond" truecount="2" falsecount="0"/>
-        <line num="17" count="7973" type="cond" truecount="2" falsecount="0"/>
-        <line num="18" count="7973" type="cond" truecount="2" falsecount="0"/>
-        <line num="20" count="7973" type="stmt"/>
+        <line num="16" count="7970" type="cond" truecount="2" falsecount="0"/>
+        <line num="17" count="7970" type="cond" truecount="2" falsecount="0"/>
+        <line num="18" count="7970" type="cond" truecount="2" falsecount="0"/>
+        <line num="20" count="7970" type="stmt"/>
       </file>
       <file name="useForm.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/utils/useForm.ts">
         <metrics statements="9" coveredstatements="9" conditionals="0" coveredconditionals="0" methods="5" coveredmethods="5"/>
@@ -34881,9 +34881,9 @@
         <metrics statements="5" coveredstatements="4" conditionals="6" coveredconditionals="3" methods="2" coveredmethods="2"/>
         <line num="9" count="1099" type="stmt"/>
         <line num="11" count="1099" type="stmt"/>
-        <line num="15" count="52" type="cond" truecount="1" falsecount="1"/>
+        <line num="15" count="51" type="cond" truecount="1" falsecount="1"/>
         <line num="16" count="0" type="stmt"/>
-        <line num="26" count="52" type="stmt"/>
+        <line num="26" count="51" type="stmt"/>
       </file>
       <file name="useStickyTabs.ts" path="/var/lib/buildkite-agent/builds/buildkite-x86-8core-ac5db0f8-i-0be58fb01e699c5e4-1/terraformation/terraware-web/src/utils/useStickyTabs.ts">
         <metrics statements="32" coveredstatements="29" conditionals="14" coveredconditionals="10" methods="8" coveredmethods="8"/>
@@ -34924,28 +34924,28 @@
         <metrics statements="37" coveredstatements="33" conditionals="17" coveredconditionals="13" methods="12" coveredmethods="11"/>
         <line num="9" count="51" type="stmt"/>
         <line num="11" count="51" type="stmt"/>
-        <line num="12" count="8612" type="cond" truecount="2" falsecount="0"/>
+        <line num="12" count="8618" type="cond" truecount="2" falsecount="0"/>
         <line num="13" count="1454" type="stmt"/>
-        <line num="15" count="7158" type="stmt"/>
+        <line num="15" count="7164" type="stmt"/>
         <line num="21" count="51" type="stmt"/>
         <line num="26" count="0" type="stmt"/>
         <line num="27" count="0" type="cond" truecount="0" falsecount="2"/>
         <line num="29" count="0" type="stmt"/>
         <line num="38" count="51" type="stmt"/>
-        <line num="39" count="2638" type="cond" truecount="2" falsecount="0"/>
+        <line num="39" count="2641" type="cond" truecount="2" falsecount="0"/>
         <line num="45" count="51" type="stmt"/>
-        <line num="46" count="3274" type="stmt"/>
-        <line num="47" count="3274" type="stmt"/>
-        <line num="48" count="3274" type="stmt"/>
-        <line num="50" count="3274" type="stmt"/>
+        <line num="46" count="3277" type="stmt"/>
+        <line num="47" count="3277" type="stmt"/>
+        <line num="48" count="3277" type="stmt"/>
+        <line num="50" count="3277" type="stmt"/>
         <line num="51" count="493" type="stmt"/>
-        <line num="53" count="2933" type="stmt"/>
-        <line num="54" count="2933" type="cond" truecount="2" falsecount="0"/>
+        <line num="53" count="2936" type="stmt"/>
+        <line num="54" count="2936" type="cond" truecount="2" falsecount="0"/>
         <line num="55" count="508" type="stmt"/>
-        <line num="58" count="2425" type="cond" truecount="2" falsecount="0"/>
-        <line num="59" count="2425" type="cond" truecount="1" falsecount="1"/>
+        <line num="58" count="2428" type="cond" truecount="2" falsecount="0"/>
+        <line num="59" count="2428" type="cond" truecount="1" falsecount="1"/>
         <line num="60" count="0" type="stmt"/>
-        <line num="63" count="2425" type="stmt"/>
+        <line num="63" count="2428" type="stmt"/>
         <line num="73" count="51" type="stmt"/>
         <line num="74" count="389" type="stmt"/>
         <line num="75" count="389" type="stmt"/>

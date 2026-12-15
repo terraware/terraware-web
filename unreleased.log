@@ -1,3 +1,5 @@
+3b3e03b0 Add Yarn editor SDKs for VS Code (#7504)
+f55265c2 Switch to Yarn 4 with Plug'n'Play (#7503)
 b5046208 Keep Assigned Plot Settings read-only for non-editors (#7588)
 666f8467 Add accession time in status feature flag (#7585)
 4d78877c Upgrade web-components to 5.5.8 (#7587)
