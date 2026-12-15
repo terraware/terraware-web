@@ -1,3 +1,7 @@
+a67d05d7 SW-9521 Nursery Withdrawal details batch table causes page-wide horizontal overflow on mobile (#7553)
+a6d6f9f3 SW-9027 aggregateInventoryPlanningRows unit tests (#7554)
+66eb4c9c SW-9028 Planting goal calculations unit tests (#7555)
+2d2af560 SW-9030 Cut-test viability percentage unit tests (#7556)
 ddbc2132 SW-9447 Clarify planting date warnings and save actions (#7523)
 4f5b5d40 Remove unused table dependencies (#7540)
 54605dbf Migrate feature tables to the public EditableTable API (#7539)
