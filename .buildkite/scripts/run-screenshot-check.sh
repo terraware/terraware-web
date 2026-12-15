@@ -7,7 +7,7 @@ set -euo pipefail
 .buildkite/scripts/install-deps.sh --node
 
 echo "--- :yarn: Install dependencies"
-yarn install --frozen-lockfile --prefer-offline
+yarn install --immutable
 
 echo "--- :docker: Clean up any leftover containers from previous runs"
 docker compose --profile prod down --remove-orphans 2>/dev/null || true
@@ -17,15 +17,21 @@ docker ps --format '{{.ID}}' --filter 'publish=5432' | xargs -r docker stop 2>/d
 echo "--- :docker: Download and start backend"
 yarn server:reset
 
-PLAYWRIGHT_VERSION=$(node -e "console.log(require('./node_modules/@playwright/test/package.json').version)")
+PLAYWRIGHT_VERSION=$(yarn node -p "require('@playwright/test/package.json').version")
 PLAYWRIGHT_IMAGE="mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-jammy"
 
 echo "--- :playwright: Pull Playwright Docker image v${PLAYWRIGHT_VERSION}"
 docker pull "$PLAYWRIGHT_IMAGE"
 
+# Plug'n'Play refers to packages by absolute path, so mount the checkout and Yarn's cache at the
+# same paths inside the container and run commands through the project's Yarn release.
+YARN_CACHE=$(yarn config get cacheFolder)
+YARN="node $(yarn config get yarnPath)"
+
 DOCKER_BASE=(
   docker run --rm --ipc=host --network=host
-  -v "$(pwd):/work" -w /work
+  --mount "type=bind,src=$(pwd),dst=$(pwd)" -w "$(pwd)"
+  --mount "type=bind,src=$YARN_CACHE,dst=$YARN_CACHE,readonly"
   -e CI=true
   -e NODE_OPTIONS=--max-old-space-size=16384
   -e PLAYWRIGHT_HTML_OPEN=never
@@ -34,8 +40,8 @@ DOCKER_BASE=(
 )
 
 echo "--- :camera_with_flash: Run screenshot regression tests"
-if "${DOCKER_BASE[@]}" sh -c "node_modules/.bin/wait-on -t 60000 http://localhost:3001 \
-         && node_modules/.bin/playwright test playwright/e2e/suites/screenshots --project=prod \
+if "${DOCKER_BASE[@]}" sh -c "$YARN wait-on -t 60000 http://localhost:3001 \
+         && $YARN playwright test playwright/e2e/suites/screenshots --project=prod \
          --reporter=github,html,json"
 then
     status=0

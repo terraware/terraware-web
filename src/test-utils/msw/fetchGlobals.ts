@@ -1,3 +1,4 @@
+import { URL as NodeURL } from 'node:url';
 import {
   FormData as UndiciFormData,
   Headers as UndiciHeaders,
@@ -13,3 +14,6 @@ globalThis.Headers = UndiciHeaders as unknown as typeof Headers;
 globalThis.Request = UndiciRequest as unknown as typeof Request;
 globalThis.Response = UndiciResponse as unknown as typeof Response;
 globalThis.fetch = undiciFetch as unknown as typeof fetch;
+
+// Yarn PnP's fs only accepts Node's URL, and msw reads its wasm file with `new URL(...)`.
+globalThis.URL = NodeURL as unknown as typeof URL;
