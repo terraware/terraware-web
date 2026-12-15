@@ -108,11 +108,15 @@ describe('InventoryTable empty-row preset view', () => {
     expect(second.setFilters).not.toHaveBeenCalledWith(expect.objectContaining({ showEmptyBatches: ['false'] }));
   });
 
-  it.each(['Batches', 'Nursery', 'Species'] as const)('on %s, no longer shows the separate filter button', (origin) => {
-    renderTable(origin);
+  it.each(['Batches', 'Nursery', 'Species'] as const)(
+    'on %s, no longer shows the separate filter button',
+    async (origin) => {
+      renderTable(origin);
 
-    expect(screen.queryByRole('button', { name: strings.FILTER })).not.toBeInTheDocument();
-  });
+      expect(await screen.findByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) })).toBeVisible();
+      expect(screen.queryByRole('button', { name: strings.FILTER })).not.toBeInTheDocument();
+    }
+  );
 });
 
 describe('InventoryTable By Species nursery column filter', () => {

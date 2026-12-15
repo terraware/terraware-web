@@ -2,7 +2,7 @@ import React from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 
 import { rstest } from '@rstest/core';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { MapLayer } from 'src/components/NewMap/types';
@@ -233,7 +233,9 @@ describe('PlantingSiteView', () => {
     expect(screen.getByRole('menuitem', { name: 'GeoJSON' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Shapefile' })).toBeInTheDocument();
     expect(requests).toHaveLength(0);
-    screen.getByRole('menuitem', { name: 'KML' }).focus();
+    act(() => {
+      screen.getByRole('menuitem', { name: 'KML' }).focus();
+    });
     await user.keyboard('{Enter}');
 
     try {

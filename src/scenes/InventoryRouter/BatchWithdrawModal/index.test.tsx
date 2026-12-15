@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { QueryStatus } from '@reduxjs/toolkit/query';
 import { rs } from '@rstest/core';
 import { getTodaysDateFormatted } from '@terraware/web-components/utils';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
@@ -1216,7 +1216,9 @@ describe('BatchWithdrawModal while the batches refresh behind it', () => {
 
     // A batch changing anywhere else in the app — another screen, another tab — invalidates the
     // list this modal is reading.
-    store.dispatch(baseApi.util.invalidateTags([{ type: QueryTagTypes.NurseryBatches, id: 'LIST' }]));
+    act(() => {
+      store.dispatch(baseApi.util.invalidateTags([{ type: QueryTagTypes.NurseryBatches, id: 'LIST' }]));
+    });
     await waitFor(() => expect(isSearchingBatches(store)).toBe(true));
 
     expect(dialogOnScreen()).toBeInTheDocument();
@@ -1253,7 +1255,9 @@ describe('BatchWithdrawModal while the batches refresh behind it', () => {
 
     await advanceToPhotosWithOneSeedling(user);
 
-    store.dispatch(baseApi.util.invalidateTags([{ type: QueryTagTypes.NurseryBatches, id: 'LIST' }]));
+    act(() => {
+      store.dispatch(baseApi.util.invalidateTags([{ type: QueryTagTypes.NurseryBatches, id: 'LIST' }]));
+    });
     await waitFor(() => expect(isSearchingBatches(store)).toBe(true));
 
     await waitFor(() => expect(withdrawButton()).toBeDisabled());
