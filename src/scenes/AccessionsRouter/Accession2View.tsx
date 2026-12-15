@@ -620,14 +620,14 @@ export default function Accession2View(): JSX.Element {
                 </Box>
               ) : quantityEditable ? (
                 <LinkMUI sx={{ ...linkStyle, fontSize: '14px' }} onClick={() => setOpenQuantityModal(true)}>
-                  <Box display='flex' alignItems='center'>
+                  <Box component='span' display='flex' alignItems='center'>
                     <Icon name='iconAdd' style={addIconEnableStyles} />
                     &nbsp;{strings.ADD}
                   </Box>
                 </LinkMUI>
               ) : (
                 <Typography color={themeObj.palette.TwClrTxtTertiary} sx={{ pointerEvents: 'none', fontSize: '14px' }}>
-                  <Box display='flex' alignItems='center'>
+                  <Box component='span' display='flex' alignItems='center'>
                     <Icon name='iconAdd' style={addIconDisabledStyles} />
                     &nbsp;{strings.ADD}
                   </Box>
@@ -652,14 +652,14 @@ export default function Accession2View(): JSX.Element {
                 `${accession?.viabilityPercent}%`
               ) : viabilityEditable ? (
                 <LinkMUI sx={{ ...linkStyle, fontSize: '14px' }} onClick={() => setOpenViabilityModal(true)}>
-                  <Box display='flex' alignItems='center'>
+                  <Box component='span' display='flex' alignItems='center'>
                     <Icon name='iconAdd' style={addIconEnableStyles} />
                     &nbsp;{strings.ADD}
                   </Box>
                 </LinkMUI>
               ) : (
                 <Typography color={themeObj.palette.TwClrTxtTertiary} sx={{ pointerEvents: 'none', fontSize: '14px' }}>
-                  <Box display='flex' alignItems='center'>
+                  <Box component='span' display='flex' alignItems='center'>
                     <Icon name='iconAdd' style={addIconDisabledStyles} />
                     &nbsp;{strings.ADD}
                   </Box>
