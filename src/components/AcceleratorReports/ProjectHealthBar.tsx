@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo } from 'react';
+import React, { type JSX, useContext, useMemo } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
 
@@ -6,32 +6,33 @@ import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import { useLocalization } from 'src/providers';
 import { ReportIndicatorStatus } from 'src/types/AcceleratorReport';
 
-import ReportExportCheckbox, { reportExportDimmedSx } from './ReportExportCheckbox';
-
-type ProjectHealthIndicator = {
-  status?: ReportIndicatorStatus;
-};
+import ReportExportCheckbox, { ReportExportContext, reportExportDimmedSx } from './ReportExportCheckbox';
+import { getExportProgressIndicators } from './reportExportSelection';
+import { ProgressIndicator, getProgressIndicators } from './utils';
 
 export type ProjectHealthBarContentProps = {
-  indicators: ProjectHealthIndicator[];
+  indicators: ProgressIndicator[];
 };
 
 export const ProjectHealthBarContent = ({ indicators }: ProjectHealthBarContentProps): JSX.Element | null => {
   const theme = useTheme();
   const { strings } = useLocalization();
+  const exportContext = useContext(ReportExportContext);
+  const selection = exportContext?.selection;
+  const selectedIndicators = useMemo(() => getExportProgressIndicators(indicators, selection), [indicators, selection]);
 
   const counts = useMemo(() => {
     const countOf = (status: ReportIndicatorStatus) =>
-      indicators.filter((indicator) => indicator.status === status).length;
+      selectedIndicators.filter((indicator) => indicator.status === status).length;
 
     return {
       achieved: countOf('Achieved'),
-      noStatus: indicators.filter((indicator) => !indicator.status).length,
+      noStatus: selectedIndicators.filter((indicator) => !indicator.status).length,
       offTrack: countOf('Off-Track'),
       onTrack: countOf('On-Track'),
       atRisk: countOf('At Risk'),
     };
-  }, [indicators]);
+  }, [selectedIndicators]);
 
   const barSegments = useMemo(
     () => [
@@ -113,14 +114,7 @@ type ProjectHealthBarProps = {
 const ProjectHealthBar = ({ reportId }: ProjectHealthBarProps): JSX.Element | null => {
   const { report } = useOneAcceleratorReport(reportId);
 
-  const indicators = useMemo(
-    () => [
-      ...(report?.autoCalculatedIndicators ?? []),
-      ...(report?.commonIndicators ?? []),
-      ...(report?.projectIndicators ?? []),
-    ],
-    [report]
-  );
+  const indicators = useMemo(() => getProgressIndicators(report), [report]);
 
   return <ProjectHealthBarContent indicators={indicators} />;
 };
