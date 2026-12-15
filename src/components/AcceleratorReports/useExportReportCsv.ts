@@ -199,7 +199,7 @@ export const getIndicatorCsvColumns = (
   'refId',
   'name',
   'type',
-  ...(hidePartnerFields ? [] : (['category', 'level'] as const)),
+  ...(audience === 'funder' || hidePartnerFields ? [] : (['category', 'level'] as const)),
   'classId',
   'description',
   'unit',
