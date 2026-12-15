@@ -107,6 +107,7 @@ export enum APP_PATHS {
   LEARN_MORE = '/learn-more',
   MY_ACCOUNT = '/myaccount',
   MY_ACCOUNT_EDIT = '/myaccount/edit',
+  MY_ACCOUNT_SECURITY = '/myaccount/security',
   NURSERIES = '/nurseries',
   NURSERIES_EDIT = '/nurseries/:nurseryId/edit',
   NURSERIES_NEW = '/nurseries/new',

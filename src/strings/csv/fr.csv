@@ -441,6 +441,7 @@ COMPLIANCE,Conformité,a255a475
 CONDITIONAL,Conditionnel,605c68a6
 CONFIDENCE_LEVEL,Niveau de confiance,53937a3c
 CONFIRM,Confirmer,fe564422
+CONFIRM_ITS_YOU,Confirmez votre identité,8687c8fa
 CONFIRM_NEW_PASSWORD,Confirmer le nouveau mot de passe,16b609f5
 CONFIRM_WITHDRAWAL,Confirmer le retrait,827db4bd
 CONSERVATION_CATEGORY,Catégorie de la liste rouge de l'UICN,115916f3
@@ -1661,6 +1662,7 @@ PARTIAL_ERRORS_TITLE,Erreurs partielles,3fca63bf
 PARTIALLY_COVERED,Partiellement couverte,0b41aed4
 PARTIALLY_FULFILLED,Partiellement satisfait,14ffc92a
 PASSED_PRESCREEN,Présélection réussie,fef6edd4
+PASSWORD_CHANGE_UNAVAILABLE,La modification de votre mot de passe n'est pas disponible pour ce compte.,b6ef669e
 PASSWORD_CHANGED,Votre mot de passe a été modifié.,55351e52
 PASSWORDS_DO_NOT_MATCH,Les mots de passe ne correspondent pas.,d2d1ed62
 PAST_END_DATE,Après la date de fin,b3c6f181
@@ -2266,6 +2268,7 @@ SEASON_NAME_REQUIRED,Nom de la saison *,809a9261
 SEASON_TO_COPY,Saison à copier,fd2a6498
 SECTION_OWNER_ASSIGNED,Section Propriétaire assigné,2756744b
 SECTIONS_USED,Sections utilisées,4e682124
+SECURITY,Sécurité,ec67a64a
 SEE_ALL_ACCESSIONS,Voir toutes les accessions,2d1b160b
 SEE_ALL_INVENTORY,Voir tout l’inventaire,893f7748
 SEE_DETAILS,Voir les détails,70772c6c
@@ -2377,6 +2380,7 @@ SHOWING_OBSERVATION_ON_MAP,Affichage de {0} sur la carte,3f167717
 SHRUB,Arbuste,af50871c
 SHRUB_SPECIES,Espèces d’arbustes,1bc4f9e9
 SHRUBS,Arbustes,377018f6
+SIGN_IN_AGAIN_TO_MANAGE_SECURITY_SETTINGS,Connectez-vous à nouveau pour gérer vos paramètres de sécurité.,a3b52a0a
 SILVOPASTURE,Sylviculture,9d942e38
 SIMPLE_SITE,Site simple,760ab731
 SINGLE_SPECIES_SURVIVAL_RATE_MESSAGE,"Il n’y a actuellement qu’une seule espèce avec un taux de survie. Lorsque plusieurs espèces auront un taux de survie, celle avec le taux de survie le plus bas sera affichée.",c4ff6454

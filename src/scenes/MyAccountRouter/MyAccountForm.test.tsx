@@ -43,6 +43,8 @@ const mockProfileSaveSideEffects = () => {
 };
 
 const renderForm = (edit: boolean, profile = buildUser({ firstName: 'Ada' })) => {
+  mockGet(ME_URL, { user: profile });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
   let returnedToView = false;
   const result = renderWithProviders(
     <MyAccountForm edit={edit} user={profile} reloadUser={() => undefined} backToView={() => (returnedToView = true)} />
@@ -111,6 +113,8 @@ describe('MyAccountForm email notification settings', () => {
 
   it('reflects the saved settings and disables every switch when not editing', async () => {
     mockEmailSettings(ALL_CATEGORIES);
+    mockGet(ME_URL, { user: buildUser() });
+    mockGet('/api/v1/users/me/preferences', { preferences: {} });
 
     renderWithProviders(<MyAccountPage edit={false} />);
 
