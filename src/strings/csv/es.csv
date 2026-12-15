@@ -180,6 +180,7 @@ ALLOCATE_IN_INVENTORY_PLANNING,Asignar en Planificación de Inventario,3ee8e69c
 ALLOCATED,Asignado,1105670f
 ALLOCATED_FOR_TARGET,Asignado al objetivo,b2860a99
 ALLOCATED_FOR_TARGET_TOOLTIP,Porcentaje del objetivo total de especies que ha sido asignado.,b2c6ce5b
+ALLOCATED_PLANTS_NOT_YET_SCHEDULED_FOR_PLANTING_DATES,Plantas asignadas que aún no se han programado para fechas de plantación.,6b0dc010
 ALREADY_IN_THIS_TABLE,Ya está en esta tabla,33833fb5
 ALREADY_INVITED_PERSON_ERROR,Parece que ya añadió o invitó a esta persona. Por favor ingrese un correo electrónico único o vaya al perfil existente de la persona.,67ec2d39
 ALREADY_WITHDRAWN,Ya retirado,aa003cd7
@@ -1085,7 +1086,6 @@ INVENTORY_IMPORT_COMPLETE,¡Importación de datos del inventario finalizada!,760
 INVENTORY_ONBOARDING_NURSERIES_MSG,Defina los viveros asignados al inventario de plántulas,393e62d3
 INVENTORY_ONBOARDING_SPECIES_MSG,Defina una lista de especies utilizadas en su inventario de plántulas,bafd0703
 INVENTORY_PLANNING,Planificación de inventario,2e1d8c1f
-INVENTORY_PLANNING_ALLOCATED_TOOLTIP,Asigne plantas de esta especie a Temporadas de Plantación. El número se reduce por las plantas programadas para Fechas de Plantación en la temporada.,a8205bdd
 INVENTORY_PLANNING_AVAILABLE_TOOLTIP,Cantidad de plántulas de esta especie que se encuentran en las fases de crecimiento de Aclimatación y Listas para plantar.,94c83729
 INVENTORY_PLANNING_DESCRIPTION,Asigne inventario para los objetivos de especies de la Temporada de Plantación.,0496b829
 INVENTORY_PLANNING_TARGET_TOOLTIP,Cantidad de plantas objetivo de esta especie en la Temporada de Plantación que aún quedan por plantar.,a05fc008
@@ -1360,8 +1360,8 @@ MONTH_12,Diciembre,dc3ea137
 MORE_INFO,Más información,50ec3d8a
 MORE_OPTIONS,Más opciones,40289137
 MORE_THAN_20M_FROM_ASSIGNED_LOCATION,(a más de 20 m de la ubicación asignada),f3b60390
-MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La cantidad supera las {0} plantas asignadas que quedan por programar. Aún puede guardar.,a5ee59e8
 MORE_THAN_X_PLANTS_IN_NURSERIES,"Más de las {0} plantas que actualmente se encuentran en sus viveros. Aun así, puede guardar.",1f2a6330
+MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La cantidad supera las {0} plantas asignadas que quedan por programar. Aún puede guardar.,a5ee59e8
 MORTALITY_RATE_IN_FIELD_REQUIRED,Tasa de mortalidad en el campo (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Tasa de mortalidad (%) *,c7d13833
 MOSS,Musgo,5b67a19f
@@ -1829,6 +1829,7 @@ PLANTS_DASHBOARD,Panel de plantas,65ec62dd
 PLANTS_DASHBOARD_ICON,Icono de Tablero de plantas,576ad8cc
 PLANTS_OF_SPECIES_ALLOCATED_TO_SEASON_FOR_SITE,{0} plantas de {1} asignadas a {2} para {3},88d6a493
 PLANTS_OF_SPECIES_ALLOCATED_TO_SEASON_FOR_SITE_CHANGED,Plantas de {0} asignadas a {1} para {2} cambiaron de {3} a {4}.,99015caf
+PLANTS_OF_THIS_SPECIES_ALLOCATED_TO_THIS_PLANTING_SEASON,Plantas de esta especie asignadas a esta temporada de plantación.,cf59baa9
 PLANTS_PER_HA,Plantas por hectárea,1b8bb685
 PLANTS_PER_HA_LC,plantas/ha,606dca50
 PLANTS_PER_HA_TOOLTIP,"La ""Tendencia de plantas por hectárea"" representa la cantidad de plantas por hectárea registradas en todas las observaciones.",95449181

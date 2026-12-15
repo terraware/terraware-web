@@ -77,7 +77,7 @@ describe('aggregateInventoryPlanningRows', () => {
         available: 100,
         target: 65,
         allocated: 20,
-        availableToSchedule: 5,
+        availableToSchedule: 2,
         seasons: [
           {
             plantingSeasonId: 1,
@@ -103,7 +103,7 @@ describe('aggregateInventoryPlanningRows', () => {
             target: 40,
             allocated: 12,
             scheduled: 15,
-            availableToSchedule: 0,
+            availableToSchedule: -3,
           },
         ],
       },

@@ -1,4 +1,4 @@
-import { getAvailableToSchedule } from 'src/utils/plantingSeasonQuantities';
+import { getSchedulingBalance } from 'src/utils/plantingSeasonQuantities';
 
 import { baseApi as api } from '../baseApi';
 import { QueryTagTypes } from '../tags';
@@ -294,7 +294,7 @@ export const aggregateInventoryPlanningRows = (
         target,
         allocated,
         scheduled,
-        availableToSchedule: getAvailableToSchedule(allocated, scheduled),
+        availableToSchedule: getSchedulingBalance(allocated, scheduled),
       });
     });
   });
