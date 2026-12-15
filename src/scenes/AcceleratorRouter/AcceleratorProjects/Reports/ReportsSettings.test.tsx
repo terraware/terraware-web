@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { rs } from '@rstest/core';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { api as reportsApi } from 'src/queries/generated/acceleratorReports';
@@ -69,14 +69,16 @@ it('shows the common indicators seeded by the first reporting configuration', as
   mockGet(`${indicatorsPath}/common`, {
     indicators: [{ ...metadata, id: 1, name: 'Seeds Collected', active: true, isPublishable: false }],
   });
-  await store.dispatch(
-    reportsApi.endpoints.createAcceleratorReportConfig.initiate({
-      projectId: PROJECT_ID,
-      createAcceleratorReportConfigRequestPayload: {
-        config: { reportingStartDate: '2026-01-01', reportingEndDate: '2026-12-31' },
-      },
-    })
-  );
+  await act(async () => {
+    await store.dispatch(
+      reportsApi.endpoints.createAcceleratorReportConfig.initiate({
+        projectId: PROJECT_ID,
+        createAcceleratorReportConfigRequestPayload: {
+          config: { reportingStartDate: '2026-01-01', reportingEndDate: '2026-12-31' },
+        },
+      })
+    );
+  });
 
   expect(await screen.findByText('Seeds Collected')).toBeVisible();
   expect(screen.getByRole('columnheader', { name: new RegExp(strings.PUBLISH_TO_FUNDER_PORTAL) })).toBeVisible();

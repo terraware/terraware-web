@@ -49,7 +49,7 @@ describe('AccessionsTable range filters restored from storage', () => {
     localStorage.removeItem(columnFiltersKey);
   });
 
-  it('restores a saved collection date range', () => {
+  it('restores a saved collection date range', async () => {
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'collectedTime', value: ['2026-03-01', ''] }]));
 
     renderTable([
@@ -57,7 +57,7 @@ describe('AccessionsTable range filters restored from storage', () => {
       buildRow({ id: '2', accessionNumber: 'ACC-002', collectedTime: '2026-02-25T12:00:00Z' }),
     ]);
 
-    expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+    expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
   });
 
@@ -145,21 +145,21 @@ describe('AccessionsTable status filter', () => {
     localStorage.removeItem(columnFiltersKey);
   });
 
-  it('matches rows by raw status when the displayed status is localized', () => {
+  it('matches rows by raw status when the displayed status is localized', async () => {
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'state', value: ['In Storage'] }]));
 
     renderTable(localizedRows());
 
-    expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+    expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
   });
 
-  it('discards a status filter saved as a localized label instead of hiding every row', () => {
+  it('discards a status filter saved as a localized label instead of hiding every row', async () => {
     localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'state', value: ['Stocké'] }]));
 
     renderTable(localizedRows());
 
-    expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+    expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'ACC-002' })).toBeVisible();
   });
 
@@ -174,10 +174,11 @@ describe('AccessionsTable status filter', () => {
 });
 
 describe('AccessionsTable bulk withdrawal', () => {
-  it('shows no selection for a contributor', () => {
+  it('shows no selection for a contributor', async () => {
     // Contributors cannot edit accessions, so the withdrawal entry point must stay hidden.
     renderTable([buildRow({ id: '1' }), buildRow({ id: '2', accessionNumber: 'ACC-002' })], 'Contributor');
 
+    expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     expect(screen.queryByRole('button', { name: strings.WITHDRAW })).not.toBeInTheDocument();
   });

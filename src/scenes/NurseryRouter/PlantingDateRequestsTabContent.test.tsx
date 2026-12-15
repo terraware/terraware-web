@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { rstest } from '@rstest/core';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
@@ -327,7 +327,9 @@ describe('PlantingDateRequestsTabContent', () => {
       const dialog = await openQuantities(user);
 
       // Focus has to actually be inside the dialog, or the assertion below proves nothing.
-      within(dialog).getByRole('button', { name: strings.WITHDRAW }).focus();
+      act(() => {
+        within(dialog).getByRole('button', { name: strings.WITHDRAW }).focus();
+      });
       expect(viewQuantities).not.toHaveFocus();
 
       await user.keyboard('{Escape}');
