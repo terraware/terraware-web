@@ -51,17 +51,15 @@ const AccessionTimeInStatus = ({ timeInState }: { timeInState: AccessionTimeInSt
     if (!status || typeof status.days !== 'number') {
       return '—';
     }
+    if (status.isLowerBound) {
+      const lowerBoundLabel = status.days === 1 ? strings.AT_LEAST_X_DAY : strings.AT_LEAST_X_DAYS;
+      return strings.formatString(lowerBoundLabel, status.days).toString();
+    }
     if (status.days === 0) {
       return strings.LESS_THAN_ONE_DAY;
     }
 
-    const label = status.isLowerBound
-      ? status.days === 1
-        ? strings.AT_LEAST_X_DAY
-        : strings.AT_LEAST_X_DAYS
-      : status.days === 1
-        ? strings.X_DAY
-        : strings.X_DAYS;
+    const label = status.days === 1 ? strings.X_DAY : strings.X_DAYS;
     return strings.formatString(label, status.days).toString();
   };
 

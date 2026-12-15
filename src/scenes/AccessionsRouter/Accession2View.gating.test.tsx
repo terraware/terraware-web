@@ -73,6 +73,7 @@ describe('Accession2View time in status', () => {
           isAvailable: true,
           awaitingProcessing: { days: 14, inProgress: false, isLowerBound: false, periods: 1 },
           processing: { days: 0, inProgress: false, isLowerBound: false, periods: 1 },
+          drying: { days: 0, inProgress: false, isLowerBound: true, periods: 1 },
           inStorage: { days: 2, inProgress: true, isLowerBound: true, periods: 1 },
         },
       }),
@@ -83,9 +84,10 @@ describe('Accession2View time in status', () => {
     const values = within(await section());
     expect(values.getByText(strings.formatString(strings.X_DAYS, 14).toString())).toBeVisible();
     expect(values.getByText(strings.LESS_THAN_ONE_DAY)).toBeVisible();
+    expect(values.getByText(strings.formatString(strings.AT_LEAST_X_DAYS, 0).toString())).toBeVisible();
     expect(values.getByText(strings.formatString(strings.AT_LEAST_X_DAYS, 2).toString())).toBeVisible();
     expect(values.getByText(strings.IN_PROGRESS)).toBeVisible();
-    expect(values.getAllByText('—')).toHaveLength(2);
+    expect(values.getByText('—')).toBeVisible();
     expect(values.queryByText(strings.USED_UP)).not.toBeInTheDocument();
   });
 
