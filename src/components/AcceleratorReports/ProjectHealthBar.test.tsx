@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import { rs } from '@rstest/core';
 import { screen } from '@testing-library/react';
 
 import { ProjectHealthBarContent } from 'src/components/AcceleratorReports/ProjectHealthBar';
@@ -25,8 +26,8 @@ const ExportPreview = () => {
         availableSections: new Set(['progress', 'projectHealth']),
         selection: { indicatorKeys, sections },
         progressIsPartial: false,
-        onIndicatorChange: () => {},
-        onSectionChange: () => {},
+        onIndicatorChange: rs.fn(),
+        onSectionChange: rs.fn(),
       }}
     >
       {indicators.map((indicator) => {
