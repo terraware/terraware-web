@@ -7,6 +7,7 @@ import { HttpResponse, http } from 'msw/http';
 
 import { MapLayer } from 'src/components/NewMap/types';
 import ToastSnackbar from 'src/components/ToastSnackbar';
+import { APP_PATHS } from 'src/constants';
 import { PlantingSiteHistoryPayload, PlantingSitePayload } from 'src/queries/generated/plantingSites';
 import PlantingSiteView from 'src/scenes/PlantingSitesRouter/view/PlantingSiteView';
 import strings from 'src/strings';
@@ -94,7 +95,10 @@ const renderView = (role: 'Owner' | 'Contributor' = 'Owner') =>
   renderWithProviders(
     <>
       <Routes>
-        <Route path='/planting-sites/:plantingSiteId' element={<PlantingSiteView />} />
+        <Route path={APP_PATHS.PLANTING_SITES_VIEW} element={<PlantingSiteView />} />
+        <Route path={APP_PATHS.PLOT_SETTINGS} element={null} />
+        <Route path={APP_PATHS.PLANTING_SITES_EDIT} element={null} />
+        <Route path={APP_PATHS.PLANTING_SITES} element={null} />
       </Routes>
       <ToastSnackbar />
       <LocationProbe />

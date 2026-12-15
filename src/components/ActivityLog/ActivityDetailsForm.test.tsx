@@ -1,9 +1,12 @@
 import React from 'react';
+import { Route, Routes, useSearchParams } from 'react-router';
 
+import { rstest } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 
 import ActivityDetailsForm from 'src/components/ActivityLog/ActivityDetailsForm';
+import { APP_PATHS } from 'src/constants';
 import strings from 'src/strings';
 import {
   buildOrganization,
@@ -17,6 +20,10 @@ import {
   server,
 } from 'src/test-utils';
 import { ActivityMediaFile } from 'src/types/Activity';
+
+rstest.mock('src/components/NewMap', () => ({
+  default: ({ drawerChildren }: { drawerChildren: React.ReactNode }) => <>{drawerChildren}</>,
+}));
 
 const ACTIVITY_ID = 11;
 const PROJECT_ID = 7;
@@ -79,16 +86,29 @@ const mockObservationOrgSearch = (organizationId?: number) =>
     results: organizationId === undefined ? [] : [{ plantingSite_organization_id: `${organizationId}` }],
   });
 
+const ActivityLog = () => {
+  const [params] = useSearchParams();
+  return <div>Activity log for activity {params.get('activityId')}</div>;
+};
+
 const renderEditForm = (orgIds: number[]) =>
-  renderWithProviders(<ActivityDetailsForm activityId={ACTIVITY_ID} projectId={PROJECT_ID} />, {
-    route: EDIT_ROUTE,
-    path: '/accelerator/activity-log/:projectId/:activityId/edit',
-    currentUser: { user: buildUser({ globalRoles: ['TF Expert'] }) },
-    organization: {
-      selectedOrganization: buildOrganization({ id: orgIds[0], role: 'Contributor' }),
-      organizations: orgIds.map((id) => buildOrganization({ id, role: 'Contributor' })),
-    },
-  });
+  renderWithProviders(
+    <Routes>
+      <Route
+        path={APP_PATHS.ACCELERATOR_ACTIVITY_LOG_EDIT}
+        element={<ActivityDetailsForm activityId={ACTIVITY_ID} projectId={PROJECT_ID} />}
+      />
+      <Route path={APP_PATHS.ACCELERATOR_ACTIVITY_LOG} element={<ActivityLog />} />
+    </Routes>,
+    {
+      route: EDIT_ROUTE,
+      currentUser: { user: buildUser({ globalRoles: ['TF Expert'] }) },
+      organization: {
+        selectedOrganization: buildOrganization({ id: orgIds[0], role: 'Contributor' }),
+        organizations: orgIds.map((id) => buildOrganization({ id, role: 'Contributor' })),
+      },
+    }
+  );
 
 const saveButton = () => screen.queryByRole('button', { name: strings.SAVE });
 
@@ -151,7 +171,8 @@ describe('ActivityDetailsForm', () => {
       // organization can be what withholds the form.
       const { store } = renderEditForm([ROUTE_PROJECT_ORG_ID]);
 
-      await waitFor(() => expect(toastMessage(store)).toBe(strings.EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED));
+      expect(await screen.findByText(`Activity log for activity ${ACTIVITY_ID}`)).toBeVisible();
+      expect(toastMessage(store)).toBe(strings.EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED);
       expect(saveButton()).not.toBeInTheDocument();
     });
 
@@ -173,7 +194,8 @@ describe('ActivityDetailsForm', () => {
 
       const { store } = renderEditForm([ROUTE_PROJECT_ORG_ID]);
 
-      await waitFor(() => expect(toastMessage(store)).toBe(strings.EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED));
+      expect(await screen.findByText(`Activity log for activity ${ACTIVITY_ID}`)).toBeVisible();
+      expect(toastMessage(store)).toBe(strings.EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED);
       expect(saveButton()).not.toBeInTheDocument();
     });
 
@@ -185,7 +207,8 @@ describe('ActivityDetailsForm', () => {
       // rather than fall open on a missing answer.
       const { store } = renderEditForm([OBSERVATION_ORG_ID]);
 
-      await waitFor(() => expect(toastMessage(store)).toBe(strings.EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED));
+      expect(await screen.findByText(`Activity log for activity ${ACTIVITY_ID}`)).toBeVisible();
+      expect(toastMessage(store)).toBe(strings.EDIT_OBSERVATION_ACTIVITY_NOT_ALLOWED);
       expect(saveButton()).not.toBeInTheDocument();
     });
 

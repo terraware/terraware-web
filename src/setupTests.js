@@ -17,6 +17,9 @@ HTMLCanvasElement.prototype.getContext = function (type, ...args) {
   return type === '2d' ? null : getContext.call(this, type, ...args);
 };
 
+// jsdom has no layout to scroll.
+window.scrollTo = () => {};
+
 // jsdom implements no IntersectionObserver. This stub is inert, so a test that needs intersections
 // to fire has to install its own.
 global.IntersectionObserver = class {
