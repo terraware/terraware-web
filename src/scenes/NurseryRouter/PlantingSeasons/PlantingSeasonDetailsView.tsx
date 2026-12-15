@@ -26,7 +26,7 @@ import { useGetPlantingSeasonSpeciesSummaryQuery } from 'src/queries/search/plan
 import strings from 'src/strings';
 import { NurseryWithdrawalPurposes } from 'src/types/Batch';
 import { getMediumDate } from 'src/utils/dateFormatter';
-import { isContributor } from 'src/utils/organization';
+import { isManagerOrHigher } from 'src/utils/organization';
 import useSnackbar from 'src/utils/useSnackbar';
 import useStickyTabs from 'src/utils/useStickyTabs';
 
@@ -105,7 +105,8 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
   };
 
   const isClosed = plantingSeasonData?.season?.status === 'Closed';
-  const canEdit = !isClosed && !isContributor(selectedOrganization);
+  const canManage = isManagerOrHigher(selectedOrganization);
+  const canEdit = !isClosed && canManage;
 
   const optionItems = useMemo<DropdownItem[]>(
     () => [
@@ -587,13 +588,15 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                   withdrawnForPlantingUrl
                 )}
                 {numberColumn(strings.LEFT_TO_PLANT, leftToPlantTotal)}
-                <OptionsMenu
-                  optionItems={optionItems}
-                  onOptionItemClick={onOptionItemClick}
-                  size='small'
-                  priority='ghost'
-                  type='passive'
-                />
+                {canManage && (
+                  <OptionsMenu
+                    optionItems={optionItems}
+                    onOptionItemClick={onOptionItemClick}
+                    size='small'
+                    priority='ghost'
+                    type='passive'
+                  />
+                )}
               </Box>
               {hasSpeciesTargets && (
                 <Link

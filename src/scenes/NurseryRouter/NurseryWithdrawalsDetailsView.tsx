@@ -89,8 +89,6 @@ export default function NurseryWithdrawalsDetailsView({ species }: NurseryWithdr
     borderRadius: '32px',
     backgroundColor: theme.palette.TwClrBg,
     padding: theme.spacing(3),
-    // needed to fit in mobile view
-    minWidth: 'fit-content',
   };
 
   const hasSubstrata = delivery?.plantings?.some((planting) => planting.substratumId) ?? false;

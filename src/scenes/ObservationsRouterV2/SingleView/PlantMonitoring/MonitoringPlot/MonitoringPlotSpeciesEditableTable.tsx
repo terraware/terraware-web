@@ -2,13 +2,7 @@ import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, IconButton, TextField, useTheme } from '@mui/material';
-import {
-  Button,
-  EditableTableColumn,
-  EditableTableColumnV2,
-  EditableTableEditContext,
-  Icon,
-} from '@terraware/web-components';
+import { Button, EditableTableColumn, EditableTableEditContext, Icon } from '@terraware/web-components';
 
 import EditableTable from 'src/components/common/EditableTable';
 import { useGetOneObservationResults } from 'src/hooks/observations';
@@ -27,7 +21,7 @@ import useObservationSpecies from '../useObservationSpecies';
 import ChangeSpeciesConfirmationModal from './ChangeSpeciesConfirmationModal';
 import RemoveSpeciesConfirmationModal from './RemoveSpeciesConfirmationModal';
 
-/** The id material-react-table gives the row it renders for `createRow()`. */
+/** The ID EditableTable assigns to its draft row. */
 const DRAFT_ROW_ID = 'mrt-row-create';
 
 const REMOVE_BUTTON_CLASS = 'monitoringPlotSpeciesRemove';
@@ -35,8 +29,7 @@ const REMOVE_BUTTON_CLASS = 'monitoringPlotSpeciesRemove';
 type CountFieldId = 'totalExisting' | 'totalLive' | 'totalDead';
 
 type SpeciesEditContext = EditableTableEditContext<ObservationSpeciesResults> & { row: { id: string } };
-type SpeciesColumn = EditableTableColumn<ObservationSpeciesResults> &
-  Pick<EditableTableColumnV2<ObservationSpeciesResults>, 'renderDraftCell'>;
+type SpeciesColumn = EditableTableColumn<ObservationSpeciesResults>;
 
 /** A species being added. Counts stay as strings so a half-typed value isn't coerced to 0. */
 type DraftSpecies = {
@@ -495,8 +488,8 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
    * Replaces EditableTable's own row props, keeping its borderless cells, and lifts the row that
    * holds an open species dropdown.
    *
-   * Every body row gets `position: relative; z-index: 0` from material-react-table, which makes it
-   * a stacking context: the dropdown's own z-index is then scoped inside the row, leaving it below
+   * A body row with `position: relative; z-index: 0` creates a stacking context. The dropdown's
+   * z-index is then scoped inside the row, leaving it below
    * the bottom toolbar that carries the Add species actions. Raising the row past the toolbar's
    * z-index of 2 lets the dropdown paint over it.
    */

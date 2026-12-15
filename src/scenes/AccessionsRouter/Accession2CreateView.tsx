@@ -5,12 +5,12 @@ import { Dropdown } from '@terraware/web-components';
 import { getTodaysDateFormatted } from '@terraware/web-components/utils/date';
 import { DateTime } from 'luxon';
 
+import Page from 'src/components/Page';
 import ProjectsDropdown from 'src/components/ProjectsDropdown';
 import PageForm from 'src/components/common/PageForm';
 import SelectPhotos from 'src/components/common/Photos/SelectPhotos';
 import SpeciesSelector from 'src/components/common/SpeciesSelector';
 import Textfield from 'src/components/common/Textfield/Textfield';
-import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS } from 'src/constants';
 import { useProjects } from 'src/hooks/useProjects';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
@@ -242,7 +242,13 @@ export default function CreateAccession(): JSX.Element | null {
   const gridSize = () => (isMobile ? 12 : 6);
 
   return !activeLocale ? null : (
-    <TfMain>
+    <Page
+      title={strings.ADD_AN_ACCESSION}
+      titleComponent='h2'
+      titleContainerStyle={{ paddingX: 3 }}
+      titleStyle={{ paddingLeft: 0 }}
+      contentStyle={{ display: 'contents' }}
+    >
       <PageForm
         busy={isSaving}
         cancelID='cancelCreateAccession'
@@ -251,9 +257,6 @@ export default function CreateAccession(): JSX.Element | null {
         onSave={() => void saveAccession()}
         saveButtonText={strings.SAVE}
       >
-        <Typography variant='h2' sx={{ fontSize: '24px', fontWeight: 600, marginBottom: theme.spacing(2) }}>
-          {strings.ADD_AN_ACCESSION}
-        </Typography>
         <Container
           maxWidth={false}
           sx={{
@@ -365,6 +368,6 @@ export default function CreateAccession(): JSX.Element | null {
           </Box>
         </Container>
       </PageForm>
-    </TfMain>
+    </Page>
   );
 }

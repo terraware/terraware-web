@@ -68,7 +68,7 @@ export default function ReassignmentTabPanelContent({
           </Grid>
         ))}
       </Grid>
-      <Box marginTop={theme.spacing(3)}>
+      <Box marginTop={theme.spacing(3)} sx={{ minWidth: 0, overflowX: 'auto' }}>
         <OutplantReassignmentTable
           species={species}
           plantings={combinedPlantings}

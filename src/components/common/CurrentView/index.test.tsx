@@ -1,9 +1,9 @@
 import React from 'react';
 
 import { rs } from '@rstest/core';
+import { EditableTable, EditableTableColumn } from '@terraware/web-components';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
-import { MRT_ColumnDef, MaterialReactTable, useMaterialReactTable } from 'material-react-table';
 import { HttpResponse, http } from 'msw/http';
 
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
@@ -32,9 +32,9 @@ const TABLE_DEFINITION = TABLES.species;
 const STORAGE_KEY = `${TABLE_DEFINITION.storageKey}-currentView`;
 const SAVED_VIEWS_PATH = '/api/v1/users/me/savedTableViews';
 
-const columns: MRT_ColumnDef<Row>[] = [
-  { accessorKey: 'name', header: 'Name' },
-  { accessorKey: 'status', header: 'Status' },
+const columns: EditableTableColumn<Row>[] = [
+  { id: 'name', accessorKey: 'name', header: 'Name' },
+  { id: 'status', accessorKey: 'status', header: 'Status' },
 ];
 
 const rows: Row[] = [
@@ -53,10 +53,13 @@ const savedView = {
 
 type HarnessProps = { onPresetChange?: (preset: string) => void; presetViews?: ViewOption[] };
 
-const TableWithCurrentView = ({ onPresetChange, presetViews }: HarnessProps = {}) => {
-  const table = useMaterialReactTable({ columns, data: rows });
-  return (
-    <>
+const TableWithCurrentView = ({ onPresetChange, presetViews }: HarnessProps = {}) => (
+  <EditableTable
+    clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
+    columns={columns}
+    data={rows}
+    enableColumnFilters
+    renderTopToolbarCustomActions={({ table }) => (
       <CurrentView
         onPresetChange={onPresetChange}
         organizationId={ORG_ID}
@@ -64,10 +67,9 @@ const TableWithCurrentView = ({ onPresetChange, presetViews }: HarnessProps = {}
         table={table}
         tableDefinition={TABLE_DEFINITION}
       />
-      <MaterialReactTable table={table} />
-    </>
-  );
-};
+    )}
+  />
+);
 
 const PRESET_VIEWS: ViewOption[] = [{ label: 'Active only', value: 'active' }];
 
@@ -102,7 +104,7 @@ const chooseView = async (user: UserEvent, name: string) => {
 
 const toggleNameSort = async (user: UserEvent) => {
   await screen.findByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) });
-  await user.click(within(nameHeader()).getByRole('button', { name: /Sort/ }));
+  await user.click(within(nameHeader()).getByRole('button', { name: 'Name' }));
 };
 
 const expectAllRows = () => {
@@ -142,7 +144,7 @@ describe('CurrentView restoring a saved view after reload', () => {
 
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(currentViewSelect()).toHaveTextContent(strings.DEFAULT);
-    expect(nameHeader()).toHaveAttribute('aria-sort', 'none');
+    expect(nameHeader()).not.toHaveAttribute('aria-sort');
     expect(screen.getByText('Alpha')).toBeInTheDocument();
     expect(screen.getByText('Bravo')).toBeInTheDocument();
     expect(screen.getByText('Charlie')).toBeInTheDocument();
@@ -157,8 +159,8 @@ describe('CurrentView restoring a saved view after reload', () => {
 
     await waitFor(() => expect(nameHeader()).toHaveAttribute('aria-sort', 'descending'));
 
-    await user.click(within(nameHeader()).getByRole('button', { name: /Sorted by Name descending/ }));
-    await waitFor(() => expect(nameHeader()).toHaveAttribute('aria-sort', 'none'));
+    await user.click(within(nameHeader()).getByRole('button', { name: 'Name' }));
+    await waitFor(() => expect(nameHeader()).not.toHaveAttribute('aria-sort'));
 
     const refetchRequests = captureRequests('get', SAVED_VIEWS_PATH, {
       views: [savedView, { ...savedView, id: 43, name: 'Another view' }],
@@ -174,7 +176,7 @@ describe('CurrentView restoring a saved view after reload', () => {
 
     expect(requests).toHaveLength(1);
     expect(refetchRequests).toHaveLength(1);
-    expect(nameHeader()).toHaveAttribute('aria-sort', 'none');
+    expect(nameHeader()).not.toHaveAttribute('aria-sort');
     expect(screen.getByRole('button', { name: strings.SAVE_VIEW_BUTTON })).toBeInTheDocument();
   });
 });
@@ -227,7 +229,7 @@ describe('CurrentView choosing a view', () => {
 
     await chooseView(user, strings.DEFAULT);
 
-    await waitFor(() => expect(nameHeader()).toHaveAttribute('aria-sort', 'none'));
+    await waitFor(() => expect(nameHeader()).not.toHaveAttribute('aria-sort'));
     expectAllRows();
     expect(currentViewSelect()).toHaveTextContent(strings.DEFAULT);
     expect(onPresetChange).toHaveBeenLastCalledWith('default');
@@ -373,7 +375,7 @@ describe('CurrentView deleting a view', () => {
 
     await waitFor(() => expect(deleteRequests).toHaveLength(1));
     await waitFor(() => expect(currentViewSelect()).toHaveTextContent(strings.DEFAULT));
-    expect(nameHeader()).toHaveAttribute('aria-sort', 'none');
+    expect(nameHeader()).not.toHaveAttribute('aria-sort');
     expectAllRows();
     expectUnmodified();
   });
@@ -406,7 +408,7 @@ describe('CurrentView when the saved views fail to load', () => {
 
     await waitFor(() => expect(failedRequests).toHaveLength(1));
     await waitFor(() => expect(currentViewSelect()).toHaveTextContent(PRESET_VIEWS[0].label));
-    expect(nameHeader()).toHaveAttribute('aria-sort', 'none');
+    expect(nameHeader()).not.toHaveAttribute('aria-sort');
 
     const retryRequests = captureRequests('get', SAVED_VIEWS_PATH, { views: [] });
     const listbox = await openViewMenu(user);
@@ -469,7 +471,6 @@ describe('CurrentView analytics', () => {
 
     const { user } = renderWithProviders(<TableWithCurrentView presetViews={PRESET_VIEWS} />);
     await chooseView(user, searchedView.name);
-    await toggleNameSort(user);
     await waitFor(() => expect(nameHeader()).toHaveAttribute('aria-sort', 'ascending'));
     await toggleNameSort(user);
     await waitFor(() => expect(nameHeader()).toHaveAttribute('aria-sort', 'descending'));

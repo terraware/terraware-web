@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Box } from '@mui/material';
-import { EditableTableInstance } from '@terraware/web-components';
-import { MRT_RowData } from 'material-react-table';
+import { EditableTableInstance, EditableTableRowData } from '@terraware/web-components';
 
 import DeleteViewModal from 'src/components/common/DeleteViewModal';
 import SaveViewModal from 'src/components/common/SaveViewModal';
@@ -43,7 +42,7 @@ const loadStoredView = (storageKey: string): StoredView => {
   }
 };
 
-export type CurrentViewProps<TData extends MRT_RowData> = {
+export type CurrentViewProps<TData extends EditableTableRowData> = {
   defaultPreset?: string;
   defaultSettings?: Partial<TableSettings>;
   defaultViewLabel?: string | null;
@@ -55,7 +54,7 @@ export type CurrentViewProps<TData extends MRT_RowData> = {
   tableDefinition: TableDefinition;
 };
 
-const CurrentView = <TData extends MRT_RowData>({
+const CurrentView = <TData extends EditableTableRowData>({
   defaultPreset = DEFAULT_VIEW,
   defaultSettings,
   defaultViewLabel,
@@ -113,11 +112,6 @@ const CurrentView = <TData extends MRT_RowData>({
       ) ?? [],
     [defaultSettings, getBaseViewLabel, savedTableViewsData, table]
   );
-  const isSavedViewAvailable = savedTableViewsData
-    ? savedTableViewsData.views.some((view) => `${view.id}` === savedViewId)
-    : !isSavedTableViewsError;
-  const activeSavedViewId = isSavedViewAvailable ? savedViewId : undefined;
-
   const isConsole = organizationId === undefined;
   const trackingContext = useMemo<TableViewEventContext>(
     () => ({
@@ -193,21 +187,21 @@ const CurrentView = <TData extends MRT_RowData>({
     [handleChange, myViewsCount, savedTableViewsData, trackEvent, trackingContext, userRole]
   );
 
+  const selectedSavedView = savedTableViewsData?.views.find((view) => `${view.id}` === savedViewId);
   const hasAppliedStoredView = useRef(false);
   useEffect(() => {
     if (hasAppliedStoredView.current || !savedTableViewsData) {
       return;
     }
     hasAppliedStoredView.current = true;
-    const storedView = savedTableViewsData.views.find((view) => `${view.id}` === activeSavedViewId);
-    if (storedView) {
+    if (selectedSavedView) {
       applyTableSettings(
         table,
-        storedView.settings as Partial<TableSettings>,
+        selectedSavedView.settings as Partial<TableSettings>,
         getDefaultTableSettings(table, defaultSettings)
       );
     }
-  }, [activeSavedViewId, defaultSettings, savedTableViewsData, table]);
+  }, [defaultSettings, savedTableViewsData, selectedSavedView, table]);
 
   const handleRename = useCallback(
     async (value: string, name: string) => {
@@ -231,11 +225,11 @@ const CurrentView = <TData extends MRT_RowData>({
   const handleDeleted = useCallback(
     (deletedViewId: number) => {
       trackEvent(MIXPANEL_EVENTS.TABLE_VIEW_DELETED, trackingContext);
-      if (`${deletedViewId}` === activeSavedViewId) {
+      if (`${deletedViewId}` === savedViewId) {
         handleChange(DEFAULT_VIEW);
       }
     },
-    [activeSavedViewId, handleChange, trackEvent, trackingContext]
+    [savedViewId, handleChange, trackEvent, trackingContext]
   );
 
   const handleSaved = useCallback(
@@ -255,7 +249,6 @@ const CurrentView = <TData extends MRT_RowData>({
     [defaultSettings, myViewsCount, preset, saveSource, table, trackEvent, trackingContext, userRole]
   );
 
-  const selectedSavedView = savedTableViewsData?.views.find((view) => `${view.id}` === activeSavedViewId);
   const isModified = isTableModified(
     table,
     (selectedSavedView?.settings ?? {}) as Partial<TableSettings>,
@@ -298,7 +291,7 @@ const CurrentView = <TData extends MRT_RowData>({
           onRenameView={handleRename}
           onSave={openSaveViewModalFromMenu}
           presetViews={presetViews}
-          selected={activeSavedViewId ?? preset}
+          selected={selectedSavedView?.id.toString() ?? preset}
           showSave
         />
       </Box>

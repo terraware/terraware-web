@@ -2,7 +2,7 @@ import React from 'react';
 
 import { rstest } from '@rstest/core';
 import { getStrings } from '@terraware/web-components';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 
 import { LocalizationContext } from 'src/providers/contexts';
 import { useLocalization } from 'src/providers/hooks';
@@ -78,8 +78,10 @@ describe('SpeciesListView localization', () => {
     await screen.findByRole('link', { name: 'Acacia koa' });
     expect(screen.getByRole('cell', { name: strings.TREE })).toBeVisible();
 
-    setTestLocale('es');
-    rerender(<LocalizedSpeciesList locale='es' />);
+    act(() => {
+      setTestLocale('es');
+      rerender(<LocalizedSpeciesList locale='es' />);
+    });
 
     expect(screen.getByRole('cell', { name: strings.TREE })).toBeVisible();
     expect(screen.getByRole('cell', { name: strings.ORTHODOX })).toBeVisible();
@@ -164,8 +166,10 @@ describe('SpeciesListView localization', () => {
     await user.keyboard('{Escape}');
 
     for (const locale of ['es', 'fr']) {
-      setTestLocale(locale);
-      rerender(<LocalizedSpeciesList locale={locale} />);
+      act(() => {
+        setTestLocale(locale);
+        rerender(<LocalizedSpeciesList locale={locale} />);
+      });
 
       await waitFor(() => {
         expect(screen.getByRole('link', { name: 'Acacia koa' })).toBeVisible();

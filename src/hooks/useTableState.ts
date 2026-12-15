@@ -1,28 +1,28 @@
 import { Dispatch, SetStateAction, useCallback, useEffect, useState } from 'react';
 
 import {
-  MRT_ColumnFiltersState,
-  MRT_ColumnOrderState,
-  MRT_ColumnPinningState,
-  MRT_DensityState,
-  MRT_PaginationState,
-  MRT_SortingState,
-  MRT_VisibilityState,
-} from 'material-react-table';
+  EditableTableColumnFiltersState,
+  EditableTableColumnOrderState,
+  EditableTableColumnPinning,
+  EditableTableColumnVisibilityState,
+  EditableTableDensity,
+  EditableTablePaginationState,
+  EditableTableSortingState,
+} from '@terraware/web-components';
 
 import { TableSettings } from 'src/components/common/CurrentView/tableSettings';
 import { TableDefinition } from 'src/types/Tables';
 import normalizePersistedColumnFilters from 'src/utils/tableColumnFilters';
 
 type UseTableStateOptions = {
-  defaultColumnOrder?: MRT_ColumnOrderState;
-  defaultColumnPinning?: MRT_ColumnPinningState;
-  defaultColumnVisibility?: MRT_VisibilityState;
-  defaultSorting?: MRT_SortingState;
+  defaultColumnOrder?: EditableTableColumnOrderState;
+  defaultColumnPinning?: EditableTableColumnPinning;
+  defaultColumnVisibility?: EditableTableColumnVisibilityState;
+  defaultSorting?: EditableTableSortingState;
   persistedMultiSelectColumnIds?: string[];
   persistColumnPinning?: boolean;
   persistFilters?: boolean;
-  normalizeColumnFilters?: (filters: MRT_ColumnFiltersState) => MRT_ColumnFiltersState;
+  normalizeColumnFilters?: (filters: EditableTableColumnFiltersState) => EditableTableColumnFiltersState;
   persistGlobalFilter?: boolean;
   persistSorting?: boolean;
   persistPageIndex?: {
@@ -32,9 +32,9 @@ type UseTableStateOptions = {
 };
 
 const mergeColumnOrder = (
-  saved: MRT_ColumnOrderState,
-  defaultColumnOrder: MRT_ColumnOrderState
-): MRT_ColumnOrderState => {
+  saved: EditableTableColumnOrderState,
+  defaultColumnOrder: EditableTableColumnOrderState
+): EditableTableColumnOrderState => {
   const merged = [...saved];
 
   defaultColumnOrder.forEach((id, index) => {
@@ -81,36 +81,36 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
 
   const persistedMultiSelectIds = new Set(persistedMultiSelectColumnIds);
 
-  const [columnOrder, setColumnOrder] = useState<MRT_ColumnOrderState>(() => {
+  const [columnOrder, setColumnOrder] = useState<EditableTableColumnOrderState>(() => {
     try {
       const saved = localStorage.getItem(`${storageKey}-columnOrder`);
       return saved
-        ? mergeColumnOrder(JSON.parse(saved) as MRT_ColumnOrderState, defaultColumnOrder)
+        ? mergeColumnOrder(JSON.parse(saved) as EditableTableColumnOrderState, defaultColumnOrder)
         : defaultColumnOrder;
     } catch {
       return defaultColumnOrder;
     }
   });
 
-  const [columnVisibility, setColumnVisibility] = useState<MRT_VisibilityState>(() => {
+  const [columnVisibility, setColumnVisibility] = useState<EditableTableColumnVisibilityState>(() => {
     try {
       const saved = localStorage.getItem(`${storageKey}-columnVisibility`);
       if (!saved) {
         return defaultColumnVisibility;
       }
-      return { ...defaultColumnVisibility, ...(JSON.parse(saved) as MRT_VisibilityState) };
+      return { ...defaultColumnVisibility, ...(JSON.parse(saved) as EditableTableColumnVisibilityState) };
     } catch {
       return defaultColumnVisibility;
     }
   });
 
-  const [columnPinning, setColumnPinning] = useState<MRT_ColumnPinningState>(() => {
+  const [columnPinning, setColumnPinning] = useState<EditableTableColumnPinning>(() => {
     if (!persistColumnPinning) {
       return defaultColumnPinning;
     }
     try {
       const saved = localStorage.getItem(`${storageKey}-columnPinning`);
-      return saved ? (JSON.parse(saved) as MRT_ColumnPinningState) : defaultColumnPinning;
+      return saved ? (JSON.parse(saved) as EditableTableColumnPinning) : defaultColumnPinning;
     } catch {
       return defaultColumnPinning;
     }
@@ -127,15 +127,15 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     }
   });
 
-  const [density, setDensity] = useState<MRT_DensityState>(() => {
+  const [density, setDensity] = useState<EditableTableDensity>(() => {
     try {
-      return (localStorage.getItem(`${storageKey}-density`) as MRT_DensityState) || 'comfortable';
+      return (localStorage.getItem(`${storageKey}-density`) as EditableTableDensity) || 'comfortable';
     } catch {
       return 'comfortable';
     }
   });
 
-  const [columnFilters, setColumnFiltersState] = useState<MRT_ColumnFiltersState>(() => {
+  const [columnFilters, setColumnFiltersState] = useState<EditableTableColumnFiltersState>(() => {
     if (!persistFilters) {
       return [];
     }
@@ -145,7 +145,7 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
         return [];
       }
       const filters = normalizePersistedColumnFilters(
-        JSON.parse(saved) as MRT_ColumnFiltersState,
+        JSON.parse(saved) as EditableTableColumnFiltersState,
         persistedMultiSelectIds
       );
       return normalizeColumnFilters ? normalizeColumnFilters(filters) : filters;
@@ -154,7 +154,7 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     }
   });
 
-  const setColumnFilters = useCallback<Dispatch<SetStateAction<MRT_ColumnFiltersState>>>(
+  const setColumnFilters = useCallback<Dispatch<SetStateAction<EditableTableColumnFiltersState>>>(
     (updater) => {
       setColumnFiltersState((previous) => {
         const next = typeof updater === 'function' ? updater(previous) : updater;
@@ -171,7 +171,7 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     try {
       const saved = localStorage.getItem(`${storageKey}_columnFilters`);
       if (saved) {
-        const parsed = JSON.parse(saved) as MRT_ColumnFiltersState;
+        const parsed = JSON.parse(saved) as EditableTableColumnFiltersState;
         return Array.isArray(parsed) && parsed.length > 0;
       }
     } catch {
@@ -182,7 +182,7 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
 
   const [showGlobalFilter, setShowGlobalFilter] = useState(() => !!globalFilter);
 
-  const [pagination, setPagination] = useState<MRT_PaginationState>(() => {
+  const [pagination, setPagination] = useState<EditableTablePaginationState>(() => {
     try {
       const savedPageSize = localStorage.getItem(`${storageKey}-pageSize`);
       const parsedSize = savedPageSize ? Number(savedPageSize) : null;
@@ -205,7 +205,7 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
 
   const isLoadingPage = persistPageIndex?.isLoading ?? false;
   useEffect(() => {
-    if (isLoadingPage) {
+    if (!pageIndexStorageKey || isLoadingPage) {
       return;
     }
     // TanStack queues page resets when it computes a row model. Keep restoration active until
@@ -232,7 +232,9 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     }
   }, [pageIndexStorageKey, pagination.pageIndex, isLoadingPage]);
 
-  const onPaginationChange = (updater: MRT_PaginationState | ((prev: MRT_PaginationState) => MRT_PaginationState)) => {
+  const onPaginationChange = (
+    updater: EditableTablePaginationState | ((prev: EditableTablePaginationState) => EditableTablePaginationState)
+  ) => {
     setPagination((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       try {
@@ -244,11 +246,11 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     });
   };
 
-  const [sorting, setSorting] = useState<MRT_SortingState>(() => {
+  const [sorting, setSorting] = useState<EditableTableSortingState>(() => {
     if (persistSorting) {
       try {
         const saved = localStorage.getItem(`${storageKey}-sorting`);
-        return saved ? (JSON.parse(saved) as MRT_SortingState) : defaultSorting;
+        return saved ? (JSON.parse(saved) as EditableTableSortingState) : defaultSorting;
       } catch {
         return defaultSorting;
       }
@@ -323,7 +325,7 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     ...(options?.defaultSorting && { sorting: options.defaultSorting }),
   }));
 
-  const onDensityChange = (updater: MRT_DensityState | ((prev: MRT_DensityState) => MRT_DensityState)) => {
+  const onDensityChange = (updater: EditableTableDensity | ((prev: EditableTableDensity) => EditableTableDensity)) => {
     setDensity((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       try {

@@ -4,11 +4,13 @@ import { Box, CircularProgress, IconButton, Tooltip, Typography, useTheme } from
 import {
   EditableTableCellContext,
   EditableTableColumn,
+  EditableTableColumnFiltersState,
+  EditableTableRowSelectionState,
   EditableTableToolbarContext,
   Icon,
+  isDataColumnId,
 } from '@terraware/web-components';
 import { isEqual } from 'lodash';
-import { MRT_ColumnFiltersState, MRT_Row, MRT_RowSelectionState } from 'material-react-table';
 
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
@@ -64,7 +66,7 @@ const removeEmptyRanges = removeEmptyRangeFilters(
   'estimatedWeightPounds',
   'estimatedCount'
 );
-const normalizeColumnFilters = (filters: MRT_ColumnFiltersState) => {
+const normalizeColumnFilters = (filters: EditableTableColumnFiltersState) => {
   const normalized = removeEmptyRanges(normalizeDateBounds(filters));
   return isEqual(normalized, filters) ? filters : normalized;
 };
@@ -168,7 +170,7 @@ export default function AccessionsTable({
   // Accession Details withdraw button uses.
   const canWithdraw = isAllowed('EDIT_ACCESSION', { organization: selectedOrganization });
 
-  const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({});
+  const [rowSelection, setRowSelection] = useState<EditableTableRowSelectionState>({});
   const [withdrawAccessionIds, setWithdrawAccessionIds] = useState<number[]>();
 
   const selectedRows = useMemo(
@@ -297,7 +299,7 @@ export default function AccessionsTable({
       resolvedSpeciesName = match?.speciesName as string | undefined;
     }
 
-    const urlFilters: MRT_ColumnFiltersState = [];
+    const urlFilters: EditableTableColumnFiltersState = [];
 
     if (subLocationName) {
       urlFilters.push({ id: 'subLocation_name', value: [subLocationName] });
@@ -456,12 +458,11 @@ export default function AccessionsTable({
         accessorKey: 'state',
         filterVariant: 'multi-select',
         filterSelectOptions: stateFilterOptions,
-        filterFn: (row: SearchResponseElementWithId, _columnId: string, filterValue: string[]) => {
+        filterFn: (row, _columnId, filterValue: string[]) => {
           if (!filterValue.length) {
             return true;
           }
-          const original = (row as unknown as Partial<MRT_Row<SearchResponseElementWithId>>).original ?? row;
-          return filterValue.includes(accessionState(original) ?? '');
+          return filterValue.includes(accessionState(row) ?? '');
         },
       },
       {
@@ -721,7 +722,7 @@ export default function AccessionsTable({
       const filteredRows = table.getSortedRowModel().rows;
       const visibleColumns = table
         .getVisibleLeafColumns()
-        .filter((col) => !col.id.startsWith('mrt-') && typeof col.columnDef.header === 'string');
+        .filter((col) => isDataColumnId(col.id) && typeof col.columnDef.header === 'string');
       const csvColumns = visibleColumns.map((col) => ({
         key: col.id,
         displayLabel: col.columnDef.header as string,

@@ -1,5 +1,6 @@
 import React, { ReactNode, createContext, useContext, useId } from 'react';
 
+import { useTheme } from '@mui/material';
 import { Checkbox } from '@terraware/web-components';
 
 import { ReportExportSection, ReportExportSelection } from './reportExportSelection';
@@ -18,12 +19,15 @@ export const ReportExportContext = createContext<
 export const reportExportDimmedSx = { opacity: 0.45, transition: 'opacity 150ms' };
 export const reportExportUncheckedSx = { '&:has(.report-export-unchecked)': reportExportDimmedSx };
 
+export const reportExportUncheckedContentSx = { '&:has(.report-export-unchecked) > * + *': reportExportDimmedSx };
+
 type ReportExportCheckboxProps = { children: ReactNode } & (
   { section: ReportExportSection; indicatorKey?: never } | { indicatorKey: string; section?: never }
 );
 
 const ReportExportCheckbox = ({ children, indicatorKey, section }: ReportExportCheckboxProps) => {
   const context = useContext(ReportExportContext);
+  const theme = useTheme();
   const id = useId();
 
   if (!context) {
@@ -45,6 +49,11 @@ const ReportExportCheckbox = ({ children, indicatorKey, section }: ReportExportC
       indeterminate={partial}
       label={children}
       name={id}
+      sx={{
+        '&:not(.Mui-checked):not(.MuiCheckbox-indeterminate):not(.Mui-disabled) .MuiSvgIcon-root': {
+          fill: theme.palette.text.primary,
+        },
+      }}
       onChange={(checked) => (section ? onSectionChange(section, checked) : onIndicatorChange(indicatorKey, checked))}
       value={selected && !partial}
     />

@@ -67,14 +67,6 @@ const renderTable = (results: SeedWithdrawalSearchResult[], customPurposes: With
   mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes });
   mockPost('/api/v1/search', { results });
   mockPost('/api/v1/search/count', { count: results.length });
-  mockPost('/api/v1/search/values', {
-    results: {
-      accession_species_scientificName: { values: ['Acacia koa'] },
-      accession_facility_name: { values: ['Main Seed Bank'] },
-      destination: { values: ['Kigali Nursery'] },
-      batch_facility_name: { values: ['Kigali Nursery'] },
-    },
-  });
 
   return renderWithProviders(<SeedsWithdrawalsTable />, {
     organization: { selectedOrganization: buildOrganization({ id: ORG_ID }) },
@@ -85,6 +77,14 @@ beforeEach(() => {
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
+  mockPost('/api/v1/search/values', {
+    results: {
+      accession_species_scientificName: { values: ['Acacia koa'] },
+      accession_facility_name: { values: ['Main Seed Bank'] },
+      destination: { values: ['Lab bench 3'] },
+      batch_facility_name: { values: ['Kigali Nursery'] },
+    },
+  });
 });
 
 describe('SeedsWithdrawalsTable', () => {
@@ -173,14 +173,6 @@ describe('SeedsWithdrawalsTable', () => {
     mockGet('/api/v1/projects', { projects: [] });
     mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     mockPost('/api/v1/search/count', { count: 2 });
-    mockPost('/api/v1/search/values', {
-      results: {
-        accession_species_scientificName: { values: ['Acacia koa'] },
-        accession_facility_name: { values: ['Main Seed Bank'] },
-        destination: { values: ['Kigali Nursery'] },
-        batch_facility_name: { values: ['Kigali Nursery'] },
-      },
-    });
     server.use(
       http.post('/api/v1/search', async ({ request }) => {
         const body = (await request.json()) as { count?: number };
@@ -202,21 +194,28 @@ describe('SeedsWithdrawalsTable', () => {
     expect(await screen.findByRole('cell', { name: 'ACC-001' })).toBeVisible();
     expect(screen.queryByText('ACC-EXPORT-ONLY')).not.toBeInTheDocument();
 
+    using download = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     await userEvent.click(screen.getByRole('button', { name: strings.EXPORT }));
-    await waitFor(() => expect(exportRequestCount.value).toBe(1));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1), { timeout: WAIT_FOR_REQUEST_MS });
+    expect(download.mock.contexts[0]).toHaveAttribute('download', expect.stringMatching(/\.csv$/));
+    expect(download.mock.contexts[0]).toHaveAttribute('href', expect.stringContaining('ACC-EXPORT-ONLY'));
+    expect(exportRequestCount.value).toBe(1);
 
     expect(screen.queryByText('ACC-EXPORT-ONLY')).not.toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'ACC-001' })).toBeVisible();
   });
-  it('gives the text columns a filter input, and leaves quantity unfiltered', async () => {
-    renderTable([buildSearchResult()]);
+  it('offers both destinations and nurseries in the filter and leaves quantity unfiltered', async () => {
+    const { user } = renderTable([buildSearchResult()]);
 
     expect(await screen.findByRole('cell', { name: 'Acacia koa' })).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: /show.*hide filters/i }));
+    await user.click(screen.getByRole('button', { name: /show.*hide filters/i }));
 
     expect(screen.getByPlaceholderText(new RegExp(strings.ACCESSION, 'i'))).toBeVisible();
-
     expect(screen.queryByPlaceholderText(new RegExp(strings.QUANTITY, 'i'))).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox', { name: `${getStrings().FILTER}: ${strings.DESTINATION}` }));
+    expect(await screen.findByRole('option', { name: 'Kigali Nursery' })).toBeVisible();
+    expect(screen.getByRole('option', { name: 'Lab bench 3' })).toBeVisible();
   });
 
   it('sends an open-ended server date range from the V2 filter', async () => {
@@ -247,13 +246,6 @@ describe('SeedsWithdrawalsTable', () => {
     mockGet('/api/v1/projects', { projects: [] });
     mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     mockPost('/api/v1/search/count', { count: 250 });
-    mockPost('/api/v1/search/values', {
-      results: {
-        accession_species_scientificName: { values: ['Acacia koa'] },
-        accession_facility_name: { values: ['Main Seed Bank'] },
-        destination: { values: ['Kigali Nursery'] },
-      },
-    });
     const requests = captureRequests('post', '/api/v1/search', { results: [buildSearchResult()] });
 
     const { user } = renderWithProviders(<SeedsWithdrawalsTable />, {
@@ -311,22 +303,20 @@ describe('SeedsWithdrawalsTable', () => {
     mockGet('/api/v1/projects', { projects: [] });
     mockGet('/api/v1/withdrawalCustomPurposes', { customPurposes: [] });
     mockPost('/api/v1/search/count', { count: 2 });
-    mockPost('/api/v1/search/values', {
-      results: {
-        accession_species_scientificName: { values: ['Acacia koa'] },
-        accession_facility_name: { values: ['Main Seed Bank'] },
-        destination: { values: ['Kigali Nursery'] },
-      },
-    });
 
     renderWithProviders(<SeedsWithdrawalsTable />, {
       organization: { selectedOrganization: buildOrganization({ id: ORG_ID }) },
     });
 
     expect(await screen.findByRole('cell', { name: 'Acacia koa' })).toBeVisible();
+    using download = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     await userEvent.click(screen.getByRole('button', { name: strings.EXPORT }));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1), { timeout: WAIT_FOR_REQUEST_MS });
+    expect(download.mock.contexts[0]).toHaveAttribute('download', expect.stringMatching(/\.csv$/));
+    expect(download.mock.contexts[0]).toHaveAttribute('href', expect.stringContaining('ACC-FIRST-PAGE'));
+    expect(download.mock.contexts[0]).toHaveAttribute('href', expect.stringContaining('ACC-SECOND-PAGE'));
 
-    await waitFor(() => expect(exportCursors).toEqual([undefined, '1']), { timeout: WAIT_FOR_REQUEST_MS });
+    expect(exportCursors).toEqual([undefined, '1']);
   });
   it('shows who withdrew, and the estimates once unhidden', async () => {
     renderTable([buildSearchResult()]);
@@ -418,14 +408,6 @@ const renderTableRecordingSearches = ({
 
   mockGet('/api/v1/projects', { projects: [] });
   mockPost('/api/v1/search/count', { count: results.length });
-  mockPost('/api/v1/search/values', {
-    results: {
-      accession_species_scientificName: { values: ['Acacia koa'] },
-      accession_facility_name: { values: ['Main Seed Bank'] },
-      destination: { values: ['Kigali Nursery'] },
-      batch_facility_name: { values: ['Kigali Nursery'] },
-    },
-  });
   server.use(
     http.post('/api/v1/search', async ({ request }) => {
       searches.push((await request.json()) as SearchBody);

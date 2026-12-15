@@ -9,9 +9,12 @@ import Page from 'src/components/Page';
 import OptionsMenu from 'src/components/common/OptionsMenu';
 import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
 import TitleDescription from 'src/components/common/TitleDescription';
+import { useFeatureEnabled } from 'src/features';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization, useUser, useUserFundingEntity } from 'src/providers';
+import AccountSecurityPage from 'src/scenes/MyAccountRouter/AccountSecurityPage';
+import DeleteAccountModal from 'src/scenes/MyAccountRouter/DeleteAccountModal';
 import MyAccountForm from 'src/scenes/MyAccountRouter/MyAccountForm';
 import useStickyTabs from 'src/utils/useStickyTabs';
 
@@ -22,12 +25,11 @@ const SettingsPage = () => {
   const { user, reloadUser } = useUser();
   const { userFundingEntity } = useUserFundingEntity();
   const { isMobile } = useDeviceInfo();
+  const accountSecurityEnabled = useFeatureEnabled('Account Security');
 
   const contentRef = useRef(null);
   const [isEditingAccount, setIsEditingAccount] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
-  const onTabsDeleteCancel = useCallback(() => setIsDeleteModalOpen(false), []);
 
   const tabsBackToView = useCallback(() => setIsEditingAccount(false), []);
 
@@ -49,8 +51,6 @@ const SettingsPage = () => {
         children: (
           <MyAccountForm
             edit={isEditingAccount}
-            deleteOpen={isDeleteModalOpen}
-            onDeleteCancel={onTabsDeleteCancel}
             backToView={tabsBackToView}
             user={{ ...user }}
             reloadUser={reloadUser}
@@ -58,6 +58,9 @@ const SettingsPage = () => {
           />
         ),
       },
+      ...(accountSecurityEnabled && !isEditingAccount
+        ? [{ id: 'security', label: strings.SECURITY, children: <AccountSecurityPage /> }]
+        : []),
       ...(userFundingEntity?.id
         ? [
             {
@@ -71,11 +74,9 @@ const SettingsPage = () => {
   }, [
     activeLocale,
     user,
-    strings.MY_ACCOUNT,
-    strings.USER_ACCESS,
+    strings,
+    accountSecurityEnabled,
     isEditingAccount,
-    isDeleteModalOpen,
-    onTabsDeleteCancel,
     tabsBackToView,
     reloadUser,
     userFundingEntity?.id,
@@ -95,6 +96,7 @@ const SettingsPage = () => {
         });
       }
       setIsEditingAccount(false);
+      setIsDeleteModalOpen(false);
       onChangeTab(tab);
     },
     [trackEvent, onChangeTab]
@@ -139,16 +141,18 @@ const SettingsPage = () => {
                 marginBottom: theme.spacing(2),
               }}
             />
-            {!isEditingAccount && activeTab === 'my-account' && (
+            {!isEditingAccount && (activeTab === 'my-account' || activeTab === 'security') && (
               <Box display='flex' height='fit-content'>
-                <Button
-                  id='edit-account'
-                  icon='iconEdit'
-                  label={isMobile ? '' : strings.EDIT_ACCOUNT}
-                  onClick={onClickEditAccount}
-                  size='medium'
-                  priority='primary'
-                />
+                {activeTab === 'my-account' && (
+                  <Button
+                    id='edit-account'
+                    icon='iconEdit'
+                    label={isMobile ? '' : strings.EDIT_ACCOUNT}
+                    onClick={onClickEditAccount}
+                    size='medium'
+                    priority='primary'
+                  />
+                )}
                 <OptionsMenu
                   onOptionItemClick={onOptionItemClick}
                   optionItems={[{ label: strings.DELETE_ACCOUNT, value: 'delete-account', type: 'destructive' }]}
@@ -157,6 +161,7 @@ const SettingsPage = () => {
             )}
           </Box>
         </PageHeaderWrapper>
+        {isDeleteModalOpen && <DeleteAccountModal onCancel={() => setIsDeleteModalOpen(false)} />}
         <Box ref={contentRef}>
           <Tabs activeTab={activeTab} onChangeTab={onChangeTabHandler} tabs={tabs} />
         </Box>

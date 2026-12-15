@@ -2,9 +2,8 @@ import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import { IconButton, Tooltip, useTheme } from '@mui/material';
-import { EditableTableColumn, Icon } from '@terraware/web-components';
+import { EditableTableCellContext, EditableTableColumn, Icon } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
-import { MRT_Cell } from 'material-react-table';
 
 import PendingSurvivalRate from 'src/components/SurvivalRate/PendingSurvivalRate';
 import CurrentView from 'src/components/common/CurrentView';
@@ -145,8 +144,8 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     [downloadStratumCalculationsCsv, observationId, trackExported]
   );
 
-  const StratumNameCell = useCallback(({ cell }: { cell: MRT_Cell<StratumRow> }) => {
-    const row = cell.row.original;
+  const StratumNameCell = useCallback(({ row: { original } }: EditableTableCellContext<StratumRow>) => {
+    const row = original;
     const url = APP_PATHS.OBSERVATION_STRATUM_DETAILS_V2.replace(
       ':observationId',
       row.observationId.toString()
@@ -158,10 +157,10 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     );
   }, []);
 
-  const NumberCell = useCallback(({ cell }: { cell: MRT_Cell<StratumRow> }) => {
+  const NumberCell = useCallback(({ cell, column, row: { original } }: EditableTableCellContext<StratumRow>) => {
     const value = cell.getValue() as number | undefined;
-    const row = cell.row.original;
-    const columnId = cell.column.id as keyof StratumRow;
+    const row = original;
+    const columnId = column.id as keyof StratumRow;
     const NO_DATA_FIELDS: (keyof StratumRow)[] = ['totalPlants', 'totalSpecies'];
     if (!row.completedDate && value === 0 && NO_DATA_FIELDS.includes(columnId)) {
       return <p style={{ margin: 0 }}>{''}</p>;
@@ -169,11 +168,11 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     return typeof value === 'number' ? <p style={{ margin: 0 }}>{value}</p> : null;
   }, []);
 
-  const SurvivalRateCell = useCallback(({ cell }: { cell: MRT_Cell<StratumRow> }) => {
+  const SurvivalRateCell = useCallback(({ cell, row: { original } }: EditableTableCellContext<StratumRow>) => {
     const value = cell.getValue() as number | undefined;
     return value !== undefined && value !== null ? (
       <p style={{ margin: 0 }}>
-        <PendingSurvivalRate pending={cell.row.original.survivalRatePending}>{`${value}%`}</PendingSurvivalRate>
+        <PendingSurvivalRate pending={original.survivalRatePending}>{`${value}%`}</PendingSurvivalRate>
       </p>
     ) : (
       <p style={{ margin: 0 }}>{''}</p>
@@ -259,13 +258,16 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
           showFullScreenButton
           leadingActions={
             isBiomass && (
-              <Tooltip title={strings.EXPORT}>
-                <IconButton
-                  disabled={context.table.getFilteredRowModel().rows.length === 0}
-                  onClick={() => void onExport(context.table.getFilteredRowModel().rows.map((row) => row.original))}
-                >
-                  <Icon name='iconExport' size='medium' />
-                </IconButton>
+              <Tooltip describeChild title={strings.EXPORT}>
+                <span>
+                  <IconButton
+                    aria-label={strings.EXPORT}
+                    disabled={context.table.getFilteredRowModel().rows.length === 0}
+                    onClick={() => void onExport(context.table.getFilteredRowModel().rows.map((row) => row.original))}
+                  >
+                    <Icon name='iconExport' size='medium' />
+                  </IconButton>
+                </span>
               </Tooltip>
             )
           }

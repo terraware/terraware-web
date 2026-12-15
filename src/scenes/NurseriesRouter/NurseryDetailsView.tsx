@@ -1,9 +1,9 @@
 import React, { type JSX, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { Grid, Typography, useTheme } from '@mui/material';
+import { Grid, useTheme } from '@mui/material';
 
-import BackToLink from 'src/components/common/BackToLink';
+import Page from 'src/components/Page';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useOrganization } from 'src/providers/hooks';
@@ -13,9 +13,7 @@ import { getNurseryById, isAdmin } from 'src/utils/organization';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useLocationTimeZone } from 'src/utils/useTimeZoneUtils';
 
-import PageSnackbar from '../../components/PageSnackbar';
 import TextField from '../../components/common/Textfield/Textfield';
-import TfMain from '../../components/common/TfMain';
 import Button from '../../components/common/button/Button';
 import NurserySubLocations from './NurserySubLocations';
 
@@ -56,40 +54,22 @@ export default function NurseryDetailsView(): JSX.Element {
   };
 
   return (
-    <TfMain>
-      <Grid container padding={theme.spacing(0, 0, 2, 0)}>
-        <Grid marginBottom={theme.spacing(3)} size={12}>
-          <BackToLink id='back' to={APP_PATHS.NURSERIES} name={strings.NURSERIES} />
-        </Grid>
-        <Grid
-          padding={theme.spacing(0, 3)}
-          sx={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-          size={12}
-        >
-          <Typography fontSize='20px' fontWeight={600}>
-            {nursery?.name}
-          </Typography>
-          {isAdmin(selectedOrganization) && (
-            <Button
-              icon='iconEdit'
-              label={isMobile ? undefined : strings.EDIT_NURSERY}
-              priority='primary'
-              size='medium'
-              onClick={goToEditNursery}
-              disabled={isFetchingOrganizations}
-            />
-          )}
-        </Grid>
-        <Grid size={12}>
-          <PageSnackbar />
-        </Grid>
-      </Grid>
-
+    <Page
+      crumbs={[{ name: strings.NURSERIES, to: APP_PATHS.NURSERIES }]}
+      title={nursery?.name}
+      rightComponent={
+        isAdmin(selectedOrganization) && (
+          <Button
+            icon='iconEdit'
+            label={isMobile ? undefined : strings.EDIT_NURSERY}
+            priority='primary'
+            size='medium'
+            onClick={goToEditNursery}
+            disabled={isFetchingOrganizations}
+          />
+        )
+      }
+    >
       <Grid
         container
         sx={{
@@ -176,6 +156,6 @@ export default function NurseryDetailsView(): JSX.Element {
         </Grid>
         <NurserySubLocations nurseryId={Number(nurseryId)} />
       </Grid>
-    </TfMain>
+    </Page>
   );
 }

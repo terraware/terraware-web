@@ -151,7 +151,7 @@ export default function ChangeQuantityModal({
   const onChangeMovedValue = useCallback(
     (value: unknown) => {
       const valueNumber = Number(value);
-      if (!isNaN(valueNumber) && valueNumber > 0) {
+      if (value !== '' && valueNumber >= 0) {
         setMovedValue(valueNumber);
       } else {
         setMovedValue(undefined);
@@ -214,7 +214,6 @@ export default function ChangeQuantityModal({
       }
     } else {
       setRecord(row);
-      setMovedValue(undefined);
     }
   }, [movedValue, nextPhase, row, setRecord, type]);
 
@@ -342,7 +341,7 @@ export default function ChangeQuantityModal({
 
           <Box maxWidth='120px' marginLeft={2}>
             <Textfield
-              value={movedValue}
+              value={movedValue ?? ''}
               label={strings.MOVE}
               id='movedValue'
               type='number'

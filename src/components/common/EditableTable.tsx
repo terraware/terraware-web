@@ -1,26 +1,27 @@
 import React, { ReactNode, useEffect } from 'react';
 
+import { rankItem, rankings } from '@tanstack/match-sorter-utils';
 import {
-  EditableTableInstanceV2,
-  EditableTableOptionsV2,
-  EditableTablePropsV2,
-  EditableTableShowHideColumnsButtonV2,
-  EditableTableToggleDensePaddingButtonV2,
-  EditableTableToggleFiltersButtonV2,
-  EditableTableToggleFullScreenButtonV2,
-  EditableTableToggleGlobalFilterButtonV2,
-  EditableTableV2 as WebEditableTable,
+  EditableTableGlobalFilterFn,
+  EditableTableInstance,
+  EditableTableOptions,
+  EditableTableRowData,
+  EditableTableShowHideColumnsButton,
+  EditableTableToggleDensePaddingButton,
+  EditableTableToggleFiltersButton,
+  EditableTableToggleFullScreenButton,
+  EditableTableToggleGlobalFilterButton,
+  EditableTableToolbarContext,
+  EditableTable as WebEditableTable,
+  EditableTableProps as WebEditableTableProps,
 } from '@terraware/web-components';
-import { MRT_FilterFns, MRT_RowData } from 'material-react-table';
 
 import TableToolbarActions from './table/TableToolbarActions';
 
-type ToolbarContext<TData extends MRT_RowData> = { table: EditableTableInstanceV2<TData> };
-
-const RestoreValidPage = <TData extends MRT_RowData>({
+const RestoreValidPage = <TData extends EditableTableRowData>({
   table,
   isLoading,
-}: ToolbarContext<TData> & { isLoading: boolean }) => {
+}: EditableTableToolbarContext<TData> & { isLoading: boolean }) => {
   const pageIndex = table.store.state.pagination.pageIndex;
   const lastPageIndex = Math.max(0, table.getPageCount() - 1);
 
@@ -33,24 +34,24 @@ const RestoreValidPage = <TData extends MRT_RowData>({
   return null;
 };
 
-export const globalFilterFn = (
-  row: { getValue: (columnId: string) => unknown },
-  columnId: string,
-  value: Parameters<typeof MRT_FilterFns.fuzzy>[2],
-  addMeta?: Parameters<typeof MRT_FilterFns.fuzzy>[3]
+export const globalFilterFn = <TData extends EditableTableRowData>(
+  ...[row, columnId, value, addMeta]: Parameters<EditableTableGlobalFilterFn<TData>>
 ) => {
   const cellValue = row.getValue(columnId);
   if (cellValue === null || cellValue === undefined) {
     return false;
   }
-  return MRT_FilterFns.fuzzy(row as unknown as Parameters<typeof MRT_FilterFns.fuzzy>[0], columnId, value, (meta) =>
-    addMeta?.(meta)
-  );
+  const ranking = rankItem(cellValue, value, { threshold: rankings.MATCHES });
+  addMeta?.(ranking);
+  return ranking.passed;
 };
 
-type TableOptions<TData extends MRT_RowData> = Omit<EditableTableOptionsV2<TData>, 'state' | 'enableRowSelection'> &
+type TableOptions<TData extends EditableTableRowData> = Omit<
+  EditableTableOptions<TData>,
+  'state' | 'enableRowSelection'
+> &
   Pick<
-    EditableTablePropsV2<TData>,
+    WebEditableTableProps<TData>,
     | 'onShowColumnFiltersChange'
     | 'onShowGlobalFilterChange'
     | 'onDensityChange'
@@ -62,23 +63,25 @@ type TableOptions<TData extends MRT_RowData> = Omit<EditableTableOptionsV2<TData
     | 'renderEmptyRowsFallback'
     | 'renderToolbarAlertBannerContent'
   > & {
-    state?: EditableTableOptionsV2<TData>['state'] &
-      Partial<Pick<EditableTablePropsV2<TData>, 'showColumnFilters' | 'showGlobalFilter' | 'density' | 'isLoading'>> & {
+    state?: EditableTableOptions<TData>['state'] &
+      Partial<
+        Pick<WebEditableTableProps<TData>, 'showColumnFilters' | 'showGlobalFilter' | 'density' | 'isLoading'>
+      > & {
         showProgressBars?: boolean;
       };
     enableRowSelection?: boolean | ((row: { original: TData }) => boolean);
     localization?: { noRecordsToDisplay?: ReactNode };
   };
 
-export type EditableTableProps<TData extends MRT_RowData> = Omit<
-  EditableTablePropsV2<TData>,
+export type EditableTableProps<TData extends EditableTableRowData> = Omit<
+  WebEditableTableProps<TData>,
   'tableOptions' | 'renderToolbarInternalActions'
 > & {
   tableOptions?: TableOptions<TData>;
-  renderToolbarInternalActions?: (context: ToolbarContext<TData>) => ReactNode;
+  renderToolbarInternalActions?: (context: EditableTableToolbarContext<TData>) => ReactNode;
 };
 
-export const EditableTableToolbar = <TData extends MRT_RowData>({
+export const EditableTableToolbar = <TData extends EditableTableRowData>({
   table,
   children,
   leadingActions,
@@ -87,7 +90,7 @@ export const EditableTableToolbar = <TData extends MRT_RowData>({
   showColumnsButton,
   showDensityButton,
   showFullScreenButton,
-}: ToolbarContext<TData> & {
+}: EditableTableToolbarContext<TData> & {
   children?: ReactNode;
   leadingActions?: ReactNode;
   showGlobalFilterButton?: boolean;
@@ -98,16 +101,16 @@ export const EditableTableToolbar = <TData extends MRT_RowData>({
 }) => (
   <TableToolbarActions>
     {leadingActions}
-    {showGlobalFilterButton && <EditableTableToggleGlobalFilterButtonV2 table={table} />}
-    {showColumnFiltersButton && <EditableTableToggleFiltersButtonV2 table={table} />}
-    {showColumnsButton && <EditableTableShowHideColumnsButtonV2 table={table} />}
+    {showGlobalFilterButton && <EditableTableToggleGlobalFilterButton table={table} />}
+    {showColumnFiltersButton && <EditableTableToggleFiltersButton table={table} />}
+    {showColumnsButton && <EditableTableShowHideColumnsButton table={table} />}
     {children}
-    {showDensityButton && <EditableTableToggleDensePaddingButtonV2 table={table} />}
-    {showFullScreenButton && <EditableTableToggleFullScreenButtonV2 table={table} />}
+    {showDensityButton && <EditableTableToggleDensePaddingButton table={table} />}
+    {showFullScreenButton && <EditableTableToggleFullScreenButton table={table} />}
   </TableToolbarActions>
 );
 
-const EditableTable = <TData extends MRT_RowData>(props: EditableTableProps<TData>) => {
+const EditableTable = <TData extends EditableTableRowData>(props: EditableTableProps<TData>) => {
   const { renderToolbarInternalActions, renderTopToolbarCustomActions, tableOptions } = props;
   const {
     state,
@@ -135,13 +138,13 @@ const EditableTable = <TData extends MRT_RowData>(props: EditableTableProps<TDat
       {...props}
       renderToolbarInternalActions={
         renderToolbarInternalActions &&
-        (({ table }) => renderToolbarInternalActions({ table: table as EditableTableInstanceV2<TData> }))
+        (({ table }) => renderToolbarInternalActions({ table: table as EditableTableInstance<TData> }))
       }
       renderTopToolbarCustomActions={
         clampPageIndex
           ? (context) => (
               <>
-                <RestoreValidPage table={context.table as EditableTableInstanceV2<TData>} isLoading={isLoading} />
+                <RestoreValidPage table={context.table as EditableTableInstance<TData>} isLoading={isLoading} />
                 {renderTopToolbarCustomActions?.(context)}
               </>
             )

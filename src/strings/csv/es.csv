@@ -1,4 +1,5 @@
 Key,Text,Hash
+A_DATE_IS_REQUIRED,Se requiere una fecha.,040de7d6
 ABUNDANCE,Abundancia,c1524928
 ACCELERATOR,Acelerador,05854ca8
 ACCELERATOR_CONSOLE,Consola del acelerador,4d54c8c9
@@ -115,6 +116,7 @@ ADD_PROJECT,Agregar proyecto,89a74ee0
 ADD_PROJECT_SUBTITLE,Organice sus datos por proyectos.,f6e3343c
 ADD_PROPOSED_PROJECT_BOUNDARY,Introducir límite del proyecto propuesto,aae677c3
 ADD_QUANTITY,Añadir Cantidad,7194cf77
+ADD_QUANTITY_TO_REQUEST_PLANTS,Agregue una cantidad para al menos una especie para solicitar plantas al vivero.,166487ec
 ADD_SEED_BANK,Añadir Banco de Semillas,eaaefa38
 ADD_SEED_BANK_SUBTITLE,¿Cómo procesa y almacena sus semillas? Configure su banco de semillas para que pueda monitorear dónde guarda sus semillas.,93e0f17c
 ADD_SEED_BANKS,Añadir Bancos de Semillas,f7c08783
@@ -174,6 +176,7 @@ ALL_SPECIES,Todas las especies,5622801f
 ALL_STATUSES,Todos los estados,81aeaa55
 ALL_STRATA,Todos los estratos,acfdca71
 ALL_VARIABLES,Todas las variables,1fe9cddb
+ALLOCATE_IN_INVENTORY_PLANNING,Asignar en Planificación de Inventario,3ee8e69c
 ALLOCATED,Asignado,1105670f
 ALLOCATED_FOR_TARGET,Asignado al objetivo,b2860a99
 ALLOCATED_FOR_TARGET_TOOLTIP,Porcentaje del objetivo total de especies que ha sido asignado.,b2c6ce5b
@@ -367,6 +370,7 @@ CHANGE_GERMINATION_ESTABLISHMENT_STATUS,Cambiar estado de germinación/estableci
 CHANGE_HARDENING_OFF_STATUS,Cambiar estado de aclimatación,b734dbd7
 CHANGE_HISTORY,Historial de cambios,3aa8d940
 CHANGE_NON_PARTNER_REPORT_DATES_WARNING,Cambiar la fecha de inicio o fin puede ocultar informes fuera de las nuevas fechas y restablecer los informes completados a No Completado. El contenido de los informes no se eliminará. ¿Está seguro de que desea continuar?,2cc3e857
+CHANGE_PASSWORD,Cambiar contraseña,65a151af
 CHANGE_REPORT_DATES,¿Cambiar las fechas del informe?,fa2806f5
 CHANGE_REPORT_DATES_WARNING,Cambiar la fecha de inicio o de finalización puede ocultar informes fuera de las nuevas fechas y restablecer los informes completados a No Enviado. El contenido de los informes no se eliminará. ¿Está seguro de que desea continuar?,da2c746d
 CHANGE_SHRUB_SPECIES_MESSAGE,El arbusto {0} se registrará como {1}. Sus mediciones permanecerán iguales.,485c4824
@@ -379,6 +383,7 @@ CHANGE_TREE_SPECIES_MESSAGE_TRUNKS,El árbol {0} se registrará como {1}. Esto s
 CHANGES,Cambios,47809a57
 CHANGES_SAVED,¡Cambios guardados!,709a9559
 CHANGES_START_WITH_THE_NEXT_OBSERVATION,Los cambios comenzarán con la próxima observación. Las observaciones en curso no se verán afectadas.,c30137fd
+CHANGES_WONT_BE_SENT_TO_NURSERY,Sus cambios no se enviarán al vivero. Use Guardar y Solicitar para enviar la solicitud.,7ba58794
 CHECK_DATE,Fecha de evaluación,2e9f3043
 CHECK_DATE_REQUIRED,Fecha de evaluación *,f21d44e5
 CHECK_IN,Comprobar,1b4b654e
@@ -437,6 +442,8 @@ COMPLIANCE,Cumplimiento,a255a475
 CONDITIONAL,Condicional,605c68a6
 CONFIDENCE_LEVEL,Nivel de confianza,53937a3c
 CONFIRM,Confirmar,fe564422
+CONFIRM_ITS_YOU,Confirme su identidad,8687c8fa
+CONFIRM_NEW_PASSWORD,Confirmar nueva contraseña,16b609f5
 CONFIRM_WITHDRAWAL,Confirmar retiro,827db4bd
 CONSERVATION_CATEGORY,Categoría de lista roja de la UICN,115916f3
 CONTACT_TYPE,Tipo de contacto,413b6c0e
@@ -1353,6 +1360,7 @@ MONTH_12,Diciembre,dc3ea137
 MORE_INFO,Más información,50ec3d8a
 MORE_OPTIONS,Más opciones,40289137
 MORE_THAN_20M_FROM_ASSIGNED_LOCATION,(a más de 20 m de la ubicación asignada),f3b60390
+MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La cantidad supera las {0} plantas asignadas que quedan por programar. Aún puede guardar.,a5ee59e8
 MORE_THAN_X_PLANTS_IN_NURSERIES,"Más de las {0} plantas que actualmente se encuentran en sus viveros. Aun así, puede guardar.",1f2a6330
 MORTALITY_RATE_IN_FIELD_REQUIRED,Tasa de mortalidad en el campo (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Tasa de mortalidad (%) *,c7d13833
@@ -1392,6 +1400,7 @@ NEEDS_TRANSLATION,Necesita traducción,ce38bfa9
 NEW_ACCESSION,Añadir accesión,6d0d1602
 NEW_APP_VERSION,Actualice para usar la versión más reciente de Terraware.,cd76916f
 NEW_APP_VERSION_MOBILE,Actualice para obtener la versión más reciente de Terraware.,6235c190
+NEW_PASSWORD,Nueva contraseña,04586e2e
 NEW_PLANTING_SITE,Nuevo Sitio de Plantación,ec2cbd8f
 NEW_SITE,Nuevo Sitio,7e99de90
 NEW_SPECIES_TARGETS_ADDED,Nuevos objetivos de especies añadidos.,7c3d77c9
@@ -1443,6 +1452,7 @@ NO_PLANTING_DATES_SCHEDULED,No se han programado Fechas de Plantación. Las Fech
 NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,No se han creado temporadas de plantación. Cree una para establecer objetivos de especies y hacer seguimiento al progreso de la plantación.,672c5ba4
 NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS,No hay temporadas de plantación con objetivos de especies. Agregue objetivos de especies a una temporada para planificar el inventario correspondiente.,23df0195
 NO_PLANTING_SITES_NON_ADMIN_MSG,"Solo los administradores pueden agregar sitios de plantación; por favor, comuníquese con el suyo para recibir asistencia.",8f016d3f
+NO_PLANTS_ALLOCATED_TO_SEASON,No hay plantas asignadas a esta temporada para esta especie. {0},4c64f2df
 NO_PLANTS_SET,No se han establecido plantas,fa8fa11f
 NO_PROJECT,Sin proyectos,49f65c3d
 NO_PROJECT_SELECTED,No se seleccionó ningún proyecto,b1bb5cd3
@@ -1653,6 +1663,9 @@ PARTIAL_ERRORS_TITLE,Errores parciales,3fca63bf
 PARTIALLY_COVERED,Parcialmente Cubierto,0b41aed4
 PARTIALLY_FULFILLED,Parcialmente completado,14ffc92a
 PASSED_PRESCREEN,Prueba de preselección aprobada,fef6edd4
+PASSWORD_CHANGE_UNAVAILABLE,No es posible cambiar la contraseña para esta cuenta.,b6ef669e
+PASSWORD_CHANGED,Su contraseña ha sido cambiada.,55351e52
+PASSWORDS_DO_NOT_MATCH,Las contraseñas no coinciden.,d2d1ed62
 PAST_END_DATE,Fecha de finalización pasada,b3c6f181
 PENDING,Pendiente,e95f9f79
 PEOPLE,Personas,84bc8e64
@@ -2194,7 +2207,6 @@ SAVE_PHOTOS_AND_VIDEOS_DESCRIPTION,Está realizando cambios en las fotos y video
 SAVE_PLANT_DENSITY,Guardar densidad de plantas,73135113
 SAVE_PROJECT_BOUNDARIES,Guardar límites del proyecto,d206ddd9
 SAVE_TABLE_NEW_VIEW,Guardar la tabla actual como una nueva vista,cbdc26c6
-SAVE_TOOLTIP,Guardar solo actualizará la información editada y no enviará una solicitud de retiro de plantas al Vivero para esta fecha de plantación.,0a966017
 SAVE_VERSION,Guardar versión,5afacff0
 SAVE_VERSION_ELLIPSIS,Guardar versión...,f3ac25ba
 SAVE_VERSION_MESSAGE,"Guardar una versión equivale a crear una captura de pantalla del aspecto actual del documento. Puede seguir editando el documento, pero no podrá editar la versión guardada.",90b2fd9b
@@ -2205,6 +2217,7 @@ SAVED_VIEW_CREATED,{0} se guardó en Mis vistas,e8a17db1
 SAVED_VIEW_DELETED,{0} eliminado,77fb1505
 SAVED_VIEW_UPDATED,{0} actualizado,aa7ecb38
 SAVED_VIEWS_PRIVATE,Solo usted puede ver las vistas que guarde.,374179a6
+SAVES_DATE_AS_PLAN_ONLY,Guarda esta fecha solo como un plan. El vivero no será notificado y no podrá registrar retiros en ella.,abf42f2c
 SAVING,Guardando...,d4ce4849
 SAVING_UPDATES_ALL_PROJECTS,"Al guardar, se actualiza este indicador en todos los proyectos, no solo en {0}.",3578be83
 SCARIFY,Escarificar,b34359c6
@@ -2256,6 +2269,7 @@ SEASON_NAME_REQUIRED,Nombre de la temporada *,809a9261
 SEASON_TO_COPY,Temporada a copiar,fd2a6498
 SECTION_OWNER_ASSIGNED,Sección asignada por el propietario,2756744b
 SECTIONS_USED,Secciones utilizadas,4e682124
+SECURITY,Seguridad,ec67a64a
 SEE_ALL_ACCESSIONS,Ver todas las accesiones,2d1b160b
 SEE_ALL_INVENTORY,Ver todo el inventario,893f7748
 SEE_DETAILS,Ver detalles,70772c6c
@@ -2367,6 +2381,7 @@ SHOWING_OBSERVATION_ON_MAP,Mostrando {0} en el mapa,3f167717
 SHRUB,Arbusto,af50871c
 SHRUB_SPECIES,Especies de arbustos,1bc4f9e9
 SHRUBS,Arbustos,377018f6
+SIGN_IN_AGAIN_TO_MANAGE_SECURITY_SETTINGS,Inicie sesión de nuevo para administrar su configuración de seguridad.,a3b52a0a
 SILVOPASTURE,Sistema selvopastoril,9d942e38
 SIMPLE_SITE,Terreno sencillo,760ab731
 SINGLE_SPECIES_SURVIVAL_RATE_MESSAGE,"Actualmente solo hay una especie con una tasa de supervivencia. Cuando haya más especies con una tasa de supervivencia, se mostrará la especie con la tasa de supervivencia más baja.",c4ff6454

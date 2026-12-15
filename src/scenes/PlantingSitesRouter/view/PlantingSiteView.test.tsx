@@ -2,11 +2,12 @@ import React from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 
 import { rstest } from '@rstest/core';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { MapLayer } from 'src/components/NewMap/types';
 import ToastSnackbar from 'src/components/ToastSnackbar';
+import { APP_PATHS } from 'src/constants';
 import { PlantingSiteHistoryPayload, PlantingSitePayload } from 'src/queries/generated/plantingSites';
 import PlantingSiteView from 'src/scenes/PlantingSitesRouter/view/PlantingSiteView';
 import strings from 'src/strings';
@@ -94,7 +95,10 @@ const renderView = (role: 'Owner' | 'Contributor' = 'Owner') =>
   renderWithProviders(
     <>
       <Routes>
-        <Route path='/planting-sites/:plantingSiteId' element={<PlantingSiteView />} />
+        <Route path={APP_PATHS.PLANTING_SITES_VIEW} element={<PlantingSiteView />} />
+        <Route path={APP_PATHS.PLOT_SETTINGS} element={null} />
+        <Route path={APP_PATHS.PLANTING_SITES_EDIT} element={null} />
+        <Route path={APP_PATHS.PLANTING_SITES} element={null} />
       </Routes>
       <ToastSnackbar />
       <LocationProbe />
@@ -233,7 +237,9 @@ describe('PlantingSiteView', () => {
     expect(screen.getByRole('menuitem', { name: 'GeoJSON' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Shapefile' })).toBeInTheDocument();
     expect(requests).toHaveLength(0);
-    screen.getByRole('menuitem', { name: 'KML' }).focus();
+    act(() => {
+      screen.getByRole('menuitem', { name: 'KML' }).focus();
+    });
     await user.keyboard('{Enter}');
 
     try {

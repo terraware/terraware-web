@@ -63,7 +63,6 @@ const renderTable = (
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  rstest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   mockGet('/api/v1/species', { species: [buildSpecies({ id: 11, scientificName: 'Acacia koa' })] });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet('/api/v1/facilities/:facilityId/subLocations', { subLocations: [] });
@@ -71,8 +70,6 @@ beforeEach(() => {
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
 });
-
-afterEach(() => rstest.restoreAllMocks());
 
 describe('InventoryTable empty-row preset view', () => {
   it.each([
@@ -111,11 +108,15 @@ describe('InventoryTable empty-row preset view', () => {
     expect(second.setFilters).not.toHaveBeenCalledWith(expect.objectContaining({ showEmptyBatches: ['false'] }));
   });
 
-  it.each(['Batches', 'Nursery', 'Species'] as const)('on %s, no longer shows the separate filter button', (origin) => {
-    renderTable(origin);
+  it.each(['Batches', 'Nursery', 'Species'] as const)(
+    'on %s, no longer shows the separate filter button',
+    async (origin) => {
+      renderTable(origin);
 
-    expect(screen.queryByRole('button', { name: strings.FILTER })).not.toBeInTheDocument();
-  });
+      expect(await screen.findByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) })).toBeVisible();
+      expect(screen.queryByRole('button', { name: strings.FILTER })).not.toBeInTheDocument();
+    }
+  );
 });
 
 describe('InventoryTable By Species nursery column filter', () => {

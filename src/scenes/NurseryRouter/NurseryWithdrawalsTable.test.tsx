@@ -352,7 +352,10 @@ it('applies the planting date from the URL to both V2 list and export requests',
   expect(minField.getByRole('spinbutton', { name: 'Month' })).toHaveTextContent('02');
   expect(minField.getByRole('spinbutton', { name: 'Day' })).toHaveTextContent('01');
   expect(minField.getByRole('spinbutton', { name: 'Year' })).toHaveTextContent('2025');
+  using download = rstest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
   await user.click(screen.getByRole('button', { name: strings.EXPORT }));
+  await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
+  expect(download.mock.contexts[0]).toHaveAttribute('download', expect.stringMatching(/\.csv$/));
   await expectRequest(23);
 });
 

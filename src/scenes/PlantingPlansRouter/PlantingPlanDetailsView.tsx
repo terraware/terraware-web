@@ -10,8 +10,9 @@ import SegmentControl, { SegmentOption } from 'src/components/common/SegmentCont
 import { APP_PATHS } from 'src/constants';
 import useBoolean from 'src/hooks/useBoolean';
 import usePlantingSite from 'src/hooks/usePlantingSite';
-import { useLocalization } from 'src/providers';
+import { useLocalization, useOrganization } from 'src/providers';
 import AddPlantingSeasonModal from 'src/scenes/NurseryRouter/PlantingSeasons/AddPlantingSeasonModal';
+import { isManagerOrHigher } from 'src/utils/organization';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import useQuery from 'src/utils/useQuery';
 
@@ -33,6 +34,7 @@ const readStoredSegment = (): PlantingPlanSegment => {
 
 const PlantingPlanDetailsView = (): JSX.Element => {
   const { strings } = useLocalization();
+  const { selectedOrganization } = useOrganization();
   const theme = useTheme();
   const { isDesktop, isMobile } = useDeviceInfo();
 
@@ -115,7 +117,7 @@ const PlantingPlanDetailsView = (): JSX.Element => {
     return <BusySpinner withSkrim={true} />;
   }
 
-  const showAddSeasonButton = segment === 'plantingSeasons';
+  const showAddSeasonButton = segment === 'plantingSeasons' && isManagerOrHigher(selectedOrganization);
 
   const rightComponent = showAddSeasonButton ? (
     <Box

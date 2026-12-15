@@ -3,7 +3,7 @@ const rightActions = `${toolbarContent} > .MuiBox-root:last-child`;
 const internalButtons = `${rightActions} > .MuiBox-root`;
 const composedInternalActions = `${internalButtons} > .MuiBox-root`;
 
-// Flattens the MRT top toolbar on mobile so the search field and "Clear all filters" wrap onto their own rows.
+// Flattens the EditableTable toolbar on mobile so the search field and "Clear all filters" wrap onto their own rows.
 export const mobileTopToolbarSx = {
   '@media (max-width: 767px)': {
     [toolbarContent]: {

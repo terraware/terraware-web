@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router';
 
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
+import { baseApi } from 'src/queries/baseApi';
 import ReassignPlotModalProvider, { useReassignPlotModal } from 'src/scenes/ObservationsRouterV2/Reassign';
 import strings from 'src/strings';
 import {
@@ -268,15 +269,18 @@ describe('ReplaceObservationPlotModal', () => {
       })
     );
 
-    const { user } = renderModal();
+    const { user, store } = renderModal();
     await fillInAndSend(user, strings.TEMPORARY);
     await waitFor(() => expect(previewCount).toBe(1));
 
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
     await waitFor(() => expect(screen.queryByText(strings.REQUEST_REASSIGNMENT)).not.toBeInTheDocument());
 
-    finishPreview();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    const [preview] = store.dispatch(baseApi.util.getRunningMutationsThunk());
+    await act(async () => {
+      finishPreview();
+      await preview.unwrap();
+    });
 
     await user.click(screen.getByRole('button', { name: 'Reopen modal' }));
 

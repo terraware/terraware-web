@@ -1,6 +1,10 @@
-import { EditableTableInstance, getTableColumns } from '@terraware/web-components';
+import {
+  EditableTableColumnOrderState,
+  EditableTableInstance,
+  EditableTableRowData,
+  getTableColumns,
+} from '@terraware/web-components';
 import { isEqual } from 'lodash';
-import { MRT_ColumnOrderState, MRT_RowData } from 'material-react-table';
 
 import { OrganizationRole } from 'src/types/Organization';
 import { User } from 'src/types/User';
@@ -16,22 +20,22 @@ export const getTableViewUserRole = (
 ): string | undefined =>
   isConsole ? GLOBAL_ROLE_PRIORITY.find((role) => user?.globalRoles.includes(role)) : organizationRole;
 
-const isColumnOrderChanged = <TData extends MRT_RowData>(
+const isColumnOrderChanged = <TData extends EditableTableRowData>(
   table: EditableTableInstance<TData>,
-  columnOrder: MRT_ColumnOrderState,
-  defaultColumnOrder: MRT_ColumnOrderState
+  columnOrder: EditableTableColumnOrderState,
+  defaultColumnOrder: EditableTableColumnOrderState
 ) => {
   const dataColumnIds = getTableColumns(table, 'definition')
     .map((column) => column.id)
     .filter(isDataColumnId);
-  const normalize = (order: MRT_ColumnOrderState) => [
+  const normalize = (order: EditableTableColumnOrderState) => [
     ...order.filter((columnId) => dataColumnIds.includes(columnId)),
     ...dataColumnIds.filter((columnId) => !order.includes(columnId)),
   ];
   return !isEqual(normalize(columnOrder), normalize(defaultColumnOrder));
 };
 
-export const getSavedViewAnalytics = <TData extends MRT_RowData>(
+export const getSavedViewAnalytics = <TData extends EditableTableRowData>(
   table: EditableTableInstance<TData>,
   settings: TableSettings,
   defaults: TableSettings

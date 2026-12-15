@@ -608,16 +608,19 @@ export default function ColumnsModal(props: ColumnsModalProps): JSX.Element {
                     </Tooltip>
 
                     {/* Remove Button */}
-                    <Tooltip title={strings.REMOVE_COLUMN}>
-                      <IconButton
-                        size='small'
-                        onClick={removeColumnHandler}
-                        sx={{ ml: 0.5 }}
-                        data-variable-stable-id={variableStableId}
-                        disabled={variableStableId === 'projectName'}
-                      >
-                        <CloseIcon sx={{ fontSize: 14 }} />
-                      </IconButton>
+                    <Tooltip describeChild title={strings.REMOVE_COLUMN}>
+                      <span>
+                        <IconButton
+                          aria-label={strings.REMOVE_COLUMN}
+                          size='small'
+                          onClick={removeColumnHandler}
+                          sx={{ ml: 0.5 }}
+                          data-variable-stable-id={variableStableId}
+                          disabled={variableStableId === 'projectName'}
+                        >
+                          <CloseIcon sx={{ fontSize: 14 }} />
+                        </IconButton>
+                      </span>
                     </Tooltip>
                   </ListItem>
                 );

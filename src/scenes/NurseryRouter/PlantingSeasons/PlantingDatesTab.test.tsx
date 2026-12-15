@@ -8,6 +8,7 @@ import { PlantingDateRequestStatus } from 'src/queries/search/plantingDateReques
 import PlantingDatesTab from 'src/scenes/NurseryRouter/PlantingSeasons/PlantingDatesTab';
 import strings from 'src/strings';
 import {
+  buildOrganization,
   buildPlantingSite,
   captureRequests,
   dialogTitled,
@@ -171,5 +172,35 @@ describe('PlantingDatesTab marking a planting date fulfilled', () => {
 
     await waitFor(() => expect(screen.queryByText(strings.MARK_PLANTING_DATE_FULFILLED)).not.toBeInTheDocument());
     expect(fulfillRequests).toHaveLength(0);
+  });
+});
+
+describe('PlantingDatesTab permissions', () => {
+  it.each(['Contributor', 'Manager'] as const)('shows mutation controls for %s only when permitted', async (role) => {
+    requestStatuses = { [SCHEDULED_DATE]: 'Pending' };
+    renderWithProviders(
+      <PlantingDatesTab plantingSeason={buildPlantingSeason()} plantingSite={buildPlantingSite()} />,
+      {
+        organization: { selectedOrganization: buildOrganization({ role }) },
+      }
+    );
+
+    await screen.findByText(strings.REQUESTED);
+    for (const label of [strings.ADD_DATE, strings.EDIT, strings.MARK_FULFILLED]) {
+      expect(Boolean(screen.queryByRole('button', { name: label }))).toBe(role === 'Manager');
+    }
+  });
+
+  it('does not offer adding a date to a contributor when there are no dates', async () => {
+    mockGet(`/api/v1/planting-seasons/${PLANTING_SEASON_ID}/scheduled-dates`, { scheduledDates: [] });
+    renderWithProviders(
+      <PlantingDatesTab plantingSeason={buildPlantingSeason()} plantingSite={buildPlantingSite()} />,
+      {
+        organization: { selectedOrganization: buildOrganization({ role: 'Contributor' }) },
+      }
+    );
+
+    await screen.findByText(strings.NO_PLANTING_DATES_SCHEDULED);
+    expect(screen.queryByRole('button', { name: strings.ADD_PLANTING_DATE })).not.toBeInTheDocument();
   });
 });

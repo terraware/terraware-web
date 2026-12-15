@@ -1,5 +1,5 @@
 /**
- * Every material-react-table table whose state is saved.
+ * Every editable table whose state is saved.
  *
  * A table's storageKey may change, at the cost of users losing the column, sorting and filter settings saved in
  * their browser. A table's stableId must NEVER change: saved views are stored by stableId, so changing one makes

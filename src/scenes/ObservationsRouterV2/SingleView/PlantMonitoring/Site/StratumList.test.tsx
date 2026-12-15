@@ -331,7 +331,13 @@ describe('StratumList analytics', () => {
     );
 
     await screen.findByRole('cell', { name: 'Upper Slope' });
+    using download = rs.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     await user.click(screen.getByLabelText(strings.EXPORT));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
+    expect(download.mock.contexts[0]).toHaveAttribute(
+      'download',
+      expect.stringContaining(strings.STRATUM_LEVEL_CALCULATIONS_FILENAME_SUFFIX)
+    );
 
     await waitFor(() =>
       expect(eventsNamed(MIXPANEL_EVENTS.OBSERVATION_TABLE_EXPORTED)).toEqual([{ ...biomassContext, row_count: 2 }])
