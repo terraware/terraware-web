@@ -489,6 +489,13 @@ const SeasonDetailRow = ({
   const exceedsAvailable = draftIsValid && parsedDraft > available;
 
   const onSave = async (dismissExceedsAvailableWarning = false) => {
+    // Saving on Enter disables the input, which can also trigger a blur.
+    if (isSaving) {
+      if (dismissExceedsAvailableWarning) {
+        setEditing(false);
+      }
+      return;
+    }
     if (!draftIsValid) {
       setDraftValue(season.allocated.toString());
       setEditing(false);
@@ -543,7 +550,7 @@ const SeasonDetailRow = ({
         {season.target.toLocaleString(activeLocale || undefined)}
       </Typography>
       <Box display='flex' justifyContent='flex-end' alignItems='center' gap={theme.spacing(1)}>
-        {editing ? (
+        {editing || isSaving ? (
           <Box width='100px'>
             <TextField
               id={`alloc-${season.plantingSeasonId}-${speciesId}`}
