@@ -96,7 +96,15 @@ it('selects and exports only checked report sections with Console attribution', 
   mockGet('/api/v1/projects/2', { project: { id: 2, organizationId: 14, name: 'Nursery' } });
   mockGet('/api/v1/accelerator/projects/2/reports', { reports: [report] });
   mockGet('/api/v1/accelerator/projects/2/reports/configs', {
-    configs: [{ configId: 1, projectId: 2, reportingStartDate: '2026-01-01', reportingEndDate: '2026-12-31' }],
+    configs: [
+      {
+        configId: 1,
+        projectId: 2,
+        reportingStartDate: '2026-01-01',
+        reportingEndDate: '2026-12-31',
+        targetPlanningMethod: 'End Date',
+      },
+    ],
   });
   mockGet('/api/v1/accelerator/reports/3', { report });
   mockGet('/api/v1/funder/reports/projects/2', { reports: [] });
