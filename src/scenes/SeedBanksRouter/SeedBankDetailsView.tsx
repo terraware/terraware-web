@@ -1,10 +1,9 @@
 import React, { type JSX, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
-import { Grid, Typography, useTheme } from '@mui/material';
+import { Grid, useTheme } from '@mui/material';
 
-import PageSnackbar from 'src/components/PageSnackbar';
-import BackToLink from 'src/components/common/BackToLink';
+import Page from 'src/components/Page';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useOrganization } from 'src/providers/hooks';
@@ -16,7 +15,6 @@ import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useLocationTimeZone } from 'src/utils/useTimeZoneUtils';
 
 import TextField from '../../components/common/Textfield/Textfield';
-import TfMain from '../../components/common/TfMain';
 import Button from '../../components/common/button/Button';
 
 export default function SeedBankDetailsView(): JSX.Element {
@@ -58,39 +56,22 @@ export default function SeedBankDetailsView(): JSX.Element {
   };
 
   return (
-    <TfMain>
-      <Grid container padding={theme.spacing(0, 0, 2, 0)}>
-        <Grid marginBottom={theme.spacing(3)} size={12}>
-          <BackToLink id='back' to={APP_PATHS.SEED_BANKS} name={strings.SEED_BANKS} />
-        </Grid>
-        <Grid
-          padding={theme.spacing(0, 3)}
-          sx={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-          size={12}
-        >
-          <Typography fontSize='20px' fontWeight={600} margin={0}>
-            {seedBank?.name}
-          </Typography>
-          {isAdmin(selectedOrganization) && (
-            <Button
-              icon='iconEdit'
-              label={isMobile ? undefined : strings.EDIT_SEED_BANK}
-              priority='primary'
-              size='medium'
-              onClick={goToEditSeedBank}
-              disabled={isFetchingOrganizations}
-            />
-          )}
-        </Grid>
-        <Grid size={12}>
-          <PageSnackbar />
-        </Grid>
-      </Grid>
+    <Page
+      crumbs={[{ name: strings.SEED_BANKS, to: APP_PATHS.SEED_BANKS }]}
+      title={seedBank?.name}
+      rightComponent={
+        isAdmin(selectedOrganization) && (
+          <Button
+            icon='iconEdit'
+            label={isMobile ? undefined : strings.EDIT_SEED_BANK}
+            priority='primary'
+            size='medium'
+            onClick={goToEditSeedBank}
+            disabled={isFetchingOrganizations}
+          />
+        )
+      }
+    >
       <Grid
         container
         sx={{
@@ -154,6 +135,6 @@ export default function SeedBankDetailsView(): JSX.Element {
         </Grid>
         {seedBank && <SeedBankSubLocations seedBankId={seedBank.id} />}
       </Grid>
-    </TfMain>
+    </Page>
   );
 }
