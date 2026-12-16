@@ -17,20 +17,20 @@ install_node() {
         sudo dnf install -y --allowerasing "nodejs-${node_version}.*"
         hash -r
     fi
-    if ! command -v yarn &>/dev/null; then
-        if ! command -v corepack &>/dev/null; then
-            local npm_bin shim
-            npm_bin="$(sudo npm prefix --global)/bin"
-            for shim in corepack yarn yarnpkg pnpm pnpx; do
-                if [[ -L "$npm_bin/$shim" && ! -e "$npm_bin/$shim" &&
-                    "$(readlink "$npm_bin/$shim")" == */corepack/dist/"$shim.js" ]]; then
-                    sudo rm -- "$npm_bin/$shim"
-                fi
-            done
-            sudo npm install --global corepack@0.36.0
-        fi
-        sudo corepack enable yarn
+    if ! command -v corepack &>/dev/null; then
+        local npm_bin shim
+        npm_bin="$(sudo npm prefix --global)/bin"
+        for shim in corepack yarn yarnpkg pnpm pnpx; do
+            if [[ -L "$npm_bin/$shim" && ! -e "$npm_bin/$shim" &&
+                "$(readlink "$npm_bin/$shim")" == */corepack/dist/"$shim.js" ]]; then
+                sudo rm -- "$npm_bin/$shim"
+            fi
+        done
+        local corepack_version
+        corepack_version=$(<"$(dirname "${BASH_SOURCE[0]}")/../../.corepack-version")
+        sudo npm install --global --force "corepack@$corepack_version"
     fi
+    sudo corepack enable yarn
 }
 
 install_jq() {

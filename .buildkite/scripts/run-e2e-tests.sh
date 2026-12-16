@@ -15,9 +15,10 @@ echo "--- :playwright: Pull Playwright Docker image v${PLAYWRIGHT_VERSION}"
 docker pull "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-jammy"
 
 # Plug'n'Play refers to packages by absolute path, so mount the checkout and Yarn's cache at the
-# same paths inside the container and run commands through the project's Yarn release.
+# same paths inside the container and load the project's PnP hooks.
 YARN_CACHE=$(yarn config get cacheFolder)
-YARN="node $(yarn config get yarnPath)"
+WAIT_ON=$(yarn node -p "require.resolve('wait-on/bin/wait-on')")
+PLAYWRIGHT_CLI=$(yarn node -p "require.resolve('@playwright/test/cli')")
 
 # Run inside the official Playwright Docker image so font rendering matches
 # snapshot generation, eliminating cross-distro pixel differences.
@@ -33,10 +34,13 @@ DOCKER_BASE=(
 
 run_tests() {
   local label="$1"
-  local test_path="$2"
+  shift
   local docker_cmd=(
     "${DOCKER_BASE[@]}"
-    sh -c "$YARN wait-on -t 60000 http://localhost:3001 && $YARN playwright test ${test_path} --project=prod"
+    sh -c 'wait_on="$1"; playwright_cli="$2"; shift 2
+      node --require ./.pnp.cjs "$wait_on" -t 60000 http://localhost:3001 &&
+      node --require ./.pnp.cjs --experimental-loader ./.pnp.loader.mjs "$playwright_cli" test "$@" --project=prod' \
+    sh "$WAIT_ON" "$PLAYWRIGHT_CLI" "$@"
   )
 
   echo "--- :playwright: ${label}"
@@ -63,11 +67,9 @@ run_tests() {
 # TODO uncomment this once screenshot tests are stable
 # AllPagesScreenshots is excluded here — it runs only in the dedicated weekly
 # screenshot-check pipeline (.buildkite/pipeline.screenshot-check.yml).
-#run_tests "Run screenshot tests" "playwright/e2e/suites/screenshots --grep-invert AllPagesScreenshots"
+#run_tests "Run screenshot tests" "playwright/e2e/suites/screenshots" --grep-invert AllPagesScreenshots
 
 
-# The shell inside Docker expands the glob to all spec files directly in the
-# suites directory, excluding the screenshots subdirectory.
 if run_tests "Run remaining end-to-end tests" "playwright/e2e/suites/interaction"; then
   status=0
 else
