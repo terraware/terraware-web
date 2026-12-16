@@ -47,8 +47,8 @@ describe('InventoryBatchView', () => {
     renderView();
 
     expect(await screen.findByText(BATCH.batchNumber)).toBeInTheDocument();
-    expect(screen.getByText('Acacia koa (Koa)')).toBeInTheDocument();
-    expect(screen.getByText('Test Nursery')).toBeInTheDocument();
+    expect(await screen.findByText('Acacia koa (Koa)')).toBeInTheDocument();
+    expect(await screen.findByText('Test Nursery')).toBeInTheDocument();
     expect(await screen.findByRole('tab', { name: strings.DETAILS })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: strings.HISTORY })).toBeInTheDocument();
   });
