@@ -1,3 +1,4 @@
+71037f15 Fix Yarn 4 builds for Vercel previews (#7612)
 53e56215 Require the report target planning method in the web app (#7603)
 63b66c5d SW-9522 Use "stem" terminology for biomass trees (#7557)
 6e0b399c SW-9325 Convert Check-In page to Page component (#7599)
