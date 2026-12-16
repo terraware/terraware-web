@@ -116,7 +116,6 @@ ADD_PROJECT,Ajouter un projet,89a74ee0
 ADD_PROJECT_SUBTITLE,Organisez vos données par projets.,f6e3343c
 ADD_PROPOSED_PROJECT_BOUNDARY,Ajouter les limites du projet proposé,aae677c3
 ADD_QUANTITY,Ajouter une quantité,7194cf77
-ADD_QUANTITY_TO_REQUEST_PLANTS,Ajoutez une quantité pour au moins une espèce afin de demander des plants à la pépinière.,166487ec
 ADD_SEED_BANK,Ajouter une banque de semences,eaaefa38
 ADD_SEED_BANK_SUBTITLE,Comment traitez-vous et stockez-vous vos semences ? Créez votre banque de semences afin de pouvoir suivre l'endroit où vos semences sont stockées.,93e0f17c
 ADD_SEED_BANKS,Ajouter une banque de semences,f7c08783
@@ -1447,8 +1446,8 @@ NO_OBSERVATIONS_MATCH_FILTERS,Aucune observation ne correspond aux filtres.,217e
 NO_PENDING_REQUESTS_FOR_SELECTED_PLANTING_SITE,Il n'y a aucune demande en attente pour le site de plantation sélectionné.,10a348ac
 NO_PENDING_REQUESTS_SAVE_AND_REQUEST,"Aucune demande en attente. Une demande apparaît ici lorsqu’un planificateur utilise « Enregistrer et demander » pour une date de plantation, et que la demande n’a pas encore été satisfaite.",7484675b
 NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION,Il n’y a aucune Observation terminée incluant des placettes permanentes.,e52e1b0d
-NO_PLANTING_DATES_SCHEDULED,Aucune date de plantation n'a été programmée. Les dates de plantation sont facultatives. Ajoutez-en une pour demander des plants à la pépinière pour un jour précis.,ea13b75c
-NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,Aucune saison de plantation n'a été créée. Créez-en une pour définir des objectifs d'espèces et suivre l'avancement des plantations.,672c5ba4
+NO_PLANTING_DATES_SCHEDULED,Aucune date de plantation n’est prévue. Les dates de plantation sont facultatives. Ajoutez-en une pour demander des plants à la pépinière pour un jour précis.,c8e0305f
+NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,Aucune saison de plantation n’a été créée. Créez-en une pour définir des objectifs par espèce et suivre l’avancement des plantations.,d87aa200
 NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS,Aucune saison de plantation avec des objectifs d'espèces. Ajoutez des objectifs d'espèces à une saison pour planifier l'inventaire correspondant.,23df0195
 NO_PLANTING_SITES_NON_ADMIN_MSG,Seuls les administrateurs peuvent ajouter des sites de plantation ; veuillez contacter le vôtre pour obtenir de l'aide.,8f016d3f
 NO_PLANTS_ALLOCATED_TO_SEASON,Aucun plant alloué à cette saison pour cette espèce. {0},4c64f2df

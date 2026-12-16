@@ -609,16 +609,6 @@ const PlantingDateForm = ({
       : existingRequest
         ? localizedStrings.CHANGES_WONT_BE_SENT_TO_NURSERY
         : localizedStrings.SAVES_DATE_AS_PLAN_ONLY;
-  const saveAndRequestTooltip = isSaving
-    ? localizedStrings.SAVING
-    : !date
-      ? localizedStrings.A_DATE_IS_REQUIRED
-      : isDuplicateDate
-        ? localizedStrings.PLANTING_DATE_ALREADY_SCHEDULED
-        : !hasAnySpeciesWithQuantity
-          ? localizedStrings.ADD_QUANTITY_TO_REQUEST_PLANTS
-          : localizedStrings.SAVE_AND_REQUEST_TOOLTIP;
-
   const scheduledThisDateBySpecies = useMemo(() => {
     const map = new Map<number, number>();
     Object.values(substrataDrafts).forEach((draft) => {
@@ -899,7 +889,10 @@ const PlantingDateForm = ({
               />
             </span>
           </Tooltip>
-          <Tooltip title={saveAndRequestTooltip} slotProps={{ tooltip: { sx: { maxWidth: '262px' } } }}>
+          <Tooltip
+            title={localizedStrings.SAVE_AND_REQUEST_TOOLTIP}
+            slotProps={{ tooltip: { sx: { maxWidth: '262px' } } }}
+          >
             <span style={tooltipButtonWrapperStyle}>
               <Button
                 label={strings.SAVE_AND_REQUEST}
@@ -1392,7 +1385,7 @@ const AddSpeciesRow = ({
           }
           sx={addSpeciesQuantityTextFieldSx}
         />
-        {selectedSpeciesId !== undefined && allocated === 0 && <NoAllocationWarning />}
+        {allocated === 0 && exceedsGoal && <NoAllocationWarning />}
       </Box>
       <Typography fontSize='14px' sx={{ marginTop: theme.spacing(1) }}>
         {selectedSpeciesId === undefined ? '' : availableToSchedule.toLocaleString()}
@@ -1562,7 +1555,7 @@ const SpeciesRow = ({
             />
           </>
         )}
-        {allocated === 0 && <NoAllocationWarning />}
+        {allocated === 0 && liveQuantity > 0 && <NoAllocationWarning />}
       </Box>
       <Typography fontSize='14px'>{availableToSchedule.toLocaleString()}</Typography>
       <Typography fontSize='14px'>{targetQuantityRemaining.toLocaleString()}</Typography>
