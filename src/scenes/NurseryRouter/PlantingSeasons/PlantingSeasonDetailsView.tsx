@@ -622,7 +622,12 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
         plantingSeasonId={seasonIdNumber}
       />
       <Box marginTop={theme.spacing(3)}>
-        <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
+        <Tabs
+          activeTab={activeTab}
+          onChangeTab={onChangeTab}
+          tabs={tabs}
+          tabStyle={isMobile ? { flex: '1 1 0', minWidth: 0, whiteSpace: 'normal' } : undefined}
+        />
       </Box>
     </Page>
   );

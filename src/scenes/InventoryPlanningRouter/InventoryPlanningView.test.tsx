@@ -8,7 +8,15 @@ import { PlantingSeasonPayload } from 'src/queries/generated/plantingSeasons';
 import { InventoryPlanningSeasonSearch } from 'src/queries/search/inventoryPlanning';
 import InventoryPlanningView from 'src/scenes/InventoryPlanningRouter/InventoryPlanningView';
 import strings from 'src/strings';
-import { mockError, mockGet, mockPost, renderWithProviders, selectDropdownOption, server } from 'src/test-utils';
+import {
+  buildOrganization,
+  mockError,
+  mockGet,
+  mockPost,
+  renderWithProviders,
+  selectDropdownOption,
+  server,
+} from 'src/test-utils';
 
 const ORGANIZATION_ID = 1;
 const KOA_ID = 1;
@@ -303,6 +311,35 @@ describe('InventoryPlanningView rows and filters', () => {
     // Keeping the Koa filter would leave the table empty while still naming the selected season.
     expect(await screen.findByText(OHIA)).toBeInTheDocument();
     expect(document.querySelector('#filter-species input')).toHaveValue(strings.ALL_SPECIES);
+  });
+});
+
+describe('InventoryPlanningView allocation permissions', () => {
+  it('shows existing allocations without edit controls to contributors', async () => {
+    const { user } = renderWithProviders(<InventoryPlanningView />, {
+      organization: { selectedOrganization: buildOrganization({ role: 'Contributor' }) },
+    });
+
+    await user.click(await screen.findByText(KOA));
+    expect(await screen.findByText(SPRING)).toBeInTheDocument();
+    expect(within(seasonRow(SPRING)).getByText('300')).toBeInTheDocument();
+    expect(within(seasonRow(SPRING)).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('lets managers edit and save an allocation', async () => {
+    const saves = acceptAllocationSaves();
+    const { user } = renderWithProviders(<InventoryPlanningView />, {
+      organization: { selectedOrganization: buildOrganization({ role: 'Manager' }) },
+    });
+
+    await user.click(await screen.findByText(KOA));
+    await screen.findByText(SPRING);
+    await user.click(editAllocation(SPRING));
+    await user.clear(allocationField());
+    await user.type(allocationField(), '500{Enter}');
+
+    await waitFor(() => expect(saves).toHaveLength(1));
+    expect(await saves[0].json()).toEqual({ quantity: 500, speciesId: KOA_ID });
   });
 });
 
