@@ -54,6 +54,7 @@ const config: ConfigFile = {
         operation.path === '/api/v1/users' ||
         operation.path === '/api/v1/users/me' ||
         operation.path === '/api/v1/users/me/security' ||
+        operation.path === '/api/v1/users/me/security/authenticators/{credentialId}' ||
         operation.path === '/api/v1/users/{userId}',
     },
     './src/queries/generated/documentProducerDocuments.ts': {

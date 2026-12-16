@@ -15,6 +15,12 @@ api.enhanceEndpoints({
     updateMyself: {
       invalidatesTags: [{ type: QueryTagTypes.Users, id: 'ME' }],
     },
+    getMySecurity: {
+      providesTags: [{ type: QueryTagTypes.Users, id: 'SECURITY' }],
+    },
+    removeMyAuthenticator: {
+      invalidatesTags: [{ type: QueryTagTypes.Users, id: 'SECURITY' }],
+    },
     getUser: {
       providesTags: (result) => (result?.user ? [{ type: QueryTagTypes.Users, id: result.user.id }] : []),
     },
