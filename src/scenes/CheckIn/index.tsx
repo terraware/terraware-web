@@ -137,15 +137,13 @@ export default function CheckIn(): JSX.Element {
   return (
     <Page
       title={strings.CHECKIN_ACCESSIONS}
+      titleComponent='h4'
       description={getSubtitle()}
       crumbs={[
         {
           name: strings.ACCESSIONS,
           to: APP_PATHS.ACCESSIONS,
-          onClick: (event) => {
-            event?.preventDefault();
-            navigate(APP_PATHS.ACCESSIONS, { replace: true });
-          },
+          replace: true,
         },
       ]}
       hierarchicalCrumbs={false}
