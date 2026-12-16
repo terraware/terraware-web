@@ -257,9 +257,9 @@ export type RecordedTreeSubjectPayload = {
     observationId: number;
     plantingSiteId: number;
     recordedTreeId: number;
-    treeGrowthForm: 'Tree' | 'Shrub' | 'Trunk';
+    stemNumber: number;
+    treeGrowthForm: 'Tree' | 'Shrub' | 'Stem';
     treeNumber: number;
-    trunkNumber: number;
   };
 export type StratumPlotSelectionSettingsSubjectPayload = {
   type: 'StratumPlotSelectionSettings';

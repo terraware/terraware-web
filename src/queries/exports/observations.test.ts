@@ -50,12 +50,12 @@ describe('CSV plot sorting', () => {
     ]);
   });
 
-  test('groups trees by descending plot number while retaining species, tree and trunk order', () => {
+  test('groups trees by descending plot number while retaining species, tree and stem order', () => {
     expect(definitions.exportBiomassTreesShrubsCsv.query([1]).body.sortOrder).toEqual([
       { field: 'monitoringPlot_plotNumber', direction: 'Descending' },
       { field: 'biomassSpecies_name' },
       { field: 'treeNumber' },
-      { field: 'trunkNumber' },
+      { field: 'stemNumber' },
     ]);
   });
 
