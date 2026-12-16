@@ -57,6 +57,29 @@ export function downloadBlob(fileName: string, content: Blob) {
   }
 }
 
+const zipEntryName = (fileName: string, suffix: string, prefix = '') => {
+  const name = sanitize(prefix + fileName + suffix);
+  if (!name || name.endsWith(suffix)) {
+    return name;
+  }
+
+  const encoder = new TextEncoder();
+  let remainingBytes = 255 - encoder.encode(prefix + suffix).length;
+  if (remainingBytes <= 0) {
+    return name;
+  }
+
+  let stem = prefix;
+  for (const character of sanitize(fileName)) {
+    remainingBytes -= encoder.encode(character).length;
+    if (remainingBytes < 0) {
+      break;
+    }
+    stem += character;
+  }
+  return sanitize(stem + suffix) || name;
+};
+
 /**
  * Generates a zip archive of a set of files.
  *
@@ -74,8 +97,13 @@ export const createZipFile = async (params: DownloadZipFileParams): Promise<Blob
     throw new Error('Failed to create folder in zip archive');
   }
 
+  const usedNames = new Set<string>();
   const contentPromises = files.map(async ({ fileName, content }) => {
-    const fullFileName = sanitize(fileName + effectiveSuffix);
+    let fullFileName = zipEntryName(fileName, effectiveSuffix);
+    for (let index = 2; !fullFileName || usedNames.has(fullFileName); index++) {
+      fullFileName = zipEntryName(fileName, effectiveSuffix, `${index}-`);
+    }
+    usedNames.add(fullFileName);
     const isCsv = effectiveSuffix.toLowerCase() === '.csv';
 
     if (typeof content === 'string' || content instanceof Blob) {

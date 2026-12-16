@@ -54,6 +54,36 @@ describe('createZipFile', () => {
     expect(archive.file(/\.csv$/).map(({ name }) => name)).toEqual(['SiteName/Plot1.csv']);
   });
 
+  test('preserves every CSV when long multibyte names collide after sanitization', async () => {
+    const prefix = `7-${'樹'.repeat(73)}-2026-09-01-Biomass-Observation`;
+    const archive = await JSZip.loadAsync(
+      await createZipFile({
+        dirName: 'Site',
+        files: [
+          { fileName: `${prefix}-Plot`, content: () => Promise.resolve('raw plot measurements') },
+          { fileName: `${prefix}-Species Classification`, content: 'species classifications' },
+          { fileName: `${prefix}-Trees & Shrubs`, content: 'trees and shrubs' },
+          { fileName: `${prefix}-Plot-Level-Calculations`, content: 'plot calculations' },
+        ],
+        suffix: '.csv',
+      })
+    );
+
+    const entries = archive.file(/\.csv$/);
+    expect(await Promise.all(entries.map((entry) => entry.async('string')))).toEqual(
+      expect.arrayContaining([
+        '\uFEFFraw plot measurements',
+        '\uFEFFspecies classifications',
+        '\uFEFFtrees and shrubs',
+        '\uFEFFplot calculations',
+      ])
+    );
+    expect(entries).toHaveLength(4);
+    for (const { name } of entries) {
+      expect(new TextEncoder().encode(name.slice('Site/'.length)).length).toBeLessThanOrEqual(255);
+    }
+  });
+
   test('rejects the archive when file generation returns null', async () => {
     await expect(
       createZipFile({
