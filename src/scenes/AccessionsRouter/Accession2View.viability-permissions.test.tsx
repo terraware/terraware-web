@@ -6,6 +6,7 @@ import strings from 'src/strings';
 import {
   buildAccession,
   buildOrganization,
+  buildUser,
   buildViabilityTest,
   mockGet,
   mockPost,
@@ -19,6 +20,8 @@ import Accession2View from './Accession2View';
 const renderView = (accession: Partial<Accession> = {}, role: Organization['role'] = 'Manager') => {
   mockGet('/api/v2/seedbank/accessions/42', { accession: buildAccession({ estimatedCount: 100, ...accession }) });
   mockGet('/api/v1/species', { species: [] });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
+  mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/organizations/:organizationId/users', { users: [] });
   mockGet('/api/v1/projects', { projects: [] });
   mockPost('/api/v1/events/list', { events: [] });

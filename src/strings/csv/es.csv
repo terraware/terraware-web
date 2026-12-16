@@ -241,6 +241,8 @@ ASSIGNED_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP,El Número de Plantas Vivas p
 ASSIGNED_PLOT_SETTINGS,Configuración de parcelas asignadas,83e0cb5a
 ASSIGNED_PLOT_SETTINGS_FOR,Configuración de parcelas asignadas para {0},58f1071e
 ASSIGNED_PLOTS,Parcelas asignadas,f3fc5925
+AT_LEAST_X_DAY,Al menos {0} día,ad03282f
+AT_LEAST_X_DAYS,Al menos {0} días,aa698da0
 AT_RISK,En riesgo,b2f3373a
 AT_X_YOUR_PLANT_DENSITY_ESTIMATE,"En {0}, 9 de cada 10 veces su estimación de densidad de plantas estará dentro de aproximadamente ±{1} del valor real. Esto requiere {2} parcelas por estrato, basado en una estimación de variabilidad de {3}.",cd452025
 ATTACH_IMAGES_OR_VIDEOS,Adjunte imágenes o videos,c229aa87
@@ -2756,6 +2758,7 @@ TIME_IN_STAGE_NOT_AVAILABLE_TOOLTIP,"Las cantidades de este lote para esta etapa
 TIME_IN_STAGE_TITLE,Días promedio por etapa de crecimiento para este lote,97675e32
 TIME_IN_STAGE_TITLE_TOOLTIP,"El número promedio de días que las plántulas pasaron en cada etapa, basado en los cambios de etapa en el Historial.",105750bf
 TIME_IN_STAGE_TITLE_TOOLTIP_COUNTING,Las plántulas que aún están en una etapa se cuentan hasta hoy. Las plántulas retiradas se cuentan hasta la fecha de su retiro.,ab898fcd
+TIME_IN_STATUS,Tiempo en el estado,598bbe78
 TIME_OF_TIDE_MEASUREMENT,Hora de la medición de la marea,08085281
 TIME_ZONE,Zona horaria,abc27841
 TIME_ZONE_REQUIRED,Zona horaria *,f1ee0610
