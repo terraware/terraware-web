@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "NODE_OPTIONS=\"$NODE_OPTIONS --max_old_space_size=8192\" rsbuild dev",
-    "build": "NODE_OPTIONS=\"$NODE_OPTIONS --max_old_space_size=8192\" rsbuild build",
+    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --max_old_space_size=8192\" rsbuild build",
     "preview": "rsbuild preview",
     "start:dev": "rsbuild dev",
     "build-with-version": "export PUBLIC_TERRAWARE_FE_BUILD_VERSION=$(git rev-parse --short HEAD) && yarn build",
