@@ -107,6 +107,11 @@ export const getBiomassObservationUnrecognizedSpecies = (results: ObservationRes
 export const isMonitoringPlotObserved = (plot: ObservationMonitoringPlotResultsPayload | undefined): boolean =>
   plot?.completedTime !== undefined && plot.status === 'Completed';
 
+export const getBiomassStratumPlotsObserved = (stratum: ObservationStratumResultsPayload): number | undefined => {
+  const plots = stratum.substrata.flatMap((substratum) => substratum.monitoringPlots);
+  return plots.length ? plots.filter(isMonitoringPlotObserved).length : stratum.biomassStats?.numPlotsObserved;
+};
+
 export const getObservationSpeciesLivePlantsCount = (
   species: ObservationSpeciesResults[] | ObservationSpeciesResultsPayload[] | undefined
 ): number | undefined => {
