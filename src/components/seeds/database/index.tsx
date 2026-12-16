@@ -16,7 +16,11 @@ import { useProjects } from 'src/hooks/useProjects';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
 import { useLazyGetAccessionsListUploadTemplateQuery } from 'src/queries/generated/accessionsV2';
-import { useLazyGetPendingAccessionsQuery, useLazySearchAccessionsQuery } from 'src/queries/search/accessions';
+import {
+  ALL_ACCESSION_FIELDS,
+  useLazyGetPendingAccessionsQuery,
+  useLazySearchAccessionsQuery,
+} from 'src/queries/search/accessions';
 import SelectSeedBankModal from 'src/scenes/SeedBanksRouter/SelectSeedBankModal';
 import strings from 'src/strings';
 import { Facility } from 'src/types/Facility';
@@ -30,45 +34,6 @@ import AccessionsTable from './AccessionsTable';
 import ImportAccessionsModal from './ImportAccessionsModal';
 
 const PREF_DISMISSED_CHECKIN_IDS = 'dismissedCheckInAccessionIds';
-
-const ALL_ACCESSION_FIELDS = [
-  'id',
-  'accessionNumber',
-  'state',
-  'state(raw)',
-  'facility_name',
-  'subLocation_name',
-  'speciesName',
-  'species_id',
-  'project_name',
-  'species_commonName',
-  'species_familyName',
-  'collectedTime',
-  'receivedDate',
-  'collectionSiteName',
-  'collectionSiteLandowner',
-  'collectionSiteNotes',
-  'ageMonths(raw)',
-  'ageYears(raw)',
-  'totalWithdrawnCount(raw)',
-  'totalWithdrawnWeightMilligrams(raw)',
-  'totalWithdrawnWeightGrams(raw)',
-  'totalWithdrawnWeightKilograms(raw)',
-  'totalWithdrawnWeightOunces(raw)',
-  'totalWithdrawnWeightPounds(raw)',
-  'totalViabilityPercent(raw)',
-  'estimatedWeightMilligrams(raw)',
-  'estimatedWeightGrams(raw)',
-  'estimatedWeightKilograms(raw)',
-  'estimatedWeightOunces(raw)',
-  'estimatedWeightPounds(raw)',
-  'estimatedCount(raw)',
-  'remainingQuantity(raw)',
-  'geolocations.coordinates',
-  'collectors.name',
-  'collectors.position',
-  'plantId',
-];
 
 type DatabaseProps = {
   hasSeedBanks: boolean;
