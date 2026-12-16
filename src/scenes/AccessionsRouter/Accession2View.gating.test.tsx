@@ -7,7 +7,6 @@ import {
   buildAccession,
   buildOrganization,
   buildSeedBank,
-  buildUser,
   mockGet,
   mockPost,
   renderWithProviders,
@@ -17,14 +16,8 @@ import { Organization } from 'src/types/Organization';
 
 import Accession2View from './Accession2View';
 
-const renderView = (
-  accession: Accession = buildAccession(),
-  role: Organization['role'] = 'Owner',
-  accessionTimeInStatus = false
-) => {
+const renderView = (accession: Accession = buildAccession(), role: Organization['role'] = 'Owner') => {
   mockGet('/api/v2/seedbank/accessions/42', { accession });
-  mockGet('/api/v1/users/me/preferences', { preferences: { accessionTimeInStatus } });
-  mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/species', { species: [] });
   mockGet('/api/v1/organizations/:organizationId/users', { users: [] });
   mockGet('/api/v1/projects', { projects: [] });
@@ -43,11 +36,7 @@ describe('Accession2View time in status', () => {
   const section = () => screen.findByRole('region', { name: strings.TIME_IN_STATUS });
 
   it('shows updated durations after check-in', async () => {
-    const { user } = renderView(
-      buildAccession({ state: 'Awaiting Check-In', timeInState: { isAvailable: true } }),
-      'Owner',
-      true
-    );
+    const { user } = renderView(buildAccession({ state: 'Awaiting Check-In', timeInState: { isAvailable: true } }));
     mockPost('/api/v1/seedbank/accessions/42/checkIn');
     await section();
 
@@ -76,9 +65,7 @@ describe('Accession2View time in status', () => {
           drying: { days: 0, inProgress: false, isLowerBound: true, periods: 1 },
           inStorage: { days: 2, inProgress: true, isLowerBound: true, periods: 3 },
         },
-      }),
-      'Owner',
-      true
+      })
     );
 
     const values = within(await section());
@@ -109,7 +96,7 @@ describe('Accession2View time in status', () => {
   });
 
   it.each([true, false])('keeps the section visible without any durations (isAvailable=%s)', async (isAvailable) => {
-    const { user } = renderView(buildAccession({ timeInState: { isAvailable } }), 'Owner', true);
+    const { user } = renderView(buildAccession({ timeInState: { isAvailable } }));
     const values = within(await section());
     const value = isAvailable ? '—' : strings.NOT_AVAILABLE;
     expect(values.getAllByText(value)).toHaveLength(5);
@@ -119,11 +106,8 @@ describe('Accession2View time in status', () => {
     );
   });
 
-  it.each([
-    { enabled: false, timeInState: { isAvailable: true } },
-    { enabled: true, timeInState: undefined },
-  ])('hides the section unless both the flag and payload are present (%j)', async ({ enabled, timeInState }) => {
-    renderView(buildAccession({ timeInState }), 'Owner', enabled);
+  it('hides the section when the API omits time in status', async () => {
+    renderView(buildAccession({ timeInState: undefined }));
 
     await screen.findByText('24-1-1-001');
     expect(screen.queryByRole('region', { name: strings.TIME_IN_STATUS })).not.toBeInTheDocument();
