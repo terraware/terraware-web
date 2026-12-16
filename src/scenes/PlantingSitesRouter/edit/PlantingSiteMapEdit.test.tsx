@@ -77,7 +77,7 @@ describe('PlantingSiteMapEdit', () => {
     expect(await screen.findByText(strings.GENERIC_ERROR)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: strings.GO_TO_PLANTING_SITES }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent(SITE_VIEW_PATH);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(SITE_VIEW_PATH));
   });
 
   it("redirects to the site view when the user isn't an admin", async () => {
@@ -85,7 +85,7 @@ describe('PlantingSiteMapEdit', () => {
 
     renderPage({ role: 'Manager' });
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(SITE_VIEW_PATH));
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(SITE_VIEW_PATH));
     expect(screen.queryByText('editing Existing Site')).not.toBeInTheDocument();
   });
 });

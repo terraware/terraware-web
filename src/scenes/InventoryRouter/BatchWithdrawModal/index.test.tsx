@@ -311,7 +311,7 @@ describe('BatchWithdrawModal submitting a withdrawal', () => {
   it('sends only ready-to-plant seedlings and the planting destination for an out-plant withdrawal', async () => {
     mockModalData({ sites: [PLANTING_SITE], seasons: [PLANTING_SEASON] });
     const withdrawals = captureWithdrawals();
-    const { user } = renderModal();
+    const { user, state } = renderModal();
 
     // Quantities entered for phases that cannot be planted, under a purpose that allows them...
     await waitForDialog();
@@ -347,6 +347,7 @@ describe('BatchWithdrawModal submitting a withdrawal', () => {
       ],
     });
     expect(body).not.toHaveProperty('destinationFacilityId');
+    await waitFor(() => expect(state.closeCount).toBe(1));
   });
 
   it('confirms how many batches and seedlings were withdrawn and closes', async () => {

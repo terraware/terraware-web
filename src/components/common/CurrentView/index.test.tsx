@@ -90,7 +90,7 @@ const expectUnmodified = () => {
   expect(screen.queryByRole('button', { name: strings.SAVE_VIEW_BUTTON })).not.toBeInTheDocument();
 };
 
-const viewOption = (name: string) => screen.getByRole('option', { name: new RegExp(name) });
+const viewOption = (name: string) => screen.findByRole('option', { name: new RegExp(name) });
 
 const openViewMenu = async (user: UserEvent) => {
   await user.click(await screen.findByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) }));
@@ -99,7 +99,15 @@ const openViewMenu = async (user: UserEvent) => {
 
 const chooseView = async (user: UserEvent, name: string) => {
   const listbox = await openViewMenu(user);
-  await user.click(within(listbox).getByText(name, { exact: true }));
+  await user.click(await within(listbox).findByText(name, { exact: true }));
+};
+
+const saveInDialog = async (user: UserEvent, name: string) => {
+  const dialog = await waitFor(() => dialogTitled(strings.SAVE_VIEW));
+  await user.type(within(dialog).getByRole('textbox'), name);
+  const save = within(dialog).getByRole('button', { name: strings.SAVE_VIEW_BUTTON });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
 };
 
 const toggleNameSort = async (user: UserEvent) => {
@@ -279,11 +287,11 @@ describe('CurrentView saving a view', () => {
 
     await openViewMenu(user);
 
-    expect(viewOption(savedView.name)).toHaveTextContent('1 filter. Sorted by name');
-    expect(viewOption(savedView.name)).not.toHaveTextContent(`${strings.DEFAULT}.`);
-    expect(viewOption('Empty view')).toHaveTextContent(strings.VIEW_SUMMARY_NONE);
-    expect(viewOption('Empty view')).not.toHaveTextContent(`${strings.DEFAULT}.`);
-    expect(viewOption(activeView.name)).toHaveTextContent('Active only. 1 filter. Sorted by name');
+    expect(await viewOption(savedView.name)).toHaveTextContent('1 filter. Sorted by name');
+    expect(await viewOption(savedView.name)).not.toHaveTextContent(`${strings.DEFAULT}.`);
+    expect(await viewOption('Empty view')).toHaveTextContent(strings.VIEW_SUMMARY_NONE);
+    expect(await viewOption('Empty view')).not.toHaveTextContent(`${strings.DEFAULT}.`);
+    expect(await viewOption(activeView.name)).toHaveTextContent('Active only. 1 filter. Sorted by name');
   });
 
   const newView = {
@@ -292,12 +300,6 @@ describe('CurrentView saving a view', () => {
     baseView: 'default',
     settings: { sorting: [{ id: 'name', desc: false }] },
     tableName: TABLE_DEFINITION.stableId,
-  };
-
-  const saveInDialog = async (user: UserEvent, name: string) => {
-    const dialog = await waitFor(() => dialogTitled(strings.SAVE_VIEW));
-    await user.type(within(dialog).getByRole('textbox'), name);
-    await user.click(within(dialog).getByRole('button', { name: strings.SAVE_VIEW_BUTTON }));
   };
 
   it('saves the modified table from the Save View button and selects the new view', async () => {
@@ -357,7 +359,7 @@ describe('CurrentView saving a view', () => {
 describe('CurrentView deleting a view', () => {
   const deleteFromMenu = async (user: UserEvent, name: string) => {
     await openViewMenu(user);
-    await user.click(within(viewOption(name)).getByRole('button', { name: strings.DELETE }));
+    await user.click(within(await viewOption(name)).getByRole('button', { name: strings.DELETE }));
     const dialog = await waitFor(() => dialogTitled(strings.DELETE_VIEW_TITLE));
     await user.click(within(dialog).getByRole('button', { name: strings.DELETE_VIEW }));
   };
@@ -404,9 +406,14 @@ describe('CurrentView when the saved views fail to load', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ preset: 'active', savedViewId: '42' }));
     const failedRequests = captureRequests('get', SAVED_VIEWS_PATH, {}, 500);
 
-    const { user } = renderWithProviders(<TableWithCurrentView presetViews={PRESET_VIEWS} />);
+    const { user, store } = renderWithProviders(<TableWithCurrentView presetViews={PRESET_VIEWS} />);
 
-    await waitFor(() => expect(failedRequests).toHaveLength(1));
+    const selectViews = savedTableViewsApi.endpoints.listSavedTableViews.select({
+      organizationId: ORG_ID,
+      tableName: TABLE_DEFINITION.stableId,
+    });
+    await waitFor(() => expect(selectViews(store.getState()).isError).toBe(true));
+    expect(failedRequests).toHaveLength(1);
     await waitFor(() => expect(currentViewSelect()).toHaveTextContent(PRESET_VIEWS[0].label));
     expect(nameHeader()).not.toHaveAttribute('aria-sort');
 
@@ -424,12 +431,6 @@ describe('CurrentView analytics', () => {
     trackEvent.mock.calls.filter(([name]) => name === event).map(([, properties]) => properties);
 
   const tableContext = { table: TABLE_DEFINITION.stableId, location: 'forestry_view', org_id: ORG_ID };
-
-  const saveInDialog = async (user: UserEvent, name: string) => {
-    const dialog = await waitFor(() => dialogTitled(strings.SAVE_VIEW));
-    await user.type(within(dialog).getByRole('textbox'), name);
-    await user.click(within(dialog).getByRole('button', { name: strings.SAVE_VIEW_BUTTON }));
-  };
 
   it('reports the type of each view the user selects', async () => {
     mockGet(SAVED_VIEWS_PATH, { views: [savedView, activeView] });
@@ -542,7 +543,7 @@ describe('CurrentView analytics', () => {
 
     const { user } = renderWithProviders(<TableWithCurrentView />);
     await openViewMenu(user);
-    await user.click(within(viewOption(savedView.name)).getByRole('button', { name: strings.EDIT }));
+    await user.click(within(await viewOption(savedView.name)).getByRole('button', { name: strings.EDIT }));
     const field = screen.getByRole('textbox', { name: strings.VIEW_NAME });
     await user.clear(field);
     await user.type(field, 'Renamed view{Enter}');
@@ -563,7 +564,7 @@ describe('CurrentView analytics', () => {
 
     mockGet(SAVED_VIEWS_PATH, { views: [activeView] });
     await openViewMenu(user);
-    await user.click(within(viewOption(savedView.name)).getByRole('button', { name: strings.DELETE }));
+    await user.click(within(await viewOption(savedView.name)).getByRole('button', { name: strings.DELETE }));
     const dialog = await waitFor(() => dialogTitled(strings.DELETE_VIEW_TITLE));
     await user.click(within(dialog).getByRole('button', { name: strings.DELETE_VIEW }));
 

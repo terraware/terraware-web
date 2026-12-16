@@ -71,6 +71,6 @@ describe('PersonModal', () => {
     await user.click(saveButton());
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).toEqual({ role: 'Manager' });
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 });

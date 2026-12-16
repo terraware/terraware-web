@@ -302,7 +302,7 @@ describe('Schedule observation page', () => {
     await screen.findByLabelText(strings.SELECT_ALL);
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent(/^\/observations$/);
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/observations$/));
     expect(requests).toHaveLength(0);
   });
 

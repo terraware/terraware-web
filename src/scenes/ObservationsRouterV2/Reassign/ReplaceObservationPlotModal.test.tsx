@@ -217,7 +217,7 @@ describe('ReplaceObservationPlotModal', () => {
     await user.click(within(dialog).getByRole('button', { name: strings.CONFIRM }));
 
     await waitFor(() => expect(replaces).toHaveLength(1));
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(APP_PATHS.OBSERVATIONS));
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(APP_PATHS.OBSERVATIONS));
     expect(store.getState().snackbar.snackbars.page?.msg).toEqual(
       expect.arrayContaining([strings.REASSIGNMENT_REQUEST_OBSERVATION_DELETED])
     );
@@ -225,7 +225,7 @@ describe('ReplaceObservationPlotModal', () => {
     // The replacement result shouldn't be handled again, sending the user back to the list, when they go to
     // another page.
     await user.click(screen.getByRole('button', { name: 'Go to other observation' }));
-    expect(screen.getByTestId('location')).toHaveTextContent(OTHER_OBSERVATION_PATH);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(OTHER_OBSERVATION_PATH));
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.getByTestId('location')).toHaveTextContent(OTHER_OBSERVATION_PATH);
   });
@@ -249,7 +249,7 @@ describe('ReplaceObservationPlotModal', () => {
       within(dialogTitled(strings.REPLACE_PLOT_CONFIRM_TITLE)).getByRole('button', { name: strings.CONFIRM })
     );
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(APP_PATHS.OBSERVATIONS));
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(APP_PATHS.OBSERVATIONS));
     expect(store.getState().snackbar.snackbars.page?.msg).toEqual(
       expect.arrayContaining([strings.REASSIGNMENT_REQUEST_OBSERVATION_DELETED])
     );

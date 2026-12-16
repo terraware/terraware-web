@@ -137,7 +137,8 @@ describe('BatchDetailsModal editing', () => {
   it('does not ask for quantity notes when no quantity changed', async () => {
     mockGet(PHOTOS_URL, { photos: [] });
     const { updates } = captureSave();
-    const { user } = renderEditModal();
+    let closed = false;
+    const { user } = renderEditModal({ onClose: () => (closed = true) });
 
     await user.type(notesInput(), 'Moved to shade house');
     await save(user);
@@ -145,6 +146,7 @@ describe('BatchDetailsModal editing', () => {
     await waitFor(() => expect(updates).toHaveLength(1));
     expect(await updates[0].json()).toMatchObject({ notes: 'Moved to shade house' });
     expect(messagesFor('quantityNotes')).not.toContain(strings.REQUIRED_FIELD);
+    await waitFor(() => expect(closed).toBe(true));
   });
 
   it('updates the batch and then its quantities, with the notes and the version the update returned', async () => {

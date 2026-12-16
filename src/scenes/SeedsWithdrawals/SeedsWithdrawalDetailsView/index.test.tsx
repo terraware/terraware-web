@@ -127,7 +127,7 @@ describe('SeedsWithdrawalDetailsView', () => {
     expect(await screen.findByText('2026-03-14')).toBeVisible();
 
     expect(within(detailsCard(strings.PURPOSE)).getByText(strings.OTHER)).toBeVisible();
-    expect(within(detailsCard(strings.FROM_SEED_BANK)).getByText('Main Seed Bank')).toBeVisible();
+    expect(await within(detailsCard(strings.FROM_SEED_BANK)).findByText('Main Seed Bank')).toBeVisible();
     expect(within(detailsCard(strings.DESTINATION)).getByText('Lab bench 3')).toBeVisible();
     expect(within(detailsCard(strings.NOTES)).getByText('Shipped in two boxes')).toBeVisible();
 

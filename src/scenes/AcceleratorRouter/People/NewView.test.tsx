@@ -136,6 +136,7 @@ describe('NewView', () => {
     });
     await user.click(textbox('globalRole'));
     await user.click(screen.getByText(strings.GLOBAL_ROLE_READ_ONLY));
+    await waitFor(() => expect(screen.getByRole('button', { name: strings.SAVE })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     await waitFor(() => expect(invitations).toHaveLength(1));
     expect(await invitations[0].json()).toEqual({ email: newEmail, globalRoles: ['Read Only'] });

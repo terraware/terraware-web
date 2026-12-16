@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router';
 
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
 import EmptyState from 'src/scenes/SeedlingsDashboard/EmptyState';
 import strings from 'src/strings';
@@ -26,7 +26,7 @@ describe('Seedlings Dashboard empty state', () => {
 
     expect(screen.queryByRole('button', { name: strings.SET_UP_NURSERY })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: strings.ADD_INVENTORY }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/inventory/new');
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/inventory/new'));
   });
 
   it.each(['Owner', 'Admin'] as const)('sends an %s without a nursery to nursery setup', async (role) => {
@@ -41,7 +41,7 @@ describe('Seedlings Dashboard empty state', () => {
     );
 
     await user.click(screen.getByRole('button', { name: strings.SET_UP_NURSERY }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/nurseries/new');
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/nurseries/new'));
   });
 
   it.each(['Manager', 'Contributor'] as const)('does not give a %s without a nursery access to setup', async (role) => {
@@ -57,6 +57,6 @@ describe('Seedlings Dashboard empty state', () => {
 
     expect(screen.queryByRole('button', { name: strings.SET_UP_NURSERY })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: strings.ADD_INVENTORY }));
-    expect(screen.getByTestId('location')).toHaveTextContent(/^\/inventory$/);
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/inventory$/));
   });
 });

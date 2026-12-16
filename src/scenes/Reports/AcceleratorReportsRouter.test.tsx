@@ -108,7 +108,9 @@ it('offers to create a project when opening Reports in an empty organization wit
 
   expect(await screen.findByRole('heading', { name: strings.CREATE_A_PROJECT_TO_START_REPORTING })).toBeVisible();
   await user.click(screen.getByRole('button', { name: strings.ADD_PROJECT }));
-  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(APP_PATHS.PROJECTS_NEW);
+  await waitFor(() =>
+    expect(screen.getByRole('status', { name: 'Location' }).textContent).toBe(APP_PATHS.PROJECTS_NEW)
+  );
 });
 
 const applicationProject: Project = { ...project, id: 8, phase: 'Application' };
@@ -140,14 +142,14 @@ it.each([
     expect(projectsApi.endpoints.listProjects.select(organization.id)(store.getState()).isSuccess).toBe(true)
   );
   await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
-  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
+  await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/));
 });
 
 it('lets a partner organization with reporting data open Reports when the flag is off', async () => {
   rs.mocked(useFeatureEnabled).mockReturnValue(false);
   const { user } = renderReportsNav([project], true);
   await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
-  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
+  await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/));
 });
 
 it.each([
@@ -658,7 +660,9 @@ it('tracks one report view when opening Reports automatically selects the latest
     expect(screen.getByRole('tab', { name: strings.REPORTS })).toBeVisible();
     releaseDetail.resolve();
     expect(await screen.findByText('Restored nursery beds')).toBeVisible();
-    expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`/reports/${report.id}`);
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Location' }).textContent).toBe(`/reports/${report.id}`)
+    );
     expect(mixpanel.track).toHaveBeenCalledWith(
       MIXPANEL_EVENTS.REPORT_VIEWED,
       expect.objectContaining({ viewer_persona: 'forester' })
@@ -742,7 +746,7 @@ it('completes and reopens a non-partner report without locking its editor', asyn
   expect(await screen.findByDisplayValue('This quarter')).toBeVisible();
   expect(await screen.findByText('Restoration')).toBeVisible();
   expect(screen.queryByText(strings.LIFETIME)).not.toBeInTheDocument();
-  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`${route}/edit`);
+  await waitFor(() => expect(screen.getByRole('status', { name: 'Location' }).textContent).toBe(`${route}/edit`));
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 
   await screen.findByText(strings.COMPLETE);

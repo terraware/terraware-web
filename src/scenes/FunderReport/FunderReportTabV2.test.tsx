@@ -229,7 +229,9 @@ it('prints only the selected published report content in the funder portal', asy
 it('hides quarterly highlights during export selection and restores them on cancel', async () => {
   const { user } = renderPublishedReport('Year by Year');
 
-  expect(await screen.findByText(strings.QUARTERLY_HIGHLIGHTS)).toBeVisible();
+  await screen.findByText('Published highlights');
+  await waitFor(() => expect(screen.queryByText(strings.LIFETIME)).not.toBeInTheDocument());
+  expect(screen.getByText(strings.QUARTERLY_HIGHLIGHTS)).toBeVisible();
   await user.click(within(screen.getByLabelText(strings.MORE_OPTIONS)).getByRole('button'));
   await user.click(await screen.findByRole('menuitem', { name: strings.SELECT_WHAT_TO_EXPORT }));
   expect(screen.queryByText(strings.QUARTERLY_HIGHLIGHTS)).not.toBeInTheDocument();

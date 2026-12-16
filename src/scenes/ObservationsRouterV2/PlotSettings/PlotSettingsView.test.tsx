@@ -503,7 +503,7 @@ describe('Assigned Plot Settings', () => {
     expect(await previews.at(-1)?.json()).toEqual(request);
     expect(await writes[0].json()).toEqual(request);
     await waitFor(() => expect(siteWide).toBeChecked());
-    expect(save).toBeDisabled();
+    await waitFor(() => expect(save).toBeDisabled());
     await waitFor(() =>
       expect(mixpanel.track).toHaveBeenCalledWith(
         MIXPANEL_EVENTS.PLOT_SETTINGS_UPDATED,

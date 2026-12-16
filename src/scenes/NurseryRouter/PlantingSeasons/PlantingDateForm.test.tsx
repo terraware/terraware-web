@@ -201,7 +201,9 @@ const nurseryNoteField = (): HTMLElement => within(nurseryRequestDialog()).getBy
 
 const addSpecies = async (user: UserEvent, substratumName: string, scientificName: string): Promise<void> => {
   const section = substratumSection(substratumName);
-  await user.click(within(section).getByRole('button', { name: strings.ADD_SPECIES }));
+  const add = within(section).getByRole('button', { name: strings.ADD_SPECIES });
+  await waitFor(() => expect(add).toBeEnabled());
+  await user.click(add);
   await user.click(within(section).getByPlaceholderText(strings.SELECT_SPECIES));
   await user.click(await screen.findByRole('option', { name: scientificName }));
 };
@@ -324,7 +326,7 @@ describe('PlantingDateForm quantity limits', () => {
       await user.click(
         within(dialogTitled(strings.UNSAVED_CHANGES)).getByRole('button', { name: strings.LEAVE_WITHOUT_SAVING })
       );
-      expect(screen.getByTestId('location')).toHaveTextContent('/inventory-planning');
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/inventory-planning'));
     } else {
       expect(
         await screen.findByText(
@@ -627,7 +629,11 @@ describe('PlantingDateForm editing an existing date', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.EDIT }));
     await user.click(screen.getByRole('button', { name: strings.DELETE }));
-    await user.click(within(dialogTitled(strings.DELETE_PLANTING_DATE)).getByRole('button', { name: strings.DELETE }));
+    await user.click(
+      within(await waitFor(() => dialogTitled(strings.DELETE_PLANTING_DATE))).getByRole('button', {
+        name: strings.DELETE,
+      })
+    );
 
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(new URL(requests[0].url).pathname).toBe(`${SCHEDULED_DATES_PATH}/${SCHEDULED_PLANTING_DATE_ID}`);
@@ -653,7 +659,11 @@ describe('PlantingDateForm editing an existing date', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.EDIT }));
     await user.click(screen.getByRole('button', { name: strings.DELETE }));
-    await user.click(within(dialogTitled(strings.DELETE_PLANTING_DATE)).getByRole('button', { name: strings.CANCEL }));
+    await user.click(
+      within(await waitFor(() => dialogTitled(strings.DELETE_PLANTING_DATE))).getByRole('button', {
+        name: strings.CANCEL,
+      })
+    );
 
     await waitFor(() => expect(screen.queryByText(strings.ARE_YOU_SURE_DELETE_PLANTING_DATE)).not.toBeInTheDocument());
     expect(requests).toHaveLength(0);

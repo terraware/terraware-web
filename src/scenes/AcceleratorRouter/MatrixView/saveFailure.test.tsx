@@ -1,10 +1,11 @@
 import React from 'react';
 
 import { rs } from '@rstest/core';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { useFeatureEnabled } from 'src/features';
+import { baseApi } from 'src/queries/baseApi';
 import { buildUser, mockGet, mockPost, renderWithProviders, server } from 'src/test-utils';
 
 import MatrixView from './index';
@@ -62,7 +63,11 @@ it.each([false, true])('keeps a failed Matrix edit open for retry (V2: %s)', asy
     })
   );
   const { user, store } = renderWithProviders(<MatrixView />, { currentUser: { user: currentUser } });
-  await screen.findByRole('columnheader', { name: /Count/ });
+  await screen.findByRole('columnheader', { name: /^Count\b/ });
+  // Loading the variable columns starts a second project search that replaces the rows.
+  await act(async () => {
+    await Promise.all(store.dispatch(baseApi.util.getRunningQueriesThunk()));
+  });
   const row = await screen.findByRole('row', { name: /^Project(?:\s|$)/ });
   await user.dblClick(within(row).getAllByRole('cell').at(-1)!);
   const input = screen.getByRole('spinbutton');

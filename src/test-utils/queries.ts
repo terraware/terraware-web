@@ -29,5 +29,6 @@ export const selectDropdownOption = async (user: UserEvent, dropdownId: string, 
     throw new Error(`No dropdown with id "${dropdownId}"`);
   }
   await user.click(input);
-  await user.click(within(await screen.findByRole('list')).getByText(option));
+  const list = await screen.findByRole('list');
+  await user.click(await within(list).findByText(option));
 };
