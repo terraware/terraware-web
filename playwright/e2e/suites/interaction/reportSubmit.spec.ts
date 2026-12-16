@@ -34,6 +34,7 @@ test.describe('ReportSubmitTests', () => {
           config: {
             reportingStartDate: '2025-01-01',
             reportingEndDate: '2025-12-31',
+            targetPlanningMethod: 'End Date',
           },
         },
       }

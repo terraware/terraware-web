@@ -26,6 +26,7 @@ it('allows exactly 100 reporting years and blocks later end dates', async () => 
     projectId: 7,
     reportingStartDate: '2000-02-29',
     reportingEndDate: '2100-02-28',
+    targetPlanningMethod: 'End Date' as const,
   };
   const { user } = renderWithProviders(<EditSettings projectId={7} config={config} onClose={rs.fn()} />);
 
@@ -62,6 +63,7 @@ it.each(['Submitted', 'Needs Update'] as const)(
       projectId: 7,
       reportingStartDate: '2026-01-01',
       reportingEndDate: '2026-12-31',
+      targetPlanningMethod: 'End Date' as const,
     };
     const { user } = renderWithProviders(<EditSettings projectId={7} config={config} onClose={rs.fn()} />);
     const save = screen.getByRole('button', { name: strings.SAVE });
@@ -98,6 +100,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
     reportingStartDate: '2026-01-01',
     reportingEndDate: '2026-12-31',
     logframeUrl: 'https://example.com/logframe',
+    targetPlanningMethod: 'End Date' as const,
   };
   let release!: () => void;
   const pending = new Promise<void>((resolve) => {
@@ -171,7 +174,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
   }
   expect(requests).toHaveLength(1);
   expect(screen.queryByRole('radiogroup', { name: /Target Planning Method/ })).not.toBeInTheDocument();
-  expect((await requests[0].json()).config).not.toHaveProperty('targetPlanningMethod');
+  expect((await requests[0].json()).config).toHaveProperty('targetPlanningMethod', 'End Date');
 });
 
 it.each(['create', 'update'] as const)('saves Year by Year without an end date (%s)', async (mode) => {
@@ -184,7 +187,12 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
     '/api/v1/accelerator/projects/7/reports/configs',
     {}
   );
-  const config = { configId: 1, projectId: 7, reportingStartDate: '2026-01-01' };
+  const config = {
+    configId: 1,
+    projectId: 7,
+    reportingStartDate: '2026-01-01',
+    targetPlanningMethod: 'End Date' as const,
+  };
   const analytics: ReportEventContext = {
     location: 'console',
     project_id: 7,

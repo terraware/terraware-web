@@ -42,7 +42,7 @@ const ReportPrint = ({
   // the print window's title is what the browser offers as the PDF filename
   const { isAcceleratorRoute } = useAcceleratorConsole();
   const isWorkingReport = isAcceleratorReport(report);
-  const { isLoading, yearByYear } = useReportTargetPlanning(
+  const { isLoading, method } = useReportTargetPlanning(
     indicators.length && isWorkingReport ? report.projectId : undefined,
     isWorkingReport ? undefined : report?.targetPlanningMethod
   );
@@ -64,7 +64,7 @@ const ReportPrint = ({
           projectName={projectName}
           report={report}
           selection={selection}
-          showLifetimeProgress={!isLoading && !yearByYear}
+          showLifetimeProgress={method === 'End Date'}
         />
       )}
     </PrintWindow>

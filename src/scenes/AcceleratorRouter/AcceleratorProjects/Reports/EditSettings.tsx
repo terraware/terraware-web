@@ -84,10 +84,11 @@ export default function EditSettings({
     reportingStartDate: config?.reportingStartDate ?? '',
     reportingEndDate: config?.reportingEndDate ?? '',
     logframeUrl: config?.logframeUrl,
-    targetPlanningMethod: config?.targetPlanningMethod ?? 'End Date',
+    targetPlanningMethod: config ? config.targetPlanningMethod : 'End Date',
   });
   const { reportingStartDate, reportingEndDate, targetPlanningMethod, logframeUrl } = newConfig;
-  const endDateRequired = !targetPlanningEnabled || targetPlanningMethod !== 'Year by Year';
+  const savedMethod = targetPlanningEnabled ? targetPlanningMethod : 'End Date';
+  const endDateRequired = savedMethod === 'End Date';
   const endDateLabel = endDateRequired ? strings.END_DATE_REQUIRED : strings.END_DATE;
 
   const saveReportConfig = useCallback(async () => {
@@ -95,7 +96,7 @@ export default function EditSettings({
       logframeUrl,
       reportingStartDate,
       reportingEndDate: targetPlanningEnabled ? reportingEndDate || null : reportingEndDate,
-      ...(targetPlanningEnabled ? { targetPlanningMethod } : {}),
+      targetPlanningMethod: savedMethod,
     };
     const result = config
       ? await updateReportConfig({
@@ -124,20 +125,19 @@ export default function EditSettings({
           start_date: config.reportingStartDate,
           end_date: config.reportingEndDate,
           ...(dateOnly ? {} : { logframe_url: config.logframeUrl }),
-          ...(targetPlanningEnabled ? { target_planning_method: config.targetPlanningMethod ?? 'End Date' } : {}),
+          ...(targetPlanningEnabled ? { target_planning_method: config.targetPlanningMethod } : {}),
         },
         {
           start_date: reportingStartDate,
           end_date: reportingEndDate,
           ...(dateOnly ? {} : { logframe_url: logframeUrl }),
-          ...(targetPlanningEnabled ? { target_planning_method: targetPlanningMethod } : {}),
+          ...(targetPlanningEnabled ? { target_planning_method: savedMethod } : {}),
         }
       );
       if (analytics && changedFields.length) {
         trackEvent(MIXPANEL_EVENTS.REPORT_SETTINGS_UPDATED, { ...analytics, changed_fields: changedFields });
       }
-      const previousMethod = config ? (config.targetPlanningMethod ?? 'End Date') : undefined;
-      const savedMethod = payload.targetPlanningMethod ?? 'End Date';
+      const previousMethod = config?.targetPlanningMethod;
       if (analytics && previousMethod !== savedMethod) {
         trackEvent(MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED, {
           ...analytics,
@@ -161,9 +161,9 @@ export default function EditSettings({
     projectId,
     reportingEndDate,
     reportingStartDate,
+    savedMethod,
     snackbar,
     targetPlanningEnabled,
-    targetPlanningMethod,
     trackEvent,
     updateReportConfig,
   ]);

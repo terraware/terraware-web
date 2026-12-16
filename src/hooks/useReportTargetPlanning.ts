@@ -8,10 +8,12 @@ import {
 
 const useReportTargetPlanning = (projectId?: number, publishedMethod?: ReportTargetPlanningMethod) => {
   const enabled = useFeatureEnabled('Year-by-Year Report Target Settings');
-  const { currentData, isLoading } = useListAcceleratorReportConfigQuery(enabled && projectId ? projectId : skipToken);
-  const yearByYear = enabled && (publishedMethod ?? currentData?.configs[0]?.targetPlanningMethod) === 'Year by Year';
+  const { currentData, isFetching } = useListAcceleratorReportConfigQuery(
+    enabled && projectId && publishedMethod === undefined ? projectId : skipToken
+  );
+  const method = enabled ? (publishedMethod ?? currentData?.configs[0]?.targetPlanningMethod) : 'End Date';
 
-  return { isLoading, yearByYear };
+  return { isLoading: isFetching && !currentData, method };
 };
 
 export default useReportTargetPlanning;

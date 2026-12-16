@@ -117,12 +117,9 @@ export const ProjectIndicatorProgressSection = ({
   projectId?: number;
   publishedMethod?: ReportTargetPlanningMethod;
 }): JSX.Element => {
-  const { isLoading, yearByYear } = useReportTargetPlanning(
-    props.indicators.length ? projectId : undefined,
-    publishedMethod
-  );
+  const { method } = useReportTargetPlanning(props.indicators.length ? projectId : undefined, publishedMethod);
 
-  return <IndicatorProgressSectionContent {...props} showLifetimeProgress={!isLoading && !yearByYear} />;
+  return <IndicatorProgressSectionContent {...props} showLifetimeProgress={method === 'End Date'} />;
 };
 
 type IndicatorProgressSectionProps = {
