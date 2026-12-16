@@ -2758,6 +2758,10 @@ TIME_IN_STAGE_TITLE,Nombre moyen de jours par étape de croissance pour ce lot,9
 TIME_IN_STAGE_TITLE_TOOLTIP,"Le nombre moyen de jours que les semis ont passé à chaque étape, basé sur les changements d’étape dans l’Historique.",105750bf
 TIME_IN_STAGE_TITLE_TOOLTIP_COUNTING,Les semis encore dans une étape sont comptabilisés jusqu’à aujourd’hui. Les semis retirés sont comptabilisés jusqu’à leur date de retrait.,ab898fcd
 TIME_IN_STATUS,Temps passé dans ce statut,598bbe78
+TIME_IN_STATUS_LOWER_BOUND_TOOLTIP,Cette accession avait déjà ce statut lors de son ajout à Terraware. La durée réelle peut donc être plus longue.,d0cbc7d4
+TIME_IN_STATUS_NOT_APPLICABLE_TOOLTIP,Cette accession n’a jamais eu ce statut.,979a6117
+TIME_IN_STATUS_NOT_AVAILABLE_TOOLTIP,L’historique de cette accession utilise des statuts provenant d’une ancienne version de la banque de semences.,7c440157
+TIME_IN_STATUS_TITLE_TOOLTIP,"Chaque valeur correspond à la durée totale pendant laquelle cette accession a eu le statut indiqué, calculée à partir des dates d’enregistrement des changements de statut.",2fb275a1
 TIME_OF_TIDE_MEASUREMENT,Heure de la mesure de la marée,08085281
 TIME_ZONE,Fuseau horaire,abc27841
 TIME_ZONE_REQUIRED,Fuseau horaire *,f1ee0610
@@ -2836,6 +2840,7 @@ TOTAL_HECTARES_PLANTED,Nombre total d’hectares plantés,5410325f
 TOTAL_HECTARES_PLANTED_TOOLTIP,Il s’agit du nombre total d’hectares marqués comme « Plantation terminée » dans ce site de plantation.,1dd1dbf3
 TOTAL_NUMBER_OF_PLANTS_PROPAGATED,Nombre total de plantes multipliées,aed39bc5
 TOTAL_NUMBER_OF_PLANTS_PROPAGATED_FOR_PROJECT,Plantes multipliées pour {0},20f06c90
+TOTAL_OF_X_PERIODS_IN_Y,Total de {0} périodes avec le statut {1},7ed08f5a
 TOTAL_PLANTED,Total planté,1db7377f
 TOTAL_PLANTED_AREA_HA,Superficie totale plantée (ha) *,8398e18e
 TOTAL_PLANTED_COMPLETE,Total planté terminé,47ede772
