@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { EventLogEntryPayload } from 'src/queries/generated/events';
@@ -113,13 +113,14 @@ const applySearchFilters = (
  * Accepts allocation saves and reflects them in what the search answers with next, the way the
  * server would, so a test can tell "the save was sent" apart from "the save came back".
  */
-const acceptAllocationSaves = (): Request[] => {
+const acceptAllocationSaves = (pending?: Promise<void>): Request[] => {
   const requests: Request[] = [];
 
   server.use(
     http.put(ALLOCATED_SPECIES_ROUTE, async ({ params, request }) => {
       requests.push(request.clone());
       const { quantity, speciesId } = (await request.json()) as { quantity: number; speciesId: number };
+      await pending;
 
       seasonSearchResults = seasonSearchResults.map((season) =>
         season.id === String(params.plantingSeasonId)
@@ -338,7 +339,8 @@ describe('InventoryPlanningView allocation permissions', () => {
     await user.clear(allocationField());
     await user.type(allocationField(), '500{Enter}');
 
-    await waitFor(() => expect(saves).toHaveLength(1));
+    await waitFor(() => expect(within(seasonRow(SPRING)).getByText('500')).toBeInTheDocument());
+    expect(saves).toHaveLength(1);
     expect(await saves[0].json()).toEqual({ quantity: 500, speciesId: KOA_ID });
   });
 });
@@ -349,7 +351,7 @@ describe('InventoryPlanningView editing an allocation', () => {
     expect(await screen.findByText(SPRING)).toBeInTheDocument();
   };
 
-  it('saves the new quantity against the species and planting season being edited', async () => {
+  it('saves once for the edited species and season when Enter disables the field', async () => {
     seasonSearchResults = [
       {
         ...springSearchResult(),
@@ -365,7 +367,8 @@ describe('InventoryPlanningView editing an allocation', () => {
       },
       autumnSearchResult(),
     ];
-    const saves = acceptAllocationSaves();
+    const pending = Promise.withResolvers<void>();
+    const saves = acceptAllocationSaves(pending.promise);
 
     const { user } = renderWithProviders(<InventoryPlanningView />);
     await expandKoa(user);
@@ -378,9 +381,15 @@ describe('InventoryPlanningView editing an allocation', () => {
     expect(allocationField()).toHaveValue(300);
     await user.clear(allocationField());
     await user.type(allocationField(), '500');
-    await user.keyboard('{Enter}');
+    try {
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(allocationField()).toBeDisabled());
+    } finally {
+      pending.resolve();
+    }
 
-    await waitFor(() => expect(saves).toHaveLength(1));
+    await waitFor(() => expect(within(seasonRow(SPRING)).getByText('500')).toBeInTheDocument());
+    expect(saves).toHaveLength(1);
     expect(new URL(saves[0].url).pathname).toBe(`/api/v1/planting-seasons/${SPRING_ID}/allocated-species`);
     expect(await saves[0].json()).toEqual({ quantity: 500, speciesId: KOA_ID });
   });
@@ -405,7 +414,7 @@ describe('InventoryPlanningView editing an allocation', () => {
     await user.keyboard('{Enter}');
 
     await waitFor(() => expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument());
-    expect(within(seasonRow(SPRING)).getByText('500')).toBeInTheDocument();
+    await waitFor(() => expect(within(seasonRow(SPRING)).getByText('500')).toBeInTheDocument());
     expect(within(seasonRow(SPRING)).getByText('400')).toBeInTheDocument();
   });
 
@@ -439,12 +448,14 @@ describe('InventoryPlanningView editing an allocation', () => {
     await user.type(allocationField(), '500');
     await user.tab();
 
-    await waitFor(() => expect(saves).toHaveLength(1));
+    await waitFor(() => expect(within(seasonRow(SPRING)).getByText('500')).toBeInTheDocument());
+    expect(saves).toHaveLength(1);
     expect(await saves[0].json()).toEqual({ quantity: 500, speciesId: KOA_ID });
   });
 
-  it('warns when the quantity is more than the inventory on hand', async () => {
-    const saves = acceptAllocationSaves();
+  it('dismisses the over-allocation warning on blur without saving twice', async () => {
+    const pending = Promise.withResolvers<void>();
+    const saves = acceptAllocationSaves(pending.promise);
 
     const { user } = renderWithProviders(<InventoryPlanningView />);
     await expandKoa(user);
@@ -456,8 +467,19 @@ describe('InventoryPlanningView editing an allocation', () => {
     expect(
       screen.getByText(strings.formatString(strings.MORE_THAN_X_PLANTS_IN_NURSERIES, KOA_AVAILABLE).toString())
     ).toBeInTheDocument();
-    await user.keyboard('{Enter}');
-    await waitFor(() => expect(saves).toHaveLength(1));
+    const field = allocationField();
+    try {
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(saves).toHaveLength(1));
+      // Browsers differ on whether disabling a focused input triggers blur.
+      fireEvent.blur(field);
+      expect(allocationField()).toBeDisabled();
+    } finally {
+      pending.resolve();
+    }
+    await waitFor(() => expect(within(seasonRow(SPRING)).getByText('1,001')).toBeInTheDocument());
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+    expect(saves).toHaveLength(1);
     expect(await saves[0].json()).toEqual({ quantity: KOA_AVAILABLE + 1, speciesId: KOA_ID });
   });
 });
