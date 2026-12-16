@@ -252,6 +252,7 @@ ATTACHMENT_LIMIT_REACHED,Se alcanzó el límite de archivos adjuntos,9f9323bc
 ATTACHMENT_LIMIT_REACHED_MESSAGE,Solo puede subir {0} archivos adjuntos.,cc438d34
 ATTACHMENTS,Archivos adjuntos,e7695404
 AUTHENTICATOR_APP_DESCRIPTION,Use un código de una aplicación de autenticación como segundo paso al iniciar sesión.,9546d3b7
+AUTHENTICATOR_REMOVAL_IN_PROGRESS,Ya hay otra eliminación de un autenticador en curso. Inténtelo de nuevo en un momento.,e5db0f1c
 AUTHENTICATOR_X,Autenticador {0},a05e5e10
 AUTO_CALCULATED,Calculado automáticamente,31b73d89
 AUTO_CALCULATED_INDICATORS,Indicadores calculados automáticamente,3b7057e0
@@ -2043,6 +2044,7 @@ RECORDING_DATE_ERROR,Debe ser posterior a la fecha de inicio,3ca9e68a
 RECORDING_URL,URL de la grabación,0c9daf58
 RECOVERY_CODES,Códigos de recuperación,ab9ddffe
 RECOVERY_CODES_MISSING,Configure códigos de recuperación para poder iniciar sesión si pierde el acceso a su autenticador.,e1af81dc
+RECOVERY_CODES_ONLY_WARNING,La autenticación de dos factores sigue activada. Sus códigos de recuperación son la única forma de completar el segundo paso. Configure una aplicación de autenticación antes de cerrar sesión.,858a17d5
 REF_ID,ID de referencia,89bd78ee
 REF_ID_TOOLTIP,Su propio número de referencia para este indicador. Este número se utiliza para ordenar los indicadores en el informe.,db5e4fc5
 REFERENCE,Referencia,0a82a6a5
@@ -2073,11 +2075,14 @@ REMAINING_TO_WITHDRAW_TOOLTIP,"Cuando no quedan plantas por retirar de una espec
 REMOVE,Eliminar,fe1f68f8
 REMOVE_ACCESS,Eliminar acceso,eb976c0a
 REMOVE_ACCESS_MODAL_TEXT,Esta acción no eliminará a las personas de Terraware. Solo eliminará su acceso a la Consola aceleradora.,34264879
+REMOVE_AUTHENTICATOR,Eliminar autenticador,91306c1b
+REMOVE_AUTHENTICATOR_CONFIRMATION,"¿Desea eliminar «{0}» de su cuenta? Si es su último autenticador, al eliminarlo se desactivará la autenticación de dos factores y se invalidarán los códigos de recuperación restantes.",7cb2cf99
 REMOVE_COLUMN,Eliminar columna,c587e522
 REMOVE_FUNDER,Eliminar financiador,7b12dac0
 REMOVE_FUNDER_MODAL_TEXT,"¿Seguro que quiere eliminar a {0}? Si los elimina, ya no podrán acceder a los datos de esta entidad de financiación.",9260da6d
 REMOVE_FUNDERS,Eliminar financiadores,79056524
 REMOVE_FUNDERS_MODAL_TEXT,"¿Estás seguro de que quieres eliminar a estos financiadores? Al eliminarlos, ya no tendrán acceso a los datos de esta entidad financiadora.",39e7bdae
+REMOVE_LAST_AUTHENTICATOR_CONFIRMATION,"Al eliminar «{0}», se desactivará la autenticación de dos factores y se invalidarán los códigos de recuperación restantes.",9d411b02
 REMOVE_ONLY_ONE_ORG_AT_A_TIME,Solo puede eliminarse a sí mismo de una organización a la vez.,26b664ad
 REMOVE_PEOPLE,Eliminar personas,7fa1c6ab
 REMOVE_PEOPLE_DESC,"¿Estás seguro de que quieres eliminar a estas personas? Al eliminarlas, ya no tendrán acceso a los datos de tu organización.",687d00b0

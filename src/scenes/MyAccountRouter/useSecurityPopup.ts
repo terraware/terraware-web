@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
-type Operation = 'configureTotp' | 'configureRecoveryCodes';
+type Operation = 'configureTotp' | 'configureRecoveryCodes' | 'reauthenticate';
 
-const useSecurityPopup = (onRefresh: () => void) => {
+const useSecurityPopup = (onRefresh: () => Promise<void>) => {
   const { pathname, search } = useLocation();
   const [fallback, setFallback] = useState<string>();
   const [activeOperation, setActiveOperation] = useState<Operation>();
@@ -11,13 +11,14 @@ const useSecurityPopup = (onRefresh: () => void) => {
 
   useEffect(() => () => active.current?.cleanup(), []);
 
-  const open = (operation: Operation, trigger?: HTMLButtonElement) => {
+  const open = (operation: Operation, trigger?: HTMLButtonElement, onFinish?: () => void) => {
     if (active.current && !active.current.popup.closed) {
       active.current.popup.focus();
       return;
     }
     active.current?.finish();
-    const params = new URLSearchParams({ operation, returnTo: pathname + search });
+    const params = new URLSearchParams(operation === 'reauthenticate' ? { reauthenticate: 'true' } : { operation });
+    params.set('returnTo', pathname + search);
     const url = `/api/oauth2/authorization/keycloak?${params}`;
     const id = crypto.randomUUID();
     const popup = window.open(`${url}&popup=${id}`, '_blank', 'popup,width=520,height=760');
@@ -33,8 +34,15 @@ const useSecurityPopup = (onRefresh: () => void) => {
     const finish = () => {
       cleanup();
       setActiveOperation(undefined);
-      onRefresh();
-      trigger?.focus();
+      void onRefresh().then(() => {
+        onFinish?.();
+        // Wait for React to re-enable the button after refreshing the security settings.
+        window.requestAnimationFrame(() => {
+          if (!active.current) {
+            trigger?.focus();
+          }
+        });
+      });
     };
     // Closing the window during recovery setup skips the callback but can leave TOTP enrolled.
     const checkClosed = () => {
@@ -60,7 +68,7 @@ const useSecurityPopup = (onRefresh: () => void) => {
     }
   };
 
-  return { open, fallback, activeOperation };
+  return { open, fallback, activeOperation, clearFallback: () => setFallback(undefined) };
 };
 
 export default useSecurityPopup;
