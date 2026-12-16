@@ -180,6 +180,7 @@ ALLOCATE_IN_INVENTORY_PLANNING,Allouer dans la planification des stocks,3ee8e69c
 ALLOCATED,Alloué,1105670f
 ALLOCATED_FOR_TARGET,Alloué pour l'objectif,b2860a99
 ALLOCATED_FOR_TARGET_TOOLTIP,Pourcentage de l'objectif total par espèce qui a été alloué.,b2c6ce5b
+ALLOCATED_PLANTS_NOT_YET_SCHEDULED_FOR_PLANTING_DATES,Plants alloués pour lesquels aucune date de plantation n’a encore été prévue.,6b0dc010
 ALREADY_IN_THIS_TABLE,Déjà présent dans ce tableau,33833fb5
 ALREADY_INVITED_PERSON_ERROR,Il semble que vous ayez déjà ajouté ou invité cette personne. Veuillez saisir une adresse électronique unique ou accéder au profil de la personne existante.,67ec2d39
 ALREADY_WITHDRAWN,Déjà retiré,aa003cd7
@@ -1084,7 +1085,6 @@ INVENTORY_IMPORT_COMPLETE,Importation des données d'inventaire achevée !,760bb
 INVENTORY_ONBOARDING_NURSERIES_MSG,Définir les pépinières affectées à l'inventaire des semis,393e62d3
 INVENTORY_ONBOARDING_SPECIES_MSG,Définir une liste d'espèces utilisées dans votre inventaire des semis,bafd0703
 INVENTORY_PLANNING,Planification des stocks,2e1d8c1f
-INVENTORY_PLANNING_ALLOCATED_TOOLTIP,Nombre de plants de cette espèce prévus pour atteindre les objectifs des saisons de plantation.,8ae090b0
 INVENTORY_PLANNING_AVAILABLE_TOOLTIP,Nombre de semis de cette espèce en phase d'acclimatation et prêts à être plantés.,94c83729
 INVENTORY_PLANNING_DESCRIPTION,Allouer l'inventaire pour les objectifs d'espèces de la Saison de plantation.,0496b829
 INVENTORY_PLANNING_TARGET_TOOLTIP,Nombre de plants cibles de cette espèce pour la saison de plantation restant à planter.,a05fc008
@@ -1359,8 +1359,8 @@ MONTH_12,Décembre,dc3ea137
 MORE_INFO,Plus d'informations,50ec3d8a
 MORE_OPTIONS,Autres options,40289137
 MORE_THAN_20M_FROM_ASSIGNED_LOCATION,(à plus de 20 m de l'emplacement attribué),f3b60390
-MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La quantité dépasse les {0} plants alloués qu’il reste à planifier. Vous pouvez quand même enregistrer.,a5ee59e8
 MORE_THAN_X_PLANTS_IN_NURSERIES,Plus que les {0} plants actuellement dans vos pépinières. Vous pouvez quand même enregistrer.,1f2a6330
+MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La quantité dépasse les {0} plants alloués qu’il reste à planifier. Vous pouvez quand même enregistrer.,a5ee59e8
 MORTALITY_RATE_IN_FIELD_REQUIRED,Taux de mortalité sur le terrain (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Taux de mortalité (%) *,c7d13833
 MOSS,Mousse,5b67a19f
@@ -1828,6 +1828,7 @@ PLANTS_DASHBOARD,Tableau de bord des plantes,65ec62dd
 PLANTS_DASHBOARD_ICON,Icône du tableau de bord des plantes,576ad8cc
 PLANTS_OF_SPECIES_ALLOCATED_TO_SEASON_FOR_SITE,{0} plants de {1} attribués à {2} pour {3},88d6a493
 PLANTS_OF_SPECIES_ALLOCATED_TO_SEASON_FOR_SITE_CHANGED,Plantes de {0} attribuées à {1} pour {2} modifiées de {3} à {4}.,99015caf
+PLANTS_OF_THIS_SPECIES_ALLOCATED_TO_THIS_PLANTING_SEASON,Plants de cette espèce alloués à cette saison de plantation.,cf59baa9
 PLANTS_PER_HA,Plantes par ha,1b8bb685
 PLANTS_PER_HA_LC,plants/ha,606dca50
 PLANTS_PER_HA_TOOLTIP,"La rubrique « Tendance des plantes par hectare » représente le nombre de plantes par hectare, tel qu'il a été observé au cours de toutes les observations.",95449181

@@ -28,8 +28,8 @@ import useSnackbar from 'src/utils/useSnackbar';
 
 import InventoryPlanningEventLog from './InventoryPlanningEventLog';
 
-const inventoryPlanningTableGridTemplateColumns = '40px 3fr 0.8fr 1fr 1fr 1.5fr';
-const inventoryPlanningTableMinWidth = '960px';
+const inventoryPlanningTableGridTemplateColumns = '40px 3fr 0.8fr 1fr 1fr 1.5fr 1.5fr';
+const inventoryPlanningTableMinWidth = '1120px';
 const allocatedForTargetCellSx = { paddingLeft: 8 };
 const allocatedForTargetBarSx = {
   width: '100px',
@@ -255,7 +255,12 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
           />
           <HeaderCell
             label={localizedStrings.ALLOCATED}
-            tooltip={localizedStrings.INVENTORY_PLANNING_ALLOCATED_TOOLTIP}
+            tooltip={localizedStrings.PLANTS_OF_THIS_SPECIES_ALLOCATED_TO_THIS_PLANTING_SEASON}
+            alignEnd
+          />
+          <HeaderCell
+            label={localizedStrings.AVAILABLE_TO_SCHEDULE}
+            tooltip={localizedStrings.ALLOCATED_PLANTS_NOT_YET_SCHEDULED_FOR_PLANTING_DATES}
             alignEnd
           />
           <Box sx={allocatedForTargetCellSx}>
@@ -405,6 +410,9 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
         </Typography>
         <Typography fontSize='16px' textAlign='right'>
           {row.allocated > 0 ? row.allocated.toLocaleString(activeLocale || undefined) : '-'}
+        </Typography>
+        <Typography fontSize='16px' textAlign='right'>
+          {row.availableToSchedule.toLocaleString(activeLocale || undefined)}
         </Typography>
         <Box
           display='flex'
@@ -579,6 +587,9 @@ const SeasonDetailRow = ({
           </>
         )}
       </Box>
+      <Typography fontSize='16px' textAlign='right'>
+        {season.availableToSchedule.toLocaleString(activeLocale || undefined)}
+      </Typography>
       <Box />
     </Box>
   );

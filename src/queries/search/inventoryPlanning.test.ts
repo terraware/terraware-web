@@ -29,6 +29,7 @@ describe('aggregateInventoryPlanningRows', () => {
             { species_id: '2', species_scientificName: 'Acacia', 'quantity(raw)': '5' },
           ],
           allocatedSpecies: [{ species_id: '1', 'quantity(raw)': '12' }],
+          scheduledDates: [{ scheduledDateSpecies: [{ species_id: '1', 'quantity(raw)': '15' }] }],
           withdrawals: [
             { batchWithdrawals_batch_species_id: '1', 'batchWithdrawals_readyQuantityWithdrawn(raw)': '7' },
             { batchWithdrawals_batch_species_id: '1', 'batchWithdrawals_readyQuantityWithdrawn(raw)': '3' },
@@ -38,6 +39,7 @@ describe('aggregateInventoryPlanningRows', () => {
         season({
           speciesTargets: [{ species_id: '1', species_scientificName: 'Zebra', 'quantity(raw)': '25' }],
           allocatedSpecies: [{ species_id: '1', 'quantity(raw)': '8' }],
+          scheduledDates: [{ scheduledDateSpecies: [{ species_id: '1', 'quantity(raw)': '3' }] }],
         }),
       ],
       { 1: 100 }
@@ -51,6 +53,7 @@ describe('aggregateInventoryPlanningRows', () => {
         available: 0,
         target: 0,
         allocated: 0,
+        availableToSchedule: 0,
         seasons: [
           {
             plantingSeasonId: 2,
@@ -62,6 +65,8 @@ describe('aggregateInventoryPlanningRows', () => {
             status: 'Upcoming',
             target: 0,
             allocated: 0,
+            scheduled: 0,
+            availableToSchedule: 0,
           },
         ],
       },
@@ -72,6 +77,7 @@ describe('aggregateInventoryPlanningRows', () => {
         available: 100,
         target: 65,
         allocated: 20,
+        availableToSchedule: 2,
         seasons: [
           {
             plantingSeasonId: 1,
@@ -83,6 +89,8 @@ describe('aggregateInventoryPlanningRows', () => {
             status: 'Active',
             target: 25,
             allocated: 8,
+            scheduled: 3,
+            availableToSchedule: 5,
           },
           {
             plantingSeasonId: 2,
@@ -94,6 +102,8 @@ describe('aggregateInventoryPlanningRows', () => {
             status: 'Upcoming',
             target: 40,
             allocated: 12,
+            scheduled: 15,
+            availableToSchedule: -3,
           },
         ],
       },

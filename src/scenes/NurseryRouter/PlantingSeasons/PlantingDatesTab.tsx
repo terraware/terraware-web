@@ -42,6 +42,7 @@ import strings from 'src/strings';
 import { Species } from 'src/types/Species';
 import { getMediumDate } from 'src/utils/dateFormatter';
 import { isManagerOrHigher } from 'src/utils/organization';
+import { getAvailableToSchedule } from 'src/utils/plantingSeasonQuantities';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import DeletePlantingDateModal from './DeletePlantingDateModal';
@@ -467,9 +468,6 @@ const HasUnsavedPlantingDateChanges = createContext(false);
 
 const getSpeciesDraftQuantity = (draft: SpeciesDraft): number =>
   Math.max(0, Number(draft.quantityInput ?? draft.quantity));
-
-const getAvailableToSchedule = (allocated: number, scheduledOther: number): number =>
-  Math.max(0, allocated - scheduledOther);
 
 const quantityExceedsAvailableToSchedule = (quantity: number, availableToSchedule: number): boolean =>
   !Number.isNaN(quantity) && quantity > availableToSchedule;
