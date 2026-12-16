@@ -445,7 +445,6 @@ export type NewBiomassQuadratPayload = {
   species: NewBiomassQuadratSpeciesPayload[];
 };
 export type BiomassSpeciesPayload = {
-  commonName?: string;
   isInvasive: boolean;
   isThreatened: boolean;
   scientificName?: string;
@@ -1139,8 +1138,6 @@ export type BiomassUpdateOperationPayload = {
 export type CreateBiomassSpeciesOperationPayload = {
   type: 'CreateBiomassSpecies';
 } & ObservationUpdateOperationPayloadBase & {
-    /** Common name of the species. */
-    commonName?: string;
     /** Whether the species is invasive. */
     isInvasive: boolean;
     /** Whether the species is threatened. */
