@@ -24,6 +24,7 @@ import {
 } from 'src/queries/search/inventoryPlanning';
 import strings from 'src/strings';
 import { getMediumDate } from 'src/utils/dateFormatter';
+import { isManagerOrHigher } from 'src/utils/organization';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import InventoryPlanningEventLog from './InventoryPlanningEventLog';
@@ -475,6 +476,7 @@ const SeasonDetailRow = ({
   isFirst,
 }: SeasonDetailRowProps): JSX.Element => {
   const { strings: localizedStrings } = useLocalization();
+  const { selectedOrganization } = useOrganization();
   const theme = useTheme();
   const snackbar = useSnackbar();
   const [editing, setEditing] = useState(false);
@@ -572,7 +574,7 @@ const SeasonDetailRow = ({
             <Typography fontSize='16px' color={allocatedColor} fontWeight={600}>
               {season.allocated.toLocaleString(activeLocale || undefined)}
             </Typography>
-            {season.status !== 'Closed' && (
+            {season.status !== 'Closed' && isManagerOrHigher(selectedOrganization) && (
               <Button
                 icon='iconEdit'
                 onClick={() => {
