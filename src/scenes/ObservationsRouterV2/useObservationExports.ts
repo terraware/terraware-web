@@ -708,6 +708,32 @@ const useObservationExports = () => {
             ).text(),
           }
         );
+      } else if (observationResults.adHocPlot) {
+        const plot = observationResults.adHocPlot;
+        const biomass = plot.biomassMeasurements;
+        const timeZone = siteResults.site.timeZone ?? selectedOrganization?.timeZone ?? defaultTimeZone;
+        files.push({
+          fileName: `${fileNamePrefix}-${strings.PLOT_LEVEL_CALCULATIONS_FILENAME_SUFFIX}`,
+          content: await makeAdHocPlotCalculationsCsv(
+            [
+              {
+                ...plot.biomassStats,
+                monitoringPlotNumber: plot.monitoringPlotNumber,
+                plantingSiteName: siteResults.site.name,
+                stratumName: plot.stratumName,
+                substratumName: plot.substratumName,
+                plotDescription: biomass?.description,
+                dateObserved: observationResults.completedTime
+                  ? getDateDisplayValue(observationResults.completedTime, timeZone)
+                  : undefined,
+                liveTrees: biomass?.totalLive,
+                totalPlants: biomass ? biomass.totalLive + biomass.totalDead : undefined,
+                totalSpecies: biomass?.treeSpeciesCount,
+              },
+            ],
+            strings
+          ).text(),
+        });
       }
 
       await downloadZipFile({
