@@ -535,6 +535,12 @@ export default function Accession2View(): JSX.Element {
         </>
       )}
       <Grid container spacing={themeObj.spacing(3)} marginBottom={themeObj.spacing(3)} alignItems={'stretch'}>
+        {timeInStatusEnabled && accession?.timeInState && (
+          <Grid size={12} minWidth={0}>
+            <AccessionTimeInStatus timeInState={accession.timeInState} />
+          </Grid>
+        )}
+
         {accession?.state && (
           <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
             <OverviewItemCard
@@ -672,12 +678,6 @@ export default function Accession2View(): JSX.Element {
           />
         </Grid>
       </Grid>
-
-      {timeInStatusEnabled && accession?.timeInState && (
-        <Box mb={3}>
-          <AccessionTimeInStatus timeInState={accession.timeInState} />
-        </Box>
-      )}
 
       <Box
         sx={{
