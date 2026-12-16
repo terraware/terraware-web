@@ -1,12 +1,10 @@
-import React, { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Box, Container, Grid, useTheme } from '@mui/material';
 import { BusySpinner } from '@terraware/web-components';
 
-import PageHeader from 'src/components/PageHeader';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
+import Page from 'src/components/Page';
 import TextField from 'src/components/common/Textfield/Textfield';
-import TfMain from 'src/components/common/TfMain';
 import Button from 'src/components/common/button/Button';
 import { APP_PATHS } from 'src/constants';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
@@ -46,7 +44,6 @@ export default function CheckIn(): JSX.Element {
   const navigate = useSyncNavigate();
   const location = useStateLocation();
   const [pendingAccessions, setPendingAccessions] = useState<SearchResponseElement[] | null>();
-  const contentRef = useRef(null);
   const snackbar = useSnackbar();
   const [checkInAllConfirmationDialogOpen, setCheckInAllConfirmationDialogOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -123,7 +120,7 @@ export default function CheckIn(): JSX.Element {
 
   const getSubtitle = () => {
     if (pendingAccessions) {
-      return strings.formatString(strings.ACCESSIONS_TO_BE_CHECKED_IN, pendingAccessions.length);
+      return strings.formatString(strings.ACCESSIONS_TO_BE_CHECKED_IN, pendingAccessions.length).toString();
     }
   };
 
@@ -138,34 +135,37 @@ export default function CheckIn(): JSX.Element {
   const pendingAccessionsById = transformPendingAccessions();
 
   return (
-    <TfMain>
+    <Page
+      title={strings.CHECKIN_ACCESSIONS}
+      titleComponent='h4'
+      description={getSubtitle()}
+      crumbs={[
+        {
+          name: strings.ACCESSIONS,
+          to: APP_PATHS.ACCESSIONS,
+          replace: true,
+        },
+      ]}
+      hierarchicalCrumbs={false}
+      contentStyle={{ display: 'block' }}
+      rightComponent={
+        userCanEdit ? (
+          <Button
+            label={strings.CHECK_IN_ALL}
+            onClick={() => setCheckInAllConfirmationDialogOpen(true)}
+            size='medium'
+            id='newAccession'
+          />
+        ) : undefined
+      }
+    >
       <CheckInAllConfirmationDialog
         open={checkInAllConfirmationDialogOpen}
         onCancel={() => setCheckInAllConfirmationDialogOpen(false)}
         onSubmit={() => void checkInAllAccessions()}
       />
       {busy && <BusySpinner withSkrim={true} />}
-      <PageHeaderWrapper nextElement={contentRef.current}>
-        <PageHeader
-          title={strings.CHECKIN_ACCESSIONS}
-          subtitle={getSubtitle()}
-          back
-          backUrl={APP_PATHS.ACCESSIONS}
-          backName={strings.ACCESSIONS}
-          snackbarPageKey={'seeds'}
-          rightComponent={
-            userCanEdit ? (
-              <Button
-                label={strings.CHECK_IN_ALL}
-                onClick={() => setCheckInAllConfirmationDialogOpen(true)}
-                size='medium'
-                id='newAccession'
-              />
-            ) : null
-          }
-        />
-      </PageHeaderWrapper>
-      <Container ref={contentRef} maxWidth={false} sx={{ padding: 0 }}>
+      <Container maxWidth={false} sx={{ padding: 0 }}>
         <Grid container spacing={3}>
           {pendingAccessionsById && (
             <Grid size={12}>
@@ -293,6 +293,6 @@ export default function CheckIn(): JSX.Element {
           )}
         </Grid>
       </Container>
-    </TfMain>
+    </Page>
   );
 }

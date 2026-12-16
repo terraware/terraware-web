@@ -10,6 +10,7 @@ export type Crumb = {
   name: string; // name of crumb
   to?: string; // link to url/path
   onClick?: (e?: MouseEvent | SyntheticEvent) => void;
+  replace?: boolean;
 };
 
 export type BreadCrumbsProps = {
@@ -28,6 +29,7 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
           const crumb = {
             name: curr.name,
             to: [...acc.map((_, i) => crumbs[i].to), curr.to].join(''),
+            replace: curr.replace,
           };
           return [...acc, crumb];
         }, [] as Crumb[]);
@@ -56,9 +58,15 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
               {crumb.name}
             </Typography>
           ) : index === 0 ? (
-            <BackToLink id={`crumb_${index}`} to={crumb.to} onClick={crumb.onClick} name={crumb.name} />
+            <BackToLink
+              id={`crumb_${index}`}
+              to={crumb.to}
+              onClick={crumb.onClick}
+              name={crumb.name}
+              replace={crumb.replace}
+            />
           ) : (
-            <Link id={`crumb_${index}`} to={crumb.to} onClick={crumb.onClick}>
+            <Link id={`crumb_${index}`} to={crumb.to} onClick={crumb.onClick} replace={crumb.replace}>
               {crumb.name}
             </Link>
           )}
