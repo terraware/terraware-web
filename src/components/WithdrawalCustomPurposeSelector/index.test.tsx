@@ -119,7 +119,9 @@ describe('WithdrawalCustomPurposeSelector reporting work in flight', () => {
     });
 
     await user.click(screen.getByPlaceholderText(strings.ENTER_OR_SELECT));
-    await user.click(screen.getByRole('button', { name: strings.formatString(strings.RENAME_X, 'Sale') as string }));
+    await user.click(
+      await screen.findByRole('button', { name: strings.formatString(strings.RENAME_X, 'Sale') as string })
+    );
     const listbox = await screen.findByRole('listbox');
     await user.clear(within(listbox).getByRole('textbox'));
     await user.paste('Resale');

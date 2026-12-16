@@ -114,6 +114,7 @@ describe('ProjectForm', () => {
   it('keeps the user on the form and reports a required name when advancing without one', async () => {
     const { user, onNext } = renderForm();
 
+    await waitFor(() => expect(screen.getByRole('button', { name: strings.NEXT })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: strings.NEXT }));
 
     expect(screen.getByText(strings.REQUIRED_FIELD)).toBeInTheDocument();
@@ -125,6 +126,7 @@ describe('ProjectForm', () => {
 
     await user.type(getNameInput(), 'existing project');
     await user.tab();
+    await waitFor(() => expect(screen.getByRole('button', { name: strings.NEXT })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: strings.NEXT }));
 
     expect(onNext).toHaveBeenCalledWith({ name: 'existing project', organizationId: 1 });

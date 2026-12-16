@@ -3,7 +3,7 @@ import { useLocation } from 'react-router';
 
 import { rstest } from '@rstest/core';
 import * as webComponentUtils from '@terraware/web-components/utils' with { rstest: 'importActual' };
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
 import InventoryCreateView from 'src/scenes/InventoryRouter/InventoryCreateView';
 import strings from 'src/strings';
@@ -53,7 +53,7 @@ describe('InventoryCreateView', () => {
 
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/inventory');
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/inventory'));
   });
 
   it('lets TfMain lay the form out, so its body and bottom bar keep the full width', () => {

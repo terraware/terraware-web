@@ -1,8 +1,9 @@
 import React from 'react';
 
 import { rs } from '@rstest/core';
-import { act, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
+import { api } from 'src/queries/generated/accessionsV2';
 import strings from 'src/strings';
 import { buildAccession, buildViabilityTest, captureRequests, mockError, renderWithProviders } from 'src/test-utils';
 import { ViabilityTest } from 'src/types/Accession';
@@ -13,25 +14,25 @@ const URL = '/api/v2/seedbank/accessions/42';
 const renderModal = (overrides: Partial<ViabilityTest> = {}) => {
   const loads = captureRequests('get', URL, { accession: buildAccession() });
   const onClose = rs.fn();
+  const result = renderWithProviders(
+    <ViabilityResultModal
+      open
+      onClose={onClose}
+      viabilityTest={buildViabilityTest({
+        seedsTested: 25,
+        testResults: [{ recordingDate: '2024-02-02', seedsGerminated: 8 }],
+        ...overrides,
+      })}
+    />,
+    { route: '/accessions/42', path: '/accessions/:accessionId' }
+  );
   return {
-    ...renderWithProviders(
-      <ViabilityResultModal
-        open
-        onClose={onClose}
-        viabilityTest={buildViabilityTest({
-          seedsTested: 25,
-          testResults: [{ recordingDate: '2024-02-02', seedsGerminated: 8 }],
-          ...overrides,
-        })}
-      />,
-      { route: '/accessions/42', path: '/accessions/:accessionId' }
-    ),
+    ...result,
     onClose,
     waitForAccession: async () => {
-      await waitFor(() => expect(loads).toHaveLength(1));
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
+      const selectAccession = api.endpoints.getAccession.select(42);
+      await waitFor(() => expect(selectAccession(result.store.getState()).isSuccess).toBe(true));
+      expect(loads).toHaveLength(1);
     },
   };
 };

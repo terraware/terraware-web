@@ -8,6 +8,7 @@ import { HttpResponse, http } from 'msw/http';
 
 import type { EditableMapProps } from 'src/components/NewMap/EditableMap';
 import ToastSnackbar from 'src/components/ToastSnackbar';
+import { api } from 'src/queries/generated/draftPlantingSites';
 import Editor from 'src/scenes/PlantingSitesRouter/edit/editor/Editor';
 import { defaultStratumPayload } from 'src/scenes/PlantingSitesRouter/edit/editor/utils';
 import strings from 'src/strings';
@@ -211,8 +212,12 @@ describe('Editor', () => {
     });
 
     it('records the step it moved to without reporting a save when nothing changed', async () => {
-      const { puts, user } = renderEditor(siteAtStep('exclusion_areas'));
+      const site = siteAtStep('exclusion_areas');
+      const { puts, user, store } = renderEditor(site);
 
+      await waitFor(() =>
+        expect(api.endpoints.getDraftPlantingSite.select(site.id)(store.getState()).isSuccess).toBe(true)
+      );
       await clickButton(user, strings.NEXT);
 
       expect(await screen.findByText('map layers: site,stratum')).toBeInTheDocument();
@@ -225,7 +230,10 @@ describe('Editor', () => {
       const site = siteAtStep('exclusion_areas');
       // another editor reshaped the site after this editor was handed its copy
       const theirBoundary = multiPolygon(square(0, 0, 0.03, 0.02));
-      const { puts, user } = renderEditor(site, { ...site, boundary: theirBoundary });
+      const { puts, user, store } = renderEditor(site, { ...site, boundary: theirBoundary });
+      await waitFor(() =>
+        expect(api.endpoints.getDraftPlantingSite.select(site.id)(store.getState()).isSuccess).toBe(true)
+      );
 
       await clickButton(user, strings.NEXT);
 
@@ -270,7 +278,7 @@ describe('Editor', () => {
 
       await clickButton(user, strings.CANCEL);
 
-      expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB);
+      await waitFor(() => expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB));
       expect(screen.queryByText(strings.CANCEL_SITE_SETUP)).not.toBeInTheDocument();
     });
 
@@ -309,7 +317,7 @@ describe('Editor', () => {
       const dialog = await screen.findByRole('dialog', { name: strings.CANCEL_SITE_SETUP });
       await user.click(within(dialog).getByRole('button', { name: strings.DISCARD_CHANGES }));
 
-      expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB);
+      await waitFor(() => expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB));
       expect(puts).toHaveLength(0);
     });
 
@@ -323,7 +331,7 @@ describe('Editor', () => {
 
       await user.click(within(dialog).getByRole('button', { name: strings.EXIT_SETUP }));
 
-      expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB);
+      await waitFor(() => expect(currentPath()).toBe(DRAFT_PLANTING_SITES_TAB));
     });
   });
 

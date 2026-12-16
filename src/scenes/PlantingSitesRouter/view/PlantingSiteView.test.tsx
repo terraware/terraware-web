@@ -303,7 +303,9 @@ describe('PlantingSiteView', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.ASSIGNED_PLOT_SETTINGS }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent(`/observations/plot-settings/${PLANTING_SITE_ID}`);
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe(`/observations/plot-settings/${PLANTING_SITE_ID}`)
+    );
   });
 
   describe('site boundary', () => {
@@ -373,7 +375,9 @@ describe('PlantingSiteView', () => {
 
       await user.click(await screen.findByRole('button', { name: strings.EDIT_SITE_BOUNDARY }));
 
-      expect(screen.getByTestId('location').textContent).toBe(`/planting-sites/${PLANTING_SITE_ID}/edit`);
+      await waitFor(() =>
+        expect(screen.getByTestId('location').textContent).toBe(`/planting-sites/${PLANTING_SITE_ID}/edit`)
+      );
     });
 
     it('offers no boundary editing to a contributor', async () => {
