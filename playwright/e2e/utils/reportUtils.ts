@@ -2,6 +2,7 @@ import { APIRequestContext, expect } from '@playwright/test';
 
 import type {
   AcceleratorReportPayload,
+  CreateAcceleratorReportConfigRequestPayload,
   GetAcceleratorReportResponsePayload,
   ListAcceleratorReportConfigResponsePayload,
   ListAcceleratorReportsResponsePayload,
@@ -36,7 +37,9 @@ export const ensureYearlyReportConfig = async (request: APIRequestContext, proje
 
   if (!configs.some((config) => config.reportingStartDate === reportingStartDate)) {
     const createResponse = await request.put(`${reportsUrl(projectId)}/configs`, {
-      data: { config: { reportingStartDate, reportingEndDate } },
+      data: {
+        config: { reportingStartDate, reportingEndDate, targetPlanningMethod: 'End Date' },
+      } satisfies CreateAcceleratorReportConfigRequestPayload,
     });
     await expectOk(createResponse, 'Creating report config');
   }
