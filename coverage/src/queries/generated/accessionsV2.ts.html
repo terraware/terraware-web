@@ -884,7 +884,30 @@
 <a name='L819'></a><a href='#L819'>819</a>
 <a name='L820'></a><a href='#L820'>820</a>
 <a name='L821'></a><a href='#L821'>821</a>
-<a name='L822'></a><a href='#L822'>822</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L822'></a><a href='#L822'>822</a>
+<a name='L823'></a><a href='#L823'>823</a>
+<a name='L824'></a><a href='#L824'>824</a>
+<a name='L825'></a><a href='#L825'>825</a>
+<a name='L826'></a><a href='#L826'>826</a>
+<a name='L827'></a><a href='#L827'>827</a>
+<a name='L828'></a><a href='#L828'>828</a>
+<a name='L829'></a><a href='#L829'>829</a>
+<a name='L830'></a><a href='#L830'>830</a>
+<a name='L831'></a><a href='#L831'>831</a>
+<a name='L832'></a><a href='#L832'>832</a>
+<a name='L833'></a><a href='#L833'>833</a>
+<a name='L834'></a><a href='#L834'>834</a>
+<a name='L835'></a><a href='#L835'>835</a>
+<a name='L836'></a><a href='#L836'>836</a>
+<a name='L837'></a><a href='#L837'>837</a>
+<a name='L838'></a><a href='#L838'>838</a>
+<a name='L839'></a><a href='#L839'>839</a>
+<a name='L840'></a><a href='#L840'>840</a>
+<a name='L841'></a><a href='#L841'>841</a>
+<a name='L842'></a><a href='#L842'>842</a>
+<a name='L843'></a><a href='#L843'>843</a>
+<a name='L844'></a><a href='#L844'>844</a>
+<a name='L845'></a><a href='#L845'>845</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">198x</span>
 <span class="cline-any cline-yes">198x</span>
@@ -995,10 +1018,33 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">105x</span>
+<span class="cline-any cline-yes">112x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1934,6 +1980,25 @@ export type SeedQuantityPayloadRead = {
   quantity: number;
   units: 'Seeds' | 'Grams' | 'Milligrams' | 'Kilograms' | 'Ounces' | 'Pounds';
 };
+export type AccessionStateTimePayload = {
+  /** Total whole days spent in this state, rounded to the nearest day. 0 means less than one day. */
+  days: number;
+  /** True if the accession is currently in this state. */
+  inProgress: boolean;
+  /** True if any counted visit to this state is a lower bound. */
+  isLowerBound: boolean;
+  /** Number of counted visits to this state. */
+  periods: number;
+};
+export type AccessionTimeInStatePayload = {
+  awaitingCheckIn?: AccessionStateTimePayload;
+  awaitingProcessing?: AccessionStateTimePayload;
+  drying?: AccessionStateTimePayload;
+  inStorage?: AccessionStateTimePayload;
+  /** True if the accession's state history could be replayed and time-in-state values are available. */
+  isAvailable: boolean;
+  processing?: AccessionStateTimePayload;
+};
 export type ViabilityTestResultPayload = {
   recordingDate: string;
   seedsGerminated: number;
@@ -2069,6 +2134,8 @@ export type AccessionPayloadV2 = {
   subsetCount?: number;
   /** Weight of subset of seeds. Units must be a weight measurement, not "Seeds". */
   subsetWeight?: SeedQuantityPayload;
+  /** How long the accession has spent in each active state. Absent if time in state has not been calculated yet. */
+  timeInState?: AccessionTimeInStatePayload;
   /** Total number of seeds withdrawn. If withdrawals are measured by weight, this is an estimate based on the accession's subset count and weight. */
   totalWithdrawnCount?: number;
   /** Total weight of seeds withdrawn. If withdrawals are measured by seed count, this is an estimate based on the accession's subset count and weight. */
@@ -2132,6 +2199,8 @@ export type AccessionPayloadV2Read = {
   subsetCount?: number;
   /** Weight of subset of seeds. Units must be a weight measurement, not "Seeds". */
   subsetWeight?: SeedQuantityPayloadRead;
+  /** How long the accession has spent in each active state. Absent if time in state has not been calculated yet. */
+  timeInState?: AccessionTimeInStatePayload;
   /** Total number of seeds withdrawn. If withdrawals are measured by weight, this is an estimate based on the accession's subset count and weight. */
   totalWithdrawnCount?: number;
   /** Total weight of seeds withdrawn. If withdrawals are measured by seed count, this is an estimate based on the accession's subset count and weight. */
@@ -2533,7 +2602,7 @@ export const {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-16T14:57:32.670Z
+                at 2026-12-16T17:19:02.332Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
