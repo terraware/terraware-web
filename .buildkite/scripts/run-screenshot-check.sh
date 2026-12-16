@@ -24,9 +24,10 @@ echo "--- :playwright: Pull Playwright Docker image v${PLAYWRIGHT_VERSION}"
 docker pull "$PLAYWRIGHT_IMAGE"
 
 # Plug'n'Play refers to packages by absolute path, so mount the checkout and Yarn's cache at the
-# same paths inside the container and run commands through the project's Yarn release.
+# same paths inside the container and load the project's PnP hooks.
 YARN_CACHE=$(yarn config get cacheFolder)
-YARN="node $(yarn config get yarnPath)"
+WAIT_ON=$(yarn node -p "require.resolve('wait-on/bin/wait-on')")
+PLAYWRIGHT_CLI=$(yarn node -p "require.resolve('@playwright/test/cli')")
 
 DOCKER_BASE=(
   docker run --rm --ipc=host --network=host
@@ -40,9 +41,10 @@ DOCKER_BASE=(
 )
 
 echo "--- :camera_with_flash: Run screenshot regression tests"
-if "${DOCKER_BASE[@]}" sh -c "$YARN wait-on -t 60000 http://localhost:3001 \
-         && $YARN playwright test playwright/e2e/suites/screenshots --project=prod \
-         --reporter=github,html,json"
+if "${DOCKER_BASE[@]}" sh -c 'node --require ./.pnp.cjs "$1" -t 60000 http://localhost:3001 &&
+    node --require ./.pnp.cjs --experimental-loader ./.pnp.loader.mjs "$2" test \
+      playwright/e2e/suites/screenshots --project=prod --reporter=github,html,json' \
+    sh "$WAIT_ON" "$PLAYWRIGHT_CLI"
 then
     status=0
 else

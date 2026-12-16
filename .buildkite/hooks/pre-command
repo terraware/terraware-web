@@ -35,6 +35,7 @@ MERGED_PR_NUMBER=$(git log -1 --pretty=%s | sed -En 's/.*\(#([0-9]+)\)$/\1/p')
 
 export APP_VERSION
 export COMMIT_SHA
+export COREPACK_HOME="${BUILDKITE_BUILD_CHECKOUT_PATH}/.yarn/corepack"
 export IS_CD
 export LOWER_TIER
 export MERGED_PR_NUMBER
