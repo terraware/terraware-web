@@ -13,7 +13,7 @@ const ReportSettingsEdit = () => {
   const { settings: reportsSettings } = useSeedFundReportSettings(selectedOrganization?.id);
 
   return (
-    <Page title={strings.REPORTS} contentStyle={{ display: 'contents' }}>
+    <Page title={strings.REPORTS} titleComponent='h4' contentStyle={{ display: 'contents' }}>
       {reportsSettings && <ReportSettingsEditForm reportsSettings={reportsSettings} isEditing />}
     </Page>
   );
