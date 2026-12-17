@@ -1,12 +1,12 @@
+import eslintReact from '@eslint-react/eslint-plugin';
 import { fixupConfigRules } from '@eslint/compat';
 import { FlatCompat } from '@eslint/eslintrc';
 import js from '@eslint/js';
-import stylisticJs from '@stylistic/eslint-plugin-js';
+import stylistic from '@stylistic/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import jsdoc from 'eslint-plugin-jsdoc';
 import nodePlugin from 'eslint-plugin-n';
 import preferArrow from 'eslint-plugin-prefer-arrow';
-import reactPlugin from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import path from 'node:path';
@@ -29,7 +29,6 @@ export default fixupConfigRules([
     .extends(
       'plugin:@typescript-eslint/recommended',
       'plugin:@typescript-eslint/recommended-requiring-type-checking',
-      'plugin:react/recommended',
       'plugin:jest-react/recommended',
       // 'plugin:storybook/recommended',
       'prettier'
@@ -39,15 +38,6 @@ export default fixupConfigRules([
       files: ['**/*.ts', '**/*.tsx'],
       ignores: ['src/queries/generated/*', 'src/strings/strings-*.ts'],
     })),
-  reactPlugin.configs.flat.recommended,
-  reactPlugin.configs.flat['jsx-runtime'],
-  {
-    settings: {
-      react: {
-        version: 'detect',
-      },
-    },
-  },
   reactHooks.configs.flat['recommended-latest'],
   {
     files: ['**/*.ts', '**/*.tsx'],
@@ -55,12 +45,16 @@ export default fixupConfigRules([
     ignores: ['src/queries/generated/*', 'src/strings/strings-*.ts'],
 
     plugins: {
+      '@eslint-react': eslintReact,
       jsdoc,
       n: nodePlugin,
-      react: reactPlugin,
       reactHooks,
       'prefer-arrow': preferArrow,
-      '@stylistic/js': stylisticJs,
+      '@stylistic': stylistic,
+    },
+
+    settings: {
+      'react-x': { version: '19.0.0' },
     },
 
     languageOptions: {
@@ -78,13 +72,13 @@ export default fixupConfigRules([
     },
 
     rules: {
-      '@stylistic/js/array-bracket-spacing': ['error', 'never'],
+      '@stylistic/array-bracket-spacing': ['error', 'never'],
 
-      '@stylistic/js/arrow-spacing': 'error',
+      '@stylistic/arrow-spacing': 'error',
 
-      '@stylistic/js/brace-style': ['error', '1tbs', { allowSingleLine: true }],
+      '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: true }],
 
-      '@stylistic/js/no-mixed-spaces-and-tabs': 'error',
+      '@stylistic/no-mixed-spaces-and-tabs': 'error',
 
       '@typescript-eslint/adjacent-overload-signatures': 'error',
 
@@ -173,7 +167,7 @@ export default fixupConfigRules([
       '@typescript-eslint/prefer-function-type': 'error',
       '@typescript-eslint/prefer-namespace-keyword': 'error',
 
-      '@stylistic/js/quotes': [
+      '@stylistic/quotes': [
         'error',
         'single',
         {
@@ -182,7 +176,7 @@ export default fixupConfigRules([
       ],
 
       '@typescript-eslint/require-await': 'error',
-      '@stylistic/js/semi': ['error', 'always'],
+      '@stylistic/semi': ['error', 'always'],
 
       '@typescript-eslint/triple-slash-reference': [
         'error',
@@ -340,40 +334,28 @@ export default fixupConfigRules([
       'prefer-const': 'error',
       radix: 'error',
 
-      // react
-      'react/display-name': 'error',
-      'react/jsx-boolean-value': 'off',
-      'react/jsx-key': 'error',
-      'react/jsx-no-bind': 'off', // React Compiler allows arrow functions in JSX properties
-      'react/jsx-no-comment-textnodes': 'error',
-      'react/jsx-no-duplicate-props': 'error',
-      'react/jsx-no-target-blank': 'error',
-
-      'react/jsx-no-undef': 'off', // Not needed for TSX
-
-      'react/jsx-tag-spacing': [
-        'off',
-        {
-          afterOpening: 'allow',
-          closingSlash: 'allow',
-        },
-      ],
-
-      'react/jsx-uses-vars': 'error',
-      'react/no-children-prop': 'error',
-      'react/no-danger-with-children': 'error',
-      'react/no-deprecated': 'error',
-      'react/no-direct-mutation-state': 'error',
-      'react/no-find-dom-node': 'error',
-      'react/no-is-mounted': 'error',
-      'react/no-render-return-value': 'error',
-      'react/no-string-refs': 'error',
-      'react/no-unescaped-entities': 'error',
-      'react/no-unknown-property': 'error',
-      'react/no-unsafe': 'off',
-      'react/prop-types': 'error',
-      'react/require-render-return': 'error',
-      'react/self-closing-comp': 'error',
+      '@eslint-react/dom-no-dangerously-set-innerhtml-with-children': 'error',
+      '@eslint-react/dom-no-find-dom-node': 'error',
+      '@eslint-react/dom-no-hydrate': 'error',
+      '@eslint-react/dom-no-render': 'error',
+      '@eslint-react/dom-no-render-return-value': 'error',
+      '@eslint-react/dom-no-unknown-property': 'error',
+      '@eslint-react/dom-no-unsafe-target-blank': 'error',
+      '@eslint-react/jsx-no-children-prop': 'error',
+      '@eslint-react/jsx-no-children-prop-with-children': 'error',
+      '@eslint-react/jsx-no-comment-textnodes': 'error',
+      '@eslint-react/no-component-will-mount': 'error',
+      '@eslint-react/no-component-will-receive-props': 'error',
+      '@eslint-react/no-component-will-update': 'error',
+      '@eslint-react/no-create-ref': 'error',
+      '@eslint-react/no-direct-mutation-state': 'error',
+      '@eslint-react/no-duplicate-key': 'error',
+      '@eslint-react/no-forward-ref': 'error',
+      '@eslint-react/no-implicit-key': 'error',
+      '@eslint-react/no-missing-component-display-name': 'error',
+      '@eslint-react/no-missing-context-display-name': 'error',
+      '@eslint-react/no-missing-key': 'error',
+      '@stylistic/jsx-self-closing-comp': 'error',
 
       // react-hooks
       'react-hooks/exhaustive-deps': 'error',

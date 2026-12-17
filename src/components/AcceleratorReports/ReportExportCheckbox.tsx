@@ -15,6 +15,7 @@ export const ReportExportContext = createContext<
     }
   | undefined
 >(undefined);
+ReportExportContext.displayName = 'ReportExportContext';
 
 export const reportExportDimmedSx = { opacity: 0.45, transition: 'opacity 150ms' };
 export const reportExportUncheckedSx = { '&:has(.report-export-unchecked)': reportExportDimmedSx };

@@ -21,5 +21,6 @@ export const AcceleratorProjectSpeciesContext = createContext<AcceleratorProject
   update: () => {},
   /* eslint-enable @typescript-eslint/no-empty-function */
 });
+AcceleratorProjectSpeciesContext.displayName = 'AcceleratorProjectSpeciesContext';
 
 export const useAcceleratorProjectSpeciesData = () => useContext(AcceleratorProjectSpeciesContext);

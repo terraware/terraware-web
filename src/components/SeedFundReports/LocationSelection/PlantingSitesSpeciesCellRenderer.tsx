@@ -22,7 +22,6 @@ export default function PlantingSiteSpeciesCellRenderer({ editMode, validate }: 
     },
   };
 
-  // eslint-disable-next-line react/display-name
   return (props: RendererProps<TableRowType>): JSX.Element => {
     const { column, row, index, onRowClick } = props;
     const createInput = (id: string) => {

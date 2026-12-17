@@ -18,7 +18,6 @@ export default function SubLocationsCellRenderer({
   editMode,
   renderLink,
 }: SubLocationsCellRendererProps) {
-  // eslint-disable-next-line react/display-name
   return (props: RendererProps<TableRowType>): JSX.Element => {
     const { column, value, row, onRowClick } = props;
 

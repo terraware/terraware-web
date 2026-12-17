@@ -16,6 +16,7 @@ const AbandonObservationModalContext = createContext<AbandonObservationModalCont
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   closeAbandonObservationModal: () => {},
 });
+AbandonObservationModalContext.displayName = 'AbandonObservationModalContext';
 
 const AbandonObservationModalProvider = ({ children }: { children: React.ReactNode }) => {
   const [open, setOpen] = useState(false);

@@ -231,7 +231,6 @@ const MatrixView = () => {
       if (variableType === 'Date') {
         filterVariant = 'date-range';
         filterFunction = (row, _columnId, range) => matchesMatrixRange(row, variableId, range);
-        // eslint-disable-next-line react/display-name
         Edit = ({ cell, save, cancel, isSaving }: EditableTableEditContext<ProjectsWithVariablesSearchResult>) => {
           const [value, setValue] = useState((cell.getValue() as string) || '');
 
@@ -254,7 +253,6 @@ const MatrixView = () => {
             />
           );
         };
-        // eslint-disable-next-line react/display-name
         Cell = ({ cell }: EditableTableCellContext<ProjectsWithVariablesSearchResult>) => {
           const value = cell.getValue();
           return value instanceof Date ? value.toLocaleDateString(dateLocale) : null;
@@ -278,7 +276,6 @@ const MatrixView = () => {
         filterFunction = (row, _columnId, selectedNames) => matchesMatrixSelection(row, variableId, selectedNames);
 
         if (selectedVariable && 'isMultiple' in selectedVariable && selectedVariable.isMultiple) {
-          // eslint-disable-next-line react/display-name
           Edit = ({ row, save, isSaving }: EditableTableEditContext<ProjectsWithVariablesSearchResult>) => {
             const [selections, setSelections] = useState<string[]>(() => getMatrixOptionIds(row.original, variableId));
             const [isOpen, setIsOpen] = useState(false);
@@ -457,7 +454,6 @@ const MatrixView = () => {
             );
           };
         } else {
-          // eslint-disable-next-line react/display-name
           Edit = ({ row, save, cancel, isSaving }: EditableTableEditContext<ProjectsWithVariablesSearchResult>) => {
             const options = getSelectOptions();
 
@@ -501,7 +497,6 @@ const MatrixView = () => {
         }
       }
       if (variableType === 'Number') {
-        // eslint-disable-next-line react/display-name
         Cell = ({ cell }: EditableTableCellContext<ProjectsWithVariablesSearchResult>) => {
           const value = cell.getValue();
           return value === '' ? null : <FormattedNumber value={value as number} />;
@@ -509,7 +504,6 @@ const MatrixView = () => {
         filterVariant = 'range';
         filterFunction = (row, _columnId, range) => matchesMatrixRange(row, variableId, range);
         // Number input
-        // eslint-disable-next-line react/display-name
         Edit = ({ cell, save, cancel, isSaving }: EditableTableEditContext<ProjectsWithVariablesSearchResult>) => {
           const [value, setValue] = useState(() => String(cell.getValue() ?? ''));
 
@@ -545,7 +539,6 @@ const MatrixView = () => {
       if (variableType === 'Link') {
         Cell = undefined;
         // URL input
-        // eslint-disable-next-line react/display-name
         Edit = ({ cell, save, cancel, isSaving }: EditableTableEditContext<ProjectsWithVariablesSearchResult>) => {
           const [value, setValue] = useState((cell.getValue() as string) || '');
 

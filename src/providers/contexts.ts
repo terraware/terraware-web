@@ -24,6 +24,7 @@ export const UserContext = createContext<ProvidedUserData>({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isAllowed: (_: GlobalRolePermission, __?: unknown) => false,
 });
+UserContext.displayName = 'UserContext';
 
 export const OrganizationContext = createContext<ProvidedOrganizationData>({
   isFetchingOrganizations: false,
@@ -43,6 +44,7 @@ export const OrganizationContext = createContext<ProvidedOrganizationData>({
   selectedOrganization: undefined,
   bootstrapped: false,
 });
+OrganizationContext.displayName = 'OrganizationContext';
 
 export const LocalizationContext = createContext<ProvidedLocalizationData>({
   activeLocale: null,
@@ -53,8 +55,10 @@ export const LocalizationContext = createContext<ProvidedLocalizationData>({
   supportedTimeZones: [],
   bootstrapped: false,
 });
+LocalizationContext.displayName = 'LocalizationContext';
 
 export const UserFundingEntityContext = createContext<ProvidedUserFundingEntityData>({
   userFundingEntity: undefined,
   bootstrapped: false,
 });
+UserFundingEntityContext.displayName = 'UserFundingEntityContext';

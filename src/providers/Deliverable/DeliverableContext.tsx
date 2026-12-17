@@ -13,5 +13,6 @@ export const DeliverableContext = createContext<DeliverableData>({
   deliverableId: -1,
   projectId: -1,
 });
+DeliverableContext.displayName = 'DeliverableContext';
 
 export const useDeliverableData = () => useContext(DeliverableContext);

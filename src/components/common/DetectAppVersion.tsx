@@ -8,6 +8,7 @@ import strings from 'src/strings';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 
 const AppVersionBannerContext = createContext(false);
+AppVersionBannerContext.displayName = 'AppVersionBannerContext';
 
 export const AppVersionBannerProvider = ({ children }: { children?: React.ReactNode }): JSX.Element => (
   <AppVersionBannerContext.Provider value={true}>{children}</AppVersionBannerContext.Provider>

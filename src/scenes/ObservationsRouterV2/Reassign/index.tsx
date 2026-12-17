@@ -18,6 +18,7 @@ const ReassignPlotModalContext = createContext<ReassignPlotModalContextType>({
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   closeReassignPlotModal: () => {},
 });
+ReassignPlotModalContext.displayName = 'ReassignPlotModalContext';
 
 const ReassignPlotModalProvider = ({ children }: { children: React.ReactNode }) => {
   const [open, setOpen] = useState(false);

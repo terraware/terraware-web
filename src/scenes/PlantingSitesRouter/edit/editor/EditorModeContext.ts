@@ -4,5 +4,6 @@ import { createContext, useContext } from 'react';
 export type EditorMode = 'draft' | 'edit';
 
 export const EditorModeContext = createContext<EditorMode>('draft');
+EditorModeContext.displayName = 'EditorModeContext';
 
 export const useEditorMode = (): EditorMode => useContext(EditorModeContext);

@@ -28,5 +28,6 @@ export const DocumentProducerContext = createContext<DocumentProducerData>({
   reload: () => {},
   /* eslint-enable @typescript-eslint/no-empty-function */
 });
+DocumentProducerContext.displayName = 'DocumentProducerContext';
 
 export const useDocumentProducerData = () => useContext(DocumentProducerContext);

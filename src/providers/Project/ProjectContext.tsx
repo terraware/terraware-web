@@ -11,5 +11,6 @@ export type ProjectData = {
 export const ProjectContext = createContext<ProjectData>({
   projectId: -1,
 });
+ProjectContext.displayName = 'ProjectContext';
 
 export const useProjectData = () => useContext(ProjectContext);

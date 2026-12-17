@@ -24,5 +24,6 @@ export const ParticipantContext = createContext<ParticipantData>({
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   setCurrentAcceleratorProject: () => {},
 });
+ParticipantContext.displayName = 'ParticipantContext';
 
 export const useParticipantData = () => useContext(ParticipantContext);

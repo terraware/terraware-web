@@ -13,27 +13,32 @@ import ListViewHeader from './ListViewHeader';
 
 const phases = [
   {
+    id: 'due-diligence',
     name: 'Phase 0 - Due Diligence',
     description:
       'Submit project-relevant documentation that prove that the statements provided in the ' +
       'application are truthful and accurate.',
   },
   {
+    id: 'feasibility-study',
     name: 'Phase 1 - Feasibility Study',
     description:
       'Attend 10 weeks of training, and evaluate the strengths and risks of your proposed carbon project ' +
       'by submitting key information that will also be used to create a Feasibility Study document.',
   },
   {
+    id: 'pdd-writing-and-registration',
     name: 'Phase 2 - PDD Writing & Registration',
     description:
       'Work toward having a PDA signed, a PDD written, and the PDD registered on Verra (Under Development & Full).',
   },
   {
+    id: 'implement-and-monitor',
     name: 'Phase 3 - Implement and Monitor',
     description: 'Mock description',
   },
   {
+    id: 'hidden-phase',
     name: 'Phase 4 - Should not be visible',
     description: 'Mock description',
   },
