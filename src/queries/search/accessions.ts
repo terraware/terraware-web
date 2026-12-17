@@ -53,6 +53,45 @@ export type RecentValue = {
 
 const CREATED_TIME_DESC: SearchSortOrder = { field: 'createdTime', direction: 'Descending' };
 
+export const ALL_ACCESSION_FIELDS = [
+  'id',
+  'accessionNumber',
+  'state',
+  'state(raw)',
+  'facility_name',
+  'subLocation_name',
+  'speciesName',
+  'species_id',
+  'project_name',
+  'species_commonName',
+  'species_familyName',
+  'collectedTime',
+  'receivedDate',
+  'collectionSiteName',
+  'collectionSiteLandowner',
+  'collectionSiteNotes',
+  'ageMonths(raw)',
+  'ageYears(raw)',
+  'totalWithdrawnCount(raw)',
+  'totalWithdrawnWeightMilligrams(raw)',
+  'totalWithdrawnWeightGrams(raw)',
+  'totalWithdrawnWeightKilograms(raw)',
+  'totalWithdrawnWeightOunces(raw)',
+  'totalWithdrawnWeightPounds(raw)',
+  'totalViabilityPercent(raw)',
+  'estimatedWeightMilligrams(raw)',
+  'estimatedWeightGrams(raw)',
+  'estimatedWeightKilograms(raw)',
+  'estimatedWeightOunces(raw)',
+  'estimatedWeightPounds(raw)',
+  'estimatedCount(raw)',
+  'remainingQuantity(raw)',
+  'geolocations.coordinates',
+  'collectors.name',
+  'collectors.position',
+  'plantId',
+];
+
 const transformRecentValues =
   (field: string) =>
   (response: SearchValuesResponse): RecentValue[] => {
@@ -221,6 +260,7 @@ const injectedRtkApi = api.injectEndpoints({
 });
 
 export const {
+  useSearchAccessionsQuery,
   useLazySearchAccessionsQuery,
   useLazyGetPendingAccessionsQuery,
   useLazyGetCollectorsQuery,
