@@ -251,6 +251,7 @@ ATTACHMENT_LIMIT_REACHED,Limite de pièces jointes atteinte,9f9323bc
 ATTACHMENT_LIMIT_REACHED_MESSAGE,Vous ne pouvez télécharger que {0} pièces jointes.,cc438d34
 ATTACHMENTS,Annexes,e7695404
 AUTHENTICATOR_APP_DESCRIPTION,Utilisez un code provenant d’une application d’authentification comme deuxième étape lors de votre connexion.,9546d3b7
+AUTHENTICATOR_REMOVAL_IN_PROGRESS,La suppression d’un autre moyen d’authentification est en cours. Réessayez dans un instant.,e5db0f1c
 AUTHENTICATOR_X,Application d’authentification {0},a05e5e10
 AUTO_CALCULATED,Calculé automatiquement,31b73d89
 AUTO_CALCULATED_INDICATORS,Indicateurs calculés automatiquement,3b7057e0
@@ -2042,6 +2043,7 @@ RECORDING_DATE_ERROR,Cela doit être postérieur à la date de début,3ca9e68a
 RECORDING_URL,URL de l'enregistrement,0c9daf58
 RECOVERY_CODES,Codes de récupération,ab9ddffe
 RECOVERY_CODES_MISSING,Configurez des codes de récupération pour pouvoir vous connecter si vous perdez l’accès à votre application d’authentification.,e1af81dc
+RECOVERY_CODES_ONLY_WARNING,L’authentification à deux facteurs est toujours activée. Vos codes de récupération sont le seul moyen d’effectuer la deuxième étape. Configurez une application d’authentification avant de vous déconnecter.,858a17d5
 REF_ID,ID de référence,89bd78ee
 REF_ID_TOOLTIP,Votre propre numéro de référence pour cet indicateur. Ce numéro sert à ordonner les indicateurs dans le rapport.,db5e4fc5
 REFERENCE,Référence,0a82a6a5
@@ -2072,11 +2074,14 @@ REMAINING_TO_WITHDRAW_TOOLTIP,"Lorsqu'il ne reste plus de plants à retirer pour
 REMOVE,Supprimer,fe1f68f8
 REMOVE_ACCESS,Supprimer l'accès,eb976c0a
 REMOVE_ACCESS_MODAL_TEXT,Cette action ne supprimera pas les personnes de Terraware. Elle supprimera simplement leur accès à la console Accelerator.,34264879
+REMOVE_AUTHENTICATOR,Supprimer le moyen d’authentification,91306c1b
+REMOVE_AUTHENTICATOR_CONFIRMATION,"Supprimer « {0} » de votre compte ? S’il s’agit de votre dernier moyen d’authentification, sa suppression désactivera l’authentification à deux facteurs et invalidera tous les codes de récupération restants.",7cb2cf99
 REMOVE_COLUMN,Supprimer la colonne,c587e522
 REMOVE_FUNDER,Supprimer le bailleur de fonds,7b12dac0
 REMOVE_FUNDER_MODAL_TEXT,"Êtes-vous sûr de vouloir supprimer {0} ? Si vous les supprimez, ils n'auront plus accès aux données de cette entité de financement.",9260da6d
 REMOVE_FUNDERS,Supprimer les bailleurs de fonds,79056524
 REMOVE_FUNDERS_MODAL_TEXT,"Êtes-vous sûr·e de vouloir supprimer ces bailleurs de fonds ? En les supprimant, ils n’auront plus accès aux données de cette entité de financement.",39e7bdae
+REMOVE_LAST_AUTHENTICATOR_CONFIRMATION,La suppression de « {0} » désactivera l’authentification à deux facteurs et invalidera tous les codes de récupération restants.,9d411b02
 REMOVE_ONLY_ONE_ORG_AT_A_TIME,Vous ne pouvez vous retirer que d'une seule organisation à la fois.,26b664ad
 REMOVE_PEOPLE,Supprimer des personnes,7fa1c6ab
 REMOVE_PEOPLE_DESC,"Êtes-vous sûr·e de vouloir supprimer ces personnes ? En les supprimant, elles n’auront plus accès aux données de votre organisation.",687d00b0

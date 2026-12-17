@@ -14,7 +14,9 @@ import TwoFactorSettings from './TwoFactorSettings';
 const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
   const { strings } = useLocalization();
   const { pathname, search } = useLocation();
-  const { currentData, isError, refetch } = useGetMySecurityQuery(undefined, { refetchOnMountOrArgChange: true });
+  const { currentData, isError, isFetching, refetch } = useGetMySecurityQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
   const [loginExpired, setLoginExpired] = useState(false);
   const showReauthentication = () => setLoginExpired(true);
   const refreshSecurity = async () => {
@@ -62,7 +64,7 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
           </div>
         ) : null}
         {currentData?.canManageTwoFactor && !isError && (
-          <TwoFactorSettings security={currentData} onRefresh={() => void refreshSecurity()} />
+          <TwoFactorSettings security={currentData} refreshing={isFetching} onRefresh={refreshSecurity} />
         )}
       </Stack>
     </AccountContentBox>
