@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { RichTextEditor, Textfield } from '@terraware/web-components';
 import { type TruncateConfig } from '@terraware/web-components/components/Textfield/Textfield';

@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo } from 'react';
+import { type JSX, useMemo } from 'react';
 import { useLocation } from 'react-router';
 
 import { IconButton, useTheme } from '@mui/material';

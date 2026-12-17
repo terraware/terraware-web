@@ -1,4 +1,3 @@
-import React from 'react';
 import { useLocation } from 'react-router';
 
 import { screen, waitFor, within } from '@testing-library/react';

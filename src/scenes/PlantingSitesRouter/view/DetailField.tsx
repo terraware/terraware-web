@@ -1,4 +1,4 @@
-import React, { type JSX, useId } from 'react';
+import { type JSX, useId } from 'react';
 
 import TextField from '@terraware/web-components/components/Textfield/Textfield';
 

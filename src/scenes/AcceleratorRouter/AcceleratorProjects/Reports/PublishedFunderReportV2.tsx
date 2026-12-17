@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo } from 'react';
+import { type JSX, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import { getDateDisplayValue } from '@terraware/web-components/utils';

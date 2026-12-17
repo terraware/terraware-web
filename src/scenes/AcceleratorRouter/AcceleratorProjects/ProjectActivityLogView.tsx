@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { useTheme } from '@mui/material';
 
 import ActivitiesListView from 'src/components/ActivityLog/ActivitiesListView';

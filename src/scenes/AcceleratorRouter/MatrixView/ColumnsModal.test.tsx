@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { rs } from '@rstest/core';
 import { EditableTable, getTableSettings } from '@terraware/web-components';
 import { screen } from '@testing-library/react';

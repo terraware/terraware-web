@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { EditableTableColumn, getStrings } from '@terraware/web-components';
 import { act, renderHook, screen } from '@testing-library/react';
 

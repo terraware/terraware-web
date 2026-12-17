@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback } from 'react';
+import { type JSX, useCallback } from 'react';
 
 import { BusySpinner, Button, DialogBox } from '@terraware/web-components';
 

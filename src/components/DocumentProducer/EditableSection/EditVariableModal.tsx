@@ -1,5 +1,3 @@
-import React from 'react';
-
 import EditImagesModal from 'src/components/DocumentProducer/EditImagesModal';
 import EditVariable from 'src/components/DocumentProducer/EditVariable';
 import EditableTableEdit from 'src/components/DocumentProducer/EditableTableModal';

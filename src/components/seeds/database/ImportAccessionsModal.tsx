@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback } from 'react';
+import { type JSX, useCallback } from 'react';
 
 import ImportModal from 'src/components/common/ImportModal';
 import {

@@ -1,4 +1,3 @@
-import React from 'react';
 import { useErrorBoundary } from 'react-error-boundary';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';

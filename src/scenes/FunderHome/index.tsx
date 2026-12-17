@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useUserFundingEntity } from 'src/providers';
 import { useGetProjectsQuery } from 'src/queries/generated/funderProjects';

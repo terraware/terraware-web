@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback } from 'react';
+import { type JSX, useCallback } from 'react';
 
 import ScrollableDialogBox from 'src/components/common/ScrollableDialogBox';
 import Button from 'src/components/common/button/Button';

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 import { rstest } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';

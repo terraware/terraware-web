@@ -1,4 +1,4 @@
-import React, { type JSX, useState } from 'react';
+import { type JSX, useState } from 'react';
 
 import { IconButton } from '@mui/material';
 import { DropdownItem, Icon, Popover } from '@terraware/web-components';

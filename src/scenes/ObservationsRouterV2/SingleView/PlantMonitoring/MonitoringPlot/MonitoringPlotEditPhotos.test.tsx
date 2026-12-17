@@ -1,4 +1,3 @@
-import React from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';

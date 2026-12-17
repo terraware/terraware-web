@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useMemo, useRef } from 'react';
+import { type JSX, useEffect, useMemo, useRef } from 'react';
 import { MapRef } from 'react-map-gl/mapbox';
 
 import { Box, Typography, useTheme } from '@mui/material';

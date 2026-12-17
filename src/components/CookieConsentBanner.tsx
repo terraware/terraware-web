@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { Box, Snackbar as SnackbarUI, Typography, useTheme } from '@mui/material';
 

@@ -1,4 +1,4 @@
-import React, { CSSProperties, MutableRefObject, ReactNode } from 'react';
+import { CSSProperties, MutableRefObject, ReactNode } from 'react';
 
 import { Box, IconButton, useTheme } from '@mui/material';
 import { Icon } from '@terraware/web-components';

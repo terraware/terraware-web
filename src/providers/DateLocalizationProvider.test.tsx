@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { DateCalendar } from '@mui/x-date-pickers';
 import { screen } from '@testing-library/react';
 import dayjs from 'dayjs';

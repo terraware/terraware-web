@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { getStrings as getComponentStrings } from '@terraware/web-components';
 import { render } from '@testing-library/react';
 

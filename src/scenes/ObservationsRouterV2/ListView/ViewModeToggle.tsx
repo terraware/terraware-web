@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo } from 'react';
+import { type JSX, useMemo } from 'react';
 
 import SegmentControl from 'src/components/common/SegmentControl';
 import { useLocalization } from 'src/providers';

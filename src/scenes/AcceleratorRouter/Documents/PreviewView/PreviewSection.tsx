@@ -1,4 +1,4 @@
-import React, { ReactElement } from 'react';
+import { ReactElement } from 'react';
 
 import { SectionVariableWithValues } from 'src/types/documentProducer/Variable';
 import { isSectionVariableVariableValue } from 'src/types/documentProducer/VariableValue';

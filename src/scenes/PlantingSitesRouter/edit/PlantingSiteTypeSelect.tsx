@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo, useState } from 'react';
+import { type JSX, useMemo, useState } from 'react';
 
 import { Button, DialogBox } from '@terraware/web-components';
 

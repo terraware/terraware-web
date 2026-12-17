@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
+import { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router';
 
 import { Box, Snackbar as SnackbarUI } from '@mui/material';

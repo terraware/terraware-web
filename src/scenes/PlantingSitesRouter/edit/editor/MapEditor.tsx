@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo, useState } from 'react';
+import { type JSX, useCallback, useMemo, useState } from 'react';
 
 import { BusySpinner, Button } from '@terraware/web-components';
 import _ from 'lodash';

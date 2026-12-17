@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Box, type BoxProps } from '@mui/material';
 
 type Props = Pick<BoxProps, 'children'> & {

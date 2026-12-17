@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { StoryFn } from '@storybook/react';
 
 import Page, { PageProps } from 'src/components/Page';

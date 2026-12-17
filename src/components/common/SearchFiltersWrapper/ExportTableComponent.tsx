@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { Button, Tooltip } from '@terraware/web-components';
 import { ColumnHeader } from 'export-to-csv';

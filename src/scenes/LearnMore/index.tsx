@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useState } from 'react';
+import { type JSX, useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
 
 import { CssBaseline, GlobalStyles, StyledEngineProvider, Theme } from '@mui/material';

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import TfMain from 'src/components/common/TfMain';
 import { useLocalization } from 'src/providers';

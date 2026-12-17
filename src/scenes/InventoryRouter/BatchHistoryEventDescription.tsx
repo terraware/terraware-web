@@ -1,4 +1,4 @@
-import React, { type JSX, useState } from 'react';
+import { type JSX, useState } from 'react';
 
 import { Typography } from '@mui/material';
 import { ViewPhotosDialog } from '@terraware/web-components';

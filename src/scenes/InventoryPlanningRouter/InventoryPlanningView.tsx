@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useMemo, useState } from 'react';
+import { type JSX, useEffect, useMemo, useState } from 'react';
 
 import { Box, Theme, Tooltip, Typography, useTheme } from '@mui/material';
 import { Button, Dropdown, DropdownItem, Icon } from '@terraware/web-components';

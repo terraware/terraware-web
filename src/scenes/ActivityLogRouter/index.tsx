@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Route, Routes } from 'react-router';
 
 import ActivityCreateView from 'src/components/ActivityLog/ActivityCreateView';

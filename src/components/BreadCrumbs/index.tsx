@@ -1,4 +1,4 @@
-import React, { type JSX, MouseEvent, SyntheticEvent } from 'react';
+import { type JSX, MouseEvent, SyntheticEvent } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import { Icon } from '@terraware/web-components';

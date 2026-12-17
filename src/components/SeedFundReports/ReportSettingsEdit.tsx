@@ -1,5 +1,3 @@
-import React from 'react';
-
 import Page from 'src/components/Page';
 import useSeedFundReportSettings from 'src/hooks/useSeedFundReportSettings';
 import { useOrganization } from 'src/providers';

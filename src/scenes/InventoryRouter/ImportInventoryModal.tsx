@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo, useState } from 'react';
+import { type JSX, useMemo, useState } from 'react';
 
 import { useInventoryImport } from 'src/hooks/batches/useInventoryImport';
 import { useOrganization } from 'src/providers/hooks';

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';

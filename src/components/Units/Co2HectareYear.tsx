@@ -1,5 +1,3 @@
-import React from 'react';
-
 const Co2HectareYear = () => (
   <span style={{ display: 'inline-flex', alignItems: 'baseline' }}>
     tCO

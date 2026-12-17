@@ -1,7 +1,7 @@
 /**
  * Nursery withdrawals
  */
-import React, { type JSX, useEffect, useMemo } from 'react';
+import { type JSX, useEffect, useMemo } from 'react';
 
 import { Box, useTheme } from '@mui/material';
 import { Tabs } from '@terraware/web-components';

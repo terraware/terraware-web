@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { screen, waitFor, within } from '@testing-library/react';
 
 import IndicatorProgressRow from 'src/components/AcceleratorReports/IndicatorProgressRow';

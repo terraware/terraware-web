@@ -1,4 +1,4 @@
-import React, { type JSX, ReactNode, createContext, useContext } from 'react';
+import { type JSX, ReactNode, createContext, useContext } from 'react';
 
 import { Box, ButtonBase, useTheme } from '@mui/material';
 import { Icon, Stepper } from '@terraware/web-components';

@@ -1,4 +1,4 @@
-import React, { CSSProperties, type JSX } from 'react';
+import { CSSProperties, type JSX } from 'react';
 
 import Link from './Link';
 

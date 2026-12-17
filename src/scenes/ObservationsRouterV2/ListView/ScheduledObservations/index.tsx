@@ -1,4 +1,4 @@
-import React, { type JSX, type Ref, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { type JSX, type Ref, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
 
 import { Badge, Box, Drawer, IconButton, Popover, Typography, useTheme } from '@mui/material';
 import { Button, Icon, Tooltip } from '@terraware/web-components';

@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo, useState } from 'react';
+import { type JSX, useCallback, useMemo, useState } from 'react';
 
 import { Box, Typography } from '@mui/material';
 import { DropdownItem, theme } from '@terraware/web-components';

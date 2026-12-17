@@ -1,4 +1,4 @@
-import React, { type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { rstest } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';

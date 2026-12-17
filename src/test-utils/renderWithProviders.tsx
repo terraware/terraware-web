@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactElement, type ReactNode, useState } from 'react';
+import { type JSX, type ReactElement, type ReactNode, useState } from 'react';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, RouterProvider, Routes, createMemoryRouter } from 'react-router';
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { TextField } from '@mui/material';
 import { Button, DialogBox } from '@terraware/web-components';

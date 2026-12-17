@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { Typography } from '@mui/material';
 import { Button, Confirm } from '@terraware/web-components';

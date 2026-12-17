@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect, useState } from 'react';
+import { type JSX, useCallback, useEffect, useState } from 'react';
 
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button } from '@terraware/web-components';

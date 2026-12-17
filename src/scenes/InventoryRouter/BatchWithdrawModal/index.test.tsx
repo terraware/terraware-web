@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { QueryStatus } from '@reduxjs/toolkit/query';
 import { rs } from '@rstest/core';

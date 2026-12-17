@@ -359,7 +359,6 @@ export default fixupConfigRules([
         },
       ],
 
-      'react/jsx-uses-react': 'error',
       'react/jsx-uses-vars': 'error',
       'react/no-children-prop': 'error',
       'react/no-danger-with-children': 'error',
@@ -373,7 +372,6 @@ export default fixupConfigRules([
       'react/no-unknown-property': 'error',
       'react/no-unsafe': 'off',
       'react/prop-types': 'error',
-      'react/react-in-jsx-scope': 'error',
       'react/require-render-return': 'error',
       'react/self-closing-comp': 'error',
 

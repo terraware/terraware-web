@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import { ReactNode } from 'react';
 
 import { skipToken } from '@reduxjs/toolkit/query';
 

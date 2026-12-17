@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { IconButton, useTheme } from '@mui/material';
 import { Icon, Tooltip } from '@terraware/web-components';
 

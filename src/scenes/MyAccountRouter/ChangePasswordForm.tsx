@@ -1,4 +1,4 @@
-import React, { FormEvent, useState } from 'react';
+import { FormEvent, useState } from 'react';
 
 import { Alert, Stack, TextField, Typography } from '@mui/material';
 import { Button } from '@terraware/web-components';

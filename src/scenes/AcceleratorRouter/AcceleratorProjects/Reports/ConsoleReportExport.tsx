@@ -1,4 +1,4 @@
-import React, { ReactNode, createContext, useCallback, useContext, useMemo } from 'react';
+import { ReactNode, createContext, useCallback, useContext, useMemo } from 'react';
 
 import { ReportExportContext } from 'src/components/AcceleratorReports/ReportExportCheckbox';
 import ReportPrint from 'src/components/AcceleratorReports/ReportPrint';

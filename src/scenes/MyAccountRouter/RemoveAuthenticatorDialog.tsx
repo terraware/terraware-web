@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Alert } from '@mui/material';
 import { Button, DialogBox } from '@terraware/web-components';
 

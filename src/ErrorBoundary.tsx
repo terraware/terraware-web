@@ -1,4 +1,4 @@
-import React, { ErrorInfo, ReactNode, useCallback } from 'react';
+import { ErrorInfo, ReactNode, useCallback } from 'react';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
 
 import { addReactError } from '@datadog/browser-rum-react';

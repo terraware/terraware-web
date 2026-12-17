@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { EditableTable, EditableTableInstance, EditableTableToolbarContext } from '@terraware/web-components';
 import { screen, waitFor, within } from '@testing-library/react';
 

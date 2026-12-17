@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Grid, useTheme } from '@mui/material';
 
 import Page, { PageProps } from 'src/components/Page';

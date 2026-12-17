@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 
 import PurposeAndDestinationStep from 'src/scenes/InventoryRouter/BatchWithdrawModal/PurposeAndDestinationStep';

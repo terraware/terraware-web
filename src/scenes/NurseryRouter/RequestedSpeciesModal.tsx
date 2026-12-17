@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect } from 'react';
+import { type JSX, useEffect } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import DialogBox from '@terraware/web-components/components/DialogBox/DialogBox';

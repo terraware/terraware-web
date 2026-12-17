@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 
 import EmptyStatePage from 'src/components/emptyStatePages/EmptyStatePage';

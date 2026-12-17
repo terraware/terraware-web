@@ -1,4 +1,4 @@
-import React, { type ComponentProps, type JSX, useCallback } from 'react';
+import { type ComponentProps, type JSX, useCallback } from 'react';
 
 import { Box, useTheme } from '@mui/material';
 import { Checkbox, IconTooltip } from '@terraware/web-components';

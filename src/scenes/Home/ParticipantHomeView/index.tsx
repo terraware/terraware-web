@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Grid, useTheme } from '@mui/material';
 
 import DismissibleWrapper from 'src/components/common/DismissibleWrapper';

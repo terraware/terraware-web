@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { Point } from 'src/queries/generated/nurseryWithdrawals';
 import { ObservationSplatPayload } from 'src/queries/generated/observationSplats';

@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import ReportPrintContent from 'src/components/AcceleratorReports/ReportPrintContent';
 import { ReportExportSelection } from 'src/components/AcceleratorReports/reportExportSelection';

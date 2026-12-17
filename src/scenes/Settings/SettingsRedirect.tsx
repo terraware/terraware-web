@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect } from 'react';
+import { type JSX, useEffect } from 'react';
 
 import BlockingSpinner from 'src/components/common/BlockingSpinner';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';

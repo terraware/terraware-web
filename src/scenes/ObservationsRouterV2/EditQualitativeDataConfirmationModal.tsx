@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Button, DialogBox } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';

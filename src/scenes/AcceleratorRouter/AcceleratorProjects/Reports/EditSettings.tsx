@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useState } from 'react';
+import { type JSX, useCallback, useState } from 'react';
 
 import {
   FormControlLabel,

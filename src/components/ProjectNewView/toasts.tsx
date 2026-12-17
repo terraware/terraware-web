@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { SearchResponseAccession } from 'src/components/ProjectNewView/flow/SelectAccessions';
 import { NurseryBatchesSearchResponseElement } from 'src/queries/search/batches';

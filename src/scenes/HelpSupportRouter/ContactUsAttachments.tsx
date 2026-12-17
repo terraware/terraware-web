@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
+import { type JSX, useCallback, useMemo, useRef, useState } from 'react';
 
 import { Grid } from '@mui/material';
 import { FileChooser } from '@terraware/web-components';

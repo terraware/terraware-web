@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { EditableTableCellContext, EditableTableColumn } from '@terraware/web-components';
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Route, Routes, useNavigationType } from 'react-router';
 
 import { screen } from '@testing-library/react';

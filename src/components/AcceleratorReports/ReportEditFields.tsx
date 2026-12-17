@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo } from 'react';
+import { type JSX, useCallback, useMemo } from 'react';
 
 import AchievementsBox from 'src/components/AcceleratorReports/AchievementsBox';
 import AdditionalCommentsBox from 'src/components/AcceleratorReports/AdditionalCommentsBox';

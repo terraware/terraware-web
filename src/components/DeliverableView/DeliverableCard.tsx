@@ -1,5 +1,3 @@
-import React from 'react';
-
 import DocumentDeliverableCard from './DocumentDeliverableCard';
 import QuestionsDeliverableCard from './QuestionsDeliverableCard';
 import SpeciesDeliverableCard from './SpeciesDeliverableCard';

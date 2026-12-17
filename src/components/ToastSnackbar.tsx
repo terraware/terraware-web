@@ -1,4 +1,4 @@
-import React, { type JSX, SyntheticEvent, useMemo } from 'react';
+import { type JSX, SyntheticEvent, useMemo } from 'react';
 
 import { Box, SnackbarCloseReason, Snackbar as SnackbarUI } from '@mui/material';
 import { Message } from '@terraware/web-components';

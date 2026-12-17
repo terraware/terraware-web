@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { Box, Portal, Typography, useTheme } from '@mui/material';
 import { BusySpinner, PillList } from '@terraware/web-components';

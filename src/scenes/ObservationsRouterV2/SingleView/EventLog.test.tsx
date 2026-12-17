@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { rstest } from '@rstest/core';
 import * as webComponents from '@terraware/web-components' with { rstest: 'importActual' };
 import { screen, within } from '@testing-library/react';

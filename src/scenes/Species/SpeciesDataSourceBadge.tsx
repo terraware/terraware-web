@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { Box, Tooltip } from '@mui/material';
 import { Badge } from '@terraware/web-components';
