@@ -81,7 +81,7 @@ export default function ReportsView(props: ReportsViewProps): JSX.Element {
   return reportsSettings && results.length === 0 && !reportsSettings?.isConfigured ? (
     <PreSetupView />
   ) : (
-    <Page title={strings.SEED_FUND_REPORTS} contentStyle={{ display: 'block' }}>
+    <Page title={strings.SEED_FUND_REPORTS} titleComponent='h4' contentStyle={{ display: 'block' }}>
       {reportsToComplete.length > 0 && (
         <Box sx={{ marginBottom: theme.spacing(3) }}>
           <Message

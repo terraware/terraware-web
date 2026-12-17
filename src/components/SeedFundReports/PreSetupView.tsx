@@ -21,7 +21,7 @@ const PreSetupView = () => {
   };
 
   return (
-    <Page title={strings.REPORTS} contentStyle={{ display: 'block' }}>
+    <Page title={strings.REPORTS} titleComponent='h4' contentStyle={{ display: 'block' }}>
       <Container sx={{ marginBottom: theme.spacing(8), padding: '0' }}>
         <Box
           sx={{
