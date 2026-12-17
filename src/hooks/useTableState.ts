@@ -31,6 +31,8 @@ type UseTableStateOptions = {
   };
 };
 
+const EMPTY_COLUMN_FILTERS: EditableTableColumnFiltersState = [];
+
 const mergeColumnOrder = (
   saved: EditableTableColumnOrderState,
   defaultColumnOrder: EditableTableColumnOrderState
@@ -116,16 +118,17 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     }
   });
 
-  const [globalFilter, setGlobalFilter] = useState<string>(() => {
+  const [globalFilterState, setGlobalFilter] = useState<string | undefined>(() => {
     if (!persistGlobalFilter) {
-      return '';
+      return undefined;
     }
     try {
-      return localStorage.getItem(`${storageKey}-globalFilter`) ?? '';
+      return localStorage.getItem(`${storageKey}-globalFilter`) ?? undefined;
     } catch {
-      return '';
+      return undefined;
     }
   });
+  const globalFilter = globalFilterState ?? '';
 
   const [density, setDensity] = useState<EditableTableDensity>(() => {
     try {
@@ -135,14 +138,14 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     }
   });
 
-  const [columnFilters, setColumnFiltersState] = useState<EditableTableColumnFiltersState>(() => {
+  const [columnFiltersState, setColumnFiltersState] = useState<EditableTableColumnFiltersState | undefined>(() => {
     if (!persistFilters) {
-      return [];
+      return undefined;
     }
     try {
       const saved = localStorage.getItem(`${storageKey}_columnFilters`);
       if (!saved) {
-        return [];
+        return undefined;
       }
       const filters = normalizePersistedColumnFilters(
         JSON.parse(saved) as EditableTableColumnFiltersState,
@@ -150,14 +153,15 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
       );
       return normalizeColumnFilters ? normalizeColumnFilters(filters) : filters;
     } catch {
-      return [];
+      return undefined;
     }
   });
+  const columnFilters = columnFiltersState ?? EMPTY_COLUMN_FILTERS;
 
   const setColumnFilters = useCallback<Dispatch<SetStateAction<EditableTableColumnFiltersState>>>(
     (updater) => {
       setColumnFiltersState((previous) => {
-        const next = typeof updater === 'function' ? updater(previous) : updater;
+        const next = typeof updater === 'function' ? updater(previous ?? EMPTY_COLUMN_FILTERS) : updater;
         return normalizeColumnFilters ? normalizeColumnFilters(next) : next;
       });
     },
@@ -275,15 +279,15 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
   }, [columnVisibility, storageKey]);
 
   useEffect(() => {
-    if (!persistFilters) {
+    if (!persistFilters || columnFiltersState === undefined) {
       return;
     }
     try {
-      localStorage.setItem(`${storageKey}_columnFilters`, JSON.stringify(columnFilters));
+      localStorage.setItem(`${storageKey}_columnFilters`, JSON.stringify(columnFiltersState));
     } catch {
       // ignore
     }
-  }, [columnFilters, persistFilters, storageKey]);
+  }, [columnFiltersState, persistFilters, storageKey]);
 
   useEffect(() => {
     if (!persistColumnPinning) {
@@ -297,15 +301,15 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
   }, [columnPinning, persistColumnPinning, storageKey]);
 
   useEffect(() => {
-    if (!persistGlobalFilter) {
+    if (!persistGlobalFilter || globalFilterState === undefined) {
       return;
     }
     try {
-      localStorage.setItem(`${storageKey}-globalFilter`, globalFilter ?? '');
+      localStorage.setItem(`${storageKey}-globalFilter`, globalFilterState);
     } catch {
       // ignore
     }
-  }, [globalFilter, persistGlobalFilter, storageKey]);
+  }, [globalFilterState, persistGlobalFilter, storageKey]);
 
   useEffect(() => {
     if (!persistSorting) {
@@ -346,6 +350,8 @@ const useTableState = ({ storageKey }: TableDefinition, options?: UseTableStateO
     defaultViewSettings,
     density,
     globalFilter,
+    hasColumnFilterState: columnFiltersState !== undefined,
+    hasGlobalFilterState: globalFilterState !== undefined,
     isLoadingPage,
     onDensityChange,
     onPaginationChange,

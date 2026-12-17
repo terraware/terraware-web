@@ -17,9 +17,11 @@ import TfButton from 'src/components/common/button/Button';
 import Icon from 'src/components/common/icon/Icon';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import { useProjects } from 'src/hooks/useProjects';
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
+import { speciesAccessionPath } from 'src/scenes/AccessionsRouter/speciesAccessionPaths';
 import WithdrawSeedsModal from 'src/scenes/AccessionsRouter/withdraw/WithdrawSeedsModal';
 import { accessionState, isWithdrawableAccessionState } from 'src/types/Accession';
 import { Project } from 'src/types/Project';
@@ -64,10 +66,17 @@ type AccessionsBySpeciesTableProps = {
   reloadData?: () => void;
 };
 
-export default function AccessionsBySpeciesTable({
+export default function AccessionsBySpeciesTable(props: AccessionsBySpeciesTableProps): JSX.Element {
+  const speciesPageEnabled = useFeatureEnabled('Seed Bank Species Page');
+
+  return <SpeciesTable key={String(speciesPageEnabled)} {...props} speciesPageEnabled={speciesPageEnabled} />;
+}
+
+function SpeciesTable({
   searchResults,
   reloadData,
-}: AccessionsBySpeciesTableProps): JSX.Element {
+  speciesPageEnabled,
+}: AccessionsBySpeciesTableProps & { speciesPageEnabled: boolean }): JSX.Element {
   const { activeLocale, strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const { user, isAllowed } = useUser();
@@ -98,12 +107,16 @@ export default function AccessionsBySpeciesTable({
     columnVisibility,
     defaultViewSettings,
     density,
+    globalFilter,
+    hasColumnFilterState,
+    hasGlobalFilterState,
     onDensityChange,
     onPaginationChange,
     pagination,
     setColumnFilters,
     setColumnOrder,
     setColumnVisibility,
+    setGlobalFilter,
     setShowColumnFilters,
     setShowGlobalFilter,
     setSorting,
@@ -115,6 +128,8 @@ export default function AccessionsBySpeciesTable({
     defaultColumnVisibility: { dryingSeeds: false, inStorageSeeds: false },
     defaultSorting: [{ id: 'speciesName', desc: false }],
     persistedMultiSelectColumnIds: ['project_name', 'speciesName'],
+    persistFilters: speciesPageEnabled,
+    persistGlobalFilter: speciesPageEnabled,
   });
 
   const [showAllUsedUp, setShowAllUsedUp] = useState(false);
@@ -253,14 +268,17 @@ export default function AccessionsBySpeciesTable({
       if (row.speciesId === undefined) {
         return <span>{row.speciesName || strings.DELETED_SPECIES}</span>;
       }
-      const params = new URLSearchParams({ tab: 'byAccession', speciesId: String(row.speciesId) });
+      const speciesId = String(row.speciesId);
+      const to = speciesPageEnabled
+        ? speciesAccessionPath(speciesId)
+        : `${APP_PATHS.ACCESSIONS}?${new URLSearchParams({ tab: 'byAccession', speciesId }).toString()}`;
       return (
-        <Link fontSize='16px' to={`${APP_PATHS.ACCESSIONS}?${params.toString()}`}>
+        <Link fontSize='16px' to={to}>
           {row.speciesName}
         </Link>
       );
     },
-    [strings]
+    [speciesPageEnabled, strings]
   );
 
   const SpeciesNumericCell = useCallback(
@@ -427,6 +445,11 @@ export default function AccessionsBySpeciesTable({
             onPresetChange={handlePresetChange}
             organizationId={selectedOrganization?.id}
             presetViews={presetViews}
+            preserveFiltersOnRestore={
+              speciesPageEnabled
+                ? { columnFilters: hasColumnFilterState, globalFilter: hasGlobalFilterState }
+                : undefined
+            }
             table={table}
             tableDefinition={TABLE}
           />
@@ -446,6 +469,7 @@ export default function AccessionsBySpeciesTable({
             pagination,
             showColumnFilters,
             showGlobalFilter,
+            ...(speciesPageEnabled ? { globalFilter } : {}),
             ...(canWithdraw ? { rowSelection } : {}),
           },
           onSortingChange: setSorting,
@@ -455,6 +479,7 @@ export default function AccessionsBySpeciesTable({
           onColumnFiltersChange: setColumnFilters,
           onShowColumnFiltersChange: setShowColumnFilters,
           onShowGlobalFilterChange: setShowGlobalFilter,
+          ...(speciesPageEnabled ? { onGlobalFilterChange: setGlobalFilter } : {}),
           onDensityChange,
           enableColumnPinning: true,
           getRowId: (row) => row.id,

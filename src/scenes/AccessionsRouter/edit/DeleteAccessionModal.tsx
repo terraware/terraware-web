@@ -15,10 +15,11 @@ import useSnackbar from 'src/utils/useSnackbar';
 export interface DeleteAccessionModalProps {
   open: boolean;
   onClose: () => void;
+  returnTo?: string;
 }
 
 export default function DeleteAccessionModal(props: DeleteAccessionModalProps): JSX.Element | null {
-  const { onClose, open } = props;
+  const { onClose, open, returnTo = APP_PATHS.ACCESSIONS } = props;
   const { accessionId } = useParams<{ accessionId: string }>();
   const { accession } = useAccession(Number(accessionId));
   const navigate = useSyncNavigate();
@@ -32,7 +33,7 @@ export default function DeleteAccessionModal(props: DeleteAccessionModalProps): 
   const deleteHandler = async () => {
     try {
       await deleteAccession(accession.id).unwrap();
-      navigate(APP_PATHS.ACCESSIONS);
+      navigate(returnTo);
     } catch {
       snackbar.toastError();
     }
