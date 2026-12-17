@@ -140,12 +140,14 @@ export const hasObservationData = (results: ObservationResultsPayload | undefine
     ));
 
 export const hasPendingResults = (results: ObservationResultsPayload | undefined): boolean =>
-  !!results &&
-  (results.pending ||
-    results.strata.some(
+  !!(
+    results?.pending ||
+    results?.adHocPlot?.pending ||
+    results?.strata?.some(
       (stratum) =>
         stratum.pending ||
         stratum.substrata.some(
           (substratum) => substratum.pending || substratum.monitoringPlots.some((plot) => plot.pending)
         )
-    ));
+    )
+  );
