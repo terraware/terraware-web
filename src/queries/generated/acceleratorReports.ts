@@ -762,7 +762,7 @@ export type ExistingAcceleratorReportConfigPayload = {
   projectId: number;
   reportingEndDate?: string | null;
   reportingStartDate: string;
-  targetPlanningMethod?: ReportTargetPlanningMethod;
+  targetPlanningMethod: ReportTargetPlanningMethod;
 };
 export type ListAcceleratorReportConfigResponsePayload = {
   configs: ExistingAcceleratorReportConfigPayload[];
@@ -772,7 +772,7 @@ export type UpdateAcceleratorReportConfigPayload = {
   logframeUrl?: string;
   reportingEndDate?: string | null;
   reportingStartDate: string;
-  targetPlanningMethod?: ReportTargetPlanningMethod;
+  targetPlanningMethod: ReportTargetPlanningMethod;
 };
 export type UpdateProjectAcceleratorReportConfigRequestPayload = {
   config: UpdateAcceleratorReportConfigPayload;
@@ -781,7 +781,7 @@ export type NewAcceleratorReportConfigPayload = {
   logframeUrl?: string;
   reportingEndDate?: string | null;
   reportingStartDate: string;
-  targetPlanningMethod?: ReportTargetPlanningMethod;
+  targetPlanningMethod: ReportTargetPlanningMethod;
 };
 export type CreateAcceleratorReportConfigRequestPayload = {
   config: NewAcceleratorReportConfigPayload;

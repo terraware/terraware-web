@@ -607,9 +607,12 @@ export default function ReportsSettings({
                   <IconTooltip title={strings.TARGET_PLANNING_METHOD_TOOLTIP} />
                 </Box>
                 <Typography>
-                  {projectReportConfig.targetPlanningMethod === 'Year by Year'
-                    ? strings.PLAN_YEAR_BY_YEAR
-                    : strings.PLAN_TO_AN_END_DATE}
+                  {
+                    {
+                      'End Date': strings.PLAN_TO_AN_END_DATE,
+                      'Year by Year': strings.PLAN_YEAR_BY_YEAR,
+                    }[projectReportConfig.targetPlanningMethod]
+                  }
                 </Typography>
               </Grid>
             )}

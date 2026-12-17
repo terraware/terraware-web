@@ -10,7 +10,6 @@ import {
   buildAccession,
   buildOrganization,
   buildSeedBank,
-  buildUser,
   buildViabilityTest,
   mockGet,
   mockPost,
@@ -53,8 +52,6 @@ const LocationProbe = () => {
 const testTitle = (id: number) => strings.formatString(strings.VIABILITY_TEST_NUMBER, String(id)) as string;
 
 const mockSupportingEndpoints = () => {
-  mockGet('/api/v1/users/me/preferences', { preferences: {} });
-  mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/species', { species: [] });
   mockGet('/api/v1/organizations/:organizationId/users', { users: [] });
   mockPost('/api/v1/events/list', { events: [] });

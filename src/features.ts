@@ -13,8 +13,7 @@ export type FeatureName =
   | 'Year-by-Year Report Target Settings'
   | 'Report Rich Text'
   | 'Plot Selection Params'
-  | 'Account Security'
-  | 'Accession Time in Status';
+  | 'Account Security';
 
 export type Feature = {
   name: FeatureName;
@@ -127,15 +126,6 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Change your password from account settings.'],
-    disclosure: ['This is a WIP'],
-  },
-  {
-    name: 'Accession Time in Status',
-    preferenceName: 'accessionTimeInStatus',
-    active: true,
-    enabled: false,
-    allowInternalProduction: false,
-    description: ['Track how long accessions spend in each status.'],
     disclosure: ['This is a WIP'],
   },
 ];

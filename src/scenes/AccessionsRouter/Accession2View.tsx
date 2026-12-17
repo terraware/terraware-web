@@ -11,7 +11,6 @@ import ProjectOverviewItemCard from 'src/components/ProjectOverviewItemCard';
 import OptionsMenu from 'src/components/common/OptionsMenu';
 import OverviewItemCard from 'src/components/common/OverviewItemCard';
 import { APP_PATHS, VIABILITY_TEST_QUERY_PARAM } from 'src/constants';
-import { useFeatureEnabled } from 'src/features';
 import useAccession from 'src/hooks/useAccession';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
@@ -53,7 +52,6 @@ export default function Accession2View(): JSX.Element {
   const { userPreferences } = useUser();
   const { accessionId } = useParams<{ accessionId: string }>();
   const { accession, refetch: refetchAccession } = useAccession(Number(accessionId));
-  const timeInStatusEnabled = useFeatureEnabled('Accession Time in Status');
   const { findSpeciesById } = useOrganizationSpecies();
   const [openEditLocationModal, setOpenEditLocationModal] = useState(false);
   const [openEditStateModal, setOpenEditStateModal] = useState(false);
@@ -535,6 +533,12 @@ export default function Accession2View(): JSX.Element {
         </>
       )}
       <Grid container spacing={themeObj.spacing(3)} marginBottom={themeObj.spacing(3)} alignItems={'stretch'}>
+        {accession?.timeInState && (
+          <Grid size={12} minWidth={0}>
+            <AccessionTimeInStatus timeInState={accession.timeInState} />
+          </Grid>
+        )}
+
         {accession?.state && (
           <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
             <OverviewItemCard
@@ -672,12 +676,6 @@ export default function Accession2View(): JSX.Element {
           />
         </Grid>
       </Grid>
-
-      {timeInStatusEnabled && accession?.timeInState && (
-        <Box mb={3}>
-          <AccessionTimeInStatus timeInState={accession.timeInState} />
-        </Box>
-      )}
 
       <Box
         sx={{

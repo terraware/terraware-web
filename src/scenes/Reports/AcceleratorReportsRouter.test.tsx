@@ -438,7 +438,12 @@ beforeEach(() => {
   mockGet(`/api/v1/projects/${project.id}`, { project });
   mockGet(`${reportsPath}/configs`, {
     configs: [
-      { reportingStartDate: '2026-01-01', reportingEndDate: '2027-01-01', logframeUrl: 'https://example.org/logframe' },
+      {
+        reportingStartDate: '2026-01-01',
+        reportingEndDate: '2027-01-01',
+        logframeUrl: 'https://example.org/logframe',
+        targetPlanningMethod: 'End Date',
+      },
     ],
   });
   Object.entries(indicators).forEach(([kind, indicator]) => {
@@ -517,6 +522,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
     reportingStartDate: '2026-02-01',
     reportingEndDate: '2026-02-03',
     logframeUrl: 'https://example.org/new-logframe',
+    targetPlanningMethod: 'End Date',
   };
   for (const [label, date] of [
     [strings.START_DATE_REQUIRED, config.reportingStartDate],
@@ -564,7 +570,7 @@ it('creates report settings when the project has no configuration', async () => 
   expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: strings.REPORTS_SETUP_CTA }));
   const dialog = within(screen.getByRole('dialog', { name: strings.EDIT_SETTINGS }));
-  const config = { reportingStartDate: '2026-04-01', reportingEndDate: '2026-06-30' };
+  const config = { reportingStartDate: '2026-04-01', reportingEndDate: '2026-06-30', targetPlanningMethod: 'End Date' };
   for (const [label, date] of [
     [strings.START_DATE_REQUIRED, config.reportingStartDate],
     [strings.END_DATE_REQUIRED, config.reportingEndDate],
@@ -612,7 +618,7 @@ it('waits for report settings before restoring the scroll position on return fro
     http.get(`${reportsPath}/configs`, async () => {
       configRequested.resolve();
       await releaseConfig.promise;
-      return HttpResponse.json({ configs: [{ reportingStartDate: '2026-01-01' }] });
+      return HttpResponse.json({ configs: [{ reportingStartDate: '2026-01-01', targetPlanningMethod: 'End Date' }] });
     })
   );
 
@@ -692,6 +698,7 @@ it('shows date-only settings for an Application project and preserves its saved 
       reportingStartDate: '2026-01-01',
       reportingEndDate: '2027-02-01',
       logframeUrl: 'https://example.org/logframe',
+      targetPlanningMethod: 'End Date',
     },
   });
   await waitFor(() =>

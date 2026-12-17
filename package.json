@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "NODE_OPTIONS=\"$NODE_OPTIONS --max_old_space_size=8192\" rsbuild dev",
-    "build": "NODE_OPTIONS=\"$NODE_OPTIONS --max_old_space_size=8192\" rsbuild build",
+    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --max_old_space_size=8192\" rsbuild build",
     "preview": "rsbuild preview",
     "start:dev": "rsbuild dev",
     "build-with-version": "export PUBLIC_TERRAWARE_FE_BUILD_VERSION=$(git rev-parse --short HEAD) && yarn build",
@@ -203,7 +203,6 @@
     "globals": "^17.15.0",
     "jest": "^30.5.2",
     "jest-mock-axios": "^4.10.2",
-    "jest-mock-extended": "^4.0.2",
     "jsdom": "31.2.0",
     "knip": "^6.56.0",
     "license-report": "^6.8.6",

@@ -1,6 +1,6 @@
 {
   "installCommand": "if ! command -v corepack >/dev/null; then corepack_version=$(cat .corepack-version) && npm install --global --force \"corepack@$corepack_version\" && corepack enable yarn || exit $?; fi; corepack yarn install --immutable",
-  "buildCommand": "corepack yarn build",
+  "buildCommand": "corepack yarn generate-strings && corepack yarn build",
   "rewrites": [
     {
       "source": "/sso/:path*",

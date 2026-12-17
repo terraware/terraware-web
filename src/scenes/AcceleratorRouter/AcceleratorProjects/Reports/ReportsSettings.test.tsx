@@ -74,7 +74,11 @@ it('shows the common indicators seeded by the first reporting configuration', as
       reportsApi.endpoints.createAcceleratorReportConfig.initiate({
         projectId: PROJECT_ID,
         createAcceleratorReportConfigRequestPayload: {
-          config: { reportingStartDate: '2026-01-01', reportingEndDate: '2026-12-31' },
+          config: {
+            reportingStartDate: '2026-01-01',
+            reportingEndDate: '2026-12-31',
+            targetPlanningMethod: 'End Date',
+          },
         },
       })
     );

@@ -55,27 +55,22 @@ test.describe('AccessionTests', () => {
       page.getByLabel('Accession Details').getByText('Landowner', { exact: true }).locator('..')
     ).toContainText('Ashtyn');
     await expect(page.getByLabel('Accession Details')).toContainText('Collected from plants');
+    const statusCard = page.getByText('Status', exactOptions).locator('../..');
+    const statusOptions = page.getByRole('list');
     await page.getByRole('button', { name: 'Check In' }).click();
-    await expect(page.getByRole('main')).toContainText('Awaiting Processing');
-    await page
-      .getByText('Status', { ...exactOptions })
-      .locator('../..')
-      .locator('.tw-icon') // edit icon
-      .click();
+    await expect(statusCard).toContainText('Awaiting Processing');
+    await statusCard.locator('.tw-icon').click();
     await page.locator('#accession-status').click();
-    await page.getByText('Processing', { exact: true }).click();
+    await statusOptions.getByText('Processing', exactOptions).click();
     await page.getByRole('button', { name: 'Save' }).click();
     await page.getByRole('button', { name: 'Save' }).waitFor({ state: 'hidden', timeout: 10000 });
-    await expect(page.getByRole('main')).toContainText('Processing');
-    await page
-      .getByText('Status', { ...exactOptions })
-      .locator('../..')
-      .locator('.tw-icon') // edit icon
-      .click();
+    await expect(statusCard.getByText('Processing', exactOptions)).toBeVisible();
+    await statusCard.locator('.tw-icon').click();
     await page.locator('#accession-status').click();
-    await page.getByText('Drying').click();
+    await statusOptions.getByText('Drying', exactOptions).click();
     await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByRole('main')).toContainText('Drying');
+    await page.getByRole('button', { name: 'Save' }).waitFor({ state: 'hidden', timeout: 10000 });
+    await expect(statusCard).toContainText('Drying');
     await expect(page.getByRole('main')).toContainText('End-drying Reminder Off');
     await page
       .getByText('End-Drying Reminder', { ...exactOptions })
