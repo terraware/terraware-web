@@ -38,10 +38,7 @@ test.describe('LocationTests', () => {
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Save' }).click();
 
-    // wait for page change
-    await waitFor(page, '#back');
-
-    await expect(page.getByText(newSeedBankName).nth(1)).toBeVisible();
+    await expect(page.getByRole('main')).toContainText(newSeedBankName);
     await expect(page.getByText('My Brand New Seed Bank!')).toBeVisible();
     await expect(page.getByText('Garage Fridge')).toBeVisible();
     await expect(page.getByText('Garage Freezer')).toBeVisible();
