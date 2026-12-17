@@ -1,7 +1,6 @@
 import React from 'react';
 
-import PageHeader from 'src/components/PageHeader';
-import TfMain from 'src/components/common/TfMain';
+import Page from 'src/components/Page';
 import useSeedFundReportSettings from 'src/hooks/useSeedFundReportSettings';
 import { useOrganization } from 'src/providers';
 import strings from 'src/strings';
@@ -14,11 +13,9 @@ const ReportSettingsEdit = () => {
   const { settings: reportsSettings } = useSeedFundReportSettings(selectedOrganization?.id);
 
   return (
-    <TfMain>
-      <PageHeader title={strings.REPORTS} />
-
+    <Page title={strings.REPORTS} contentStyle={{ display: 'contents' }}>
       {reportsSettings && <ReportSettingsEditForm reportsSettings={reportsSettings} isEditing />}
-    </TfMain>
+    </Page>
   );
 };
 
