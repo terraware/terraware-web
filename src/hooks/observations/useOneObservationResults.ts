@@ -15,7 +15,7 @@ const useGetOneObservationResults = ({ observationId, depth }: UseGetOneObservat
 
   useEffect(() => {
     if (observationId !== undefined) {
-      void getObservationResults({ observationId, depth }, true);
+      void getObservationResults({ observationId, depth });
     }
   }, [depth, getObservationResults, observationId]);
 
@@ -24,7 +24,7 @@ const useGetOneObservationResults = ({ observationId, depth }: UseGetOneObservat
       return;
     }
     const args = result.originalArgs;
-    const timer = setTimeout(() => void getObservationResults(args), 2000);
+    const timer = setTimeout(() => void getObservationResults(args), 500);
     return () => clearTimeout(timer);
   }, [getObservationResults, result.data, result.isFetching, result.originalArgs]);
 
