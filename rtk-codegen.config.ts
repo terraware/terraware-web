@@ -203,7 +203,10 @@ const config: ConfigFile = {
       filterEndpoints: (_, operation) => operation.path.startsWith('/api/v2/seedbank/accessions'),
     },
     './src/queries/generated/seedBankSummary.ts': {
-      filterEndpoints: (_, operation) => operation.path === '/api/v1/seedbank/summary' && operation.verb === 'get',
+      filterEndpoints: (_, operation) =>
+        (operation.path === '/api/v1/seedbank/summary' ||
+          operation.path === '/api/v1/seedbank/species/{speciesId}/summary') &&
+        operation.verb === 'get',
     },
     './src/queries/generated/userInternalInterests.ts': {
       filterEndpoints: (_, operation) => operation.path === '/api/v1/users/{userId}/internalInterests',
