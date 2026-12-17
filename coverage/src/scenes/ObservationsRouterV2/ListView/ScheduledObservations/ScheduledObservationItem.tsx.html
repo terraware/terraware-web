@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>31/31</span>
+                <span class='fraction'>30/30</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">82.05% </span>
+                <span class="strong">83.78% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>32/39</span>
+                <span class='fraction'>31/37</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>31/31</span>
+                <span class='fraction'>30/30</span>
             </div>
         
             
@@ -241,12 +241,7 @@
 <a name='L176'></a><a href='#L176'>176</a>
 <a name='L177'></a><a href='#L177'>177</a>
 <a name='L178'></a><a href='#L178'>178</a>
-<a name='L179'></a><a href='#L179'>179</a>
-<a name='L180'></a><a href='#L180'>180</a>
-<a name='L181'></a><a href='#L181'>181</a>
-<a name='L182'></a><a href='#L182'>182</a>
-<a name='L183'></a><a href='#L183'>183</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L179'></a><a href='#L179'>179</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -291,16 +286,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">295x</span>
-<span class="cline-any cline-yes">295x</span>
-<span class="cline-any cline-yes">295x</span>
-<span class="cline-any cline-yes">295x</span>
-<span class="cline-any cline-yes">295x</span>
-<span class="cline-any cline-yes">295x</span>
-<span class="cline-any cline-yes">295x</span>
-<span class="cline-any cline-yes">295x</span>
+<span class="cline-any cline-yes">195x</span>
+<span class="cline-any cline-yes">195x</span>
+<span class="cline-any cline-yes">195x</span>
+<span class="cline-any cline-yes">195x</span>
+<span class="cline-any cline-yes">195x</span>
+<span class="cline-any cline-yes">195x</span>
+<span class="cline-any cline-yes">195x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">295x</span>
+<span class="cline-any cline-yes">195x</span>
 <span class="cline-any cline-yes">82x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">246x</span>
@@ -350,9 +344,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">295x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">195x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -434,7 +426,6 @@ import { Icon } from '@terraware/web-components';
 import { DateTime, Duration } from 'luxon';
 &nbsp;
 import Link from 'src/components/common/Link';
-import { useFeatureEnabled } from 'src/features';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
 import { getObservationTypeLabel } from 'src/types/Observations';
@@ -475,7 +466,6 @@ const ScheduledObservationItem = ({
 }: ScheduledObservationItemProps): JSX.Element =&gt; {
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
-  const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
   const rescheduleDisabled = observation.numPlots &gt; observation.numIncompletePlots;
   const showRescheduleForm = isRescheduling &amp;&amp; canReschedule &amp;&amp; !rescheduleDisabled;
   const endActionLabel = observation.state === 'Upcoming' ? strings.DELETE_OBSERVATION : strings.END_OBSERVATION;
@@ -555,11 +545,9 @@ const ScheduledObservationItem = ({
           &lt;/Typography&gt;
         )}
       &lt;/Box&gt;
-      {biomassSchedulingEnabled &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
-        &lt;Typography fontSize='14px' lineHeight='20px'&gt;
-          {monitoringType}
-        &lt;/Typography&gt;
-      )}
+      &lt;Typography fontSize='14px' lineHeight='20px'&gt;
+        {monitoringType}
+      &lt;/Typography&gt;
       {showRescheduleForm &amp;&amp; (
         &lt;InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} plantingSite={plantingSite} /&gt;
       )}
@@ -616,7 +604,7 @@ export default ScheduledObservationItem;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-17T15:55:37.162Z
+                at 2026-12-17T18:51:32.601Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>
