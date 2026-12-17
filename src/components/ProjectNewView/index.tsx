@@ -1,9 +1,8 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Typography } from '@mui/material';
-import { FormButton, theme } from '@terraware/web-components';
+import { FormButton } from '@terraware/web-components';
 
-import TfMain from 'src/components/common/TfMain';
+import Page from 'src/components/Page';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
@@ -177,11 +176,13 @@ export default function ProjectNewView(): JSX.Element {
   );
 
   return (
-    <TfMain>
-      <Typography variant='h2' sx={{ fontSize: '24px', fontWeight: 'bold', paddingLeft: theme.spacing(3) }}>
-        {strings.ADD_PROJECT}
-      </Typography>
-
+    <Page
+      title={strings.ADD_PROJECT}
+      titleComponent='h2'
+      titleContainerStyle={{ paddingX: 3 }}
+      titleStyle={{ paddingLeft: 0 }}
+      contentStyle={{ display: 'contents' }}
+    >
       {flowState === 'label' && (
         <ProjectForm<CreateProjectRequest>
           onNext={onProjectConfigured}
@@ -223,6 +224,6 @@ export default function ProjectNewView(): JSX.Element {
         setProjectPlantingSites={setProjectPlantingSites}
         setHasPlantingSites={setHasPlantingSites}
       />
-    </TfMain>
+    </Page>
   );
 }
