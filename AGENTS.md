@@ -27,11 +27,27 @@ See `package.json` for the latest list of dependencies and versions.
 ## Preferred Patterns
 
 - Use Redux Toolkit for application state and RTK Query for API requests
-- Prefer using existing components from `@terraware/web-components`
-- Use MUI components for UI only when no suitable `@terraware/web-components` option exists
+- Prefer using existing components from `@terraware/web-components`, and extend them in `terraware/web-components`
+  rather than creating duplicates in `terraware-web` (see `@terraware/web-components` below)
+- Use MUI components for UI only when no suitable `@terraware/web-components` option exists to use or extend
 - Prefer existing utilities and helpers instead of introducing new ones
 - Use the `component-test-agent` for tests that render a component, and the `playwright-test-agent`
   for end-to-end specs and tests of non-rendering code
+
+## `@terraware/web-components`
+
+Terraformation owns and maintains `@terraware/web-components` (the `terraware/web-components` repository); treat it as
+internal shared code, not a fixed third-party library.
+
+- Before creating a new UI component in `terraware-web`, check whether `@terraware/web-components` already has one that
+  covers the same role
+- If an existing `@terraware/web-components` component is missing a prop, variant, or small piece of functionality, open a
+  PR in `terraware/web-components` to extend it instead of duplicating or reimplementing the component in
+  `terraware-web`
+- When extending a component in `web-components`, check whether related components in the library (for example, sibling
+  form inputs or variants) should receive the same capability so the library stays consistent
+- Only create a new component in `terraware-web` (or fall back to MUI directly) when the component is genuinely
+  app-specific or no suitable `@terraware/web-components` component exists to extend
 
 ## Do Not Introduce
 
