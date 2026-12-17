@@ -14,14 +14,13 @@ import {
   isDataColumnId,
 } from '@terraware/web-components';
 
-import PageSnackbar from 'src/components/PageSnackbar';
+import Page from 'src/components/Page';
 import BlockingSpinner from 'src/components/common/BlockingSpinner';
 import Card from 'src/components/common/Card';
 import CurrentView from 'src/components/common/CurrentView';
 import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
 import OptionsMenu from 'src/components/common/OptionsMenu';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
 import TextTruncated from 'src/components/common/TextTruncated';
 import TfMain from 'src/components/common/TfMain';
 import Button from 'src/components/common/button/Button';
@@ -152,8 +151,6 @@ export default function SpeciesListView(): JSX.Element {
     skip: !organizationId || species.length === 0 || !showAcceleratorProjectsColumn,
     refetchOnMountOrArgChange: true,
   });
-
-  const contentRef = React.useRef(null);
 
   const [handleProblemsColumn, setHandleProblemsColumn] = useState<boolean>(false);
   const [hasNewData, setHasNewData] = useState<boolean>(false);
@@ -822,7 +819,35 @@ export default function SpeciesListView(): JSX.Element {
   }
 
   return (
-    <TfMain>
+    <Page
+      title={strings.SPECIES}
+      titleComponent='h1'
+      contentStyle={{ display: 'block' }}
+      rightComponent={
+        userCanEdit &&
+        (isMobile ? (
+          <Box display='flex' alignItems='center' gap={theme.spacing(0.5)}>
+            <Button id='add-species' onClick={onNewSpecies} size='medium' icon='plus' style={{ marginRight: 0 }} />
+            <OptionsMenu
+              onOptionItemClick={onOptionItemClick}
+              optionItems={[{ label: strings.RUN_SPECIES_CHECK, value: 'runSpeciesCheck' }]}
+              sx={{ marginLeft: 0, '& button': { margin: 0 } }}
+            />
+          </Box>
+        ) : (
+          <div>
+            <Button id='add-species' label={strings.ADD_SPECIES} icon='plus' onClick={onNewSpecies} size='medium' />
+            <OptionsMenu
+              onOptionItemClick={onOptionItemClick}
+              optionItems={[
+                { label: strings.RUN_SPECIES_CHECK, value: 'runSpeciesCheck' },
+                { label: strings.IMPORT, value: 'import' },
+              ]}
+            />
+          </div>
+        ))
+      }
+    >
       <ImportSpeciesModal open={importSpeciesModalOpen} onClose={onCloseImportSpeciesModal} />
       <SpeciesCheckModal
         open={speciesCheckOpen}
@@ -877,55 +902,6 @@ export default function SpeciesListView(): JSX.Element {
           )}
         </Box>
       )}
-      <Box ref={contentRef}>
-        <PageHeaderWrapper nextElement={contentRef.current}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingBottom: theme.spacing(2),
-              paddingLeft: theme.spacing(isMobile ? 1 : 3),
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap' }}>
-              <h1
-                style={{
-                  fontSize: '24px',
-                  lineHeight: '32px',
-                  fontWeight: 600,
-                  margin: 0,
-                }}
-              >
-                {strings.SPECIES}
-              </h1>
-            </Box>
-            {!isMobile && userCanEdit && (
-              <div>
-                <Button id='add-species' label={strings.ADD_SPECIES} icon='plus' onClick={onNewSpecies} size='medium' />
-                <OptionsMenu
-                  onOptionItemClick={onOptionItemClick}
-                  optionItems={[
-                    { label: strings.RUN_SPECIES_CHECK, value: 'runSpeciesCheck' },
-                    { label: strings.IMPORT, value: 'import' },
-                  ]}
-                />
-              </div>
-            )}
-            {isMobile && userCanEdit && (
-              <Box display='flex' alignItems='center' gap={theme.spacing(0.5)}>
-                <Button id='add-species' onClick={onNewSpecies} size='medium' icon='plus' style={{ marginRight: 0 }} />
-                <OptionsMenu
-                  onOptionItemClick={onOptionItemClick}
-                  optionItems={[{ label: strings.RUN_SPECIES_CHECK, value: 'runSpeciesCheck' }]}
-                  sx={{ marginLeft: 0, '& button': { margin: 0 } }}
-                />
-              </Box>
-            )}
-          </Box>
-          <PageSnackbar />
-        </PageHeaderWrapper>
-      </Box>
       <Card flushMobile>
         <EditableTable
           clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
@@ -1021,6 +997,6 @@ export default function SpeciesListView(): JSX.Element {
           sx={{ padding: 0 }}
         />
       </Card>
-    </TfMain>
+    </Page>
   );
 }
