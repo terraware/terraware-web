@@ -2,8 +2,7 @@ import React from 'react';
 
 import { Box, Container, useTheme } from '@mui/material';
 
-import PageHeader from 'src/components/PageHeader';
-import TfMain from 'src/components/common/TfMain';
+import Page from 'src/components/Page';
 import EmptyStateContent from 'src/components/emptyStatePages/EmptyStateContent';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
@@ -22,8 +21,7 @@ const PreSetupView = () => {
   };
 
   return (
-    <TfMain>
-      <PageHeader title={strings.REPORTS} />
+    <Page title={strings.REPORTS} contentStyle={{ display: 'block' }}>
       <Container sx={{ marginBottom: theme.spacing(8), padding: '0' }}>
         <Box
           sx={{
@@ -48,7 +46,7 @@ const PreSetupView = () => {
           />
         </Box>
       </Container>
-    </TfMain>
+    </Page>
   );
 };
 

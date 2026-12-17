@@ -1,14 +1,13 @@
-import React, { type JSX, useCallback, useMemo, useRef, useState } from 'react';
+import React, { type JSX, useCallback, useMemo, useState } from 'react';
 
 import { Box, Container, Grid, List, ListItem, Typography, useTheme } from '@mui/material';
 import { Message, TableColumnType, Tabs } from '@terraware/web-components';
 import { useDeviceInfo } from '@terraware/web-components/utils';
 
-import PageHeader from 'src/components/PageHeader';
+import Page from 'src/components/Page';
 import PreSetupView from 'src/components/SeedFundReports/PreSetupView';
 import ReportLink from 'src/components/SeedFundReports/ReportLink';
 import ReportsCellRenderer from 'src/components/SeedFundReports/TableCellRenderer';
-import TfMain from 'src/components/common/TfMain';
 import Table from 'src/components/common/table';
 import { APP_PATHS } from 'src/constants';
 import useSeedFundReportSettings from 'src/hooks/useSeedFundReportSettings';
@@ -38,7 +37,6 @@ interface ReportsViewProps {
 export default function ReportsView(props: ReportsViewProps): JSX.Element {
   const tab = props.tab || DEFAULT_TAB;
 
-  const contentRef = useRef(null);
   const { selectedOrganization } = useOrganization();
   const theme = useTheme();
   const { isMobile } = useDeviceInfo();
@@ -83,9 +81,7 @@ export default function ReportsView(props: ReportsViewProps): JSX.Element {
   return reportsSettings && results.length === 0 && !reportsSettings?.isConfigured ? (
     <PreSetupView />
   ) : (
-    <TfMain>
-      <PageHeader title={strings.SEED_FUND_REPORTS} />
-
+    <Page title={strings.SEED_FUND_REPORTS} contentStyle={{ display: 'block' }}>
       {reportsToComplete.length > 0 && (
         <Box sx={{ marginBottom: theme.spacing(3) }}>
           <Message
@@ -135,7 +131,7 @@ export default function ReportsView(props: ReportsViewProps): JSX.Element {
                     {strings.REPORTS}
                   </Typography>
                 </Grid>
-                <Container ref={contentRef} maxWidth={false}>
+                <Container maxWidth={false}>
                   <Grid size={12}>
                     <Table
                       id='reports-table'
@@ -170,6 +166,6 @@ export default function ReportsView(props: ReportsViewProps): JSX.Element {
           },
         ]}
       />
-    </TfMain>
+    </Page>
   );
 }
