@@ -68,6 +68,8 @@ export enum APP_PATHS {
   ACCESSIONS = '/accessions',
   ACCESSIONS2_NEW = '/accessions/new',
   ACCESSIONS2_ITEM = '/accessions/:accessionId',
+  ACCESSIONS_FOR_SPECIES = '/accessions/species/:speciesId',
+  ACCESSION_ITEM_FOR_SPECIES = '/accessions/species/:speciesId/:accessionId',
   ACTIVITY_LOG = '/activity-log',
   ACTIVITY_LOG_EDIT = '/activity-log/:projectId/:activityId/edit',
   ACTIVITY_LOG_NEW = '/activity-log/:projectId/new',

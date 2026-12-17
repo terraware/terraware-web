@@ -40,6 +40,7 @@ import EndDryingReminderModal from './edit/EndDryingReminderModal';
 import QuantityModal from './edit/QuantityModal';
 import ViabilityModal from './edit/ViabilityModal';
 import Accession2History from './history/Accession2History';
+import { INCLUDE_USED_UP_PARAM, speciesAccessionPath } from './speciesAccessionPaths';
 import NewViabilityTestModal from './viabilityTesting/NewViabilityTestModal';
 import ViabilityTestingPanel from './viabilityTesting/ViabilityTestingPanel';
 import ViewViabilityTestModal from './viabilityTesting/ViewViabilityTestModal';
@@ -50,7 +51,7 @@ export default function Accession2View(): JSX.Element {
   const { user, isAllowed } = useUser();
   const { selectedOrganization } = useOrganization();
   const { userPreferences } = useUser();
-  const { accessionId } = useParams<{ accessionId: string }>();
+  const { accessionId, speciesId } = useParams<{ accessionId: string; speciesId: string }>();
   const { accession, refetch: refetchAccession } = useAccession(Number(accessionId));
   const { findSpeciesById } = useOrganizationSpecies();
   const [openEditLocationModal, setOpenEditLocationModal] = useState(false);
@@ -65,6 +66,9 @@ export default function Accession2View(): JSX.Element {
   const [selectedTest, setSelectedTest] = useState<ViabilityTest>();
   const [age, setAge] = useState<string | null>(null);
   const query = useQuery();
+  const backTo = speciesId
+    ? speciesAccessionPath(speciesId, undefined, query.get(INCLUDE_USED_UP_PARAM))
+    : APP_PATHS.ACCESSIONS;
   const location = useStateLocation();
   const navigate = useSyncNavigate();
   const seededViabilityTestFromUrl = useRef(false);
@@ -418,7 +422,7 @@ export default function Accession2View(): JSX.Element {
 
   return (
     <Page
-      crumbs={[{ name: strings.ACCESSIONS, to: APP_PATHS.ACCESSIONS }]}
+      crumbs={[{ name: findSpeciesById(Number(speciesId))?.scientificName ?? strings.ACCESSIONS, to: backTo }]}
       contentStyle={{ display: 'contents' }}
       leftComponentGridSize={0}
       rightComponentGridSize={0}
@@ -505,7 +509,11 @@ export default function Accession2View(): JSX.Element {
             />
           )}
           {openDeleteAccession && (
-            <DeleteAccessionModal open={openDeleteAccession} onClose={() => setOpenDeleteAccession(false)} />
+            <DeleteAccessionModal
+              open={openDeleteAccession}
+              onClose={() => setOpenDeleteAccession(false)}
+              returnTo={backTo}
+            />
           )}
           {user && openWithdrawModal && accession && (
             <WithdrawSeedsModal
