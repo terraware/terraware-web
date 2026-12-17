@@ -1046,6 +1046,7 @@ INCLUDE_EMPTY_FIELDS,Inclure des champs vides,a4ba1236
 INCLUDE_NURSERIES_WITH_NO_INVENTORY,Inclure les pépinières sans inventaire,53e6c9b5
 INCLUDE_SPECIES_WITH_ALL_ACCESSIONS_USED_UP,Inclure les espèces dont toutes les accessions ont été utilisées,b6e91e45
 INCLUDE_SPECIES_WITH_NO_INVENTORY,Inclure les espèces sans inventaire,702c74f9
+INCLUDE_USED_UP_ACCESSIONS,Inclure les accessions épuisées,2e945daa
 INCOMPLETE,Incomplet,5f524fdf
 INCORRECT_EMAIL_FORMAT,Format d'e-mail incorrect.,19f1a8c9
 INDICATOR_CLASS,Classe d’indicateur,8c9d3791

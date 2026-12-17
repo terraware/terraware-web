@@ -113,6 +113,7 @@ export enum MIXPANEL_EVENTS {
 // Which UI recorded a batch withdrawal: the inventory withdraw modal, a planting-date request, or the old
 // /batch/withdraw page.
 export type BatchWithdrawalSource = 'inventory' | 'planting_date_request' | 'bulk_withdraw_page';
+export type AccessionWithdrawalSourcePage = 'species_accessions';
 
 export type BoundaryFileFormat = 'geojson' | 'kml' | 'kmz' | 'shapefile';
 
@@ -285,6 +286,7 @@ export type MixpanelEventPropertyMap = {
   [MIXPANEL_EVENTS.ACCESSION_WITHDRAWN]: {
     purpose: string;
     quantity?: number;
+    source_page?: AccessionWithdrawalSourcePage;
   };
   [MIXPANEL_EVENTS.BATCH_CREATED]: {
     species_id?: number;

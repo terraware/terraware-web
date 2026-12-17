@@ -1047,6 +1047,7 @@ INCLUDE_EMPTY_FIELDS,Include empty fields,
 INCLUDE_NURSERIES_WITH_NO_INVENTORY,Include nurseries with no inventory,
 INCLUDE_SPECIES_WITH_ALL_ACCESSIONS_USED_UP,Include species with all accessions used up,
 INCLUDE_SPECIES_WITH_NO_INVENTORY,Include species with no inventory,
+INCLUDE_USED_UP_ACCESSIONS,Include Used Up accessions,
 INCOMPLETE,Incomplete,
 INCORRECT_EMAIL_FORMAT,Incorrect email format.,
 INDICATOR_CLASS,Indicator Class,"Whether an indicator is lifetime cumulative, yearly cumulative or not cumulative"
