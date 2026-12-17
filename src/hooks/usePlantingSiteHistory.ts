@@ -11,7 +11,10 @@ const usePlantingSiteHistory = ({ plantingSiteId, plantingSiteHistoryId }: UsePl
   const [getPlantingSiteHistory, { currentData: plantingSiteHistoryResponse, isFetching: isLoading }] =
     useLazyGetPlantingSiteHistoryQuery();
 
-  const plantingSiteHistory = useMemo(() => plantingSiteHistoryResponse?.site, [plantingSiteHistoryResponse?.site]);
+  const plantingSiteHistory = useMemo(() => {
+    const site = plantingSiteHistoryResponse?.site;
+    return site && site.plantingSiteId === plantingSiteId && site.id === plantingSiteHistoryId ? site : undefined;
+  }, [plantingSiteHistoryResponse?.site, plantingSiteId, plantingSiteHistoryId]);
 
   useEffect(() => {
     if (plantingSiteId && plantingSiteHistoryId) {
