@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import { useLazyListObservationResultsQuery } from 'src/queries/generated/observations';
 import { ObservationState } from 'src/types/Observations';
+import { hasPendingResults } from 'src/utils/observation';
 
 import { ObservationDepth } from './types';
 
@@ -38,11 +39,7 @@ const useListObservationResults = ({
   }, [depth, isAdHoc, limit, listObservationResults, organizationId, plantingSiteIdFilter, state]);
 
   useEffect(() => {
-    if (
-      result.isFetching ||
-      !result.originalArgs ||
-      !result.data?.observations.some((observation) => observation.pending)
-    ) {
+    if (result.isFetching || !result.originalArgs || !result.data?.observations.some(hasPendingResults)) {
       return;
     }
     const args = result.originalArgs;

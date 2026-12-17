@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
 import { useLazyGetObservationResultsQuery } from 'src/queries/generated/observations';
+import { hasPendingResults } from 'src/utils/observation';
 
 import { ObservationDepth } from './types';
 
@@ -19,7 +20,7 @@ const useGetOneObservationResults = ({ observationId, depth }: UseGetOneObservat
   }, [depth, getObservationResults, observationId]);
 
   useEffect(() => {
-    if (result.isFetching || !result.originalArgs || !result.data?.observation.pending) {
+    if (result.isFetching || !result.originalArgs || !hasPendingResults(result.data?.observation)) {
       return;
     }
     const args = result.originalArgs;
