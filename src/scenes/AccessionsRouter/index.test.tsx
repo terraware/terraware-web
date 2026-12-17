@@ -5,6 +5,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 
 import { SavedTableViewPayload } from 'src/queries/generated/savedTableViews';
+import { SeedBankSpeciesSummaryPayload, api as seedBankSummaryApi } from 'src/queries/generated/seedBankSummary';
 import strings from 'src/strings';
 import {
   buildAccession,
@@ -12,6 +13,7 @@ import {
   buildSeedBank,
   buildSpecies,
   buildUser,
+  mockError,
   mockGet,
   mockPost,
   renderWithProviders,
@@ -24,6 +26,7 @@ import AccessionsRouter from '.';
 
 const koa = buildSpecies({ id: 10, scientificName: 'Acacia koa', commonName: 'Koa' });
 const otherSpecies = buildSpecies({ id: 11, scientificName: 'Metrosideros polymorpha' });
+const koaSummaryPath = `/api/v1/seedbank/species/${koa.id}/summary`;
 const usedUpAccession = {
   id: '42',
   accessionNumber: 'ACC-042',
@@ -33,7 +36,11 @@ const usedUpAccession = {
   'state(raw)': 'Used Up',
 };
 
-const renderAccessions = (seedBankSpeciesPage: boolean, views: SavedTableViewPayload[] = []) => {
+const renderAccessions = (
+  seedBankSpeciesPage: boolean,
+  views: SavedTableViewPayload[] = [],
+  route = '/accessions?tab=bySpecies'
+) => {
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: { seedBankSpeciesPage } });
   mockGet('/api/v1/users/me/savedTableViews', { views });
@@ -77,7 +84,7 @@ const renderAccessions = (seedBankSpeciesPage: boolean, views: SavedTableViewPay
   return {
     ...renderWithProviders(<AccessionsRouter />, {
       path: '/accessions/*',
-      route: '/accessions?tab=bySpecies',
+      route,
       organization: { selectedOrganization: buildOrganization({ id: 2, facilities: [buildSeedBank()] }) },
     }),
     speciesSearches,
@@ -131,6 +138,17 @@ it.each([
 });
 
 it('opens a species with only Used Up accessions and returns to the filtered By Species tab', async () => {
+  const summary: SeedBankSpeciesSummaryPayload = {
+    speciesId: koa.id,
+    timeInState: {
+      awaitingCheckIn: { accessionCount: 3, medianDays: 21 },
+      awaitingProcessing: { accessionCount: 0 },
+      processing: { accessionCount: 0 },
+      drying: { accessionCount: 0 },
+      inStorage: { accessionCount: 0 },
+    },
+  };
+  mockGet(koaSummaryPath, { summary });
   const { speciesSearches, user } = renderAccessions(true);
 
   await screen.findByRole('link', { name: otherSpecies.scientificName });
@@ -142,6 +160,7 @@ it('opens a species with only Used Up accessions and returns to the filtered By 
   await user.click(screen.getByRole('link', { name: koa.scientificName }));
 
   expect(await screen.findByRole('heading', { name: 'Acacia koa (Koa)' })).toBeVisible();
+  expect(await screen.findByText(strings.formatString(strings.X_DAYS_MEDIAN, 21).toString())).toBeVisible();
   const accessionLink = await screen.findByRole('link', { name: usedUpAccession.accessionNumber });
   expect(screen.getByRole('checkbox', { name: strings.INCLUDE_USED_UP_ACCESSIONS })).toBeChecked();
   expect(speciesSearches[0]).toEqual(
@@ -162,4 +181,21 @@ it('opens a species with only Used Up accessions and returns to the filtered By 
   expect(await screen.findByRole('link', { name: koa.scientificName })).toBeVisible();
   expect(screen.getByRole('textbox', { name: getStrings().SEARCH })).toHaveValue(koa.scientificName);
   expect(screen.queryByRole('link', { name: otherSpecies.scientificName })).not.toBeInTheDocument();
+});
+
+it.each([
+  ['has no median data', () => mockGet(koaSummaryPath, { summary: { speciesId: koa.id } })],
+  ['fails to load', () => mockError('get', koaSummaryPath)],
+])('still lists the species accessions when the summary %s', async (_scenario, mockSummary) => {
+  mockSummary();
+  const { store } = renderAccessions(true, [], `/accessions/species/${koa.id}`);
+
+  expect(await screen.findByRole('link', { name: usedUpAccession.accessionNumber })).toBeVisible();
+  await waitFor(() => {
+    const { isSuccess, isError } = seedBankSummaryApi.endpoints.getSeedBankSpeciesSummary.select(koa.id)(
+      store.getState()
+    );
+    expect(isSuccess || isError).toBe(true);
+  });
+  expect(screen.queryByRole('region', { name: strings.MEDIAN_TIME_IN_STATUS })).not.toBeInTheDocument();
 });
