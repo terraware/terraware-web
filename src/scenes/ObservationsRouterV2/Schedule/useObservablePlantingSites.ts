@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { useFeatureEnabled } from 'src/features';
 import useOrganizationPlantingSites from 'src/hooks/useOrganizationPlantingSites';
 import { useOrganization } from 'src/providers';
 import { useLazyListObservationsQuery } from 'src/queries/generated/observations';
@@ -30,7 +29,6 @@ const useObservablePlantingSites = (): ObservablePlantingSite[] => {
   const { selectedOrganization } = useOrganization();
   const [listObservations, listObservationsResponse] = useLazyListObservationsQuery();
   const [listSitesReportedPlants, listSitesReportedPlantsResponse] = useLazyListPlantingSiteReportedPlantsQuery();
-  const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
 
   const { plantingSites } = useOrganizationPlantingSites({ full: true });
   const allObservations = useMemo(
@@ -72,12 +70,6 @@ const useObservablePlantingSites = (): ObservablePlantingSite[] => {
         (observation) => observation.plantingSiteId === site.id
       );
 
-      if (!biomassSchedulingEnabled) {
-        return !site.strata?.length || !siteHasPlantings || siteUpcomingObservations.length > 0
-          ? []
-          : [{ ...site, hasPlantings: true, upcomingObservationStartDates: {} }];
-      }
-
       const upcomingObservationStartDates: UpcomingObservationStartDates = {};
       siteUpcomingObservations.forEach((observation) => {
         const blockingStartDate = upcomingObservationStartDates[observation.type];
@@ -88,7 +80,7 @@ const useObservablePlantingSites = (): ObservablePlantingSite[] => {
 
       return [{ ...site, hasPlantings: siteHasPlantings, upcomingObservationStartDates }];
     });
-  }, [plantingSites, allSitesReportedPlants, biomassSchedulingEnabled, upcomingObservations]);
+  }, [plantingSites, allSitesReportedPlants, upcomingObservations]);
 
   return observablePlantingSites;
 };

@@ -10,7 +10,6 @@ import Card from 'src/components/common/Card';
 import DatePicker from 'src/components/common/DatePicker';
 import PageForm from 'src/components/common/PageForm';
 import TfMain from 'src/components/common/TfMain';
-import { useFeatureEnabled } from 'src/features';
 import usePlantingSite from 'src/hooks/usePlantingSite';
 import { useLocalization, useTimeZones } from 'src/providers';
 import { ScheduleObservationRequestPayload } from 'src/queries/generated/observations';
@@ -49,8 +48,6 @@ export default function ScheduleObservationForm({
   const { activeLocale, strings } = useLocalization();
   const { isMobile } = useDeviceInfo();
   const theme = useTheme();
-  const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
-  const baselineSurveyEnabled = useFeatureEnabled('Baseline Survey');
 
   const [selectedPlantingSiteId, setSelectedPlantingSiteId] = useState<number>();
   const { plantingSite: selectedSiteDetails } = usePlantingSite(selectedPlantingSiteId);
@@ -90,10 +87,10 @@ export default function ScheduleObservationForm({
   );
   const hasPlantings = selectedSite?.hasPlantings === true;
 
-  const showMonitoringTypeSelector = biomassSchedulingEnabled && !!selectedPlantingSiteId;
+  const showMonitoringTypeSelector = !!selectedPlantingSiteId;
   const selectedMonitoringTypeUnavailable =
     showMonitoringTypeSelector &&
-    !(baselineSurveyEnabled && monitoringType === 'Baseline Survey') &&
+    monitoringType !== 'Baseline Survey' &&
     (!hasPlantings || upcomingObservationStartDates[monitoringType] !== undefined);
 
   const defaultMonitoringType = useRef<MonitoringType>('Monitoring');
@@ -179,7 +176,7 @@ export default function ScheduleObservationForm({
           endDate,
           requestedSubstratumIds,
           plantingSiteId: selectedSite.id,
-          observationType: biomassSchedulingEnabled ? monitoringType : undefined,
+          observationType: monitoringType,
         },
         {
           defaultTypeChanged: monitoringType !== defaultMonitoringType.current,
@@ -192,7 +189,6 @@ export default function ScheduleObservationForm({
     setShowSmallSiteWarning(false);
     setShowBaselineWarning(false);
   }, [
-    biomassSchedulingEnabled,
     endDate,
     hasPlantings,
     includesSurveyedStrata,

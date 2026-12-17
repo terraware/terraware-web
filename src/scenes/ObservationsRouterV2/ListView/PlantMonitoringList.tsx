@@ -14,7 +14,6 @@ import TextTruncated from 'src/components/common/TextTruncated';
 import TableRowPopupMenu from 'src/components/common/table/TableRowPopupMenu';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
-import { useFeatureEnabled } from 'src/features';
 import useOrganizationPlantingSites from 'src/hooks/useOrganizationPlantingSites';
 import usePollPendingSurvivalRates from 'src/hooks/usePollPendingSurvivalRates';
 import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
@@ -142,7 +141,6 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
   const theme = useTheme();
   const { selectedOrganization } = useOrganization();
   const scheduleObservationsEnabled = isAdmin(selectedOrganization);
-  const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
   const { observationType } = useObservationFilters();
   const { activeLocale, strings } = useLocalization();
 
@@ -282,10 +280,6 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
   );
 
   const columns = useMemo((): EditableTableColumn<PlantMonitoringRow>[] => {
-    const monitoringTypeColumns: EditableTableColumn<PlantMonitoringRow>[] = biomassSchedulingEnabled
-      ? [{ id: 'monitoringType', header: strings.MONITORING_TYPE, accessorKey: 'monitoringType' }]
-      : [];
-
     const baseColumns: EditableTableColumn<PlantMonitoringRow>[] = [
       {
         id: 'observationDate',
@@ -294,7 +288,7 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
         accessorFn: (row) => toLocalDate(row.observationDate),
         Cell: ObservationDateCell,
       },
-      ...monitoringTypeColumns,
+      { id: 'monitoringType', header: strings.MONITORING_TYPE, accessorKey: 'monitoringType' },
       { id: 'state', header: strings.STATUS, accessorKey: 'state' },
       { id: 'plantingSiteName', header: strings.PLANTING_SITE, accessorKey: 'plantingSiteName' },
       { id: 'strata', header: strings.STRATA, accessorKey: 'strata', Cell: StrataCell },
@@ -328,7 +322,6 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
       : baseColumns;
   }, [
     strings,
-    biomassSchedulingEnabled,
     showSelectObservation,
     scheduleObservationsEnabled,
     ObservationDateCell,
