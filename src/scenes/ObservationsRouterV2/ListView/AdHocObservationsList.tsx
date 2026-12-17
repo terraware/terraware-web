@@ -11,7 +11,6 @@ import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
 import { APP_PATHS } from 'src/constants';
-import { useFeatureEnabled } from 'src/features';
 import useOrganizationPlantingSites from 'src/hooks/useOrganizationPlantingSites';
 import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import useTableState from 'src/hooks/useTableState';
@@ -115,7 +114,6 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
   const defaultTimezone = useDefaultTimeZone().get().id;
   const { activeFilterCount, observationType } = useObservationFilters();
   const { downloadAdHocObservationsZip } = useObservationExports();
-  const biomassCalculationsEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
   const biomassStatsColumns = useBiomassStatsColumns<AdHocRow>();
   const tableState = useTableState(TABLE, {
     defaultColumnOrder: DEFAULT_COLUMN_ORDER,
@@ -169,12 +167,9 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
     [observations, plantingSiteNames]
   );
 
-  // Both events report on the calculations, so neither fires while the columns and the file they
-  // describe are still behind the flag.
   const analytics = useAdHocCalculationsContext(plantingSiteId);
-  const calculationsAnalytics = biomassCalculationsEnabled ? analytics : undefined;
-  useTrackCalculationsViewed(calculationsAnalytics, rows.length > 0);
-  const trackExported = useTrackCalculationsExported(calculationsAnalytics);
+  useTrackCalculationsViewed(analytics, rows.length > 0);
+  const trackExported = useTrackCalculationsExported(analytics);
 
   const showSelectObservation = typeof plantingSiteId === 'number';
   const showSiteName = plantingSiteId === ALL_PLANTING_SITES;
@@ -278,17 +273,9 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         accessorKey: 'totalSpecies',
         Cell: NumberCell,
       },
-      ...(biomassCalculationsEnabled ? biomassStatsColumns : []),
+      ...biomassStatsColumns,
     ],
-    [
-      biomassCalculationsEnabled,
-      biomassStatsColumns,
-      strings,
-      showSelectObservation,
-      PlotNumberCell,
-      CompletedDateCell,
-      NumberCell,
-    ]
+    [biomassStatsColumns, strings, showSelectObservation, PlotNumberCell, CompletedDateCell, NumberCell]
   );
 
   const onExport = useCallback(
@@ -320,12 +307,10 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
           };
         });
       const biomassRows = filteredRows.filter((row) => row.isBiomass);
-      const biomassCalculationsRows = biomassCalculationsEnabled
-        ? biomassRows.map((row) => ({
-            ...row,
-            dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, defaultTimezone) : undefined,
-          }))
-        : [];
+      const biomassCalculationsRows = biomassRows.map((row) => ({
+        ...row,
+        dateObserved: row.completedDate ? getDateDisplayValue(row.completedDate, defaultTimezone) : undefined,
+      }));
       await downloadAdHocObservationsZip({
         adHocObservationsResults: monitoringResults,
         hasFilters: activeFilterCount > 0 || hasTableFilters,
@@ -342,7 +327,6 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
     },
     [
       activeFilterCount,
-      biomassCalculationsEnabled,
       defaultTimezone,
       downloadAdHocObservationsZip,
       observations,

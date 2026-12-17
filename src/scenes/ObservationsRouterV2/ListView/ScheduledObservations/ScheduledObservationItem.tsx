@@ -5,7 +5,6 @@ import { Icon } from '@terraware/web-components';
 import { DateTime, Duration } from 'luxon';
 
 import Link from 'src/components/common/Link';
-import { useFeatureEnabled } from 'src/features';
 import { useLocalization } from 'src/providers';
 import { ObservationPayload } from 'src/queries/generated/observations';
 import { getObservationTypeLabel } from 'src/types/Observations';
@@ -46,7 +45,6 @@ const ScheduledObservationItem = ({
 }: ScheduledObservationItemProps): JSX.Element => {
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
-  const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
   const rescheduleDisabled = observation.numPlots > observation.numIncompletePlots;
   const showRescheduleForm = isRescheduling && canReschedule && !rescheduleDisabled;
   const endActionLabel = observation.state === 'Upcoming' ? strings.DELETE_OBSERVATION : strings.END_OBSERVATION;
@@ -126,11 +124,9 @@ const ScheduledObservationItem = ({
           </Typography>
         )}
       </Box>
-      {biomassSchedulingEnabled && (
-        <Typography fontSize='14px' lineHeight='20px'>
-          {monitoringType}
-        </Typography>
-      )}
+      <Typography fontSize='14px' lineHeight='20px'>
+        {monitoringType}
+      </Typography>
       {showRescheduleForm && (
         <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} plantingSite={plantingSite} />
       )}

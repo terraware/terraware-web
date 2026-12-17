@@ -6,8 +6,6 @@ import { isTerraformationEmail } from 'src/utils/user';
 export type FeatureName =
   | 'Show Production View'
   | 'Virtual Monitoring Plots'
-  | 'Scheduled Biomass Monitoring Observations'
-  | 'Baseline Survey'
   | 'Non-Partner Reports'
   | 'Reporting Usability Improvements'
   | 'Year-by-Year Report Target Settings'
@@ -54,24 +52,6 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Support for virtual monitoring plots'],
-    disclosure: ['This is a WIP'],
-  },
-  {
-    name: 'Scheduled Biomass Monitoring Observations',
-    preferenceName: 'scheduledBiomassMonitoringObservations',
-    active: true,
-    enabled: false,
-    allowInternalProduction: false,
-    description: ['Support for scheduling biomass monitoring observations.'],
-    disclosure: ['This is a WIP'],
-  },
-  {
-    name: 'Baseline Survey',
-    preferenceName: 'baselineSurveyObservations',
-    active: true,
-    enabled: false,
-    allowInternalProduction: false,
-    description: ['Schedule Baseline Survey observations. Requires Scheduled Biomass Monitoring Observations.'],
     disclosure: ['This is a WIP'],
   },
   {

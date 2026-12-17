@@ -14,7 +14,6 @@ import {
   buildStratum,
   buildSubstratum,
   buildUser,
-  captureRequests,
   mockGet,
   renderWithProviders,
 } from 'src/test-utils';
@@ -22,14 +21,10 @@ import {
 const renderSelector = (
   selectedMonitoringType: MonitoringType,
   upcomingObservationStartDates: UpcomingObservationStartDates = {},
-  hasPlantings = true,
-  baselineSurveyObservations = false,
-  scheduledBiomassMonitoringObservations = true
+  hasPlantings = true
 ) => {
   const onChange = rstest.fn();
-  const preferenceRequests = captureRequests('get', '/api/v1/users/me/preferences', {
-    preferences: { baselineSurveyObservations, scheduledBiomassMonitoringObservations },
-  });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
 
   const { user } = renderWithProviders(
@@ -41,7 +36,7 @@ const renderSelector = (
     />
   );
 
-  return { onChange, preferenceRequests, user };
+  return { onChange, user };
 };
 
 const radioFor = (title: string) => screen.getByRole('radio', { name: (name) => name.includes(title) });
@@ -51,7 +46,7 @@ const alreadyScheduled = (badge: string, startDate: string) =>
 
 describe('MonitoringTypeSelector', () => {
   it('checks the option matching the selected monitoring type', async () => {
-    renderSelector('Biomass Measurements', {}, true, true);
+    renderSelector('Biomass Measurements', {}, true);
 
     expect(await screen.findByText(strings.MEASURE_MY_SITE_BEFORE_PLANTING)).toBeInTheDocument();
     expect(radioFor(strings.MEASURE_MY_SITE_BEFORE_PLANTING)).not.toBeChecked();
@@ -82,7 +77,7 @@ describe('MonitoringTypeSelector', () => {
   it.each(['Biomass Measurements', 'Baseline Survey'] as const)(
     'reports the monitoring type %s the user picks',
     async (type) => {
-      const { onChange, user } = renderSelector('Monitoring', { Monitoring: '2026-07-14' }, true, true);
+      const { onChange, user } = renderSelector('Monitoring', { Monitoring: '2026-07-14' }, true);
 
       const title =
         type === 'Baseline Survey'
@@ -94,26 +89,8 @@ describe('MonitoringTypeSelector', () => {
     }
   );
 
-  it.each([
-    [false, false],
-    [false, true],
-    [true, false],
-    [true, true],
-  ])(
-    'offers baseline based only on its feature flag (baseline=%s, biomass=%s)',
-    async (baselineEnabled, biomassEnabled) => {
-      const { preferenceRequests } = renderSelector('Monitoring', {}, true, baselineEnabled, biomassEnabled);
-      await waitFor(() => expect(preferenceRequests).toHaveLength(1));
-      if (baselineEnabled) {
-        expect(await screen.findByText(strings.MEASURE_MY_SITE_BEFORE_PLANTING)).toBeInTheDocument();
-      } else {
-        expect(screen.queryByText(strings.MEASURE_MY_SITE_BEFORE_PLANTING)).not.toBeInTheDocument();
-      }
-    }
-  );
-
   it('allows baseline without plantings even when another baseline is upcoming', async () => {
-    renderSelector('Baseline Survey', { 'Baseline Survey': '2026-07-14' }, false, true);
+    renderSelector('Baseline Survey', { 'Baseline Survey': '2026-07-14' }, false);
 
     expect(await screen.findByText(strings.MEASURE_MY_SITE_BEFORE_PLANTING)).toBeInTheDocument();
     expect(radioFor(strings.MEASURE_MY_SITE_BEFORE_PLANTING)).toBeEnabled();
@@ -142,7 +119,7 @@ const renderScheduleForm = (
   const startDate = DateTime.now().plus({ days: 7 }).toISODate()!;
   const endDate = DateTime.now().plus({ days: 14 }).toISODate()!;
   mockGet('/api/v1/users/me/preferences', {
-    preferences: { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: true },
+    preferences: {},
   });
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/tracking/sites', { sites: [site] });
@@ -171,14 +148,14 @@ const renderScheduleForm = (
 };
 
 describe('baseline scheduling form', () => {
-  it.each([false, true])('only offers sites with strata when biomass scheduling is %s', async (enabled) => {
+  it('only offers sites with strata', async () => {
     const sites = [
       buildPlantingSite({ id: 1, name: 'No strata', strata: [] }),
       buildPlantingSite({ id: 2, name: 'With strata' }),
       buildPlantingSite({ id: 3, name: 'Another site with strata' }),
     ];
     mockGet('/api/v1/users/me/preferences', {
-      preferences: { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: enabled },
+      preferences: {},
     });
     mockGet('/api/v1/users/me', { user: buildUser() });
     mockGet('/api/v1/tracking/sites', { sites });

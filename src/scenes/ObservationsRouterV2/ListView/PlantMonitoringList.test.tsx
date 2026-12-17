@@ -63,11 +63,6 @@ const BASELINE_OBSERVATION = buildObservationResults({
 });
 const BASELINE_ROW = /April 2026/;
 
-type ListPreferences = {
-  baselineSurveyObservations?: boolean;
-  scheduledBiomassMonitoringObservations?: boolean;
-};
-
 type RenderListOptions = {
   localization?: RenderWithProvidersOptions['localization'];
   numPlots?: number;
@@ -90,26 +85,19 @@ const toObservationPayload = (results: ObservationResultsPayload, numPlots: numb
   type: results.type,
 });
 
-/**
- * Renders the list, by default with scheduled observations of each type. The returned requests are
- * the ones that carry the feature flags, so a test can tell "the flag said no" apart from "the flag
- * hasn't arrived yet".
- */
-const renderList = (
-  preferences: ListPreferences,
-  {
-    localization,
-    numPlots = 0,
-    observations = [PLANT_OBSERVATION, BIOMASS_OBSERVATION, BASELINE_OBSERVATION],
-    observationType,
-    showFilterPanel = false,
-  }: RenderListOptions = {}
-) => {
+/** Renders the list, by default with scheduled observations of each type. */
+const renderList = ({
+  localization,
+  numPlots = 0,
+  observations = [PLANT_OBSERVATION, BIOMASS_OBSERVATION, BASELINE_OBSERVATION],
+  observationType,
+  showFilterPanel = false,
+}: RenderListOptions = {}) => {
   if (observationType !== undefined) {
     sessionStorage.setItem(OBSERVATION_TYPE_SESSION_KEY, observationType);
   }
 
-  const preferenceRequests = captureRequests('get', PREFERENCES_URL, { preferences });
+  mockGet(PREFERENCES_URL, { preferences: {} });
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
   mockGet('/api/v1/tracking/sites', { sites: [buildPlantingSite()] });
@@ -128,7 +116,7 @@ const renderList = (
     { localization }
   );
 
-  return { ...result, observationRequests, preferenceRequests };
+  return { ...result, observationRequests };
 };
 
 const EXPORT_LOCATIONS_CSV = () => `${strings.EXPORT_LOCATIONS} (${strings.CSV_FILE})`;
@@ -148,7 +136,7 @@ describe('PlantMonitoringList', () => {
   });
 
   it('keeps row actions but no controls in their header', async () => {
-    renderList({});
+    renderList();
 
     await screen.findByRole('button', { name: `${getStrings().TABLE_COLUMN_ACTIONS}: ${strings.OBSERVATION}` });
     const row = await screen.findByRole('row', { name: PLANT_ROW });
@@ -157,19 +145,13 @@ describe('PlantMonitoringList', () => {
     expect(within(actionHeader).queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it.each([
-    [false, false],
-    [false, true],
-    [true, false],
-    [true, true],
-  ])('only offers scheduling with eligible sites (biomass=%s, eligible=%s)', async (enabled, eligible) => {
+  it.each([false, true])('only offers scheduling with eligible sites (eligible=%s)', async (eligible) => {
     const sites = [
       buildPlantingSite({ id: 1, name: 'No strata', strata: [] }),
       buildPlantingSite({ id: 2, name: 'Another site without strata', strata: [] }),
       ...(eligible ? [buildPlantingSite({ id: 3 })] : []),
     ];
     const preferences = {
-      scheduledBiomassMonitoringObservations: enabled,
       observationsViewMode: 'list',
       'observations-list': { plantingSiteId: ALL_PLANTING_SITES },
     };
@@ -196,8 +178,8 @@ describe('PlantMonitoringList', () => {
     }
   });
 
-  it('names the monitoring type of each observation when biomass scheduling is enabled', async () => {
-    renderList({ scheduledBiomassMonitoringObservations: true });
+  it('names the monitoring type of each observation', async () => {
+    renderList();
 
     expect(await screen.findByRole('columnheader', { name: new RegExp(strings.MONITORING_TYPE) })).toBeVisible();
 
@@ -217,10 +199,7 @@ describe('PlantMonitoringList', () => {
       completedTime: '2026-04-15T00:00:00Z',
       state: 'Completed' as const,
     };
-    const { user } = renderList(
-      { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: true },
-      { observationType: 'Baseline Survey', observations: [baseline] }
-    );
+    const { user } = renderList({ observationType: 'Baseline Survey', observations: [baseline] });
     mockGet('/api/v1/tracking/observations/3/results', { observation: baseline });
     mockGet('/api/v1/tracking/sites/1', { site: buildPlantingSite() });
     const exportRequests = captureRequests('post', '/api/v1/search', { results: [] });
@@ -253,19 +232,8 @@ describe('PlantMonitoringList', () => {
     );
   });
 
-  it('leaves out biomass observations and the monitoring type when biomass scheduling is disabled', async () => {
-    const { preferenceRequests } = renderList({ scheduledBiomassMonitoringObservations: false });
-
-    await waitFor(() => expect(preferenceRequests).toHaveLength(1));
-    expect(await screen.findByRole('row', { name: PLANT_ROW })).toBeVisible();
-
-    expect(screen.queryByRole('row', { name: BIOMASS_ROW })).not.toBeInTheDocument();
-    expect(screen.queryByRole('row', { name: BASELINE_ROW })).not.toBeInTheDocument();
-    expect(screen.queryByRole('columnheader', { name: new RegExp(strings.MONITORING_TYPE) })).not.toBeInTheDocument();
-  });
-
   it('shows only biomass observations when the monitoring type filter is set to biomass', async () => {
-    renderList({ scheduledBiomassMonitoringObservations: true }, { observationType: 'Biomass Measurements' });
+    renderList({ observationType: 'Biomass Measurements' });
 
     expect(await screen.findByRole('row', { name: BIOMASS_ROW })).toBeVisible();
     expect(screen.queryByRole('row', { name: PLANT_ROW })).not.toBeInTheDocument();
@@ -273,10 +241,8 @@ describe('PlantMonitoringList', () => {
   });
 
   it('shows only plant monitoring observations when the monitoring type filter is set to monitoring', async () => {
-    renderList({ scheduledBiomassMonitoringObservations: true }, { observationType: 'Monitoring' });
+    renderList({ observationType: 'Monitoring' });
 
-    // The monitoring type column only appears once the flag has arrived, so waiting for it keeps
-    // the missing biomass row from being explained by the flag rather than by the filter.
     expect(await screen.findByRole('columnheader', { name: new RegExp(strings.MONITORING_TYPE) })).toBeVisible();
 
     expect(await screen.findByRole('row', { name: PLANT_ROW })).toBeVisible();
@@ -285,29 +251,15 @@ describe('PlantMonitoringList', () => {
   });
 
   it('restores a saved baseline filter and shows only Baseline Surveys', async () => {
-    renderList(
-      { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: true },
-      { observationType: 'Baseline Survey' }
-    );
+    renderList({ observationType: 'Baseline Survey' });
 
     expect(await screen.findByRole('row', { name: BASELINE_ROW })).toBeVisible();
     await waitFor(() => expect(screen.queryByRole('row', { name: PLANT_ROW })).not.toBeInTheDocument());
     expect(screen.queryByRole('row', { name: BIOMASS_ROW })).not.toBeInTheDocument();
   });
 
-  it('does not apply a saved baseline filter when the baseline flag is off', async () => {
-    renderList({ scheduledBiomassMonitoringObservations: true }, { observationType: 'Baseline Survey' });
-
-    expect(await screen.findByRole('row', { name: PLANT_ROW })).toBeVisible();
-    expect(screen.getByRole('row', { name: BIOMASS_ROW })).toBeVisible();
-    expect(screen.getByRole('row', { name: BASELINE_ROW })).toBeVisible();
-  });
-
   it('filters Baseline Surveys from the monitoring type dropdown and can clear the filter', async () => {
-    const { user } = renderList(
-      { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: true },
-      { showFilterPanel: true }
-    );
+    const { user } = renderList({ showFilterPanel: true });
     expect(await screen.findByRole('row', { name: BASELINE_ROW })).toBeVisible();
     await selectDropdownOption(user, 'observation-type-filter', strings.BASELINE_SURVEY);
 
@@ -324,47 +276,25 @@ describe('PlantMonitoringList', () => {
     expect(screen.getByRole('row', { name: BIOMASS_ROW })).toBeVisible();
   });
 
-  it('does not offer a Baseline Survey filter when its flag is off', async () => {
-    const { user } = renderList({ scheduledBiomassMonitoringObservations: true }, { showFilterPanel: true });
-    expect(await screen.findByRole('row', { name: BASELINE_ROW })).toBeVisible();
-    const input = screen.getByPlaceholderText(strings.ALL_MONITORING_TYPES);
-    await user.click(input);
+  it('excludes Baseline from ad-hoc types', async () => {
+    sessionStorage.setItem('plot-selection', 'adHoc');
+    const { user } = renderList({
+      observationType: 'Baseline Survey',
+      showFilterPanel: true,
+      observations: [PLANT_OBSERVATION, BIOMASS_OBSERVATION].map((observation) => ({
+        ...observation,
+        isAdHoc: true,
+      })),
+    });
+    expect(await screen.findByRole('row', { name: PLANT_ROW })).toBeVisible();
+    expect(screen.getByRole('row', { name: BIOMASS_ROW })).toBeVisible();
+    await user.click(screen.getByPlaceholderText(strings.ALL_MONITORING_TYPES));
     const options = await screen.findByRole('list');
+    expect(within(options).getByText(strings.ALL_MONITORING_TYPES)).toBeVisible();
     expect(within(options).getByText(strings.PLANT_MONITORING)).toBeVisible();
+    expect(within(options).getByText(strings.BIOMASS_MONITORING)).toBeVisible();
     expect(within(options).queryByText(strings.BASELINE_SURVEY)).not.toBeInTheDocument();
   });
-
-  it.each([
-    [false, false],
-    [false, true],
-    [true, false],
-    [true, true],
-  ])(
-    'excludes Baseline from ad-hoc types with baseline=%s and scheduled biomass=%s',
-    async (baselineSurveyObservations, scheduledBiomassMonitoringObservations) => {
-      sessionStorage.setItem('plot-selection', 'adHoc');
-      const { user, preferenceRequests } = renderList(
-        { baselineSurveyObservations, scheduledBiomassMonitoringObservations },
-        {
-          observationType: 'Baseline Survey',
-          showFilterPanel: true,
-          observations: [PLANT_OBSERVATION, BIOMASS_OBSERVATION].map((observation) => ({
-            ...observation,
-            isAdHoc: true,
-          })),
-        }
-      );
-      await waitFor(() => expect(preferenceRequests).toHaveLength(1));
-      expect(await screen.findByRole('row', { name: PLANT_ROW })).toBeVisible();
-      expect(screen.getByRole('row', { name: BIOMASS_ROW })).toBeVisible();
-      await user.click(screen.getByPlaceholderText(strings.ALL_MONITORING_TYPES));
-      const options = await screen.findByRole('list');
-      expect(within(options).getByText(strings.ALL_MONITORING_TYPES)).toBeVisible();
-      expect(within(options).getByText(strings.PLANT_MONITORING)).toBeVisible();
-      expect(within(options).getByText(strings.BIOMASS_MONITORING)).toBeVisible();
-      expect(within(options).queryByText(strings.BASELINE_SURVEY)).not.toBeInTheDocument();
-    }
-  );
 
   it.each([
     { observations: [PLANT_OBSERVATION], message: () => strings.NO_OBSERVATIONS_MATCH_FILTERS },
@@ -372,17 +302,14 @@ describe('PlantMonitoringList', () => {
   ])(
     'shows the appropriate empty message for a baseline filter ($observations.length observations)',
     async ({ observations, message }) => {
-      renderList(
-        { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: true },
-        { observationType: 'Baseline Survey', observations }
-      );
+      renderList({ observationType: 'Baseline Survey', observations });
       expect(await screen.findByText(message())).toBeVisible();
       expect(screen.queryByRole('row', { name: PLANT_ROW })).not.toBeInTheDocument();
     }
   );
 
   it('lets upcoming observations export their locations when they have assigned plots', async () => {
-    const { user } = renderList({}, { numPlots: 3 });
+    const { user } = renderList({ numPlots: 3 });
 
     const menu = await openRowMenu(user, PLANT_ROW);
 
@@ -398,7 +325,7 @@ describe('PlantMonitoringList', () => {
   });
 
   it('keeps location exports disabled for upcoming observations that have no plots yet', async () => {
-    const { observationRequests, user } = renderList({}, { numPlots: 0 });
+    const { observationRequests, user } = renderList({ numPlots: 0 });
 
     await waitFor(() => expect(observationRequests).toHaveLength(1));
     expect(new URL(observationRequests[0].url).searchParams.getAll('observationType')).toEqual([
@@ -420,13 +347,10 @@ describe('PlantMonitoringList', () => {
   });
 
   it('still allows exporting completed observations in a language other than English', async () => {
-    const { user } = renderList(
-      {},
-      {
-        localization: { activeLocale: 'fr', selectedLocale: 'fr' },
-        observations: [buildObservationResults({ completedTime: '2026-02-10T00:00:00Z', state: 'Completed' })],
-      }
-    );
+    const { user } = renderList({
+      localization: { activeLocale: 'fr', selectedLocale: 'fr' },
+      observations: [buildObservationResults({ completedTime: '2026-02-10T00:00:00Z', state: 'Completed' })],
+    });
 
     const menu = await openRowMenu(user, /2026/);
 
@@ -434,7 +358,7 @@ describe('PlantMonitoringList', () => {
   });
 
   it('does not offer scheduling actions from the row menu', async () => {
-    const { user } = renderList({});
+    const { user } = renderList();
 
     const menu = await openRowMenu(user, PLANT_ROW);
 

@@ -15,7 +15,7 @@ rs.mock('src/hooks/useTrackEvent', () => ({ useTrackEvent: () => trackEvent }));
 
 const renderPanel = (viewMode: ViewMode = 'split') => {
   mockGet('/api/v1/users/me/preferences', {
-    preferences: { baselineSurveyObservations: true, scheduledBiomassMonitoringObservations: true },
+    preferences: {},
   });
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/tracking/observations/results', { observations: [] });
