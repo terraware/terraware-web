@@ -37,6 +37,19 @@ const useListObservationResults = ({
     }
   }, [depth, isAdHoc, limit, listObservationResults, organizationId, plantingSiteIdFilter, state]);
 
+  useEffect(() => {
+    if (
+      result.isFetching ||
+      !result.originalArgs ||
+      !result.data?.observations.some((observation) => observation.pending)
+    ) {
+      return;
+    }
+    const args = result.originalArgs;
+    const timer = setTimeout(() => void listObservationResults(args), 2000);
+    return () => clearTimeout(timer);
+  }, [listObservationResults, result.data, result.isFetching, result.originalArgs]);
+
   return result;
 };
 

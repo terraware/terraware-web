@@ -18,6 +18,15 @@ const useGetOneObservationResults = ({ observationId, depth }: UseGetOneObservat
     }
   }, [depth, getObservationResults, observationId]);
 
+  useEffect(() => {
+    if (result.isFetching || !result.originalArgs || !result.data?.observation.pending) {
+      return;
+    }
+    const args = result.originalArgs;
+    const timer = setTimeout(() => void getObservationResults(args), 2000);
+    return () => clearTimeout(timer);
+  }, [getObservationResults, result.data, result.isFetching, result.originalArgs]);
+
   return result;
 };
 
