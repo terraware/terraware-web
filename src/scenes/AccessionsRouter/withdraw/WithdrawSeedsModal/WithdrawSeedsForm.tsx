@@ -9,7 +9,7 @@ import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import Button from 'src/components/common/button/Button';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
-import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { AccessionWithdrawalSourcePage, MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
 import {
   CreateViabilityTestRequestPayload,
@@ -38,11 +38,19 @@ type WithdrawSeedsFormProps = {
   accessions: AccessionWithdrawInfo[];
   user: User;
   onWithdrawn?: () => void;
+  sourcePage?: AccessionWithdrawalSourcePage;
 };
 
 type FlowStep = 0 | 1 | 2;
 
-const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: WithdrawSeedsFormProps): JSX.Element => {
+const WithdrawSeedsForm = ({
+  open,
+  onClose,
+  accessions,
+  user,
+  onWithdrawn,
+  sourcePage,
+}: WithdrawSeedsFormProps): JSX.Element => {
   const theme = useTheme();
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
@@ -373,6 +381,7 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
         trackEvent(MIXPANEL_EVENTS.ACCESSION_WITHDRAWN, {
           purpose: draft.purpose,
           quantity: withdrawnSeeds,
+          ...(sourcePage ? { source_page: sourcePage } : {}),
         });
         markSubmitted();
         snackbar.toastSuccess(strings.ACCESSION_WITHDRAW_SUCCESS);
@@ -408,6 +417,7 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
     rowsToWithdraw,
     seedCountFor,
     snackbar,
+    sourcePage,
     strings,
     submitNursery,
     submitViabilityTest,

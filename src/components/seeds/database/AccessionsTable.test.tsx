@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Link, useParams } from 'react-router';
 
 import { getStrings } from '@terraware/web-components';
 import { act, screen, waitFor } from '@testing-library/react';
@@ -40,6 +41,73 @@ beforeEach(() => {
   mockGet('/api/v1/users/me', { user: buildUser() });
   mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views: [] });
+});
+
+it('keeps Used Up rows and species columns out of the species table by default', async () => {
+  const Results = () => {
+    const [includeUsedUp, setIncludeUsedUp] = useState(false);
+    return (
+      <AccessionsTable
+        searchResults={[buildRow(), buildRow({ id: '2', accessionNumber: 'ACC-002', state: 'Used Up' })]}
+        speciesView={{
+          accessionLink: (id) => `/accessions/${id}`,
+          includeUsedUp,
+          onIncludeUsedUpChange: setIncludeUsedUp,
+        }}
+      />
+    );
+  };
+  const { user } = renderWithProviders(<Results />, {
+    organization: { selectedOrganization: buildOrganization({ id: ORG_ID, role: 'Contributor' }) },
+  });
+
+  expect(screen.getByRole('link', { name: 'ACC-001' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('columnheader', { name: strings.SPECIES })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('checkbox', { name: strings.INCLUDE_USED_UP_ACCESSIONS }));
+
+  expect(screen.getByRole('link', { name: 'ACC-002' })).toBeVisible();
+});
+
+it('restores a species search without filtering the accessions of another species', async () => {
+  const Results = () => {
+    const { speciesId } = useParams();
+    return (
+      <>
+        <Link to='/accessions/species/10'>Species A</Link>
+        <Link to='/accessions/species/11'>Species B</Link>
+        <AccessionsTable
+          searchResults={
+            speciesId === '10'
+              ? [buildRow(), buildRow({ id: '2', accessionNumber: 'ACC-002' })]
+              : [buildRow({ id: '3', accessionNumber: 'ACC-003', species_id: 11 })]
+          }
+          speciesView={{
+            accessionLink: (id) => `/accessions/${id}`,
+            includeUsedUp: false,
+            onIncludeUsedUpChange: () => undefined,
+          }}
+        />
+      </>
+    );
+  };
+  const { user } = renderWithProviders(<Results />, {
+    organization: { selectedOrganization: buildOrganization({ id: ORG_ID, role: 'Contributor' }) },
+    path: '/accessions/species/:speciesId',
+    route: '/accessions/species/10',
+  });
+
+  await user.click(screen.getByRole('button', { name: getStrings().TABLE_TOGGLE_SEARCH }));
+  await user.type(screen.getByRole('textbox', { name: getStrings().SEARCH }), 'ACC-001');
+  expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('link', { name: 'Species B' }));
+  expect(await screen.findByRole('link', { name: 'ACC-003' })).toBeVisible();
+
+  await user.click(screen.getByRole('link', { name: 'Species A' }));
+  expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'ACC-002' })).not.toBeInTheDocument();
 });
 
 describe('AccessionsTable range filters restored from storage', () => {

@@ -2,6 +2,7 @@ import React, { type JSX, useEffect } from 'react';
 
 import { BusySpinner } from '@terraware/web-components';
 
+import { AccessionWithdrawalSourcePage } from 'src/mixpanelEvents';
 import { User } from 'src/types/User';
 import useSnackbar from 'src/utils/useSnackbar';
 
@@ -14,6 +15,7 @@ export type WithdrawSeedsModalProps = {
   accessionIds: number[];
   user: User;
   onWithdrawn?: () => void;
+  sourcePage?: AccessionWithdrawalSourcePage;
 };
 
 const WithdrawSeedsModal = ({
@@ -22,6 +24,7 @@ const WithdrawSeedsModal = ({
   accessionIds,
   user,
   onWithdrawn,
+  sourcePage,
 }: WithdrawSeedsModalProps): JSX.Element => {
   const { accessions, isError } = useAccessionsByIds(accessionIds);
   const snackbar = useSnackbar();
@@ -48,7 +51,14 @@ const WithdrawSeedsModal = ({
   }
 
   return (
-    <WithdrawSeedsForm open={open} onClose={onClose} accessions={accessions} user={user} onWithdrawn={onWithdrawn} />
+    <WithdrawSeedsForm
+      open={open}
+      onClose={onClose}
+      accessions={accessions}
+      user={user}
+      onWithdrawn={onWithdrawn}
+      sourcePage={sourcePage}
+    />
   );
 };
 
