@@ -81,6 +81,7 @@ ADD_ACTIVITY,Agregar actividad,0ed95a7d
 ADD_ACTIVITY_FOR_PROJECT,Agregar actividad para {0},86739f8b
 ADD_ADDRESS,Añadir dirección,8262aa95
 ADD_AN_ACCESSION,Añadir una accesión,e4b619b4
+ADD_ANOTHER_AUTHENTICATOR,Agregar otro autenticador,cbdca8f7
 ADD_BATCH,Añadir lote,0d9f7a4a
 ADD_DATE,Agregar fecha,5c2a04af
 ADD_DOCUMENT,Añadir documento,af87beed
@@ -250,6 +251,8 @@ ATTACHMENT_DESCRIPTION,Adjunte hasta {0} archivos. Cada archivo tiene un tamaño
 ATTACHMENT_LIMIT_REACHED,Se alcanzó el límite de archivos adjuntos,9f9323bc
 ATTACHMENT_LIMIT_REACHED_MESSAGE,Solo puede subir {0} archivos adjuntos.,cc438d34
 ATTACHMENTS,Archivos adjuntos,e7695404
+AUTHENTICATOR_APP_DESCRIPTION,Use un código de una aplicación de autenticación como segundo paso al iniciar sesión.,9546d3b7
+AUTHENTICATOR_X,Autenticador {0},a05e5e10
 AUTO_CALCULATED,Calculado automáticamente,31b73d89
 AUTO_CALCULATED_INDICATORS,Indicadores calculados automáticamente,3b7057e0
 AVAILABLE_TITLE,Disponible,b84c21ed
@@ -458,6 +461,7 @@ CONTINUE,Continuar,b019a26b
 CONTINUE_AND_RESET_STATUS,Continuar y restablecer estado,5f35516c
 CONTINUE_APPLICATION,Continuar solicitud,bd87b380
 CONTINUE_BOUNDARY_SETUP,Continuar con la configuración de límites,13d17477
+CONTINUE_IN_THIS_TAB,Continuar en esta pestaña,2421e980
 CONTINUE_SETUP,Continuar configuración,979483ea
 CONTINUE_TO_APPLICATION,Continuar a la Solicitud,bc4ca333
 CONTINUE_WITH_EXCLUSION_AREAS,Continuar con las áreas de exclusión,c263fd4c
@@ -933,6 +937,7 @@ G_GRAMS,g (gramos),cd0798a9
 GDRIVE,GDrive,05b07904
 GDRIVE_LINK,Enlace de GDrive,0ad2a483
 GENERAL,General,989aa26d
+GENERATE_NEW_CODES,Generar nuevos códigos,0577bfa4
 GENERIC_ERROR,Se ha producido un error,e1abd8bd
 GENUS,Género,893239a9
 GEOMETRY_CHANGED_WARNING_MESSAGE,La geometría de este sitio cambió el {0}. Los datos que se muestran aquí representan la información de la última observación del {1} y pueden ya no ser representativos del sitio de plantación.,28fe6009
@@ -1865,6 +1870,7 @@ PLOTS_PERMANENT,Parcelas fijas,d06e9f3a
 PLOTS_SIZE_NOTE,*Datos recopilados con parcelas de 25x25 m,1c6249f4
 PLOTS_TEMPORARY,Parcelas temporales,7d9bceab
 POM_M,MOP (m),279348dc
+POPUP_BLOCKED,Su navegador bloqueó la ventana emergente.,1e5e31ea
 POSITION,Posición,3eb30313
 POUNDS,Libras,d760b127
 PRECISION,Precisión,1196a341
@@ -2035,6 +2041,8 @@ RECORDED_SESSION,Sesión grabada,797dfcf5
 RECORDED_SESSIONS,Sesiones grabadas,60a9c3c7
 RECORDING_DATE_ERROR,Debe ser posterior a la fecha de inicio,3ca9e68a
 RECORDING_URL,URL de la grabación,0c9daf58
+RECOVERY_CODES,Códigos de recuperación,ab9ddffe
+RECOVERY_CODES_MISSING,Configure códigos de recuperación para poder iniciar sesión si pierde el acceso a su autenticador.,e1af81dc
 REF_ID,ID de referencia,89bd78ee
 REF_ID_TOOLTIP,Su propio número de referencia para este indicador. Este número se utiliza para ordenar los indicadores en el informe.,db5e4fc5
 REFERENCE,Referencia,0a82a6a5
@@ -2096,6 +2104,7 @@ REPLACE_PLOT_CONFIRM_TITLE,Confirmar reemplazo de parcela,89fad077
 REPLACE_PLOT_ONLY_PLOT_WARNING,"Esta es la única parcela en esta observación. Si no se encuentra una parcela de reemplazo, la observación será eliminada.",9d0e1dc9
 REPLACE_PLOT_UPCOMING_OBSERVATION_DELETED,La observación de {0} que comienza el {1} se eliminará porque no hay otras parcelas disponibles para ella.,037d3a75
 REPLACE_PLOT_UPCOMING_OBSERVATION_PLOTS_REASSIGNED,La observación de {0} que comienza el {1} recibirá nuevas ubicaciones de parcelas.,a9428a69
+REPLACE_RECOVERY_CODES_DESCRIPTION,"Puede usar un código de recuperación si pierde el acceso a su autenticador. Al guardar un nuevo conjunto, sus códigos actuales dejarán de ser válidos.",c0df2aa0
 REPORT,Informe,5de259d3
 REPORT_ANNUAL_DETAILS_TITLE,Información adicional del proyecto (Informe anual),50f5c50c
 REPORT_APPROVED,Informe aprobado,ca469436
@@ -2362,7 +2371,9 @@ SET_REMINDER,Establecer recordatorio,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Establezca objetivos por sustrato del sitio. Las especies y cantidades pueden actualizarse en cualquier momento y son visibles en la Planificación de Inventario.,7619cbee
 SET_T0_DATA_IN_THE,Ver {0},194994e4
 SET_THE_NUMBER_OF_PERMANENT_AND_TEMPORARY_PLOTS,establecer directamente la cantidad de parcelas permanentes y temporales.,b5b78cf0
+SET_UP_AUTHENTICATOR,Configurar autenticador,83f9dcd9
 SET_UP_NURSERY,Establecer vivero,25ab7370
+SET_UP_RECOVERY_CODES,Configurar códigos de recuperación,7993d30c
 SET_UP_SEED_BANK,Establecer banco de semillas,6f047a89
 SETTINGS,Ajustes,38560978
 SETTINGS_FOR,Configuración para {0},da07c7b6
@@ -2903,6 +2914,7 @@ TRUNCATED_TEXT_MORE_LINK,más,9c3efa68
 TRY_AGAIN,Intente otra vez,1e18e638
 TUTORIAL_PREFIX,Tutorial: {0},71025393
 TW_DATA,Datos de TW,ea2a4098
+TWO_FACTOR_AUTHENTICATION,Autenticación de dos factores,6f096080
 TYPE,Tipo,c1d026e9
 TYPE_OF_FOREST,Tipo de bosque,6fd02b1c
 TYPICAL_UNDER_ONE_TO_X_DAYS,típicamente <1–{0} días,acb54d6a
