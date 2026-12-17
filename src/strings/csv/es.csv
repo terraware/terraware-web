@@ -269,6 +269,7 @@ BACK_TO_CURRENT,Volver a Actual,ed5fad93
 BACK_TO_EDIT,Volver a editar,b3d8a9a6
 BACK_TO_TERRAWARE,Volver a Terraware,a22174ad
 BAG_ID,ID de Bolsa,1eaa1440
+BASED_ON_X_ACCESSIONS,Basado en {0} accesiones,cd563126
 BASED_ON_X_BATCH,Basado en {0} lote,919ed414
 BASED_ON_X_BATCHES,Basado en {0} lotes,8c41bee7
 BASED_ON_X_SEEDLING,Basado en {0} plántula,3bbdb932
@@ -1317,6 +1318,7 @@ MEASURED_VARIABILITY_CV,Variabilidad medida (CV),da8e1836
 MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Variabilidad medida: {0}% (probablemente {1}%–{2}%, de {3} parcelas)",60fba335
 MEASUREMENT_TIME,Tiempo de medición,002a568f
 MEDIA_MIX,Mezcla de vivero,699d2d86
+MEDIAN_TIME_IN_STATUS,Mediana del tiempo en el estado,96d10e34
 MEDIUM,Medio,3435a804
 MEETING_URL,URL de la reunión,933a0ae3
 METERS,metros,d9086b87
@@ -1597,6 +1599,7 @@ OK,Aceptar,6cdf9103
 ON_TRACK,Encaminado,e2f4a4aa
 ONBOARDING_ADMIN_TITLE,"Un momento, vamos a completar la configuración en primer lugar",34c89e4a
 ONBOARDING_NON_ADMINS_MESSAGE,"Antes de administrar el inventario de accesiones y plántulas, un administrador de su organización debe crear un banco de semillas y un vivero en Terraware. Comuníquese con un administrador para obtener ayuda.",1991e1c4
+ONE_DAY_MEDIAN,Mediana de 1 día,d23338da
 ONE_ON_ONE_SESSION,Sesión individual,30dd4c46
 ONE_ON_ONE_SESSIONS,Sesiones individuales,6b99a693
 ONE_OR_MORE_ANSWERS_NEEDED_UPDATES,Una o más respuestas necesitan actualizaciones. Revise los comentarios para cada respuesta a continuación.,13444528
@@ -2570,6 +2573,14 @@ SPECIES_TIME_IN_STAGE_RANGE_PENDING,Un rango típico aparece cuando hay disponib
 SPECIES_TIME_IN_STAGE_TITLE,Días promedio por etapa de crecimiento para esta especie,b13fd122
 SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP,Cada valor promedia las plántulas que terminaron la etapa en todos los lotes de esta especie. Las plántulas que aún están en una etapa y las etapas editadas manualmente no se incluyen.,d2df9dc4
 SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP_RANGE,El rango típico muestra cuánto tiempo tomó a la mitad de los lotes. Los lotes con muy pocas plántulas no se incluyen en el rango.,f57f1e23
+SPECIES_TIME_IN_STATUS_MIN_ACCESSIONS,Se necesitan al menos 3 accesiones para mostrar una mediana.,fb25032f
+SPECIES_TIME_IN_STATUS_NO_ACCESSIONS,Ninguna accesión ha pasado de este estado.,737e8079
+SPECIES_TIME_IN_STATUS_ONLY_ONE_ACCESSION,Solo 1 accesión ha pasado de este estado.,1e516a90
+SPECIES_TIME_IN_STATUS_ONLY_X_ACCESSIONS,Solo {0} accesiones han pasado de este estado.,d7117d9e
+SPECIES_TIME_IN_STATUS_RANGE_PENDING,El rango típico aparece cuando hay 5 accesiones disponibles.,b4431988
+SPECIES_TIME_IN_STATUS_STORAGE_TOOLTIP,"En almacenamiento solo cuenta las accesiones que han salido de ese estado, en su mayoría porque se han agotado.",8189741a
+SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP,Cada valor es la mediana del tiempo de las accesiones de esta especie que han pasado de ese estado. No se incluyen las accesiones que aún están en ese estado ni los estados cuya fecha de inicio se desconoce.,2d4f7da0
+SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP_RANGE,El rango típico muestra cuánto tiempo tardó la mitad central de las accesiones.,a0ab776d
 SPECIES_TO_PLANT,Especies a plantar,ad7f9878
 SPECIES_TOOLTIP,Especies cuyas densidades de plantas se utilizarán para calcular las tasas de supervivencia por parcela y por especie.,6e5f03ec
 SPECIES_USAGE,Uso de la especie,0669cb85
@@ -3179,6 +3190,7 @@ X_CUMULATIVE_TARGET,Meta acumulada {0},25c175af
 X_CURRENT,{0} (actual),661d4a95
 X_DAY,{0} día,f85a4e0a
 X_DAYS,{0} días,bec81ab4
+X_DAYS_MEDIAN,Mediana de {0} días,030cd0d3
 X_HA,{0} hectáreas,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha en la Superficie total de plantación,586af003
 X_HECTARES,{0} hectáreas,6f24cf52

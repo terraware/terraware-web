@@ -268,6 +268,7 @@ BACK_TO_CURRENT,Retour à l’actuel,ed5fad93
 BACK_TO_EDIT,Retour à la modification,b3d8a9a6
 BACK_TO_TERRAWARE,Retour à Terraware,a22174ad
 BAG_ID,Identifiant du sac,1eaa1440
+BASED_ON_X_ACCESSIONS,Basé sur {0} accessions,cd563126
 BASED_ON_X_BATCH,Basé sur {0} lot,919ed414
 BASED_ON_X_BATCHES,Basé sur {0} lots,8c41bee7
 BASED_ON_X_SEEDLING,Basé sur {0} plantule,3bbdb932
@@ -1316,6 +1317,7 @@ MEASURED_VARIABILITY_CV,Variabilité mesurée (CV),da8e1836
 MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Variabilité mesurée : {0} % (probablement entre {1} % et {2} %, à partir de {3} parcelles)",60fba335
 MEASUREMENT_TIME,Heure de mesure,002a568f
 MEDIA_MIX,Mix média,699d2d86
+MEDIAN_TIME_IN_STATUS,Durée médiane par statut,96d10e34
 MEDIUM,Moyen,3435a804
 MEETING_URL,URL de la réunion,933a0ae3
 METERS,mètres,d9086b87
@@ -1596,6 +1598,7 @@ OK,Ok,6cdf9103
 ON_TRACK,Sur la bonne voie,e2f4a4aa
 ONBOARDING_ADMIN_TITLE,"Un instant, finalisons d'abord la configuration",34c89e4a
 ONBOARDING_NON_ADMINS_MESSAGE,"Avant de pouvoir gérer les accessions et l'inventaire des semis, un administrateur de votre organisation devra mettre en place une banque de semences et une pépinière dans Terraware. Veuillez contacter un administrateur pour obtenir de l'aide.",1991e1c4
+ONE_DAY_MEDIAN,Médiane de 1 jour,d23338da
 ONE_ON_ONE_SESSION,Session 1:1,30dd4c46
 ONE_ON_ONE_SESSIONS,Sessions en tête-à-tête,6b99a693
 ONE_OR_MORE_ANSWERS_NEEDED_UPDATES,Une ou plusieurs réponses nécessitent des mises à jour. Consultez-les ci-dessous pour voir les commentaires de chaque réponse.,13444528
@@ -2569,6 +2572,14 @@ SPECIES_TIME_IN_STAGE_RANGE_PENDING,Une plage typique apparaît lorsque 5 lots a
 SPECIES_TIME_IN_STAGE_TITLE,Nombre moyen de jours par étape de croissance pour cette espèce,b13fd122
 SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP,"Chaque valeur correspond à la moyenne des semis ayant terminé l’étape, tous lots confondus pour cette espèce. Les semis encore dans une étape, ainsi que les étapes modifiées manuellement, ne sont pas inclus.",d2df9dc4
 SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP_RANGE,La plage typique indique la durée prise par la moitié centrale des lots. Les lots avec très peu de semis ne sont pas inclus dans la plage.,f57f1e23
+SPECIES_TIME_IN_STATUS_MIN_ACCESSIONS,Au moins 3 accessions sont nécessaires pour afficher une médiane.,fb25032f
+SPECIES_TIME_IN_STATUS_NO_ACCESSIONS,Aucune accession n’a dépassé ce statut.,737e8079
+SPECIES_TIME_IN_STATUS_ONLY_ONE_ACCESSION,Une seule accession a dépassé ce statut.,1e516a90
+SPECIES_TIME_IN_STATUS_ONLY_X_ACCESSIONS,Seulement {0} accessions ont dépassé ce statut.,d7117d9e
+SPECIES_TIME_IN_STATUS_RANGE_PENDING,Une plage typique s’affiche dès que 5 accessions sont disponibles.,b4431988
+SPECIES_TIME_IN_STATUS_STORAGE_TOOLTIP,"Pour le statut « En stockage », seules les accessions qui ont quitté ce statut sont prises en compte (principalement celles dont les semences ont été entièrement utilisées).",8189741a
+SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP,Chaque valeur correspond à la durée médiane des accessions de cette espèce qui ont dépassé le statut concerné. Les accessions qui ont encore ce statut et celles dont la date de début de ce statut est inconnue ne sont pas prises en compte.,2d4f7da0
+SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP_RANGE,La plage typique indique les durées observées pour la moitié centrale des accessions.,a0ab776d
 SPECIES_TO_PLANT,Espèces à planter,ad7f9878
 SPECIES_TOOLTIP,Espèces dont les densités de plantation seront utilisées pour calculer les taux de survie des parcelles et des espèces.,6e5f03ec
 SPECIES_USAGE,Utilisation des espèces,0669cb85
@@ -3178,6 +3189,7 @@ X_CUMULATIVE_TARGET,Objectif cumulatif {0},25c175af
 X_CURRENT,{0} (actuel),661d4a95
 X_DAY,{0} jour,f85a4e0a
 X_DAYS,{0} jours,bec81ab4
+X_DAYS_MEDIAN,Médiane de {0} jours,030cd0d3
 X_HA,{0} ha,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha dans la superficie totale de plantation,586af003
 X_HECTARES,{0} hectares,6f24cf52

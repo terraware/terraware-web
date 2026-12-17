@@ -8,9 +8,11 @@ import AccessionsTable from 'src/components/seeds/database/AccessionsTable';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useProjects } from 'src/hooks/useProjects';
 import { useLocalization } from 'src/providers/hooks';
+import { useGetSeedBankSpeciesSummaryQuery } from 'src/queries/generated/seedBankSummary';
 import { accessionState } from 'src/types/Accession';
 
 import SpeciesAccessionSummary from './SpeciesAccessionSummary';
+import SpeciesTimeInStatus from './SpeciesTimeInStatus';
 import { ACCESSIONS_BY_SPECIES_PATH, INCLUDE_USED_UP_PARAM, speciesAccessionPath } from './speciesAccessionPaths';
 import { useSpeciesAccessions } from './useSpeciesAccessions';
 
@@ -19,6 +21,10 @@ const SpeciesAccessionsView = (): JSX.Element => {
   const { strings } = useLocalization();
   const { findSpeciesById, isInitialLoading } = useOrganizationSpecies();
   const species = findSpeciesById(Number(speciesId));
+  const { currentData: speciesSummaryResponse } = useGetSeedBankSpeciesSummaryQuery(species?.id ?? 0, {
+    skip: !species?.id,
+  });
+  const summary = speciesSummaryResponse?.summary;
   const { accessions, isFetching, refetch } = useSpeciesAccessions(species?.id);
   const { availableProjects } = useProjects();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -60,6 +66,11 @@ const SpeciesAccessionsView = (): JSX.Element => {
       titleContainerStyle={{ paddingX: 3 }}
       titleStyle={{ fontSize: '20px', fontStyle: 'italic', marginTop: 3, paddingLeft: 0 }}
     >
+      {summary?.timeInState && (
+        <Box marginBottom={3}>
+          <SpeciesTimeInStatus timeInState={summary.timeInState} />
+        </Box>
+      )}
       {accessions && (
         <Box marginBottom={3}>
           <SpeciesAccessionSummary accessions={accessions} />
