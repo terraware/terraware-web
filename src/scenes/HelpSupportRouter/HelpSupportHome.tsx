@@ -3,10 +3,9 @@ import React, { type JSX, useMemo } from 'react';
 import { Box, Grid, Typography, useTheme } from '@mui/material';
 import { Button } from '@terraware/web-components';
 
-import PageSnackbar from 'src/components/PageSnackbar';
+import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import TextWithLink from 'src/components/common/TextWithLink';
-import TfMain from 'src/components/common/TfMain';
 import Icon from 'src/components/common/icon/Icon';
 import { IconName } from 'src/components/common/icon/icons';
 import { useDocLinks } from 'src/docLinks';
@@ -62,18 +61,7 @@ export default function HelpSupportHome(): JSX.Element {
   const listItemContent = useMemo(() => [knowledgeBaseItem, ...jiraListItems], [jiraListItems, knowledgeBaseItem]);
 
   return (
-    <TfMain>
-      <h1
-        style={{
-          fontSize: '24px',
-          fontWeight: 600,
-          lineHeight: '32px',
-          margin: '0 0 12px 16px',
-        }}
-      >
-        {strings.HELP_SUPPORT}
-      </h1>
-      <PageSnackbar />
+    <Page title={strings.HELP_SUPPORT} titleComponent='h1' contentStyle={{ display: 'block' }}>
       <Card flushMobile>
         <Grid
           container
@@ -158,6 +146,6 @@ export default function HelpSupportHome(): JSX.Element {
           })}
         </Grid>
       </Card>
-    </TfMain>
+    </Page>
   );
 }
