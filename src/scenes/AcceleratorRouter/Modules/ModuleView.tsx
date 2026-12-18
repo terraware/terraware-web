@@ -1,12 +1,10 @@
-import { type JSX, useRef } from 'react';
+import { type JSX } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, Grid, Typography, useTheme } from '@mui/material';
+import { Box } from '@mui/material';
 import { Tabs } from '@terraware/web-components';
 
-import BackToLink from 'src/components/common/BackToLink';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
-import TfMain from 'src/components/common/TfMain';
+import Page from 'src/components/Page';
 import { APP_PATHS } from 'src/constants';
 import useGetModule from 'src/hooks/useGetModule';
 import strings from 'src/strings';
@@ -17,10 +15,8 @@ import Events from './Events';
 import ModuleDetails from './ModuleDetails';
 
 export default function ModuleView(): JSX.Element {
-  const contentRef = useRef(null);
   const { moduleId } = useParams<{ moduleId: string }>();
   const { module, events } = useGetModule(Number(moduleId));
-  const theme = useTheme();
 
   const tabs = moduleId
     ? [
@@ -49,28 +45,12 @@ export default function ModuleView(): JSX.Element {
   });
 
   return (
-    <TfMain>
-      <PageHeaderWrapper nextElement={contentRef.current}>
-        <Box sx={{ paddingBottom: theme.spacing(4), paddingLeft: theme.spacing(3) }}>
-          <Grid container>
-            <Grid size={12}>
-              <BackToLink
-                id='back'
-                to={APP_PATHS.ACCELERATOR_MODULES}
-                name={strings.MODULES}
-                style={{ marginBottom: theme.spacing(3) }}
-              />
-            </Grid>
-            <Grid size={12}>
-              <Typography fontSize='24px' fontWeight={600}>
-                {module?.name}
-              </Typography>
-            </Grid>
-          </Grid>
-        </Box>
-      </PageHeaderWrapper>
+    <Page
+      crumbs={[{ name: strings.MODULES, to: APP_PATHS.ACCELERATOR_MODULES }]}
+      title={module?.name}
+      contentStyle={{ display: 'contents' }}
+    >
       <Box
-        ref={contentRef}
         display='flex'
         flexDirection='column'
         flexGrow={1}
@@ -95,6 +75,6 @@ export default function ModuleView(): JSX.Element {
       >
         {moduleId && <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />}
       </Box>
-    </TfMain>
+    </Page>
   );
 }
