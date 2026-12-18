@@ -12,6 +12,8 @@ import globals from 'globals';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import noUnescapedEntities from './eslint-rules/no-unescaped-entities.mjs';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const compat = new FlatCompat({
@@ -47,6 +49,7 @@ export default fixupConfigRules([
     plugins: {
       '@eslint-react': eslintReact,
       jsdoc,
+      local: { rules: { 'no-unescaped-entities': noUnescapedEntities } },
       n: nodePlugin,
       reactHooks,
       'prefer-arrow': preferArrow,
@@ -356,6 +359,7 @@ export default fixupConfigRules([
       '@eslint-react/no-missing-context-display-name': 'error',
       '@eslint-react/no-missing-key': 'error',
       '@stylistic/jsx-self-closing-comp': 'error',
+      'local/no-unescaped-entities': 'error',
 
       // react-hooks
       'react-hooks/exhaustive-deps': 'error',
