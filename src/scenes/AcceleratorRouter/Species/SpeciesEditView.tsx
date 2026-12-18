@@ -4,9 +4,8 @@ import { Box, Grid, Typography, useTheme } from '@mui/material';
 import { BusySpinner, Dropdown, Message } from '@terraware/web-components';
 import TextField from '@terraware/web-components/components/Textfield/Textfield';
 
-import PageSnackbar from 'src/components/PageSnackbar';
+import Page from 'src/components/Page';
 import PageForm from 'src/components/common/PageForm';
-import TfMain from 'src/components/common/TfMain';
 import useNavigateTo from 'src/hooks/useNavigateTo';
 import { useAcceleratorProjectSpeciesData } from 'src/providers/AcceleratorProject/AcceleratorProjectSpeciesContext';
 import { useDeliverableData } from 'src/providers/Deliverable/DeliverableContext';
@@ -69,7 +68,24 @@ export default function SpeciesEditView(): JSX.Element {
   }, [currentAcceleratorProjectSpecies, acceleratorProjectSpeciesRecord, speciesRecord, update]);
 
   return (
-    <TfMain>
+    <Page
+      title={
+        speciesRecord && acceleratorProjectSpeciesRecord ? (
+          <>
+            <Typography fontSize='14px' lineHeight='20px' fontWeight={400} color={theme.palette.TwClrTxt}>
+              {strings.formatString(strings.DELIVERABLE_PROJECT, currentDeliverable?.projectName ?? '')}
+            </Typography>
+            <Typography fontSize='24px' fontWeight={600}>
+              {speciesRecord.scientificName}
+            </Typography>
+          </>
+        ) : undefined
+      }
+      leftComponentGridSize={0}
+      rightComponentGridSize={0}
+      titleContainerStyle={{ paddingX: 3 }}
+      contentStyle={{ display: 'contents' }}
+    >
       {(isBusy || !speciesRecord || !acceleratorProjectSpeciesRecord) && <BusySpinner withSkrim={true} />}
       {speciesRecord && acceleratorProjectSpeciesRecord && (
         <PageForm
@@ -78,15 +94,6 @@ export default function SpeciesEditView(): JSX.Element {
           onCancel={() => goToAcceleratorProjectSpecies(deliverableId, projectId, acceleratorProjectSpeciesId)}
           onSave={saveSpecies}
         >
-          <Box marginBottom={theme.spacing(4)} paddingLeft={theme.spacing(3)}>
-            <Typography fontSize='14px' lineHeight='20px' fontWeight={400} color={theme.palette.TwClrTxt}>
-              {strings.formatString(strings.DELIVERABLE_PROJECT, currentDeliverable?.projectName ?? '')}
-            </Typography>
-            <Typography fontSize='24px' fontWeight={600}>
-              {speciesRecord.scientificName}
-            </Typography>
-            <PageSnackbar />
-          </Box>
           <Box marginBottom={4}>
             <Message
               title={strings.formatString(
@@ -154,6 +161,6 @@ export default function SpeciesEditView(): JSX.Element {
           </Box>
         </PageForm>
       )}
-    </TfMain>
+    </Page>
   );
 }
