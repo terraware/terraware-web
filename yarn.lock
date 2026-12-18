@@ -3493,37 +3493,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mui/lab@npm:^7.0.1-beta.25":
-  version: 7.0.1-beta.25
-  resolution: "@mui/lab@npm:7.0.1-beta.25"
-  dependencies:
-    "@babel/runtime": "npm:^7.28.6"
-    "@mui/system": "npm:^7.3.11"
-    "@mui/types": "npm:^7.4.12"
-    "@mui/utils": "npm:^7.3.11"
-    clsx: "npm:^2.1.1"
-    prop-types: "npm:^15.8.1"
-  peerDependencies:
-    "@emotion/react": ^11.5.0
-    "@emotion/styled": ^11.3.0
-    "@mui/material": ^7.3.11
-    "@mui/material-pigment-css": ^7.3.11
-    "@types/react": ^17.0.0 || ^18.0.0 || ^19.0.0
-    react: ^17.0.0 || ^18.0.0 || ^19.0.0
-    react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-  peerDependenciesMeta:
-    "@emotion/react":
-      optional: true
-    "@emotion/styled":
-      optional: true
-    "@mui/material-pigment-css":
-      optional: true
-    "@types/react":
-      optional: true
-  checksum: 10c0/5e72d656c044ec153bf6b09ce20a5707bc0328850482fc2e1e35c00d959452e14de6f2a02a2d53842ec5a3893abfbc1c89fae7fc7b9b949cd6db500f127ac680
-  languageName: node
-  linkType: hard
-
 "@mui/material@npm:^7.3.11":
   version: 7.3.11
   resolution: "@mui/material@npm:7.3.11"
@@ -5536,14 +5505,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@terraware/web-components@npm:5.5.8":
-  version: 5.5.8
-  resolution: "@terraware/web-components@npm:5.5.8"
+"@terraware/web-components@npm:5.5.13":
+  version: 5.5.13
+  resolution: "@terraware/web-components@npm:5.5.13"
   dependencies:
     "@dnd-kit/core": "npm:^6.0.7"
     "@dnd-kit/sortable": "npm:^10.0.0"
     "@dnd-kit/utilities": "npm:^3.2.2"
-    "@mui/lab": "npm:^7.0.1-beta.25"
     "@playcanvas/react": "npm:0.11.7"
     "@tanstack/match-sorter-utils": "npm:^9.2.6"
     "@tanstack/react-table": "npm:^9.3.1"
@@ -5556,7 +5524,7 @@ __metadata:
     lodash: "npm:^4.17.21"
     luxon: "npm:^3.3.0"
     marked: "npm:^18.4.1"
-    playcanvas: "npm:2.24.3"
+    playcanvas: "npm:2.24.4"
     prettier: "npm:^3.10.3"
     react-intersection-observer: "npm:^11.0.0"
     react-responsive: "npm:^10.0.0"
@@ -5574,14 +5542,14 @@ __metadata:
     "@mui/x-date-pickers": ^8.29.5
     "@playcanvas/react": 0.11.7
     mapbox-gl: ^3.13.0
-    playcanvas: 2.24.3
+    playcanvas: 2.24.4
     react: ^19.0.0
     react-dom: ^19.0.0
     react-map-gl: ^8.0.4
   dependenciesMeta:
     swc-plugin-coverage-instrument:
       unplugged: true
-  checksum: 10c0/fc2faf2c9759e7190e72f09a002a88723e3688f7ef4fce1b737ebd0af9d225b3f6f748a4a88cb008899e86b6df7f34afd7b0f8bfb447df73aa6101282e8192da
+  checksum: 10c0/ca45442a01626dd92157d9b9fbd5ebb0cedac736a8cfed03cb3ebe6797c9f01a1656ce6fa9e6148c04b0075770b66cb599f4b4d71ed2f2be8ad25783bf5be2a6
   languageName: node
   linkType: hard
 
@@ -13371,13 +13339,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playcanvas@npm:2.24.3":
-  version: 2.24.3
-  resolution: "playcanvas@npm:2.24.3"
+"playcanvas@npm:2.24.4":
+  version: 2.24.4
+  resolution: "playcanvas@npm:2.24.4"
   dependencies:
     "@types/webxr": "npm:^0.5.24"
     "@webgpu/types": "npm:^0.1.70"
-  checksum: 10c0/c55cb4b05dc033f825e2cc0380ca31a12b5b3ea309d60369171eb63c49676ef0060b31e776f5b20e61ddd423ad45cfb3f3538d708aba4d721c3ab185bcdaf825
+  checksum: 10c0/18f6da9555dd3d3232d1b975645d21415551079ea7de933d264eb709f6ab19ae156f54c434d5285f22c0b89bed5d31992b9b04428358f0bf561e87936b626dc3
   languageName: node
   linkType: hard
 
@@ -15604,7 +15572,7 @@ __metadata:
     "@storybook/react": "npm:^11.0.5"
     "@stylistic/eslint-plugin-js": "npm:^4.4.1"
     "@tanstack/match-sorter-utils": "npm:^9.2.6"
-    "@terraware/web-components": "npm:5.5.8"
+    "@terraware/web-components": "npm:5.5.13"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
@@ -15675,7 +15643,7 @@ __metadata:
     mapbox-gl: "npm:^3.37.0"
     msw: "npm:^3.0.10"
     msw-storybook-addon: "npm:^3.0.3"
-    playcanvas: "npm:2.24.3"
+    playcanvas: "npm:2.24.4"
     playwright: "npm:^1.66.0"
     playwright-core: "npm:^1.66.0"
     prettier: "npm:^3.10.3"
