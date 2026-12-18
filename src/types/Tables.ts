@@ -13,6 +13,7 @@ export type TableDefinition = {
 export const TABLES = {
   accessions: { storageKey: 'accessions-database-table', stableId: 'accessions' },
   accessionsBySpecies: { storageKey: 'accessions-database-species-table-v4', stableId: 'accessions-by-species' },
+  accessionsForSpecies: { storageKey: 'accessions-for-species-table', stableId: 'accessions-for-species' },
   adHocObservations: { storageKey: 'observations-ad-hoc-table', stableId: 'ad-hoc-observations' },
   assignedObservations: { storageKey: 'observations-assigned-table', stableId: 'assigned-observations' },
   biomassObservationMonitoringPlots: {

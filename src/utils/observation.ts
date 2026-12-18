@@ -107,6 +107,11 @@ export const getBiomassObservationUnrecognizedSpecies = (results: ObservationRes
 export const isMonitoringPlotObserved = (plot: ObservationMonitoringPlotResultsPayload | undefined): boolean =>
   plot?.completedTime !== undefined && plot.status === 'Completed';
 
+export const getBiomassStratumPlotsObserved = (stratum: ObservationStratumResultsPayload): number | undefined => {
+  const plots = stratum.substrata.flatMap((substratum) => substratum.monitoringPlots);
+  return plots.length ? plots.filter(isMonitoringPlotObserved).length : stratum.biomassStats?.numPlotsObserved;
+};
+
 export const getObservationSpeciesLivePlantsCount = (
   species: ObservationSpeciesResults[] | ObservationSpeciesResultsPayload[] | undefined
 ): number | undefined => {
@@ -135,16 +140,14 @@ export const hasObservationData = (results: ObservationResultsPayload | undefine
     ));
 
 export const hasPendingResults = (results: ObservationResultsPayload | undefined): boolean =>
-  !!results &&
-  (results.pending ||
-    results.strata.some(
+  !!(
+    results?.pending ||
+    results?.adHocPlot?.pending ||
+    results?.strata?.some(
       (stratum) =>
         stratum.pending ||
         stratum.substrata.some(
           (substratum) => substratum.pending || substratum.monitoringPlots.some((plot) => plot.pending)
         )
-    ));
-
-/** A stem of a multi-stem tree. Older servers call this growth form "Trunk" rather than "Stem". */
-export const isStemGrowthForm = (treeGrowthForm: string): boolean =>
-  treeGrowthForm === 'Stem' || treeGrowthForm === 'Trunk';
+    )
+  );

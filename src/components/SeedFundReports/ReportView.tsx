@@ -1,14 +1,13 @@
 import React, { type JSX, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { Button } from '@terraware/web-components';
 
+import Page from 'src/components/Page';
 import ConcurrentEditorWarningDialog from 'src/components/SeedFundReports/ConcurrentEditorWarningDialog';
 import ReportFormAnnual from 'src/components/SeedFundReports/ReportFormAnnual';
 import useReportFiles from 'src/components/SeedFundReports/useReportFiles';
-import BackToLink from 'src/components/common/BackToLink';
-import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS } from 'src/constants';
 import useSeedFundReport from 'src/hooks/useSeedFundReport';
 import useSeedFundReportActions from 'src/hooks/useSeedFundReportActions';
@@ -85,54 +84,44 @@ export default function ReportView(): JSX.Element {
   };
 
   return (
-    <TfMain>
+    <Page
+      crumbs={[{ name: strings.REPORTS, to: APP_PATHS.SEED_FUND_REPORTS }]}
+      title={reportName}
+      contentStyle={{ display: 'contents' }}
+      rightComponent={
+        <Box
+          display='flex'
+          justifyContent='flex-end'
+          gap={isMobile ? 0 : theme.spacing(1)}
+          flexDirection={isMobile ? 'column' : 'row'}
+          marginTop={isMobile ? theme.spacing(1) : theme.spacing(0)}
+        >
+          {report?.isAnnual &&
+            (showAnnual ? (
+              <Button
+                label={strings.REPORT_VIEW_QUARTERLY}
+                type='productive'
+                priority='secondary'
+                onClick={() => switchPages('quarterly')}
+              />
+            ) : (
+              <Button
+                label={strings.REPORT_VIEW_ANNUAL}
+                type='productive'
+                priority='secondary'
+                onClick={() => switchPages('annual')}
+              />
+            ))}
+          {report?.status !== 'Submitted' && <Button label={strings.REPORT_EDIT} icon='iconEdit' onClick={startEdit} />}
+        </Box>
+      }
+    >
       <ConcurrentEditorWarningDialog
         open={confirmEditDialogOpen}
         lockedBy={report?.lockedByName ?? ''}
         onClose={() => setConfirmEditDialogOpen(false)}
         onConfirm={() => void confirmEdit()}
       />
-      <Box display='flex' flexDirection='column'>
-        <Box paddingLeft={theme.spacing(3)}>
-          <BackToLink id='backToReports' name={strings.REPORTS} to={APP_PATHS.SEED_FUND_REPORTS} />
-        </Box>
-        <Box
-          display='flex'
-          flexDirection={isMobile ? 'column' : 'row'}
-          justifyContent='space-between'
-          padding={theme.spacing(4, 3)}
-        >
-          <Typography fontSize='24px' fontWeight={600}>
-            {reportName}
-          </Typography>
-          <Box
-            display='flex'
-            gap={isMobile ? 0 : theme.spacing(1)}
-            flexDirection={isMobile ? 'column' : 'row'}
-            marginTop={isMobile ? theme.spacing(1) : theme.spacing(0)}
-          >
-            {report?.isAnnual &&
-              (showAnnual ? (
-                <Button
-                  label={strings.REPORT_VIEW_QUARTERLY}
-                  type='productive'
-                  priority='secondary'
-                  onClick={() => switchPages('quarterly')}
-                />
-              ) : (
-                <Button
-                  label={strings.REPORT_VIEW_ANNUAL}
-                  type='productive'
-                  priority='secondary'
-                  onClick={() => switchPages('annual')}
-                />
-              ))}
-            {report?.status !== 'Submitted' && (
-              <Button label={strings.REPORT_EDIT} icon='iconEdit' onClick={startEdit} />
-            )}
-          </Box>
-        </Box>
-      </Box>
       {report &&
         (showAnnual ? (
           <ReportFormAnnual editable={false} report={report} initialReportFiles={initialReportFiles ?? []} />
@@ -168,6 +157,6 @@ export default function ReportView(): JSX.Element {
             />
           ))}
       </Box>
-    </TfMain>
+    </Page>
   );
 }

@@ -59,6 +59,6 @@ it('creates an organization with the selected country, time zone and type', asyn
     timeZone: 'Africa/Nairobi',
     organizationType: 'NGO',
   });
-  expect(onSuccess).toHaveBeenCalledWith(organization);
+  await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(organization));
   expect(onCancel).toHaveBeenCalledTimes(1);
 });

@@ -184,7 +184,7 @@ describe('PlantingSiteDraftView', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.CONTINUE_WITH_STRATUM_BOUNDARIES }));
 
-    expect(screen.getByTestId('location').textContent).toBe(EDIT_ROUTE);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(EDIT_ROUTE));
   });
 
   it('asks for confirmation before deleting the draft', async () => {

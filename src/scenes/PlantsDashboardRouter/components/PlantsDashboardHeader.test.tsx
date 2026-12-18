@@ -5,6 +5,7 @@ import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
+import { api } from 'src/queries/generated/plantingSites';
 import PlantsDashboardHeader from 'src/scenes/PlantsDashboardRouter/components/PlantsDashboardHeader';
 import { buildOrganization, buildPlantingSite, mockGet, renderWithProviders, server } from 'src/test-utils';
 
@@ -52,13 +53,17 @@ describe('PlantsDashboardHeader', () => {
     const siteListRequests = mockHeaderRequests();
     const onSelectPlantingSite = rstest.fn();
 
-    const { rerender } = renderWithProviders(
+    const { rerender, store } = renderWithProviders(
       <Header isRestoringPlantingSite onSelectPlantingSite={onSelectPlantingSite} />,
       { organization: { selectedOrganization: buildOrganization({ id: ORGANIZATION_ID }) } }
     );
 
     await waitFor(() => expect(siteListRequests).toHaveLength(1));
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    const selectSites = api.endpoints.listPlantingSites.select({
+      organizationId: ORGANIZATION_ID,
+      includeZones: false,
+    });
+    await waitFor(() => expect(selectSites(store.getState()).isSuccess).toBe(true));
 
     expect(onSelectPlantingSite).not.toHaveBeenCalled();
 

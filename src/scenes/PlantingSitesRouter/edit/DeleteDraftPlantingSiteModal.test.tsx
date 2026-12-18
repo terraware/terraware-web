@@ -64,7 +64,7 @@ describe('DeleteDraftPlantingSiteModal', () => {
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].url).toContain(`/draftSites/${DRAFT_ID}`);
     expect(await screen.findByText(strings.PLANTING_SITE_DELETED)).toBeInTheDocument();
-    expect(screen.getByTestId('location').textContent).toBe('/planting-sites');
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/planting-sites'));
   });
 
   it('keeps the user on the draft and reports the failure when the delete fails', async () => {

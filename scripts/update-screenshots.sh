@@ -4,9 +4,9 @@ set -euo pipefail
 PLAYWRIGHT_VERSION=$(yarn node -p "require('@playwright/test/package.json').version")
 
 # Plug'n'Play refers to packages by absolute path, so mount the checkout and Yarn's cache at the
-# same paths inside the container and run commands through the project's Yarn release.
+# same paths inside the container and load the project's PnP hooks.
 YARN_CACHE=$(yarn config get cacheFolder)
-YARN_PATH=$(yarn config get yarnPath)
+PLAYWRIGHT_CLI=$(yarn node -p "require.resolve('@playwright/test/cli')")
 
 echo "Using Playwright v${PLAYWRIGHT_VERSION}"
 
@@ -17,4 +17,5 @@ docker run --rm --ipc=host --platform linux/amd64 \
   -e TIMEOUT=60000 \
   -e WORKERS=1 \
   "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-jammy" \
-  node "$YARN_PATH" playwright test playwright/e2e/suites/screenshots --project=prod --update-snapshots
+  node --require ./.pnp.cjs --experimental-loader ./.pnp.loader.mjs \
+  "$PLAYWRIGHT_CLI" test playwright/e2e/suites/screenshots --project=prod --update-snapshots

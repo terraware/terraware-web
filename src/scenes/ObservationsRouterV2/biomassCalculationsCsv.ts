@@ -4,7 +4,7 @@ import { ObservationResultsPayload } from 'src/queries/generated/observations';
 import defaultStrings from 'src/strings';
 import { getPlotStatus } from 'src/types/Observations';
 import { escapeCsvFormula, makeCsv } from 'src/utils/csv';
-import { getBiomassPlotTotals, getBiomassStratumTotals } from 'src/utils/observation';
+import { getBiomassPlotTotals, getBiomassStratumPlotsObserved, getBiomassStratumTotals } from 'src/utils/observation';
 
 import { BiomassStatsFields, getBiomassStatsCsvHeaders } from './biomassStatsColumns';
 
@@ -21,6 +21,7 @@ export const getStratumCalculationsRows = (results: ObservationResultsPayload): 
     const totals = getBiomassStratumTotals(stratum);
     return {
       ...stratum.biomassStats,
+      numPlotsObserved: getBiomassStratumPlotsObserved(stratum),
       stratumName: stratum.name,
       totalLive: totals.totalLive,
       totalPlants: totals.totalPlants,

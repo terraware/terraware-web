@@ -27,7 +27,11 @@ import {
 } from 'src/scenes/ObservationsRouterV2/observationCalculationsAnalytics';
 import useObservationExports from 'src/scenes/ObservationsRouterV2/useObservationExports';
 import { TABLES } from 'src/types/Tables';
-import { getBiomassStratumTotals, getObservationSpeciesLivePlantsCount } from 'src/utils/observation';
+import {
+  getBiomassStratumPlotsObserved,
+  getBiomassStratumTotals,
+  getObservationSpeciesLivePlantsCount,
+} from 'src/utils/observation';
 import { removeEmptyRangeFilters } from 'src/utils/tableColumnFilters';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
@@ -89,7 +93,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
     defaultColumnVisibility: isBiomass ? BIOMASS_STATS_HIDDEN_BY_DEFAULT : {},
   });
 
-  const { data: observationResultsResponse, isLoading } = useGetOneObservationResults({ observationId });
+  const { data: observationResultsResponse, isLoading } = useGetOneObservationResults({ observationId, depth: 'Plot' });
   const [getPlantingSite, plantingSiteResponse] = useLazyGetPlantingSiteQuery();
 
   useEffect(() => {
@@ -113,6 +117,7 @@ export default function StratumList({ isBiomass = false }: StratumListProps): JS
             };
         return {
           ...stratum.biomassStats,
+          numPlotsObserved: isBiomass ? getBiomassStratumPlotsObserved(stratum) : undefined,
           observationId: observationResultsResponse.observation.observationId,
           stratumName: stratum.name,
           completedDate: stratum.completedTime ? getDateDisplayValue(stratum.completedTime, timeZone) : undefined,

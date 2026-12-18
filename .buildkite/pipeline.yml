@@ -15,6 +15,15 @@ common:
     cache#v1.12.0:
       <<: *cache-yarn-args
 
+  - &cache-corepack-args
+    <<: *cache-common-args
+    path: '.yarn/corepack'
+    manifest: 'package.json'
+
+  - &cache-corepack
+    cache#v1.12.0:
+      <<: *cache-corepack-args
+
   - &load-secrets
     seek-oss/aws-sm#v2.4.1:
       json-to-env:
@@ -80,6 +89,11 @@ steps:
           save:
             - file
             - branch
+      - cache#v1.12.0:
+          <<: *cache-corepack-args
+          save:
+            - file
+            - branch
       - artifacts#v1.11.0:
           upload: 'dist'
           compressed: 'dist.tgz'
@@ -96,6 +110,7 @@ steps:
       - *shallow-clone
       - *load-secrets
       - *cache-yarn
+      - *cache-corepack
       - *restore-dist
     command: .buildkite/scripts/deploy-vercel.sh
     notify:
@@ -119,6 +134,7 @@ steps:
     plugins:
       - *shallow-clone
       - *cache-yarn
+      - *cache-corepack
       - cache#v1.12.0:
           <<: *cache-common-args
           path: '.cache/ms-playwright'
@@ -145,6 +161,7 @@ steps:
           save:
             - file
             - branch
+      - *cache-corepack
     command: .buildkite/scripts/validate-types.sh
     env:
       SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_ISSUERURI: https://auth.staging.terraware.io/realms/terraware
@@ -162,6 +179,7 @@ steps:
     plugins:
       - *shallow-clone
       - *cache-yarn
+      - *cache-corepack
     command: .buildkite/scripts/knip.sh
 
   - label: ':docker: Build and push Docker image'
@@ -205,6 +223,9 @@ steps:
       - *shallow-clone
       - cache#v1.12.0: &promote-cache
           <<: *cache-yarn-args
+          save: 'pipeline'
+      - cache#v1.12.0:
+          <<: *cache-corepack-args
           save: 'pipeline'
       - cache#v1.12.0:
           <<: *promote-cache
@@ -255,6 +276,7 @@ steps:
       - *shallow-clone
       - *load-secrets
       - *cache-yarn
+      - *cache-corepack
     command: .buildkite/scripts/deploy-docs.sh
 
 notify:

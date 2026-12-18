@@ -4,7 +4,7 @@ import { waitFor } from '@testing-library/react';
 
 import { ActivityMediaItem, ExistingActivityMediaItem } from 'src/components/ActivityLog/ActivityMediaForm';
 import useSyncActivityMedia from 'src/components/ActivityLog/useSyncActivityMedia';
-import { captureRequests, mockPut, renderWithProviders } from 'src/test-utils';
+import { captureRequests, renderWithProviders } from 'src/test-utils';
 import { ActivityMediaFile } from 'src/types/Activity';
 
 const ACTIVITY_ID = 42;
@@ -59,7 +59,7 @@ describe('useSyncActivityMedia', () => {
   it('uploads a newly added media file to the activity media endpoint with the file attached', async () => {
     const uploads = captureRequests('post', UPLOAD_URL, { fileId: 123 });
     // The hook follows every upload with a metadata update; mock it so the flow completes.
-    mockPut(MEDIA_ITEM_URL);
+    const updates = captureRequests('put', MEDIA_ITEM_URL);
 
     const file = new File(['x'], 'photo.jpg', { type: 'image/jpeg' });
     await runSync({
@@ -79,7 +79,8 @@ describe('useSyncActivityMedia', () => {
       ],
     });
 
-    await waitFor(() => expect(uploads).toHaveLength(1));
+    await waitFor(() => expect(updates).toHaveLength(1));
+    expect(uploads).toHaveLength(1);
     expect(uploads[0].method).toBe('POST');
     const formData = await uploads[0].formData();
     const uploadedFile = formData.get('file');
@@ -104,7 +105,7 @@ describe('useSyncActivityMedia', () => {
     const OBSERVATION_ID = 7;
     const PLOT_ID = 55;
     const obsUploads = captureRequests('post', OBS_UPLOAD_URL, { fileId: 321 });
-    mockPut(MEDIA_ITEM_URL);
+    const updates = captureRequests('put', MEDIA_ITEM_URL);
     // Guard: if the hook wrongly used the activity endpoint, this would capture it instead.
     const activityUploads = captureRequests('post', UPLOAD_URL, { fileId: 321 });
 
@@ -128,7 +129,8 @@ describe('useSyncActivityMedia', () => {
       ],
     });
 
-    await waitFor(() => expect(obsUploads).toHaveLength(1));
+    await waitFor(() => expect(updates).toHaveLength(1));
+    expect(obsUploads).toHaveLength(1);
     expect(obsUploads[0].url).toContain(`/api/v1/tracking/observations/${OBSERVATION_ID}/plots/${PLOT_ID}/otherMedia`);
     const formData = await obsUploads[0].formData();
     const uploadedFile = formData.get('file');

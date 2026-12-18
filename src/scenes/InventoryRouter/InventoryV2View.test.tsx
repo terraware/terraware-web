@@ -2,7 +2,7 @@ import React from 'react';
 import { useLocation } from 'react-router';
 
 import { rstest } from '@rstest/core';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
 import strings from 'src/strings';
 import { buildOrganization, renderWithProviders } from 'src/test-utils';
@@ -54,7 +54,7 @@ describe('InventoryV2View', () => {
 
     await user.click(screen.getByRole('button', { name: strings.ADD_INVENTORY }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/inventory/new');
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/inventory/new'));
   });
 
   it.each([

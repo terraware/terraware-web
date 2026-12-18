@@ -108,7 +108,9 @@ it('offers to create a project when opening Reports in an empty organization wit
 
   expect(await screen.findByRole('heading', { name: strings.CREATE_A_PROJECT_TO_START_REPORTING })).toBeVisible();
   await user.click(screen.getByRole('button', { name: strings.ADD_PROJECT }));
-  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(APP_PATHS.PROJECTS_NEW);
+  await waitFor(() =>
+    expect(screen.getByRole('status', { name: 'Location' }).textContent).toBe(APP_PATHS.PROJECTS_NEW)
+  );
 });
 
 const applicationProject: Project = { ...project, id: 8, phase: 'Application' };
@@ -140,14 +142,14 @@ it.each([
     expect(projectsApi.endpoints.listProjects.select(organization.id)(store.getState()).isSuccess).toBe(true)
   );
   await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
-  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
+  await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/));
 });
 
 it('lets a partner organization with reporting data open Reports when the flag is off', async () => {
   rs.mocked(useFeatureEnabled).mockReturnValue(false);
   const { user } = renderReportsNav([project], true);
   await user.click(await screen.findByRole('button', { name: strings.REPORTS }));
-  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/);
+  await waitFor(() => expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(/^\/reports$/));
 });
 
 it.each([
@@ -436,7 +438,12 @@ beforeEach(() => {
   mockGet(`/api/v1/projects/${project.id}`, { project });
   mockGet(`${reportsPath}/configs`, {
     configs: [
-      { reportingStartDate: '2026-01-01', reportingEndDate: '2027-01-01', logframeUrl: 'https://example.org/logframe' },
+      {
+        reportingStartDate: '2026-01-01',
+        reportingEndDate: '2027-01-01',
+        logframeUrl: 'https://example.org/logframe',
+        targetPlanningMethod: 'End Date',
+      },
     ],
   });
   Object.entries(indicators).forEach(([kind, indicator]) => {
@@ -515,6 +522,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
     reportingStartDate: '2026-02-01',
     reportingEndDate: '2026-02-03',
     logframeUrl: 'https://example.org/new-logframe',
+    targetPlanningMethod: 'End Date',
   };
   for (const [label, date] of [
     [strings.START_DATE_REQUIRED, config.reportingStartDate],
@@ -562,7 +570,7 @@ it('creates report settings when the project has no configuration', async () => 
   expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: strings.REPORTS_SETUP_CTA }));
   const dialog = within(screen.getByRole('dialog', { name: strings.EDIT_SETTINGS }));
-  const config = { reportingStartDate: '2026-04-01', reportingEndDate: '2026-06-30' };
+  const config = { reportingStartDate: '2026-04-01', reportingEndDate: '2026-06-30', targetPlanningMethod: 'End Date' };
   for (const [label, date] of [
     [strings.START_DATE_REQUIRED, config.reportingStartDate],
     [strings.END_DATE_REQUIRED, config.reportingEndDate],
@@ -610,7 +618,7 @@ it('waits for report settings before restoring the scroll position on return fro
     http.get(`${reportsPath}/configs`, async () => {
       configRequested.resolve();
       await releaseConfig.promise;
-      return HttpResponse.json({ configs: [{ reportingStartDate: '2026-01-01' }] });
+      return HttpResponse.json({ configs: [{ reportingStartDate: '2026-01-01', targetPlanningMethod: 'End Date' }] });
     })
   );
 
@@ -658,7 +666,9 @@ it('tracks one report view when opening Reports automatically selects the latest
     expect(screen.getByRole('tab', { name: strings.REPORTS })).toBeVisible();
     releaseDetail.resolve();
     expect(await screen.findByText('Restored nursery beds')).toBeVisible();
-    expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`/reports/${report.id}`);
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Location' }).textContent).toBe(`/reports/${report.id}`)
+    );
     expect(mixpanel.track).toHaveBeenCalledWith(
       MIXPANEL_EVENTS.REPORT_VIEWED,
       expect.objectContaining({ viewer_persona: 'forester' })
@@ -688,6 +698,7 @@ it('shows date-only settings for an Application project and preserves its saved 
       reportingStartDate: '2026-01-01',
       reportingEndDate: '2027-02-01',
       logframeUrl: 'https://example.org/logframe',
+      targetPlanningMethod: 'End Date',
     },
   });
   await waitFor(() =>
@@ -742,7 +753,7 @@ it('completes and reopens a non-partner report without locking its editor', asyn
   expect(await screen.findByDisplayValue('This quarter')).toBeVisible();
   expect(await screen.findByText('Restoration')).toBeVisible();
   expect(screen.queryByText(strings.LIFETIME)).not.toBeInTheDocument();
-  expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`${route}/edit`);
+  await waitFor(() => expect(screen.getByRole('status', { name: 'Location' }).textContent).toBe(`${route}/edit`));
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 
   await screen.findByText(strings.COMPLETE);

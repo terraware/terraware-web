@@ -197,7 +197,7 @@ describe('PlantingSiteTypeSelect creating a draft site', () => {
     // Closing or navigating on failure would tell the user the site exists when it does not.
     expect(onClose).not.toHaveBeenCalled();
     expect(nameField()).toHaveValue('Kaupulehu');
-    expect(screen.getByTestId('location')).toHaveTextContent('/');
+    expect(screen.getByTestId('location').textContent).toBe('/');
   });
 
   it('creates nothing when the type choice is cancelled', async () => {

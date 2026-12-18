@@ -81,6 +81,7 @@ ADD_ACTIVITY,Agregar actividad,0ed95a7d
 ADD_ACTIVITY_FOR_PROJECT,Agregar actividad para {0},86739f8b
 ADD_ADDRESS,Añadir dirección,8262aa95
 ADD_AN_ACCESSION,Añadir una accesión,e4b619b4
+ADD_ANOTHER_AUTHENTICATOR,Agregar otro autenticador,cbdca8f7
 ADD_BATCH,Añadir lote,0d9f7a4a
 ADD_DATE,Agregar fecha,5c2a04af
 ADD_DOCUMENT,Añadir documento,af87beed
@@ -116,7 +117,6 @@ ADD_PROJECT,Agregar proyecto,89a74ee0
 ADD_PROJECT_SUBTITLE,Organice sus datos por proyectos.,f6e3343c
 ADD_PROPOSED_PROJECT_BOUNDARY,Introducir límite del proyecto propuesto,aae677c3
 ADD_QUANTITY,Añadir Cantidad,7194cf77
-ADD_QUANTITY_TO_REQUEST_PLANTS,Agregue una cantidad para al menos una especie para solicitar plantas al vivero.,166487ec
 ADD_SEED_BANK,Añadir Banco de Semillas,eaaefa38
 ADD_SEED_BANK_SUBTITLE,¿Cómo procesa y almacena sus semillas? Configure su banco de semillas para que pueda monitorear dónde guarda sus semillas.,93e0f17c
 ADD_SEED_BANKS,Añadir Bancos de Semillas,f7c08783
@@ -180,6 +180,7 @@ ALLOCATE_IN_INVENTORY_PLANNING,Asignar en Planificación de Inventario,3ee8e69c
 ALLOCATED,Asignado,1105670f
 ALLOCATED_FOR_TARGET,Asignado al objetivo,b2860a99
 ALLOCATED_FOR_TARGET_TOOLTIP,Porcentaje del objetivo total de especies que ha sido asignado.,b2c6ce5b
+ALLOCATED_PLANTS_NOT_YET_SCHEDULED_FOR_PLANTING_DATES,Plantas asignadas que aún no se han programado para fechas de plantación.,6b0dc010
 ALREADY_IN_THIS_TABLE,Ya está en esta tabla,33833fb5
 ALREADY_INVITED_PERSON_ERROR,Parece que ya añadió o invitó a esta persona. Por favor ingrese un correo electrónico único o vaya al perfil existente de la persona.,67ec2d39
 ALREADY_WITHDRAWN,Ya retirado,aa003cd7
@@ -241,6 +242,8 @@ ASSIGNED_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP,El Número de Plantas Vivas p
 ASSIGNED_PLOT_SETTINGS,Configuración de parcelas asignadas,83e0cb5a
 ASSIGNED_PLOT_SETTINGS_FOR,Configuración de parcelas asignadas para {0},58f1071e
 ASSIGNED_PLOTS,Parcelas asignadas,f3fc5925
+AT_LEAST_X_DAY,Al menos {0} día,ad03282f
+AT_LEAST_X_DAYS,Al menos {0} días,aa698da0
 AT_RISK,En riesgo,b2f3373a
 AT_X_YOUR_PLANT_DENSITY_ESTIMATE,"En {0}, 9 de cada 10 veces su estimación de densidad de plantas estará dentro de aproximadamente ±{1} del valor real. Esto requiere {2} parcelas por estrato, basado en una estimación de variabilidad de {3}.",cd452025
 ATTACH_IMAGES_OR_VIDEOS,Adjunte imágenes o videos,c229aa87
@@ -248,6 +251,9 @@ ATTACHMENT_DESCRIPTION,Adjunte hasta {0} archivos. Cada archivo tiene un tamaño
 ATTACHMENT_LIMIT_REACHED,Se alcanzó el límite de archivos adjuntos,9f9323bc
 ATTACHMENT_LIMIT_REACHED_MESSAGE,Solo puede subir {0} archivos adjuntos.,cc438d34
 ATTACHMENTS,Archivos adjuntos,e7695404
+AUTHENTICATOR_APP_DESCRIPTION,Use un código de una aplicación de autenticación como segundo paso al iniciar sesión.,9546d3b7
+AUTHENTICATOR_REMOVAL_IN_PROGRESS,Ya hay otra eliminación de un autenticador en curso. Inténtelo de nuevo en un momento.,e5db0f1c
+AUTHENTICATOR_X,Autenticador {0},a05e5e10
 AUTO_CALCULATED,Calculado automáticamente,31b73d89
 AUTO_CALCULATED_INDICATORS,Indicadores calculados automáticamente,3b7057e0
 AVAILABLE_TITLE,Disponible,b84c21ed
@@ -263,6 +269,7 @@ BACK_TO_CURRENT,Volver a Actual,ed5fad93
 BACK_TO_EDIT,Volver a editar,b3d8a9a6
 BACK_TO_TERRAWARE,Volver a Terraware,a22174ad
 BAG_ID,ID de Bolsa,1eaa1440
+BASED_ON_X_ACCESSIONS,Basado en {0} accesiones,cd563126
 BASED_ON_X_BATCH,Basado en {0} lote,919ed414
 BASED_ON_X_BATCHES,Basado en {0} lotes,8c41bee7
 BASED_ON_X_SEEDLING,Basado en {0} plántula,3bbdb932
@@ -379,7 +386,7 @@ CHANGE_SPECIES_CONFIRMATION,¿Cambiar especie?,014eca39
 CHANGE_SPECIES_CONFIRMATION_MESSAGE,Los valores registrados para {0} se trasladarán a {1}.,6c77f2aa
 CHANGE_TO,Cambiar a {0},8423817d
 CHANGE_TREE_SPECIES_MESSAGE,El árbol {0} se registrará como {1}. Sus mediciones permanecerán iguales.,c852d92f
-CHANGE_TREE_SPECIES_MESSAGE_TRUNKS,El árbol {0} se registrará como {1}. Esto se aplica a todos los {2} troncos del árbol. Sus mediciones permanecerán iguales.,41f4c47d
+CHANGE_TREE_SPECIES_MESSAGE_STEMS,El árbol {0} se registrará como {1}. Esto se aplica a los {2} tallos del árbol. Sus mediciones no cambiarán.,c649d4c7
 CHANGES,Cambios,47809a57
 CHANGES_SAVED,¡Cambios guardados!,709a9559
 CHANGES_START_WITH_THE_NEXT_OBSERVATION,Los cambios comenzarán con la próxima observación. Las observaciones en curso no se verán afectadas.,c30137fd
@@ -456,6 +463,7 @@ CONTINUE,Continuar,b019a26b
 CONTINUE_AND_RESET_STATUS,Continuar y restablecer estado,5f35516c
 CONTINUE_APPLICATION,Continuar solicitud,bd87b380
 CONTINUE_BOUNDARY_SETUP,Continuar con la configuración de límites,13d17477
+CONTINUE_IN_THIS_TAB,Continuar en esta pestaña,2421e980
 CONTINUE_SETUP,Continuar configuración,979483ea
 CONTINUE_TO_APPLICATION,Continuar a la Solicitud,bc4ca333
 CONTINUE_WITH_EXCLUSION_AREAS,Continuar con las áreas de exclusión,c263fd4c
@@ -931,6 +939,7 @@ G_GRAMS,g (gramos),cd0798a9
 GDRIVE,GDrive,05b07904
 GDRIVE_LINK,Enlace de GDrive,0ad2a483
 GENERAL,General,989aa26d
+GENERATE_NEW_CODES,Generar nuevos códigos,0577bfa4
 GENERIC_ERROR,Se ha producido un error,e1abd8bd
 GENUS,Género,893239a9
 GEOMETRY_CHANGED_WARNING_MESSAGE,La geometría de este sitio cambió el {0}. Los datos que se muestran aquí representan la información de la última observación del {1} y pueden ya no ser representativos del sitio de plantación.,28fe6009
@@ -1039,6 +1048,7 @@ INCLUDE_EMPTY_FIELDS,Incluir campos vacíos,a4ba1236
 INCLUDE_NURSERIES_WITH_NO_INVENTORY,Incluir viveros sin inventario,53e6c9b5
 INCLUDE_SPECIES_WITH_ALL_ACCESSIONS_USED_UP,Incluir especies con todas las accesiones agotadas,b6e91e45
 INCLUDE_SPECIES_WITH_NO_INVENTORY,Incluir especies sin inventario,702c74f9
+INCLUDE_USED_UP_ACCESSIONS,Incluir accesiones agotadas,2e945daa
 INCOMPLETE,Incompleto,5f524fdf
 INCORRECT_EMAIL_FORMAT,Formato de correo electrónico incorrecto.,19f1a8c9
 INDICATOR_CLASS,Clase de indicador,8c9d3791
@@ -1085,7 +1095,6 @@ INVENTORY_IMPORT_COMPLETE,¡Importación de datos del inventario finalizada!,760
 INVENTORY_ONBOARDING_NURSERIES_MSG,Defina los viveros asignados al inventario de plántulas,393e62d3
 INVENTORY_ONBOARDING_SPECIES_MSG,Defina una lista de especies utilizadas en su inventario de plántulas,bafd0703
 INVENTORY_PLANNING,Planificación de inventario,2e1d8c1f
-INVENTORY_PLANNING_ALLOCATED_TOOLTIP,Cantidad de plantas de esta especie planificadas para cumplir los objetivos dentro de las temporadas de plantación.,8ae090b0
 INVENTORY_PLANNING_AVAILABLE_TOOLTIP,Cantidad de plántulas de esta especie que se encuentran en las fases de crecimiento de Aclimatación y Listas para plantar.,94c83729
 INVENTORY_PLANNING_DESCRIPTION,Asigne inventario para los objetivos de especies de la Temporada de Plantación.,0496b829
 INVENTORY_PLANNING_TARGET_TOOLTIP,Cantidad de plantas objetivo de esta especie en la Temporada de Plantación que aún quedan por plantar.,a05fc008
@@ -1309,6 +1318,7 @@ MEASURED_VARIABILITY_CV,Variabilidad medida (CV),da8e1836
 MEASURED_VARIABILITY_X_LIKELY_Y_TO_Z_FROM_N_PLOTS,"Variabilidad medida: {0}% (probablemente {1}%–{2}%, de {3} parcelas)",60fba335
 MEASUREMENT_TIME,Tiempo de medición,002a568f
 MEDIA_MIX,Mezcla de vivero,699d2d86
+MEDIAN_TIME_IN_STATUS,Mediana del tiempo en el estado,96d10e34
 MEDIUM,Medio,3435a804
 MEETING_URL,URL de la reunión,933a0ae3
 METERS,metros,d9086b87
@@ -1360,8 +1370,8 @@ MONTH_12,Diciembre,dc3ea137
 MORE_INFO,Más información,50ec3d8a
 MORE_OPTIONS,Más opciones,40289137
 MORE_THAN_20M_FROM_ASSIGNED_LOCATION,(a más de 20 m de la ubicación asignada),f3b60390
-MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La cantidad supera las {0} plantas asignadas que quedan por programar. Aún puede guardar.,a5ee59e8
 MORE_THAN_X_PLANTS_IN_NURSERIES,"Más de las {0} plantas que actualmente se encuentran en sus viveros. Aun así, puede guardar.",1f2a6330
+MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La cantidad supera las {0} plantas asignadas que quedan por programar. Aún puede guardar.,a5ee59e8
 MORTALITY_RATE_IN_FIELD_REQUIRED,Tasa de mortalidad en el campo (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Tasa de mortalidad (%) *,c7d13833
 MOSS,Musgo,5b67a19f
@@ -1448,8 +1458,8 @@ NO_OBSERVATIONS_MATCH_FILTERS,Ninguna observación coincide con los filtros.,217
 NO_PENDING_REQUESTS_FOR_SELECTED_PLANTING_SITE,No hay solicitudes pendientes para el Sitio de Plantación seleccionado.,10a348ac
 NO_PENDING_REQUESTS_SAVE_AND_REQUEST,"No hay solicitudes pendientes. Una solicitud aparece aquí cuando un planificador utiliza Guardar y Solicitar para una Fecha de Plantación, y la solicitud no ha sido atendida.",7484675b
 NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION,No hay Observaciones completadas que incluyan parcelas permanentes.,e52e1b0d
-NO_PLANTING_DATES_SCHEDULED,No se han programado Fechas de Plantación. Las Fechas de Plantación son opcionales. Agregue una para solicitar plantas al vivero para un día específico.,ea13b75c
-NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,No se han creado temporadas de plantación. Cree una para establecer objetivos de especies y hacer seguimiento al progreso de la plantación.,672c5ba4
+NO_PLANTING_DATES_SCHEDULED,No hay fechas de plantación. Las fechas de plantación son opcionales. Añada una para solicitar plantas al vivero para un día específico.,c8e0305f
+NO_PLANTING_SEASONS_HAVE_BEEN_CREATED,No hay temporadas de plantación. Cree una para establecer objetivos por especie y hacer seguimiento del progreso de la plantación.,d87aa200
 NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS,No hay temporadas de plantación con objetivos de especies. Agregue objetivos de especies a una temporada para planificar el inventario correspondiente.,23df0195
 NO_PLANTING_SITES_NON_ADMIN_MSG,"Solo los administradores pueden agregar sitios de plantación; por favor, comuníquese con el suyo para recibir asistencia.",8f016d3f
 NO_PLANTS_ALLOCATED_TO_SEASON,No hay plantas asignadas a esta temporada para esta especie. {0},4c64f2df
@@ -1589,6 +1599,7 @@ OK,Aceptar,6cdf9103
 ON_TRACK,Encaminado,e2f4a4aa
 ONBOARDING_ADMIN_TITLE,"Un momento, vamos a completar la configuración en primer lugar",34c89e4a
 ONBOARDING_NON_ADMINS_MESSAGE,"Antes de administrar el inventario de accesiones y plántulas, un administrador de su organización debe crear un banco de semillas y un vivero en Terraware. Comuníquese con un administrador para obtener ayuda.",1991e1c4
+ONE_DAY_MEDIAN,Mediana de 1 día,d23338da
 ONE_ON_ONE_SESSION,Sesión individual,30dd4c46
 ONE_ON_ONE_SESSIONS,Sesiones individuales,6b99a693
 ONE_OR_MORE_ANSWERS_NEEDED_UPDATES,Una o más respuestas necesitan actualizaciones. Revise los comentarios para cada respuesta a continuación.,13444528
@@ -1829,6 +1840,7 @@ PLANTS_DASHBOARD,Panel de plantas,65ec62dd
 PLANTS_DASHBOARD_ICON,Icono de Tablero de plantas,576ad8cc
 PLANTS_OF_SPECIES_ALLOCATED_TO_SEASON_FOR_SITE,{0} plantas de {1} asignadas a {2} para {3},88d6a493
 PLANTS_OF_SPECIES_ALLOCATED_TO_SEASON_FOR_SITE_CHANGED,Plantas de {0} asignadas a {1} para {2} cambiaron de {3} a {4}.,99015caf
+PLANTS_OF_THIS_SPECIES_ALLOCATED_TO_THIS_PLANTING_SEASON,Plantas de esta especie asignadas a esta temporada de plantación.,cf59baa9
 PLANTS_PER_HA,Plantas por hectárea,1b8bb685
 PLANTS_PER_HA_LC,plantas/ha,606dca50
 PLANTS_PER_HA_TOOLTIP,"La ""Tendencia de plantas por hectárea"" representa la cantidad de plantas por hectárea registradas en todas las observaciones.",95449181
@@ -1863,6 +1875,7 @@ PLOTS_PERMANENT,Parcelas fijas,d06e9f3a
 PLOTS_SIZE_NOTE,*Datos recopilados con parcelas de 25x25 m,1c6249f4
 PLOTS_TEMPORARY,Parcelas temporales,7d9bceab
 POM_M,MOP (m),279348dc
+POPUP_BLOCKED,Su navegador bloqueó la ventana emergente.,1e5e31ea
 POSITION,Posición,3eb30313
 POUNDS,Libras,d760b127
 PRECISION,Precisión,1196a341
@@ -2033,6 +2046,9 @@ RECORDED_SESSION,Sesión grabada,797dfcf5
 RECORDED_SESSIONS,Sesiones grabadas,60a9c3c7
 RECORDING_DATE_ERROR,Debe ser posterior a la fecha de inicio,3ca9e68a
 RECORDING_URL,URL de la grabación,0c9daf58
+RECOVERY_CODES,Códigos de recuperación,ab9ddffe
+RECOVERY_CODES_MISSING,Configure códigos de recuperación para poder iniciar sesión si pierde el acceso a su autenticador.,e1af81dc
+RECOVERY_CODES_ONLY_WARNING,La autenticación de dos factores sigue activada. Sus códigos de recuperación son la única forma de completar el segundo paso. Configure una aplicación de autenticación antes de cerrar sesión.,858a17d5
 REF_ID,ID de referencia,89bd78ee
 REF_ID_TOOLTIP,Su propio número de referencia para este indicador. Este número se utiliza para ordenar los indicadores en el informe.,db5e4fc5
 REFERENCE,Referencia,0a82a6a5
@@ -2063,11 +2079,14 @@ REMAINING_TO_WITHDRAW_TOOLTIP,"Cuando no quedan plantas por retirar de una espec
 REMOVE,Eliminar,fe1f68f8
 REMOVE_ACCESS,Eliminar acceso,eb976c0a
 REMOVE_ACCESS_MODAL_TEXT,Esta acción no eliminará a las personas de Terraware. Solo eliminará su acceso a la Consola aceleradora.,34264879
+REMOVE_AUTHENTICATOR,Eliminar autenticador,91306c1b
+REMOVE_AUTHENTICATOR_CONFIRMATION,"¿Desea eliminar «{0}» de su cuenta? Si es su último autenticador, al eliminarlo se desactivará la autenticación de dos factores y se invalidarán los códigos de recuperación restantes.",7cb2cf99
 REMOVE_COLUMN,Eliminar columna,c587e522
 REMOVE_FUNDER,Eliminar financiador,7b12dac0
 REMOVE_FUNDER_MODAL_TEXT,"¿Seguro que quiere eliminar a {0}? Si los elimina, ya no podrán acceder a los datos de esta entidad de financiación.",9260da6d
 REMOVE_FUNDERS,Eliminar financiadores,79056524
 REMOVE_FUNDERS_MODAL_TEXT,"¿Estás seguro de que quieres eliminar a estos financiadores? Al eliminarlos, ya no tendrán acceso a los datos de esta entidad financiadora.",39e7bdae
+REMOVE_LAST_AUTHENTICATOR_CONFIRMATION,"Al eliminar «{0}», se desactivará la autenticación de dos factores y se invalidarán los códigos de recuperación restantes.",9d411b02
 REMOVE_ONLY_ONE_ORG_AT_A_TIME,Solo puede eliminarse a sí mismo de una organización a la vez.,26b664ad
 REMOVE_PEOPLE,Eliminar personas,7fa1c6ab
 REMOVE_PEOPLE_DESC,"¿Estás seguro de que quieres eliminar a estas personas? Al eliminarlas, ya no tendrán acceso a los datos de tu organización.",687d00b0
@@ -2094,6 +2113,7 @@ REPLACE_PLOT_CONFIRM_TITLE,Confirmar reemplazo de parcela,89fad077
 REPLACE_PLOT_ONLY_PLOT_WARNING,"Esta es la única parcela en esta observación. Si no se encuentra una parcela de reemplazo, la observación será eliminada.",9d0e1dc9
 REPLACE_PLOT_UPCOMING_OBSERVATION_DELETED,La observación de {0} que comienza el {1} se eliminará porque no hay otras parcelas disponibles para ella.,037d3a75
 REPLACE_PLOT_UPCOMING_OBSERVATION_PLOTS_REASSIGNED,La observación de {0} que comienza el {1} recibirá nuevas ubicaciones de parcelas.,a9428a69
+REPLACE_RECOVERY_CODES_DESCRIPTION,"Puede usar un código de recuperación si pierde el acceso a su autenticador. Al guardar un nuevo conjunto, sus códigos actuales dejarán de ser válidos.",c0df2aa0
 REPORT,Informe,5de259d3
 REPORT_ANNUAL_DETAILS_TITLE,Información adicional del proyecto (Informe anual),50f5c50c
 REPORT_APPROVED,Informe aprobado,ca469436
@@ -2360,7 +2380,9 @@ SET_REMINDER,Establecer recordatorio,ad81e3b3
 SET_SPECIES_TARGETS_DESCRIPTION,Establezca objetivos por sustrato del sitio. Las especies y cantidades pueden actualizarse en cualquier momento y son visibles en la Planificación de Inventario.,7619cbee
 SET_T0_DATA_IN_THE,Ver {0},194994e4
 SET_THE_NUMBER_OF_PERMANENT_AND_TEMPORARY_PLOTS,establecer directamente la cantidad de parcelas permanentes y temporales.,b5b78cf0
+SET_UP_AUTHENTICATOR,Configurar autenticador,83f9dcd9
 SET_UP_NURSERY,Establecer vivero,25ab7370
+SET_UP_RECOVERY_CODES,Configurar códigos de recuperación,7993d30c
 SET_UP_SEED_BANK,Establecer banco de semillas,6f047a89
 SETTINGS,Ajustes,38560978
 SETTINGS_FOR,Configuración para {0},da07c7b6
@@ -2551,6 +2573,14 @@ SPECIES_TIME_IN_STAGE_RANGE_PENDING,Un rango típico aparece cuando hay disponib
 SPECIES_TIME_IN_STAGE_TITLE,Días promedio por etapa de crecimiento para esta especie,b13fd122
 SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP,Cada valor promedia las plántulas que terminaron la etapa en todos los lotes de esta especie. Las plántulas que aún están en una etapa y las etapas editadas manualmente no se incluyen.,d2df9dc4
 SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP_RANGE,El rango típico muestra cuánto tiempo tomó a la mitad de los lotes. Los lotes con muy pocas plántulas no se incluyen en el rango.,f57f1e23
+SPECIES_TIME_IN_STATUS_MIN_ACCESSIONS,Se necesitan al menos 3 accesiones para mostrar una mediana.,fb25032f
+SPECIES_TIME_IN_STATUS_NO_ACCESSIONS,Ninguna accesión ha pasado de este estado.,737e8079
+SPECIES_TIME_IN_STATUS_ONLY_ONE_ACCESSION,Solo 1 accesión ha pasado de este estado.,1e516a90
+SPECIES_TIME_IN_STATUS_ONLY_X_ACCESSIONS,Solo {0} accesiones han pasado de este estado.,d7117d9e
+SPECIES_TIME_IN_STATUS_RANGE_PENDING,El rango típico aparece cuando hay 5 accesiones disponibles.,b4431988
+SPECIES_TIME_IN_STATUS_STORAGE_TOOLTIP,"En almacenamiento solo cuenta las accesiones que han salido de ese estado, en su mayoría porque se han agotado.",8189741a
+SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP,Cada valor es la mediana del tiempo de las accesiones de esta especie que han pasado de ese estado. No se incluyen las accesiones que aún están en ese estado ni los estados cuya fecha de inicio se desconoce.,2d4f7da0
+SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP_RANGE,El rango típico muestra cuánto tiempo tardó la mitad central de las accesiones.,a0ab776d
 SPECIES_TO_PLANT,Especies a plantar,ad7f9878
 SPECIES_TOOLTIP,Especies cuyas densidades de plantas se utilizarán para calcular las tasas de supervivencia por parcela y por especie.,6e5f03ec
 SPECIES_USAGE,Uso de la especie,0669cb85
@@ -2756,6 +2786,11 @@ TIME_IN_STAGE_NOT_AVAILABLE_TOOLTIP,"Las cantidades de este lote para esta etapa
 TIME_IN_STAGE_TITLE,Días promedio por etapa de crecimiento para este lote,97675e32
 TIME_IN_STAGE_TITLE_TOOLTIP,"El número promedio de días que las plántulas pasaron en cada etapa, basado en los cambios de etapa en el Historial.",105750bf
 TIME_IN_STAGE_TITLE_TOOLTIP_COUNTING,Las plántulas que aún están en una etapa se cuentan hasta hoy. Las plántulas retiradas se cuentan hasta la fecha de su retiro.,ab898fcd
+TIME_IN_STATUS,Tiempo en el estado,598bbe78
+TIME_IN_STATUS_LOWER_BOUND_TOOLTIP,"Esta accesión ya se encontraba en este estado cuando se agregó a Terraware, por lo que el tiempo real podría ser mayor.",d0cbc7d4
+TIME_IN_STATUS_NOT_APPLICABLE_TOOLTIP,Esta accesión nunca pasó por este estado.,979a6117
+TIME_IN_STATUS_NOT_AVAILABLE_TOOLTIP,El historial de esta accesión utiliza estados de una versión anterior del banco de semillas.,7c440157
+TIME_IN_STATUS_TITLE_TOOLTIP,"Cada valor representa el tiempo total que esta accesión permaneció en el estado, según las fechas en que se registraron los cambios de estado.",2fb275a1
 TIME_OF_TIDE_MEASUREMENT,Hora de la medición de la marea,08085281
 TIME_ZONE,Zona horaria,abc27841
 TIME_ZONE_REQUIRED,Zona horaria *,f1ee0610
@@ -2834,6 +2869,7 @@ TOTAL_HECTARES_PLANTED,Total de hectáreas plantadas,5410325f
 TOTAL_HECTARES_PLANTED_TOOLTIP,"Este es el número total de hectáreas marcadas con ""Plantación completa"" en este lugar de plantación.",1dd1dbf3
 TOTAL_NUMBER_OF_PLANTS_PROPAGATED,Número total de plantas propagadas,aed39bc5
 TOTAL_NUMBER_OF_PLANTS_PROPAGATED_FOR_PROJECT,Plantas reproducidas por {0},20f06c90
+TOTAL_OF_X_PERIODS_IN_Y,Total de {0} períodos en {1},7ed08f5a
 TOTAL_PLANTED,Total sembrado,1db7377f
 TOTAL_PLANTED_AREA_HA,Superficie total sembrada (Ha) *,8398e18e
 TOTAL_PLANTED_COMPLETE,Plantado total completado,47ede772
@@ -2895,6 +2931,7 @@ TRUNCATED_TEXT_MORE_LINK,más,9c3efa68
 TRY_AGAIN,Intente otra vez,1e18e638
 TUTORIAL_PREFIX,Tutorial: {0},71025393
 TW_DATA,Datos de TW,ea2a4098
+TWO_FACTOR_AUTHENTICATION,Autenticación de dos factores,6f096080
 TYPE,Tipo,c1d026e9
 TYPE_OF_FOREST,Tipo de bosque,6fd02b1c
 TYPICAL_UNDER_ONE_TO_X_DAYS,típicamente <1–{0} días,acb54d6a
@@ -3153,6 +3190,7 @@ X_CUMULATIVE_TARGET,Meta acumulada {0},25c175af
 X_CURRENT,{0} (actual),661d4a95
 X_DAY,{0} día,f85a4e0a
 X_DAYS,{0} días,bec81ab4
+X_DAYS_MEDIAN,Mediana de {0} días,030cd0d3
 X_HA,{0} hectáreas,8f68781b
 X_HA_IN_TOTAL_PLANTING_AREA,{0} ha en la Superficie total de plantación,586af003
 X_HECTARES,{0} hectáreas,6f24cf52

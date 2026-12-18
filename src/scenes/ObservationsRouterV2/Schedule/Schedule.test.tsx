@@ -66,9 +66,9 @@ const LocationProbe = () => {
   return <div data-testid='location'>{location.pathname}</div>;
 };
 
-const renderSchedulePage = ({ biomassEnabled = false, route = '/observations/schedule' } = {}) => {
+const renderSchedulePage = ({ route = '/observations/schedule' } = {}) => {
   mockGet('/api/v1/users/me/preferences', {
-    preferences: { scheduledBiomassMonitoringObservations: biomassEnabled },
+    preferences: {},
   });
   mockGet('/api/v1/users/me', { user: buildUser() });
 
@@ -124,6 +124,7 @@ describe('Schedule observation page', () => {
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).toEqual({
       endDate: isoDaysFromNow(30),
+      observationType: 'Monitoring',
       plantingSiteId: RIDGE.id,
       requestedSubstratumIds: [12],
       startDate: isoDaysFromNow(7),
@@ -135,10 +136,10 @@ describe('Schedule observation page', () => {
     });
   });
 
-  it('sends the monitoring type being scheduled when biomass scheduling is on', async () => {
+  it('sends the monitoring type being scheduled', async () => {
     mockSites([{ site: RIDGE }]);
     const requests = captureRequests('post', OBSERVATIONS_URL, { id: 100 });
-    const { user } = renderSchedulePage({ biomassEnabled: true });
+    const { user } = renderSchedulePage();
 
     await user.click(
       await screen.findByRole('radio', {
@@ -153,7 +154,7 @@ describe('Schedule observation page', () => {
     expect(await requests[0].json()).toMatchObject({ observationType: 'Biomass Measurements' });
   });
 
-  it('offers only sites with plantings and no upcoming observation, in name order', async () => {
+  it('offers eligible sites in name order', async () => {
     const pending = buildPlantingSite({ id: 3, name: 'Acacia Flats' });
     const unplanted = buildPlantingSite({ id: 4, name: 'Baobab Hill' });
     mockSites(
@@ -166,7 +167,7 @@ describe('Schedule observation page', () => {
     const { user } = renderSchedulePage();
 
     await waitFor(() => expect(document.querySelector('#site input')).toBeEnabled());
-    expect(await siteOptions(user)).toEqual(['Ceiba Grove', 'Mahogany Ridge']);
+    expect(await siteOptions(user)).toEqual(['Acacia Flats', 'Baobab Hill', 'Ceiba Grove', 'Mahogany Ridge']);
   });
 
   it('selects the only site that can be observed', async () => {
@@ -302,7 +303,7 @@ describe('Schedule observation page', () => {
     await screen.findByLabelText(strings.SELECT_ALL);
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent(/^\/observations$/);
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/observations$/));
     expect(requests).toHaveLength(0);
   });
 
@@ -381,7 +382,7 @@ describe('Schedule observation page', () => {
     it('reports the monitoring type the user picked instead of the default one', async () => {
       mockSites([{ site: RIDGE }]);
       captureRequests('post', OBSERVATIONS_URL, { id: 101 });
-      const { user } = renderSchedulePage({ biomassEnabled: true });
+      const { user } = renderSchedulePage();
 
       await user.click(
         await screen.findByRole('radio', {

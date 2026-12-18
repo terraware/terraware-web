@@ -130,7 +130,7 @@ describe('downloadBiomassObservationDetails', () => {
     }
   );
 
-  test('leaves the calculation files out of an ad hoc export', async () => {
+  test('exports plot-level calculations for an ad hoc biomass observation', async () => {
     mocks.observation.mockReturnValue({
       unwrap: () =>
         Promise.resolve({
@@ -140,7 +140,7 @@ describe('downloadBiomassObservationDetails', () => {
             startDate: '2026-09-01',
             isAdHoc: true,
             type: 'Biomass Measurements',
-            adHocPlot: { monitoringPlotNumber: 7 },
+            adHocPlot: { monitoringPlotNumber: 7, biomassStats: { numTrees: 42, shrubsPerHectare: 60.25 } },
             strata: [],
           },
         }),
@@ -154,9 +154,18 @@ describe('downloadBiomassObservationDetails', () => {
           { fileName: '7-Site-2026-09-01-Biomass Monitoring-Plot', content: 'plot 42' },
           { fileName: '7-Site-2026-09-01-Biomass Monitoring-Species', content: 'species 42' },
           { fileName: '7-Site-2026-09-01-Biomass Monitoring-Trees', content: 'trees 42' },
+          {
+            fileName: '7-Site-2026-09-01-Biomass Monitoring-Plot-Level-Calculations',
+            content: expect.any(String),
+          },
         ],
       })
     );
+    const archive = rstest.mocked(downloadZipFile).mock.calls[0][0];
+    const calculations = archive.files.find(({ fileName }) => fileName.endsWith('Plot-Level-Calculations'));
+    expect(JSON.parse(calculations!.content as string)).toEqual([
+      expect.objectContaining({ monitoringPlotNumber: 7, numTrees: 42, shrubsPerHectare: 60.25 }),
+    ]);
   });
 });
 

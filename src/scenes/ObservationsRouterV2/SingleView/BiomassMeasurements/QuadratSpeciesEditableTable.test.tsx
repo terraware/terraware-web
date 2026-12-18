@@ -183,7 +183,7 @@ describe('QuadratSpeciesEditableTable removal', () => {
 
   it('identifies an additional species that is not in the species list by its name', async () => {
     const { requests, removeRow, confirmRemoval } = setupAdditional();
-    await screen.findByRole('cell', { name: UNLISTED_SPECIES });
+    await screen.findByRole('cell', { name: ABUTILON.scientificName });
 
     await removeRow(UNLISTED_SPECIES);
     await confirmRemoval();
@@ -276,7 +276,7 @@ describe('QuadratSpeciesEditableTable removal', () => {
 
   it('identifies a species that is not in the species list by its name', async () => {
     const { requests, removeRow, confirmRemoval } = setupQuadrat();
-    await screen.findByRole('cell', { name: UNLISTED_SPECIES });
+    await screen.findByRole('cell', { name: ABUTILON.scientificName });
 
     await removeRow(UNLISTED_SPECIES);
     await confirmRemoval();

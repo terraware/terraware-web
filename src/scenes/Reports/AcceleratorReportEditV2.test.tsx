@@ -95,7 +95,7 @@ describe('AcceleratorReportEditV2', () => {
       projectIndicators: [{ id: 11, projectsComments: 'Second nursery opened', value: 42 }],
     });
     await waitFor(() =>
-      expect(screen.getByRole('status', { name: 'Location' })).toHaveTextContent(`/reports/${REPORT_ID}`)
+      expect(screen.getByRole('status', { name: 'Location' }).textContent).toBe(`/reports/${REPORT_ID}`)
     );
     expect(store.getState().snackbar.snackbars.toast).toMatchObject({
       priority: 'success',

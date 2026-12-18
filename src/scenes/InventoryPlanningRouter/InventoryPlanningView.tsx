@@ -24,12 +24,13 @@ import {
 } from 'src/queries/search/inventoryPlanning';
 import strings from 'src/strings';
 import { getMediumDate } from 'src/utils/dateFormatter';
+import { isManagerOrHigher } from 'src/utils/organization';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import InventoryPlanningEventLog from './InventoryPlanningEventLog';
 
-const inventoryPlanningTableGridTemplateColumns = '40px 3fr 0.8fr 1fr 1fr 1.5fr';
-const inventoryPlanningTableMinWidth = '960px';
+const inventoryPlanningTableGridTemplateColumns = '40px 3fr 0.8fr 1fr 1fr 1.5fr 1.5fr';
+const inventoryPlanningTableMinWidth = '1120px';
 const allocatedForTargetCellSx = { paddingLeft: 8 };
 const allocatedForTargetBarSx = {
   width: '100px',
@@ -255,7 +256,12 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
           />
           <HeaderCell
             label={localizedStrings.ALLOCATED}
-            tooltip={localizedStrings.INVENTORY_PLANNING_ALLOCATED_TOOLTIP}
+            tooltip={localizedStrings.PLANTS_OF_THIS_SPECIES_ALLOCATED_TO_THIS_PLANTING_SEASON}
+            alignEnd
+          />
+          <HeaderCell
+            label={localizedStrings.AVAILABLE_TO_SCHEDULE}
+            tooltip={localizedStrings.ALLOCATED_PLANTS_NOT_YET_SCHEDULED_FOR_PLANTING_DATES}
             alignEnd
           />
           <Box sx={allocatedForTargetCellSx}>
@@ -406,6 +412,9 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
         <Typography fontSize='16px' textAlign='right'>
           {row.allocated > 0 ? row.allocated.toLocaleString(activeLocale || undefined) : '-'}
         </Typography>
+        <Typography fontSize='16px' textAlign='right'>
+          {row.availableToSchedule.toLocaleString(activeLocale || undefined)}
+        </Typography>
         <Box
           display='flex'
           alignItems='center'
@@ -467,6 +476,7 @@ const SeasonDetailRow = ({
   isFirst,
 }: SeasonDetailRowProps): JSX.Element => {
   const { strings: localizedStrings } = useLocalization();
+  const { selectedOrganization } = useOrganization();
   const theme = useTheme();
   const snackbar = useSnackbar();
   const [editing, setEditing] = useState(false);
@@ -479,6 +489,13 @@ const SeasonDetailRow = ({
   const exceedsAvailable = draftIsValid && parsedDraft > available;
 
   const onSave = async (dismissExceedsAvailableWarning = false) => {
+    // Saving on Enter disables the input, which can also trigger a blur.
+    if (isSaving) {
+      if (dismissExceedsAvailableWarning) {
+        setEditing(false);
+      }
+      return;
+    }
     if (!draftIsValid) {
       setDraftValue(season.allocated.toString());
       setEditing(false);
@@ -533,7 +550,7 @@ const SeasonDetailRow = ({
         {season.target.toLocaleString(activeLocale || undefined)}
       </Typography>
       <Box display='flex' justifyContent='flex-end' alignItems='center' gap={theme.spacing(1)}>
-        {editing ? (
+        {editing || isSaving ? (
           <Box width='100px'>
             <TextField
               id={`alloc-${season.plantingSeasonId}-${speciesId}`}
@@ -564,7 +581,7 @@ const SeasonDetailRow = ({
             <Typography fontSize='16px' color={allocatedColor} fontWeight={600}>
               {season.allocated.toLocaleString(activeLocale || undefined)}
             </Typography>
-            {season.status !== 'Closed' && (
+            {season.status !== 'Closed' && isManagerOrHigher(selectedOrganization) && (
               <Button
                 icon='iconEdit'
                 onClick={() => {
@@ -579,6 +596,9 @@ const SeasonDetailRow = ({
           </>
         )}
       </Box>
+      <Typography fontSize='16px' textAlign='right'>
+        {season.availableToSchedule.toLocaleString(activeLocale || undefined)}
+      </Typography>
       <Box />
     </Box>
   );

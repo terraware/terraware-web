@@ -143,9 +143,7 @@ test.describe('PlantingPlansTests', () => {
     await page.getByRole('tab', { name: 'Planting Seasons' }).click();
     await expect(page.getByText('Manage planting seasons and dates to meet initial planting goals.')).toBeVisible();
     await expect(
-      page.getByText(
-        'No planting seasons have been created. Create one to set species targets and track planting progress.'
-      )
+      page.getByText('There are no planting seasons. Create one to set species targets and track planting progress.')
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add Planting Season' })).toBeVisible();
   });
@@ -164,9 +162,7 @@ test.describe('PlantingPlansTests', () => {
     await expect(page.getByRole('tab', { name: 'Planting Seasons' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByText(season.name, exactOptions)).toBeVisible();
     await expect(
-      page.getByText(
-        'No planting seasons have been created. Create one to set species targets and track planting progress.'
-      )
+      page.getByText('There are no planting seasons. Create one to set species targets and track planting progress.')
     ).toBeHidden();
   });
 

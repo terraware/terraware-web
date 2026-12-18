@@ -273,7 +273,7 @@ const recordedTreeSubject = (treeNumber: number): RecordedTreeSubjectPayload => 
   shortText: 'Tree',
   treeGrowthForm: 'Tree',
   treeNumber,
-  trunkNumber: 1,
+  stemNumber: 1,
   recordedTreeId: 120 + treeNumber,
   observationId: 1,
   monitoringPlotId: 2,
@@ -287,16 +287,16 @@ describe('Observation EventLog trees and shrubs', () => {
       shortText: 'Tree',
       treeGrowthForm: 'Tree',
       treeNumber: 1,
-      trunkNumber: 1,
+      stemNumber: 1,
       fieldName: 'DBH',
       expectedLabel: 'Tree 1 DBH',
     },
     {
       fullText: 'Tree 1_2',
       shortText: 'Tree',
-      treeGrowthForm: 'Trunk',
+      treeGrowthForm: 'Stem',
       treeNumber: 1,
-      trunkNumber: 2,
+      stemNumber: 2,
       fieldName: 'tree crown diameter',
       expectedLabel: 'Tree 1_2 crown diameter',
     },
@@ -305,13 +305,13 @@ describe('Observation EventLog trees and shrubs', () => {
       shortText: 'Shrub',
       treeGrowthForm: 'Shrub',
       treeNumber: 2,
-      trunkNumber: 1,
+      stemNumber: 1,
       fieldName: 'Shrub Diameter',
       expectedLabel: 'Shrub 2 Diameter',
     },
   ] satisfies (Pick<
     RecordedTreeSubjectPayload,
-    'fullText' | 'shortText' | 'treeGrowthForm' | 'treeNumber' | 'trunkNumber'
+    'fullText' | 'shortText' | 'treeGrowthForm' | 'treeNumber' | 'stemNumber'
   > & {
     fieldName: string;
     expectedLabel: string;

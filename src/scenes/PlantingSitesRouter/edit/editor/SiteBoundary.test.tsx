@@ -195,7 +195,9 @@ const submitUploadModal = async (user: ReturnType<typeof renderSiteBoundary>['us
   // accessible handle to query by.
   const input = document.querySelector('input[type="file"]') as HTMLInputElement;
   await user.upload(input, new File(['{}'], filename, { type: 'application/json' }));
-  await user.click(screen.getByRole('button', { name: strings.UPLOAD }));
+  const upload = screen.getByRole('button', { name: strings.UPLOAD });
+  await user.click(upload);
+  await waitFor(() => expect(upload).not.toBeInTheDocument());
 };
 
 const uploadBoundaryFile = async (user: ReturnType<typeof renderSiteBoundary>['user'], filename: string) => {

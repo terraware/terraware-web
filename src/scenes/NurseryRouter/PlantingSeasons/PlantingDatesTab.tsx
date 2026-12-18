@@ -42,6 +42,7 @@ import strings from 'src/strings';
 import { Species } from 'src/types/Species';
 import { getMediumDate } from 'src/utils/dateFormatter';
 import { isManagerOrHigher } from 'src/utils/organization';
+import { getAvailableToSchedule } from 'src/utils/plantingSeasonQuantities';
 import useSnackbar from 'src/utils/useSnackbar';
 
 import DeletePlantingDateModal from './DeletePlantingDateModal';
@@ -468,9 +469,6 @@ const HasUnsavedPlantingDateChanges = createContext(false);
 const getSpeciesDraftQuantity = (draft: SpeciesDraft): number =>
   Math.max(0, Number(draft.quantityInput ?? draft.quantity));
 
-const getAvailableToSchedule = (allocated: number, scheduledOther: number): number =>
-  Math.max(0, allocated - scheduledOther);
-
 const quantityExceedsAvailableToSchedule = (quantity: number, availableToSchedule: number): boolean =>
   !Number.isNaN(quantity) && quantity > availableToSchedule;
 
@@ -611,16 +609,6 @@ const PlantingDateForm = ({
       : existingRequest
         ? localizedStrings.CHANGES_WONT_BE_SENT_TO_NURSERY
         : localizedStrings.SAVES_DATE_AS_PLAN_ONLY;
-  const saveAndRequestTooltip = isSaving
-    ? localizedStrings.SAVING
-    : !date
-      ? localizedStrings.A_DATE_IS_REQUIRED
-      : isDuplicateDate
-        ? localizedStrings.PLANTING_DATE_ALREADY_SCHEDULED
-        : !hasAnySpeciesWithQuantity
-          ? localizedStrings.ADD_QUANTITY_TO_REQUEST_PLANTS
-          : localizedStrings.SAVE_AND_REQUEST_TOOLTIP;
-
   const scheduledThisDateBySpecies = useMemo(() => {
     const map = new Map<number, number>();
     Object.values(substrataDrafts).forEach((draft) => {
@@ -901,7 +889,10 @@ const PlantingDateForm = ({
               />
             </span>
           </Tooltip>
-          <Tooltip title={saveAndRequestTooltip} slotProps={{ tooltip: { sx: { maxWidth: '262px' } } }}>
+          <Tooltip
+            title={localizedStrings.SAVE_AND_REQUEST_TOOLTIP}
+            slotProps={{ tooltip: { sx: { maxWidth: '262px' } } }}
+          >
             <span style={tooltipButtonWrapperStyle}>
               <Button
                 label={strings.SAVE_AND_REQUEST}
@@ -1394,7 +1385,7 @@ const AddSpeciesRow = ({
           }
           sx={addSpeciesQuantityTextFieldSx}
         />
-        {selectedSpeciesId !== undefined && allocated === 0 && <NoAllocationWarning />}
+        {allocated === 0 && exceedsGoal && <NoAllocationWarning />}
       </Box>
       <Typography fontSize='14px' sx={{ marginTop: theme.spacing(1) }}>
         {selectedSpeciesId === undefined ? '' : availableToSchedule.toLocaleString()}
@@ -1564,7 +1555,7 @@ const SpeciesRow = ({
             />
           </>
         )}
-        {allocated === 0 && <NoAllocationWarning />}
+        {allocated === 0 && liveQuantity > 0 && <NoAllocationWarning />}
       </Box>
       <Typography fontSize='14px'>{availableToSchedule.toLocaleString()}</Typography>
       <Typography fontSize='14px'>{targetQuantityRemaining.toLocaleString()}</Typography>

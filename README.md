@@ -24,8 +24,9 @@ but not everything is ready yet.
 ## Requirements
 
 - Node.js 26 (use `nvm install` to install and select the version pinned in `.nvmrc`)
-- Yarn (any version; the repo includes the Yarn 4 release it uses. If Yarn is unavailable, install standalone Corepack
-  and run `corepack enable yarn`)
+- Corepack (run `npm install --global corepack@"$(cat .corepack-version)"` and `corepack enable yarn` after selecting Node.js).
+  Corepack downloads the Yarn version pinned in `package.json`.
+  If you installed Yarn 1 globally, run `npm uninstall --global yarn` before installing Corepack.
 - Docker Desktop version `4.32.0` or later
 
 ## How to Run the App in Development Mode

@@ -5,7 +5,6 @@ import { Dropdown, MultiSelect, Textfield } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 
 import DatePicker from 'src/components/common/DatePicker';
-import { useFeatureEnabled } from 'src/features';
 import { useListObservationResults } from 'src/hooks/observations';
 import { type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
@@ -57,8 +56,6 @@ const ObservationFilterPanel = ({ plantingSiteId }: ObservationFilterPanelProps)
   const { activeLocale, strings } = useLocalization();
   const theme = useTheme();
   const { isMobile } = useDeviceInfo();
-  const biomassSchedulingEnabled = useFeatureEnabled('Scheduled Biomass Monitoring Observations');
-  const baselineSurveyEnabled = useFeatureEnabled('Baseline Survey');
   const {
     dateFilter,
     observationType,
@@ -103,11 +100,11 @@ const ObservationFilterPanel = ({ plantingSiteId }: ObservationFilterPanelProps)
       { label: strings.ALL_MONITORING_TYPES, value: 'All' },
       { label: getObservationTypeLabel('Monitoring', strings), value: 'Monitoring' },
       { label: getObservationTypeLabel('Biomass Measurements', strings), value: 'Biomass Measurements' },
-      ...(baselineSurveyEnabled && plotType === 'assigned'
+      ...(plotType === 'assigned'
         ? [{ label: getObservationTypeLabel('Baseline Survey', strings), value: 'Baseline Survey' }]
         : []),
     ],
-    [baselineSurveyEnabled, plotType, strings]
+    [plotType, strings]
   );
 
   const onObservationTypeChange = useCallback(
@@ -173,17 +170,15 @@ const ObservationFilterPanel = ({ plantingSiteId }: ObservationFilterPanelProps)
         padding: theme.spacing(2),
       }}
     >
-      {(plotType === 'adHoc' || biomassSchedulingEnabled) && (
-        <Dropdown
-          id='observation-type-filter'
-          label={strings.MONITORING_TYPE}
-          onChange={onObservationTypeChange}
-          options={observationTypeOptions}
-          placeholder={strings.ALL_MONITORING_TYPES}
-          selectedValue={observationType === 'All' ? undefined : observationType}
-          sx={isMobile ? mobileFieldStyles : observationTypeStyles}
-        />
-      )}
+      <Dropdown
+        id='observation-type-filter'
+        label={strings.MONITORING_TYPE}
+        onChange={onObservationTypeChange}
+        options={observationTypeOptions}
+        placeholder={strings.ALL_MONITORING_TYPES}
+        selectedValue={observationType === 'All' ? undefined : observationType}
+        sx={isMobile ? mobileFieldStyles : observationTypeStyles}
+      />
       <Box>
         <Typography fontSize='14px' fontWeight={500} marginBottom={theme.spacing(0.5)}>
           {strings.DATE_OBSERVED}

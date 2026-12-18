@@ -68,7 +68,8 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const snackbar = useSnackbar();
-  const { yearByYear } = useReportTargetPlanning(projectId);
+  const { method } = useReportTargetPlanning(projectId);
+  const yearByYear = method === 'Year by Year';
   const currentYear = new Date().getUTCFullYear();
 
   const [getReportsYears, getReportsYearsResponse] = useLazyGetAcceleratorReportYearsQuery();
@@ -101,14 +102,14 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
     if (yearByYear) {
       return [currentYear - 1, currentYear, currentYear + 1];
     }
-    if (years) {
+    if (method === 'End Date' && years) {
       const endYear = years.endYear;
       const startYear = years.startYear;
       return Array.from({ length: endYear - startYear + 1 }, (_, i) => startYear + i);
     } else {
       return [];
     }
-  }, [currentYear, yearByYear, years]);
+  }, [currentYear, method, yearByYear, years]);
 
   const projectIndicators = useMemo(
     () => listProjectIndicatorsResponse.data?.indicators ?? [],
@@ -548,11 +549,12 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
       },
     ];
 
-    return [...baseColumns, ...yearColumns, ...(yearByYear ? [] : lastColumns)];
+    return [...baseColumns, ...yearColumns, ...(method === 'End Date' ? lastColumns : [])];
   }, [
     strings,
     yearRange,
     yearByYear,
+    method,
     currentYear,
     isAllowedUpdateReportsTargets,
     onSaveYearTarget,
@@ -600,11 +602,9 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
         tableOptions={{
           state: {
             columnOrder,
-          },
-          initialState: {
             columnPinning: {
               left: ['name'],
-              right: yearByYear ? [] : ['endOfProjectTarget'],
+              right: method === 'End Date' ? ['endOfProjectTarget'] : [],
             },
           },
         }}

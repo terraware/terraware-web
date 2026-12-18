@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import { screen, waitFor } from '@testing-library/react';
 
+import { ScheduledPlantingDateSearch } from 'src/queries/search/scheduledPlantingDateSpecies';
 import SpeciesSummaryDrawer from 'src/scenes/NurseryRouter/PlantingSeasons/SpeciesSummaryDrawer';
 import strings from 'src/strings';
 import { buildSpecies, captureRequests, mockGet, mockPost, renderWithProviders } from 'src/test-utils';
@@ -22,6 +23,7 @@ type SearchSeason = {
     'quantity(raw)': string;
   }[];
   allocatedSpecies?: { species_id: string; 'quantity(raw)': string }[];
+  scheduledDates?: ScheduledPlantingDateSearch[];
   withdrawals?: { batchWithdrawals_batch_species_id: string; 'batchWithdrawals_readyQuantityWithdrawn(raw)': string }[];
 };
 
@@ -51,6 +53,10 @@ const withdrawal = (speciesId: number, quantity: number) => ({
 const TWO_SPECIES = searchResults({
   speciesTargets: [target(KOA_ID, 1200), target(OHIA_ID, 3400)],
   allocatedSpecies: [allocated(KOA_ID, 900), allocated(OHIA_ID, 2100)],
+  scheduledDates: [
+    { scheduledDateSpecies: [allocated(KOA_ID, 80), allocated(OHIA_ID, 2150)] },
+    { scheduledDateSpecies: [allocated(KOA_ID, 20)] },
+  ],
   withdrawals: [withdrawal(KOA_ID, 500), withdrawal(OHIA_ID, 800)],
 });
 
@@ -78,20 +84,21 @@ const speciesRow = async (scientificName: string): Promise<HTMLElement> =>
 
 const totalsRow = (): HTMLElement => screen.getByText(strings.TOTALS).parentElement as HTMLElement;
 
-/** Reads a row's four numbers left to right: target, allocated, withdrawn, left to plant. */
+/** Reads a row's four numbers left to right: target, available to schedule, withdrawn, left to plant. */
 const quantitiesIn = (row: HTMLElement): string[] =>
   Array.from(row.querySelectorAll('p'))
     .map((element) => element.textContent ?? '')
     .filter((text) => /^\d/.test(text));
 
 describe('SpeciesSummaryDrawer', () => {
-  it('shows what each species has targeted, allocated, withdrawn and left to plant', async () => {
+  it('shows the target, available to schedule, withdrawn and left to plant for each species', async () => {
     mockPost(SEARCH_PATH, TWO_SPECIES);
 
     renderDrawer();
 
-    expect(quantitiesIn(await speciesRow(KOA))).toEqual(['1,200', '900', '500', '700']);
-    expect(quantitiesIn(await speciesRow(OHIA))).toEqual(['3,400', '2,100', '800', '2,600']);
+    expect(await screen.findByText(strings.AVAILABLE_TO_SCHEDULE)).toBeInTheDocument();
+    expect(quantitiesIn(await speciesRow(KOA))).toEqual(['1,200', '800', '500', '700']);
+    expect(quantitiesIn(await speciesRow(OHIA))).toEqual(['3,400', '0', '800', '2,600']);
   });
 
   it('totals every column across the species', async () => {
@@ -100,7 +107,7 @@ describe('SpeciesSummaryDrawer', () => {
     renderDrawer();
 
     await speciesRow(KOA);
-    expect(quantitiesIn(totalsRow())).toEqual(['4,600', '3,000', '1,300', '3,300']);
+    expect(quantitiesIn(totalsRow())).toEqual(['4,600', '800', '1,300', '3,300']);
   });
 
   it('counts the species in the heading', async () => {
@@ -210,8 +217,8 @@ describe('SpeciesSummaryDrawer', () => {
     );
 
     // French groups thousands with a narrow no-break space.
-    expect(quantitiesIn(await speciesRow(KOA))).toEqual(['1\u202f200', '900', '500', '700']);
-    expect(quantitiesIn(totalsRow())).toEqual(['4\u202f600', '3\u202f000', '1\u202f300', '3\u202f300']);
+    expect(quantitiesIn(await speciesRow(KOA))).toEqual(['1\u202f200', '800', '500', '700']);
+    expect(quantitiesIn(totalsRow())).toEqual(['4\u202f600', '800', '1\u202f300', '3\u202f300']);
   });
 
   it('asks the server for the summary of the season it was given', async () => {
@@ -221,6 +228,10 @@ describe('SpeciesSummaryDrawer', () => {
 
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).toMatchObject({
+      fields: expect.arrayContaining([
+        'scheduledDates.scheduledDateSpecies.species_id',
+        'scheduledDates.scheduledDateSpecies.quantity(raw)',
+      ]),
       prefix: 'plantingSeasons',
       search: { operation: 'field', field: 'id', type: 'Exact', values: [`${PLANTING_SEASON_ID}`] },
     });

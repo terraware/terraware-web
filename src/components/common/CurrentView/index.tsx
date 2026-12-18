@@ -50,6 +50,7 @@ export type CurrentViewProps<TData extends EditableTableRowData> = {
   onPresetChange?: (preset: string) => void;
   organizationId?: number;
   presetViews?: ViewOption[];
+  preserveFiltersOnRestore?: { columnFilters: boolean; globalFilter: boolean };
   table: EditableTableInstance<TData>;
   tableDefinition: TableDefinition;
 };
@@ -62,6 +63,7 @@ const CurrentView = <TData extends EditableTableRowData>({
   onPresetChange,
   organizationId,
   presetViews,
+  preserveFiltersOnRestore,
   table,
   tableDefinition,
 }: CurrentViewProps<TData>) => {
@@ -195,13 +197,19 @@ const CurrentView = <TData extends EditableTableRowData>({
     }
     hasAppliedStoredView.current = true;
     if (selectedSavedView) {
+      const settings = selectedSavedView.settings as Partial<TableSettings>;
+      const filters = preserveFiltersOnRestore ? getTableSettings(table) : undefined;
       applyTableSettings(
         table,
-        selectedSavedView.settings as Partial<TableSettings>,
+        {
+          ...settings,
+          ...(preserveFiltersOnRestore?.columnFilters && { columnFilters: filters?.columnFilters }),
+          ...(preserveFiltersOnRestore?.globalFilter && { globalFilter: filters?.globalFilter }),
+        },
         getDefaultTableSettings(table, defaultSettings)
       );
     }
-  }, [defaultSettings, savedTableViewsData, selectedSavedView, table]);
+  }, [defaultSettings, preserveFiltersOnRestore, savedTableViewsData, selectedSavedView, table]);
 
   const handleRename = useCallback(
     async (value: string, name: string) => {

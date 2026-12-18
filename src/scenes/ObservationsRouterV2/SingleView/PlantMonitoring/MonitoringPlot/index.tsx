@@ -44,7 +44,7 @@ const MonitoringPlotDetails = (): JSX.Element => {
   const results = useMemo(() => observationResultsResponse?.observation, [observationResultsResponse?.observation]);
   const plantingSite = useMemo(() => getPlantingSiteResult.data?.site, [getPlantingSiteResult.data?.site]);
 
-  usePollPendingSurvivalRates(results?.plantingSiteId, hasPendingResults(results) || !!results?.adHocPlot?.pending);
+  usePollPendingSurvivalRates(results?.plantingSiteId, hasPendingResults(results));
 
   const monitoringPlot = useMemo(
     () =>

@@ -227,7 +227,7 @@ describe('MapEditor', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.CLOSE }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent(SITE_VIEW_PATH);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(SITE_VIEW_PATH));
     expect(screen.queryByText(strings.CLOSE_SITE_EDITOR)).not.toBeInTheDocument();
   });
 
@@ -244,7 +244,7 @@ describe('MapEditor', () => {
 
     await user.click(screen.getByRole('button', { name: strings.DISCARD_CHANGES }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent(SITE_VIEW_PATH);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(SITE_VIEW_PATH));
   });
 
   it('saves on the final step and sends only server ids', async () => {
@@ -266,7 +266,7 @@ describe('MapEditor', () => {
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).toEqual(SITE_EDIT_BODY);
     expect(await screen.findByText(strings.CHANGES_SAVED)).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent(SITE_VIEW_PATH);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(SITE_VIEW_PATH));
   });
 
   it('keeps edits after a 409', async () => {
@@ -344,7 +344,7 @@ describe('MapEditor', () => {
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).toMatchObject({ substratumIdsToMarkIncomplete: [110] });
     expect(await screen.findByText(strings.CHANGES_SAVED)).toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent(SITE_VIEW_PATH);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(SITE_VIEW_PATH));
   });
 
   it('keeps substrata selected to mark incomplete after a failed save', async () => {
@@ -425,7 +425,7 @@ describe('MapEditor', () => {
     await user.click(screen.getByRole('button', { name: strings.CLOSE }));
 
     expect(screen.queryByText(strings.CLOSE_SITE_EDITOR)).not.toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent(SITE_VIEW_PATH);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(SITE_VIEW_PATH));
   });
 
   it('skips the substrata prompt when no completed substratum changed', async () => {
@@ -439,7 +439,7 @@ describe('MapEditor', () => {
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).not.toHaveProperty('substratumIdsToMarkIncomplete');
     expect(screen.queryByText(strings.MARK_SUBSTRATA_INCOMPLETE)).not.toBeInTheDocument();
-    expect(screen.getByTestId('location')).toHaveTextContent(SITE_VIEW_PATH);
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(SITE_VIEW_PATH));
   });
 
   it('summarizes the edit before saving it', async () => {

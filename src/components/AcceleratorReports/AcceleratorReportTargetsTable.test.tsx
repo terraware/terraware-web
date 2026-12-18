@@ -44,6 +44,15 @@ const renderTable = (editable = true) =>
     organization: { selectedOrganization: buildOrganization({ role: editable ? 'Owner' : 'Contributor' }) },
   });
 
+it('does not show End Date columns when the project has no planning method', async () => {
+  mockGet(`${projectPath}/configs`, { configs: [] });
+  renderTable();
+
+  expect(await screen.findByRole('row', { name: /Project indicator/ })).toBeVisible();
+  expect(screen.queryByRole('columnheader', { name: '2025' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('columnheader', { name: strings.END_OF_PROJECT_TARGET })).not.toBeInTheDocument();
+});
+
 it.each([
   [
     true,

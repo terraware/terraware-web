@@ -22,6 +22,9 @@ const injectedRtkApi = api.injectEndpoints({
     getMySecurity: build.query<GetMySecurityApiResponse, GetMySecurityApiArg>({
       query: () => ({ url: `/api/v1/users/me/security` }),
     }),
+    removeMyAuthenticator: build.mutation<RemoveMyAuthenticatorApiResponse, RemoveMyAuthenticatorApiArg>({
+      query: (queryArg) => ({ url: `/api/v1/users/me/security/authenticators/${queryArg}`, method: 'DELETE' }),
+    }),
     getUser: build.query<GetUserApiResponse, GetUserApiArg>({
       query: (queryArg) => ({ url: `/api/v1/users/${queryArg}` }),
     }),
@@ -40,6 +43,9 @@ export type UpdateMyselfApiArg = UpdateUserRequestPayload;
 export type GetMySecurityApiResponse =
   /** status 200 The requested operation succeeded. */ GetUserSecurityResponsePayload;
 export type GetMySecurityApiArg = void;
+export type RemoveMyAuthenticatorApiResponse =
+  /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
+export type RemoveMyAuthenticatorApiArg = string;
 export type GetUserApiResponse = /** status 200 The requested operation succeeded. */ GetUserResponsePayload;
 export type GetUserApiArg = number;
 export type SuccessOrError = 'ok' | 'error';
@@ -87,8 +93,20 @@ export type UpdateUserRequestPayload = {
   /** Time zone name in IANA tz database format */
   timeZone?: string;
 };
+export type AuthenticatorPayload = {
+  /** Keycloak credential ID to use when removing this authenticator. */
+  id: string;
+  /** Name supplied by the user during setup, if any. */
+  label?: string;
+};
 export type GetUserSecurityResponsePayload = {
+  /** Enrolled time-based one-time password (TOTP) authenticators. */
+  authenticators: AuthenticatorPayload[];
   canChangePassword: boolean;
+  /** Includes users who sign in through a social provider without a password. */
+  canManageTwoFactor: boolean;
+  hasRecoveryCodes: boolean;
+  /** True if security changes require a fresh sign-in. */
   reauthenticationRequired: boolean;
   status: SuccessOrError;
 };
@@ -101,6 +119,7 @@ export const {
   useUpdateMyselfMutation,
   useGetMySecurityQuery,
   useLazyGetMySecurityQuery,
+  useRemoveMyAuthenticatorMutation,
   useGetUserQuery,
   useLazyGetUserQuery,
 } = injectedRtkApi;

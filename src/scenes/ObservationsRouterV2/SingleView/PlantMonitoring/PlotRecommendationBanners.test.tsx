@@ -251,7 +251,7 @@ it('shows only the selected stratum and confirms the latest decrease using its s
         'and hide this recommendation until the next completed observation, but your precision may be lower.'
     )
   ).toBeVisible();
-  expect(screen.getByText(decrease.toString())).not.toBeVisible();
+  expect(await screen.findByText(decrease.toString())).not.toBeVisible();
   await user.click(screen.getByText(strings.LEARN_MORE));
   expect(screen.getByText(decrease.toString())).toBeVisible();
   expect(screen.queryByText(measurement('12'))).not.toBeInTheDocument();

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router';
 
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
 import ActivitiesEmptyState from 'src/components/ActivityLog/ActivitiesEmptyState';
 import strings from 'src/strings';
@@ -37,7 +37,7 @@ describe('ActivitiesEmptyState', () => {
 
       await user.click(screen.getByRole('link', { name: strings.ADD_YOUR_FIRST_ACTIVITY }));
 
-      expect(screen.getByTestId('location')).toHaveTextContent(`/activity-log/${PROJECT_ID}/new`);
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe(`/activity-log/${PROJECT_ID}/new`));
       expect(screen.getByTestId('location')).not.toHaveTextContent('/accelerator');
     });
 
@@ -68,7 +68,9 @@ describe('ActivitiesEmptyState', () => {
 
       await user.click(link);
 
-      expect(screen.getByTestId('location')).toHaveTextContent(`/accelerator/activity-log/${PROJECT_ID}/new`);
+      await waitFor(() =>
+        expect(screen.getByTestId('location').textContent).toBe(`/accelerator/activity-log/${PROJECT_ID}/new`)
+      );
     });
 
     it('does not let a read-only user add an activity, even if they own the selected organization', () => {

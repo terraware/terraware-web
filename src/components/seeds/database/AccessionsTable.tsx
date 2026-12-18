@@ -1,4 +1,5 @@
 import React, { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router';
 
 import { Box, CircularProgress, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import {
@@ -13,6 +14,7 @@ import {
 import { isEqual } from 'lodash';
 
 import Card from 'src/components/common/Card';
+import Checkbox from 'src/components/common/Checkbox';
 import CurrentView from 'src/components/common/CurrentView';
 import EditableTable, { EditableTableToolbar } from 'src/components/common/EditableTable';
 import Link from 'src/components/common/Link';
@@ -34,7 +36,7 @@ import {
 } from 'src/types/Accession';
 import { Project } from 'src/types/Project';
 import { SearchResponseElementWithId } from 'src/types/Search';
-import { TABLES } from 'src/types/Tables';
+import { TABLES, TableDefinition } from 'src/types/Tables';
 import { makeCsv } from 'src/utils/csv';
 import { getDateTimeDisplayValue } from 'src/utils/dateFormatter';
 import { getAllSeedBanks } from 'src/utils/organization';
@@ -46,7 +48,7 @@ import useQuery from 'src/utils/useQuery';
 import useStateLocation, { getLocation } from 'src/utils/useStateLocation';
 import { useLocationTimeZone } from 'src/utils/useTimeZoneUtils';
 
-const TABLE = TABLES.accessions;
+const SPECIES_COLUMNS = new Set(['speciesName', 'species_commonName', 'species_familyName']);
 
 const normalizeDateBounds = normalizeDateFilterBounds('collectedTime', 'receivedDate');
 const removeEmptyRanges = removeEmptyRangeFilters(
@@ -128,6 +130,11 @@ type AccessionsTableProps = {
   isFetching?: boolean;
   projects?: Project[];
   reloadData?: () => void;
+  speciesView?: {
+    accessionLink: (accessionId: string) => string;
+    includeUsedUp: boolean;
+    onIncludeUsedUpChange: (include: boolean) => void;
+  };
 };
 
 const speciesKey = (row: SearchResponseElementWithId): string =>
@@ -154,12 +161,37 @@ const unavailableTooltip = (row: SearchResponseElementWithId): string => {
   return strings.WITHDRAW_ACCESSION_NOT_AVAILABLE;
 };
 
-export default function AccessionsTable({
-  searchResults,
+export default function AccessionsTable(props: AccessionsTableProps): JSX.Element {
+  const { speciesId } = useParams<{ speciesId: string }>();
+  const tableDefinition = props.speciesView
+    ? {
+        ...TABLES.accessionsForSpecies,
+        storageKey: speciesId
+          ? `${TABLES.accessionsForSpecies.storageKey}-${speciesId}`
+          : TABLES.accessionsForSpecies.storageKey,
+      }
+    : TABLES.accessions;
+
+  return <AccessionsTableContent key={tableDefinition.storageKey} {...props} tableDefinition={tableDefinition} />;
+}
+
+const AccessionsTableContent = ({
+  searchResults: allSearchResults,
   isFetching = false,
   projects,
   reloadData,
-}: AccessionsTableProps): JSX.Element {
+  speciesView,
+  tableDefinition,
+}: AccessionsTableProps & { tableDefinition: TableDefinition }): JSX.Element => {
+  const isSpeciesView = !!speciesView;
+  const { accessionLink, includeUsedUp } = speciesView ?? {};
+  const searchResults = useMemo(
+    () =>
+      isSpeciesView && !includeUsedUp && allSearchResults
+        ? allSearchResults.filter((row) => accessionState(row) !== 'Used Up')
+        : allSearchResults,
+    [allSearchResults, includeUsedUp, isSpeciesView]
+  );
   const { activeLocale } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const { user, isAllowed } = useUser();
@@ -257,30 +289,38 @@ export default function AccessionsTable({
     columnVisibility,
     defaultViewSettings,
     density,
+    globalFilter,
     onDensityChange,
     onPaginationChange,
     pagination,
     setColumnFilters,
     setColumnOrder,
     setColumnVisibility,
+    setGlobalFilter,
     setShowColumnFilters,
     setShowGlobalFilter,
     setSorting,
     showColumnFilters,
     showGlobalFilter,
     sorting,
-  } = useTableState(TABLE, {
-    defaultColumnOrder: DEFAULT_COLUMN_ORDER,
+  } = useTableState(tableDefinition, {
+    defaultColumnOrder: isSpeciesView
+      ? DEFAULT_COLUMN_ORDER.filter((id) => !SPECIES_COLUMNS.has(id))
+      : DEFAULT_COLUMN_ORDER,
     defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
     defaultSorting: [{ id: 'accessionNumber', desc: false }],
     persistedMultiSelectColumnIds: ['facility_name', 'project_name', 'state', 'subLocation_name', 'speciesName'],
     persistFilters: true,
+    persistGlobalFilter: isSpeciesView,
     normalizeColumnFilters,
     persistSorting: true,
     persistPageIndex: { isLoading: isFetching || !searchResults },
   });
 
   useEffect(() => {
+    if (isSpeciesView) {
+      return;
+    }
     const facilityId = query.get('facilityId');
     const subLocationName = query.get('subLocationName');
     const filterState = query.get('accessions_filter_state');
@@ -337,7 +377,16 @@ export default function AccessionsTable({
       setShowColumnFilters(true);
       navigate(getLocation(location.pathname, location, query.toString()), { replace: true });
     }
-  }, [location, navigate, query, searchResults, selectedOrganization, setColumnFilters, setShowColumnFilters]);
+  }, [
+    isSpeciesView,
+    location,
+    navigate,
+    query,
+    searchResults,
+    selectedOrganization,
+    setColumnFilters,
+    setShowColumnFilters,
+  ]);
 
   useEffect(() => {
     setColumnFilters((prev) => {
@@ -389,12 +438,15 @@ export default function AccessionsTable({
     ({ cell, row: { original: row } }: EditableTableCellContext<SearchResponseElementWithId>) => {
       const value = cell.getValue() as string;
       return (
-        <Link fontSize='16px' to={APP_PATHS.ACCESSIONS2_ITEM.replace(':accessionId', String(row.id))}>
+        <Link
+          fontSize='16px'
+          to={accessionLink?.(row.id) ?? APP_PATHS.ACCESSIONS2_ITEM.replace(':accessionId', String(row.id))}
+        >
           {value}
         </Link>
       );
     },
-    []
+    [accessionLink]
   );
 
   const ViabilityCell = useCallback(
@@ -444,7 +496,7 @@ export default function AccessionsTable({
       return [];
     }
 
-    return [
+    const columns: EditableTableColumn<SearchResponseElementWithId>[] = [
       {
         id: 'accessionNumber',
         header: strings.ACCESSION,
@@ -702,8 +754,10 @@ export default function AccessionsTable({
         filterVariant: 'text',
       },
     ];
+    return isSpeciesView ? columns.filter(({ id }) => !id || !SPECIES_COLUMNS.has(id)) : columns;
   }, [
     activeLocale,
+    isSpeciesView,
     facilityNameToTz,
     stateFilterOptions,
     uniqueFacilityNames,
@@ -748,7 +802,7 @@ export default function AccessionsTable({
 
   if (searchResults === undefined) {
     return (
-      <Card>
+      <Card flushMobile={isSpeciesView}>
         <Box sx={{ display: 'flex', justifyContent: 'center', padding: '32px' }}>
           <CircularProgress />
         </Box>
@@ -756,14 +810,14 @@ export default function AccessionsTable({
     );
   } else if (searchResults === null) {
     return (
-      <Card>
+      <Card flushMobile={isSpeciesView}>
         <Box sx={{ padding: '32px', textAlign: 'center' }}>{strings.GENERIC_ERROR}</Box>
       </Card>
     );
   }
 
   return (
-    <Card>
+    <Card flushMobile={isSpeciesView}>
       {canWithdraw && user && withdrawAccessionIds && (
         <WithdrawSeedsModal
           open={withdrawAccessionIds !== undefined}
@@ -771,6 +825,16 @@ export default function AccessionsTable({
           accessionIds={withdrawAccessionIds}
           user={user}
           onWithdrawn={onWithdrawn}
+          sourcePage={isSpeciesView ? 'species_accessions' : undefined}
+        />
+      )}
+      {speciesView && (
+        <Checkbox
+          id='include-used-up-accessions'
+          name='include-used-up-accessions'
+          label={strings.INCLUDE_USED_UP_ACCESSIONS}
+          value={speciesView.includeUsedUp}
+          onChange={speciesView.onIncludeUsedUpChange}
         />
       )}
       <EditableTable
@@ -782,7 +846,7 @@ export default function AccessionsTable({
         enableColumnFilters={true}
         enableFilterByColumnMenuItem
         enableColumnOrdering={true}
-        storageKey={TABLE.storageKey}
+        storageKey={tableDefinition.storageKey}
         enableColumnActions={true}
         enableHiding={true}
         enableColumnDragging={!isMobile}
@@ -810,7 +874,7 @@ export default function AccessionsTable({
             defaultSettings={defaultViewSettings}
             organizationId={selectedOrganization?.id}
             table={table}
-            tableDefinition={TABLE}
+            tableDefinition={tableDefinition}
           />
         )}
         muiTableBodyCellProps={({ row, column, table }) => {
@@ -830,6 +894,7 @@ export default function AccessionsTable({
             pagination,
             showColumnFilters,
             showGlobalFilter,
+            ...(isSpeciesView ? { globalFilter } : {}),
             ...(canWithdraw ? { rowSelection } : {}),
           },
           onSortingChange: setSorting,
@@ -839,6 +904,7 @@ export default function AccessionsTable({
           onColumnFiltersChange: setColumnFilters,
           onShowColumnFiltersChange: setShowColumnFilters,
           onShowGlobalFilterChange: setShowGlobalFilter,
+          ...(isSpeciesView ? { onGlobalFilterChange: setGlobalFilter } : {}),
           onDensityChange,
           enableColumnPinning: true,
           getRowId: (row) => String(row.id),
@@ -922,4 +988,4 @@ export default function AccessionsTable({
       />
     </Card>
   );
-}
+};

@@ -51,6 +51,12 @@ const editableInput = (id: string): HTMLElement => {
   return input as HTMLElement;
 };
 
+const save = async (user: ReturnType<typeof renderCard>['user']) => {
+  const button = await screen.findByRole('button', { name: strings.SAVE });
+  await waitFor(() => expect(button).toBeEnabled());
+  await user.click(button);
+};
+
 const renderCard = (plantingSite: PlantingSitePayload, role: 'Owner' | 'Contributor' = 'Owner') =>
   renderWithProviders(<PlantingSiteDetailsCard plantingSite={plantingSite} />, {
     organization: { selectedOrganization: buildOrganization({ role, timeZone: PACIFIC.id }) },
@@ -126,7 +132,7 @@ describe('PlantingSiteDetailsCard', () => {
       await user.click(screen.getByRole('button', { name: strings.EDIT_DETAILS }));
       await user.clear(editableInput('name'));
       await user.type(editableInput('name'), 'Renamed Site');
-      await user.click(await screen.findByRole('button', { name: strings.SAVE }));
+      await save(user);
 
       await waitFor(() => expect(requests).toHaveLength(1));
       expect(await requests[0].json()).toEqual({
@@ -144,7 +150,7 @@ describe('PlantingSiteDetailsCard', () => {
 
       await user.click(screen.getByRole('button', { name: strings.EDIT_DETAILS }));
       await user.clear(editableInput('name'));
-      await user.click(await screen.findByRole('button', { name: strings.SAVE }));
+      await save(user);
 
       expect(await screen.findByText(strings.REQUIRED_FIELD)).toBeInTheDocument();
       expect(requests).toHaveLength(0);
@@ -158,7 +164,7 @@ describe('PlantingSiteDetailsCard', () => {
       await user.click(screen.getByRole('button', { name: strings.EDIT_DETAILS }));
       await user.clear(editableInput('name'));
       await user.type(editableInput('name'), 'Renamed Site');
-      await user.click(await screen.findByRole('button', { name: strings.SAVE }));
+      await save(user);
 
       await waitFor(() =>
         expect(store.getState().snackbar.snackbars.toast).toMatchObject({
@@ -177,7 +183,7 @@ describe('PlantingSiteDetailsCard', () => {
       await user.click(screen.getByRole('button', { name: strings.EDIT_DETAILS }));
       await user.clear(editableInput('name'));
       await user.type(editableInput('name'), 'Renamed Site');
-      await user.click(await screen.findByRole('button', { name: strings.SAVE }));
+      await save(user);
 
       await waitFor(() => expect(store.getState().snackbar.snackbars.toast).toMatchObject({ priority: 'critical' }));
 

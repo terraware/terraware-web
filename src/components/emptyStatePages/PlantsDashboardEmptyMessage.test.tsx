@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router';
 
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 
 import PlantsDashboardEmptyMessage from 'src/components/emptyStatePages/PlantsDashboardEmptyMessage';
 import strings from 'src/strings';
@@ -52,6 +52,6 @@ describe('PlantsDashboardEmptyMessage', () => {
 
     await user.click(screen.getByRole('button', { name: strings.ADD_A_PLANTING_SITE }));
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/planting-sites?new=true');
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/planting-sites?new=true'));
   });
 });

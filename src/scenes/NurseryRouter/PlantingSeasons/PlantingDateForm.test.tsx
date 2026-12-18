@@ -201,7 +201,9 @@ const nurseryNoteField = (): HTMLElement => within(nurseryRequestDialog()).getBy
 
 const addSpecies = async (user: UserEvent, substratumName: string, scientificName: string): Promise<void> => {
   const section = substratumSection(substratumName);
-  await user.click(within(section).getByRole('button', { name: strings.ADD_SPECIES }));
+  const add = within(section).getByRole('button', { name: strings.ADD_SPECIES });
+  await waitFor(() => expect(add).toBeEnabled());
+  await user.click(add);
   await user.click(within(section).getByPlaceholderText(strings.SELECT_SPECIES));
   await user.click(await screen.findByRole('option', { name: scientificName }));
 };
@@ -301,20 +303,16 @@ describe('PlantingDateForm quantity limits', () => {
     await user.click(await screen.findByRole('button', { name: strings.ADD_DATE }));
     await user.click(substratumCheckbox('A-1'));
     await addSpecies(user, 'A-1', KOA);
-    if (quantity) {
-      await user.type(newSpeciesQuantityField(SUBSTRATUM_A1_ID), quantity);
+    expect(screen.queryByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING })).not.toBeInTheDocument();
+    if (!quantity) {
+      return;
     }
+    await user.type(newSpeciesQuantityField(SUBSTRATUM_A1_ID), quantity);
 
     if (allocated === 0) {
       await user.tab();
       const allocationLink = screen.getByRole('link', { name: strings.ALLOCATE_IN_INVENTORY_PLANNING });
       expect(allocationLink).toHaveAttribute('href', '/inventory-planning');
-      if (!quantity) {
-        await user.click(allocationLink);
-        expect(screen.queryByText(strings.UNSAVED_CHANGES)).not.toBeInTheDocument();
-        expect(screen.getByTestId('location')).toHaveTextContent('/inventory-planning');
-        return;
-      }
       const originalPath = screen.getByTestId('location').textContent;
 
       await user.click(allocationLink);
@@ -328,7 +326,7 @@ describe('PlantingDateForm quantity limits', () => {
       await user.click(
         within(dialogTitled(strings.UNSAVED_CHANGES)).getByRole('button', { name: strings.LEAVE_WITHOUT_SAVING })
       );
-      expect(screen.getByTestId('location')).toHaveTextContent('/inventory-planning');
+      await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/inventory-planning'));
     } else {
       expect(
         await screen.findByText(
@@ -494,6 +492,8 @@ describe('PlantingDateForm requesting the plants from the nursery', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.ADD_PLANTING_DATE }));
     await fillNewDate(user, '25');
+    await user.hover(screen.getByLabelText(strings.SAVE_AND_REQUEST_TOOLTIP));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.SAVE_AND_REQUEST_TOOLTIP);
     await user.click(screen.getByRole('button', { name: strings.SAVE_AND_REQUEST }));
 
     await user.type(nurseryNoteField(), 'Ready at dawn');
@@ -515,8 +515,8 @@ describe('PlantingDateForm requesting the plants from the nursery', () => {
     await user.type(plantingDateField(), NEW_DATE);
 
     expect(screen.getByRole('button', { name: strings.SAVE_AND_REQUEST })).toBeDisabled();
-    await user.hover(screen.getByLabelText(strings.ADD_QUANTITY_TO_REQUEST_PLANTS));
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.ADD_QUANTITY_TO_REQUEST_PLANTS);
+    await user.hover(screen.getByLabelText(strings.SAVE_AND_REQUEST_TOOLTIP));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.SAVE_AND_REQUEST_TOOLTIP);
   });
 });
 
@@ -629,7 +629,11 @@ describe('PlantingDateForm editing an existing date', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.EDIT }));
     await user.click(screen.getByRole('button', { name: strings.DELETE }));
-    await user.click(within(dialogTitled(strings.DELETE_PLANTING_DATE)).getByRole('button', { name: strings.DELETE }));
+    await user.click(
+      within(await waitFor(() => dialogTitled(strings.DELETE_PLANTING_DATE))).getByRole('button', {
+        name: strings.DELETE,
+      })
+    );
 
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(new URL(requests[0].url).pathname).toBe(`${SCHEDULED_DATES_PATH}/${SCHEDULED_PLANTING_DATE_ID}`);
@@ -655,7 +659,11 @@ describe('PlantingDateForm editing an existing date', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.EDIT }));
     await user.click(screen.getByRole('button', { name: strings.DELETE }));
-    await user.click(within(dialogTitled(strings.DELETE_PLANTING_DATE)).getByRole('button', { name: strings.CANCEL }));
+    await user.click(
+      within(await waitFor(() => dialogTitled(strings.DELETE_PLANTING_DATE))).getByRole('button', {
+        name: strings.CANCEL,
+      })
+    );
 
     await waitFor(() => expect(screen.queryByText(strings.ARE_YOU_SURE_DELETE_PLANTING_DATE)).not.toBeInTheDocument());
     expect(requests).toHaveLength(0);

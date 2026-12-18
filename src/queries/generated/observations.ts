@@ -445,7 +445,6 @@ export type NewBiomassQuadratPayload = {
   species: NewBiomassQuadratSpeciesPayload[];
 };
 export type BiomassSpeciesPayload = {
-  commonName?: string;
   isInvasive: boolean;
   isThreatened: boolean;
   scientificName?: string;
@@ -484,7 +483,7 @@ export type NewShrubPayload = {
     /** Measured in centimeters. */
     shrubDiameter: number;
   };
-export type NewTrunkPayload = {
+export type NewStemPayload = {
   /** Measured in meters. */
   boleHeight?: number;
   description?: string;
@@ -498,10 +497,10 @@ export type NewTrunkPayload = {
   /** Measured in centimeters. */
   treeCrownDiameter?: number;
 };
-export type NewTreeWithTrunksPayload = {
+export type NewTreeWithStemsPayload = {
   growthForm: 'tree';
 } & NewTreePayloadBase & {
-    trunks: NewTrunkPayload[];
+    stems: NewStemPayload[];
   };
 export type NewBiomassMeasurementPayload = {
   description?: string;
@@ -535,7 +534,7 @@ export type NewBiomassMeasurementPayload = {
   tide?: 'Low' | 'High';
   /** Time when tide is observed. Only valid for Mangrove forests. A null value indicates that there was no water. */
   tideTime?: string;
-  trees: (NewShrubPayload | NewTreeWithTrunksPayload)[];
+  trees: (NewShrubPayload | NewTreeWithStemsPayload)[];
   /** Measured in centimeters. Only valid for Mangrove forests. A null value indicates that there was no water. */
   waterDepth?: number;
 };
@@ -606,9 +605,9 @@ export type BiomassTreeSpeciesResultsPayload = {
   speciesId?: number;
   /** Scientific name of the species. Only set for species that were recorded by name rather than by species ID. */
   speciesName?: string;
-  /** Number of dead recorded trees and shrubs of this species. A multi-trunk tree counts as one dead tree only if all of its trunks are dead. */
+  /** Number of dead recorded trees and shrubs of this species. A multi-stem tree counts as one dead tree only if all of its stems are dead. */
   totalDead: number;
-  /** Number of live recorded trees and shrubs of this species. A multi-trunk tree counts as one tree if any of its trunks is live. */
+  /** Number of live recorded trees and shrubs of this species. A multi-stem tree counts as one tree if any of its stems is live. */
   totalLive: number;
 };
 export type ExistingTreePayload = {
@@ -630,10 +629,12 @@ export type ExistingTreePayload = {
   shrubDiameter?: number;
   speciesId?: number;
   speciesName?: string;
+  stemNumber: number;
   /** Measured in centimeters. */
   treeCrownDiameter?: number;
-  treeGrowthForm: 'Tree' | 'Shrub' | 'Trunk';
+  treeGrowthForm: 'Tree' | 'Shrub' | 'Stem';
   treeNumber: number;
+  /** Use stemNumber instead. */
   trunkNumber: number;
 };
 export type ExistingBiomassMeasurementPayload = {
@@ -667,9 +668,9 @@ export type ExistingBiomassMeasurementPayload = {
   tide?: 'Low' | 'High';
   /** Time when tide is observed. Only valid for Mangrove forests. A null value indicates that there was no water. */
   tideTime?: string;
-  /** Number of dead recorded trees and shrubs across all species. A multi-trunk tree counts as one dead tree only if all of its trunks are dead. */
+  /** Number of dead recorded trees and shrubs across all species. A multi-stem tree counts as one dead tree only if all of its stems are dead. */
   totalDead: number;
-  /** Number of live recorded trees and shrubs across all species. A multi-trunk tree counts as one tree if any of its trunks is live. */
+  /** Number of live recorded trees and shrubs across all species. A multi-stem tree counts as one tree if any of its stems is live. */
   totalLive: number;
   /** Live and dead plant counts per recorded species. */
   treeSpecies: BiomassTreeSpeciesResultsPayload[];
@@ -693,7 +694,7 @@ export type BiomassStatsPayload = {
   minTreeDbhCm?: number;
   /** Minimum height in meters of a live tree. */
   minTreeHeightM?: number;
-  /** Number of live trees with a trunk DBH of at least 70 cm. Multi-trunk trees count once. */
+  /** Number of live trees with a stem DBH of at least 70 cm. Multi-stem trees count once. */
   numLargeTrees?: number;
   /** Number of plots the values were computed from. Always 1 for a completed plot. */
   numPlotsObserved?: number;
@@ -703,11 +704,11 @@ export type BiomassStatsPayload = {
   numShrubs?: number;
   /** Number of distinct biomass species among the live trees. */
   numTreeSpecies?: number;
-  /** Number of live trees. Multi-trunk trees count once. */
+  /** Number of live trees. Multi-stem trees count once. */
   numTrees?: number;
   /** Live shrubs per hectare. For strata, the mean of the observed plots' values. */
   shrubsPerHectare?: number;
-  /** Live trees per hectare. Multi-trunk trees count once. For strata, the mean of the observed plots' values. */
+  /** Live trees per hectare. Multi-stem trees count once. For strata, the mean of the observed plots' values. */
   treesPerHectare?: number;
 };
 export type Polygon = {
@@ -1139,8 +1140,6 @@ export type BiomassUpdateOperationPayload = {
 export type CreateBiomassSpeciesOperationPayload = {
   type: 'CreateBiomassSpecies';
 } & ObservationUpdateOperationPayloadBase & {
-    /** Common name of the species. */
-    commonName?: string;
     /** Whether the species is invasive. */
     isInvasive: boolean;
     /** Whether the species is threatened. */
@@ -1269,22 +1268,22 @@ export type RecordedTreeUpdateOperationPayload = {
 } & ObservationUpdateOperationPayloadBase & {
     boleHeight?: number | null;
     description?: string | null;
-    /** Only valid for Tree and Trunk growth forms. */
+    /** Only valid for Tree and Stem growth forms. */
     diameterAtBreastHeight?: number;
-    /** Only valid for Tree and Trunk growth forms. */
+    /** Only valid for Tree and Stem growth forms. */
     height?: number;
     isDead?: boolean;
-    /** Only valid for Tree and Trunk growth forms. */
+    /** Only valid for Tree and Stem growth forms. */
     pointOfMeasurement?: number;
     /** ID of tree to update. */
     recordedTreeId: number;
-    /** Optional. If set, changes the species of every trunk of this tree. At most one of speciesId and scientificName may be specified. */
+    /** Optional. If set, changes the species of every stem of this tree. At most one of speciesId and scientificName may be specified. */
     scientificName?: string;
     /** Only valid for Shrub growth form. */
     shrubDiameter?: number;
-    /** Optional. If set, changes the species of every trunk of this tree. At most one of speciesId and scientificName may be specified. */
+    /** Optional. If set, changes the species of every stem of this tree. At most one of speciesId and scientificName may be specified. */
     speciesId?: number;
-    /** Only valid for Tree and Trunk growth forms. */
+    /** Only valid for Tree and Stem growth forms. */
     treeCrownDiameter?: number;
   };
 export type UpdateObservationRequestPayload = {

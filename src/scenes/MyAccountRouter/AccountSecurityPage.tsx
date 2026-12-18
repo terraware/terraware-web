@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation } from 'react-router';
 
-import { Box, Stack } from '@mui/material';
+import { Divider, Stack } from '@mui/material';
 import { Button, Message } from '@terraware/web-components';
 
 import { useLocalization } from 'src/providers';
@@ -9,22 +9,33 @@ import { useGetMySecurityQuery } from 'src/queries/generated/users';
 
 import AccountContentBox from './AccountContentBox';
 import ChangePasswordForm from './ChangePasswordForm';
+import TwoFactorSettings from './TwoFactorSettings';
 
 const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
   const { strings } = useLocalization();
   const { pathname, search } = useLocation();
-  const { currentData, isError, isFetching } = useGetMySecurityQuery(undefined, { refetchOnMountOrArgChange: true });
+  const { currentData, isError, isFetching, refetch } = useGetMySecurityQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
   const [loginExpired, setLoginExpired] = useState(false);
   const showReauthentication = () => setLoginExpired(true);
+  const refreshSecurity = async () => {
+    const result = await refetch();
+    if (result.isSuccess) {
+      setLoginExpired(false);
+    }
+  };
 
   return (
     <AccountContentBox hasNav={hasNav}>
-      <Box sx={{ maxWidth: 480, width: '100%' }}>
-        {isError ? (
+      <Stack spacing={3} divider={<Divider />} sx={{ maxWidth: 480, width: '100%' }}>
+        {isError && (
           <div role='alert'>
             <Message body={strings.GENERIC_ERROR} priority='critical' type='page' />
+            <Button label={strings.RETRY} onClick={() => void refreshSecurity()} />
           </div>
-        ) : isFetching ? null : currentData?.canChangePassword ? (
+        )}
+        {currentData?.canChangePassword ? (
           currentData.reauthenticationRequired || loginExpired ? (
             <Stack
               component='form'
@@ -47,12 +58,15 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
           ) : (
             <ChangePasswordForm onReauthenticationRequired={showReauthentication} />
           )
-        ) : currentData ? (
+        ) : currentData && !currentData.canManageTwoFactor ? (
           <div role='alert'>
             <Message body={strings.PASSWORD_CHANGE_UNAVAILABLE} priority='info' type='page' />
           </div>
         ) : null}
-      </Box>
+        {currentData?.canManageTwoFactor && !isError && (
+          <TwoFactorSettings security={currentData} refreshing={isFetching} onRefresh={refreshSecurity} />
+        )}
+      </Stack>
     </AccountContentBox>
   );
 };

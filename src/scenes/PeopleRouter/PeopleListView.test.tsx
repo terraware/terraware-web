@@ -296,10 +296,12 @@ describe('PeopleListView', () => {
       // The signed-in owner is left in place for the organization delete itself; everyone else goes
       // first.
       expect(userDeletes.map((request) => new URL(request.url).pathname)).toEqual([userUrl(CONTRIBUTOR.user_id)]);
-      expect(store.getState().snackbar.snackbars.toast).toMatchObject({
-        priority: 'success',
-        msg: strings.CHANGES_SAVED,
-      });
+      await waitFor(() =>
+        expect(store.getState().snackbar.snackbars.toast).toMatchObject({
+          priority: 'success',
+          msg: strings.CHANGES_SAVED,
+        })
+      );
     });
   });
 
@@ -364,10 +366,13 @@ describe('PeopleListView', () => {
       await user.click(within(dialogTitled(strings.ASSIGN_NEW_OWNER)).getByText(ADMIN.user_email));
       await user.click(within(dialogTitled(strings.ASSIGN_NEW_OWNER)).getByRole('button', { name: strings.ASSIGN }));
 
-      await screen.findByText(strings.formatString(strings.REMOVE_PERSON_DESC, OWNER.user_firstName) as string);
+      const confirmation = await screen.findByText(
+        strings.formatString(strings.REMOVE_PERSON_DESC, OWNER.user_firstName) as string
+      );
       await user.click(within(dialogTitled(strings.REMOVE_PERSON)).getByRole('button', { name: strings.REMOVE }));
 
       await waitFor(() => expect(calls).toEqual([`PUT ${ADMIN.user_id}`, `DELETE ${OWNER.user_id}`]));
+      await waitFor(() => expect(confirmation).not.toBeInTheDocument());
       expect(putBodies).toEqual([{ role: 'Owner' }]);
     });
   });

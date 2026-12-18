@@ -1,10 +1,10 @@
 import React, { type JSX, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, Typography, useTheme } from '@mui/material';
 import { BusySpinner, FormButton } from '@terraware/web-components';
 import { produce } from 'immer';
 
+import Page from 'src/components/Page';
 import CannotEditReportDialog from 'src/components/SeedFundReports/InvalidUserModal';
 import {
   buildCompletedDateValid,
@@ -15,7 +15,6 @@ import ReportForm from 'src/components/SeedFundReports/ReportForm';
 import ReportFormAnnual from 'src/components/SeedFundReports/ReportFormAnnual';
 import SubmitConfirmationDialog from 'src/components/SeedFundReports/SubmitConfirmationDialog';
 import PageForm from 'src/components/common/PageForm';
-import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS } from 'src/constants';
 import useSeedFundReport from 'src/hooks/useSeedFundReport';
 import useSeedFundReportActions from 'src/hooks/useSeedFundReportActions';
@@ -34,7 +33,6 @@ export default function ReportEdit(): JSX.Element {
   const { selectedOrganization, reloadOrganizations } = useOrganization();
   const { reportId } = useParams<{ reportId: string }>();
   const { user } = useUser();
-  const theme = useTheme();
 
   const navigate = useSyncNavigate();
 
@@ -496,7 +494,12 @@ export default function ReportEdit(): JSX.Element {
   /** end of update functions */
 
   return (
-    <TfMain>
+    <Page
+      title={reportName}
+      titleContainerStyle={{ paddingX: 3 }}
+      titleStyle={{ paddingLeft: 0 }}
+      contentStyle={{ display: 'contents' }}
+    >
       {showInvalidUserModal && (
         <CannotEditReportDialog
           open={showInvalidUserModal}
@@ -510,11 +513,6 @@ export default function ReportEdit(): JSX.Element {
         onSubmit={() => void submitReport()}
       />
       {busyState && <BusySpinner withSkrim={true} />}
-      <Box padding={theme.spacing(3)}>
-        <Typography fontSize='24px' fontWeight={600}>
-          {reportName}
-        </Typography>
-      </Box>
       {report && (
         <PageForm
           cancelID='cancelEdits'
@@ -563,6 +561,6 @@ export default function ReportEdit(): JSX.Element {
             ))}
         </PageForm>
       )}
-    </TfMain>
+    </Page>
   );
 }

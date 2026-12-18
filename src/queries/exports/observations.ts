@@ -150,7 +150,7 @@ const injectedRtkApi = api.injectEndpoints({
           fields: [
             'monitoringPlot_plotNumber',
             'treeNumber',
-            'trunkNumber',
+            'stemNumber',
             'biomassSpecies_name',
             'growthForm',
             'diameterAtBreastHeight',
@@ -168,7 +168,7 @@ const injectedRtkApi = api.injectEndpoints({
             { field: 'monitoringPlot_plotNumber', direction: 'Descending' },
             { field: 'biomassSpecies_name' },
             { field: 'treeNumber' },
-            { field: 'trunkNumber' },
+            { field: 'stemNumber' },
           ],
           search: {
             operation: 'field',

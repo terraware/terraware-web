@@ -2,7 +2,6 @@ import React, { type JSX, useMemo } from 'react';
 
 import { Box, FormControlLabel, Radio, RadioGroup, Typography, useTheme } from '@mui/material';
 
-import { useFeatureEnabled } from 'src/features';
 import { useLocalization } from 'src/providers';
 import { getObservationTypeLabel } from 'src/types/Observations';
 import { getRgbaFromHex } from 'src/utils/color';
@@ -25,10 +24,7 @@ const MonitoringTypeSelector = ({
 }: MonitoringTypeSelectorProps): JSX.Element => {
   const { strings } = useLocalization();
   const theme = useTheme();
-  const baselineSurveyEnabled = useFeatureEnabled('Baseline Survey');
-  const monitoringTypes: MonitoringType[] = baselineSurveyEnabled
-    ? ['Baseline Survey', ...MONITORING_TYPES]
-    : MONITORING_TYPES;
+  const monitoringTypes: MonitoringType[] = ['Baseline Survey', ...MONITORING_TYPES];
 
   const optionsContent = useMemo(
     (): Record<MonitoringType, { badge: string; description: string; title: string }> => ({
