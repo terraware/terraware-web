@@ -43,7 +43,7 @@ const useListObservationResults = ({
       return;
     }
     const args = result.originalArgs;
-    const timer = setTimeout(() => void listObservationResults(args), 2000);
+    const timer = setTimeout(() => void listObservationResults(args), 500);
     return () => clearTimeout(timer);
   }, [listObservationResults, result.data, result.isFetching, result.originalArgs]);
 
