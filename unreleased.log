@@ -1,3 +1,8 @@
+69739989 Show median time in status on species accession pages (#7619)
+991674b1 Add the seed bank species summary query (#7618)
+704e3df3 Add the seed bank species accession page (#7610)
+4e56cd80 Reuse accession list controls on species pages (#7609)
+a9908452 Prepare species-scoped accession data and summary tiles (#7608)
 99c83536 SW-9471 SW-9472 Confirm authenticator removal in Security (#7605)
 38df0dce SW-9471 SW-9472 Set up authenticators and recovery codes from Security (#7604)
 71586ded Document extending web-components instead of duplicating in AGENTS.md (#7626)

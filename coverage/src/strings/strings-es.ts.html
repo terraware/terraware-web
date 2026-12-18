@@ -3820,8 +3820,40 @@
 <a name='L3755'></a><a href='#L3755'>3755</a>
 <a name='L3756'></a><a href='#L3756'>3756</a>
 <a name='L3757'></a><a href='#L3757'>3757</a>
-<a name='L3758'></a><a href='#L3758'>3758</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">255x</span>
+<a name='L3758'></a><a href='#L3758'>3758</a>
+<a name='L3759'></a><a href='#L3759'>3759</a>
+<a name='L3760'></a><a href='#L3760'>3760</a>
+<a name='L3761'></a><a href='#L3761'>3761</a>
+<a name='L3762'></a><a href='#L3762'>3762</a>
+<a name='L3763'></a><a href='#L3763'>3763</a>
+<a name='L3764'></a><a href='#L3764'>3764</a>
+<a name='L3765'></a><a href='#L3765'>3765</a>
+<a name='L3766'></a><a href='#L3766'>3766</a>
+<a name='L3767'></a><a href='#L3767'>3767</a>
+<a name='L3768'></a><a href='#L3768'>3768</a>
+<a name='L3769'></a><a href='#L3769'>3769</a>
+<a name='L3770'></a><a href='#L3770'>3770</a>
+<a name='L3771'></a><a href='#L3771'>3771</a>
+<a name='L3772'></a><a href='#L3772'>3772</a>
+<a name='L3773'></a><a href='#L3773'>3773</a>
+<a name='L3774'></a><a href='#L3774'>3774</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">258x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7887,6 +7919,7 @@ export const strings = {
   BACK_TO_EDIT: 'Volver a editar',
   BACK_TO_TERRAWARE: 'Volver a Terraware',
   BAG_ID: 'ID de Bolsa',
+  BASED_ON_X_ACCESSIONS: 'Basado en {0} accesiones',
   BASED_ON_X_BATCH: 'Basado en {0} lote',
   BASED_ON_X_BATCHES: 'Basado en {0} lotes',
   BASED_ON_X_SEEDLING: 'Basado en {0} plántula',
@@ -8775,6 +8808,7 @@ export const strings = {
   INCLUDE_NURSERIES_WITH_NO_INVENTORY: 'Incluir viveros sin inventario',
   INCLUDE_SPECIES_WITH_ALL_ACCESSIONS_USED_UP: 'Incluir especies con todas las accesiones agotadas',
   INCLUDE_SPECIES_WITH_NO_INVENTORY: 'Incluir especies sin inventario',
+  INCLUDE_USED_UP_ACCESSIONS: 'Incluir accesiones agotadas',
   INCOMPLETE: 'Incompleto',
   INCORRECT_EMAIL_FORMAT: 'Formato de correo electrónico incorrecto.',
   INDICATOR_CLASS: 'Clase de indicador',
@@ -9083,6 +9117,7 @@ export const strings = {
     'Variabilidad medida: {0}% (probablemente {1}%–{2}%, de {3} parcelas)',
   MEASUREMENT_TIME: 'Tiempo de medición',
   MEDIA_MIX: 'Mezcla de vivero',
+  MEDIAN_TIME_IN_STATUS: 'Mediana del tiempo en el estado',
   MEDIUM: 'Medio',
   MEETING_URL: 'URL de la reunión',
   METERS: 'metros',
@@ -9397,6 +9432,7 @@ export const strings = {
   ONBOARDING_ADMIN_TITLE: 'Un momento, vamos a completar la configuración en primer lugar',
   ONBOARDING_NON_ADMINS_MESSAGE:
     'Antes de administrar el inventario de accesiones y plántulas, un administrador de su organización debe crear un banco de semillas y un vivero en Terraware. Comuníquese con un administrador para obtener ayuda.',
+  ONE_DAY_MEDIAN: 'Mediana de 1 día',
   ONE_ON_ONE_SESSION: 'Sesión individual',
   ONE_ON_ONE_SESSIONS: 'Sesiones individuales',
   ONE_OR_MORE_ANSWERS_NEEDED_UPDATES:
@@ -10552,6 +10588,17 @@ export const strings = {
     'Cada valor promedia las plántulas que terminaron la etapa en todos los lotes de esta especie. Las plántulas que aún están en una etapa y las etapas editadas manualmente no se incluyen.',
   SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP_RANGE:
     'El rango típico muestra cuánto tiempo tomó a la mitad de los lotes. Los lotes con muy pocas plántulas no se incluyen en el rango.',
+  SPECIES_TIME_IN_STATUS_MIN_ACCESSIONS: 'Se necesitan al menos 3 accesiones para mostrar una mediana.',
+  SPECIES_TIME_IN_STATUS_NO_ACCESSIONS: 'Ninguna accesión ha pasado de este estado.',
+  SPECIES_TIME_IN_STATUS_ONLY_ONE_ACCESSION: 'Solo 1 accesión ha pasado de este estado.',
+  SPECIES_TIME_IN_STATUS_ONLY_X_ACCESSIONS: 'Solo {0} accesiones han pasado de este estado.',
+  SPECIES_TIME_IN_STATUS_RANGE_PENDING: 'El rango típico aparece cuando hay 5 accesiones disponibles.',
+  SPECIES_TIME_IN_STATUS_STORAGE_TOOLTIP:
+    'En almacenamiento solo cuenta las accesiones que han salido de ese estado, en su mayoría porque se han agotado.',
+  SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP:
+    'Cada valor es la mediana del tiempo de las accesiones de esta especie que han pasado de ese estado. No se incluyen las accesiones que aún están en ese estado ni los estados cuya fecha de inicio se desconoce.',
+  SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP_RANGE:
+    'El rango típico muestra cuánto tiempo tardó la mitad central de las accesiones.',
   SPECIES_TO_PLANT: 'Especies a plantar',
   SPECIES_TOOLTIP:
     'Especies cuyas densidades de plantas se utilizarán para calcular las tasas de supervivencia por parcela y por especie.',
@@ -11274,6 +11321,7 @@ export const strings = {
   X_CURRENT: '{0} (actual)',
   X_DAY: '{0} día',
   X_DAYS: '{0} días',
+  X_DAYS_MEDIAN: 'Mediana de {0} días',
   X_HA: '{0} hectáreas',
   X_HA_IN_TOTAL_PLANTING_AREA: '{0} ha en la Superficie total de plantación',
   X_HECTARES: '{0} hectáreas',
@@ -11341,7 +11389,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-17T20:17:42.075Z
+                at 2026-12-18T00:10:51.544Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

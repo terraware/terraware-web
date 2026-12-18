@@ -3851,8 +3851,40 @@
 <a name='L3786'></a><a href='#L3786'>3786</a>
 <a name='L3787'></a><a href='#L3787'>3787</a>
 <a name='L3788'></a><a href='#L3788'>3788</a>
-<a name='L3789'></a><a href='#L3789'>3789</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">255x</span>
+<a name='L3789'></a><a href='#L3789'>3789</a>
+<a name='L3790'></a><a href='#L3790'>3790</a>
+<a name='L3791'></a><a href='#L3791'>3791</a>
+<a name='L3792'></a><a href='#L3792'>3792</a>
+<a name='L3793'></a><a href='#L3793'>3793</a>
+<a name='L3794'></a><a href='#L3794'>3794</a>
+<a name='L3795'></a><a href='#L3795'>3795</a>
+<a name='L3796'></a><a href='#L3796'>3796</a>
+<a name='L3797'></a><a href='#L3797'>3797</a>
+<a name='L3798'></a><a href='#L3798'>3798</a>
+<a name='L3799'></a><a href='#L3799'>3799</a>
+<a name='L3800'></a><a href='#L3800'>3800</a>
+<a name='L3801'></a><a href='#L3801'>3801</a>
+<a name='L3802'></a><a href='#L3802'>3802</a>
+<a name='L3803'></a><a href='#L3803'>3803</a>
+<a name='L3804'></a><a href='#L3804'>3804</a>
+<a name='L3805'></a><a href='#L3805'>3805</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">258x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -7952,6 +7984,7 @@ export const strings = {
   BACK_TO_EDIT: 'Retour à la modification',
   BACK_TO_TERRAWARE: 'Retour à Terraware',
   BAG_ID: 'Identifiant du sac',
+  BASED_ON_X_ACCESSIONS: 'Basé sur {0} accessions',
   BASED_ON_X_BATCH: 'Basé sur {0} lot',
   BASED_ON_X_BATCHES: 'Basé sur {0} lots',
   BASED_ON_X_SEEDLING: 'Basé sur {0} plantule',
@@ -8849,6 +8882,7 @@ export const strings = {
   INCLUDE_NURSERIES_WITH_NO_INVENTORY: 'Inclure les pépinières sans inventaire',
   INCLUDE_SPECIES_WITH_ALL_ACCESSIONS_USED_UP: 'Inclure les espèces dont toutes les accessions ont été utilisées',
   INCLUDE_SPECIES_WITH_NO_INVENTORY: 'Inclure les espèces sans inventaire',
+  INCLUDE_USED_UP_ACCESSIONS: 'Inclure les accessions épuisées',
   INCOMPLETE: 'Incomplet',
   INCORRECT_EMAIL_FORMAT: "Format d'e-mail incorrect.",
   INDICATOR_CLASS: 'Classe d’indicateur',
@@ -9162,6 +9196,7 @@ export const strings = {
     'Variabilité mesurée : {0} % (probablement entre {1} % et {2} %, à partir de {3} parcelles)',
   MEASUREMENT_TIME: 'Heure de mesure',
   MEDIA_MIX: 'Mix média',
+  MEDIAN_TIME_IN_STATUS: 'Durée médiane par statut',
   MEDIUM: 'Moyen',
   MEETING_URL: 'URL de la réunion',
   METERS: 'mètres',
@@ -9481,6 +9516,7 @@ export const strings = {
   ONBOARDING_ADMIN_TITLE: "Un instant, finalisons d'abord la configuration",
   ONBOARDING_NON_ADMINS_MESSAGE:
     "Avant de pouvoir gérer les accessions et l'inventaire des semis, un administrateur de votre organisation devra mettre en place une banque de semences et une pépinière dans Terraware. Veuillez contacter un administrateur pour obtenir de l'aide.",
+  ONE_DAY_MEDIAN: 'Médiane de 1 jour',
   ONE_ON_ONE_SESSION: 'Session 1:1',
   ONE_ON_ONE_SESSIONS: 'Sessions en tête-à-tête',
   ONE_OR_MORE_ANSWERS_NEEDED_UPDATES:
@@ -10643,6 +10679,17 @@ export const strings = {
     'Chaque valeur correspond à la moyenne des semis ayant terminé l’étape, tous lots confondus pour cette espèce. Les semis encore dans une étape, ainsi que les étapes modifiées manuellement, ne sont pas inclus.',
   SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP_RANGE:
     'La plage typique indique la durée prise par la moitié centrale des lots. Les lots avec très peu de semis ne sont pas inclus dans la plage.',
+  SPECIES_TIME_IN_STATUS_MIN_ACCESSIONS: 'Au moins 3 accessions sont nécessaires pour afficher une médiane.',
+  SPECIES_TIME_IN_STATUS_NO_ACCESSIONS: 'Aucune accession n’a dépassé ce statut.',
+  SPECIES_TIME_IN_STATUS_ONLY_ONE_ACCESSION: 'Une seule accession a dépassé ce statut.',
+  SPECIES_TIME_IN_STATUS_ONLY_X_ACCESSIONS: 'Seulement {0} accessions ont dépassé ce statut.',
+  SPECIES_TIME_IN_STATUS_RANGE_PENDING: 'Une plage typique s’affiche dès que 5 accessions sont disponibles.',
+  SPECIES_TIME_IN_STATUS_STORAGE_TOOLTIP:
+    'Pour le statut « En stockage », seules les accessions qui ont quitté ce statut sont prises en compte (principalement celles dont les semences ont été entièrement utilisées).',
+  SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP:
+    'Chaque valeur correspond à la durée médiane des accessions de cette espèce qui ont dépassé le statut concerné. Les accessions qui ont encore ce statut et celles dont la date de début de ce statut est inconnue ne sont pas prises en compte.',
+  SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP_RANGE:
+    'La plage typique indique les durées observées pour la moitié centrale des accessions.',
   SPECIES_TO_PLANT: 'Espèces à planter',
   SPECIES_TOOLTIP:
     'Espèces dont les densités de plantation seront utilisées pour calculer les taux de survie des parcelles et des espèces.',
@@ -11367,6 +11414,7 @@ export const strings = {
   X_CURRENT: '{0} (actuel)',
   X_DAY: '{0} jour',
   X_DAYS: '{0} jours',
+  X_DAYS_MEDIAN: 'Médiane de {0} jours',
   X_HA: '{0} ha',
   X_HA_IN_TOTAL_PLANTING_AREA: '{0} ha dans la superficie totale de plantation',
   X_HECTARES: '{0} hectares',
@@ -11434,7 +11482,7 @@ export const strings = {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-17T20:17:42.075Z
+                at 2026-12-18T00:10:51.544Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

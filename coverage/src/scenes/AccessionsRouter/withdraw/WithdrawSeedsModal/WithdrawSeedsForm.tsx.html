@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">84.05% </span>
+                <span class="strong">83.57% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>116/138</span>
+                <span class='fraction'>117/140</span>
             </div>
         
             
@@ -645,7 +645,17 @@
 <a name='L580'></a><a href='#L580'>580</a>
 <a name='L581'></a><a href='#L581'>581</a>
 <a name='L582'></a><a href='#L582'>582</a>
-<a name='L583'></a><a href='#L583'>583</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L583'></a><a href='#L583'>583</a>
+<a name='L584'></a><a href='#L584'>584</a>
+<a name='L585'></a><a href='#L585'>585</a>
+<a name='L586'></a><a href='#L586'>586</a>
+<a name='L587'></a><a href='#L587'>587</a>
+<a name='L588'></a><a href='#L588'>588</a>
+<a name='L589'></a><a href='#L589'>589</a>
+<a name='L590'></a><a href='#L590'>590</a>
+<a name='L591'></a><a href='#L591'>591</a>
+<a name='L592'></a><a href='#L592'>592</a>
+<a name='L593'></a><a href='#L593'>593</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -689,7 +699,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">320x</span>
 <span class="cline-any cline-yes">320x</span>
 <span class="cline-any cline-yes">320x</span>
@@ -1021,6 +1039,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-yes">12x</span>
@@ -1043,6 +1062,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1238,7 +1258,7 @@ import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import Button from 'src/components/common/button/Button';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
-import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { AccessionWithdrawalSourcePage, MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
 import {
   CreateViabilityTestRequestPayload,
@@ -1267,11 +1287,19 @@ type WithdrawSeedsFormProps = {
   accessions: AccessionWithdrawInfo[];
   user: User;
   onWithdrawn?: () =&gt; void;
+  sourcePage?: AccessionWithdrawalSourcePage;
 };
 &nbsp;
 type FlowStep = 0 | 1 | 2;
 &nbsp;
-const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: WithdrawSeedsFormProps): JSX.Element =&gt; {
+const WithdrawSeedsForm = ({
+  open,
+  onClose,
+  accessions,
+  user,
+  onWithdrawn,
+  sourcePage,
+}: WithdrawSeedsFormProps): JSX.Element =&gt; {
   const theme = useTheme();
   const { strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
@@ -1602,6 +1630,7 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
         trackEvent(MIXPANEL_EVENTS.ACCESSION_WITHDRAWN, {
           purpose: draft.purpose,
           quantity: withdrawnSeeds,
+          ...(sourcePage ? <span class="branch-0 cbranch-no" title="branch not covered" >{ source_page: sourcePage } </span>: {}),
         });
         markSubmitted();
         snackbar.toastSuccess(strings.ACCESSION_WITHDRAW_SUCCESS);
@@ -1637,6 +1666,7 @@ const WithdrawSeedsForm = ({ open, onClose, accessions, user, onWithdrawn }: Wit
     rowsToWithdraw,
     seedCountFor,
     snackbar,
+    sourcePage,
     strings,
     submitNursery,
     submitViabilityTest,
@@ -1816,7 +1846,7 @@ export default WithdrawSeedsForm;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-17T20:17:42.075Z
+                at 2026-12-18T00:10:51.544Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>
