@@ -7,10 +7,10 @@ import { useDeviceInfo } from '@terraware/web-components/utils';
 import { getTodaysDateFormatted } from '@terraware/web-components/utils/date';
 import { DateTime } from 'luxon';
 
+import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import DatePicker from 'src/components/common/DatePicker';
 import PageForm from 'src/components/common/PageForm';
-import PageHeaderWrapper from 'src/components/common/PageHeaderWrapper';
 import UnsavedChangesBadge from 'src/components/common/UnsavedChangesBadge';
 import { APP_PATHS } from 'src/constants';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
@@ -116,8 +116,6 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
   const [source, setSource] = useState<string | null>();
   const [record, setRecord, onChange, onChangeCallback] = useForm<FormRecord>(undefined);
   const [baselineRecord, setBaselineRecord] = useState<FormRecord>();
-  const [contentElement, setContentElement] = useState<HTMLElement | null>(null);
-  const contentRef = useCallback((node: HTMLElement | null) => setContentElement(node), []);
   const [mediaItems, setMediaItems] = useState<ActivityMediaItem[]>([]);
   const [validateFields, setValidateFields] = useState<boolean>(false);
   const [busy, setBusy] = useState<boolean>(false);
@@ -701,9 +699,8 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
       flexWrap='wrap'
       gap={theme.spacing(1.5)}
       justifyContent='space-between'
-      marginBottom={theme.spacing(2)}
       marginTop='2px'
-      paddingLeft={theme.spacing(4)}
+      paddingLeft={theme.spacing(2)}
     >
       <Box alignItems='center' display='flex' flexWrap='wrap' gap={theme.spacing(1.5)}>
         <Typography fontSize='24px' fontWeight={600} lineHeight='32px' variant='h1'>
@@ -737,237 +734,243 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
   }
 
   return (
-    <PageForm
-      busy={busy}
-      hideEdit
-      cancelID='cancelSaveActivity'
-      onCancel={navToActivityLog}
-      onSave={() => void saveActivity()}
-      saveButtonText={strings.SAVE}
-      saveID='saveActivity'
-      style={{ paddingBottom: '4px' }}
+    <Page
+      title={header}
+      leftComponentGridSize={0}
+      rightComponentGridSize={0}
+      stickyHeader
+      stickyHeaderElevated={isDirty}
+      contentStyle={{ display: 'contents' }}
     >
-      <DeleteActivityModal
-        open={deleteActivityModalOpen}
-        onClose={handleCloseDeleteActivityModal}
-        onSubmit={() => void dispatchDeleteActivityRequest()}
-      />
-      <PageHeaderWrapper alwaysVisible elevated={isDirty} nextElement={contentElement}>
-        {header}
-      </PageHeaderWrapper>
-      <Box ref={contentRef}>
-        <Card
-          style={{
-            borderRadius: theme.spacing(1),
-            padding: theme.spacing(3),
-            width: '100%',
-          }}
-        >
-          <MapSplitView
-            activities={isEditing && activityWithMedia ? [activityWithMedia] : []}
-            activityMarkerHighlighted={activityMarkerHighlighted}
-            drawerRef={mapDrawerRef}
-            heightOffsetPx={264}
-            mapRef={mapRef}
-            projectId={projectId}
-            onActivityMarkerClick={onActivityMarkerClick}
+      <PageForm
+        busy={busy}
+        hideEdit
+        cancelID='cancelSaveActivity'
+        onCancel={navToActivityLog}
+        onSave={() => void saveActivity()}
+        saveButtonText={strings.SAVE}
+        saveID='saveActivity'
+        style={{ paddingBottom: '4px' }}
+      >
+        <DeleteActivityModal
+          open={deleteActivityModalOpen}
+          onClose={handleCloseDeleteActivityModal}
+          onSubmit={() => void dispatchDeleteActivityRequest()}
+        />
+        <Box>
+          <Card
+            style={{
+              borderRadius: theme.spacing(1),
+              padding: theme.spacing(3),
+              width: '100%',
+            }}
           >
-            <Grid container spacing={2} textAlign='left'>
-              <Grid sx={{ textAlign: { xs: 'left', md: 'right' } }} size={12}>
-                {isEditing && activity && !isObsActivity && isAllowedDeleteActivitiesNonPublished && (
-                  <Button
-                    label={strings.DELETE_ACTIVITY}
-                    onClick={handleDeleteActivity}
-                    priority='secondary'
-                    type='destructive'
-                    disabled={
-                      activity.type === 'admin' &&
-                      !!activity.payload.publishedTime &&
-                      !isAllowedDeleteActivitiesPublished
-                    }
-                  />
-                )}
-              </Grid>
+            <MapSplitView
+              activities={isEditing && activityWithMedia ? [activityWithMedia] : []}
+              activityMarkerHighlighted={activityMarkerHighlighted}
+              drawerRef={mapDrawerRef}
+              heightOffsetPx={264}
+              mapRef={mapRef}
+              projectId={projectId}
+              onActivityMarkerClick={onActivityMarkerClick}
+            >
+              <Grid container spacing={2} textAlign='left'>
+                <Grid sx={{ textAlign: { xs: 'left', md: 'right' } }} size={12}>
+                  {isEditing && activity && !isObsActivity && isAllowedDeleteActivitiesNonPublished && (
+                    <Button
+                      label={strings.DELETE_ACTIVITY}
+                      onClick={handleDeleteActivity}
+                      priority='secondary'
+                      type='destructive'
+                      disabled={
+                        activity.type === 'admin' &&
+                        !!activity.payload.publishedTime &&
+                        !isAllowedDeleteActivitiesPublished
+                      }
+                    />
+                  )}
+                </Grid>
 
-              <Grid size={12}>
-                <Box
-                  display='flex'
-                  alignItems={isMobile ? 'start' : 'center'}
-                  flexDirection={isMobile ? 'column' : 'row'}
-                >
-                  <Typography fontSize='20px' fontWeight='bold' variant='h2'>
-                    {secondaryHeader}
-                  </Typography>
-                  {isAcceleratorRoute && isEditing && activity && (
-                    <Box display='flex' alignItems={'center'} paddingTop={isMobile ? theme.spacing(3) : 0}>
-                      <Box paddingLeft={isMobile ? 0 : theme.spacing(3)} paddingRight={theme.spacing(3)}>
-                        <ActivityStatusBadges activity={activity} />
+                <Grid size={12}>
+                  <Box
+                    display='flex'
+                    alignItems={isMobile ? 'start' : 'center'}
+                    flexDirection={isMobile ? 'column' : 'row'}
+                  >
+                    <Typography fontSize='20px' fontWeight='bold' variant='h2'>
+                      {secondaryHeader}
+                    </Typography>
+                    {isAcceleratorRoute && isEditing && activity && (
+                      <Box display='flex' alignItems={'center'} paddingTop={isMobile ? theme.spacing(3) : 0}>
+                        <Box paddingLeft={isMobile ? 0 : theme.spacing(3)} paddingRight={theme.spacing(3)}>
+                          <ActivityStatusBadges activity={activity} />
+                        </Box>
+                        {activity.payload.isHighlight && (
+                          <Icon name='star' size='medium' fillColor={theme.palette.TwClrBaseYellow200} />
+                        )}
                       </Box>
-                      {activity.payload.isHighlight && (
-                        <Icon name='star' size='medium' fillColor={theme.palette.TwClrBaseYellow200} />
-                      )}
+                    )}
+                  </Box>
+                </Grid>
+
+                {isObsActivity && obsMonthYear && (
+                  <Grid size={12}>
+                    <Box display='flex' alignItems='flex-start' gap={1}>
+                      <Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
+                      <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+                        {strings.formatString(strings.OBSERVATION_ACTIVITY_AUTO_CREATED_INFO, obsMonthYear)}
+                      </Typography>
+                    </Box>
+                  </Grid>
+                )}
+
+                {isObsActivity && obsTitle && (
+                  <Grid size={12}>
+                    <Typography fontSize='16px' fontWeight={500}>
+                      {obsTitle}
+                    </Typography>
+                  </Grid>
+                )}
+
+                <Grid
+                  size={{
+                    lg: 6,
+                    xs: 12,
+                  }}
+                >
+                  {isObsActivity ? (
+                    <ActivityStatField
+                      title={strings.ACTIVITY_TYPE}
+                      contents={record.type ? activityTypeLabel(record.type, strings) : ''}
+                      isEditing
+                    />
+                  ) : (
+                    <Box display='flex' alignItems='center' gap={1}>
+                      <Box flex={1} id='activity-type-field'>
+                        <Dropdown
+                          errorText={validateFields && !record?.type && !isObsActivity ? strings.REQUIRED_FIELD : ''}
+                          fullWidth
+                          label={strings.ACTIVITY_TYPE}
+                          onChange={onChangeActivityType}
+                          options={activityTypeOptions}
+                          required
+                          selectedValue={record.type}
+                        />
+                      </Box>
                     </Box>
                   )}
-                </Box>
-              </Grid>
-
-              {isObsActivity && obsMonthYear && (
-                <Grid size={12}>
-                  <Box display='flex' alignItems='flex-start' gap={1}>
-                    <Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                    <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
-                      {strings.formatString(strings.OBSERVATION_ACTIVITY_AUTO_CREATED_INFO, obsMonthYear)}
-                    </Typography>
-                  </Box>
                 </Grid>
-              )}
 
-              {isObsActivity && obsTitle && (
-                <Grid size={12}>
-                  <Typography fontSize='16px' fontWeight={500}>
-                    {obsTitle}
-                  </Typography>
+                <Grid
+                  size={{
+                    lg: 5,
+                    xs: 12,
+                  }}
+                >
+                  {isObsActivity ? (
+                    <ActivityStatField title={strings.DATE} contents={record.date ?? ''} isEditing />
+                  ) : (
+                    <Box display='flex' alignItems='center' gap={1}>
+                      <Box flex={1}>
+                        <DatePicker
+                          aria-label={strings.DATE}
+                          defaultTimeZone={userTimeZone?.id}
+                          errorText={validateFields && !record?.date ? strings.REQUIRED_FIELD : ''}
+                          id='date'
+                          label={strings.DATE_REQUIRED}
+                          onDateChange={onChangeDate}
+                          sx={{ '& .MuiInputBase-input': { paddingRight: 0 } }}
+                          value={record.date}
+                        />
+                      </Box>
+                    </Box>
+                  )}
                 </Grid>
-              )}
 
-              <Grid
-                size={{
-                  lg: 6,
-                  xs: 12,
-                }}
-              >
-                {isObsActivity ? (
-                  <ActivityStatField
-                    title={strings.ACTIVITY_TYPE}
-                    contents={record.type ? activityTypeLabel(record.type, strings) : ''}
+                {isObsActivity && (
+                  <ObservationStatsPanel
                     isEditing
+                    livePlants={observationLivePlants}
+                    plantDensity={observationPlantDensity}
+                    survivalRate={observationSurvivalRate}
+                    survivalRatePending={observationSurvivalRatePending}
                   />
-                ) : (
-                  <Box display='flex' alignItems='center' gap={1}>
-                    <Box flex={1} id='activity-type-field'>
-                      <Dropdown
-                        errorText={validateFields && !record?.type && !isObsActivity ? strings.REQUIRED_FIELD : ''}
-                        fullWidth
-                        label={strings.ACTIVITY_TYPE}
-                        onChange={onChangeActivityType}
-                        options={activityTypeOptions}
-                        required
-                        selectedValue={record.type}
-                      />
-                    </Box>
-                  </Box>
                 )}
-              </Grid>
 
-              <Grid
-                size={{
-                  lg: 5,
-                  xs: 12,
-                }}
-              >
-                {isObsActivity ? (
-                  <ActivityStatField title={strings.DATE} contents={record.date ?? ''} isEditing />
-                ) : (
-                  <Box display='flex' alignItems='center' gap={1}>
-                    <Box flex={1}>
-                      <DatePicker
-                        aria-label={strings.DATE}
-                        defaultTimeZone={userTimeZone?.id}
-                        errorText={validateFields && !record?.date ? strings.REQUIRED_FIELD : ''}
-                        id='date'
-                        label={strings.DATE_REQUIRED}
-                        onDateChange={onChangeDate}
-                        sx={{ '& .MuiInputBase-input': { paddingRight: 0 } }}
-                        value={record.date}
-                      />
-                    </Box>
-                  </Box>
-                )}
-              </Grid>
-
-              {isObsActivity && (
-                <ObservationStatsPanel
-                  isEditing
-                  livePlants={observationLivePlants}
-                  plantDensity={observationPlantDensity}
-                  survivalRate={observationSurvivalRate}
-                  survivalRatePending={observationSurvivalRatePending}
-                />
-              )}
-
-              <Grid size={12}>
-                <Textfield
-                  errorText={validateFields && !record?.description && !isObsActivity ? strings.REQUIRED_FIELD : ''}
-                  id='description'
-                  label={strings.DESCRIPTION}
-                  onChange={onChangeCallback('description')}
-                  required={!isObsActivity}
-                  sx={{ '& .textfield-value': { minHeight: '80px' } }}
-                  type='textarea'
-                  value={record?.description}
-                />
-              </Grid>
-
-              {isAcceleratorRoute && (
-                <Grid
-                  sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                  }}
-                >
-                  <Dropdown
-                    required
-                    label={strings.STATUS}
-                    onChange={onChangeStatus}
-                    selectedValue={record?.status}
-                    options={activityStatusOptions}
-                    fullWidth
+                <Grid size={12}>
+                  <Textfield
+                    errorText={validateFields && !record?.description && !isObsActivity ? strings.REQUIRED_FIELD : ''}
+                    id='description'
+                    label={strings.DESCRIPTION}
+                    onChange={onChangeCallback('description')}
+                    required={!isObsActivity}
+                    sx={{ '& .textfield-value': { minHeight: '80px' } }}
+                    type='textarea'
+                    value={record?.description}
                   />
                 </Grid>
-              )}
 
-              {isAcceleratorRoute && (
-                <Grid
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center',
-                    marginTop: isMobile ? 0 : '8px',
-                  }}
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                  }}
-                >
-                  <Checkbox
-                    id='isHighlight'
-                    label={strings.MAKE_HIGHLIGHT}
-                    name='isHighlight'
-                    onChange={onChangeIsHighlight}
-                    value={record?.isHighlight}
-                  />
-                </Grid>
-              )}
+                {isAcceleratorRoute && (
+                  <Grid
+                    sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
+                    size={{
+                      xs: 12,
+                      sm: 6,
+                    }}
+                  >
+                    <Dropdown
+                      required
+                      label={strings.STATUS}
+                      onChange={onChangeStatus}
+                      selectedValue={record?.status}
+                      options={activityStatusOptions}
+                      fullWidth
+                    />
+                  </Grid>
+                )}
 
-              <ActivityMediaForm
-                activityId={activityId}
-                focusedFileId={focusedFileId}
-                isAdHoc={obsIsAdHoc}
-                mediaItems={mediaItems}
-                obsConfirmContext={
-                  isObsActivity && obsMonthYear && projectName ? { monthYear: obsMonthYear, projectName } : undefined
-                }
-                observationId={activity?.payload.observation?.observationId}
-                plotOptions={obsPlotOptions}
-                onClickMediaItem={onFileClicked}
-                onChangeMediaItems={setMediaItems}
-                validateFields={validateFields}
-              />
-            </Grid>
-          </MapSplitView>
-        </Card>
-      </Box>
-    </PageForm>
+                {isAcceleratorRoute && (
+                  <Grid
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      marginTop: isMobile ? 0 : '8px',
+                    }}
+                    size={{
+                      xs: 12,
+                      sm: 6,
+                    }}
+                  >
+                    <Checkbox
+                      id='isHighlight'
+                      label={strings.MAKE_HIGHLIGHT}
+                      name='isHighlight'
+                      onChange={onChangeIsHighlight}
+                      value={record?.isHighlight}
+                    />
+                  </Grid>
+                )}
+
+                <ActivityMediaForm
+                  activityId={activityId}
+                  focusedFileId={focusedFileId}
+                  isAdHoc={obsIsAdHoc}
+                  mediaItems={mediaItems}
+                  obsConfirmContext={
+                    isObsActivity && obsMonthYear && projectName ? { monthYear: obsMonthYear, projectName } : undefined
+                  }
+                  observationId={activity?.payload.observation?.observationId}
+                  plotOptions={obsPlotOptions}
+                  onClickMediaItem={onFileClicked}
+                  onChangeMediaItems={setMediaItems}
+                  validateFields={validateFields}
+                />
+              </Grid>
+            </MapSplitView>
+          </Card>
+        </Box>
+      </PageForm>
+    </Page>
   );
 }
