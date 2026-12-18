@@ -1,3 +1,7 @@
+61ade808 SW-9334 Convert New Project page to Page component (#7630)
+5e4d24a3 SW-9537 Refresh calculations when returning to Monitorong Plots table (#7629)
+eef5ba8d SW-9333 Convert Species list page to Page component (#7628)
+f0666675 SW-9331 Convert Seed Fund Report Settings Edit page to Page component (#7627)
 69739989 Show median time in status on species accession pages (#7619)
 991674b1 Add the seed bank species summary query (#7618)
 704e3df3 Add the seed bank species accession page (#7610)

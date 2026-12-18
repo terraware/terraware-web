@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">8.33% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>1/12</span>
+                <span class='fraction'>8/12</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">38.46% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/13</span>
+                <span class='fraction'>5/13</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">33.33% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/6</span>
+                <span class='fraction'>2/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">8.33% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>1/12</span>
+                <span class='fraction'>8/12</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -213,35 +213,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -249,7 +230,26 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -336,16 +336,16 @@ interface ReportsSettingsCheckboxConfig {
   value: boolean | undefined;
 }
 &nbsp;
-const ReportSettingsEditFormFields = <span class="fstat-no" title="function not covered" >({ isEditing, onChange, reportsSettings }: ReportSettingsEditFormFieldsProps) =&gt; {</span>
-  const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
-  const navigate = <span class="cstat-no" title="statement not covered" >useSyncNavigate();</span>
-  const { selectedOrganization } = <span class="cstat-no" title="statement not covered" >useOrganization();</span>
+const ReportSettingsEditFormFields = ({ isEditing, onChange, reportsSettings }: ReportSettingsEditFormFieldsProps) =&gt; {
+  const theme = useTheme();
+  const navigate = useSyncNavigate();
+  const { selectedOrganization } = useOrganization();
 &nbsp;
-  const { availableProjects: projects } = <span class="cstat-no" title="statement not covered" >useProjects();</span>
+  const { availableProjects: projects } = useProjects();
 &nbsp;
-  const renderCheckbox = <span class="cstat-no" title="statement not covered" >useCallback(</span>
-<span class="fstat-no" title="function not covered" >    ({ label, key, value, index }: ReportsSettingsCheckboxConfig) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >      return (</span>
+  const renderCheckbox = useCallback(
+    ({ label, key, value, index }: ReportsSettingsCheckboxConfig) =&gt; {
+      return (
         &lt;Grid sx={{ marginTop: theme.spacing(1) }} key={index || 0} size={12}&gt;
           &lt;Checkbox
             label={label}
@@ -372,7 +372,7 @@ const ReportSettingsEditFormFields = <span class="fstat-no" title="function not 
     [projects]
   );
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;&gt;
       &lt;Grid sx={{ marginTop: theme.spacing(2) }} size={12}&gt;
         &lt;Grid container justifyContent={'space-between'}&gt;
@@ -382,7 +382,7 @@ const ReportSettingsEditFormFields = <span class="fstat-no" title="function not 
             &lt;/Typography&gt;
           &lt;/Grid&gt;
 &nbsp;
-          {!isEditing &amp;&amp; (
+          {!isEditing &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
             &lt;Grid textAlign={'right'} size={5}&gt;
               &lt;Button
                 icon={'iconEdit'}
@@ -401,7 +401,7 @@ const ReportSettingsEditFormFields = <span class="fstat-no" title="function not 
       {renderCheckbox({
         label: strings.formatString(
           strings.REPORTS_SETTINGS_GENERATE_FOR_ORG,
-          selectedOrganization?.name || ''
+          selectedOrganization?.name || <span class="branch-1 cbranch-no" title="branch not covered" >''</span>
         ) as string,
         key: 'organizationEnabled',
         value: reportsSettings?.organizationEnabled,
@@ -419,7 +419,7 @@ const ReportSettingsEditFormFields = <span class="fstat-no" title="function not 
         &lt;/Typography&gt;
       &lt;/Grid&gt;
 &nbsp;
-      {(reportsSettings?.projects || []).map(<span class="fstat-no" title="function not covered" >(project, index) =&gt;</span>
+      {(reportsSettings?.projects || <span class="branch-1 cbranch-no" title="branch not covered" >[])</span>.map(<span class="fstat-no" title="function not covered" >(project, index) =&gt;</span>
 <span class="cstat-no" title="statement not covered" >        renderCheckbox({</span>
           index,
           label: getProjectName(project.projectId),
@@ -439,7 +439,7 @@ export default ReportSettingsEditFormFields;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-18T00:10:51.544Z
+                at 2026-12-18T12:56:08.604Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
