@@ -1,12 +1,11 @@
 import { type JSX, useCallback, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { DateTime } from 'luxon';
 
-import PageSnackbar from 'src/components/PageSnackbar';
+import Page from 'src/components/Page';
 import PageForm from 'src/components/common/PageForm';
-import TfMain from 'src/components/common/TfMain';
 import { APP_PATHS } from 'src/constants';
 import useGetModule from 'src/hooks/useGetModule';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
@@ -204,14 +203,13 @@ export default function EventEditView(): JSX.Element {
   };
 
   return (
-    <TfMain>
+    <Page
+      title={getTitleForType()}
+      titleContainerStyle={{ paddingX: 3 }}
+      titleStyle={{ paddingLeft: 0 }}
+      contentStyle={{ display: 'contents' }}
+    >
       <PageForm cancelID='cancelLiveSession' saveID='saveLiveSession' onCancel={() => goToEvent()} onSave={save}>
-        <Box marginBottom={theme.spacing(4)} paddingLeft={theme.spacing(3)}>
-          <Typography fontSize='24px' fontWeight={600}>
-            {getTitleForType()}
-          </Typography>
-          <PageSnackbar />
-        </Box>
         <Box
           sx={{
             backgroundColor: theme.palette.TwClrBg,
@@ -231,6 +229,6 @@ export default function EventEditView(): JSX.Element {
           />
         </Box>
       </PageForm>
-    </TfMain>
+    </Page>
   );
 }
