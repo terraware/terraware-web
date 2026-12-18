@@ -154,6 +154,7 @@ const ObservationFiltersContext = createContext<ObservationFiltersContextType>({
   stratumFilter: [],
   viewMode: 'split',
 });
+ObservationFiltersContext.displayName = 'ObservationFiltersContext';
 
 const ObservationFiltersProvider = ({ children }: { children: React.ReactNode }) => {
   const [plotType, setPlotTypeState] = useState<PlotType>(() =>

@@ -13,6 +13,7 @@ import { isReportingPartner } from 'src/scenes/Reports/useReportingProjects';
 import { useAcceleratorProjectData } from '../AcceleratorProjectContext';
 
 const ConsoleReportExportContext = createContext<ReturnType<typeof useReportExport> | undefined>(undefined);
+ConsoleReportExportContext.displayName = 'ConsoleReportExportContext';
 
 export const useConsoleReportExport = () => useContext(ConsoleReportExportContext);
 

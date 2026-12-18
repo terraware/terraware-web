@@ -14,7 +14,6 @@ yarn prettier --check .
 
 echo "--- :eslint: Run linter"
 yarn lint \
-    --rule 'react/jsx-no-bind: 0' \
     --rule 'react-hooks/immutability: 0' \
     --rule 'react-hooks/refs: 0' \
     --rule 'react-hooks/set-state-in-effect: 0' \

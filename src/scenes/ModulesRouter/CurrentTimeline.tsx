@@ -1,4 +1,4 @@
-import { type JSX } from 'react';
+import { Fragment, type JSX } from 'react';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
 import { useDeviceInfo } from '@terraware/web-components/utils';
@@ -6,6 +6,7 @@ import { useDeviceInfo } from '@terraware/web-components/utils';
 import strings from 'src/strings';
 
 type TimelineStep = {
+  id: string;
   name: string;
   description: string;
 };
@@ -58,7 +59,7 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
               const isActivePhase = index === currentIndex;
 
               return (
-                <>
+                <Fragment key={step.id}>
                   {index > 0 ? (
                     <Grid key={index + 0.5} size='auto'>
                       <Box
@@ -105,7 +106,7 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                     </Typography>
                     <Typography>{step.description}</Typography>
                   </Grid>
-                </>
+                </Fragment>
               );
             })}
           </Grid>

@@ -8,8 +8,7 @@
 - Run all unit tests: `yarn test:ci` (`yarn test` runs in watch mode and never exits)
 - Run one test file: `yarn test:ci <path>`
 - TypeScript check: `yarn ts`
-- Run linter: `yarn lint:dev` (disables a few `react-hooks` and `react/jsx-no-bind` rules that are noisy during local
-  development; CI runs the stricter `yarn lint`)
+- Run linter: `yarn lint:dev` (uses the same `react-hooks` rule overrides as CI)
 
 ## Tech Stack
 

@@ -465,6 +465,7 @@ type SpeciesDraft = {
 type SubstratumDraft = { selected: boolean; species: SpeciesDraft[]; speciesInitialized?: boolean };
 
 const HasUnsavedPlantingDateChanges = createContext(false);
+HasUnsavedPlantingDateChanges.displayName = 'HasUnsavedPlantingDateChanges';
 
 const getSpeciesDraftQuantity = (draft: SpeciesDraft): number =>
   Math.max(0, Number(draft.quantityInput ?? draft.quantity));

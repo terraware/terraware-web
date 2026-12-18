@@ -22,6 +22,7 @@ const SelectedObservationContext = createContext<SelectedObservationContextType>
   selectObservation: () => {},
   /* eslint-enable @typescript-eslint/no-empty-function */
 });
+SelectedObservationContext.displayName = 'SelectedObservationContext';
 
 const SelectedObservationProvider = ({ children }: { children: React.ReactNode }) => {
   const [selectedObservationId, setSelectedObservationId] = useState<number>();

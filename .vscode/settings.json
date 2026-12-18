@@ -1,10 +1,4 @@
 {
-  "eslint.rules.customizations": [
-    {
-      "rule": "react/jsx-no-bind",
-      "severity": "warn"
-    }
-  ],
   "typescript.tsdk": ".yarn/sdks/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
   "search.exclude": {

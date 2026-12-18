@@ -1,4 +1,4 @@
-import { type JSX, useCallback, useEffect, useState } from 'react';
+import { Fragment, type JSX, useCallback, useEffect, useState } from 'react';
 
 import { Box, Grid, IconButton, Typography, useTheme } from '@mui/material';
 import { Button, DatePicker, Dropdown, DropdownItem, Icon, MultiSelect, Textfield } from '@terraware/web-components';
@@ -276,6 +276,8 @@ const VariableDetailsInput = ({
     }
   };
 
+  const sectionOccurrences = new Map<string, number>();
+
   return (
     <>
       <Textfield
@@ -469,12 +471,16 @@ const VariableDetailsInput = ({
               {strings.SECTIONS_USED}
             </Typography>
             <Box marginBottom={theme.spacing(1.5)}>
-              {sectionsUsed?.map((s, index) => (
-                <>
-                  {index > 0 ? ', ' : ''}
-                  <Link onClick={() => onSectionClicked && onSectionClicked(s)}>{s}</Link>
-                </>
-              ))}
+              {sectionsUsed?.map((sectionNumber, index) => {
+                const occurrence = sectionOccurrences.get(sectionNumber) ?? 0;
+                sectionOccurrences.set(sectionNumber, occurrence + 1);
+                return (
+                  <Fragment key={`${sectionNumber}:${occurrence}`}>
+                    {index > 0 ? ', ' : ''}
+                    <Link onClick={() => onSectionClicked && onSectionClicked(sectionNumber)}>{sectionNumber}</Link>
+                  </Fragment>
+                );
+              })}
             </Box>
           </Grid>
         )}

@@ -29,6 +29,7 @@ type EditorStepperContextValue = {
 };
 
 export const EditorStepperContext = createContext<EditorStepperContextValue | undefined>(undefined);
+EditorStepperContext.displayName = 'EditorStepperContext';
 
 type EditorStepperProps = EditorStepperContextValue & {
   description: ReactNode;

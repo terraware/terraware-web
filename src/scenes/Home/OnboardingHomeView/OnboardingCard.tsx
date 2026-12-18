@@ -226,6 +226,7 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
               </Box>
             ) : isMobile ? (
               <Box
+                key={row.icon}
                 display={'flex'}
                 flexDirection={'column'}
                 sx={{
@@ -327,6 +328,7 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
               </Box>
             ) : (
               <Box
+                key={row.icon}
                 display={'flex'}
                 flexDirection={'column'}
                 sx={{

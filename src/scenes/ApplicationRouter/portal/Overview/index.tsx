@@ -18,14 +18,17 @@ const applicationSteps = (activeLocale: string | null) =>
   activeLocale
     ? [
         {
+          id: 'prescreen',
           name: strings.APPLICATION_STEP_PRESCREEN_NAME,
           description: strings.APPLICATION_STEP_PRESCREEN_DESCRIPTION,
         },
         {
+          id: 'application',
           name: strings.APPLICATION_STEP_APPLICATION_NAME,
           description: strings.APPLICATION_STEP_APPLICATION_DESCRIPTION,
         },
         {
+          id: 'due-diligence',
           name: strings.APPLICATION_STEP_DUEDILIGENCE_NAME,
           description: strings.APPLICATION_STEP_DUEDILIGENCE_DESCRIPTION,
         },

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { Fragment, useCallback, useMemo } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
@@ -130,7 +130,7 @@ const ApplicationView = () => {
           </Typography>
 
           {nonPrescreenSections.map((section) => (
-            <>
+            <Fragment key={section.moduleId}>
               <Typography fontSize={'20px'} fontWeight={600} lineHeight={'28px'} marginTop={theme.spacing(3)}>
                 {section.name}
               </Typography>
@@ -150,7 +150,7 @@ const ApplicationView = () => {
                   key={`section-${section.moduleId}-${index}`}
                 />
               ))}
-            </>
+            </Fragment>
           ))}
         </Box>
       </Card>

@@ -23,5 +23,6 @@ export const AcceleratorProjectContext = createContext<AcceleratorProjectData>({
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   reload: () => {},
 });
+AcceleratorProjectContext.displayName = 'AcceleratorProjectContext';
 
 export const useAcceleratorProjectData = () => useContext(AcceleratorProjectContext);
