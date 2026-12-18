@@ -4,7 +4,7 @@
 # email notification configured on the pipeline.
 set -euo pipefail
 
-.buildkite/scripts/install-deps.sh --node
+.buildkite/scripts/install-deps.sh --node --jq
 
 echo "--- :yarn: Install dependencies"
 yarn install --immutable
