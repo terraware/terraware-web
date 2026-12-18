@@ -1023,14 +1023,7 @@
 <a name='L958'></a><a href='#L958'>958</a>
 <a name='L959'></a><a href='#L959'>959</a>
 <a name='L960'></a><a href='#L960'>960</a>
-<a name='L961'></a><a href='#L961'>961</a>
-<a name='L962'></a><a href='#L962'>962</a>
-<a name='L963'></a><a href='#L963'>963</a>
-<a name='L964'></a><a href='#L964'>964</a>
-<a name='L965'></a><a href='#L965'>965</a>
-<a name='L966'></a><a href='#L966'>966</a>
-<a name='L967'></a><a href='#L967'>967</a>
-<a name='L968'></a><a href='#L968'>968</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L961'></a><a href='#L961'>961</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1263,7 +1256,6 @@
 <span class="cline-any cline-yes">52x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1278,7 +1270,6 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1310,7 +1301,6 @@
 <span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">30x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">22x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">12x</span>
@@ -1471,7 +1461,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1533,14 +1522,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">52x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">72x</span>
 <span class="cline-any cline-yes">72x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">18x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">18x</span>
 <span class="cline-any cline-yes">6x</span>
@@ -1576,7 +1563,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">52x</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1997,7 +1983,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 &nbsp;
 import { Card, Checkbox, Chip, IconButton, MenuItem, TextField, Tooltip, useTheme } from '@mui/material';
@@ -2230,7 +2216,6 @@ const MatrixView = () =&gt; {
       if (variableType === 'Date') {
         filterVariant = 'date-range';
         filterFunction = (row, _columnId, range) =&gt; matchesMatrixRange(row, variableId, range);
-        // eslint-disable-next-line react/display-name
         Edit = <span class="fstat-no" title="function not covered" >({ cell, save, cancel, isSaving }: EditableTableEditContext&lt;ProjectsWithVariablesSearchResult&gt;) =&gt; {</span>
           const [value, setValue] = <span class="cstat-no" title="statement not covered" >useState((cell.getValue() as string) || '');</span>
 &nbsp;
@@ -2253,7 +2238,6 @@ const MatrixView = () =&gt; {
             /&gt;
           );
         };
-        // eslint-disable-next-line react/display-name
         Cell = ({ cell }: EditableTableCellContext&lt;ProjectsWithVariablesSearchResult&gt;) =&gt; {
           const value = cell.getValue();
           return value instanceof Date ? value.toLocaleDateString(dateLocale) : <span class="branch-1 cbranch-no" title="branch not covered" >null;</span>
@@ -2277,7 +2261,6 @@ const MatrixView = () =&gt; {
         filterFunction = (row, _columnId, selectedNames) =&gt; matchesMatrixSelection(row, variableId, selectedNames);
 &nbsp;
         if (selectedVariable &amp;&amp; 'isMultiple' in selectedVariable &amp;&amp; selectedVariable.isMultiple) {
-          // eslint-disable-next-line react/display-name
           Edit = ({ row, save, isSaving }: EditableTableEditContext&lt;ProjectsWithVariablesSearchResult&gt;) =&gt; {
             const [selections, setSelections] = useState&lt;string[]&gt;(() =&gt; getMatrixOptionIds(row.original, variableId));
             const [isOpen, setIsOpen] = useState(false);
@@ -2456,7 +2439,6 @@ const MatrixView = () =&gt; {
             );
           };
         } else {
-          // eslint-disable-next-line react/display-name
           Edit = ({ row, save, cancel, isSaving }: EditableTableEditContext&lt;ProjectsWithVariablesSearchResult&gt;) =&gt; {
             const options = getSelectOptions();
 &nbsp;
@@ -2500,7 +2482,6 @@ const MatrixView = () =&gt; {
         }
       }
       if (variableType === 'Number') {
-        // eslint-disable-next-line react/display-name
         Cell = ({ cell }: EditableTableCellContext&lt;ProjectsWithVariablesSearchResult&gt;) =&gt; {
           const value = cell.getValue();
           return value === '' ? null : &lt;FormattedNumber value={value as number} /&gt;;
@@ -2508,7 +2489,6 @@ const MatrixView = () =&gt; {
         filterVariant = 'range';
         filterFunction = (row, _columnId, range) =&gt; matchesMatrixRange(row, variableId, range);
         // Number input
-        // eslint-disable-next-line react/display-name
         Edit = ({ cell, save, cancel, isSaving }: EditableTableEditContext&lt;ProjectsWithVariablesSearchResult&gt;) =&gt; {
           const [value, setValue] = useState(() =&gt; String(cell.getValue() ?? <span class="branch-1 cbranch-no" title="branch not covered" >'')</span>);
 &nbsp;
@@ -2544,7 +2524,6 @@ const MatrixView = () =&gt; {
       <span class="missing-if-branch" title="if path not taken" >I</span>if (variableType === 'Link') {
 <span class="cstat-no" title="statement not covered" >        Cell = undefined;</span>
         // URL input
-        // eslint-disable-next-line react/display-name
 <span class="cstat-no" title="statement not covered" >        Edit = <span class="fstat-no" title="function not covered" >({ cell, save, cancel, isSaving }: EditableTableEditContext&lt;ProjectsWithVariablesSearchResult&gt;) =&gt; {</span></span>
           const [value, setValue] = <span class="cstat-no" title="statement not covered" >useState((cell.getValue() as string) || '');</span>
 &nbsp;
@@ -2971,7 +2950,7 @@ export default MatrixView;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-18T19:15:23.547Z
+                at 2026-12-18T19:40:49.892Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

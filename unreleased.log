@@ -1,3 +1,7 @@
+1723b6d0 Restore linting for unescaped JSX entities (#7635)
+38bc7d40 Migrate React lint rules to ESLint React (#7634)
+046a753a Remove obsolete React JSX imports (#7633)
+3676e755 Update Node to 26.15.1 (#7637)
 83b9f8d8 Fix spanish translation of Awaiting Check-In (#7638)
 8d4af1d9 SW-9335 Convert Activity Create page to Page component (#7631)
 f9a3c4ab Update dependency playcanvas to v2.24.4 (#7542)
