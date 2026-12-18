@@ -25,7 +25,7 @@ report_failure() {
 }
 trap report_failure EXIT
 
-.buildkite/scripts/install-deps.sh --tools
+.buildkite/scripts/install-deps.sh --jq
 
 # Read the labels from GitHub rather than build.pull_request.labels, which Buildkite snapshots when
 # it creates the build. The snapshot is empty for a label added after the fact, and rebuilding

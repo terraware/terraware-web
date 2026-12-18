@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-.buildkite/scripts/install-deps.sh --node --tools
+.buildkite/scripts/install-deps.sh --node --rsync
 
 # Allow generated docs to be committed to gh-pages branch
 rm -f docs/.gitignore

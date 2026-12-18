@@ -4,7 +4,7 @@
 # the production bundle so the screenshot check step can serve it.
 set -euo pipefail
 
-.buildkite/scripts/install-deps.sh --node --tools
+.buildkite/scripts/install-deps.sh --node
 
 echo "--- :yarn: Install dependencies"
 yarn install --immutable

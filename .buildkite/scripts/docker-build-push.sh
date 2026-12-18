@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-.buildkite/scripts/install-deps.sh --node --tools
+.buildkite/scripts/install-deps.sh --node
 
 # Use a unique name so we don't collide with other agents if we're running multiple agents on
 # the same runner host.
