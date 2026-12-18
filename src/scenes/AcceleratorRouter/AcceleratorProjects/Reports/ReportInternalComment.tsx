@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect } from 'react';
+import { type JSX, useCallback, useEffect } from 'react';
 
 import { Box, useTheme } from '@mui/material';
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';

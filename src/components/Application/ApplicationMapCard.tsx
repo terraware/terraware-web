@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { MapRef } from 'react-map-gl/mapbox';
 
 import { Box, Card, useTheme } from '@mui/material';

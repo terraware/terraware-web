@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { Box, SxProps, useTheme } from '@mui/material';
 import { Button } from '@terraware/web-components';

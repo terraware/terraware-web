@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Box, CircularProgress, Link, Typography, useTheme } from '@mui/material';
 import { ViewPhotosDialog } from '@terraware/web-components';

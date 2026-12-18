@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapRef, Marker } from 'react-map-gl/mapbox';
 import { useSearchParams } from 'react-router';
 

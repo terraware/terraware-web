@@ -1,4 +1,4 @@
-import React, { ReactNode, createContext, useContext, useId } from 'react';
+import { ReactNode, createContext, useContext, useId } from 'react';
 
 import { useTheme } from '@mui/material';
 import { Checkbox } from '@terraware/web-components';

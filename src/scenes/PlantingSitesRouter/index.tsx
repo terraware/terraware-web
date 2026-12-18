@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 
 import { BusySpinner } from '@terraware/web-components';

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import { useCallback } from 'react';
 
 import { Box, useTheme } from '@mui/material';
 import { Checkbox, Icon, Tooltip } from '@terraware/web-components';

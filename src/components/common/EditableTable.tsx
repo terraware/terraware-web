@@ -1,4 +1,4 @@
-import React, { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect } from 'react';
 
 import { rankItem, rankings } from '@tanstack/match-sorter-utils';
 import {

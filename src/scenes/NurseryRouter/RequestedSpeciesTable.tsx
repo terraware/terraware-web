@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode, useMemo } from 'react';
+import { type JSX, type ReactNode, useMemo } from 'react';
 
 import { Box, type SxProps, type Theme, Typography, useTheme } from '@mui/material';
 

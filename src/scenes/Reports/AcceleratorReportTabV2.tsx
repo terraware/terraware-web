@@ -1,4 +1,4 @@
-import React, { type JSX, ReactNode, useCallback, useEffect, useMemo } from 'react';
+import { type JSX, ReactNode, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import { Box, Typography, useTheme } from '@mui/material';

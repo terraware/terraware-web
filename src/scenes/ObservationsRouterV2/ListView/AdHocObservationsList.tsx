@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo } from 'react';
+import { type JSX, useCallback, useMemo } from 'react';
 
 import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import { EditableTableCellContext, EditableTableColumn, Icon, getTableSettings } from '@terraware/web-components';

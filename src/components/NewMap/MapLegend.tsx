@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo } from 'react';
+import { type JSX, useCallback, useMemo } from 'react';
 
 import { Box, Tooltip, Typography, useTheme } from '@mui/material';
 import { AntSwitch, Icon } from '@terraware/web-components';

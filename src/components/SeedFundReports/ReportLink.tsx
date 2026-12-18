@@ -1,5 +1,3 @@
-import React from 'react';
-
 import Link from 'src/components/common/Link';
 import { APP_PATHS } from 'src/constants';
 import { SeedFundReportListElement } from 'src/types/SeedFundReport';

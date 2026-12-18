@@ -1,4 +1,4 @@
-import React, { CSSProperties, type JSX, MouseEvent, ReactNode, SyntheticEvent } from 'react';
+import { CSSProperties, type JSX, MouseEvent, ReactNode, SyntheticEvent } from 'react';
 import { Link as RouterLink } from 'react-router';
 
 import { Link as MuiLink, useTheme } from '@mui/material';

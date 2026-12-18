@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useMemo } from 'react';
+import { type JSX, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 
 import { BusySpinner } from '@terraware/web-components';

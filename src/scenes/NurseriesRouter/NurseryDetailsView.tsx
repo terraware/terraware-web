@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useState } from 'react';
+import { type JSX, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Grid, useTheme } from '@mui/material';

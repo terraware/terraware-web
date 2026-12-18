@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode, useMemo } from 'react';
+import { type JSX, type ReactNode, useMemo } from 'react';
 
 import { Box, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
 import { Icon } from '@terraware/web-components';

@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 import { useParams } from 'react-router';
 
 import AccessionEventLog from './AccessionEventLog';

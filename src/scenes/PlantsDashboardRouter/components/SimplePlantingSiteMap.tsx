@@ -1,4 +1,4 @@
-import React, { CSSProperties, type JSX, useMemo } from 'react';
+import { CSSProperties, type JSX, useMemo } from 'react';
 
 import { Box, CircularProgress } from '@mui/material';
 

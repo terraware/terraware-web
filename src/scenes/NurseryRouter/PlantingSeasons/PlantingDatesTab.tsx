@@ -1,4 +1,4 @@
-import React, { type JSX, createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { type JSX, createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Box, Checkbox, Divider, IconButton, Typography, useTheme } from '@mui/material';

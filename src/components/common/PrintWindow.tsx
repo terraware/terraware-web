@@ -1,4 +1,4 @@
-import React, { type JSX, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type JSX, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import createCache, { type EmotionCache } from '@emotion/cache';

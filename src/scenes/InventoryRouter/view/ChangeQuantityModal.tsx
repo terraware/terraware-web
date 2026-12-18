@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Box, Grid } from '@mui/material';
 import { BusySpinner, Dropdown, Icon, Textfield } from '@terraware/web-components';

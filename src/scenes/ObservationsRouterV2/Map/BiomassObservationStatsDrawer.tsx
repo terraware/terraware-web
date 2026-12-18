@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo } from 'react';
+import { type JSX, useMemo } from 'react';
 
 import { Box, CircularProgress } from '@mui/material';
 import { getDateDisplayValue } from '@terraware/web-components/utils';

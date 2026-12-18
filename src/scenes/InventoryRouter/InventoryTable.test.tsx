@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { rstest } from '@rstest/core';
 import { TableColumnType } from '@terraware/web-components';

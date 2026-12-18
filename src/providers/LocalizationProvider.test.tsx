@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';

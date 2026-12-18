@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { act, screen, waitFor } from '@testing-library/react';
 
 import ToastSnackbar from 'src/components/ToastSnackbar';

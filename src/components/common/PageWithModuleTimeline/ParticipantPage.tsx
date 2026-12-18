@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { PageProps } from 'src/components/Page';
 import PageWithModuleTimeline from 'src/components/common/PageWithModuleTimeline';
 import { useParticipantData } from 'src/providers/Participant/ParticipantContext';

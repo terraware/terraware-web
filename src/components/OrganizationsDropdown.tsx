@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo, useState } from 'react';
+import { type JSX, useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
 
 import { DropdownItem, PopoverMenu } from '@terraware/web-components';

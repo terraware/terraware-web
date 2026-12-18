@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useMemo } from 'react';
+import { type JSX, useEffect, useMemo } from 'react';
 
 import { Box, FormControlLabel, Radio, RadioGroup, Tooltip, Typography, useTheme } from '@mui/material';
 import { Dropdown, DropdownItem, Icon, IconTooltip } from '@terraware/web-components';

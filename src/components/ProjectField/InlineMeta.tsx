@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Box, Grid, Typography, useTheme } from '@mui/material';
 import { Tooltip } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';

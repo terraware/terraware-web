@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useMemo, useState } from 'react';
+import { type JSX, useEffect, useMemo, useState } from 'react';
 
 import { Box, CircularProgress, useTheme } from '@mui/material';
 import _ from 'lodash';

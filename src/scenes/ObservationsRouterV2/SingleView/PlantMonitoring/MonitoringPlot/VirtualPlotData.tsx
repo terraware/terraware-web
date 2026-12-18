@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { Grid } from '@mui/material';
 import { getDateDisplayValue } from '@terraware/web-components/utils';

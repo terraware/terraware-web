@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { Box, Divider, Typography, useTheme } from '@mui/material';
 import { IconTooltip } from '@terraware/web-components';

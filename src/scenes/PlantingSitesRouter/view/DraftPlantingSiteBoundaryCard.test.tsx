@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { rstest } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 

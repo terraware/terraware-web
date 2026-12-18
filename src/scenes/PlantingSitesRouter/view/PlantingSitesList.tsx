@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { Box } from '@mui/material';
 import { Button, Tabs } from '@terraware/web-components';

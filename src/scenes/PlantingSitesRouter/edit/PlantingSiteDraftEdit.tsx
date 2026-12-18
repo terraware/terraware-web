@@ -1,4 +1,4 @@
-import React, { type JSX, useState } from 'react';
+import { type JSX, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { BusySpinner } from '@terraware/web-components';

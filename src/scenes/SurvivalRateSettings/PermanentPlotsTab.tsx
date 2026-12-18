@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Box, useTheme } from '@mui/material';
 
 import { PlotsWithObservationsSearchResult } from 'src/scenes/SurvivalRateSettings/types';

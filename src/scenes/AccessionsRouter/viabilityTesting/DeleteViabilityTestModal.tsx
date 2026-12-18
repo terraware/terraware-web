@@ -1,4 +1,4 @@
-import React, { type JSX, useRef } from 'react';
+import { type JSX, useRef } from 'react';
 import { useParams } from 'react-router';
 
 import { Typography } from '@mui/material';

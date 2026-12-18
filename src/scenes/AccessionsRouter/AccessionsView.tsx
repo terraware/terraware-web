@@ -1,5 +1,3 @@
-import React from 'react';
-
 import Database from 'src/components/seeds/database';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useOrganization } from 'src/providers';

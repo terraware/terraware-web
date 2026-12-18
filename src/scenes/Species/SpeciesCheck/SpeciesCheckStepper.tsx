@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { Step, StepLabel, Stepper, useTheme } from '@mui/material';
 

@@ -1,4 +1,4 @@
-import React, { RefObject, useCallback, useEffect, useMemo, useState } from 'react';
+import { RefObject, useCallback, useEffect, useMemo, useState } from 'react';
 import { MapMouseEvent, MapRef, Point } from 'react-map-gl/mapbox';
 import { useSearchParams } from 'react-router';
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { Container, Grid, useTheme } from '@mui/material';
 import { Textfield } from '@terraware/web-components';

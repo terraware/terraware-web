@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { MultiSelect } from '@terraware/web-components';
 
 import strings from 'src/strings';

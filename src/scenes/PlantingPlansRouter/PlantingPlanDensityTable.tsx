@@ -1,4 +1,4 @@
-import React, { type JSX, useState } from 'react';
+import { type JSX, useState } from 'react';
 
 import { Box, IconButton, Typography, useTheme } from '@mui/material';
 import { Icon } from '@terraware/web-components';

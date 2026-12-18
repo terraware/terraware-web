@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { rs } from '@rstest/core';
 import { screen } from '@testing-library/react';

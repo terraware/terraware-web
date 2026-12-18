@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useMemo, useState } from 'react';
+import { type JSX, useEffect, useMemo, useState } from 'react';
 
 import { BusySpinner } from '@terraware/web-components';
 import { getTodaysDateFormatted } from '@terraware/web-components/utils';

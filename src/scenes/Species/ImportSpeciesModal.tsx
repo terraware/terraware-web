@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { useSpeciesImport } from 'src/hooks/species/useSpeciesImport';
 import strings from 'src/strings';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 
 import { rstest } from '@rstest/core';

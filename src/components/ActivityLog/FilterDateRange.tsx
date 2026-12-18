@@ -1,4 +1,4 @@
-import React, { type JSX, ReactNode, useCallback, useEffect, useState } from 'react';
+import { type JSX, ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { Box, Typography, useTheme } from '@mui/material';
 import getDateDisplayValue from '@terraware/web-components/utils/date';

@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Box, Container, useTheme } from '@mui/material';
 
 import Page from 'src/components/Page';

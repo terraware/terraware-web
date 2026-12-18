@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { Box, Grid, IconButton, Typography, useTheme } from '@mui/material';
 import { Dropdown, DropdownItem, Icon } from '@terraware/web-components';

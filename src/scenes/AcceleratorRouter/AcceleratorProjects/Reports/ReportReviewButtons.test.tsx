@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { act, screen, waitFor, within } from '@testing-library/react';
 
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';

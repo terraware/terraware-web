@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { ViewProps } from '../DeliverableView/types';
 import DocumentDeliverableCard from './DocumentDeliverableCard';
 import QuestionsDeliverableCard from './QuestionsDeliverableCard';

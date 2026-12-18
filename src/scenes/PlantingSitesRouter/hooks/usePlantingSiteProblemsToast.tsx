@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import { useCallback } from 'react';
 
 import strings from 'src/strings';
 import { PlantingSiteProblem } from 'src/types/PlantingSite';

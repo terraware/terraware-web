@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useEffect, useMemo } from 'react';
+import { type JSX, useCallback, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { MapDrawerTableRow } from 'src/components/MapDrawerTable';

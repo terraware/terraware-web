@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo } from 'react';
+import { type JSX, useMemo } from 'react';
 
 import { Autocomplete, Textfield } from '@terraware/web-components';
 

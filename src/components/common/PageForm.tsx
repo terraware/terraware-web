@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { BusySpinner } from '@terraware/web-components';
 import PageForm, { PageFormProps as FormProps } from '@terraware/web-components/components/PageForm';

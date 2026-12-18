@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { APP_PATHS } from 'src/constants';
 import ApplicationStatusBadge from 'src/scenes/AcceleratorRouter/Applications/ApplicationStatusBadge';
 import strings from 'src/strings';

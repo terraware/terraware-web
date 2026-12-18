@@ -1,4 +1,4 @@
-import React, { type JSX, useMemo } from 'react';
+import { type JSX, useMemo } from 'react';
 
 import PhotosList from 'src/components/common/PhotosList';
 import { API_PATHS } from 'src/constants';

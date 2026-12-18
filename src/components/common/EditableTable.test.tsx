@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { EditableTableColumn, getStrings } from '@terraware/web-components';
 import { act, screen, waitFor, within } from '@testing-library/react';

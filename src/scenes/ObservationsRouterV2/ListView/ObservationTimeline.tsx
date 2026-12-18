@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback, useMemo } from 'react';
+import { type JSX, useCallback, useMemo } from 'react';
 
 import { Box, useTheme } from '@mui/material';
 import TimelineSliderV2, { TimelineSliderV2Mark } from '@terraware/web-components/components/TimelineSliderV2';

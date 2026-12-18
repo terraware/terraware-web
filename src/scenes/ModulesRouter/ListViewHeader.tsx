@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 
 import { Typography } from '@mui/material';
 import { Dropdown, DropdownItem } from '@terraware/web-components';

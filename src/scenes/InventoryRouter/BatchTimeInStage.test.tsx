@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { screen, within } from '@testing-library/react';
 
 import { BatchStageTimePayload, BatchTimeInStagePayload } from 'src/queries/generated/nurseryBatches';

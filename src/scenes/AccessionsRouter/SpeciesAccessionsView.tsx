@@ -1,4 +1,4 @@
-import React, { type JSX, useCallback } from 'react';
+import { type JSX, useCallback } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router';
 
 import { Box } from '@mui/material';

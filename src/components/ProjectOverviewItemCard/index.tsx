@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import ProjectAssignModal from 'src/components/ProjectAssignModal';
 import OverviewItemCard from 'src/components/common/OverviewItemCard';

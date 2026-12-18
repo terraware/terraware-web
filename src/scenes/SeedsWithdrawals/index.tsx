@@ -1,4 +1,4 @@
-import React, { type JSX, useRef } from 'react';
+import { type JSX, useRef } from 'react';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
 

@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react';
+import { type JSX } from 'react';
 
 import ExportCsvModal from 'src/components/common/ExportCsvModal';
 import { useLazyGetParticipantProjectSpeciesSnapshotQuery } from 'src/queries/generated/acceleratorProjectSpecies';

@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { StoryFn } from '@storybook/react';
 
 import TextVariable, { TextVariableProps } from 'src/components/DocumentProducer/EditableSection/TextVariable';

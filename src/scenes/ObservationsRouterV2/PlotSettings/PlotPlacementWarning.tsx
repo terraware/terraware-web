@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Box, SxProps, Theme } from '@mui/material';
 import { Message } from '@terraware/web-components';
 

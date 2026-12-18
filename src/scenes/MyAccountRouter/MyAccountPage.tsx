@@ -1,4 +1,4 @@
-import React, { CSSProperties, type JSX, useState } from 'react';
+import { CSSProperties, type JSX, useState } from 'react';
 import { Navigate, matchPath, useLocation, useSearchParams } from 'react-router';
 
 import { Box } from '@mui/material';

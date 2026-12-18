@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { beforeEach, rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';

@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useState } from 'react';
+import { type JSX, useEffect, useState } from 'react';
 
 import { Box, Grid, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { skipToken } from '@reduxjs/toolkit/query';
 import { IconName, TableColumnType } from '@terraware/web-components';

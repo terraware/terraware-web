@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { matchPath } from 'react-router';
 
 import { APP_PATHS } from 'src/constants';

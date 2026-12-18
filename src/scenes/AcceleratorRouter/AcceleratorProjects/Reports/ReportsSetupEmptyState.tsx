@@ -1,5 +1,3 @@
-import React from 'react';
-
 import Card from 'src/components/common/Card';
 import EmptyStateContent from 'src/components/emptyStatePages/EmptyStateContent';
 import useBoolean from 'src/hooks/useBoolean';

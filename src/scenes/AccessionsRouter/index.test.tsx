@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { getStrings } from '@terraware/web-components';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
