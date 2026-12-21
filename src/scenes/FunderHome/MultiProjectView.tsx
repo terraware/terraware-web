@@ -1,7 +1,7 @@
 import { Box, Typography, useTheme } from '@mui/material';
 
+import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
-import TfMain from 'src/components/common/TfMain';
 import { useLocalization } from 'src/providers';
 import { FunderProjectDetails } from 'src/types/FunderProject';
 
@@ -17,7 +17,7 @@ const MultiProjectView = ({ projects, selectProject }: MultiProjectViewProps) =>
   const theme = useTheme();
 
   return (
-    <TfMain>
+    <Page title={strings.ALL_PROJECTS} titleStyle={{ lineHeight: '40px' }} contentStyle={{ display: 'block' }}>
       <Box
         component='main'
         sx={{
@@ -27,9 +27,6 @@ const MultiProjectView = ({ projects, selectProject }: MultiProjectViewProps) =>
           gap: theme.spacing(3),
         }}
       >
-        <Typography fontWeight={600} lineHeight={'40px'} fontSize={'24px'}>
-          {strings.ALL_PROJECTS}
-        </Typography>
         {projects
           .map((p) => {
             return {
@@ -54,7 +51,7 @@ const MultiProjectView = ({ projects, selectProject }: MultiProjectViewProps) =>
             </Box>
           ))}
       </Box>
-    </TfMain>
+    </Page>
   );
 };
 
