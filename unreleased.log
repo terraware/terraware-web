@@ -1,3 +1,6 @@
+bcabeeec Update compatible frontend dependencies (#7650)
+de5ea8df SW-9338 Convert Accelerator Species Edit page to Page component (#7639)
+2af55e0b SW-9340 Convert Accelerator Event Edit page to Page component (#7641)
 25195be9 Install only the tools each Buildkite step needs (#7642)
 f572022b SW-9339 Convert Accelerator Module view page to Page component (#7640)
 1723b6d0 Restore linting for unescaped JSX entities (#7635)
