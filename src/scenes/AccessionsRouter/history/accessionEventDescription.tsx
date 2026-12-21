@@ -112,8 +112,9 @@ const renderChangedValue = (strings: Strings, color: string, values?: string[]):
     color={color}
     sx={{
       display: 'inline',
-      fontWeight: 600
-    }}>
+      fontWeight: 600,
+    }}
+  >
     {values?.join(strings.LIST_SEPARATOR) || strings.NONE}
   </Typography>
 );

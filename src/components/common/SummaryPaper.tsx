@@ -56,8 +56,9 @@ export default function SummaryPaper({
               sx={{
                 fontSize: '32px',
                 fontWeight: 600,
-                color: 'inherit'
-              }}>
+                color: 'inherit',
+              }}
+            >
               {statistic}
             </Typography>
           </Link>
@@ -67,8 +68,9 @@ export default function SummaryPaper({
             component='p'
             sx={{
               fontSize: '32px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {statistic}
           </Typography>
         ))}

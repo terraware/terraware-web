@@ -56,8 +56,9 @@ const PlantingSeasonEventLog = ({ plantingSeasonId }: PlantingSeasonEventLogProp
         color={theme.palette.TwClrTxtWarning}
         sx={{
           display: 'inline',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {value?.[0] || strings.NONE}
       </Typography>
     ),
@@ -70,8 +71,9 @@ const PlantingSeasonEventLog = ({ plantingSeasonId }: PlantingSeasonEventLogProp
         color={theme.palette.TwClrTxtSuccess}
         sx={{
           display: 'inline',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {value?.[0] || strings.NONE}
       </Typography>
     ),

@@ -26,24 +26,32 @@ const ModuleEventSessionCard = ({
         marginBottom: `${theme.spacing(3)}`,
         borderLeft: leftBorder ? `1px solid ${theme.palette.TwClrBaseGray100}` : 0,
         minWidth: '300px',
-        textWrap: 'nowrap'
-      }}>
-      <Box sx={{
-        paddingX: theme.spacing(2)
-      }}>
+        textWrap: 'nowrap',
+      }}
+    >
+      <Box
+        sx={{
+          paddingX: theme.spacing(2),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
             lineHeight: '28px',
             fontWeight: 600,
-            marginBottom: theme.spacing(1)
-          }}>
+            marginBottom: theme.spacing(1),
+          }}
+        >
           {label}
         </Typography>
 
-        <Typography sx={{
-          marginBottom: theme.spacing(1)
-        }}>{value}</Typography>
+        <Typography
+          sx={{
+            marginBottom: theme.spacing(1),
+          }}
+        >
+          {value}
+        </Typography>
 
         {onClickButton && <Button label={strings.MORE_INFO} onClick={onClickButton} priority='secondary' />}
       </Box>

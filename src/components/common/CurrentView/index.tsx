@@ -287,14 +287,16 @@ const CurrentView = <TData extends EditableTableRowData>({
         marginBottom: -0.5,
         flex: isMobile ? '1 1 0' : '0 1 max-content',
         width: 0,
-        minWidth: 0
-      }}>
+        minWidth: 0,
+      }}
+    >
       <Box
         sx={{
           width: '300px',
           maxWidth: '100%',
-          minWidth: 0
-        }}>
+          minWidth: 0,
+        }}
+      >
         <CurrentViewSelect
           defaultViewLabel={defaultViewLabel}
           id={id}

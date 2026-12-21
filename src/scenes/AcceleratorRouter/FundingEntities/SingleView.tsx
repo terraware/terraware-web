@@ -90,9 +90,13 @@ const SingleView = () => {
             />
           )}
           <Card flushMobile style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, borderRadius: '24px' }}>
-            <Grid container spacing={3} sx={{
-              paddingBottom: theme.spacing(4)
-            }}>
+            <Grid
+              container
+              spacing={3}
+              sx={{
+                paddingBottom: theme.spacing(4),
+              }}
+            >
               <Grid size={4}>
                 <TextField label={strings.NAME} id='name' type='text' value={fundingEntity.name} display={true} />
               </Grid>
@@ -103,8 +107,9 @@ const SingleView = () => {
                     sx={{
                       fontSize: '14px',
                       fontWeight: 400,
-                      lineHeight: '20px'
-                    }}>
+                      lineHeight: '20px',
+                    }}
+                  >
                     {strings.PROJECT}
                   </Typography>
                   <Box
@@ -112,8 +117,9 @@ const SingleView = () => {
                       display: 'flex',
                       flexDirection: 'row',
                       flexWrap: 'wrap',
-                      marginTop: theme.spacing(1.5)
-                    }}>
+                      marginTop: theme.spacing(1.5),
+                    }}
+                  >
                     <span>
                       <Link
                         fontSize='16px'

@@ -114,8 +114,9 @@ const ApplicationReviewModal = ({ open, onClose, application }: ApplicationRevie
         spacing={3}
         sx={{
           textAlign: 'left',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         {canUpdateStatus && (
           <>
             <Grid size={12}>

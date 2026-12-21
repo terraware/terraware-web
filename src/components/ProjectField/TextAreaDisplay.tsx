@@ -13,18 +13,22 @@ const ProjectFieldTextAreaDisplay = ({ label, value }: ProjectFieldProps) => {
       }}
       sx={{
         margin: `${theme.spacing(2)} 0`,
-        minHeight: '144px'
-      }}>
-      <Box sx={{
-        paddingX: theme.spacing(2)
-      }}>
+        minHeight: '144px',
+      }}
+    >
+      <Box
+        sx={{
+          paddingX: theme.spacing(2),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',
             lineHeight: '24px',
             fontWeight: 600,
-            marginBottom: theme.spacing(1)
-          }}>
+            marginBottom: theme.spacing(1),
+          }}
+        >
           {label}
         </Typography>
         <Typography
@@ -33,8 +37,9 @@ const ProjectFieldTextAreaDisplay = ({ label, value }: ProjectFieldProps) => {
             lineHeight: '24px',
             fontWeight: 400,
             whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word'
-          }}>
+            wordBreak: 'break-word',
+          }}
+        >
           {value}
         </Typography>
       </Box>

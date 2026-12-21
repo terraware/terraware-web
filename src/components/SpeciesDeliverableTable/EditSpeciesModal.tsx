@@ -86,9 +86,12 @@ export default function EditSpeciesModal(props: EditSpeciesModalProps): JSX.Elem
         <Button id='save' onClick={save} label={strings.SAVE} key='button-2' />,
       ]}
     >
-      <Grid container sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        container
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Grid size={12}>
           <Typography sx={{ fontSize: '14px', color: theme.palette.TwClrBaseGray600, marginBottom: 1.5 }}>
             {strings.SCIENTIFIC_NAME}

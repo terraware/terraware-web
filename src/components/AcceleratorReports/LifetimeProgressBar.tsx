@@ -95,14 +95,16 @@ const LifetimeProgressBar = ({
         columnGap: theme.spacing(1),
         display: 'flex',
         marginTop: theme.spacing(2),
-        paddingBottom: ticks.length > 0 ? TICK_LABEL_HEIGHT : 0
-      }}>
+        paddingBottom: ticks.length > 0 ? TICK_LABEL_HEIGHT : 0,
+      }}
+    >
       <Typography
         color={theme.palette.TwClrTxtSecondary}
         sx={{
           fontSize: '12px',
-          whiteSpace: 'nowrap'
-        }}>
+          whiteSpace: 'nowrap',
+        }}
+      >
         {strings.LIFETIME}
       </Typography>
 
@@ -110,8 +112,9 @@ const LifetimeProgressBar = ({
         sx={{
           fontSize: '12px',
           fontWeight: 600,
-          whiteSpace: 'nowrap'
-        }}>
+          whiteSpace: 'nowrap',
+        }}
+      >
         {`${percentComplete}%`}
       </Typography>
 
@@ -119,16 +122,18 @@ const LifetimeProgressBar = ({
         sx={{
           flexGrow: 1,
           minWidth: 0,
-          position: 'relative'
-        }}>
+          position: 'relative',
+        }}
+      >
         <Box
           sx={{
             borderRadius: '4px',
             height: `${BAR_HEIGHT}px`,
             overflow: 'hidden',
             position: 'relative',
-            backgroundColor: theme.palette.TwClrBaseGray100
-          }}>
+            backgroundColor: theme.palette.TwClrBaseGray100,
+          }}
+        >
           <Box
             sx={{
               backgroundColor: theme.palette.TwClrBaseGray300,
@@ -163,8 +168,9 @@ const LifetimeProgressBar = ({
               whiteSpace: 'nowrap',
               left: `${tick.percent}%`,
               top: '100%',
-              transform: 'translateX(-50%)'
-            }}>
+              transform: 'translateX(-50%)',
+            }}
+          >
             {tick.label}
           </Typography>
         ))}

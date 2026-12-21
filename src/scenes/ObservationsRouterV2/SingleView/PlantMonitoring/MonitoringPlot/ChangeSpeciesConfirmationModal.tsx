@@ -53,8 +53,9 @@ const ChangeSpeciesConfirmationModal = ({
       <Typography
         sx={{
           fontSize: '16px',
-          textAlign: 'left'
-        }}>
+          textAlign: 'left',
+        }}
+      >
         {strings.formatString(strings.CHANGE_SPECIES_CONFIRMATION_MESSAGE, fromSpeciesName, toSpeciesName)}
       </Typography>
       <Box
@@ -63,18 +64,23 @@ const ChangeSpeciesConfirmationModal = ({
           marginTop: 2,
           padding: 2,
           textAlign: 'left',
-          backgroundColor: theme.palette.TwClrBgSecondary
-        }}>
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {`${fromSpeciesName} → ${toSpeciesName}`}
         </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-          fontSize: '14px'
-        }}>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {countsSummary}
         </Typography>
       </Box>

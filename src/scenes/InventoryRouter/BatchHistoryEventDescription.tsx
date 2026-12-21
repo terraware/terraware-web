@@ -82,8 +82,9 @@ const EventDetailsDescription = ({ batchId, event }: BatchHistoryEventDescriptio
         <Typography
           sx={{
             fontSize: '14px',
-            fontWeight: 300
-          }}>
+            fontWeight: 300,
+          }}
+        >
           {event.notes}
         </Typography>
       )}
@@ -161,8 +162,9 @@ const BatchHistoryEventDescription = ({ batchId, event }: BatchHistoryEventDescr
           <Typography
             sx={{
               fontSize: '14px',
-              fontWeight: 300
-            }}>
+              fontWeight: 300,
+            }}
+          >
             {strings.BATCH_QUANTITY_NOT_UPDATED_EXPLANATION}
           </Typography>
         )}

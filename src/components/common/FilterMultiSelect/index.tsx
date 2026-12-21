@@ -76,8 +76,9 @@ export default function FilterMultiSelect<T>(props: FilterMultiSelectProps<T>): 
         width: '100%',
         height: '100%',
         border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-        borderRadius: theme.spacing(1)
-      }}>
+        borderRadius: theme.spacing(1),
+      }}
+    >
       {isMobile && (
         <Box
           sx={{
@@ -88,13 +89,15 @@ export default function FilterMultiSelect<T>(props: FilterMultiSelectProps<T>): 
             borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
             borderRadius: theme.spacing(1, 1, 0, 0),
             padding: theme.spacing(2, 3),
-            background: theme.palette.TwClrBgSecondary
-          }}>
+            background: theme.palette.TwClrBgSecondary,
+          }}
+        >
           <Typography
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {label}
           </Typography>
         </Box>
@@ -104,8 +107,9 @@ export default function FilterMultiSelect<T>(props: FilterMultiSelectProps<T>): 
           padding: theme.spacing(3),
           width: '100%',
           borderRadius: isMobile ? undefined : theme.spacing(1, 1, 0, 0),
-          background: theme.palette.TwClrBg
-        }}>
+          background: theme.palette.TwClrBg,
+        }}
+      >
         <MultiSelect<T | null, string>
           fullWidth={true}
           onAdd={onAdd}
@@ -128,8 +132,9 @@ export default function FilterMultiSelect<T>(props: FilterMultiSelectProps<T>): 
           <Box
             sx={{
               width: '100%',
-              marginTop: theme.spacing(2)
-            }}>
+              marginTop: theme.spacing(2),
+            }}
+          >
             <Checkbox
               id={`not-preset-${String(filterKey)}`}
               name={`not-preset-${String(filterKey)}`}
@@ -157,8 +162,9 @@ export default function FilterMultiSelect<T>(props: FilterMultiSelectProps<T>): 
           borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           borderRadius: theme.spacing(0, 0, 1, 1),
           padding: theme.spacing(2, 3),
-          background: theme.palette.TwClrBgSecondary
-        }}>
+          background: theme.palette.TwClrBgSecondary,
+        }}
+      >
         <Button
           onClick={() => onCancel()}
           type='passive'

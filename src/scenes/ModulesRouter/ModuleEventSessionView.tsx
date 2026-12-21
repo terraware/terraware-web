@@ -107,28 +107,34 @@ const ModuleEventSessionView = () => {
                 sx={{
                   fontSize: '24px',
                   lineHeight: '32px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {eventType}
               </Typography>
 
-              <Typography sx={{
-                marginBottom: theme.spacing(1)
-              }}>
+              <Typography
+                sx={{
+                  marginBottom: theme.spacing(1),
+                }}
+              >
                 {event.startTime ? startTimeRenderer(event.startTime, activeLocale) : ''}
               </Typography>
 
-              <Box sx={{
-                marginBottom: theme.spacing(2)
-              }}>
+              <Box
+                sx={{
+                  marginBottom: theme.spacing(2),
+                }}
+              >
                 {!isRecordedSession && (
                   <Typography
                     sx={{
                       fontSize: '16px',
                       fontWeight: 600,
                       lineHeight: '32px',
-                      color: theme.palette.TwClrTxtWarning
-                    }}>
+                      color: theme.palette.TwClrTxtWarning,
+                    }}
+                  >
                     {getEventStatus(event.status)}
                   </Typography>
                 )}
@@ -144,9 +150,11 @@ const ModuleEventSessionView = () => {
               </Box>
 
               {event?.slidesUrl && (
-                <Box sx={{
-                  marginBottom: theme.spacing(2)
-                }}>
+                <Box
+                  sx={{
+                    marginBottom: theme.spacing(2),
+                  }}
+                >
                   <Link
                     fontSize='16px'
                     onClick={() => {
@@ -159,9 +167,11 @@ const ModuleEventSessionView = () => {
               )}
 
               {event?.recordingUrl && !isRecordedSession && (
-                <Box sx={{
-                  marginBottom: theme.spacing(2)
-                }}>
+                <Box
+                  sx={{
+                    marginBottom: theme.spacing(2),
+                  }}
+                >
                   <Link
                     fontSize='16px'
                     onClick={() => {

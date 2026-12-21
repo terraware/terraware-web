@@ -24,8 +24,9 @@ export default function IndicatorPublishableCheckbox({ onChange, readOnly, value
               variant='body2'
               sx={{
                 color: 'text.secondary',
-                marginLeft: 1
-              }}>
+                marginLeft: 1,
+              }}
+            >
               {strings.SET_BY_TERRAFORMATION}
             </Typography>
           </>

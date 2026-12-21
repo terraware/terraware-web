@@ -40,12 +40,16 @@ export default function DraftPlantingSiteHeader({
   const { selectedOrganization } = useOrganization();
 
   return (
-    <Box sx={{
-      padding: theme.spacing(0, 3)
-    }}>
-      <Box sx={{
-        marginBottom: theme.spacing(1.5)
-      }}>
+    <Box
+      sx={{
+        padding: theme.spacing(0, 3),
+      }}
+    >
+      <Box
+        sx={{
+          marginBottom: theme.spacing(1.5),
+        }}
+      >
         <BackToLink id='back' to={APP_PATHS.PLANTING_SITES} name={strings.PLANTING_SITES} />
       </Box>
       <Box
@@ -54,14 +58,16 @@ export default function DraftPlantingSiteHeader({
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: theme.spacing(1.5),
-          minHeight: '50px'
-        }}>
+          minHeight: '50px',
+        }}
+      >
         <Typography
           sx={{
             fontSize: '24px',
             fontWeight: 600,
-            lineHeight: '32px'
-          }}>
+            lineHeight: '32px',
+          }}
+        >
           {plantingSite.name}
         </Typography>
         {isAdmin(selectedOrganization) && (
@@ -70,8 +76,9 @@ export default function DraftPlantingSiteHeader({
               display: 'flex',
               alignItems: 'center',
               gap: theme.spacing(1.5),
-              marginLeft: 'auto'
-            }}>
+              marginLeft: 'auto',
+            }}
+          >
             <Button
               icon='iconTrashCan'
               id='delete-draft-planting-site'

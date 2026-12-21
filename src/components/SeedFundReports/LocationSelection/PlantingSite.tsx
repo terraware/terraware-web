@@ -302,9 +302,12 @@ const LocationSectionPlantingSite = (props: LocationSectionProps): JSX.Element =
       </Grid>
 
       {plantingSiteSpecies && (
-        <Grid size={12} sx={{
-          marginBottom: 3
-        }}>
+        <Grid
+          size={12}
+          sx={{
+            marginBottom: 3,
+          }}
+        >
           <Table
             id='reports-species-table'
             columns={columns}

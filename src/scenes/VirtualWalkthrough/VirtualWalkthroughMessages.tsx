@@ -119,8 +119,9 @@ const VirtualWalkthroughMessages = ({
               component='span'
               sx={{
                 fontSize: '16px',
-                display: 'inline'
-              }}>
+                display: 'inline',
+              }}
+            >
               {strings.formatString(
                 strings.VIDEO_UPLOAD_FAILED_DESCRIPTION,
                 onRetry ? (
@@ -160,8 +161,9 @@ const VirtualWalkthroughMessages = ({
               component='span'
               sx={{
                 fontSize: '16px',
-                display: 'inline'
-              }}>
+                display: 'inline',
+              }}
+            >
               {strings.formatString(
                 strings.VIDEO_UNABLE_TO_PROCESS_DESCRIPTION,
                 knowledgeBaseLink,

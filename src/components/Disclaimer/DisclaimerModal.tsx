@@ -87,8 +87,9 @@ const DisclaimerModal = ({ content, open, setOpen, onCancel, onConfirm }: Discla
           fontSize: '16px',
           fontWeight: 400,
           textAlign: 'start',
-          whiteSpace: 'pre-wrap'
-        }}>
+          whiteSpace: 'pre-wrap',
+        }}
+      >
         {content}
       </Typography>
 
@@ -99,8 +100,9 @@ const DisclaimerModal = ({ content, open, setOpen, onCancel, onConfirm }: Discla
             alignItems: 'start',
             justifyContent: 'start',
             alignSelf: 'start',
-            textAlign: 'start'
-          }}>
+            textAlign: 'start',
+          }}
+        >
           <Checkbox
             id='disclaimer-agree'
             name={strings.FUNDER_DISCLAIMER_CHECKBOX}

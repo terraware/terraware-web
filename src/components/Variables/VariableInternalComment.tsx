@@ -50,77 +50,83 @@ function VariableInternalComment({ variable, update, editing, sx }: VariableInte
     toggleDialog();
   };
 
-  return ((editing || internalComment || isDialogOpen) && (<Box sx={[...(Array.isArray(sx) ? sx : [sx])]}>
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        border: `1px solid ${theme.palette.TwClrBaseGray100}`,
-        padding: 2,
-        borderRadius: '8px'
-      }}>
-      <strong>{strings.INTERNAL_COMMENTS}</strong>
-      <TextField
-        display
-        id='internalComment'
-        label={''}
-        onChange={(value) => setInternalComment(value as string)}
-        preserveNewlines
-        type='textarea'
-        value={variableValue?.internalComment || strings.NO_COMMENTS_ADDED}
-        sx={{ padding: '0 8px' }}
-      />
-      {editing && (
-        <Button
-          icon='iconEdit'
-          onClick={toggleDialog}
-          priority='ghost'
-          size='small'
-          type='passive'
-          style={{
-            marginLeft: '-1px',
-            marginTop: '-1px',
+  return (
+    (editing || internalComment || isDialogOpen) && (
+      <Box sx={[...(Array.isArray(sx) ? sx : [sx])]}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            border: `1px solid ${theme.palette.TwClrBaseGray100}`,
+            padding: 2,
+            borderRadius: '8px',
           }}
-        />
-      )}
-    </Box>
-    <DialogBox
-      onClose={toggleDialog}
-      open={isDialogOpen}
-      title={strings.INTERNAL_COMMENTS}
-      size='large'
-      middleButtons={[
-        <Button
-          id='cancelEditInternalComment'
-          label={strings.CANCEL}
-          priority='secondary'
-          type='passive'
-          onClick={toggleDialog}
-          key='button-1'
-        />,
-        <Button id='updateInternalComment' label={strings.SAVE} onClick={handleUpdate} key='button-2' />,
-      ]}
-    >
-      <Grid
-        container
-        spacing={3}
-        sx={{
-          textAlign: 'left',
-          padding: 0
-        }}>
-        <Grid size={12}>
+        >
+          <strong>{strings.INTERNAL_COMMENTS}</strong>
           <TextField
-            label={''}
-            type='textarea'
+            display
             id='internalComment'
+            label={''}
             onChange={(value) => setInternalComment(value as string)}
-            value={internalComment}
             preserveNewlines
+            type='textarea'
+            value={variableValue?.internalComment || strings.NO_COMMENTS_ADDED}
+            sx={{ padding: '0 8px' }}
           />
-        </Grid>
-      </Grid>
-    </DialogBox>
-  </Box>));
+          {editing && (
+            <Button
+              icon='iconEdit'
+              onClick={toggleDialog}
+              priority='ghost'
+              size='small'
+              type='passive'
+              style={{
+                marginLeft: '-1px',
+                marginTop: '-1px',
+              }}
+            />
+          )}
+        </Box>
+        <DialogBox
+          onClose={toggleDialog}
+          open={isDialogOpen}
+          title={strings.INTERNAL_COMMENTS}
+          size='large'
+          middleButtons={[
+            <Button
+              id='cancelEditInternalComment'
+              label={strings.CANCEL}
+              priority='secondary'
+              type='passive'
+              onClick={toggleDialog}
+              key='button-1'
+            />,
+            <Button id='updateInternalComment' label={strings.SAVE} onClick={handleUpdate} key='button-2' />,
+          ]}
+        >
+          <Grid
+            container
+            spacing={3}
+            sx={{
+              textAlign: 'left',
+              padding: 0,
+            }}
+          >
+            <Grid size={12}>
+              <TextField
+                label={''}
+                type='textarea'
+                id='internalComment'
+                onChange={(value) => setInternalComment(value as string)}
+                value={internalComment}
+                preserveNewlines
+              />
+            </Grid>
+          </Grid>
+        </DialogBox>
+      </Box>
+    )
+  );
 }
 
 export default VariableInternalComment;

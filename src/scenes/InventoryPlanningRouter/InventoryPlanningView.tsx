@@ -165,11 +165,14 @@ const InventoryPlanningView = (): JSX.Element => {
               display: 'flex',
               gap: theme.spacing(2),
               flexWrap: 'wrap',
-              marginBottom: theme.spacing(2)
-            }}>
-            <Box sx={{
-              minWidth: '240px'
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
+            <Box
+              sx={{
+                minWidth: '240px',
+              }}
+            >
               <Dropdown
                 id='filter-planting-site'
                 label=''
@@ -179,9 +182,11 @@ const InventoryPlanningView = (): JSX.Element => {
                 fullWidth
               />
             </Box>
-            <Box sx={{
-              minWidth: '240px'
-            }}>
+            <Box
+              sx={{
+                minWidth: '240px',
+              }}
+            >
               <Dropdown
                 id='filter-planting-season'
                 label=''
@@ -191,9 +196,11 @@ const InventoryPlanningView = (): JSX.Element => {
                 fullWidth
               />
             </Box>
-            <Box sx={{
-              minWidth: '240px'
-            }}>
+            <Box
+              sx={{
+                minWidth: '240px',
+              }}
+            >
               <Dropdown
                 id='filter-species'
                 label=''
@@ -244,17 +251,20 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
 
   return (
     <Box sx={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-      <Box sx={{
-        minWidth: inventoryPlanningTableMinWidth
-      }}>
+      <Box
+        sx={{
+          minWidth: inventoryPlanningTableMinWidth,
+        }}
+      >
         <Box
           sx={{
             display: 'grid',
             gridTemplateColumns: inventoryPlanningTableGridTemplateColumns,
             gap: theme.spacing(1),
             padding: theme.spacing(1, 2),
-            borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`
-          }}>
+            borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`,
+          }}
+        >
           <Box />
           <HeaderCell label={localizedStrings.SPECIES} />
           <HeaderCell
@@ -289,11 +299,15 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
           <Box
             sx={{
               padding: theme.spacing(4, 2),
-              textAlign: 'center'
-            }}>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '14px'
-            }}>
+              textAlign: 'center',
+            }}
+          >
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {localizedStrings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS}
             </Typography>
           </Box>
@@ -329,14 +343,16 @@ const HeaderCell = ({
         display: 'flex',
         alignItems: 'center',
         gap: theme.spacing(0.5),
-        justifyContent: alignEnd ? 'flex-end' : 'flex-start'
-      }}>
+        justifyContent: alignEnd ? 'flex-end' : 'flex-start',
+      }}
+    >
       <Typography
         color={theme.palette.TwClrTxt}
         sx={{
           fontSize: '14px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {label}
       </Typography>
       {tooltip && (
@@ -344,8 +360,9 @@ const HeaderCell = ({
           <Box
             sx={{
               display: 'flex',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
           </Box>
         </Tooltip>
@@ -416,13 +433,15 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
           padding: theme.spacing(0.5, 2),
           backgroundColor: index % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
           cursor: 'pointer',
-          '&:hover': { backgroundColor: theme.palette.TwClrBgHover }
-        }}>
+          '&:hover': { backgroundColor: theme.palette.TwClrBgHover },
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           <Icon name={expanded ? 'caretDown' : 'caretRight'} size='small' fillColor={theme.palette.TwClrIcn} />
         </Box>
         <Box>
@@ -430,14 +449,18 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
             color={theme.palette.TwClrBaseBlack}
             sx={{
               fontSize: '16px',
-              fontWeight: 500
-            }}>
+              fontWeight: 500,
+            }}
+          >
             {row.scientificName}
           </Typography>
           {row.commonName && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '14px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {row.commonName}
             </Typography>
           )}
@@ -447,38 +470,46 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
           sx={{
             fontSize: '16px',
             textAlign: 'right',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {row.available.toLocaleString(activeLocale || undefined)}
         </Typography>
         <Typography
           sx={{
             fontSize: '16px',
-            textAlign: 'right'
-          }}>
+            textAlign: 'right',
+          }}
+        >
           {row.target.toLocaleString(activeLocale || undefined)}
         </Typography>
         <Typography
           sx={{
             fontSize: '16px',
-            textAlign: 'right'
-          }}>
+            textAlign: 'right',
+          }}
+        >
           {row.allocated > 0 ? row.allocated.toLocaleString(activeLocale || undefined) : '-'}
         </Typography>
         <Typography
           sx={{
             fontSize: '16px',
-            textAlign: 'right'
-          }}>
+            textAlign: 'right',
+          }}
+        >
           {row.availableToSchedule.toLocaleString(activeLocale || undefined)}
         </Typography>
         <Box
-          sx={[{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-end',
-            gap: theme.spacing(1)
-          }, ...(Array.isArray(allocatedForTargetCellSx) ? allocatedForTargetCellSx : [allocatedForTargetCellSx])]}>
+          sx={[
+            {
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: theme.spacing(1),
+            },
+            ...(Array.isArray(allocatedForTargetCellSx) ? allocatedForTargetCellSx : [allocatedForTargetCellSx]),
+          ]}
+        >
           <Box
             sx={{
               ...allocatedForTargetBarSx,
@@ -498,8 +529,9 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
             sx={{
               fontSize: '14px',
               minWidth: '40px',
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {`${displayedPercent}%`}
           </Typography>
         </Box>
@@ -592,22 +624,29 @@ const SeasonDetailRow = ({
         paddingTop: theme.spacing(isFirst ? 0.5 : 1),
         paddingBottom: theme.spacing(1),
         paddingX: theme.spacing(2),
-        backgroundColor
-      }}>
+        backgroundColor,
+      }}
+    >
       <Box />
-      <Box sx={{
-        paddingLeft: theme.spacing(4)
-      }}>
+      <Box
+        sx={{
+          paddingLeft: theme.spacing(4),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {season.plantingSeasonName}
         </Typography>
-        <Typography color={theme.palette.TwClrTxt} sx={{
-          fontSize: '14px'
-        }}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {`${season.plantingSiteName}  -  ${getMediumDate(season.startDate, activeLocale)} - ${getMediumDate(
             season.endDate,
             activeLocale
@@ -618,8 +657,9 @@ const SeasonDetailRow = ({
       <Typography
         sx={{
           fontSize: '16px',
-          textAlign: 'right'
-        }}>
+          textAlign: 'right',
+        }}
+      >
         {season.target.toLocaleString(activeLocale || undefined)}
       </Typography>
       <Box
@@ -627,12 +667,15 @@ const SeasonDetailRow = ({
           display: 'flex',
           justifyContent: 'flex-end',
           alignItems: 'center',
-          gap: theme.spacing(1)
-        }}>
+          gap: theme.spacing(1),
+        }}
+      >
         {editing || isSaving ? (
-          <Box sx={{
-            width: '100px'
-          }}>
+          <Box
+            sx={{
+              width: '100px',
+            }}
+          >
             <TextField
               id={`alloc-${season.plantingSeasonId}-${speciesId}`}
               type='number'
@@ -663,8 +706,9 @@ const SeasonDetailRow = ({
               color={allocatedColor}
               sx={{
                 fontSize: '16px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {season.allocated.toLocaleString(activeLocale || undefined)}
             </Typography>
             {season.status !== 'Closed' && isManagerOrHigher(selectedOrganization) && (
@@ -685,8 +729,9 @@ const SeasonDetailRow = ({
       <Typography
         sx={{
           fontSize: '16px',
-          textAlign: 'right'
-        }}>
+          textAlign: 'right',
+        }}
+      >
         {season.availableToSchedule.toLocaleString(activeLocale || undefined)}
       </Typography>
       <Box />

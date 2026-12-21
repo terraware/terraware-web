@@ -109,8 +109,9 @@ const PeopleView = () => {
             flexDirection: 'row',
             flexGrow: 0,
             marginRight: theme.spacing(3),
-            justifyContent: 'right'
-          }}>
+            justifyContent: 'right',
+          }}
+        >
           <Button
             id='addPerson'
             icon='plus'

@@ -132,8 +132,9 @@ export default function DocumentView(): JSX.Element {
           display: 'flex',
           flexDirection: isMobile ? 'column' : 'row',
           justifyContent: 'space-between',
-          alignItems: 'flex-start'
-        }}>
+          alignItems: 'flex-start',
+        }}
+      >
         <DocumentMetadata document={document} documentTemplate={documentTemplate} />
         <DocumentActions document={document} onDocumentUpdate={reload} />
       </Box>
@@ -142,13 +143,15 @@ export default function DocumentView(): JSX.Element {
           marginTop: 3,
           display: 'flex',
           flexDirection: 'row',
-          flexGrow: 1
-        }}>
+          flexGrow: 1,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
-            flexGrow: 1
-          }}>
+            flexGrow: 1,
+          }}
+        >
           <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
         </Box>
         <Box>

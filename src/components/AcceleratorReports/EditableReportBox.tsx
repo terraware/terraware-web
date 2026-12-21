@@ -55,8 +55,9 @@ const EditableReportBox = ({
       component='span'
       sx={{
         fontWeight: 600,
-        fontSize: '20px'
-      }}>
+        fontSize: '20px',
+      }}
+    >
       {name}
     </Typography>
   );
@@ -116,8 +117,9 @@ const EditableReportBox = ({
                       fontWeight: 500,
                       fontSize: '14px',
                       lineHeight: '20px',
-                      paddingLeft: theme.spacing(2)
-                    }}>
+                      paddingLeft: theme.spacing(2),
+                    }}
+                  >
                     {visibleToFunder ? strings.INDICATOR_VISIBLE_TO_FUNDER : strings.INDICATOR_NOT_VISIBLE_TO_FUNDER}
                   </Typography>
                 )}

@@ -277,8 +277,9 @@ const EditVariable = (props: EditVariableProps): JSX.Element => {
         spacing={3}
         sx={{
           textAlign: 'left',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         <Grid sx={{ position: 'relative' }} size={12}>
           <>
             <OptionsMenu

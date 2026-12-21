@@ -94,10 +94,11 @@ const SiteDetails = (): JSX.Element => {
           sx={{
             fontSize: '20px',
             lineHeight: '28px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {observationDate}({plantingSite?.name ?? ''})
-                  </Typography>
+        </Typography>
       );
     } else {
       return undefined;
@@ -183,55 +184,66 @@ const SiteDetails = (): JSX.Element => {
             gap: 3,
             flexDirection: isDesktop ? 'row' : 'column',
             flexWrap: isDesktop ? 'wrap' : 'nowrap',
-            marginBottom: 3
-          }}>
+            marginBottom: 3,
+          }}
+        >
           <Box
             sx={{
               flex: 1,
-              minWidth: isDesktop ? '500px' : 0
-            }}>
+              minWidth: isDesktop ? '500px' : 0,
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
               </Typography>
               <IconTooltip title={strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP} />
             </Box>
-            <Box sx={{
-              height: '245px'
-            }}>
+            <Box
+              sx={{
+                height: '245px',
+              }}
+            >
               <SpeciesTotalPlantsChart chartId='observationSpeciesTotalChart' minHeight='245px' species={species} />
             </Box>
           </Box>
           <Box
             sx={{
               flex: 1,
-              minWidth: isDesktop ? '500px' : 0
-            }}>
+              minWidth: isDesktop ? '500px' : 0,
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION}
               </Typography>
               <IconTooltip title={strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION_TOOLTIP} />
             </Box>
-            <Box sx={{
-              height: '245px'
-            }}>
+            <Box
+              sx={{
+                height: '245px',
+              }}
+            >
               <SpeciesSurvivalRateChart
                 chartId='observationSurvivalRateChart'
                 species={hasObservedPermanentPlots ? species : []}
@@ -245,8 +257,9 @@ const SiteDetails = (): JSX.Element => {
             display: 'flex',
             justifyContent: 'end',
             borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-            paddingBottom: 1.5
-          }}>
+            paddingBottom: 1.5,
+          }}
+        >
           <Button
             priority='ghost'
             label={strings.MATCH_UNRECOGNIZED_SPECIES}

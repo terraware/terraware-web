@@ -688,8 +688,9 @@ const MapBox = (props: MapBoxProps): JSX.Element | null => {
                 fontSize: isName ? '16px' : '12px',
                 fontWeight: isName ? 400 : 600,
                 lineHeight: isName ? '24px' : '16px',
-                whiteSpace: 'nowrap'
-              }}>
+                whiteSpace: 'nowrap',
+              }}
+            >
               {mapLabel.label}
             </Typography>
           </div>

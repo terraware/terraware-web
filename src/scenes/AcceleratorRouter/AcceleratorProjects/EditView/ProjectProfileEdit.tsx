@@ -543,9 +543,12 @@ const ProjectProfileEdit = () => {
   );
 
   return (
-    <Grid container sx={{
-      paddingRight: theme.spacing(3)
-    }}>
+    <Grid
+      container
+      sx={{
+        paddingRight: theme.spacing(3),
+      }}
+    >
       {addInternalUserRoleModalOpen && (
         <AddInternalUserRoleModal
           addInternalUserRole={addInternalUserRole}
@@ -565,15 +568,18 @@ const ProjectProfileEdit = () => {
         saveDisabled={hasInvalidUsers}
         saveID='createNewAcceleratorProject'
       >
-        <Box sx={{
-          margin: theme.spacing(2, 3)
-        }}>
+        <Box
+          sx={{
+            margin: theme.spacing(2, 3),
+          }}
+        >
           <Typography
             sx={{
               fontSize: '24px',
               lineHeight: '32px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {acceleratorProject?.dealName}
           </Typography>
         </Box>
@@ -604,11 +610,14 @@ const ProjectProfileEdit = () => {
               }}
               sx={{
                 display: 'flex',
-                flexDirection: 'column'
-              }}>
-              <Box sx={{
-                width: '100%'
-              }}>
+                flexDirection: 'column',
+              }}
+            >
+              <Box
+                sx={{
+                  width: '100%',
+                }}
+              >
                 <CountrySelect
                   allowedCountryNames={countryOptionNames}
                   id={'countryCode'}
@@ -638,11 +647,14 @@ const ProjectProfileEdit = () => {
               }}
               sx={{
                 display: 'flex',
-                flexDirection: 'column'
-              }}>
-              <Box sx={{
-                width: '100%'
-              }}>
+                flexDirection: 'column',
+              }}
+            >
+              <Box
+                sx={{
+                  width: '100%',
+                }}
+              >
                 <ProjectFieldSelect
                   id={'phase'}
                   md={12}
@@ -665,27 +677,33 @@ const ProjectProfileEdit = () => {
                     border: '1px solid gray',
                     borderRadius: '8px',
                     marginX: theme.spacing(2),
-                    padding: theme.spacing(2)
-                  }}>
+                    padding: theme.spacing(2),
+                  }}
+                >
                   <Box
                     sx={{
                       borderBottom: '1px solid gray',
                       marginBottom: '16px',
-                      paddingBottom: '8px'
-                    }}>
+                      paddingBottom: '8px',
+                    }}
+                  >
                     <Typography
                       sx={{
                         fontSize: '16px',
                         fontWeight: 600,
-                        lineHeight: '24px'
-                      }}>
+                        lineHeight: '24px',
+                      }}
+                    >
                       {strings.INTERNAL_LEADS} <IconTooltip title={strings.INTERNAL_LEADS_TOOLTIP} />
                     </Typography>
                   </Box>
 
-                  <Grid container sx={{
-                    marginBottom: '4px'
-                  }}>
+                  <Grid
+                    container
+                    sx={{
+                      marginBottom: '4px',
+                    }}
+                  >
                     <Grid
                       size={{
                         md: 6,
@@ -696,8 +714,9 @@ const ProjectProfileEdit = () => {
                         sx={{
                           fontSize: '14px',
                           fontWeight: 400,
-                          lineHeight: '20px'
-                        }}>
+                          lineHeight: '20px',
+                        }}
+                      >
                         {strings.PERSON}
                       </Typography>
                     </Grid>
@@ -711,8 +730,9 @@ const ProjectProfileEdit = () => {
                         sx={{
                           fontSize: '14px',
                           fontWeight: 400,
-                          lineHeight: '20px'
-                        }}>
+                          lineHeight: '20px',
+                        }}
+                      >
                         {strings.CONTACT_TYPE}
                       </Typography>
                     </Grid>
@@ -724,15 +744,19 @@ const ProjectProfileEdit = () => {
                       user.userId !== undefined &&
                       !globalUsersOptions.some((opt) => opt.value === user.userId);
                     return (
-                      <Grid container key={`internal-user-${index}`} sx={{
-                        marginBottom: '8px'
-                      }}>
+                      <Grid
+                        container
+                        key={`internal-user-${index}`}
+                        sx={{
+                          marginBottom: '8px',
+                        }}
+                      >
                         <Grid
                           size={{
                             md: 6,
                           }}
                           sx={{
-                            paddingRight: '8px'
+                            paddingRight: '8px',
                           }}
                         >
                           <Dropdown
@@ -751,8 +775,9 @@ const ProjectProfileEdit = () => {
                               color='error'
                               sx={{
                                 fontSize: '12px',
-                                marginTop: '4px'
-                              }}>
+                                marginTop: '4px',
+                              }}
+                            >
                               {strings.INVALID_USER_SELECT_DELETE}
                             </Typography>
                           )}
@@ -781,12 +806,15 @@ const ProjectProfileEdit = () => {
                             size={1}
                             sx={{
                               display: 'flex',
-                              flexDirection: 'column'
-                            }}>
+                              flexDirection: 'column',
+                            }}
+                          >
                             <Link onClick={getOnRemoveInternalUser(index)} style={{ height: '100%' }}>
-                              <Box sx={{
-                                paddingTop: '8px'
-                              }}>
+                              <Box
+                                sx={{
+                                  paddingTop: '8px',
+                                }}
+                              >
                                 <Icon name='iconSubtract' size='medium' />
                               </Box>
                             </Link>
@@ -818,7 +846,7 @@ const ProjectProfileEdit = () => {
                         md: 6,
                       }}
                       sx={{
-                        textAlign: 'right'
+                        textAlign: 'right',
                       }}
                     >
                       <Button
@@ -869,17 +897,22 @@ const ProjectProfileEdit = () => {
             <Box
               sx={{
                 marginX: theme.spacing(2),
-                width: '100%'
-              }}>
-              <Grid size={12} sx={{
-                marginTop: theme.spacing(2)
-              }}>
+                width: '100%',
+              }}
+            >
+              <Grid
+                size={12}
+                sx={{
+                  marginTop: theme.spacing(2),
+                }}
+              >
                 <Typography
                   sx={{
                     fontSize: '20px',
                     fontWeight: 600,
-                    lineHeight: '28px'
-                  }}>
+                    lineHeight: '28px',
+                  }}
+                >
                   {strings.LAND_DATA}
                 </Typography>
               </Grid>
@@ -933,17 +966,22 @@ const ProjectProfileEdit = () => {
             <Box
               sx={{
                 marginX: theme.spacing(2),
-                width: '100%'
-              }}>
-              <Grid size={12} sx={{
-                marginTop: theme.spacing(2)
-              }}>
+                width: '100%',
+              }}
+            >
+              <Grid
+                size={12}
+                sx={{
+                  marginTop: theme.spacing(2),
+                }}
+              >
                 <Typography
                   sx={{
                     fontSize: '20px',
                     fontWeight: 600,
-                    lineHeight: '28px'
-                  }}>
+                    lineHeight: '28px',
+                  }}
+                >
                   {strings.CARBON}
                 </Typography>
               </Grid>
@@ -1015,17 +1053,22 @@ const ProjectProfileEdit = () => {
             <Box
               sx={{
                 marginX: theme.spacing(2),
-                width: '100%'
-              }}>
-              <Grid size={12} sx={{
-                marginTop: theme.spacing(2)
-              }}>
+                width: '100%',
+              }}
+            >
+              <Grid
+                size={12}
+                sx={{
+                  marginTop: theme.spacing(2),
+                }}
+              >
                 <Typography
                   sx={{
                     fontSize: '20px',
                     fontWeight: 600,
-                    lineHeight: '28px'
-                  }}>
+                    lineHeight: '28px',
+                  }}
+                >
                   {strings.PROJECT_LINKS}
                 </Typography>
               </Grid>

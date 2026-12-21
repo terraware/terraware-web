@@ -47,11 +47,14 @@ const ProjectDataDisplay = ({ label, value, md, tooltip, units }: ProjectDataDis
       }}
       sx={{
         height: '64px',
-        margin: `${theme.spacing(1)} 0`
-      }}>
-      <Box sx={{
-        paddingX: theme.spacing(2)
-      }}>
+        margin: `${theme.spacing(1)} 0`,
+      }}
+    >
+      <Box
+        sx={{
+          paddingX: theme.spacing(2),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',

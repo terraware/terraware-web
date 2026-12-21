@@ -39,20 +39,23 @@ const InvasiveAndThreatenedSpeciesTab = () => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: 3
-        }}>
+          marginBottom: 3,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} size='medium' />
           <Typography
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '14px',
-              paddingLeft: 1
-            }}>
+              paddingLeft: 1,
+            }}
+          >
             {strings.INVASIVE_AND_THREATENED_SPECIES_INSTRUCTIONS}
           </Typography>
         </Box>
@@ -78,8 +81,9 @@ const InvasiveAndThreatenedSpeciesTab = () => {
             fontSize: '20px',
             lineHeight: '28px',
             fontWeight: 600,
-            paddingBottom: 2
-          }}>
+            paddingBottom: 2,
+          }}
+        >
           {strings.ADDITIONAL_INVASIVE_THREATENED_SPECIES}
         </Typography>
         <QuadratSpeciesEditableTable editable={isObserved} species={additionalSpecies} />

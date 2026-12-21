@@ -160,8 +160,9 @@ export default function ProjectEditModal({ open, onClose, project, reload }: Pro
           spacing={3}
           sx={{
             textAlign: 'left',
-            padding: 0
-          }}>
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               id='name'

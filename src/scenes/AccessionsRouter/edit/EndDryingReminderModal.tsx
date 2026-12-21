@@ -120,9 +120,12 @@ function EndDryingReminderModalForm({ accession, open, onClose }: EndDryingRemin
         <Button id='saveDryingReminder' onClick={() => void saveState()} label={strings.SET_REMINDER} key='button-2' />,
       ]}
     >
-      <Grid size={12} sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        size={12}
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <DatePicker
           aria-label={strings.END_DRYING_REMINDER}
           defaultTimeZone={timeZoneId}

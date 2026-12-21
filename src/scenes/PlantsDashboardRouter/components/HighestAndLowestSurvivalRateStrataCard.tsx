@@ -111,23 +111,26 @@ export default function HighestAndLowestSurvivalRateStrataCard({
             <Typography
               sx={{
                 fontSize: '16px',
-                fontWeight: 400
-              }}>
+                fontWeight: 400,
+              }}
+            >
               {strings.HIGHEST}
             </Typography>
             <Typography
               sx={{
                 fontSize: '24px',
                 fontWeight: 600,
-                paddingY: theme.spacing(1)
-              }}>
+                paddingY: theme.spacing(1),
+              }}
+            >
               {highestStratumLabel}
             </Typography>
             <Typography
               sx={{
                 fontSize: '24px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               <FormattedNumber value={highestSurvivalRate} />%
             </Typography>
           </Box>
@@ -137,8 +140,9 @@ export default function HighestAndLowestSurvivalRateStrataCard({
               sx={{
                 fontWeight: 400,
                 fontSize: '14px',
-                marginTop: 1
-              }}>
+                marginTop: 1,
+              }}
+            >
               {strings.SINGLE_STRATUM_SURVIVAL_RATE_MESSAGE}
             </Typography>
           )}
@@ -155,23 +159,26 @@ export default function HighestAndLowestSurvivalRateStrataCard({
           <Typography
             sx={{
               fontSize: '16px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             {strings.LOWEST}
           </Typography>
           <Typography
             sx={{
               fontSize: '24px',
               fontWeight: 600,
-              paddingY: theme.spacing(1)
-            }}>
+              paddingY: theme.spacing(1),
+            }}
+          >
             {lowestStratumLabel}
           </Typography>
           <Typography
             sx={{
               fontSize: '24px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             <FormattedNumber value={lowestSurvivalRate || 0} />%
           </Typography>
         </Box>
@@ -189,21 +196,25 @@ export default function HighestAndLowestSurvivalRateStrataCard({
             <Typography
               sx={{
                 fontSize: '16px',
-                fontWeight: 400
-              }}>
+                fontWeight: 400,
+              }}
+            >
               {strings.HIGHEST}
             </Typography>
             <Typography
               sx={{
                 fontSize: '24px',
                 fontWeight: 600,
-                paddingY: theme.spacing(1)
-              }}>
+                paddingY: theme.spacing(1),
+              }}
+            >
               {strings.CANNOT_BE_CALCULATED}
             </Typography>
-            <Box sx={{
-              height: '36px'
-            }} />
+            <Box
+              sx={{
+                height: '36px',
+              }}
+            />
           </Box>
           <Box
             sx={{
@@ -215,21 +226,25 @@ export default function HighestAndLowestSurvivalRateStrataCard({
             <Typography
               sx={{
                 fontSize: '16px',
-                fontWeight: 400
-              }}>
+                fontWeight: 400,
+              }}
+            >
               {strings.LOWEST}
             </Typography>
             <Typography
               sx={{
                 fontSize: '24px',
                 fontWeight: 600,
-                paddingY: theme.spacing(1)
-              }}>
+                paddingY: theme.spacing(1),
+              }}
+            >
               {strings.CANNOT_BE_CALCULATED}
             </Typography>
-            <Box sx={{
-              height: '36px'
-            }} />
+            <Box
+              sx={{
+                height: '36px',
+              }}
+            />
           </Box>
         </>
       )}

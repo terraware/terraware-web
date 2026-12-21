@@ -75,8 +75,9 @@ const ChangePasswordForm = ({ onReauthenticationRequired }: Props) => {
       <Typography
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.CHANGE_PASSWORD}
       </Typography>
       {error && <Alert severity='error'>{error}</Alert>}

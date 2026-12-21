@@ -299,9 +299,14 @@ export default function ReplaceObservationPlotModal(): JSX.Element {
           ]}
           scrolled={false}
         >
-          <Grid container spacing={2} size={12} sx={{
-            textAlign: 'left'
-          }}>
+          <Grid
+            container
+            spacing={2}
+            size={12}
+            sx={{
+              textAlign: 'left',
+            }}
+          >
             {monitoringPlot && (
               <Grid size={12}>
                 <Textfield

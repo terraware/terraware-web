@@ -90,8 +90,9 @@ const PhotoDragDrop = (props: PhotoDragDropProps) => {
         flexDirection: 'column',
         alignItems: 'center',
         padding: theme.spacing(3),
-        background: theme.palette.TwClrBg
-      }}>
+        background: theme.palette.TwClrBg,
+      }}
+    >
       <Icon
         name='blobbyGrayIconImage'
         size='xlarge'
@@ -105,8 +106,9 @@ const PhotoDragDrop = (props: PhotoDragDropProps) => {
         sx={{
           fontSize: 14,
           fontWeight: 600,
-          margin: theme.spacing(0, 0, 1)
-        }}>
+          margin: theme.spacing(0, 0, 1),
+        }}
+      >
         {!editing && (files.length > 0 && !multipleSelection ? files[0].name : uploadText)}
       </Typography>
       <Typography
@@ -116,8 +118,9 @@ const PhotoDragDrop = (props: PhotoDragDropProps) => {
           fontWeight: 400,
           margin: 0,
           textAlign: 'center',
-          maxWidth: 500
-        }}>
+          maxWidth: 500,
+        }}
+      >
         {(editing || files.length > 0) && !multipleSelection
           ? photoSelectedText
           : isMobile && uploadMobileDescription

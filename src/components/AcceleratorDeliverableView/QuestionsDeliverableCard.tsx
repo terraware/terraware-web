@@ -257,8 +257,9 @@ const QuestionBox = ({
               sx={{
                 fontSize: '14px',
                 fontWeight: '400',
-                lineHeight: '20px'
-              }}>
+                lineHeight: '20px',
+              }}
+            >
               {`ID#: ${variable.stableId}`}
             </Typography>
             <Typography
@@ -343,8 +344,9 @@ const QuestionBox = ({
             sx={{
               textAlign: 'left',
               marginBottom: '24px',
-              padding: 0
-            }}>
+              padding: 0,
+            }}
+          >
             <Grid size={12}>
               <DeliverableVariableDetailsInput
                 hideDescription
@@ -399,8 +401,9 @@ const QuestionBox = ({
             sx={{
               marginY: theme.spacing(2),
               display: 'flex',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             <Message
               body={
                 <Typography>

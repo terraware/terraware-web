@@ -194,14 +194,16 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
         padding: theme.spacing(3),
         margin: 0,
         width: '100%',
-        backgroundColor: theme.palette.TwClrBg
-      }}>
+        backgroundColor: theme.palette.TwClrBg,
+      }}
+    >
       <Grid size={12}>
         <Typography
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.REPORT_ANNUAL_DETAILS_TITLE}
         </Typography>
       </Grid>
@@ -211,8 +213,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
           sx={{
             fontSize: '20px',
             fontWeight: 600,
-            marginBottom: theme.spacing(1)
-          }}>
+            marginBottom: theme.spacing(1),
+          }}
+        >
           {strings.BEST_MONTHS_FOR_OBSERVATIONS}
         </Typography>
         <Typography
@@ -221,8 +224,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
             fontSize: '14px',
             fontWeight: 400,
             marginTop: theme.spacing(0.5),
-            maxWidth: '800px'
-          }}>
+            maxWidth: '800px',
+          }}
+        >
           {strings.BEST_MONTHS_FOR_OBSERVATIONS_INSTRUCTIONS}
         </Typography>
       </Grid>
@@ -242,8 +246,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
         size={12}
         sx={{
           marginTop: theme.spacing(-3),
-          paddingTop: 0
-        }}>
+          paddingTop: 0,
+        }}
+      >
         <Textfield
           label=''
           id='observations-months-validation'
@@ -292,8 +297,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
             sx={{
               fontSize: '14px',
               fontWeight: 400,
-              marginTop: theme.spacing(0.5)
-            }}>
+              marginTop: theme.spacing(0.5),
+            }}
+          >
             {`${strings.WORDS}: ${numWords(projectSummary)}`}
           </Typography>
         )}
@@ -338,8 +344,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
           color={theme.palette.TwClrTxtSecondary}
           sx={{
             fontSize: '14px',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {strings.BUDGET_DOCUMENT_XLS}
         </Typography>
         <Button
@@ -354,8 +361,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
             key={f.name}
             sx={{
               display: 'flex',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             <Button
               disabled={!editable}
               priority='ghost'
@@ -371,8 +379,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
             key={f.id}
             sx={{
               display: 'flex',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             {editable ? (
               <Button priority='ghost' type='passive' icon='iconTrashCan' onClick={() => onRemoveExistingFile(f.id)} />
             ) : (
@@ -406,8 +415,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
           id='sdg'
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.SUSTAINABLE_DEVELOPMENT_GOALS}
         </Typography>
       </Grid>
@@ -456,8 +466,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
                     sx={{
                       fontSize: '14px',
                       fontWeight: 400,
-                      margin: theme.spacing(0.5, 0, 0, 0.5)
-                    }}>
+                      margin: theme.spacing(0.5, 0, 0, 0.5),
+                    }}
+                  >
                     {strings.REQUIRED}
                   </Typography>
                 )}
@@ -523,8 +534,9 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
           sx={{
             fontSize: '20px',
             fontWeight: 600,
-            marginBottom: theme.spacing(1)
-          }}>
+            marginBottom: theme.spacing(1),
+          }}
+        >
           {strings.CATALYTIC_DETAIL}
         </Typography>
         <Checkbox
@@ -620,8 +632,9 @@ function ReportField(props: ReportFieldProps): JSX.Element {
         sx={{
           fontSize: '20px',
           fontWeight: 600,
-          marginBottom: theme.spacing(1)
-        }}>
+          marginBottom: theme.spacing(1),
+        }}
+      >
         {title}
       </Typography>
       <Textfield

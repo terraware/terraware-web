@@ -98,9 +98,12 @@ export default function RegionSelector({
 
   return (
     <>
-      <Grid size={gridSize()} sx={{
-        paddingBottom: paddingBottom
-      }}>
+      <Grid
+        size={gridSize()}
+        sx={{
+          paddingBottom,
+        }}
+      >
         <Dropdown
           id='countryCode'
           placeholder={strings.SELECT}
@@ -119,8 +122,9 @@ export default function RegionSelector({
           size={gridSize()}
           sx={{
             marginTop: theme.spacing(-3),
-            paddingBottom: paddingBottom
-          }}>
+            paddingBottom,
+          }}
+        >
           <Dropdown
             id='countySubdivisionCode'
             placeholder={strings.SELECT}

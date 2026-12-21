@@ -134,9 +134,12 @@ export default function AddSpeciesModal(props: AddSpeciesModalProps): JSX.Elemen
         <Button id='save' onClick={save} label={strings.ADD_TO_PROJECT} key='button-2' />,
       ]}
     >
-      <Grid container sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        container
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         {message && (
           <Grid sx={{ marginBottom: theme.spacing(2) }} size={12}>
             <Message body={message} priority='info' type='page' />
@@ -151,8 +154,9 @@ export default function AddSpeciesModal(props: AddSpeciesModalProps): JSX.Elemen
                 <Typography
                   sx={{
                     display: 'inline',
-                    whiteSpace: 'wrap'
-                  }}>
+                    whiteSpace: 'wrap',
+                  }}
+                >
                   <TextWithLink
                     href={docLinks.knowledge_base_add_species}
                     isExternal
@@ -194,9 +198,9 @@ export default function AddSpeciesModal(props: AddSpeciesModalProps): JSX.Elemen
             renderOption={(_species: Species) => _species?.scientificName || ''}
             displayLabel={(_species: Species) => _species?.scientificName || ''}
             toT={(scientificName: string) =>
-              (({
-                scientificName
-              }) as Species)
+              ({
+                scientificName,
+              }) as Species
             }
             required
             disabled={selectableSpecies.length === 0}

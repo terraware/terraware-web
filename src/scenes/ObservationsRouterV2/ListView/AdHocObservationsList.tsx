@@ -184,8 +184,9 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
             sx={{
               alignItems: 'center',
               display: 'flex',
-              gap: 1
-            }}>
+              gap: 1,
+            }}
+          >
             <Link fontSize='16px' to={url}>
               {row.monitoringPlotNumber}
             </Link>
@@ -197,9 +198,12 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
             )}
           </Box>
           {showSiteName && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '14px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {row.plantingSiteName}
             </Typography>
           )}
@@ -372,8 +376,9 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
             <Typography
               sx={{
                 padding: theme.spacing(4),
-                textAlign: 'center'
-              }}>
+                textAlign: 'center',
+              }}
+            >
               {emptyMessage}
             </Typography>
           ) : null

@@ -53,13 +53,17 @@ const SpeciesCheckCompleteStep = ({
         color={theme.palette.TwClrTxt}
         sx={{
           fontSize: '16px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {label}
       </Typography>
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-        fontSize: '16px'
-      }}>
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '16px',
+        }}
+      >
         {value}
       </Typography>
     </Box>
@@ -72,8 +76,9 @@ const SpeciesCheckCompleteStep = ({
         flexDirection: 'column',
         alignItems: 'center',
         textAlign: 'center',
-        padding: theme.spacing(3, 0)
-      }}>
+        padding: theme.spacing(3, 0),
+      }}
+    >
       <Box
         sx={{
           alignItems: 'center',
@@ -92,16 +97,18 @@ const SpeciesCheckCompleteStep = ({
         color={theme.palette.TwClrTxt}
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.SPECIES_CHECK_COMPLETE}
       </Typography>
       <Typography
         color={theme.palette.TwClrTxtSecondary}
         sx={{
           fontSize: '16px',
-          marginTop: theme.spacing(1)
-        }}>
+          marginTop: theme.spacing(1),
+        }}
+      >
         {strings.SPECIES_CHECK_COMPLETE_MESSAGE}
       </Typography>
       {rows.length > 0 && (

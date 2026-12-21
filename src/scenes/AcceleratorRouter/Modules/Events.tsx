@@ -79,15 +79,17 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
           paddingBottom: theme.spacing(3),
           display: 'flex',
           alignItems: 'center',
-          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-        }}>
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxt}
           sx={{
             fontSize: '20px',
             fontWeight: 600,
-            flexGrow: 1
-          }}>
+            flexGrow: 1,
+          }}
+        >
           {strings.EVENTS}
         </Typography>
       </Box>
@@ -99,14 +101,16 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                paddingBottom: 1
-              }}>
+                paddingBottom: 1,
+              }}
+            >
               <Typography
                 color={theme.palette.TwClrTxt}
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.LIVE_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -128,9 +132,11 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
               )}
             </Box>
             <Box dangerouslySetInnerHTML={{ __html: module.eventDescriptions['Live Session'] }} />
-            <Box sx={{
-              marginTop: 2
-            }}>
+            <Box
+              sx={{
+                marginTop: 2,
+              }}
+            >
               <Table
                 rows={liveSessions || []}
                 columns={columns}
@@ -148,14 +154,16 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                paddingBottom: 1
-              }}>
+                paddingBottom: 1,
+              }}
+            >
               <Typography
                 color={theme.palette.TwClrTxt}
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.ONE_ON_ONE_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -177,9 +185,11 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
               )}
             </Box>
             <Box dangerouslySetInnerHTML={{ __html: module.eventDescriptions['One-on-One Session'] }} />
-            <Box sx={{
-              marginTop: 2
-            }}>
+            <Box
+              sx={{
+                marginTop: 2,
+              }}
+            >
               <Table
                 rows={oneOnOneSessions || []}
                 columns={columns}
@@ -197,14 +207,16 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                paddingBottom: 1
-              }}>
+                paddingBottom: 1,
+              }}
+            >
               <Typography
                 color={theme.palette.TwClrTxt}
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.RECORDED_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -226,9 +238,11 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
               )}
             </Box>
             <Box dangerouslySetInnerHTML={{ __html: module.eventDescriptions['Recorded Session'] }} />
-            <Box sx={{
-              marginTop: 2
-            }}>
+            <Box
+              sx={{
+                marginTop: 2,
+              }}
+            >
               <Table
                 rows={recordedSessions || []}
                 columns={columns}
@@ -246,14 +260,16 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                paddingBottom: 1
-              }}>
+                paddingBottom: 1,
+              }}
+            >
               <Typography
                 color={theme.palette.TwClrTxt}
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.WORKSHOPS}
               </Typography>
               {module && canEdit && (
@@ -275,9 +291,11 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
               )}
             </Box>
             <Box dangerouslySetInnerHTML={{ __html: module.eventDescriptions.Workshop }} />
-            <Box sx={{
-              marginTop: 2
-            }}>
+            <Box
+              sx={{
+                marginTop: 2,
+              }}
+            >
               <Table
                 rows={workshops || []}
                 columns={columns}

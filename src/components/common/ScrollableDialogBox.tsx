@@ -23,8 +23,9 @@ export default function ScrollableDialogBox({ maxHeight = 'none', ...props }: Sc
 
         '& .dialog-box': {
           maxHeight,
-        }
-      }}>
+        },
+      }}
+    >
       <DialogBox {...props} />
     </Box>
   );

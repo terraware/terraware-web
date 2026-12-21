@@ -178,16 +178,18 @@ const ScheduledObservationsMenu = ({
           sx={{
             fontSize: '18px',
             fontWeight: 600,
-            lineHeight: '26px'
-          }}>
+            lineHeight: '26px',
+          }}
+        >
           {strings.SCHEDULED_OBSERVATIONS}
         </Typography>
         <Typography
           color={theme.palette.TwClrTxtSecondary}
           sx={{
             fontSize: '14px',
-            lineHeight: '20px'
-          }}>
+            lineHeight: '20px',
+          }}
+        >
           {subtitle}
         </Typography>
       </Box>
@@ -224,8 +226,9 @@ const ScheduledObservationsMenu = ({
         <Box
           sx={{
             flexShrink: 0,
-            padding: theme.spacing(2)
-          }}>
+            padding: theme.spacing(2),
+          }}
+        >
           {header(closeFlyout)}
         </Box>
         {sections(2, FLYOUT_LIMIT)}
@@ -237,13 +240,16 @@ const ScheduledObservationsMenu = ({
         onClose={closePanel}
         open={panelOpen}
         PaperProps={{ sx: { maxWidth: '100vw', overflow: 'hidden', width: { sm: '480px', xs: '100%' } } }}
-        SlideProps={{ onEntered: scrollToPanelSection }}
+        slotProps={{
+          transition: { onEntered: scrollToPanelSection },
+        }}
       >
         <Box
           sx={{
             flexShrink: 0,
-            padding: theme.spacing(3, 3, 2)
-          }}>
+            padding: theme.spacing(3, 3, 2),
+          }}
+        >
           {header(closePanel)}
         </Box>
         {sections(3)}

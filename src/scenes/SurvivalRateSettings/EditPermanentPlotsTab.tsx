@@ -155,9 +155,13 @@ const EditPermanentPlotsTab = ({
 
       {!plotsWithObservations ||
         (plotsWithObservations.length === 0 && (
-          <Box sx={{
-            padding: theme.spacing(2)
-          }}>{strings.NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION}</Box>
+          <Box
+            sx={{
+              padding: theme.spacing(2),
+            }}
+          >
+            {strings.NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION}
+          </Box>
         ))}
 
       {plantingSiteId &&

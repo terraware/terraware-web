@@ -40,15 +40,17 @@ export default function Photos({ withdrawalId }: PhotosSectionProps): JSX.Elemen
       <Typography
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.PHOTOS}
       </Typography>
       <Box
         sx={{
           display: 'flex',
-          flexWrap: 'wrap'
-        }}>
+          flexWrap: 'wrap',
+        }}
+      >
         <PhotosList photoUrls={photoUrls} />
       </Box>
     </>

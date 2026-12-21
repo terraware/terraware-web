@@ -270,8 +270,9 @@ const PlotPrecisionDialog = ({
         marginTop: 2,
         display: 'grid',
         placeItems: 'center',
-        minHeight: '1.5em'
-      }}>
+        minHeight: '1.5em',
+      }}
+    >
       {livePending ? (
         <Box
           component='span'
@@ -279,8 +280,9 @@ const PlotPrecisionDialog = ({
           aria-label={strings.LOADING}
           sx={{
             display: 'flex',
-            animation: 'Spin 1s infinite linear'
-          }}>
+            animation: 'Spin 1s infinite linear',
+          }}
+        >
           <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
         </Box>
       ) : (
@@ -301,8 +303,9 @@ const PlotPrecisionDialog = ({
         flexDirection: 'column',
         gap: 2,
         padding: 2,
-        paddingTop: 0
-      }}>
+        paddingTop: 0,
+      }}
+    >
       <Dropdown
         id={`${radioId}-confidence`}
         label={strings.CONFIDENCE_LEVEL}
@@ -398,8 +401,9 @@ const PlotPrecisionDialog = ({
                   border: 1,
                   borderColor: 'TwClrBrdrTertiary',
                   borderRadius: 2,
-                  bgcolor: selected ? 'TwClrBgSecondary' : undefined
-                }}>
+                  bgcolor: selected ? 'TwClrBgSecondary' : undefined,
+                }}
+              >
                 <Box
                   component='label'
                   sx={{
@@ -409,19 +413,25 @@ const PlotPrecisionDialog = ({
                     justifyContent: 'space-between',
                     gap: 1,
                     padding: 2,
-                    cursor: 'pointer'
-                  }}>
+                    cursor: 'pointer',
+                  }}
+                >
                   <Box
                     component='span'
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 1
-                    }}>
+                      gap: 1,
+                    }}
+                  >
                     <Radio value={option} slotProps={{ input: { 'aria-labelledby': labelId } }} sx={{ padding: 0 }} />
-                    <Typography component='span' id={labelId} sx={{
-                      fontWeight: selected ? 600 : 400
-                    }}>
+                    <Typography
+                      component='span'
+                      id={labelId}
+                      sx={{
+                        fontWeight: selected ? 600 : 400,
+                      }}
+                    >
                       {labels[option]}
                     </Typography>
                   </Box>
@@ -429,8 +439,9 @@ const PlotPrecisionDialog = ({
                     component='span'
                     sx={{
                       marginInlineStart: 'auto',
-                      textAlign: 'end'
-                    }}>
+                      textAlign: 'end',
+                    }}
+                  >
                     {total === undefined
                       ? !preset && !liveError
                         ? strings.TO_BE_CALCULATED
@@ -463,9 +474,12 @@ const PlotPrecisionDialog = ({
                       </Typography>
                     ) : preset ? (
                       calculationDetails.map(([heading, body]) => (
-                        <Typography key={heading} sx={{
-                          marginTop: 1
-                        }}>
+                        <Typography
+                          key={heading}
+                          sx={{
+                            marginTop: 1,
+                          }}
+                        >
                           <strong>{heading}</strong> {body}
                         </Typography>
                       ))
@@ -476,9 +490,11 @@ const PlotPrecisionDialog = ({
                           : strings.THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS}
                       </Typography>
                     )}
-                    <Box sx={{
-                      marginTop: 1
-                    }}>
+                    <Box
+                      sx={{
+                        marginTop: 1,
+                      }}
+                    >
                       <Link to={docLinks.assigned_plot_settings} target='_blank' onClick={trackKnowledgeBase}>
                         {strings.LEARN_MORE_IN_THE_KNOWLEDGE_BASE}
                       </Link>
@@ -500,8 +516,9 @@ const PlotPrecisionDialog = ({
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            marginTop: 2
-          }}>
+            marginTop: 2,
+          }}
+        >
           <TextField
             label={strings.PERMANENT_PLOTS}
             name='permanent'

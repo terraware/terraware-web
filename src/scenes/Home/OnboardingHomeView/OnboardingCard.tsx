@@ -78,21 +78,24 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
       <Box
         sx={{
           flexBasis: '100%',
-          alignSelf: 'stretch'
-        }}>
+          alignSelf: 'stretch',
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
             flexDirection: 'column',
-            height: '100%'
-          }}>
+            height: '100%',
+          }}
+        >
           {isOwner(selectedOrganization) && (
             <Box
               sx={{
                 paddingBottom: '24px',
                 padding: 2,
-                background: theme.palette.TwClrBg
-              }}>
+                background: theme.palette.TwClrBg,
+              }}
+            >
               <Typography
                 component='p'
                 variant='h6'
@@ -202,8 +205,9 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                         sx={{
                           display: 'flex',
                           flexDirection: 'column',
-                          alignItems: 'center'
-                        }}>
+                          alignItems: 'center',
+                        }}
+                      >
                         <Button
                           priority='primary'
                           style={{
@@ -254,8 +258,9 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                   opacity: row.enabled ? 1 : 0.5,
                   alignItems: 'center',
                   padding: 2,
-                  marginTop: 2
-                }}>
+                  marginTop: 2,
+                }}
+              >
                 <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
                   {isOwner(selectedOrganization) && <Box sx={adminTaskNumberStyle}>{index + 1}</Box>}
                   <Box
@@ -302,16 +307,19 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                     {row.subtitle}
                   </Typography>
                 </Box>
-                <Box sx={{
-                  width: '100%'
-                }}>
+                <Box
+                  sx={{
+                    width: '100%',
+                  }}
+                >
                   {row.buttonProps && row.enabled ? (
                     <Box
                       sx={{
                         display: 'flex',
                         flexDirection: 'column',
-                        alignItems: 'center'
-                      }}>
+                        alignItems: 'center',
+                      }}
+                    >
                       <Button
                         priority='primary'
                         style={{
@@ -360,8 +368,9 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                   background: theme.palette.TwClrBgSecondary,
                   borderRadius: '8px',
                   opacity: row.enabled ? 1 : 0.5,
-                  marginTop: 2
-                }}>
+                  marginTop: 2,
+                }}
+              >
                 <Box
                   key={index}
                   sx={{
@@ -438,8 +447,9 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        paddingBottom: '24px'
-                      }}>
+                        paddingBottom: '24px',
+                      }}
+                    >
                       <Button
                         priority='primary'
                         style={{
@@ -468,8 +478,9 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        paddingBottom: '24px'
-                      }}>
+                        paddingBottom: '24px',
+                      }}
+                    >
                       <Typography
                         component='p'
                         variant='h6'
@@ -498,11 +509,16 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                 flexDirection: 'column',
                 marginTop: isDesktop ? 0 : 2,
                 padding: isDesktop ? 0 : 2,
-                background: isDesktop ? 'transparent' : theme.palette.TwClrBg
-              }}>
-              <Typography sx={{
-                textAlign: 'center'
-              }}>{strings.ONBOARDING_NON_ADMINS_MESSAGE}</Typography>
+                background: isDesktop ? 'transparent' : theme.palette.TwClrBg,
+              }}
+            >
+              <Typography
+                sx={{
+                  textAlign: 'center',
+                }}
+              >
+                {strings.ONBOARDING_NON_ADMINS_MESSAGE}
+              </Typography>
             </Box>
           )}
           {!isOwner(selectedOrganization) && (
@@ -513,22 +529,25 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                 padding: 2,
                 marginTop: isDesktop ? 'auto' : 2,
                 marginBottom: 2,
-                background: isDesktop ? 'transparent' : theme.palette.TwClrBg
-              }}>
+                background: isDesktop ? 'transparent' : theme.palette.TwClrBg,
+              }}
+            >
               <Box
                 sx={{
                   display: 'flex',
                   paddingBottom: 2,
-                  alignItems: 'center'
-                }}>
+                  alignItems: 'center',
+                }}
+              >
                 <Icon name='iconHelp' size='medium' fillColor={theme.palette.TwClrIcn} />
                 <Typography
                   color={theme.palette.TwClrBaseGray800}
                   sx={{
                     fontWeight: 600,
                     fontSize: '20px',
-                    paddingLeft: 1
-                  }}>
+                    paddingLeft: 1,
+                  }}
+                >
                   {strings.KNOWLEDGE_BASE}
                 </Typography>
               </Box>

@@ -36,8 +36,9 @@ export default function Card({
         padding: 3,
         margin: flush ? theme.spacing(0, -3) : 0,
         ...(style || {}),
-        backgroundColor: theme.palette.TwClrBg
-      }}>
+        backgroundColor: theme.palette.TwClrBg,
+      }}
+    >
       {busy && <BusySpinner />}
       {(title || rightComponent) && (
         <Box
@@ -55,8 +56,9 @@ export default function Card({
             sx={{
               fontSize: '20px',
               fontWeight: 600,
-              lineHeight: '28px'
-            }}>
+              lineHeight: '28px',
+            }}
+          >
             {title || ''}
           </Typography>
           {rightComponent}

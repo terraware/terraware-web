@@ -21,14 +21,16 @@ const ToDoSection = ({ toDos, section }: ToDoSectionProps) => {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        marginTop: theme.spacing(2)
-      }}>
+        marginTop: theme.spacing(2),
+      }}
+    >
       <Typography
         sx={{
           fontSize: '20px',
           fontWeight: 600,
-          lineHeight: '28px'
-        }}>
+          lineHeight: '28px',
+        }}
+      >
         {section}
       </Typography>
       <Box
@@ -36,8 +38,9 @@ const ToDoSection = ({ toDos, section }: ToDoSectionProps) => {
           flexGrow: 1,
           borderBottom: `1px solid ${theme.palette.TwClrBaseGray100}`,
           height: '1px',
-          padding: theme.spacing(1)
-        }} />
+          padding: theme.spacing(1),
+        }}
+      />
       {toDos.map((toDo, index) => (
         <ToDoRow toDo={toDo} key={index} />
       ))}

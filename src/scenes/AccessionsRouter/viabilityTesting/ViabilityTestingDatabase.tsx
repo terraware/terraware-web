@@ -41,21 +41,24 @@ export default function ViabilityTestingDatabase(props: ViabilityTestingDatabase
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: theme.spacing(3)
-        }}>
+          marginBottom: theme.spacing(3),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.VIABILITY_TESTS}
         </Typography>
         {canAddTest ? (

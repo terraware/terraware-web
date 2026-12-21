@@ -59,20 +59,24 @@ export default function SurvivalRateCard({
       radius='8px'
       style={{ display: 'flex', 'justify-content': 'space-between', flexDirection: isDesktop ? 'row' : 'column' }}
     >
-      <Box sx={{
-        flexBasis: '100%'
-      }}>
+      <Box
+        sx={{
+          flexBasis: '100%',
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           <Typography
             sx={{
               fontSize: '20px',
               fontWeight: 600,
-              marginRight: 1
-            }}>
+              marginRight: 1,
+            }}
+          >
             {isProjectView ? strings.AVERAGE_PROJECT_STRATA_SURVIVAL_RATE : strings.AVERAGE_STRATA_SURVIVAL_RATE}
           </Typography>
           <Tooltip
@@ -88,9 +92,11 @@ export default function SurvivalRateCard({
               </Link>
             )}
           >
-            <Box sx={{
-              display: 'flex'
-            }}>
+            <Box
+              sx={{
+                display: 'flex',
+              }}
+            >
               <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
             </Box>
           </Tooltip>
@@ -100,8 +106,9 @@ export default function SurvivalRateCard({
           sx={{
             display: 'flex',
             marginTop: 1,
-            flexFlow: 'row wrap'
-          }}>
+            flexFlow: 'row wrap',
+          }}
+        >
           {(() => {
             const displayValue = isProjectView
               ? trackingStatsResponse.currentData?.survivalRate
@@ -111,16 +118,18 @@ export default function SurvivalRateCard({
                 sx={{
                   fontSize: '48px',
                   fontWeight: 600,
-                  lineHeight: 1
-                }}>
+                  lineHeight: 1,
+                }}
+              >
                 <FormattedNumber value={displayValue} />%
               </Typography>
             ) : (
               <Typography
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 500
-                }}>
+                  fontWeight: 500,
+                }}
+              >
                 {strings.CANNOT_BE_CALCULATED}
               </Typography>
             );
@@ -151,32 +160,39 @@ export default function SurvivalRateCard({
           <Box
             sx={{
               flexBasis: '100%',
-              marginTop: isDesktop ? 0 : 4
-            }}>
+              marginTop: isDesktop ? 0 : 4,
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '20px',
                   fontWeight: 600,
-                  marginRight: 1
-                }}>
+                  marginRight: 1,
+                }}
+              >
                 {strings.STRATUM_SURVIVAL}
               </Typography>
               <Tooltip title={strings.STRATUM_SURVIVAL_TOOLTIP}>
-                <Box sx={{
-                  display: 'flex'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                  }}
+                >
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                 </Box>
               </Tooltip>
             </Box>
-            <Box sx={{
-              paddingTop: 2
-            }}>
+            <Box
+              sx={{
+                paddingTop: 2,
+              }}
+            >
               <HighestAndLowestSurvivalRateStrataCard plantingSiteId={plantingSiteId} projectId={projectId} />
             </Box>
           </Box>
@@ -188,32 +204,39 @@ export default function SurvivalRateCard({
           <Box
             sx={{
               flexBasis: '100%',
-              marginTop: isDesktop ? 0 : 6
-            }}>
+              marginTop: isDesktop ? 0 : 6,
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '20px',
                   fontWeight: 600,
-                  marginRight: 1
-                }}>
+                  marginRight: 1,
+                }}
+              >
                 {strings.SPECIES_SURVIVAL}
               </Typography>
               <Tooltip title={strings.SPECIES_SURVIVAL_TOOLTIP}>
-                <Box sx={{
-                  display: 'flex'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                  }}
+                >
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                 </Box>
               </Tooltip>
             </Box>
-            <Box sx={{
-              paddingTop: 2
-            }}>
+            <Box
+              sx={{
+                paddingTop: 2,
+              }}
+            >
               <HighestAndLowestSurvivalRateSpeciesCard
                 plantingSiteId={plantingSiteId}
                 organizationId={organizationId}
@@ -224,32 +247,39 @@ export default function SurvivalRateCard({
           <Box
             sx={{
               flexBasis: '100%',
-              marginTop: isDesktop ? 0 : 6
-            }}>
+              marginTop: isDesktop ? 0 : 6,
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '20px',
                   fontWeight: 600,
-                  marginRight: 1
-                }}>
+                  marginRight: 1,
+                }}
+              >
                 {strings.SPECIES_SURVIVAL_BREAKDOWN}
               </Typography>
               <Tooltip title={strings.SPECIES_SURVIVAL_BREAKDOWN_TOOLTIP}>
-                <Box sx={{
-                  display: 'flex'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                  }}
+                >
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                 </Box>
               </Tooltip>
             </Box>
-            <Box sx={{
-              paddingTop: 2
-            }}>
+            <Box
+              sx={{
+                paddingTop: 2,
+              }}
+            >
               <LiveDeadPlantsPerSpeciesCard plantingSiteId={plantingSiteId} organizationId={organizationId} />
             </Box>
           </Box>

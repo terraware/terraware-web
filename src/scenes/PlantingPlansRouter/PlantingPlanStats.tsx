@@ -36,8 +36,9 @@ const PlantingPlanStats = ({ initialGoal, targetGoal, species }: PlantingPlanSta
         sx={{
           fontSize: '24px',
           fontWeight: 600,
-          lineHeight: '32px'
-        }}>
+          lineHeight: '32px',
+        }}
+      >
         {value}
       </Typography>
       <Typography
@@ -45,8 +46,9 @@ const PlantingPlanStats = ({ initialGoal, targetGoal, species }: PlantingPlanSta
         sx={{
           fontSize: '14px',
           fontWeight: 400,
-          lineHeight: '20px'
-        }}>
+          lineHeight: '20px',
+        }}
+      >
         {subtitle}
       </Typography>
     </Box>
@@ -59,8 +61,9 @@ const PlantingPlanStats = ({ initialGoal, targetGoal, species }: PlantingPlanSta
         flexDirection: isDesktop ? 'row' : 'column',
         alignItems: 'stretch',
         gap: theme.spacing(2),
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       {tile({
         value: initialGoal,
         subtitle: strings.BY_INITIAL_PLANTING_DENSITY,

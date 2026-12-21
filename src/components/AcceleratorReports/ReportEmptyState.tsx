@@ -12,8 +12,9 @@ const ReportEmptyState = (): JSX.Element => {
         display: 'flex',
         flexGrow: 1,
         alignItems: 'center',
-        justifyContent: 'center'
-      }}>
+        justifyContent: 'center',
+      }}
+    >
       <Typography>{strings.THIS_PROJECT_HAS_NO_REPORTS}</Typography>
     </Box>
   );

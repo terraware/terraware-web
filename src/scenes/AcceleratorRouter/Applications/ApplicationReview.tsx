@@ -36,8 +36,9 @@ const ApplicationReview = ({ application }: ApplicationReviewProps) => {
           flexDirection: 'column',
           justifyContent: 'left',
           width: '100%',
-          backgroundColor: theme.palette.TwClrBgSecondary
-        }}>
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
@@ -45,14 +46,16 @@ const ApplicationReview = ({ application }: ApplicationReviewProps) => {
             justifyContent: 'start',
             width: '100%',
             alignItems: 'center',
-            padding: theme.spacing(2)
-          }}>
+            padding: theme.spacing(2),
+          }}
+        >
           <Typography
             sx={{
               fontSize: '24px',
               fontWeight: 600,
-              lineHeight: '32px'
-            }}>
+              lineHeight: '32px',
+            }}
+          >
             {strings.APPLICATION_STATUS}
           </Typography>
           <Typography
@@ -61,8 +64,9 @@ const ApplicationReview = ({ application }: ApplicationReviewProps) => {
               fontSize: '20px',
               lineHeight: '28px',
               fontWeight: 600,
-              marginLeft: theme.spacing(2)
-            }}>
+              marginLeft: theme.spacing(2),
+            }}
+          >
             {application.status}
           </Typography>
           <Button

@@ -137,11 +137,16 @@ export default function MultiLineComponentNonEditable({
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
-          <Typography sx={{
-            fontWeight: 600
-          }}>{titleNumber ? `${titleNumber} ${title}` : title}</Typography>
+            alignItems: 'center',
+          }}
+        >
+          <Typography
+            sx={{
+              fontWeight: 600,
+            }}
+          >
+            {titleNumber ? `${titleNumber} ${title}` : title}
+          </Typography>
           <Box className='actions'>
             <CompleteIncompleteBadge status={status} />
           </Box>
@@ -153,8 +158,9 @@ export default function MultiLineComponentNonEditable({
                   fontSize: '14px',
                   fontWeight: 400,
                   fontStyle: 'italic',
-                  lineHeight: '20px'
-                }}>{`${strings.OWNER}: ${ownedByName}`}</Typography>
+                  lineHeight: '20px',
+                }}
+              >{`${strings.OWNER}: ${ownedByName}`}</Typography>
             )}
             <Box sx={{ padding: '0 8px' }}>
               <CompleteIncompleteBadge status={status} />
@@ -172,8 +178,9 @@ export default function MultiLineComponentNonEditable({
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '14px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             {description}
           </Typography>
         </Box>

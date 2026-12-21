@@ -121,8 +121,9 @@ export default function SpeciesDetailView(): JSX.Element {
           flexDirection: 'row',
           flexGrow: 0,
           marginRight: theme.spacing(3),
-          justifyContent: 'right'
-        }}>
+          justifyContent: 'right',
+        }}
+      >
         <Button
           disabled={currentAcceleratorProjectSpecies.submissionStatus === 'Rejected'}
           id='rejectDeliverable'
@@ -166,10 +167,14 @@ export default function SpeciesDetailView(): JSX.Element {
       <Grid
         size={gridSize}
         {...props}
-        sx={[{
-          minHeight: '64px',
-          paddingBottom: theme.spacing(2)
-        }, ...(Array.isArray(props.sx) ? props.sx : [props.sx])]}>
+        sx={[
+          {
+            minHeight: '64px',
+            paddingBottom: theme.spacing(2),
+          },
+          ...(Array.isArray(props?.sx) ? props.sx : [props?.sx ?? false]),
+        ]}
+      >
         {children}
       </Grid>
     ),
@@ -199,20 +204,23 @@ export default function SpeciesDetailView(): JSX.Element {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 display: 'flex',
-                flexDirection: 'row'
-              }}>
+                flexDirection: 'row',
+              }}
+            >
               <Box
                 sx={{
                   display: 'flex',
-                  flexDirection: 'column'
-                }}>
+                  flexDirection: 'column',
+                }}
+              >
                 <Typography
                   color={theme.palette.TwClrTxt}
                   sx={{
                     fontSize: '14px',
                     lineHeight: '20px',
-                    fontWeight: 400
-                  }}>
+                    fontWeight: 400,
+                  }}
+                >
                   {strings.formatString(strings.DELIVERABLE_PROJECT, currentDeliverable?.projectName ?? '')}
                 </Typography>
                 <Typography
@@ -221,8 +229,9 @@ export default function SpeciesDetailView(): JSX.Element {
                     fontSize: '24px',
                     lineHeight: '32px',
                     fontWeight: 600,
-                    margin: theme.spacing(1, 0)
-                  }}>
+                    margin: theme.spacing(1, 0),
+                  }}
+                >
                   {currentSpecies.scientificName}
                 </Typography>
               </Box>
@@ -235,9 +244,12 @@ export default function SpeciesDetailView(): JSX.Element {
             <RejectedBox acceleratorProjectSpecies={currentAcceleratorProjectSpecies} onSubmit={rejectHandler} />
           )}
 
-          <Grid container sx={{
-            padding: theme.spacing(0, 0, 4, 0)
-          }}>
+          <Grid
+            container
+            sx={{
+              padding: theme.spacing(0, 0, 4, 0),
+            }}
+          >
             <Grid
               container
               sx={{
@@ -253,15 +265,17 @@ export default function SpeciesDetailView(): JSX.Element {
                   sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    width: '100%'
-                  }}>
+                    width: '100%',
+                  }}
+                >
                   <Box
                     sx={{
                       border: `1px solid ${theme.palette.TwClrBaseGray100}`,
                       borderRadius: '8px',
                       marginBottom: '16px',
-                      padding: '16px'
-                    }}>
+                      padding: '16px',
+                    }}
+                  >
                     <div style={{ float: 'right', marginBottom: '0px', marginLeft: '16px' }}>
                       <DeliverableStatusBadge status={currentAcceleratorProjectSpecies.submissionStatus} />
                     </div>
@@ -463,8 +477,9 @@ export default function SpeciesDetailView(): JSX.Element {
                 size={12}
                 sx={{
                   padding: theme.spacing(0, 0, 4, 0),
-                  borderTop: `1px solid ${theme.palette.TwClrBaseGray100}`
-                }}>
+                  borderTop: `1px solid ${theme.palette.TwClrBaseGray100}`,
+                }}
+              >
                 <Grid
                   container
                   sx={{
@@ -479,14 +494,16 @@ export default function SpeciesDetailView(): JSX.Element {
                     size={12}
                     sx={{
                       paddingBottom: theme.spacing(2),
-                      minHeight: '64px'
-                    }}>
+                      minHeight: '64px',
+                    }}
+                  >
                     <Typography
                       sx={{
                         fontSize: '20px',
                         fontWeight: 600,
-                        lineHeight: '28px'
-                      }}>
+                        lineHeight: '28px',
+                      }}
+                    >
                       {strings.ADDITIONAL_SPECIES_DATA}
                     </Typography>
                   </Grid>
@@ -495,8 +512,9 @@ export default function SpeciesDetailView(): JSX.Element {
                     size={5}
                     sx={{
                       paddingBottom: theme.spacing(2),
-                      minHeight: '64px'
-                    }}>
+                      minHeight: '64px',
+                    }}
+                  >
                     <TextField
                       label={strings.HEIGHT_AT_MATURITY}
                       id='heightAtMaturityValue'
@@ -509,8 +527,9 @@ export default function SpeciesDetailView(): JSX.Element {
                     size={7}
                     sx={{
                       paddingBottom: theme.spacing(2),
-                      minHeight: '64px'
-                    }}>
+                      minHeight: '64px',
+                    }}
+                  >
                     <TextField
                       label={strings.REFERENCE}
                       id='heightAtMaturitySource'
@@ -524,8 +543,9 @@ export default function SpeciesDetailView(): JSX.Element {
                     size={5}
                     sx={{
                       paddingBottom: theme.spacing(2),
-                      minHeight: '64px'
-                    }}>
+                      minHeight: '64px',
+                    }}
+                  >
                     <TextField
                       label={strings.DIAMETER_AT_BREAST_HEIGHT}
                       id='dbhValue'
@@ -538,8 +558,9 @@ export default function SpeciesDetailView(): JSX.Element {
                     size={7}
                     sx={{
                       paddingBottom: theme.spacing(2),
-                      minHeight: '64px'
-                    }}>
+                      minHeight: '64px',
+                    }}
+                  >
                     <TextField
                       label={strings.REFERENCE}
                       id='dbhSource'
@@ -553,8 +574,9 @@ export default function SpeciesDetailView(): JSX.Element {
                     size={5}
                     sx={{
                       paddingBottom: theme.spacing(2),
-                      minHeight: '64px'
-                    }}>
+                      minHeight: '64px',
+                    }}
+                  >
                     <TextField
                       label={strings.AVERAGE_WOOD_DENSITY}
                       id='averageWoodDensity'
@@ -567,8 +589,9 @@ export default function SpeciesDetailView(): JSX.Element {
                     size={7}
                     sx={{
                       paddingBottom: theme.spacing(2),
-                      minHeight: '64px'
-                    }}>
+                      minHeight: '64px',
+                    }}
+                  >
                     <TextField
                       label={strings.WOOD_DENSITY_LEVEL}
                       id='woodDensityLevel'

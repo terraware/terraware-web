@@ -12,7 +12,7 @@ type QueryDefinition = {
   };
 };
 
-const definitions = rstest.hoisted(() => (({}) as Record<string, QueryDefinition>));
+const definitions = rstest.hoisted(() => ({}) as Record<string, QueryDefinition>);
 
 rstest.mock('../baseApi', () => ({
   baseApi: {

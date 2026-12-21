@@ -61,16 +61,18 @@ const MinMaxCarbonTextfield = ({ height, onChange, valueMax, valueMin, md }: Min
             color: theme.palette.TwClrTxtSecondary,
             display: 'block',
             fontSize: '14px',
-            lineHeight: '20px'
-          }}>
+            lineHeight: '20px',
+          }}
+        >
           {strings.MIN_MAX_CARBON_ACCUMULATION_UNITS}
         </Typography>
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
-            paddingX: theme.spacing(2)
-          }}>
+            paddingX: theme.spacing(2),
+          }}
+        >
           <Textfield
             id='minCarbonAccumulation'
             label=''

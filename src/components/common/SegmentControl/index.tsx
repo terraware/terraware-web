@@ -97,8 +97,9 @@ const SegmentControl = <T extends string>({
               sx={{
                 fontSize: '16px',
                 fontWeight: 400,
-                whiteSpace: 'nowrap'
-              }}>
+                whiteSpace: 'nowrap',
+              }}
+            >
               {segment.label}
             </Typography>
           </Box>

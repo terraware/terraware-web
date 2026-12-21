@@ -25,27 +25,34 @@ const ProjectOverviewCard = ({ dealDescription, fileNaming, projectName, md }: P
           textAlign: 'left',
           margin: `0 ${theme.spacing(1)}`,
           padding: `${theme.spacing(2, 2)}`,
-          backgroundColor: theme.palette.TwClrBaseGray050
-        }}>
-        <Grid container sx={{
-          alignContent: 'center'
-        }}>
+          backgroundColor: theme.palette.TwClrBaseGray050,
+        }}
+      >
+        <Grid
+          container
+          sx={{
+            alignContent: 'center',
+          }}
+        >
           <Grid size={12}>
             <Typography
               sx={{
                 fontSize: '20px',
                 lineHeight: '28px',
                 fontWeight: 600,
-                marginBottom: theme.spacing(1)
-              }}>
+                marginBottom: theme.spacing(1),
+              }}
+            >
               {strings.PROJECT_OVERVIEW}
             </Typography>
             <ProjectFieldValue
               value={
                 <>
-                  <Box sx={{
-                    marginBottom: theme.spacing(2)
-                  }}>
+                  <Box
+                    sx={{
+                      marginBottom: theme.spacing(2),
+                    }}
+                  >
                     <Textfield
                       type={'textarea'}
                       id={'deal-description'}
@@ -58,9 +65,12 @@ const ProjectOverviewCard = ({ dealDescription, fileNaming, projectName, md }: P
                   {projectName && (
                     <Box>
                       <Typography>
-                        <Typography component='span' sx={{
-                          fontWeight: 600
-                        }}>
+                        <Typography
+                          component='span'
+                          sx={{
+                            fontWeight: 600,
+                          }}
+                        >
                           {strings.NAME_USED_BY_PROJECT}:&nbsp;
                         </Typography>
                         {projectName}
@@ -70,9 +80,12 @@ const ProjectOverviewCard = ({ dealDescription, fileNaming, projectName, md }: P
                   {fileNaming && (
                     <Box>
                       <Typography>
-                        <Typography component='span' sx={{
-                          fontWeight: 600
-                        }}>
+                        <Typography
+                          component='span'
+                          sx={{
+                            fontWeight: 600,
+                          }}
+                        >
                           {strings.FILE_NAMING}:&nbsp;
                         </Typography>
                         {fileNaming}

@@ -272,16 +272,18 @@ const ProjectPage = () => {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          minHeight: 80
-        }}>
+          minHeight: 80,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
             flexDirection: 'row',
             flexGrow: 0,
             marginRight: theme.spacing(3),
-            justifyContent: isDesktop ? 'flex-end' : 'flex-start'
-          }}>
+            justifyContent: isDesktop ? 'flex-end' : 'flex-start',
+          }}
+        >
           {activeTab === 'projectProfile' && isAllowedEdit && (
             <>
               <Button
@@ -311,8 +313,9 @@ const ProjectPage = () => {
                 display: 'flex',
                 flexDirection: 'row',
                 flexWrap: isMobile ? 'wrap' : 'nowrap',
-                justifyContent: isDesktop ? 'flex-end' : 'flex-start'
-              }}>
+                justifyContent: isDesktop ? 'flex-end' : 'flex-start',
+              }}
+            >
               {isAllowedCreateActivities && (
                 <Button
                   icon='plus'
@@ -376,19 +379,25 @@ const ProjectPage = () => {
   );
 
   const projectViewTitle = (
-    <Box sx={{
-      paddingLeft: 1
-    }}>
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-        fontSize: '14px'
-      }}>
+    <Box
+      sx={{
+        paddingLeft: 1,
+      }}
+    >
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '14px',
+        }}
+      >
         {projectData.organization?.name?.toUpperCase()}
       </Typography>
       <Typography
         sx={{
           fontSize: '24px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {projectData.acceleratorProject?.dealName}
       </Typography>
     </Box>
@@ -415,8 +424,9 @@ const ProjectPage = () => {
             sx={{
               display: 'flex',
               justifyContent: 'center',
-              padding: 4
-            }}>
+              padding: 4,
+            }}
+          >
             <CircularProgress />
           </Box>
         )}

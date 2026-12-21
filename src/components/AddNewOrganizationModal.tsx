@@ -208,8 +208,9 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
         spacing={3}
         sx={{
           textAlign: 'left',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         <Grid size={12}>
           <TextField
             label={strings.ORGANIZATION_NAME_REQUIRED}
@@ -252,9 +253,12 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
           countrySubdivisionError={stateError}
           paddingBottom={theme.spacing(4)}
         />
-        <Grid size={12} sx={{
-          marginTop: theme.spacing(-3)
-        }}>
+        <Grid
+          size={12}
+          sx={{
+            marginTop: theme.spacing(-3),
+          }}
+        >
           <TimeZoneSelector
             label={strings.TIME_ZONE_REQUIRED}
             onTimeZoneSelected={onTimeZoneChange}
@@ -275,8 +279,9 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
             <Box
               sx={{
                 display: 'flex',
-                flexDirection: 'column'
-              }}>
+                flexDirection: 'column',
+              }}
+            >
               {managedLocationTypeOptions.map((option) => (
                 <Checkbox
                   key={option.value}
@@ -338,8 +343,9 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
             fontSize: '14px',
             fontWeight: 400,
             lineHeight: '20px',
-            marginTop: '16px'
-          }}>
+            marginTop: '16px',
+          }}
+        >
           {strings.ADD_NEW_ORGANIZATION_FOOTNOTE}
         </Typography>
       </Grid>

@@ -372,23 +372,27 @@ export default function BatchHistory({ batchId, nurseryName, accessions }: Batch
         sx={{
           fontSize: '20px',
           fontWeight: 600,
-          marginBottom: theme.spacing(1)
-        }}>
+          marginBottom: theme.spacing(1),
+        }}
+      >
         {strings.HISTORY}
       </Typography>
       <Grid sx={{ display: 'flex', alignItems: 'center' }} size={12}>
         <Search {...searchProps} />
       </Grid>
-      <Box sx={{
-        marginTop: theme.spacing(2)
-      }}>
+      <Box
+        sx={{
+          marginTop: theme.spacing(2),
+        }}
+      >
         {isFetching && !batchHistory && (
           <Box
             sx={{
               display: 'flex',
               justifyContent: 'center',
-              padding: theme.spacing(5)
-            }}>
+              padding: theme.spacing(5),
+            }}
+          >
             <CircularProgress />
           </Box>
         )}

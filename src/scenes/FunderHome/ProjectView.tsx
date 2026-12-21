@@ -154,14 +154,16 @@ const ProjectView = ({ projectDetails, includeCrumbs, goToAllProjects, published
               margin: theme.spacing(3),
               display: isMobile ? 'block' : 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between'
-            }}>
+              justifyContent: 'space-between',
+            }}
+          >
             <Typography
               sx={{
                 fontWeight: 600,
                 lineHeight: '40px',
-                fontSize: '24px'
-              }}>
+                fontSize: '24px',
+              }}
+            >
               {strippedDealName}
             </Typography>
             {activeTab === 'quarterlyHighlights' &&

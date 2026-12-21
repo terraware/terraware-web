@@ -53,12 +53,7 @@ const stratum = (id: number, boundary: MultiPolygon, substrata: MinimalSubstratu
 });
 
 const feature = (geometry: MultiPolygon, id?: number): GeometryFeature =>
-  (({
-    type: 'Feature',
-    geometry,
-    id,
-    properties: id === undefined ? {} : { id, name: `${id}` }
-  }) as GeometryFeature);
+  ({ type: 'Feature', geometry, id, properties: id === undefined ? {} : { id, name: `${id}` } }) as GeometryFeature;
 
 describe('reconcileToBoundary', () => {
   it('clips children to a smaller boundary', () => {

@@ -180,8 +180,9 @@ export default function InventoryBatchView({ origin, species }: InventoryBatchPr
               margin: isMobile ? theme.spacing(2, 2, 0, 2) : 0,
               display: 'flex',
               justifyContent: 'flex-end',
-              flexGrow: isMobile ? 1 : 0
-            }}>
+              flexGrow: isMobile ? 1 : 0,
+            }}
+          >
             <Button label={strings.WITHDRAW} onClick={openWithdraw} style={isMobile ? { width: '100%' } : {}} />
           </Box>
         ) : undefined
@@ -217,8 +218,9 @@ export default function InventoryBatchView({ origin, species }: InventoryBatchPr
                 display: 'flex',
                 flexDirection: 'column',
                 flexGrow: 1,
-              }
-            }}>
+              },
+            }}
+          >
             <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
           </Box>
         </Grid>

@@ -85,10 +85,11 @@ const BiomassSiteDetails = (): JSX.Element => {
         sx={{
           fontSize: '20px',
           lineHeight: '28px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {observationDate}({plantingSite?.name ?? ''})
-              </Typography>
+      </Typography>
     );
   }, [activeLocale, defaultTimezone, plantingSite?.name, plantingSite?.timeZone, results, theme]);
 
@@ -121,33 +122,38 @@ const BiomassSiteDetails = (): JSX.Element => {
           sx={{
             display: 'flex',
             alignItems: 'center',
-            paddingBottom: 2
-          }}>
+            paddingBottom: 2,
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '20px',
               lineHeight: '28px',
               fontWeight: 600,
-              paddingRight: 1
-            }}>
+              paddingRight: 1,
+            }}
+          >
             {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
           </Typography>
           <Tooltip title={strings.BIOMASS_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP}>
             <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} />
           </Tooltip>
         </Box>
-        <Box sx={{
-          height: '300px'
-        }}>
+        <Box
+          sx={{
+            height: '300px',
+          }}
+        >
           <LiveTreesPerSpecies treeSpecies={totals.treeSpecies} />
         </Box>
         <Box
           sx={{
             display: 'flex',
             justifyContent: 'flex-end',
-            paddingY: 2
-          }}>
+            paddingY: 2,
+          }}
+        >
           <Button
             id='matchBiomassUnrecognizedSpecies'
             label={strings.MATCH_UNRECOGNIZED_SPECIES}

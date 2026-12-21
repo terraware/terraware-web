@@ -50,8 +50,9 @@ const ActivityStatusBadges = ({ activity }: ActivityStatusBadgesProps): JSX.Elem
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: 1,
-        marginY: theme.spacing(1)
-      }}>
+        marginY: theme.spacing(1),
+      }}
+    >
       {isChangedAfterPublished && <ActivityStatusBadge status='Unpublished Changes' />}
       {status && <ActivityStatusBadge status={status} />}
       {/* TODO: render badge for 'Do Not Use' when applicable */}

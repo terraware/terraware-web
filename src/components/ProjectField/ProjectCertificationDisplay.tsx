@@ -28,18 +28,22 @@ const ProjectCertificationDisplay = ({ certifications }: { certifications?: Carb
           }}
           sx={{
             paddingX: theme.spacing(2),
-            marginY: theme.spacing(1)
-          }}>
-          <Box sx={{
-            marginBottom: theme.spacing(1)
-          }}>
+            marginY: theme.spacing(1),
+          }}
+        >
+          <Box
+            sx={{
+              marginBottom: theme.spacing(1),
+            }}
+          >
             <Typography
               component={'span'}
               sx={{
                 fontSize: '16px',
                 fontWeight: 400,
-                lineHeight: '24px'
-              }}>
+                lineHeight: '24px',
+              }}
+            >
               {strings.CERTIFICATION}
             </Typography>
           </Box>

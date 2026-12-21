@@ -92,8 +92,9 @@ export default function OrganizationView(): JSX.Element {
             sx={{
               paddingBottom: theme.spacing(2),
               display: 'flex',
-              justifyContent: 'flex-end'
-            }}>
+              justifyContent: 'flex-end',
+            }}
+          >
             <Button
               icon='iconEdit'
               label={isMobile ? undefined : strings.EDIT_ORGANIZATION}
@@ -103,9 +104,12 @@ export default function OrganizationView(): JSX.Element {
             />
           </Grid>
         )}
-        <Grid size={gridSize()} sx={{
-          paddingBottom: theme.spacing(4)
-        }}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(4),
+          }}
+        >
           <TextField
             label={strings.ORGANIZATION_NAME}
             id='name'
@@ -114,9 +118,12 @@ export default function OrganizationView(): JSX.Element {
             display={true}
           />
         </Grid>
-        <Grid size={gridSize()} sx={{
-          paddingBottom: theme.spacing(4)
-        }}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(4),
+          }}
+        >
           <TextField
             label={strings.DESCRIPTION}
             id='description'
@@ -125,14 +132,20 @@ export default function OrganizationView(): JSX.Element {
             display={true}
           />
         </Grid>
-        <Grid size={gridSize()} sx={{
-          paddingBottom: theme.spacing(4)
-        }}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(4),
+          }}
+        >
           <TextField label={strings.DATE_ADDED} id='dateAdded' type='text' value={getDateAdded()} display={true} />
         </Grid>
-        <Grid size={gridSize()} sx={{
-          paddingBottom: theme.spacing(4)
-        }}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(4),
+          }}
+        >
           <TextField
             label={strings.COUNTRY}
             id='country'
@@ -146,16 +159,22 @@ export default function OrganizationView(): JSX.Element {
           />
         </Grid>
         {selectedOrganization?.countrySubdivisionCode && (
-          <Grid size={gridSize()} sx={{
-            paddingBottom: theme.spacing(4)
-          }}>
+          <Grid
+            size={gridSize()}
+            sx={{
+              paddingBottom: theme.spacing(4),
+            }}
+          >
             <TextField label={strings.STATE} id='state' type='text' value={organizationState()} display={true} />
           </Grid>
         )}
         {showBotanicalCountry && (
-          <Grid size={gridSize()} sx={{
-            paddingBottom: theme.spacing(4)
-          }}>
+          <Grid
+            size={gridSize()}
+            sx={{
+              paddingBottom: theme.spacing(4),
+            }}
+          >
             <TextField
               label={strings.BOTANICAL_COUNTRY}
               id='botanicalCountry'
@@ -165,9 +184,12 @@ export default function OrganizationView(): JSX.Element {
             />
           </Grid>
         )}
-        <Grid size={gridSize()} sx={{
-          paddingBottom: theme.spacing(4)
-        }}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(4),
+          }}
+        >
           <TextField
             label={strings.NUMBER_OF_PEOPLE}
             id='numberOfPeople'
@@ -176,9 +198,12 @@ export default function OrganizationView(): JSX.Element {
             display={true}
           />
         </Grid>
-        <Grid size={gridSize()} sx={{
-          paddingBottom: theme.spacing(4)
-        }}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(4),
+          }}
+        >
           <TextField
             label={strings.TIME_ZONE}
             id='timeZone'
@@ -188,9 +213,12 @@ export default function OrganizationView(): JSX.Element {
             tooltipTitle={strings.TOOLTIP_TIME_ZONE_ORGANIZATION}
           />
         </Grid>
-        <Grid size={gridSize()} sx={{
-          paddingBottom: isMobile ? theme.spacing(4) : 0
-        }}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: isMobile ? theme.spacing(4) : 0,
+          }}
+        >
           <TextField
             label={strings.ORGANIZATION_TYPE}
             id='org-type'
@@ -202,9 +230,12 @@ export default function OrganizationView(): JSX.Element {
           />
         </Grid>
         {selectedOrganization?.organizationType === 'Other' && (
-          <Grid size={gridSize()} sx={{
-            paddingBottom: isMobile ? theme.spacing(4) : 0
-          }}>
+          <Grid
+            size={gridSize()}
+            sx={{
+              paddingBottom: isMobile ? theme.spacing(4) : 0,
+            }}
+          >
             <TextField
               label={strings.ORGANIZATION_TYPE_DESCRIPTION}
               id='org-type-description'

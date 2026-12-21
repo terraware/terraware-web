@@ -79,17 +79,21 @@ const MapDrawerPagination = ({ drawerSize, page, setPage, totalPages }: MapDrawe
         alignItems: 'center',
         flex: 1,
         flexDirection: 'row',
-        padding: theme.spacing(1)
-      }}>
-      <Box sx={{
-        width: 'fit-content'
-      }}>
+        padding: theme.spacing(1),
+      }}
+    >
+      <Box
+        sx={{
+          width: 'fit-content',
+        }}
+      >
         <Typography
           noWrap
           sx={{
             fontSize: '14px',
-            paddingRight: '8px'
-          }}>
+            paddingRight: '8px',
+          }}
+        >
           {strings.formatString(strings.PAGINATION_FOOTER, page, totalPages)}
         </Typography>
       </Box>

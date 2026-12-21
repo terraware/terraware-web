@@ -451,8 +451,9 @@ export default function Substrata({ onValidate, onDirtyChange, site }: Substrata
       sx={{
         fontSize: '14px',
         fontWeight: 600,
-        lineHeight: '20px'
-      }}>
+        lineHeight: '20px',
+      }}
+    >
       {selectedStratumText}
     </Typography>
   );
@@ -462,8 +463,9 @@ export default function Substrata({ onValidate, onDirtyChange, site }: Substrata
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        flexGrow: 1
-      }}>
+        flexGrow: 1,
+      }}
+    >
       <EditableMap
         {...drawerProps}
         editableBoundary={substrataData?.editableBoundary}
@@ -537,8 +539,9 @@ const TooltipContents = ({ name, onClose, onUpdate, substratumNamesInUse }: Tool
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          padding: theme.spacing(2)
-        }}>
+          padding: theme.spacing(2),
+        }}
+      >
         <Typography>{strings.PLANTING_SITE_STRATUM_NAME_HELP}</Typography>
         <Textfield
           autoFocus={true}

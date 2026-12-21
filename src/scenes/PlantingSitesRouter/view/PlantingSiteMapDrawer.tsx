@@ -91,8 +91,9 @@ const PlantingSiteMapDrawer = ({ plantingSiteId, layerFeatureId }: PlantingSiteM
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <MapDrawerTable
         header={data.name}
         overline={data.type === 'substratum' ? data.stratumName : undefined}
@@ -121,8 +122,9 @@ const SpeciesToPlant = ({ names, showEmptyState }: SpeciesToPlantProps): JSX.Ele
           sx={{
             fontSize: '16px',
             fontWeight: 600,
-            lineHeight: '24px'
-          }}>
+            lineHeight: '24px',
+          }}
+        >
           {strings.SPECIES_TO_PLANT}
         </Typography>
       </Box>
@@ -134,8 +136,9 @@ const SpeciesToPlant = ({ names, showEmptyState }: SpeciesToPlantProps): JSX.Ele
                 sx={{
                   fontSize: '16px',
                   fontWeight: 400,
-                  lineHeight: '24px'
-                }}>
+                  lineHeight: '24px',
+                }}
+              >
                 {name}
               </Typography>
             </Box>
@@ -147,8 +150,9 @@ const SpeciesToPlant = ({ names, showEmptyState }: SpeciesToPlantProps): JSX.Ele
                 sx={{
                   fontSize: '16px',
                   fontWeight: 400,
-                  lineHeight: '24px'
-                }}>
+                  lineHeight: '24px',
+                }}
+              >
                 {strings.NO_SPECIES_ASSIGNED_TO_STRATUM}
               </Typography>
             </Box>

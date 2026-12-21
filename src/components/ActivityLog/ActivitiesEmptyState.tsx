@@ -47,8 +47,9 @@ const ActivitiesEmptyState = ({ projectId }: ActivitiesEmptyStateProps): JSX.Ele
         <Typography
           sx={{
             fontSize: '20px',
-            paddingBottom: '8px'
-          }}>
+            paddingBottom: '8px',
+          }}
+        >
           {strings.THIS_PROJECT_HAS_NO_ACTIVITIES}
         </Typography>
         {canCreateActivities && (

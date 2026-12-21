@@ -81,8 +81,9 @@ export function MapTooltip({ title, properties, subtitle, subtitleColor }: MapTo
               fontSize: '20px',
               fontWeight: 600,
               marginBottom: 0,
-              textAlign: 'left'
-            }}>
+              textAlign: 'left',
+            }}
+          >
             {title}
           </Typography>
         )}
@@ -93,15 +94,18 @@ export function MapTooltip({ title, properties, subtitle, subtitleColor }: MapTo
               fontSize: '16px',
               fontWeight: 500,
               marginBottom: 0,
-              textAlign: 'left'
-            }}>
+              textAlign: 'left',
+            }}
+          >
             {subtitle}
           </Typography>
         )}
       </Box>
-      <Box sx={{
-        padding: 2
-      }}>
+      <Box
+        sx={{
+          padding: 2,
+        }}
+      >
         <table>
           <tbody>
             {properties.map((prop: TooltipProperty, index: number) => (
@@ -150,22 +154,25 @@ export const MapTooltipDialog = (props: MapTooltipDialogProps): JSX.Element => {
       sx={{
         borderRadius: theme.spacing(1),
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Box
         sx={{
           borderRadius: theme.spacing(1, 1, 0, 0),
           display: 'flex',
           justifyContent: 'space-between',
           padding: theme.spacing(2),
-          backgroundColor: theme.palette.TwClrBgSecondary
-        }}>
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxt}
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {title}
         </Typography>
         <IconButton onClick={onClose} size='small'>
@@ -179,8 +186,9 @@ export const MapTooltipDialog = (props: MapTooltipDialogProps): JSX.Element => {
           display: 'flex',
           justifyContent: 'flex-end',
           padding: theme.spacing(2),
-          backgroundColor: theme.palette.TwClrBgSecondary
-        }}>
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
+      >
         {cancelButton && (
           <Button
             id='cancel'

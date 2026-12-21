@@ -223,29 +223,35 @@ const BiomassObservationDataTab = () => {
           display: 'flex',
           paddingBottom: 2,
           paddingTop: 3,
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxt}
           sx={{
             fontSize: '20px',
             lineHeight: '28px',
             fontWeight: 600,
-            paddingRight: 1
-          }}>
+            paddingRight: 1,
+          }}
+        >
           {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
         </Typography>
         <Tooltip title={strings.BIOMASS_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP}>
-          <Box sx={{
-            display: 'flex'
-          }}>
+          <Box
+            sx={{
+              display: 'flex',
+            }}
+          >
             <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} />
           </Box>
         </Tooltip>
       </Box>
-      <Box sx={{
-        height: '300px'
-      }}>
+      <Box
+        sx={{
+          height: '300px',
+        }}
+      >
         <LiveTreesPerSpecies treeSpecies={biomassMeasurement?.treeSpecies} />
       </Box>
       <Box
@@ -254,8 +260,9 @@ const BiomassObservationDataTab = () => {
           flexWrap: 'wrap',
           justifyContent: 'end',
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-          paddingBottom: 1.5
-        }}>
+          paddingBottom: 1.5,
+        }}
+      >
         <Button
           priority='ghost'
           label={strings.MATCH_UNRECOGNIZED_SPECIES}
@@ -278,12 +285,15 @@ const BiomassObservationDataTab = () => {
           paddingY: 2,
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         {monitoringPlot?.claimedByName && monitoringPlot?.completedTime && (
-          <Typography sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.formatString(
               strings.OBSERVED_BY_ON,
               monitoringPlot?.claimedByName,
@@ -308,14 +318,17 @@ const BiomassObservationDataTab = () => {
         )}
       </Box>
       <ExtraData items={extraItems} />
-      <Box sx={{
-        paddingTop: 2
-      }}>
+      <Box
+        sx={{
+          paddingTop: 2,
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.SOIL_ASSESSMENT}
         </Typography>
         <Box
@@ -323,8 +336,9 @@ const BiomassObservationDataTab = () => {
             display: 'grid',
             gap: '16px',
             gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)',
-            justifyItems: 'start'
-          }}>
+            justifyItems: 'start',
+          }}
+        >
           {soilPhoto && (
             <MonitoringPlotPhotosWithActions
               observationId={Number(observationId)}

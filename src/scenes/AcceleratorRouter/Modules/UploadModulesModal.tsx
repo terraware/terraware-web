@@ -53,9 +53,11 @@ export default function UploadModulesModal(props: UploadModulesModalProps): JSX.
       duplicatedLabel={strings.DUPLICATED_SPECIES}
       simpleUploadApi={importFile}
     >
-      <Box sx={{
-        textAlign: 'center'
-      }}>
+      <Box
+        sx={{
+          textAlign: 'center',
+        }}
+      >
         <RadioGroup
           row
           defaultValue='modules'
@@ -66,9 +68,15 @@ export default function UploadModulesModal(props: UploadModulesModalProps): JSX.
           <FormControlLabel value='modules' control={<Radio />} label={strings.MODULES} />
           <FormControlLabel value='deliverables' control={<Radio />} label={strings.DELIVERABLES} />
         </RadioGroup>
-        {uploadingDeliverables && <Typography sx={{
-          paddingTop: 2
-        }}>{strings.UPLOAD_DELIVERABLES_MESSAGE}</Typography>}
+        {uploadingDeliverables && (
+          <Typography
+            sx={{
+              paddingTop: 2,
+            }}
+          >
+            {strings.UPLOAD_DELIVERABLES_MESSAGE}
+          </Typography>
+        )}
       </Box>
     </ImportModal>
   );

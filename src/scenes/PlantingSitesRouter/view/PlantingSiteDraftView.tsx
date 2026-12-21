@@ -116,8 +116,9 @@ export default function PlantingSiteDraftView(): JSX.Element {
           display: 'flex',
           flexDirection: 'column',
           gap: theme.spacing(2.5),
-          marginTop: theme.spacing(3)
-        }}>
+          marginTop: theme.spacing(3),
+        }}
+      >
         <Message body={strings.DRAFT_SITE_BOUNDARY_IN_PROGRESS_MESSAGE} priority='warning' type='page' />
         <DraftPlantingSiteDetailsCard
           onEdit={canEditDetails ? openDetailsModal : undefined}

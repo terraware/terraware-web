@@ -68,13 +68,15 @@ const BiomassPhotosTab = () => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: 1
-        }}>
+          marginBottom: 1,
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.PLOT_CORNER_PHOTOS}
         </Typography>
         {isCompleted && (
@@ -83,9 +85,11 @@ const BiomassPhotosTab = () => {
       </Box>
       {monitoringPlot && (
         <>
-          <Box sx={{
-            marginBottom: 4
-          }}>
+          <Box
+            sx={{
+              marginBottom: 4,
+            }}
+          >
             {(plotCornerPhotos?.length || 0) > 0 ? (
               <MonitoringPlotPhotosWithActions
                 observationId={observationId}
@@ -100,15 +104,18 @@ const BiomassPhotosTab = () => {
               </Typography>
             )}
           </Box>
-          <Box sx={{
-            marginBottom: 4
-          }}>
+          <Box
+            sx={{
+              marginBottom: 4,
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
                 fontWeight: 600,
-                marginBottom: 1
-              }}>
+                marginBottom: 1,
+              }}
+            >
               {strings.QUADRAT_PHOTOS}
             </Typography>
             <MonitoringPlotPhotosWithActions
@@ -118,15 +125,18 @@ const BiomassPhotosTab = () => {
               plantingSiteName={plantingSite?.name}
             />
           </Box>
-          <Box sx={{
-            marginBottom: 4
-          }}>
+          <Box
+            sx={{
+              marginBottom: 4,
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
                 fontWeight: 600,
-                marginBottom: 1
-              }}>
+                marginBottom: 1,
+              }}
+            >
               {strings.SOIL_ASSESSMENT}
             </Typography>
             <MonitoringPlotPhotosWithActions
@@ -140,13 +150,16 @@ const BiomassPhotosTab = () => {
             sx={{
               fontSize: '20px',
               fontWeight: 600,
-              marginBottom: 1
-            }}>
+              marginBottom: 1,
+            }}
+          >
             {strings.PHOTOS_AND_VIDEOS}
           </Typography>
-          <Box sx={{
-            marginBottom: 4
-          }}>
+          <Box
+            sx={{
+              marginBottom: 4,
+            }}
+          >
             {(otherPhotos?.length || 0) > 0 ? (
               <MonitoringPlotPhotosWithActions
                 observationId={observationId}

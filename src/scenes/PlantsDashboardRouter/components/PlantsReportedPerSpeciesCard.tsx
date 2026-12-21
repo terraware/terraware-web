@@ -280,20 +280,24 @@ const ChartData = ({
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
             fontWeight: 600,
-            marginRight: 1
-          }}>
+            marginRight: 1,
+          }}
+        >
           {strings.PLANTED_SPECIES}
         </Typography>
         <Tooltip title={strings.PLANTED_SPECIES_TOOLTIP}>
-          <Box sx={{
-            display: 'flex'
-          }}>
+          <Box
+            sx={{
+              display: 'flex',
+            }}
+          >
             <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
           </Box>
         </Tooltip>
@@ -302,8 +306,9 @@ const ChartData = ({
         sx={{
           height: '250px',
           marginTop: 3,
-          marginBottom: 6
-        }}>
+          marginBottom: 6,
+        }}
+      >
         <PieChart
           key={`${plantingSiteId ?? 'project'}_${values?.length}`}
           chartId='plantsBySpecies'
@@ -327,14 +332,16 @@ const ChartData = ({
         <Box
           sx={{
             display: 'flex',
-            flexDirection: 'column'
-          }}>
+            flexDirection: 'column',
+          }}
+        >
           <Typography
             sx={{
               fontSize: '16px',
               fontWeight: 600,
-              marginBottom: theme.spacing(5)
-            }}>
+              marginBottom: theme.spacing(5),
+            }}
+          >
             {strings.REPORTED_PLANTS_PER_SPECIES_CARD_TITLE}
           </Typography>
           <Box>

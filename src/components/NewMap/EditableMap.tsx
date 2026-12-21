@@ -268,32 +268,38 @@ const EditableMap = ({
 
   return (
     <Box
-      sx={[{
-        display: 'flex',
-        flexDirection: 'column',
-        flexGrow: 1,
-        position: 'relative'
-      }, isSliceTool
-        ? {
-            '& .mapbox-gl-draw_polygon': {
-              backgroundImage: 'url("/assets/icon-slice.svg")',
-              backgroundColor: 'transparent',
-              backgroundPosition: 'center',
-              backgroundSize: '20px',
-              backgroundRepeat: 'no-repeat',
-              height: '29px',
-              width: '29px',
-              padding: '9px',
-            },
-            '& .mapbox-gl-draw_polygon.active': {
-              backgroundColor: getRgbaFromHex(theme.palette.TwClrBaseGray100 as string, 0.5),
-            },
-          }
-        : undefined]}>
+      sx={[
+        {
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          position: 'relative',
+        },
+        isSliceTool
+          ? {
+              '& .mapbox-gl-draw_polygon': {
+                backgroundImage: 'url("/assets/icon-slice.svg")',
+                backgroundColor: 'transparent',
+                backgroundPosition: 'center',
+                backgroundSize: '20px',
+                backgroundRepeat: 'no-repeat',
+                height: '29px',
+                width: '29px',
+                padding: '9px',
+              },
+              '& .mapbox-gl-draw_polygon.active': {
+                backgroundColor: getRgbaFromHex(theme.palette.TwClrBaseGray100 as string, 0.5),
+              },
+            }
+          : false,
+      ]}
+    >
       {showSearchBox && (
-        <Box sx={{
-          paddingBottom: theme.spacing(2)
-        }}>
+        <Box
+          sx={{
+            paddingBottom: theme.spacing(2),
+          }}
+        >
           <MapSearchBox onSelect={onSearchSelect} />
         </Box>
       )}

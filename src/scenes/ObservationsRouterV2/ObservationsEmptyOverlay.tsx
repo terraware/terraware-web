@@ -39,8 +39,9 @@ const ObservationsEmptyOverlay = ({ message, sx, variant = 'card' }: Observation
         <Typography
           sx={{
             fontSize: isPill ? '12px' : '16px',
-            fontWeight: isPill ? 500 : 600
-          }}>
+            fontWeight: isPill ? 500 : 600,
+          }}
+        >
           {message}
         </Typography>
       </Box>

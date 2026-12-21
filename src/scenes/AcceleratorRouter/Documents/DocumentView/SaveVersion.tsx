@@ -65,16 +65,18 @@ const SaveVersion = ({ docId, onFinish }: SaveVersionProps): JSX.Element => {
         spacing={3}
         sx={{
           textAlign: 'left',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         <Grid size={12}>
           <Typography
             color={theme.palette.TwClrBaseGray800}
             sx={{
               fontSize: '16px',
               fontWeight: '400',
-              textAlign: 'center'
-            }}>
+              textAlign: 'center',
+            }}
+          >
             {strings.SAVE_VERSION_MESSAGE}
           </Typography>
         </Grid>

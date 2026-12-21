@@ -56,16 +56,18 @@ const NurserySummaryRow = ({ species, ready }: NurserySummaryRowProps): JSX.Elem
         display: 'grid',
         gridTemplateColumns: '2fr 1fr 1fr 1fr',
         gap: theme.spacing(1),
-        padding: theme.spacing(1, 2)
-      }}>
+        padding: theme.spacing(1, 2),
+      }}
+    >
       <Box>
         <Typography
           color={theme.palette.TwClrBaseBlack}
           sx={{
             fontSize: '16px',
             textAlign: 'left',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {species.scientificName}
         </Typography>
         {species.commonName && (
@@ -74,8 +76,9 @@ const NurserySummaryRow = ({ species, ready }: NurserySummaryRowProps): JSX.Elem
             sx={{
               fontSize: '16px',
               textAlign: 'left',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             ({species.commonName})
           </Typography>
         )}
@@ -84,16 +87,18 @@ const NurserySummaryRow = ({ species, ready }: NurserySummaryRowProps): JSX.Elem
         color={theme.palette.TwClrTxt}
         sx={{
           fontSize: '16px',
-          textAlign: 'right'
-        }}>
+          textAlign: 'right',
+        }}
+      >
         {ready.toLocaleString()}
       </Typography>
       <Typography
         color={theme.palette.TwClrTxt}
         sx={{
           fontSize: '16px',
-          textAlign: 'right'
-        }}>
+          textAlign: 'right',
+        }}
+      >
         {remaining.toLocaleString()}
       </Typography>
       <Typography
@@ -101,8 +106,9 @@ const NurserySummaryRow = ({ species, ready }: NurserySummaryRowProps): JSX.Elem
         sx={{
           fontSize: '16px',
           textAlign: 'right',
-          fontWeight: coverage === 'NOT_NEEDED' ? 400 : 600
-        }}>
+          fontWeight: coverage === 'NOT_NEEDED' ? 400 : 600,
+        }}
+      >
         {coverageLabel}
       </Typography>
     </Box>

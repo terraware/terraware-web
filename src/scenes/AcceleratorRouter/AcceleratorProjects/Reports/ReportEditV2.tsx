@@ -123,8 +123,9 @@ const ReportEditV2 = (): JSX.Element => {
         sx={{
           display: 'flex',
           gap: theme.spacing(1),
-          justifyContent: 'flex-end'
-        }}>
+          justifyContent: 'flex-end',
+        }}
+      >
         <Button
           disabled={saving}
           id='cancelEditAcceleratorReport'
@@ -162,8 +163,9 @@ const ReportEditV2 = (): JSX.Element => {
           display: 'flex',
           flexDirection: 'column',
           flexGrow: 1,
-          width: '100%'
-        }}>
+          width: '100%',
+        }}
+      >
         <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, marginTop: theme.spacing(3) }}>
           <Box
             {...{ [SCROLL_ANCHOR]: 'reportTitle' }}
@@ -171,8 +173,9 @@ const ReportEditV2 = (): JSX.Element => {
               alignItems: 'center',
               display: 'flex',
               justifyContent: 'space-between',
-              marginBottom: theme.spacing(3)
-            }}>
+              marginBottom: theme.spacing(3),
+            }}
+          >
             <Typography sx={REPORT_TITLE_STYLE}>{report ? getReportName(report) : ''}</Typography>
 
             {report && <AcceleratorReportStatusBadge status={report.status} />}

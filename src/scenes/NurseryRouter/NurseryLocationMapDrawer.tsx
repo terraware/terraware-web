@@ -37,18 +37,21 @@ export default function NurseryLocationMapDrawer({
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Box
         sx={{
           bgcolor: theme.palette.TwClrBgSecondary,
-          padding: theme.spacing(1)
-        }}>
+          padding: theme.spacing(1),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {nurseryName}
         </Typography>
       </Box>
@@ -62,25 +65,28 @@ export default function NurseryLocationMapDrawer({
               justifyContent: 'space-between',
               alignItems: 'baseline',
               padding: theme.spacing(1),
-              bgcolor: index % 2 === 1 ? theme.palette.TwClrBgSecondary : undefined
-            }}>
+              bgcolor: index % 2 === 1 ? theme.palette.TwClrBgSecondary : undefined,
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '16px',
-                fontWeight: fontWeight,
+                fontWeight,
                 flex: 1,
                 minWidth: 0,
-                marginRight: theme.spacing(1)
-              }}>
+                marginRight: theme.spacing(1),
+              }}
+            >
               {withSlashBreaks(row.label)}
             </Typography>
             <Typography
               sx={{
                 fontSize: '16px',
-                fontWeight: fontWeight,
+                fontWeight,
                 flexShrink: 0,
-                whiteSpace: 'nowrap'
-              }}>
+                whiteSpace: 'nowrap',
+              }}
+            >
               <FormattedNumber value={row.value} />
             </Typography>
           </Box>

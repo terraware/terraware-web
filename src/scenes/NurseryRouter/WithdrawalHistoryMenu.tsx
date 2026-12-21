@@ -50,9 +50,12 @@ export default function WithdrawalHistoryMenu(props: WithdrawalHistoryMenuProps)
         <MenuList sx={{ padding: theme.spacing(2, 0) }}>
           {withdrawal.purpose === OUTPLANT && withdrawal.substratumName && withdrawal.hasReassignments === false && (
             <MenuItem id='reassign' onClick={reassign} sx={{ padding: theme.spacing(1, 2) }}>
-              <Typography color={theme.palette.TwClrBaseGray800} sx={{
-                paddingLeft: 1
-              }}>
+              <Typography
+                color={theme.palette.TwClrBaseGray800}
+                sx={{
+                  paddingLeft: 1,
+                }}
+              >
                 {strings.REASSIGN}
               </Typography>
             </MenuItem>
@@ -62,9 +65,12 @@ export default function WithdrawalHistoryMenu(props: WithdrawalHistoryMenuProps)
             onClick={(event) => openUndoWithdrawalHandler(event)}
             sx={{ padding: theme.spacing(1, 2) }}
           >
-            <Typography color={theme.palette.TwClrBaseGray800} sx={{
-              paddingLeft: 1
-            }}>
+            <Typography
+              color={theme.palette.TwClrBaseGray800}
+              sx={{
+                paddingLeft: 1,
+              }}
+            >
               {strings.UNDO_WITHDRAWAL}
             </Typography>
           </MenuItem>

@@ -68,19 +68,25 @@ const ReportInternalComment = ({
         border: `1px solid ${theme.palette.TwClrBaseGray100}`,
         borderRadius: theme.spacing(1),
         marginBottom: theme.spacing(3),
-        padding: theme.spacing(2)
-      }}>
+        padding: theme.spacing(2),
+      }}
+    >
       <Box
         sx={{
           alignItems: 'flex-start',
           display: 'flex',
           gap: theme.spacing(2),
-          justifyContent: 'space-between'
-        }}>
+          justifyContent: 'space-between',
+        }}
+      >
         <Box
-          sx={[{
-            flexGrow: 1
-          }, selectingExport ? reportExportDimmedSx : undefined]}>
+          sx={[
+            {
+              flexGrow: 1,
+            },
+            selectingExport ? (reportExportDimmedSx ?? false) : false,
+          ]}
+        >
           <InternalComment
             busy={busy}
             disabled={selectingExport || !isAllowed('EDIT_REPORTS')}

@@ -638,9 +638,11 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
   );
 
   return (
-    <Box sx={{
-      position: 'relative'
-    }}>
+    <Box
+      sx={{
+        position: 'relative',
+      }}
+    >
       <DeleteBatchesModal
         open={openDeleteModal}
         onClose={onCloseDeleteBatchesModal}
@@ -683,9 +685,13 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
       </Box>
       <Grid size={12}>
         <div>
-          <Grid container spacing={0} sx={{
-            marginTop: 0
-          }}>
+          <Grid
+            container
+            spacing={0}
+            sx={{
+              marginTop: 0,
+            }}
+          >
             <Grid size={12}>
               <EditableTable
                 clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
@@ -735,8 +741,9 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                       gap: 2,
                       rowGap: 1,
                       flex: 1,
-                      minWidth: 0
-                    }}>
+                      minWidth: 0,
+                    }}
+                  >
                     <CurrentView
                       defaultSettings={defaultViewSettings}
                       onPresetChange={handlePresetChange}
@@ -752,8 +759,9 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                         alignItems: 'center',
                         flex: isMobile ? '1 0 100%' : 1,
                         overflow: 'hidden',
-                        '&:has(> div:empty)': { display: isMobile ? 'none' : undefined }
-                      }} />
+                        '&:has(> div:empty)': { display: isMobile ? 'none' : undefined },
+                      }}
+                    />
                   </Box>
                 )}
                 muiTableBodyCellProps={({ row, column }) => ({ id: `row${row.index + 1}-${column.id}` })}
@@ -800,15 +808,17 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                         gap: 1,
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        width: '100%'
-                      }}>
+                        width: '100%',
+                      }}
+                    >
                       {selectedAlert}
                       <Box
                         sx={{
                           display: 'flex',
                           gap: 1,
-                          alignItems: 'center'
-                        }}>
+                          alignItems: 'center',
+                        }}
+                      >
                         <Button
                           type='destructive'
                           onClick={() => setOpenDeleteModal(true)}

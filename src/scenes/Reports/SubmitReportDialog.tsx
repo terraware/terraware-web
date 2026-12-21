@@ -25,8 +25,9 @@ export default function SubmitReportDialog({ onClose, onSubmit }: SubmitDialogPr
             fontSize: '16px',
             fontWeight: 400,
             lineHeight: '24px',
-            marginBottom: theme.spacing(2)
-          }}>
+            marginBottom: theme.spacing(2),
+          }}
+        >
           {strings.SUBMIT_ACCELERATOR_REPORT_MESSAGE}
         </Typography>
       }

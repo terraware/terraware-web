@@ -128,53 +128,63 @@ export default function PlantingProgressMapDrawer({
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Box
         sx={{
           bgcolor: theme.palette.TwClrBgSecondary,
           padding: theme.spacing(1, 1, 1, 1),
-          marginBottom: theme.spacing(1)
-        }}>
+          marginBottom: theme.spacing(1),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {view.name}
         </Typography>
       </Box>
       <Box
         sx={{
-          bgcolor: view.showMarkComplete && substratum?.plantingCompleted ? theme.palette.TwClrBgSuccessTertiary : undefined,
-          padding: theme.spacing(1, 1)
-        }}>
+          bgcolor:
+            view.showMarkComplete && substratum?.plantingCompleted ? theme.palette.TwClrBgSuccessTertiary : undefined,
+          padding: theme.spacing(1, 1),
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'baseline'
-          }}>
+            alignItems: 'baseline',
+          }}
+        >
           <Typography
             sx={{
               fontSize: '16px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             {strings.AREA_HA}
           </Typography>
           <Typography
             sx={{
               fontSize: '16px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             <FormattedNumber decimals={1} value={view.areaHa ?? 0} />
           </Typography>
         </Box>
       </Box>
       {view.showMarkComplete && substratum && (
-        <Box sx={{
-          padding: theme.spacing(1, 1)
-        }}>
+        <Box
+          sx={{
+            padding: theme.spacing(1, 1),
+          }}
+        >
           <Checkbox
             id='planting-complete-checkbox'
             name='plantingComplete'
@@ -186,21 +196,24 @@ export default function PlantingProgressMapDrawer({
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 1
-                }}>
+                  gap: 1,
+                }}
+              >
                 <Typography
                   sx={{
                     fontSize: '16px',
-                    fontWeight: 400
-                  }}>
+                    fontWeight: 400,
+                  }}
+                >
                   {strings.SET_PLANTING_COMPLETE}
                 </Typography>
                 <Tooltip title={strings.PLANTING_COMPLETE_CHECKBOX_TOOLTIP}>
                   <Box
                     sx={{
                       display: 'flex',
-                      alignItems: 'center'
-                    }}>
+                      alignItems: 'center',
+                    }}
+                  >
                     <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                   </Box>
                 </Tooltip>
@@ -216,20 +229,23 @@ export default function PlantingProgressMapDrawer({
           justifyContent: 'space-between',
           alignItems: 'baseline',
           marginTop: theme.spacing(1),
-          padding: theme.spacing(1, 1)
-        }}>
+          padding: theme.spacing(1, 1),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '14px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.SEEDLINGS_WITHDRAWN_FOR_PLANTING}
         </Typography>
         <Typography
           sx={{
             fontSize: '16px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           <FormattedNumber value={view.totalPlants} />
         </Typography>
       </Box>
@@ -237,8 +253,9 @@ export default function PlantingProgressMapDrawer({
         <Box
           sx={{
             marginTop: theme.spacing(1),
-            padding: theme.spacing(0, 1)
-          }}>
+            padding: theme.spacing(0, 1),
+          }}
+        >
           {view.speciesList.map((reportedSpecies) => (
             <Box
               key={reportedSpecies.id}
@@ -246,20 +263,23 @@ export default function PlantingProgressMapDrawer({
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'baseline',
-                padding: theme.spacing(1, 0)
-              }}>
+                padding: theme.spacing(1, 0),
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '16px',
-                  fontWeight: 400
-                }}>
+                  fontWeight: 400,
+                }}
+              >
                 {getSpeciesName(reportedSpecies.id)}
               </Typography>
               <Typography
                 sx={{
                   fontSize: '16px',
-                  fontWeight: 400
-                }}>
+                  fontWeight: 400,
+                }}
+              >
                 <FormattedNumber value={reportedSpecies.totalPlants} />
               </Typography>
             </Box>

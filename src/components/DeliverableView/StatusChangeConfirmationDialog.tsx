@@ -26,16 +26,18 @@ export default function StatusChangeConfirmationDialog({
             sx={{
               fontSize: '16px',
               fontWeight: 400,
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.DELIVERABLE_STATUS_CHANGE_CONFIRMATION_1}
           </Typography>
 
           <Typography
             sx={{
               fontSize: '16px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             {strings.DELIVERABLE_STATUS_CHANGE_CONFIRMATION_2}
           </Typography>
         </>

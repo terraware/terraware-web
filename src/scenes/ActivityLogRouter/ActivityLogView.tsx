@@ -112,8 +112,9 @@ export default function ActivityLogView(): JSX.Element {
             display: 'flex',
             flexDirection: 'row',
             flexWrap: isMobile ? 'wrap' : 'nowrap',
-            justifyContent: isDesktop ? 'flex-end' : 'flex-start'
-          }}>
+            justifyContent: isDesktop ? 'flex-end' : 'flex-start',
+          }}
+        >
           <Button
             disabled={!projectId}
             icon='plus'
@@ -172,8 +173,9 @@ export default function ActivityLogView(): JSX.Element {
             <Box
               sx={{
                 marginBottom: theme.spacing(3),
-                width: '100%'
-              }}>
+                width: '100%',
+              }}
+            >
               <Message
                 type='page'
                 priority={'info'}

@@ -38,8 +38,9 @@ const SetLocationStep = ({
         flexDirection: 'column',
         gap: theme.spacing(4),
         textAlign: 'left',
-        padding: theme.spacing(2)
-      }}>
+        padding: theme.spacing(2),
+      }}
+    >
       {targets.map((target, index) => {
         const edit = edits[target.key] ?? {};
         const botanicalCountryOptions: DropdownItem[] = edit.countryCode
@@ -56,14 +57,16 @@ const SetLocationStep = ({
                 flexDirection: 'column',
                 gap: theme.spacing(3),
                 maxWidth: '400px',
-                width: '100%'
-              }}>
+                width: '100%',
+              }}
+            >
               <Typography
                 color={theme.palette.TwClrBaseBlack}
                 sx={{
                   fontSize: '16px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {target.name}
               </Typography>
               <Dropdown

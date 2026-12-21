@@ -85,9 +85,12 @@ const ReportSettingsEditForm = ({ reportsSettings, isEditing }: ReportSettingsEd
       onSave={() => void onSave()}
       busy={isBusy}
     >
-      <Grid container sx={{
-        justifyContent: 'center'
-      }}>
+      <Grid
+        container
+        sx={{
+          justifyContent: 'center',
+        }}
+      >
         <Grid>
           <Card style={{ width: isMobile ? '100%' : '700px' }}>
             <ReportSettingsEditFormFields

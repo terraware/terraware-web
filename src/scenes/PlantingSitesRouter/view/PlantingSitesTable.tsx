@@ -108,11 +108,14 @@ export default function PlantingSitesTable(props: PlantingSitesTableProps): JSX.
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
-          gap: theme.spacing(1)
-        }}>
-        <Box sx={{
-          width: '300px'
-        }}>
+          gap: theme.spacing(1),
+        }}
+      >
+        <Box
+          sx={{
+            width: '300px',
+          }}
+        >
           <Textfield
             placeholder={strings.SEARCH}
             iconLeft='search'
@@ -143,14 +146,18 @@ export default function PlantingSitesTable(props: PlantingSitesTableProps): JSX.
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
-          marginTop: theme.spacing(2)
-        }}>
+          marginTop: theme.spacing(2),
+        }}
+      >
         <PillList data={filterPillData} onRemove={onRemovePillList} />
       </Grid>
 
-      <Grid size={12} sx={{
-        marginTop: 2
-      }}>
+      <Grid
+        size={12}
+        sx={{
+          marginTop: 2,
+        }}
+      >
         <div>
           <Grid container spacing={4}>
             <Grid size={12}>

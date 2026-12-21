@@ -11,8 +11,9 @@ const ExtraData = ({ items }: ExtraDataProps) => {
         display: 'grid',
         gap: 2,
         gridTemplateColumns: 'repeat(3, 1fr)',
-        justifyItems: 'start'
-      }}>
+        justifyItems: 'start',
+      }}
+    >
       {items.map((item, index) => (
         <Box key={index}>
           <Textfield

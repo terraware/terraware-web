@@ -100,9 +100,12 @@ export default function PageCard(props: PageCardProps): JSX.Element {
         {description}
       </Typography>
       {linkStyle === 'plain' && (
-        <Box onClick={stopBubblingEvent} sx={{
-          marginTop: '28px'
-        }}>
+        <Box
+          onClick={stopBubblingEvent}
+          sx={{
+            marginTop: '28px',
+          }}
+        >
           <Link
             to={link}
             style={{

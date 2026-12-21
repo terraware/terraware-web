@@ -55,24 +55,27 @@ export default function PlantingSiteSelectTypeModal(props: PlantingSiteSelectTyp
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'column'
-        }}>
+          flexDirection: 'column',
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
             lineHeight: '28px',
             fontWeight: 600,
             textAlign: 'left',
-            margin: theme.spacing(1, 0, 3)
-          }}>
+            margin: theme.spacing(1, 0, 3),
+          }}
+        >
           {strings.ADD_PLANTING_SITE_TITLE}
         </Typography>
         <Box
           sx={{
             display: 'flex',
             flexDirection: isMobile ? 'column' : 'row',
-            gap: 3
-          }}>
+            gap: 3,
+          }}
+        >
           <SiteTypeSelector
             imageName='select-planting-site-simple@2x.png'
             description={strings.ADD_PLANTING_SITE_SIMPLE_SITE}
@@ -88,9 +91,11 @@ export default function PlantingSiteSelectTypeModal(props: PlantingSiteSelectTyp
             title={strings.DETAILED_SITE}
           />
         </Box>
-        <Box sx={{
-          margin: theme.spacing(3, 0, 0, 0)
-        }}>
+        <Box
+          sx={{
+            margin: theme.spacing(3, 0, 0, 0),
+          }}
+        >
           <TextWithLink
             fontSize='16px'
             href={docLinks.knowledge_base_stratification}
@@ -136,8 +141,9 @@ const SiteTypeButton = ({ imageName, isSelected, onClick }: SiteTypeButtonProps)
         cursor: 'pointer',
         backgroundColor: rgb(isSelected ? 100 : 0),
         '&:hover': { backgroundColor: rgb(isSelected ? 100 : 10) },
-        '&:active': { backgroundColor: rgb(isSelected ? 100 : 20) }
-      }}>
+        '&:active': { backgroundColor: rgb(isSelected ? 100 : 20) },
+      }}
+    >
       <Box
         sx={{
           width: '160px',
@@ -147,8 +153,9 @@ const SiteTypeButton = ({ imageName, isSelected, onClick }: SiteTypeButtonProps)
           backgroundImage: `url(/assets/${imageName})`,
           backgroundRepeat: 'no-repeat',
           backgroundSize: 'cover',
-          '&:active': { border: `1px solid ${theme.palette.TwClrBgSelected}` }
-        }} />
+          '&:active': { border: `1px solid ${theme.palette.TwClrBgSelected}` },
+        }}
+      />
     </Box>
   );
 };
@@ -173,8 +180,9 @@ const SiteTypeSelector = (props: SiteTypeSelectorProps): JSX.Element => {
       sx={{
         minWidth: isMobile ? 'auto' : '350px',
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <SiteTypeButton {...buttonProps} />
       <Typography
         sx={{
@@ -182,8 +190,9 @@ const SiteTypeSelector = (props: SiteTypeSelectorProps): JSX.Element => {
           lineHeight: '28px',
           fontWeight: 600,
           textAlign: 'center',
-          margin: theme.spacing(2, 0, 3)
-        }}>
+          margin: theme.spacing(2, 0, 3),
+        }}
+      >
         {title}
       </Typography>
       <Typography
@@ -192,8 +201,9 @@ const SiteTypeSelector = (props: SiteTypeSelectorProps): JSX.Element => {
           lineHeight: '24px',
           fontWeight: 400,
           textAlign: 'center',
-          whiteSpace: 'pre-wrap'
-        }}>
+          whiteSpace: 'pre-wrap',
+        }}
+      >
         {description}
       </Typography>
     </Box>

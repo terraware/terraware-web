@@ -67,8 +67,9 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
           sx={{
             fontWeight: 600,
             fontSize: '20px',
-            lineHeight: '28px'
-          }}>
+            lineHeight: '28px',
+          }}
+        >
           {score.overallScore?.toFixed(2) ?? '--'}
         </Typography>
       );
@@ -94,8 +95,9 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
             fontWeight: 400,
             fontSize: '14px',
             lineHeight: '20px',
-            whiteSpace: 'pre-wrap'
-          }}>
+            whiteSpace: 'pre-wrap',
+          }}
+        >
           {score.summary ?? (activeLocale ? strings.NO_COMMENTS_ADDED : '')}
         </Typography>
       );
@@ -125,8 +127,9 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
           sx={{
             fontWeight: 400,
             fontSize: '14px',
-            lineHeight: '20px'
-          }}>
+            lineHeight: '20px',
+          }}
+        >
           {activeLocale ? strings.NO_LINK_ADDED : ''}
         </Typography>
       );
@@ -142,21 +145,24 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
         borderRadius: theme.spacing(1),
         gap: theme.spacing(8),
         padding: theme.spacing(2),
-        margin: isEditing ? theme.spacing(3, 3, 0) : 0
-      }}>
+        margin: isEditing ? theme.spacing(3, 3, 0) : 0,
+      }}
+    >
       <Box
         sx={{
           display: 'inline-flex',
           flexDirection: 'row',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         <Typography
           sx={{
             fontWeight: 600,
             fontSize: '20px',
             lineHeight: '28px',
-            marginRight: theme.spacing(1)
-          }}>
+            marginRight: theme.spacing(1),
+          }}
+        >
           {`${strings.OVERALL_SCORE}:`}
         </Typography>
         {overallScore}
@@ -166,8 +172,9 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
           fontWeight: 400,
           fontSize: '14px',
           lineHeight: '20px',
-          marginTop: isEditing ? theme.spacing(1) : '2px'
-        }}>
+          marginTop: isEditing ? theme.spacing(1) : '2px',
+        }}
+      >
         {`${strings.LAST_UPDATED}: ${lastUpdatedDate}`}
       </Typography>
       <Box
@@ -178,8 +185,9 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
           border: 1,
           borderColor: theme.palette.TwClrBaseGray100,
           borderRadius: theme.spacing(1),
-          padding: theme.spacing(2)
-        }}>
+          padding: theme.spacing(2),
+        }}
+      >
         <Grid
           container
           sx={{
@@ -187,15 +195,17 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
             display: 'flex',
             flexDirection: isMobile ? 'column' : 'row',
             flexGrow: 1,
-            rowGap: theme.spacing(2)
-          }}>
+            rowGap: theme.spacing(2),
+          }}
+        >
           <Grid size={2}>
             <Typography
               sx={{
                 fontWeight: 500,
                 fontSize: '14px',
-                lineHeight: '20px'
-              }}>
+                lineHeight: '20px',
+              }}
+            >
               {strings.SCORE_SUMMARY}
             </Typography>
           </Grid>
@@ -205,8 +215,9 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
               sx={{
                 fontWeight: 500,
                 fontSize: '14px',
-                lineHeight: '20px'
-              }}>
+                lineHeight: '20px',
+              }}
+            >
               {strings.SCORE_DETAILS_LINK}
             </Typography>
           </Grid>
@@ -215,8 +226,9 @@ const ScoreCard = ({ score, isEditing, onChange }: ScoreCardProps) => {
               sx={{
                 fontWeight: 400,
                 fontSize: '14px',
-                lineHeight: '20px'
-              }}>
+                lineHeight: '20px',
+              }}
+            >
               {detailsUrl}
             </Typography>
           </Grid>

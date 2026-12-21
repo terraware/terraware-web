@@ -114,8 +114,9 @@ const AcceleratorReportEditV2 = ({ projects }: { projects?: Project[] }): JSX.El
         sx={{
           display: 'flex',
           gap: theme.spacing(1),
-          justifyContent: 'flex-end'
-        }}>
+          justifyContent: 'flex-end',
+        }}
+      >
         <Button
           disabled={isLoading}
           id='cancelEditAcceleratorReport'
@@ -147,8 +148,9 @@ const AcceleratorReportEditV2 = ({ projects }: { projects?: Project[] }): JSX.El
           display: 'flex',
           flexDirection: 'column',
           flexGrow: 1,
-          width: '100%'
-        }}>
+          width: '100%',
+        }}
+      >
         <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, marginTop: theme.spacing(3) }}>
           <Box
             {...{ [SCROLL_ANCHOR]: 'reportTitle' }}
@@ -156,8 +158,9 @@ const AcceleratorReportEditV2 = ({ projects }: { projects?: Project[] }): JSX.El
               alignItems: 'center',
               display: 'flex',
               justifyContent: 'space-between',
-              marginBottom: theme.spacing(3)
-            }}>
+              marginBottom: theme.spacing(3),
+            }}
+          >
             <Typography sx={REPORT_TITLE_STYLE}>{report ? getReportName(report) : ''}</Typography>
 
             {report && <AcceleratorReportStatusBadge status={report.status} nonPartner={nonPartner} />}

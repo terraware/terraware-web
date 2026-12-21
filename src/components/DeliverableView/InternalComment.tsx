@@ -41,8 +41,9 @@ function InternalComment<T extends { internalComment?: string }>({ entity, updat
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         <strong>{strings.INTERNAL_COMMENTS}</strong>
         {isAllowedUpdateDeliverable && (
           <Button
@@ -89,8 +90,9 @@ function InternalComment<T extends { internalComment?: string }>({ entity, updat
           spacing={3}
           sx={{
             textAlign: 'left',
-            padding: 0
-          }}>
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               label={''}

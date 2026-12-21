@@ -44,14 +44,16 @@ const RequestSpeciesBox = ({
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',
             fontWeight: 400,
-            textAlign: 'left'
-          }}>
+            textAlign: 'left',
+          }}
+        >
           {species.scientificName}
           {species.commonName ? ` (${species.commonName})` : ''}
         </Typography>
@@ -61,22 +63,25 @@ const RequestSpeciesBox = ({
             alignItems: 'center',
             backgroundColor: theme.palette.TwClrBaseWhite,
             borderRadius: theme.spacing(1),
-            padding: theme.spacing(0, 1)
-          }}>
+            padding: theme.spacing(0, 1),
+          }}
+        >
           <Typography
             noWrap
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              paddingRight: 1
-            }}>
+              paddingRight: 1,
+            }}
+          >
             {strings.REMAINING_TO_WITHDRAW}:
           </Typography>
           <Typography
             sx={{
               fontSize: '16px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {format(Math.max(0, species.quantity - species.withdrawnQuantity))}
           </Typography>
         </Box>
@@ -87,40 +92,52 @@ const RequestSpeciesBox = ({
           gridTemplateColumns: batchGridTemplateColumns,
           gap: theme.spacing(1),
           padding: theme.spacing(1, 2),
-          backgroundColor: theme.palette.TwClrBgSecondary
-        }}>
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
+      >
         <Typography
           sx={{
             fontSize: '14px',
             fontWeight: 600,
-            textAlign: 'left'
-          }}>
+            textAlign: 'left',
+          }}
+        >
           {strings.SEEDLING_BATCH}
         </Typography>
         <Typography
           sx={{
             fontSize: '14px',
             fontWeight: 600,
-            textAlign: 'right'
-          }}>
+            textAlign: 'right',
+          }}
+        >
           {strings.READY_TO_PLANT}
         </Typography>
         <Typography
-          sx={[{
-            fontSize: '14px',
-            fontWeight: 600,
-            textAlign: 'right'
-          }, ...(Array.isArray(withdrawColumnSx) ? withdrawColumnSx : [withdrawColumnSx])]}>
+          sx={[
+            {
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right',
+            },
+            ...(Array.isArray(withdrawColumnSx) ? withdrawColumnSx : [withdrawColumnSx]),
+          ]}
+        >
           {strings.WITHDRAW}
         </Typography>
       </Box>
       {batches.length === 0 ? (
-        <Box sx={{
-          padding: theme.spacing(2)
-        }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-            fontSize: '14px'
-          }}>
+        <Box
+          sx={{
+            padding: theme.spacing(2),
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             -
           </Typography>
         </Box>
@@ -138,20 +155,23 @@ const RequestSpeciesBox = ({
                 gridTemplateColumns: batchGridTemplateColumns,
                 gap: theme.spacing(1),
                 alignItems: 'center',
-                padding: theme.spacing(1, 2)
-              }}>
+                padding: theme.spacing(1, 2),
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '16px',
-                  textAlign: 'left'
-                }}>
+                  textAlign: 'left',
+                }}
+              >
                 {batch.batchNumber}
               </Typography>
               <Typography
                 sx={{
                   fontSize: '16px',
-                  textAlign: 'right'
-                }}>
+                  textAlign: 'right',
+                }}
+              >
                 {format(batch.readyQuantity)}
               </Typography>
               <Box sx={withdrawInputSx}>

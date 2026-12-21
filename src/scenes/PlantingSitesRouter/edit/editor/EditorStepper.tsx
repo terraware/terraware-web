@@ -56,8 +56,9 @@ const EditorStepper = ({
         <Box
           sx={{
             minWidth: '100%',
-            width: 0
-          }}>
+            width: 0,
+          }}
+        >
           {status}
         </Box>
       )
@@ -68,23 +69,26 @@ const EditorStepper = ({
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: '100%'
-      }}>
+        height: '100%',
+      }}
+    >
       {onStartOver && !collapsed && (
         <Box
           sx={{
             display: 'flex',
             justifyContent: 'flex-end',
-            paddingBottom: theme.spacing(1)
-          }}>
+            paddingBottom: theme.spacing(1),
+          }}
+        >
           <Link disabled={busy} id='start-over' onClick={onStartOver}>
             <Box
               component='span'
               sx={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: theme.spacing(0.5)
-              }}>
+                gap: theme.spacing(0.5),
+              }}
+            >
               <Icon name='iconSynced' size='small' style={{ fill: theme.palette.TwClrTxtBrand }} />
               {strings.RESET_BOUNDARY_SETUP}
             </Box>
@@ -96,8 +100,9 @@ const EditorStepper = ({
         sx={{
           flexBasis: 0,
           flexGrow: 1,
-          overflow: 'auto'
-        }}>
+          overflow: 'auto',
+        }}
+      >
         <Stepper
           activeStep={currentStepIndex}
           orientation='vertical'

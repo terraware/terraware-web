@@ -110,25 +110,30 @@ const SeedsWithdrawalDetailsView = (): JSX.Element => {
     <TfMain>
       {isLoading && <BusySpinner withSkrim />}
       <PageHeaderWrapper nextElement={contentRef.current} nextElementInitialMargin={-24}>
-        <Box sx={{
-          marginBottom: theme.spacing(2)
-        }}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(2),
+          }}
+        >
           <BackToLink
             id='back'
             to={APP_PATHS.SEEDS_WITHDRAWALS}
             name={strings.WITHDRAWAL_HISTORY}
             style={{ marginLeft: 0, marginTop: theme.spacing(2) }}
           />
-          <Box sx={{
-            padding: isMobile ? theme.spacing(3, 0, 4, 0) : theme.spacing(3)
-          }}>
+          <Box
+            sx={{
+              padding: isMobile ? theme.spacing(3, 0, 4, 0) : theme.spacing(3),
+            }}
+          >
             <Typography
               color={theme.palette.TwClrTxt}
               sx={{
                 fontSize: '24px',
                 lineHeight: '32px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {anchor?.date ?? ''}
             </Typography>
           </Box>
@@ -149,16 +154,19 @@ const SeedsWithdrawalDetailsView = (): JSX.Element => {
           <Typography
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.DETAILS}
           </Typography>
           {anchor && (
             <>
               <WithdrawalOverview withdrawal={anchor} batches={batches} seedBankNames={seedBankNames} />
-              <Box sx={{
-                marginTop: theme.spacing(3)
-              }}>
+              <Box
+                sx={{
+                  marginTop: theme.spacing(3),
+                }}
+              >
                 <WithdrawalAccessionsTable withdrawals={withdrawals} />
               </Box>
             </>

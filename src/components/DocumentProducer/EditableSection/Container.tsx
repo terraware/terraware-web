@@ -154,8 +154,9 @@ export default function EditableSectionContainer({
             color={section.renderHeading ? theme.palette.TwClrTxt : theme.palette.TwClrTxtSecondary}
             sx={{
               fontWeight: section.renderHeading ? 600 : 400,
-              fontStyle: section.renderHeading ? '' : 'italic'
-            }}>
+              fontStyle: section.renderHeading ? '' : 'italic',
+            }}
+          >
             {section.name}
           </Typography>
         </Box>
@@ -166,8 +167,9 @@ export default function EditableSectionContainer({
               fontSize: '14px',
               fontWeight: 400,
               fontStyle: 'italic',
-              paddingTop: theme.spacing(2)
-            }}>
+              paddingTop: theme.spacing(2),
+            }}
+          >
             {section.description}
           </Typography>
         )}
@@ -205,8 +207,9 @@ export default function EditableSectionContainer({
             spacing={3}
             sx={{
               textAlign: 'left',
-              padding: 0
-            }}>
+              padding: 0,
+            }}
+          >
             <Grid size={12}>
               <TextField
                 label={''}
@@ -268,9 +271,11 @@ export default function EditableSectionContainer({
             onEditVariableValue={onEditVariableValue}
           />
 
-          <Grid sx={{
-            paddingTop: theme.spacing(2)
-          }}>
+          <Grid
+            sx={{
+              paddingTop: theme.spacing(2),
+            }}
+          >
             <Textfield
               type='text'
               label={strings.CITATION}
@@ -318,14 +323,16 @@ export default function EditableSectionContainer({
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             {nameAndDescription}
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Button
                 id='edit'
                 label={strings.EDIT}

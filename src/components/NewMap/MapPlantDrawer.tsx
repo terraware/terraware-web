@@ -125,8 +125,9 @@ const MapPlantDrawer = ({ monitoringPlotId, observationId, plant }: MapPlantDraw
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <MapDrawerTable rows={rows} />
     </Box>
   );

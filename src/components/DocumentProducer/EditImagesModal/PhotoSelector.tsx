@@ -125,8 +125,9 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
           <Typography
             sx={{
               fontSize: 20,
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {title}
           </Typography>
         )}
@@ -136,8 +137,9 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
               fontSize: 14,
               fontWeight: 400,
               marginTop: theme.spacing(1),
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {Array.isArray(description) ? description.map((txt, i) => <div key={i}>{txt}</div>) : description}
           </Typography>
         )}
@@ -160,20 +162,23 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
               display: 'flex',
               flexDirection: 'row',
               flexWrap: 'wrap',
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {filesData.map((fileData, index) => (
               <Box
                 key={`photo-${index}`}
                 sx={{
                   display: 'flex',
-                  width: '100%'
-                }}>
+                  width: '100%',
+                }}
+              >
                 <Box
                   sx={{
                     marginRight: isMobile ? theme.spacing(2) : theme.spacing(3),
-                    marginTop: theme.spacing(1)
-                  }}>
+                    marginTop: theme.spacing(1),
+                  }}
+                >
                   <PhotoPreview
                     imgUrl={fileData.url}
                     includeTrashIcon={true}
@@ -184,9 +189,11 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
                 </Box>
 
                 {(includeCaption || includeCitation) && (
-                  <Box sx={{
-                    width: '100%'
-                  }}>
+                  <Box
+                    sx={{
+                      width: '100%',
+                    }}
+                  >
                     {includeCaption && (
                       <Grid>
                         <Textfield
@@ -199,9 +206,11 @@ export default function PhotoChooser(props: PhotoChooserProps): JSX.Element {
                       </Grid>
                     )}
                     {includeCitation && (
-                      <Grid sx={{
-                        paddingTop: theme.spacing(2)
-                      }}>
+                      <Grid
+                        sx={{
+                          paddingTop: theme.spacing(2),
+                        }}
+                      >
                         <Textfield
                           type='text'
                           label={strings.CITATION}

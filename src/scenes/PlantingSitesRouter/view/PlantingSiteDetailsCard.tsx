@@ -82,8 +82,9 @@ export default function PlantingSiteDetailsCard({ plantingSite }: PlantingSiteDe
     <Box
       sx={{
         display: 'flex',
-        gap: theme.spacing(1.5)
-      }}>
+        gap: theme.spacing(1.5),
+      }}
+    >
       <Button
         disabled={isSaving}
         id='cancel-edit-site-details'
@@ -121,9 +122,11 @@ export default function PlantingSiteDetailsCard({ plantingSite }: PlantingSiteDe
       rightComponent={isAdmin(selectedOrganization) ? actions : undefined}
       title={strings.DETAILS}
     >
-      <Box sx={{
-        marginTop: theme.spacing(2)
-      }}>
+      <Box
+        sx={{
+          marginTop: theme.spacing(2),
+        }}
+      >
         {isEditing ? (
           <DetailsInputForm
             onChange={onChange}
@@ -140,8 +143,9 @@ export default function PlantingSiteDetailsCard({ plantingSite }: PlantingSiteDe
                 display: 'grid',
                 gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))',
                 columnGap: theme.spacing(4),
-                rowGap: theme.spacing(3)
-              }}>
+                rowGap: theme.spacing(3),
+              }}
+            >
               <DetailField label={strings.NAME} value={plantingSite.name} />
               <DetailField label={strings.DESCRIPTION} value={plantingSite.description} />
               <DetailField
@@ -151,9 +155,11 @@ export default function PlantingSiteDetailsCard({ plantingSite }: PlantingSiteDe
               />
               <DetailField label={strings.PROJECT} value={selectedProject?.name} />
             </Box>
-            <Box sx={{
-              marginTop: theme.spacing(3)
-            }}>
+            <Box
+              sx={{
+                marginTop: theme.spacing(3),
+              }}
+            >
               <Link fontSize='16px' to={`${APP_PATHS.PLANTING_SEASONS}?plantingSiteId=${plantingSite.id}`}>
                 {strings.MANAGE_PLANTING_SEASONS}
               </Link>

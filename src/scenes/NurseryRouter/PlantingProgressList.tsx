@@ -419,15 +419,17 @@ export default function PlantingProgressList(): JSX.Element {
                 gap: 1,
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                width: '100%'
-              }}>
+                width: '100%',
+              }}
+            >
               {selectedAlert}
               <Box
                 sx={{
                   display: 'flex',
                   gap: 1,
-                  alignItems: 'center'
-                }}>
+                  alignItems: 'center',
+                }}
+              >
                 <Button
                   type='passive'
                   onClick={() => void setPlantingCompleted(false)}

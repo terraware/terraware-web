@@ -51,25 +51,29 @@ const ReportPrintContent = ({
   const exportedIndicators = getExportProgressIndicators(indicators, selection);
 
   return (
-    <Box sx={{
-      padding: theme.spacing(0, 3, 3)
-    }}>
+    <Box
+      sx={{
+        padding: theme.spacing(0, 3, 3),
+      }}
+    >
       <Box
         sx={{
           alignItems: 'flex-start',
           display: 'flex',
           justifyContent: 'space-between',
           marginBottom: theme.spacing(3),
-          paddingTop: theme.spacing(3)
-        }}>
+          paddingTop: theme.spacing(3),
+        }}
+      >
         <Box>
           {projectName && (
             <Typography
               sx={{
                 fontSize: '24px',
                 fontWeight: 600,
-                lineHeight: '32px'
-              }}>
+                lineHeight: '32px',
+              }}
+            >
               {projectName}
             </Typography>
           )}
@@ -78,8 +82,9 @@ const ReportPrintContent = ({
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '20px',
-              lineHeight: '28px'
-            }}>
+              lineHeight: '28px',
+            }}
+          >
             {getReportName(report)}
           </Typography>
         </Box>

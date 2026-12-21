@@ -26,8 +26,9 @@ const PlantingPlanPlantsChip = ({ plants }: PlantingPlanPlantsChipProps): JSX.El
         sx={{
           fontSize: '14px',
           fontWeight: 500,
-          whiteSpace: 'nowrap'
-        }}>
+          whiteSpace: 'nowrap',
+        }}
+      >
         {strings.formatString(strings.X_PLANTS, numberFormatter.format(plants)).toString()}
       </Typography>
     </Box>

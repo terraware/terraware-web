@@ -156,8 +156,9 @@ export default function DetailPanel(): JSX.Element {
                 <Box
                   sx={{
                     marginTop: 2,
-                    display: 'flex'
-                  }}>
+                    display: 'flex',
+                  }}
+                >
                   <Typography>
                     <Icon
                       name='iconFile'
@@ -172,9 +173,11 @@ export default function DetailPanel(): JSX.Element {
               )}
 
               {accession.collectionSiteCoordinates && accession.collectionSiteCoordinates.length > 0 ? (
-                <Box sx={{
-                  marginTop: 2
-                }}>
+                <Box
+                  sx={{
+                    marginTop: 2,
+                  }}
+                >
                   {accession.collectionSiteCoordinates?.map((coordinate, index) => (
                     <Box key={`coordinates${index}`}>
                       {coordinate.longitude}, {coordinate.latitude}
@@ -211,8 +214,9 @@ export default function DetailPanel(): JSX.Element {
                 <Box
                   sx={{
                     marginTop: 2,
-                    display: 'flex'
-                  }}>
+                    display: 'flex',
+                  }}
+                >
                   <Typography>
                     <Icon
                       name='iconFile'
@@ -233,9 +237,13 @@ export default function DetailPanel(): JSX.Element {
             </Grid>
             <Grid
               size={gridRightSide}
-              sx={[{
-                display: 'flex'
-              }, ...(Array.isArray(valueStyle) ? valueStyle : [valueStyle])]}>
+              sx={[
+                {
+                  display: 'flex',
+                },
+                ...(Array.isArray(valueStyle) ? valueStyle : [valueStyle]),
+              ]}
+            >
               <PhotosList photoUrls={photoUrls} />
             </Grid>
           </Grid>
@@ -244,9 +252,11 @@ export default function DetailPanel(): JSX.Element {
         <Grid />
         <Grid sx={{ display: 'flex', justifyContent: 'end', alignItems: 'center' }} size={3}>
           {userCanEdit ? (
-            <Box sx={{
-              height: '32px'
-            }}>
+            <Box
+              sx={{
+                height: '32px',
+              }}
+            >
               <Button
                 onClick={() => setOpenEditAccessionModal(true)}
                 icon='iconEdit'

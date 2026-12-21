@@ -42,8 +42,9 @@ const UndoRedoBoundaryControl = ({ onRedo, onUndo }: UndoRedoBoundaryControlProp
         sx={{
           width: '1px',
           height: '20px',
-          border: `1px solid ${theme.palette.TwClrBgTertiary}`
-        }} />
+          border: `1px solid ${theme.palette.TwClrBgTertiary}`,
+        }}
+      />
       <Button icon='iconRedo' onClick={() => onRedo?.()} disabled={!onRedo} style={buttonStyles} />
     </Box>
   );

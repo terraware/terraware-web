@@ -53,19 +53,30 @@ const ReportMessages = ({ isConsoleView, reportId }: ReportMessagesProps): JSX.E
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 1
-        }}>
-        <Typography sx={{
-          fontSize: '14px'
-        }}>{strings.UNPUBLISHED_CHANGES_WARNING}</Typography>
+          gap: 1,
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
+          {strings.UNPUBLISHED_CHANGES_WARNING}
+        </Typography>
 
-        <Typography sx={{
-          fontSize: '14px'
-        }}>{strings.UNPUBLISHED_CHANGES_WARNING_RESOLUTION}</Typography>
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
+          {strings.UNPUBLISHED_CHANGES_WARNING_RESOLUTION}
+        </Typography>
 
-        <Typography sx={{
-          fontSize: '14px'
-        }}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {strings.UNPUBLISHED_CHANGES_WARNING_SECTION} {propertyList}
         </Typography>
       </Box>
@@ -103,9 +114,11 @@ const ReportMessages = ({ isConsoleView, reportId }: ReportMessagesProps): JSX.E
       />
 
       {unpublishedChanges && (
-        <Box sx={{
-          marginBottom: theme.spacing(2)
-        }}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(2),
+          }}
+        >
           <Message body={unpublishedChanges} priority='warning' title={strings.UNPUBLISHED_CHANGES} type='page' />
         </Box>
       )}

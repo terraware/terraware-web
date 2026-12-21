@@ -135,8 +135,9 @@ const AccessionEventLog = ({ accessionId }: AccessionEventLogProps): JSX.Element
         sx={{
           display: 'flex',
           justifyContent: 'center',
-          padding: theme.spacing(5)
-        }}>
+          padding: theme.spacing(5),
+        }}
+      >
         <CircularProgress />
       </Box>
     );
@@ -146,14 +147,16 @@ const AccessionEventLog = ({ accessionId }: AccessionEventLogProps): JSX.Element
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Typography
         sx={{
           fontSize: '16px',
           fontWeight: 600,
-          marginBottom: theme.spacing(3.5)
-        }}>
+          marginBottom: theme.spacing(3.5),
+        }}
+      >
         {strings.HISTORY}
       </Typography>
 

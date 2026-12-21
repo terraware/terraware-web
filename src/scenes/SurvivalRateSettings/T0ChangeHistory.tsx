@@ -91,9 +91,13 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
 
   const renderOldValue = useCallback(
     (value?: string): JSX.Element => (
-      <Typography component='span' color={theme.palette.TwClrTxtWarning} sx={{
-        fontWeight: 600
-      }}>
+      <Typography
+        component='span'
+        color={theme.palette.TwClrTxtWarning}
+        sx={{
+          fontWeight: 600,
+        }}
+      >
         {value || strings.NONE}
       </Typography>
     ),
@@ -102,9 +106,13 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
 
   const renderNewValue = useCallback(
     (value?: string): JSX.Element => (
-      <Typography component='span' color={theme.palette.TwClrTxtSuccess} sx={{
-        fontWeight: 600
-      }}>
+      <Typography
+        component='span'
+        color={theme.palette.TwClrTxtSuccess}
+        sx={{
+          fontWeight: 600,
+        }}
+      >
         {value || strings.NONE}
       </Typography>
     ),
@@ -162,9 +170,12 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
 
       return strings.formatString(
         strings.VALUE_CHANGED_FROM_TO,
-        <Typography component='span' sx={{
-          textTransform: 'capitalize'
-        }}>
+        <Typography
+          component='span'
+          sx={{
+            textTransform: 'capitalize',
+          }}
+        >
           {change.fieldName}
         </Typography>,
         renderOldValue(change.from),
@@ -181,21 +192,25 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
   }
 
   return (
-    <Box sx={{
-      paddingTop: theme.spacing(3)
-    }}>
+    <Box
+      sx={{
+        paddingTop: theme.spacing(3),
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         <Typography
           color={theme.palette.TwClrBaseBlack}
           sx={{
             fontSize: '14px',
             fontWeight: 400,
-            marginRight: '16px'
-          }}>
+            marginRight: '16px',
+          }}
+        >
           {strings.formatString(
             strings.LAST_MODIFIED_ON_BY,
             DateTime.fromISO(lastSave.timestamp).toFormat('yyyy-MM-dd'),
@@ -220,14 +235,16 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
                 key={save.key}
                 sx={{
                   borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-                  padding: 2
-                }}>
+                  padding: 2,
+                }}
+              >
                 <Box
                   sx={{
                     display: 'flex',
                     gap: '24px',
-                    alignItems: 'center'
-                  }}>
+                    alignItems: 'center',
+                  }}
+                >
                   <Box sx={{ flexShrink: { xs: 1, sm: 0 } }}>
                     <Typography
                       color={theme.palette.TwClrTxtSecondary}
@@ -236,9 +253,11 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
                       {DateTime.fromISO(save.timestamp).toFormat('yyyy-MM-dd HH:mm')} {strings.BY} {save.userName}
                     </Typography>
                   </Box>
-                  <Box sx={{
-                    flex: 1
-                  }}>
+                  <Box
+                    sx={{
+                      flex: 1,
+                    }}
+                  >
                     <Button
                       priority='ghost'
                       label={summarize(save)}
@@ -249,20 +268,32 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
                   </Box>
                 </Box>
                 {expanded && (
-                  <Box sx={{
-                    paddingTop: 1
-                  }}>
+                  <Box
+                    sx={{
+                      paddingTop: 1,
+                    }}
+                  >
                     {save.groups.map((group) => (
-                      <Box key={group.key} sx={{
-                        paddingTop: 1
-                      }}>
-                        <Typography sx={{
-                          fontWeight: 600
-                        }}>{groupLabel(group)}</Typography>
+                      <Box
+                        key={group.key}
+                        sx={{
+                          paddingTop: 1,
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontWeight: 600,
+                          }}
+                        >
+                          {groupLabel(group)}
+                        </Typography>
                         {group.changes.map((change, index) => (
-                          <Typography key={index} sx={{
-                            paddingLeft: 2
-                          }}>
+                          <Typography
+                            key={index}
+                            sx={{
+                              paddingLeft: 2,
+                            }}
+                          >
                             {renderChange(change)}
                           </Typography>
                         ))}

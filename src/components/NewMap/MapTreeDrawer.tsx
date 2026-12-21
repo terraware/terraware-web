@@ -108,8 +108,9 @@ const MapTreeDrawer = ({ observationId, tree }: MapTreeDrawerProps): JSX.Element
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <MapDrawerTable rows={rows} />
     </Box>
   );

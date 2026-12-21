@@ -142,9 +142,12 @@ export default function AddToProjectModal(props: AddToProjectModalProps): JSX.El
           <Button id='save' onClick={() => void save()} label={strings.ADD} key='button-2' />,
         ]}
       >
-        <Grid container sx={{
-          textAlign: 'left'
-        }}>
+        <Grid
+          container
+          sx={{
+            textAlign: 'left',
+          }}
+        >
           {projectsSpeciesAdded.map((ps, index) => {
             return (
               <Box
@@ -169,9 +172,9 @@ export default function AddToProjectModal(props: AddToProjectModalProps): JSX.El
                     renderOption={(project: Project) => project?.name || ''}
                     displayLabel={(project: Project) => project?.name || ''}
                     toT={(name: string) =>
-                      (({
-                        name
-                      }) as Project)
+                      ({
+                        name,
+                      }) as Project
                     }
                     required
                   />

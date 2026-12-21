@@ -70,9 +70,12 @@ const getScheduledPlantingDateRequestMessage = (
 
 const ContextPrefix = ({ group }: { group: PlantingSeasonNotificationGroupPayload }): JSX.Element => (
   <>
-    <Typography component='span' sx={{
-      fontWeight: 600
-    }}>
+    <Typography
+      component='span'
+      sx={{
+        fontWeight: 600,
+      }}
+    >
       {`${group.plantingSiteName} \u00B7 `}
     </Typography>
     <Link
@@ -131,8 +134,9 @@ const NotificationGroupBody = ({ group, activeLocale, showPageContext }: Notific
       component='span'
       sx={{
         fontSize: '16px',
-        lineHeight: '24px'
-      }}>
+        lineHeight: '24px',
+      }}
+    >
       {showPageContext && <ContextPrefix group={group} />}
       {sortedNotifications.map((notification, index) => (
         <React.Fragment key={`${notification.type}-${index}`}>
@@ -189,9 +193,10 @@ const PlantingSeasonNotificationBanners = ({
         display: 'flex',
         flexDirection: 'column',
         gap: theme.spacing(1),
-        marginBottom: marginBottom,
-        marginTop: marginTop
-      }}>
+        marginBottom,
+        marginTop,
+      }}
+    >
       {notificationGroups.map((group) => (
         <Message
           key={`${group.plantingSeasonId}-${group.notificationPage}-${group.lastEventLogId}`}

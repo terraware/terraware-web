@@ -166,8 +166,9 @@ const MapUpdateView = () => {
         spacing={3}
         sx={{
           flexDirection: 'row',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         <Grid size={4}>
           <StepTitleDescription
             description={description}
@@ -197,8 +198,9 @@ const MapUpdateView = () => {
           marginTop: theme.spacing(2),
           display: 'flex',
           justifyContent: 'flex-end',
-          width: '100%'
-        }}>
+          width: '100%',
+        }}
+      >
         <Button label={strings.SAVE_PROJECT_BOUNDARIES} onClick={onSave} size='medium' />
       </Box>
     </Card>

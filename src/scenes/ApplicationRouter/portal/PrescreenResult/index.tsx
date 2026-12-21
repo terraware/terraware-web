@@ -110,47 +110,57 @@ const PrescreenResultView = ({ result, feedback }: ResultViewProp) => {
         <Box
           sx={{
             alignItems: 'center',
-            marginTop: theme.spacing(4)
-          }}>
+            marginTop: theme.spacing(4),
+          }}
+        >
           <img src={isFailure ? '/assets/application-failure-splash.svg' : '/assets/application-success-splash.svg'} />
         </Box>
         <Box
           sx={{
             alignItems: 'center',
-            marginTop: theme.spacing(4)
-          }}>
+            marginTop: theme.spacing(4),
+          }}
+        >
           <Typography
             align={'center'}
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '24px',
               fontWeight: 600,
-              lineHeight: '32px'
-            }}>
+              lineHeight: '32px',
+            }}
+          >
             {isFailure ? strings.APPLICATION_PRESCREEN_FAILURE_TITLE : strings.APPLICATION_PRESCREEN_SUCCESS_TITLE}
           </Typography>
         </Box>
         <Box
           sx={{
             alignItems: 'center',
-            marginTop: theme.spacing(4)
-          }}>
+            marginTop: theme.spacing(4),
+          }}
+        >
           <Typography
             align={'center'}
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '16px',
               fontWeight: 400,
-              lineHeight: '24px'
-            }}>
+              lineHeight: '24px',
+            }}
+          >
             {isFailure
               ? strings.APPLICATION_PRESCREEN_FAILURE_SUBTITLE
               : strings.APPLICATION_PRESCREEN_SUCCESS_SUBTITLE}
           </Typography>
         </Box>
-        {isFailure && feedback && <Box dangerouslySetInnerHTML={{ __html: feedback }} sx={{
-          justifyContent: 'center'
-        }} />}
+        {isFailure && feedback && (
+          <Box
+            dangerouslySetInnerHTML={{ __html: feedback }}
+            sx={{
+              justifyContent: 'center',
+            }}
+          />
+        )}
 
         <Button
           label={isFailure ? strings.RESTART_PRESCREEN : strings.CONTINUE_TO_APPLICATION}

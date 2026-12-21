@@ -94,8 +94,9 @@ export default function PhotoSelectorWithPreview({
           <Typography
             sx={{
               fontSize: 20,
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {title}
           </Typography>
         )}
@@ -105,8 +106,9 @@ export default function PhotoSelectorWithPreview({
               fontSize: 14,
               fontWeight: 400,
               marginTop: theme.spacing(1),
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {Array.isArray(description) ? description.map((txt, i) => <div key={i}>{txt}</div>) : description}
           </Typography>
         )}
@@ -125,9 +127,11 @@ export default function PhotoSelectorWithPreview({
         )}
 
         <PlacementWrapper placedObject={preview} objectPlacement={previewPlacement || 'top-start'}>
-          <Box sx={{
-            width: '100%'
-          }}>
+          <Box
+            sx={{
+              width: '100%',
+            }}
+          >
             <PhotoDragDrop
               {...dragDropProps}
               multipleSelection={false}

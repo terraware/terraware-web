@@ -104,8 +104,9 @@ const FunderInviteView = () => {
                 sx={{
                   fontSize: '20px',
                   fontWeight: 600,
-                  lineHeight: '20px'
-                }}>
+                  lineHeight: '20px',
+                }}
+              >
                 {fundingEntity?.name}
               </Typography>
             </Grid>

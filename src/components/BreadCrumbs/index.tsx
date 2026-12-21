@@ -39,15 +39,17 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
       sx={{
         display: 'inline-flex',
         alignItems: 'center',
-        flexWrap: 'wrap'
-      }}>
+        flexWrap: 'wrap',
+      }}
+    >
       {breadCrumbs.map((crumb: Crumb, index: number) => (
         <Box
           key={index}
           sx={{
             display: 'inline-flex',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           {disabled ? (
             <Typography
               color={theme.palette.TwClrTxtBrand}
@@ -57,8 +59,9 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
                 display: 'flex',
                 fontSize: '14px',
                 fontWeight: 500,
-                lineHeight: '21px'
-              }}>
+                lineHeight: '21px',
+              }}
+            >
               {index === 0 && (
                 <Icon
                   name='caretLeft'
@@ -87,8 +90,9 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
               sx={{
                 fontSize: '16px',
                 fontWeight: 500,
-                lineHeight: '24px'
-              }}>
+                lineHeight: '24px',
+              }}
+            >
               &nbsp;/&nbsp;
             </Typography>
           )}

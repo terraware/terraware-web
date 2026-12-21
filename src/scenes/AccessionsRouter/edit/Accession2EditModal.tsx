@@ -198,9 +198,14 @@ function Accession2EditModalForm({ accession, open, onClose }: Accession2EditMod
       )}
 
       {!loading && (
-        <Grid container spacing={2} size={12} sx={{
-          textAlign: 'left'
-        }}>
+        <Grid
+          container
+          spacing={2}
+          size={12}
+          sx={{
+            textAlign: 'left',
+          }}
+        >
           <Grid size={12}>
             <Textfield
               id='accessionNumber'
@@ -267,20 +272,27 @@ function Accession2EditModalForm({ accession, open, onClose }: Accession2EditMod
           </Grid>
           <Accession2PlantSiteDetails record={record} onChange={onChange} opened={true} />
 
-          <Grid size={12} sx={{
-            padding: theme.spacing(2, 0, 0, 2)
-          }}>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '14px'
-            }}>
+          <Grid
+            size={12}
+            sx={{
+              padding: theme.spacing(2, 0, 0, 2),
+            }}
+          >
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {strings.PHOTOS}
             </Typography>
             <Box
               sx={{
                 display: 'flex',
                 flexDirection: 'row',
-                flexWrap: 'wrap'
-              }}>
+                flexWrap: 'wrap',
+              }}
+            >
               {photoFilenames?.map((photoFilename, index) => (
                 <Box
                   key={index}
@@ -292,8 +304,9 @@ function Accession2EditModalForm({ accession, open, onClose }: Accession2EditMod
                     marginTop: 1,
                     position: 'relative',
                     width: 122,
-                    cursor: 'pointer'
-                  }}>
+                    cursor: 'pointer',
+                  }}
+                >
                   <Button
                     icon='iconTrashCan'
                     onClick={() => removePhoto(photoFilename, index)}

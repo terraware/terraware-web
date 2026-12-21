@@ -55,8 +55,9 @@ const PlantingPlanDensityTable = ({
       sx={{
         fontSize: '16px',
         fontWeight: options?.bold ? 600 : 500,
-        textAlign: options?.align ?? 'left'
-      }}>
+        textAlign: options?.align ?? 'left',
+      }}
+    >
       {value}
     </Typography>
   );
@@ -79,16 +80,18 @@ const PlantingPlanDensityTable = ({
           display: 'flex',
           alignItems: 'center',
           gap: theme.spacing(1),
-          marginBottom: theme.spacing(1)
-        }}>
+          marginBottom: theme.spacing(1),
+        }}
+      >
         <Icon name='iconMyLocation' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
         <Typography
           color={theme.palette.TwClrBaseBlack}
           sx={{
             fontSize: '16px',
             fontWeight: 600,
-            flex: 1
-          }}>
+            flex: 1,
+          }}
+        >
           {title}
         </Typography>
         <PlantingPlanPlantsChip plants={totalPlants} />
@@ -102,8 +105,9 @@ const PlantingPlanDensityTable = ({
               gridTemplateColumns: GRID_COLUMNS,
               gap: theme.spacing(2),
               padding: theme.spacing(1, 2),
-              borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-            }}>
+              borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+            }}
+          >
             {cellText(strings.STRATA, { secondary: true })}
             {cellText(strings.DENSITY, { secondary: true, align: 'right' })}
             {cellText(strings.PLANTS, { secondary: true, align: 'right' })}
@@ -129,15 +133,17 @@ const PlantingPlanDensityTable = ({
               gap: theme.spacing(2),
               alignItems: 'center',
               backgroundColor: theme.palette.TwClrBgSecondary,
-              padding: theme.spacing(1.5, 2)
-            }}>
+              padding: theme.spacing(1.5, 2),
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
                 alignItems: 'baseline',
                 gap: theme.spacing(1),
-                minWidth: 0
-              }}>
+                minWidth: 0,
+              }}
+            >
               {cellText(strings.SITE, { secondary: true })}
               {plantingSite.areaHa !== undefined && cellText(areaLabel(plantingSite.areaHa), { secondary: true })}
             </Box>
@@ -182,15 +188,17 @@ const StratumRow = ({
           gridTemplateColumns: GRID_COLUMNS,
           gap: theme.spacing(2),
           alignItems: 'center',
-          padding: theme.spacing(2, 2, 2, 0.5)
-        }}>
+          padding: theme.spacing(2, 2, 2, 0.5),
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
             gap: '5px',
-            minWidth: 0
-          }}>
+            minWidth: 0,
+          }}
+        >
           <IconButton onClick={() => setExpanded((current) => !current)} size='small'>
             <Icon name={expanded ? 'caretUp' : 'caretDown'} />
           </IconButton>
@@ -199,8 +207,9 @@ const StratumRow = ({
             sx={{
               fontSize: '16px',
               fontWeight: 500,
-              paddingLeft: theme.spacing(2)
-            }}>
+              paddingLeft: theme.spacing(2),
+            }}
+          >
             {stratum.name}
           </Typography>
           <Typography
@@ -209,8 +218,9 @@ const StratumRow = ({
               fontSize: '14px',
               fontWeight: 400,
               marginLeft: theme.spacing(1),
-              paddingRight: '11px'
-            }}>
+              paddingRight: '11px',
+            }}
+          >
             {areaLabel(stratum.areaHa)}
           </Typography>
         </Box>
@@ -225,8 +235,9 @@ const StratumRow = ({
           sx={{
             fontSize: '16px',
             fontWeight: 600,
-            textAlign: 'right'
-          }}>
+            textAlign: 'right',
+          }}
+        >
           {plantsLabel(stratumPlants(stratum, densityType))}
         </Typography>
       </Box>
@@ -241,23 +252,31 @@ const StratumRow = ({
               gap: theme.spacing(2),
               alignItems: 'center',
               backgroundColor: theme.palette.TwClrBgSecondary,
-              padding: theme.spacing(2)
-            }}>
+              padding: theme.spacing(2),
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
                 alignItems: 'baseline',
                 gap: theme.spacing(1),
-                minWidth: 0
-              }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{
-                fontSize: '16px'
-              }}>
+                minWidth: 0,
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '16px',
+                }}
+              >
                 {substratum.name}
               </Typography>
-              <Typography color={theme.palette.TwClrTxt} sx={{
-                fontSize: '14px'
-              }}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '14px',
+                }}
+              >
                 {areaLabel(substratum.areaHa)}
               </Typography>
             </Box>
@@ -265,8 +284,9 @@ const StratumRow = ({
               color={theme.palette.TwClrTxtSecondary}
               sx={{
                 fontSize: '16px',
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {perHaLabel(density)}
             </Typography>
             <Typography
@@ -274,8 +294,9 @@ const StratumRow = ({
               sx={{
                 fontSize: '16px',
                 fontWeight: 600,
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {plantsLabel(plantsForArea(substratum.areaHa, density))}
             </Typography>
           </Box>
@@ -348,8 +369,9 @@ const StratumDensityEditor = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-end',
-        gap: theme.spacing(0.5)
-      }}>
+        gap: theme.spacing(0.5),
+      }}
+    >
       {editing ? (
         <TextField
           id={`density-${densityType}-${stratum.id}`}
@@ -376,9 +398,12 @@ const StratumDensityEditor = ({
         />
       ) : (
         <>
-          <Typography color={theme.palette.TwClrBaseBlack} sx={{
-            fontSize: '16px'
-          }}>
+          <Typography
+            color={theme.palette.TwClrBaseBlack}
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {density === undefined ? PLACEHOLDER : numberFormatter.format(density)}
           </Typography>
           {canEdit && (
@@ -395,9 +420,12 @@ const StratumDensityEditor = ({
           )}
         </>
       )}
-      <Typography color={theme.palette.TwClrTxt} sx={{
-        fontSize: '14px'
-      }}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '14px',
+        }}
+      >
         {strings.formatString(strings.X_PER_HA, '').toString().trim()}
       </Typography>
     </Box>

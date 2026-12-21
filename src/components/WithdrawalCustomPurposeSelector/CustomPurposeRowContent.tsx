@@ -63,8 +63,9 @@ const CustomPurposeRowContent = ({
           display: 'flex',
           alignItems: 'center',
           gap: theme.spacing(1),
-          width: '100%'
-        }}>
+          width: '100%',
+        }}
+      >
         <Textfield
           autoFocus
           id={`${idPrefix}-rename-${customPurpose.id}`}
@@ -96,15 +97,17 @@ const CustomPurposeRowContent = ({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: theme.spacing(1),
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <span>{customPurpose.name}</span>
       {canManage && (
         <Box
           sx={{
             display: 'flex',
-            gap: theme.spacing(0.5)
-          }}>
+            gap: theme.spacing(0.5),
+          }}
+        >
           <Tooltip title={strings.RENAME}>
             <IconButton
               aria-label={strings.formatString(strings.RENAME_X, customPurpose.name) as string}

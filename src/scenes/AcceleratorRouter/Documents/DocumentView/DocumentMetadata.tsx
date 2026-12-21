@@ -38,16 +38,18 @@ const DocumentMetadata = ({ document, documentTemplate }: DocumentMetadataProps)
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        marginTop: 3
-      }}>
+        marginTop: 3,
+      }}
+    >
       <Typography
         color={theme.palette.TwClrTxt}
         sx={{
           fontWeight: 400,
           fontSize: '14px',
           lineHeight: '20px',
-          margin: theme.spacing(1, 0)
-        }}>
+          margin: theme.spacing(1, 0),
+        }}
+      >
         {project?.dealName}
       </Typography>
       <Typography
@@ -56,8 +58,9 @@ const DocumentMetadata = ({ document, documentTemplate }: DocumentMetadataProps)
           fontWeight: 600,
           fontSize: '24px',
           lineHeight: '32px',
-          margin: theme.spacing(1, 0)
-        }}>
+          margin: theme.spacing(1, 0),
+        }}
+      >
         {name} - {documentTemplate.name}
       </Typography>
       <Typography
@@ -67,8 +70,9 @@ const DocumentMetadata = ({ document, documentTemplate }: DocumentMetadataProps)
           fontWeight: 400,
           fontSize: '14px',
           lineHeight: '20px',
-          whiteSpace: 'pre-wrap'
-        }}>
+          whiteSpace: 'pre-wrap',
+        }}
+      >
         {strings.TEMPLATE}: {documentTemplate.name}
         <br />
         {strings.LAST_EDITED_BY}: {modifiedByName}, {modifiedTimeDisplay}

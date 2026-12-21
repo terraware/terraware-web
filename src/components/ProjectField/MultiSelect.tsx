@@ -52,9 +52,11 @@ const ProjectFieldMultiSelect = ({
 
   return (
     <GridEntryWrapper height={height} md={md}>
-      <Box sx={{
-        paddingX: theme.spacing(2)
-      }}>
+      <Box
+        sx={{
+          paddingX: theme.spacing(2),
+        }}
+      >
         <MultiSelect<string, string>
           id={id}
           label={label}

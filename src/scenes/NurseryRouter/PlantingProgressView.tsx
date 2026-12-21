@@ -15,8 +15,9 @@ export default function PlantingProgressView(): JSX.Element {
           display: 'flex',
           flexDirection: 'column',
           flexGrow: 1,
-          maxWidth: '100%'
-        }}>
+          maxWidth: '100%',
+        }}
+      >
         <PlantingProgressTabContent />
       </Box>
     </Page>

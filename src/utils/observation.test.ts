@@ -8,19 +8,16 @@ import { getBiomassStratumPlotsObserved } from './observation';
 const plot = (
   status: ObservationMonitoringPlotResultsPayload['status'],
   completedTime?: string
-): ObservationMonitoringPlotResultsPayload => (({
-  status,
-  completedTime
-}) as ObservationMonitoringPlotResultsPayload);
+): ObservationMonitoringPlotResultsPayload => ({ status, completedTime }) as ObservationMonitoringPlotResultsPayload;
 
 const stratum = (
   plotsBySubstratum: ObservationMonitoringPlotResultsPayload[][],
   numPlotsObserved?: number
 ): ObservationStratumResultsPayload =>
-  (({
+  ({
     biomassStats: { numPlotsObserved },
-    substrata: plotsBySubstratum.map((monitoringPlots) => ({ monitoringPlots }))
-  }) as ObservationStratumResultsPayload);
+    substrata: plotsBySubstratum.map((monitoringPlots) => ({ monitoringPlots })),
+  }) as ObservationStratumResultsPayload;
 
 describe('getBiomassStratumPlotsObserved', () => {
   it('counts completed plots across substrata instead of using stale aggregate statistics', () => {

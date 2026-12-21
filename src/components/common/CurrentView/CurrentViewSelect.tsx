@@ -207,19 +207,22 @@ const CurrentViewSelect = ({
       sx={{
         display: 'flex',
         alignItems: 'center',
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <Box
         sx={{
           flexGrow: 1,
-          minWidth: 0
-        }}>
+          minWidth: 0,
+        }}
+      >
         <Box
           sx={{
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap'
-          }}>
+            whiteSpace: 'nowrap',
+          }}
+        >
           {label}
         </Box>
         {description && (
@@ -229,8 +232,9 @@ const CurrentViewSelect = ({
               fontSize: '12px',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap'
-            }}>
+              whiteSpace: 'nowrap',
+            }}
+          >
             {description}
           </Box>
         )}
@@ -288,8 +292,9 @@ const CurrentViewSelect = ({
         alignItems: 'center',
         display: 'flex',
         padding: theme.spacing(0.5, 2),
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <TextField
         autoFocus
         error={!!renameError}
@@ -332,23 +337,26 @@ const CurrentViewSelect = ({
         <Box
           sx={{
             display: 'flex',
-            minWidth: 0
-          }}>
+            minWidth: 0,
+          }}
+        >
           <Box
             component='span'
             sx={{
               overflow: 'hidden',
               textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap'
-            }}>
+              whiteSpace: 'nowrap',
+            }}
+          >
             {label}
           </Box>
           <Box
             component='i'
             sx={{
               flexShrink: 0,
-              marginLeft: theme.spacing(0.5)
-            }}>
+              marginLeft: theme.spacing(0.5),
+            }}
+          >
             ({strings.MODIFIED})
           </Box>
         </Box>

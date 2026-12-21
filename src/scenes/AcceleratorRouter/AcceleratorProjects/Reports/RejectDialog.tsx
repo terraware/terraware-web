@@ -58,13 +58,16 @@ export default function RejectDialog({ onClose, onSubmit, initialFeedback }: Rej
           fontSize: '16px',
           fontWeight: 400,
           lineHeight: '24px',
-          marginBottom: theme.spacing(2)
-        }}>
+          marginBottom: theme.spacing(2),
+        }}
+      >
         {strings.REQUEST_UPDATE_REASON}
       </Typography>
-      <Box sx={{
-        textAlign: 'left'
-      }}>
+      <Box
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Textfield
           autoFocus
           errorText={validate && !feedback.trim() ? strings.REQUIRED_FIELD : ''}

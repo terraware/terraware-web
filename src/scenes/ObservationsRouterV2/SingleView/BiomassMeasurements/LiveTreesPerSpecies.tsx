@@ -51,8 +51,9 @@ export default function LiveTreesPerSpecies({ treeSpecies }: LiveTreesPerSpecies
     <Box
       sx={{
         position: 'relative',
-        height: '100%'
-      }}>
+        height: '100%',
+      }}
+    >
       {!hasData && <ChartMessage message={strings.DATA_IS_NOT_YET_AVAILABLE} />}
       <BarChart chartId='liveTreeSpecies' chartData={chartData} barWidth={0} minHeight='300px' />
     </Box>

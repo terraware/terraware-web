@@ -85,12 +85,15 @@ const MultiProjectsEdit = (props: ProjectsEditProps): JSX.Element => {
             size={1}
             sx={{
               display: 'flex',
-              flexDirection: 'column-reverse'
-            }}>
+              flexDirection: 'column-reverse',
+            }}
+          >
             <Link onClick={() => onDeleteProject(index)}>
-              <Box sx={{
-                paddingTop: '8px'
-              }}>
+              <Box
+                sx={{
+                  paddingTop: '8px',
+                }}
+              >
                 <Icon name='iconSubtract' size='medium' />
               </Box>
             </Link>

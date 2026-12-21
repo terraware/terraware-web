@@ -23,15 +23,17 @@ const ModuleEntry = ({ module, projectId }: ModuleEntryProps) => {
       sx={{
         borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`,
         paddingY: theme.spacing(3),
-        '&:last-child': { border: 'none' }
-      }}>
+        '&:last-child': { border: 'none' },
+      }}
+    >
       <Grid
         container
         sx={{
           display: 'flex',
           justifyContent: 'space-between',
-          marginBottom: theme.spacing(1)
-        }}>
+          marginBottom: theme.spacing(1),
+        }}
+      >
         <Grid size={isDesktop ? undefined : 12}>
           <Typography
             component={'span'}
@@ -40,8 +42,9 @@ const ModuleEntry = ({ module, projectId }: ModuleEntryProps) => {
               fontWeight: 600,
               lineHeight: '28px',
               marginRight: theme.spacing(3),
-              whiteSpace: 'nowrap'
-            }}>
+              whiteSpace: 'nowrap',
+            }}
+          >
             {module.title}
           </Typography>
 
@@ -54,8 +57,9 @@ const ModuleEntry = ({ module, projectId }: ModuleEntryProps) => {
                 fontSize: '16px',
                 fontWeight: 400,
                 lineHeight: '24px',
-                whiteSpace: 'nowrap'
-              }}>
+                whiteSpace: 'nowrap',
+              }}
+            >
               {getDateRangeString(module?.startDate, module?.endDate)}
             </Typography>
           )}
@@ -71,15 +75,18 @@ const ModuleEntry = ({ module, projectId }: ModuleEntryProps) => {
         </Grid>
       </Grid>
 
-      <Box sx={{
-        marginBottom: theme.spacing(1)
-      }}>
+      <Box
+        sx={{
+          marginBottom: theme.spacing(1),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '24px',
             fontWeight: 600,
-            lineHeight: '32px'
-          }}>
+            lineHeight: '32px',
+          }}
+        >
           {module.name}
         </Typography>
       </Box>

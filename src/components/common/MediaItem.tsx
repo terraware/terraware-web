@@ -243,8 +243,9 @@ const MediaItem = ({
         <Typography
           sx={{
             fontSize: '14px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.VIDEO_PROCESSING}
         </Typography>
 
@@ -253,8 +254,9 @@ const MediaItem = ({
         <Typography
           sx={{
             fontSize: '12px',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {strings.YOUR_VIDEO_IS_PROCESSING}
         </Typography>
       </Box>
@@ -269,8 +271,9 @@ const MediaItem = ({
           display: 'inline-block',
           position: 'relative',
           width: '100%',
-          '&:hover .info-panel': { opacity: 1 }
-        }}>
+          '&:hover .info-panel': { opacity: 1 },
+        }}
+      >
         <ThumbnailImage
           alt={mediaFile?.caption}
           onClick={onClickExpand}

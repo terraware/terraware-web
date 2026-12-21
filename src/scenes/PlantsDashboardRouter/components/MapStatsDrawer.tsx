@@ -293,20 +293,26 @@ const MapStatsDrawer = ({
         sx={{
           display: 'flex',
           width: '100%',
-          justifyContent: 'center'
-        }}>
+          justifyContent: 'center',
+        }}
+      >
         <CircularProgress />
       </Box>
     );
   }
 
-  return (properties && (<Box
-    sx={{
-      display: 'flex',
-      width: '100%'
-    }}>
-    <MapDrawerTable header={properties.name} rows={rows} />
-  </Box>));
+  return (
+    properties && (
+      <Box
+        sx={{
+          display: 'flex',
+          width: '100%',
+        }}
+      >
+        <MapDrawerTable header={properties.name} rows={rows} />
+      </Box>
+    )
+  );
 };
 
 export default MapStatsDrawer;

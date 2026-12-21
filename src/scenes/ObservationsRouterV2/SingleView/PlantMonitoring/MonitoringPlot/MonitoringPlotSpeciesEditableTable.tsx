@@ -468,8 +468,9 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
             display: 'flex',
             flex: 1,
             gap: 1,
-            justifyContent: 'flex-end'
-          }}>
+            justifyContent: 'flex-end',
+          }}
+        >
           <Button
             id='cancelAddSpecies'
             label={strings.CANCEL}

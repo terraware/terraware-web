@@ -331,8 +331,9 @@ const VariableDetailsInput = ({
                     ? {
                         borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
                       }
-                    : {})
-                }}>
+                    : {}),
+                }}
+              >
                 <Textfield
                   display={display}
                   errorText={validate ? valueError() : ''}
@@ -470,9 +471,11 @@ const VariableDetailsInput = ({
             >
               {strings.SECTIONS_USED}
             </Typography>
-            <Box sx={{
-              marginBottom: theme.spacing(1.5)
-            }}>
+            <Box
+              sx={{
+                marginBottom: theme.spacing(1.5),
+              }}
+            >
               {sectionsUsed?.map((sectionNumber, index) => {
                 const occurrence = sectionOccurrences.get(sectionNumber) ?? 0;
                 sectionOccurrences.set(sectionNumber, occurrence + 1);

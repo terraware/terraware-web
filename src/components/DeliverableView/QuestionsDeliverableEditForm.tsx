@@ -76,8 +76,9 @@ const QuestionBox = ({
         sx={{
           textAlign: 'left',
           marginBottom: '32px',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         <Grid size={12}>
           <Box
             sx={{
@@ -101,8 +102,9 @@ const QuestionBox = ({
                   sx={{
                     fontSize: '14px',
                     fontWeight: '400',
-                    lineHeight: '20px'
-                  }}>
+                    lineHeight: '20px',
+                  }}
+                >
                   {`${strings.ID}#: ${variable.stableId}`}
                 </Typography>
               )}
@@ -128,9 +130,11 @@ const QuestionBox = ({
 
         <Grid size={12}>
           {!!firstVariableValue?.feedback && firstVariableValue?.status === 'Rejected' && (
-            <Box sx={{
-              marginBottom: 2
-            }}>
+            <Box
+              sx={{
+                marginBottom: 2,
+              }}
+            >
               <Message body={firstVariableValue.feedback} priority='critical' type='page' />
             </Box>
           )}
@@ -255,8 +259,9 @@ const QuestionsDeliverableEditForm = (props: QuestionsDeliverableEditViewProps):
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          flexGrow: 1
-        }}>
+          flexGrow: 1,
+        }}
+      >
         <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
           <Metadata {...props} />
           <Box

@@ -74,8 +74,9 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
         fontWeight: 500,
         marginRight: theme.spacing(1),
         minWidth: '80px',
-        textAlign: 'right'
-      }}>
+        textAlign: 'right',
+      }}
+    >
       {text}
     </Typography>
   );
@@ -104,20 +105,28 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
 
   return (
     <Box
-      sx={[{
-        display: 'flex',
-        flexWrap: 'wrap',
-        flexDirection: isMobile ? 'column' : 'row'
-      }, horizontalLayout
-        ? {
-            '& .MuiAutocomplete-root': { width: '100%' },
-          }
-        : {}]}>
+      sx={[
+        {
+          display: 'flex',
+          flexWrap: 'wrap',
+          flexDirection: isMobile ? 'column' : 'row',
+        },
+        horizontalLayout
+          ? {
+              '& .MuiAutocomplete-root': { width: '100%' },
+            }
+          : {},
+      ]}
+    >
       <Box
-        sx={[{
-          flex: 1,
-          margin: theme.spacing(2, isMobile || horizontalLayout ? 0 : 2, 0, 0)
-        }, horizontalLayout ? horizontalStyle : {}]}>
+        sx={[
+          {
+            flex: 1,
+            margin: theme.spacing(2, isMobile || horizontalLayout ? 0 : 2, 0, 0),
+          },
+          horizontalLayout ? horizontalStyle : {},
+        ]}
+      >
         {horizontalLayout && horizontalLabel(strings.STRATUM)}
         <Autocomplete
           id='stratum'
@@ -134,10 +143,14 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
         />
       </Box>
       <Box
-        sx={[{
-          flex: 1,
-          margin: theme.spacing(2, 0, 0)
-        }, horizontalLayout ? horizontalStyle : {}]}>
+        sx={[
+          {
+            flex: 1,
+            margin: theme.spacing(2, 0, 0),
+          },
+          horizontalLayout ? horizontalStyle : {},
+        ]}
+      >
         {horizontalLayout && horizontalLabel(strings.SUBSTRATUM)}
         <Autocomplete
           id='substratum'

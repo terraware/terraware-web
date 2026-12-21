@@ -32,8 +32,9 @@ const LatestObservationLink = ({ plantingSite }: LatestObservationLinkProps): JS
     <Typography
       sx={{
         fontSize: '16px',
-        display: 'inline'
-      }}>
+        display: 'inline',
+      }}
+    >
       {dateLabel}
     </Typography>
   ) : (

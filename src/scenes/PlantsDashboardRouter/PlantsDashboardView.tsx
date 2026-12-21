@@ -161,8 +161,9 @@ export default function PlantsDashboardView({
       <Typography
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {title}
       </Typography>
     </Grid>
@@ -185,8 +186,9 @@ export default function PlantsDashboardView({
                   fontWeight: 600,
                   fontSize: '20px',
                   paddingRight: 1,
-                  paddingLeft: 3
-                }}>
+                  paddingLeft: 3,
+                }}
+              >
                 {strings.SURVIVAL_RATE}
               </Typography>
               {hasObservationResults && (
@@ -223,8 +225,9 @@ export default function PlantsDashboardView({
             sx={{
               fontWeight: 600,
               fontSize: '20px',
-              paddingRight: 1
-            }}>
+              paddingRight: 1,
+            }}
+          >
             {selectedPlantingSiteId === ALL_PLANTING_SITES && showAllSitesOption
               ? strings.PROJECT_AREA_TOTALS
               : strings.PLANTED_TOTALS}
@@ -268,8 +271,9 @@ export default function PlantsDashboardView({
                 sx={{
                   fontWeight: 600,
                   fontSize: '20px',
-                  paddingRight: 1
-                }}>
+                  paddingRight: 1,
+                }}
+              >
                 {strings.PLANT_DENSITY}
               </Typography>
               {hasObservationResults && (
@@ -297,8 +301,9 @@ export default function PlantsDashboardView({
                 sx={{
                   fontWeight: 600,
                   fontSize: '20px',
-                  paddingRight: 1
-                }}>
+                  paddingRight: 1,
+                }}
+              >
                 {strings.STRATUM_TRENDS}
               </Typography>
 
@@ -330,8 +335,9 @@ export default function PlantsDashboardView({
                   fontWeight: 600,
                   fontSize: '20px',
                   paddingRight: 1,
-                  paddingLeft: 3
-                }}>
+                  paddingLeft: 3,
+                }}
+              >
                 {strings.SITE_MAP}
               </Typography>
               {hasObservationResults && (
@@ -355,8 +361,9 @@ export default function PlantsDashboardView({
               <Typography
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {plantingSite?.areaHa !== undefined &&
                   strings.formatString(
                     strings.X_HA_IN_TOTAL_PLANTING_AREA,
@@ -417,8 +424,9 @@ export default function PlantsDashboardView({
         spacing={3}
         sx={{
           alignItems: 'flex-start',
-          height: 'fit-content'
-        }}>
+          height: 'fit-content',
+        }}
+      >
         {survivalRateRecalculationInProgress && (
           <Grid size={12}>
             <SurvivalRateRecalculationMessage inProgress={survivalRateRecalculationInProgress} />

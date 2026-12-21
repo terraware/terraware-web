@@ -50,8 +50,9 @@ const SaveAndNotifyNurseryModal = ({ open, onClose, onConfirm, busy }: SaveAndNo
         spacing={2}
         sx={{
           textAlign: 'left',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         <Grid size={12}>
           <TextField
             id='nurseryNote'

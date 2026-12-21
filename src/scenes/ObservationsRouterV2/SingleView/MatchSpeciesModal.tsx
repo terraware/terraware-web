@@ -55,16 +55,21 @@ export default function MatchSpeciesModal(props: MatchSpeciesModalProps): JSX.El
       <Box>
         <Typography>{strings.MATCH_SPECIES_MODAL_DESCRIPTION} </Typography>
       </Box>
-      <Grid container spacing={1} sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        container
+        spacing={1}
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Grid sx={{ marginTop: theme.spacing(2), paddingRight: 1 }} size={6}>
           <Typography
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '14px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             {strings.UNRECOGNIZED_SPECIES}
           </Typography>
         </Grid>
@@ -73,16 +78,20 @@ export default function MatchSpeciesModal(props: MatchSpeciesModalProps): JSX.El
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '14px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             {strings.SCIENTIFIC_NAME}
           </Typography>
         </Grid>
       </Grid>
 
-      <Grid container sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        container
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         {unrecognizedSpecies.map((speciesName, index) => (
           <MatchSpeciesRow
             key={index}
@@ -130,8 +139,9 @@ function MatchSpeciesRow(props: MatchSpeciesRowProps): JSX.Element {
         sx={{
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           paddingBottom: 2,
-          paddingTop: index === 0 ? 1 : 2
-        }}>
+          paddingTop: index === 0 ? 1 : 2,
+        }}
+      >
         <Typography>{record.otherSpeciesName}</Typography>
       </Grid>
       <Grid
@@ -139,8 +149,9 @@ function MatchSpeciesRow(props: MatchSpeciesRowProps): JSX.Element {
         sx={{
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           paddingBottom: 2,
-          paddingTop: index === 0 ? 1 : 2
-        }}>
+          paddingTop: index === 0 ? 1 : 2,
+        }}
+      >
         <SpeciesSelector record={record} setRecord={setRecord} hideLabel id={`speciesSelector${index}`} />
       </Grid>
     </>

@@ -56,14 +56,16 @@ const QuarterlyHighlightsBox = ({
     <Box
       {...{ [SCROLL_ANCHOR]: 'quarterlyHighlights' }}
       sx={{
-        padding: 2
-      }}>
+        padding: 2,
+      }}
+    >
       <Typography
         sx={{
           fontSize: '20px',
           fontWeight: 600,
-          marginBottom: theme.spacing(2)
-        }}>
+          marginBottom: theme.spacing(2),
+        }}
+      >
         {strings.QUARTERLY_HIGHLIGHTS}
       </Typography>
 
@@ -75,8 +77,9 @@ const QuarterlyHighlightsBox = ({
           display: 'flex',
           flexWrap: 'wrap',
           gap: theme.spacing(2),
-          padding: theme.spacing(2)
-        }}>
+          padding: theme.spacing(2),
+        }}
+      >
         <Box
           sx={{
             background: coverPhotoSrc
@@ -90,9 +93,12 @@ const QuarterlyHighlightsBox = ({
         />
 
         {quarterLabel && (
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-            flexGrow: 1
-          }}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              flexGrow: 1,
+            }}
+          >
             {strings.formatString(strings.QUARTERLY_HIGHLIGHTS_SUMMARY, quarterLabel)}
           </Typography>
         )}

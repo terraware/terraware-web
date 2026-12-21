@@ -54,14 +54,16 @@ export default function UpdateOrUploadBoundaryModal(props: UpdateOrUploadBoundar
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'column'
-        }}>
+          flexDirection: 'column',
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
             flexDirection: isMobile ? 'column' : 'row',
-            gap: 3
-          }}>
+            gap: 3,
+          }}
+        >
           <BoundaryTypeSelector
             imageName='upload-cloud@2x.png'
             description={strings.UPLOAD_SPATIAL_FILES}
@@ -111,8 +113,9 @@ const BoundaryTypeButton = ({ imageName, isSelected, onClick }: BoundaryTypeButt
         cursor: 'pointer',
         backgroundColor: rgb(isSelected ? 100 : 0),
         '&:hover': { backgroundColor: rgb(isSelected ? 100 : 10) },
-        '&:active': { backgroundColor: rgb(isSelected ? 100 : 20) }
-      }}>
+        '&:active': { backgroundColor: rgb(isSelected ? 100 : 20) },
+      }}
+    >
       <Box
         sx={{
           width: '160px',
@@ -123,8 +126,9 @@ const BoundaryTypeButton = ({ imageName, isSelected, onClick }: BoundaryTypeButt
           backgroundPosition: 'center center',
           backgroundRepeat: 'no-repeat',
           backgroundSize: 'contain',
-          '&:active': { border: `1px solid ${theme.palette.TwClrBgSelected}` }
-        }} />
+          '&:active': { border: `1px solid ${theme.palette.TwClrBgSelected}` },
+        }}
+      />
     </Box>
   );
 };
@@ -145,8 +149,9 @@ const BoundaryTypeSelector = (props: BoundaryTypeSelectorProps): JSX.Element => 
       sx={{
         minWidth: isMobile ? 'auto' : '350px',
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <BoundaryTypeButton {...buttonProps} />
       <Typography
         sx={{
@@ -154,8 +159,9 @@ const BoundaryTypeSelector = (props: BoundaryTypeSelectorProps): JSX.Element => 
           lineHeight: '28px',
           fontWeight: 600,
           textAlign: 'center',
-          margin: theme.spacing(2, 0, 3)
-        }}>
+          margin: theme.spacing(2, 0, 3),
+        }}
+      >
         {title}
       </Typography>
       <Typography
@@ -164,8 +170,9 @@ const BoundaryTypeSelector = (props: BoundaryTypeSelectorProps): JSX.Element => 
           lineHeight: '24px',
           fontWeight: 400,
           textAlign: 'center',
-          whiteSpace: 'pre-wrap'
-        }}>
+          whiteSpace: 'pre-wrap',
+        }}
+      >
         {description}
       </Typography>
     </Box>

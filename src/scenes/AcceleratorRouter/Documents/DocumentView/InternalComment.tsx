@@ -53,8 +53,9 @@ function InternalComment<T extends { internalComment?: string; status: string }>
       <Box
         sx={{
           display: 'flex',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         <strong>{strings.INTERNAL_COMMENTS}</strong>
         {!disabled && (
           <Button
@@ -101,8 +102,9 @@ function InternalComment<T extends { internalComment?: string; status: string }>
           spacing={3}
           sx={{
             textAlign: 'left',
-            padding: 0
-          }}>
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               label={strings.INTERNAL_COMMENTS}

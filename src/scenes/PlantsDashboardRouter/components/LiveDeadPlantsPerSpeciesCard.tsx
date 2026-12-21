@@ -97,8 +97,9 @@ export default function LiveDeadPlantsPerSpeciesCard({
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Dropdown
         onChange={(newValue) => setSelectedSpecies(newValue)}
         label=''

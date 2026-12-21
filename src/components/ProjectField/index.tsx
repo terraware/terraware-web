@@ -48,8 +48,9 @@ export const ProjectFieldValue = ({ value, units }: { value: DisplayFieldValue; 
         fontWeight: 600,
         lineHeight: '32px',
         overflow: 'hidden',
-        textOverflow: 'ellipsis'
-      }}>
+        textOverflow: 'ellipsis',
+      }}
+    >
       {hasValue ? value : 'N/A'} {hasValue && units}
     </Typography>
   );

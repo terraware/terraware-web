@@ -78,8 +78,9 @@ const QuadratNotesComponent = ({ quadrat, record, setRecord }: QuadratNotesCompo
           fontSize: '20px',
           fontWeight: 600,
           marginBottom: 2,
-          paddingTop: quadrat !== 'Northwest' ? 2 : 0
-        }}>
+          paddingTop: quadrat !== 'Northwest' ? 2 : 0,
+        }}
+      >
         {title}
       </Typography>
       <TextField

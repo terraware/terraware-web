@@ -22,10 +22,14 @@ const SpeciesInternalFieldsForm = ({ onChange, speciesRecord }: SpeciesInternalF
       <Grid
         size={12}
         {...props}
-        sx={[{
-          paddingBottom: theme.spacing(3),
-          minHeight: '64px'
-        }, ...(Array.isArray(props.sx) ? props.sx : [props.sx])]}>
+        sx={[
+          {
+            paddingBottom: theme.spacing(3),
+            minHeight: '64px',
+          },
+          ...(Array.isArray(props?.sx) ? props.sx : [props?.sx ?? false]),
+        ]}
+      >
         {children}
       </Grid>
     ),
@@ -34,7 +38,9 @@ const SpeciesInternalFieldsForm = ({ onChange, speciesRecord }: SpeciesInternalF
 
   const GridItemInput = useCallback(
     ({ children }: { children: JSX.Element }) => (
-      <GridItemWrapper props={{ paddingRight: theme.spacing(1), size: { xs: 12, md: 4 } }}>{children}</GridItemWrapper>
+      <GridItemWrapper props={{ sx: { paddingRight: theme.spacing(1) }, size: { xs: 12, md: 4 } }}>
+        {children}
+      </GridItemWrapper>
     ),
     [theme, GridItemWrapper]
   );
@@ -54,8 +60,9 @@ const SpeciesInternalFieldsForm = ({ onChange, speciesRecord }: SpeciesInternalF
         size={12}
         sx={{
           padding: theme.spacing(0, 0, 4, 0),
-          borderTop: `1px solid ${theme.palette.TwClrBaseGray100}`
-        }}>
+          borderTop: `1px solid ${theme.palette.TwClrBaseGray100}`,
+        }}
+      >
         <Grid
           container
           sx={{
@@ -66,14 +73,15 @@ const SpeciesInternalFieldsForm = ({ onChange, speciesRecord }: SpeciesInternalF
           }}
           size={12}
         >
-          <GridItemWrapper props={{ minHeight: 0 }}>
+          <GridItemWrapper props={{ sx: { minHeight: 0 } }}>
             <Typography
               sx={{
                 fontSize: '20px',
                 fontWeight: 600,
                 lineHeight: '28px',
-                margin: 0
-              }}>
+                margin: 0,
+              }}
+            >
               {strings.ADDITIONAL_SPECIES_DATA}
             </Typography>
           </GridItemWrapper>

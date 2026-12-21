@@ -133,15 +133,17 @@ const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, analyti
                 display: 'flex',
                 flexWrap: 'wrap',
                 gap: 1,
-                marginBottom: 1
-              }}>
+                marginBottom: 1,
+              }}
+            >
               <Typography
                 component='h4'
                 sx={{
                   fontSize: '16px',
                   fontWeight: 600,
-                  lineHeight: '24px'
-                }}>
+                  lineHeight: '24px',
+                }}
+              >
                 {strings.PLOT_COUNT_RECOMMENDATION}
               </Typography>
               {canEdit && recommendedVariability !== undefined && (
@@ -150,8 +152,9 @@ const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, analyti
                     alignItems: 'center',
                     display: 'flex',
                     gap: 1,
-                    marginInlineStart: 'auto'
-                  }}>
+                    marginInlineStart: 'auto',
+                  }}
+                >
                   <Button label={strings.ACCEPT} onClick={onAccept} disabled={isLoading} size='small' />
                   <Tooltip title={strings.DISMISS}>
                     <span>
@@ -163,9 +166,11 @@ const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, analyti
                 </Box>
               )}
             </Box>
-            <Typography sx={{
-              marginBottom: 1
-            }}>
+            <Typography
+              sx={{
+                marginBottom: 1,
+              }}
+            >
               {strings.formatString(
                 strings.BASED_ON_YOUR_LAST_OBSERVATION_WE_RECOMMEND_CHANGING_THE_PLOT_COUNT,
                 currentPlotCount.toLocaleString(locale),
@@ -286,8 +291,9 @@ const PlotRecommendationBanners = ({
         flexDirection: 'column',
         gap: 1,
         marginBottom: 1,
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       {showSummary ? (
         <Message
           type='page'

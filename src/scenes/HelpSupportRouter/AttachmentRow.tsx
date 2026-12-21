@@ -59,11 +59,14 @@ const AttachmentRow = ({ attachment, file, onChange, onRemove }: AttachmentRowPr
         marginTop: theme.spacing(2),
         alignItems: 'center',
         justifyContent: 'flex-start',
-        flexWrap: 'nowrap'
-      }}>
-      <Grid sx={{
-        flexGrow: 0
-      }}>
+        flexWrap: 'nowrap',
+      }}
+    >
+      <Grid
+        sx={{
+          flexGrow: 0,
+        }}
+      >
         <AttachmentStatusBadge status={attachment.status ?? 'pending'} />
       </Grid>
       <Grid
@@ -71,8 +74,9 @@ const AttachmentRow = ({ attachment, file, onChange, onRemove }: AttachmentRowPr
           flexBasis: 'content',
           flexGrow: 0,
           overflow: 'hidden',
-          textOverflow: 'ellipsis'
-        }}>
+          textOverflow: 'ellipsis',
+        }}
+      >
         <Typography
           sx={{
             display: 'inline',
@@ -80,16 +84,18 @@ const AttachmentRow = ({ attachment, file, onChange, onRemove }: AttachmentRowPr
             fontWeight: 600,
             lineHeight: '24px',
             paddingInlineEnd: theme.spacing(2),
-            whiteSpace: 'nowrap'
-          }}>
+            whiteSpace: 'nowrap',
+          }}
+        >
           {attachment.filename}
         </Typography>
       </Grid>
       <Grid
         sx={{
           flexGrow: 0,
-          marginLeft: 'auto'
-        }}>
+          marginLeft: 'auto',
+        }}
+      >
         <Button
           priority={'secondary'}
           icon={'iconTrashCan'}

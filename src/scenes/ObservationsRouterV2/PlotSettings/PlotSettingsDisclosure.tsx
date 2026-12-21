@@ -27,11 +27,12 @@ const PlotSettingsDisclosure = ({
       component='details'
       onToggle={onExpand ? onToggle : undefined}
       sx={{
-        padding: padding,
+        padding,
         paddingTop: 0,
         textAlign: 'start',
-        '&[open] summary svg': { transform: 'rotate(180deg)' }
-      }}>
+        '&[open] summary svg': { transform: 'rotate(180deg)' },
+      }}
+    >
       <Box
         component='summary'
         sx={{
@@ -42,12 +43,17 @@ const PlotSettingsDisclosure = ({
           color: 'TwClrTxtSecondary',
           cursor: 'pointer',
           '&::-webkit-details-marker': { display: 'none' },
-          'details[open] &': { marginBottom: 1 }
-        }}>
+          'details[open] &': { marginBottom: 1 },
+        }}
+      >
         {label}
-        <Box component='span' aria-hidden='true' sx={{
-          display: 'flex'
-        }}>
+        <Box
+          component='span'
+          aria-hidden='true'
+          sx={{
+            display: 'flex',
+          }}
+        >
           <Icon name='chevronDown' size='medium' fillColor='currentColor' />
         </Box>
       </Box>

@@ -102,14 +102,16 @@ const SpeciesDeliverableTable = ({ deliverable }: SpeciesDeliverableTableProps):
               flexDirection: 'row',
               justifyContent: 'space-between',
               marginBottom: theme.spacing(2),
-              width: '100%'
-            }}>
+              width: '100%',
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
                 fontWeight: 600,
-                lineHeight: '28px'
-              }}>
+                lineHeight: '28px',
+              }}
+            >
               {strings.SPECIES}
             </Typography>
 

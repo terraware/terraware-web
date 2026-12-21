@@ -230,17 +230,17 @@ const ProjectProfileGisMaps = () => {
   const strataAndSites = useMemo(() => {
     const strata = uniqueStrata?.map(
       (_stratum) =>
-        (({
+        ({
           name: _stratum,
-          type: 'stratum'
-        }) as StratumOrSiteOption)
+          type: 'stratum',
+        }) as StratumOrSiteOption
     );
     const sites = uniqueSites?.map(
       (s) =>
-        (({
+        ({
           name: s,
-          type: 'site'
-        }) as StratumOrSiteOption)
+          type: 'site',
+        }) as StratumOrSiteOption
     );
     if (strata.length > 0 && sites[0]) {
       sites[0].showSeparator = true;
@@ -295,9 +295,9 @@ const ProjectProfileGisMaps = () => {
 
   const toTHandler = useCallback(
     (input: string) =>
-      (({
-        name: input
-      }) as StratumOrSiteOption),
+      ({
+        name: input,
+      }) as StratumOrSiteOption,
     []
   );
 
@@ -306,8 +306,9 @@ const ProjectProfileGisMaps = () => {
       sx={{
         display: 'flex',
         alignItems: 'center',
-        gap: 1
-      }}>
+        gap: 1,
+      }}
+    >
       <SelectT
         id='stratumOrSite'
         label=''
@@ -326,14 +327,17 @@ const ProjectProfileGisMaps = () => {
   );
 
   const projectViewTitle = (
-    <Box sx={{
-      paddingLeft: 1
-    }}>
+    <Box
+      sx={{
+        paddingLeft: 1,
+      }}
+    >
       <Typography
         sx={{
           fontSize: '24px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.MAPS_FOR} {projectData.acceleratorProject?.dealName}
       </Typography>
     </Box>
@@ -420,22 +424,25 @@ const ProjectProfileGisMaps = () => {
             sx={{
               display: 'flex',
               alignItems: 'center',
-              paddingBottom: 2
-            }}>
+              paddingBottom: 2,
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
                 fontWeight: 600,
-                paddingRight: 1
-              }}>
+                paddingRight: 1,
+              }}
+            >
               {stratumOrSite.name}
             </Typography>
             <Typography
               sx={{
                 fontSize: '16px',
                 fontWeight: 400,
-                paddingRight: 1
-              }}>
+                paddingRight: 1,
+              }}
+            >
               {strings.FROM_GIS_DATABASE}
             </Typography>
             {lastUpdatedDate && (
@@ -443,8 +450,9 @@ const ProjectProfileGisMaps = () => {
                 sx={{
                   fontSize: '16px',
                   fontWeight: 400,
-                  paddingRight: 1
-                }}>
+                  paddingRight: 1,
+                }}
+              >
                 {strings.LAST_UPDATED} {getDateDisplayValue(lastUpdatedDate)}
               </Typography>
             )}
@@ -452,8 +460,9 @@ const ProjectProfileGisMaps = () => {
               <Typography
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.formatString(strings.X_HA, selectedArea)}
               </Typography>
             )}
@@ -463,8 +472,9 @@ const ProjectProfileGisMaps = () => {
           sx={{
             display: 'flex',
             flexDirection: isDesktop ? 'row' : 'column-reverse',
-            flexGrow: 1
-          }}>
+            flexGrow: 1,
+          }}
+        >
           <PlantingSiteMapLegend
             options={['site', 'stratum', 'substratum']}
             onChangeLayer={showSiteMap ? onChangeLayerHandler : undefined}
@@ -504,8 +514,9 @@ const ProjectProfileGisMaps = () => {
               sx={{
                 position: 'relative',
                 width: '100%',
-                height: '100%'
-              }}>
+                height: '100%',
+              }}
+            >
               <PlantingSiteMap
                 mapData={{
                   site: undefined,

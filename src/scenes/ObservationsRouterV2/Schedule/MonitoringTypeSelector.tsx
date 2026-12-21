@@ -54,8 +54,9 @@ const MonitoringTypeSelector = ({
         sx={{
           fontSize: '14px',
           fontWeight: 400,
-          lineHeight: '20px'
-        }}>
+          lineHeight: '20px',
+        }}
+      >
         {strings.SCHEDULE_OBSERVATION_MONITORING_TYPE_LABEL}
       </Typography>
       <RadioGroup
@@ -102,16 +103,19 @@ const MonitoringTypeSelector = ({
                 disabled={disabled}
                 sx={{ alignItems: 'flex-start', margin: 0 }}
                 label={
-                  <Box sx={{
-                    paddingTop: theme.spacing(1)
-                  }}>
+                  <Box
+                    sx={{
+                      paddingTop: theme.spacing(1),
+                    }}
+                  >
                     <Typography
                       color={theme.palette.TwClrTxt}
                       sx={{
                         fontSize: '16px',
                         fontWeight: 600,
-                        lineHeight: '24px'
-                      }}>
+                        lineHeight: '24px',
+                      }}
+                    >
                       {title}
                     </Typography>
                     <Typography
@@ -120,8 +124,9 @@ const MonitoringTypeSelector = ({
                         fontSize: '14px',
                         fontWeight: 400,
                         lineHeight: '20px',
-                        paddingBottom: theme.spacing(1)
-                      }}>
+                        paddingBottom: theme.spacing(1),
+                      }}
+                    >
                       {description}
                     </Typography>
                     <Box
@@ -138,8 +143,9 @@ const MonitoringTypeSelector = ({
                         sx={{
                           fontSize: '12px',
                           fontWeight: 500,
-                          whiteSpace: 'nowrap'
-                        }}>
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         {badge}
                       </Typography>
                     </Box>
@@ -150,8 +156,9 @@ const MonitoringTypeSelector = ({
                           fontSize: '14px',
                           fontWeight: 400,
                           lineHeight: '20px',
-                          paddingTop: theme.spacing(1)
-                        }}>
+                          paddingTop: theme.spacing(1),
+                        }}
+                      >
                         {unavailableMessage}
                       </Typography>
                     )}

@@ -31,13 +31,15 @@ export default function NonOutplantWithdrawalContent({
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Typography
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.DETAILS}
       </Typography>
       <WithdrawalOverview withdrawal={withdrawal} withdrawalSummary={withdrawalSummary} />
@@ -45,8 +47,9 @@ export default function NonOutplantWithdrawalContent({
         sx={{
           marginTop: theme.spacing(3),
           minWidth: 0,
-          overflowX: 'auto'
-        }}>
+          overflowX: 'auto',
+        }}
+      >
         <NonOutplantWithdrawalTable species={species} withdrawal={withdrawal} batches={batches} />
       </Box>
       <Photos withdrawalId={withdrawal?.id} />

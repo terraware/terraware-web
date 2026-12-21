@@ -534,19 +534,30 @@ const WithdrawSeedsForm = ({
             gap: theme.spacing(2),
             textAlign: 'left',
             backgroundColor: theme.palette.TwClrBgSecondary,
-            padding: theme.spacing(2)
-          }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-            fontSize: '14px'
-          }}>
+            padding: theme.spacing(2),
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.SPECIES}
           </Typography>
-          <Typography sx={{
-            fontSize: '14px'
-          }}>{speciesName}</Typography>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            sx={{
+              fontSize: '14px',
+            }}
+          >
+            {speciesName}
+          </Typography>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings
               .formatString(
                 activeAccessions.length === 1 ? strings.X_ACCESSION : strings.X_ACCESSIONS,
@@ -559,12 +570,17 @@ const WithdrawSeedsForm = ({
               display: 'flex',
               flexWrap: 'wrap',
               columnGap: theme.spacing(2),
-              rowGap: theme.spacing(1)
-            }}>
+              rowGap: theme.spacing(1),
+            }}
+          >
             {activeAccessions.map((accession) => (
-              <Typography key={accession.id} component='span' sx={{
-                fontSize: '14px'
-              }}>
+              <Typography
+                key={accession.id}
+                component='span'
+                sx={{
+                  fontSize: '14px',
+                }}
+              >
                 {accession.accessionNumber}
               </Typography>
             ))}

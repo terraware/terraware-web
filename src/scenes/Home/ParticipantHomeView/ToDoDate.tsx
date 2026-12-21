@@ -36,8 +36,9 @@ const ToDoDate = ({ toDo }: ToDoDateProps) => {
         fontSize: '16px',
         fontWeight: 600,
         lineHeight: '24px',
-        whiteSpace: 'nowrap'
-      }}>
+        whiteSpace: 'nowrap',
+      }}
+    >
       {dateString}
     </Typography>
   );

@@ -44,8 +44,9 @@ const SpeciesDataSourceField = ({
         <Box
           sx={{
             flexShrink: 0,
-            paddingBottom: theme.spacing(0.5)
-          }}>
+            paddingBottom: theme.spacing(0.5),
+          }}
+        >
           <SpeciesDataSourceBadge source={source} speciesId={speciesId} fieldName={id} />
         </Box>
       </Box>

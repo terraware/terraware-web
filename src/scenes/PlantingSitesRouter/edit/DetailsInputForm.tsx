@@ -104,8 +104,9 @@ export default function DetailsInputForm({
       spacing={3}
       sx={{
         display: 'flex',
-        flexGrow: 0
-      }}>
+        flexGrow: 0,
+      }}
+    >
       <Grid size={gridSize()}>
         <TextField
           id='name'

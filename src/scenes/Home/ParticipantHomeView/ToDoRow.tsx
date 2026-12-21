@@ -52,16 +52,23 @@ const ToDoRow = ({ toDo }: ToDoRowProps) => {
         marginTop: theme.spacing(2),
         alignItems: 'center',
         justifyContent: 'flex-start',
-        flexWrap: wrap()
-      }}>
-      <Grid size={gridSize()} sx={{
-        flexGrow: 0
-      }}>
+        flexWrap: wrap(),
+      }}
+    >
+      <Grid
+        size={gridSize()}
+        sx={{
+          flexGrow: 0,
+        }}
+      >
         <ToDoStatusBadge status={toDo.getBadge()} />
       </Grid>
-      <Grid size={gridSize()} sx={{
-        flexGrow: 0
-      }}>
+      <Grid
+        size={gridSize()}
+        sx={{
+          flexGrow: 0,
+        }}
+      >
         <ToDoDate toDo={toDo} />
       </Grid>
       <Grid
@@ -69,8 +76,9 @@ const ToDoRow = ({ toDo }: ToDoRowProps) => {
           flexBasis: 'content',
           flexGrow: 0,
           overflow: 'hidden',
-          textOverflow: 'ellipsis'
-        }}>
+          textOverflow: 'ellipsis',
+        }}
+      >
         <Typography
           sx={{
             display: 'inline',
@@ -78,8 +86,9 @@ const ToDoRow = ({ toDo }: ToDoRowProps) => {
             fontWeight: 600,
             lineHeight: '24px',
             paddingInlineEnd: theme.spacing(2),
-            whiteSpace: 'nowrap'
-          }}>
+            whiteSpace: 'nowrap',
+          }}
+        >
           {toDo.getType()}
         </Typography>
         <Typography
@@ -89,8 +98,9 @@ const ToDoRow = ({ toDo }: ToDoRowProps) => {
             fontSize: '16px',
             fontWeight: 500,
             lineHeight: '24px',
-            whiteSpace: whiteSpace()
-          }}>
+            whiteSpace: whiteSpace(),
+          }}
+        >
           {toDo.getTitle()}
         </Typography>
       </Grid>
@@ -98,8 +108,9 @@ const ToDoRow = ({ toDo }: ToDoRowProps) => {
         size={gridSize()}
         sx={{
           flexGrow: 0,
-          marginLeft: marginLeft()
-        }}>
+          marginLeft: marginLeft(),
+        }}
+      >
         <ToDoCta toDo={toDo} />
       </Grid>
     </Grid>

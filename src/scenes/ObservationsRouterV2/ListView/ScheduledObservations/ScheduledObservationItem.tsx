@@ -108,8 +108,9 @@ const ScheduledObservationItem = ({
           sx={{
             fontSize: '16px',
             fontWeight: 600,
-            lineHeight: '24px'
-          }}>
+            lineHeight: '24px',
+          }}
+        >
           {showSiteName ? observation.plantingSiteName : dateRange}
         </Typography>
         {tag && (
@@ -132,8 +133,9 @@ const ScheduledObservationItem = ({
       <Typography
         sx={{
           fontSize: '14px',
-          lineHeight: '20px'
-        }}>
+          lineHeight: '20px',
+        }}
+      >
         {monitoringType}
       </Typography>
       {showRescheduleForm && (
@@ -144,8 +146,9 @@ const ScheduledObservationItem = ({
           color={theme.palette.TwClrTxtSecondary}
           sx={{
             fontSize: '14px',
-            lineHeight: '20px'
-          }}>
+            lineHeight: '20px',
+          }}
+        >
           {dateRange}
         </Typography>
       )}

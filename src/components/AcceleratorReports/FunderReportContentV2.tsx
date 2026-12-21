@@ -47,9 +47,15 @@ const FunderReportContentV2 = ({
 
   return (
     <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, marginTop: theme.spacing(3) }}>
-      {header !== undefined && <Box sx={{
-        marginBottom: theme.spacing(3)
-      }}>{header}</Box>}
+      {header !== undefined && (
+        <Box
+          sx={{
+            marginBottom: theme.spacing(3),
+          }}
+        >
+          {header}
+        </Box>
+      )}
 
       <ProjectHealthBarContent indicators={indicators} />
 

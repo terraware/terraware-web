@@ -49,22 +49,30 @@ export const IndicatorProgressSectionContent = ({
     <Box
       sx={{
         marginBottom: theme.spacing(3),
-        padding: theme.spacing(2)
-      }}>
+        padding: theme.spacing(2),
+      }}
+    >
       <Box
-        sx={[{
-          alignItems: 'center',
-          display: 'flex',
-          justifyContent: 'space-between',
-          marginBottom: theme.spacing(2)
-        }, ...(Array.isArray(reportExportUncheckedContentSx) ? reportExportUncheckedContentSx : [reportExportUncheckedContentSx])]}>
+        sx={[
+          {
+            alignItems: 'center',
+            display: 'flex',
+            justifyContent: 'space-between',
+            marginBottom: theme.spacing(2),
+          },
+          ...(Array.isArray(reportExportUncheckedContentSx)
+            ? reportExportUncheckedContentSx
+            : [reportExportUncheckedContentSx]),
+        ]}
+      >
         <ReportExportCheckbox section='progress'>
           <Typography
             component='span'
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.PROGRESS}
           </Typography>
         </ReportExportCheckbox>
@@ -74,8 +82,9 @@ export const IndicatorProgressSectionContent = ({
             sx={{
               alignItems: 'center',
               columnGap: theme.spacing(2),
-              display: 'flex'
-            }}>
+              display: 'flex',
+            }}
+          >
             {(
               [
                 {
@@ -97,13 +106,17 @@ export const IndicatorProgressSectionContent = ({
                 sx={{
                   alignItems: 'center',
                   columnGap: theme.spacing(0.5),
-                  display: 'flex'
-                }}>
+                  display: 'flex',
+                }}
+              >
                 <Icon fillColor={entry.iconColor} name={entry.icon} size='small' />
 
-                <Typography color={entry.labelColor} sx={{
-                  fontSize: '14px'
-                }}>
+                <Typography
+                  color={entry.labelColor}
+                  sx={{
+                    fontSize: '14px',
+                  }}
+                >
                   {entry.label}
                 </Typography>
               </Box>

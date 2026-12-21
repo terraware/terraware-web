@@ -65,15 +65,17 @@ const MethodTile = ({ description, icon, id, label, onClick }: MethodTileProps):
           display: 'flex',
           flexDirection: 'column',
           gap: theme.spacing(0.5),
-          minWidth: 0
-        }}>
+          minWidth: 0,
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxt}
           sx={{
             fontSize: '14px',
             fontWeight: 600,
-            lineHeight: '20px'
-          }}>
+            lineHeight: '20px',
+          }}
+        >
           {label}
         </Typography>
         <Typography
@@ -81,8 +83,9 @@ const MethodTile = ({ description, icon, id, label, onClick }: MethodTileProps):
           sx={{
             fontSize: '12px',
             fontWeight: 400,
-            lineHeight: '16px'
-          }}>
+            lineHeight: '16px',
+          }}
+        >
           {description}
         </Typography>
       </Box>
@@ -139,8 +142,9 @@ export default function BoundaryMethodChooser({ onSelect }: BoundaryMethodChoose
             fontSize: '16px',
             fontWeight: 600,
             lineHeight: '24px',
-            textAlign: 'center'
-          }}>
+            textAlign: 'center',
+          }}
+        >
           {strings.BOUNDARY_METHOD_TITLE}
         </Typography>
         <Box
@@ -149,8 +153,9 @@ export default function BoundaryMethodChooser({ onSelect }: BoundaryMethodChoose
             flexWrap: 'wrap',
             gap: theme.spacing(2),
             justifyContent: 'center',
-            width: '100%'
-          }}>
+            width: '100%',
+          }}
+        >
           <MethodTile
             description={strings.BOUNDARY_METHOD_UPLOAD_DESCRIPTION}
             icon='uploadCloud'
@@ -172,8 +177,9 @@ export default function BoundaryMethodChooser({ onSelect }: BoundaryMethodChoose
             fontSize: '12px',
             fontWeight: 400,
             lineHeight: '16px',
-            textAlign: 'center'
-          }}>
+            textAlign: 'center',
+          }}
+        >
           {strings.BOUNDARY_METHOD_SWITCH_NOTE}
         </Typography>
       </Box>

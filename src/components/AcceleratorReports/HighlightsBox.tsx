@@ -99,8 +99,9 @@ const HighlightsBox = (props: ReportBoxProps) => {
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '14px',
-              fontStyle: 'italic'
-            }}>
+              fontStyle: 'italic',
+            }}
+          >
             {strings.NO_HIGHLIGHTS_ADDED}
           </Typography>
         ) : (

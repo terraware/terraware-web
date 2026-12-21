@@ -917,8 +917,9 @@ const AccessionsTableContent = ({
                     sx={{
                       display: 'flex',
                       flexDirection: 'column',
-                      width: '100%'
-                    }}>
+                      width: '100%',
+                    }}
+                  >
                     <Box
                       sx={{
                         display: 'flex',
@@ -926,8 +927,9 @@ const AccessionsTableContent = ({
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         width: '100%',
-                        padding: theme.spacing(1, 3)
-                      }}>
+                        padding: theme.spacing(1, 3),
+                      }}
+                    >
                       {selectedAlert}
                       <Tooltip title={withdrawTooltip || ''}>
                         <span>
@@ -948,12 +950,16 @@ const AccessionsTableContent = ({
                           alignItems: 'center',
                           gap: 1,
                           backgroundColor: theme.palette.TwClrBgSuccessTertiary,
-                          padding: theme.spacing(1.5, 3)
-                        }}>
+                          padding: theme.spacing(1.5, 3),
+                        }}
+                      >
                         <Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnSuccess} />
-                        <Typography color={theme.palette.TwClrTxtSuccess} sx={{
-                          fontSize: '14px'
-                        }}>
+                        <Typography
+                          color={theme.palette.TwClrTxtSuccess}
+                          sx={{
+                            fontSize: '14px',
+                          }}
+                        >
                           {strings
                             .formatString(
                               strings.BULK_WITHDRAW_SPECIES_BANNER,

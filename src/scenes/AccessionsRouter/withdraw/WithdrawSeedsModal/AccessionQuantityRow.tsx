@@ -96,25 +96,33 @@ const AccessionQuantityRow = ({
         </Link>
       </TableCell>
       <TableCell>
-        <Typography sx={{
-          fontSize: '14px'
-        }}>{subsetWeightNeeded ? '' : remainingLabel}</Typography>
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
+          {subsetWeightNeeded ? '' : remainingLabel}
+        </Typography>
       </TableCell>
       <TableCell>
         <Box
           sx={{
             display: 'flex',
-            flexDirection: 'column'
-          }}>
+            flexDirection: 'column',
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
               alignItems: 'flex-start',
-              gap: 1
-            }}>
-            <Box sx={{
-              width: '96px'
-            }}>
+              gap: 1,
+            }}
+          >
+            <Box
+              sx={{
+                width: '96px',
+              }}
+            >
               <Textfield
                 label=''
                 id={`withdraw-${accession.id}`}
@@ -131,8 +139,9 @@ const AccessionQuantityRow = ({
                 sx={{
                   flexShrink: 0,
                   width: '88px',
-                  paddingTop: '4px'
-                }}>
+                  paddingTop: '4px',
+                }}
+              >
                 <WeightUnitsSelector
                   id={`withdraw-units-${accession.id}`}
                   onChange={onChangeUnits}
@@ -149,8 +158,9 @@ const AccessionQuantityRow = ({
                 alignItems: 'flex-start',
                 gap: 0.5,
                 marginTop: 0.5,
-                width: '192px'
-              }}>
+                width: '192px',
+              }}
+            >
               <Icon
                 name='error'
                 size='small'
@@ -161,8 +171,9 @@ const AccessionQuantityRow = ({
                 color={theme.palette.TwClrTxtDanger}
                 sx={{
                   fontSize: '14px',
-                  lineHeight: '20px'
-                }}>
+                  lineHeight: '20px',
+                }}
+              >
                 {error}
               </Typography>
             </Box>
@@ -170,9 +181,13 @@ const AccessionQuantityRow = ({
         </Box>
       </TableCell>
       <TableCell>
-        <Typography sx={{
-          fontSize: '14px'
-        }}>{estimatedQuantityLabel}</Typography>
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
+          {estimatedQuantityLabel}
+        </Typography>
       </TableCell>
       <TableCell>
         {hasSubsetData ? (
@@ -184,17 +199,22 @@ const AccessionQuantityRow = ({
               display: 'inline-block',
             }}
           >
-            <Typography sx={{
-              fontSize: '14px'
-            }}>
+            <Typography
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {`${subsetWeight.quantity} ${unitAbbv()[subsetWeight.units]} = ${subsetCount} ${strings.CT}`}
             </Typography>
           </Box>
         ) : (
           subsetWeightNeeded && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '14px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {strings.NOT_SET}
             </Typography>
           )

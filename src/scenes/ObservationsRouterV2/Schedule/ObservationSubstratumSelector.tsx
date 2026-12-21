@@ -34,8 +34,9 @@ const StatusPill = ({ id, label, value, wrap }: StatusPillProps) => {
         flexShrink: wrap ? 1 : 0,
         maxWidth: '100%',
         whiteSpace: wrap ? 'normal' : 'nowrap',
-        '& .pill': { background: theme.palette.TwClrBgSecondary }
-      }}>
+        '& .pill': { background: theme.palette.TwClrBgSecondary },
+      }}
+    >
       <Pill id={id} label={label} value={value} />
     </Box>
   );
@@ -217,289 +218,321 @@ const ObservationSubstratumSelector = ({
     return strings.formatString(total === 1 ? strings.X_PLOT : strings.X_PLOTS, approximate(total)) as string;
   }, [approximate, assignedPlots, strings]);
 
-  return (plantingSite &&
-  plantingSite.strata?.length && (<Grid container spacing={3}>
-    <Grid size={12}>
-      <Typography sx={{
-        fontSize: '14px'
-      }}>{strings.SCHEDULE_OBSERVATION_MESSAGE}</Typography>
-      <Typography
-        component='ul'
-        color={theme.palette.TwClrTxtSecondary}
-        sx={{
-          fontSize: '14px',
-          margin: 0,
-          paddingLeft: theme.spacing(3)
-        }}>
-        <li>{strings.SCHEDULE_OBSERVATION_STRATUM_COUNTS_MESSAGE}</li>
-        <li>{strings.SCHEDULE_OBSERVATION_SUBSTRATUM_COUNTS_MESSAGE}</li>
-      </Typography>
-      {errorText && (
-        <Typography color={theme.palette.TwClrBaseOrange700} sx={{
-          fontSize: '14px'
-        }}>
-          {errorText}
-        </Typography>
-      )}
-    </Grid>
-    <Grid size={12}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center'
-        }}>
-        <Box sx={{
-          flex: 1
-        }}>
-          <Checkbox
-            id='selectAll'
-            name='SelectAll'
-            label={strings.SELECT_ALL}
-            value={allSubstrataSelected}
-            onChange={onChangeSelectAll}
-          />
-        </Box>
-        <Typography
-          color={theme.palette.TwClrTxtSecondary}
-          sx={{
-            fontSize: '12px',
-            textAlign: 'right',
-            width: PLOT_COUNT_COLUMN_WIDTH,
-            flexShrink: 0
-          }}>
-          {isBaseline ? strings.PLOTS : strings.PERMANENT_PLOTS}
-        </Typography>
-        {!isBaseline && (
+  return (
+    plantingSite &&
+    plantingSite.strata?.length && (
+      <Grid container spacing={3}>
+        <Grid size={12}>
           <Typography
+            sx={{
+              fontSize: '14px',
+            }}
+          >
+            {strings.SCHEDULE_OBSERVATION_MESSAGE}
+          </Typography>
+          <Typography
+            component='ul'
             color={theme.palette.TwClrTxtSecondary}
             sx={{
-              fontSize: '12px',
-              textAlign: 'right',
-              width: PLOT_COUNT_COLUMN_WIDTH,
-              flexShrink: 0
-            }}>
-            {strings.TEMPORARY_PLOTS}
+              fontSize: '14px',
+              margin: 0,
+              paddingLeft: theme.spacing(3),
+            }}
+          >
+            <li>{strings.SCHEDULE_OBSERVATION_STRATUM_COUNTS_MESSAGE}</li>
+            <li>{strings.SCHEDULE_OBSERVATION_SUBSTRATUM_COUNTS_MESSAGE}</li>
           </Typography>
-        )}
-      </Box>
-    </Grid>
-    {plantingSite.strata?.map((stratum, index) => {
-      const { numPermanentPlots, numTemporaryPlots } = plotCountsFor(stratum);
-
-      return (
-        <Grid key={index} size={12}>
+          {errorText && (
+            <Typography
+              color={theme.palette.TwClrBaseOrange700}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
+              {errorText}
+            </Typography>
+          )}
+        </Grid>
+        <Grid size={12}>
           <Box
             sx={{
               display: 'flex',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             <Box
               sx={{
                 flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: 1
-              }}>
+              }}
+            >
               <Checkbox
-                id={`observation-stratum-${stratum.id}`}
-                indeterminate={isStratumPartiallySelected(stratum)}
-                label={stratum.name}
-                name='Limit Observation to Stratum'
-                onChange={onChangeStratumCheckbox(stratum)}
-                value={isStratumFullySelected(stratum)}
+                id='selectAll'
+                name='SelectAll'
+                label={strings.SELECT_ALL}
+                value={allSubstrataSelected}
+                onChange={onChangeSelectAll}
               />
-              {!isBaseline &&
-                (stratum.latestObservationCompletedTime ? (
-                  <StatusPill
-                    id={stratum.id}
-                    label={strings.LAST_OBSERVATION}
-                    value={getDateDisplayValue(stratum.latestObservationCompletedTime)}
-                  />
-                ) : (
-                  <StatusPill id={stratum.id} value={strings.NO_OBSERVATIONS_HAVE_BEEN_SCHEDULED} wrap />
-                ))}
             </Box>
             <Typography
+              color={theme.palette.TwClrTxtSecondary}
               sx={{
+                fontSize: '12px',
                 textAlign: 'right',
-                fontWeight: 500,
                 width: PLOT_COUNT_COLUMN_WIDTH,
-                flexShrink: 0
-              }}>
-              {isBaseline ? numPermanentPlots + numTemporaryPlots : numPermanentPlots}
+                flexShrink: 0,
+              }}
+            >
+              {isBaseline ? strings.PLOTS : strings.PERMANENT_PLOTS}
             </Typography>
             {!isBaseline && (
               <Typography
+                color={theme.palette.TwClrTxtSecondary}
                 sx={{
+                  fontSize: '12px',
                   textAlign: 'right',
-                  fontWeight: 500,
                   width: PLOT_COUNT_COLUMN_WIDTH,
-                  flexShrink: 0
-                }}>
-                {numTemporaryPlots}
+                  flexShrink: 0,
+                }}
+              >
+                {strings.TEMPORARY_PLOTS}
               </Typography>
             )}
           </Box>
-          {!isBaseline &&
-            stratum.latestObservationCompletedTime &&
-            isAfter(stratum.boundaryModifiedTime, stratum.latestObservationCompletedTime) && (
+        </Grid>
+        {plantingSite.strata?.map((stratum, index) => {
+          const { numPermanentPlots, numTemporaryPlots } = plotCountsFor(stratum);
+
+          return (
+            <Grid key={index} size={12}>
               <Box
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  marginTop: 2,
-                  marginBottom: 1
-                }}>
-                <Icon name='warning' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-                  paddingLeft: 1
-                }}>
-                  {strings.formatString(
-                    strings.STRATUM_GEOMETRY_CHANGED,
-                    stratum.name,
-                    DateTime.fromISO(stratum.boundaryModifiedTime).toFormat('yyyy-MM-dd')
-                  )}{' '}
-                  <Link
-                    target='_blank'
-                    fontSize={'16px'}
-                    style={{ whiteSpace: 'nowrap' }}
-                    to={APP_PATHS.PLANTING_SITES_VIEW.replace(':plantingSiteId', plantingSite.id.toString())}
-                  >
-                    {strings.VIEW_MAP}
-                  </Link>
-                </Typography>
-              </Box>
-            )}
-          <Box sx={{ paddingLeft: `${theme.spacing(4)}` }}>
-            {stratum.substrata.map((substratum, _index) => {
-              const estimate = substratumEstimates.get(substratum.id);
-
-              return (
+                }}
+              >
                 <Box
-                  key={_index}
                   sx={{
+                    flex: 1,
                     display: 'flex',
-                    alignItems: 'center'
-                  }}>
-                  <Box
-                    sx={{
-                      flex: 1,
-                      display: 'flex',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: 1
-                    }}>
-                    <Checkbox
-                      id={`observation-substratum-${stratum.id}`}
-                      label={substratum.name}
-                      name='Limit Observation to Substratum'
-                      onChange={onChangeSubstratumCheckbox(substratum.id)}
-                      value={selectedSubstrata.includes(substratum.id)}
-                    />
-                    {isBaseline && (
-                      <Box
-                        component='span'
-                        sx={{
-                          display: 'inline-flex',
-                          gap: 1,
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
-                          marginTop: 1,
-                          '& > span': { padding: theme.spacing(0, 0.5) }
-                        }}>
-                        {substratum.latestBaselineSurveyDate && substratum.latestBaselineSurveyStatus && (
-                          <Badge
-                            label={
-                              strings.formatString(
-                                substratum.latestBaselineSurveyStatus === 'Overdue'
-                                  ? strings.BASELINE_OVERDUE_X
-                                  : ['Completed', 'Abandoned'].includes(substratum.latestBaselineSurveyStatus)
-                                    ? strings.BASELINE_COMPLETED_X
-                                    : strings.BASELINE_SCHEDULED_X,
-                                substratum.latestBaselineSurveyDate
-                              ) as string
-                            }
-                            backgroundColor={
-                              substratum.latestBaselineSurveyStatus === 'Overdue'
-                                ? theme.palette.TwClrBgWarningTertiary
-                                : undefined
-                            }
-                            borderColor={
-                              substratum.latestBaselineSurveyStatus === 'Overdue'
-                                ? theme.palette.TwClrBrdrWarning
-                                : undefined
-                            }
-                            labelColor={
-                              substratum.latestBaselineSurveyStatus === 'Overdue'
-                                ? theme.palette.TwClrTxtWarning
-                                : theme.palette.TwClrTxt
-                            }
-                          />
-                        )}
-                        {plantedSubstrata.has(substratum.id) && (
-                          <Badge
-                            label={strings.HAS_PLANTINGS}
-                            backgroundColor={theme.palette.TwClrBgSuccessTertiary}
-                            borderColor={theme.palette.TwClrBrdrSuccess}
-                            labelColor={theme.palette.TwClrTxtSuccess}
-                          />
-                        )}
-                      </Box>
-                    )}
-                    {!isBaseline && substratum.latestObservationCompletedTime && (
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                  }}
+                >
+                  <Checkbox
+                    id={`observation-stratum-${stratum.id}`}
+                    indeterminate={isStratumPartiallySelected(stratum)}
+                    label={stratum.name}
+                    name='Limit Observation to Stratum'
+                    onChange={onChangeStratumCheckbox(stratum)}
+                    value={isStratumFullySelected(stratum)}
+                  />
+                  {!isBaseline &&
+                    (stratum.latestObservationCompletedTime ? (
                       <StatusPill
-                        id={substratum.id}
+                        id={stratum.id}
                         label={strings.LAST_OBSERVATION}
-                        value={getDateDisplayValue(substratum.latestObservationCompletedTime)}
+                        value={getDateDisplayValue(stratum.latestObservationCompletedTime)}
                       />
-                    )}
-                  </Box>
+                    ) : (
+                      <StatusPill id={stratum.id} value={strings.NO_OBSERVATIONS_HAVE_BEEN_SCHEDULED} wrap />
+                    ))}
+                </Box>
+                <Typography
+                  sx={{
+                    textAlign: 'right',
+                    fontWeight: 500,
+                    width: PLOT_COUNT_COLUMN_WIDTH,
+                    flexShrink: 0,
+                  }}
+                >
+                  {isBaseline ? numPermanentPlots + numTemporaryPlots : numPermanentPlots}
+                </Typography>
+                {!isBaseline && (
                   <Typography
                     sx={{
                       textAlign: 'right',
+                      fontWeight: 500,
                       width: PLOT_COUNT_COLUMN_WIDTH,
-                      flexShrink: 0
-                    }}>
-                    {approximate(
-                      (estimate?.numPermanentPlots ?? 0) + (isBaseline ? (estimate?.numTemporaryPlots ?? 0) : 0)
-                    )}
+                      flexShrink: 0,
+                    }}
+                  >
+                    {numTemporaryPlots}
                   </Typography>
-                  {!isBaseline && (
+                )}
+              </Box>
+              {!isBaseline &&
+                stratum.latestObservationCompletedTime &&
+                isAfter(stratum.boundaryModifiedTime, stratum.latestObservationCompletedTime) && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      marginTop: 2,
+                      marginBottom: 1,
+                    }}
+                  >
+                    <Icon name='warning' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
                     <Typography
+                      color={theme.palette.TwClrTxtSecondary}
                       sx={{
-                        textAlign: 'right',
-                        width: PLOT_COUNT_COLUMN_WIDTH,
-                        flexShrink: 0
-                      }}>
-                      {approximate(estimate?.numTemporaryPlots ?? 0)}
+                        paddingLeft: 1,
+                      }}
+                    >
+                      {strings.formatString(
+                        strings.STRATUM_GEOMETRY_CHANGED,
+                        stratum.name,
+                        DateTime.fromISO(stratum.boundaryModifiedTime).toFormat('yyyy-MM-dd')
+                      )}{' '}
+                      <Link
+                        target='_blank'
+                        fontSize={'16px'}
+                        style={{ whiteSpace: 'nowrap' }}
+                        to={APP_PATHS.PLANTING_SITES_VIEW.replace(':plantingSiteId', plantingSite.id.toString())}
+                      >
+                        {strings.VIEW_MAP}
+                      </Link>
                     </Typography>
-                  )}
-                </Box>
-              );
-            })}
-          </Box>
-        </Grid>
-      );
-    })}
-    {selectedSubstrata.length > 0 && (
-      <Grid size={12}>
-        <Divider sx={{ marginBottom: theme.spacing(3) }} />
-        <Typography sx={{
-          fontSize: '14px'
-        }}>
-          {strings.formatString(
-            isBaseline
-              ? strings.X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS
-              : strings.SCHEDULE_OBSERVATION_PLOTS_ASSIGNED,
-            <b>{totalAssignedPlotsText}</b>,
-            <>{approximate(assignedPlots.temporary)}</>,
-            <>{approximate(assignedPlots.permanent)}</>
-          )}
-        </Typography>
+                  </Box>
+                )}
+              <Box sx={{ paddingLeft: `${theme.spacing(4)}` }}>
+                {stratum.substrata.map((substratum, _index) => {
+                  const estimate = substratumEstimates.get(substratum.id);
+
+                  return (
+                    <Box
+                      key={_index}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          flex: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 1,
+                        }}
+                      >
+                        <Checkbox
+                          id={`observation-substratum-${stratum.id}`}
+                          label={substratum.name}
+                          name='Limit Observation to Substratum'
+                          onChange={onChangeSubstratumCheckbox(substratum.id)}
+                          value={selectedSubstrata.includes(substratum.id)}
+                        />
+                        {isBaseline && (
+                          <Box
+                            component='span'
+                            sx={{
+                              display: 'inline-flex',
+                              gap: 1,
+                              flexWrap: 'wrap',
+                              alignItems: 'center',
+                              marginTop: 1,
+                              '& > span': { padding: theme.spacing(0, 0.5) },
+                            }}
+                          >
+                            {substratum.latestBaselineSurveyDate && substratum.latestBaselineSurveyStatus && (
+                              <Badge
+                                label={
+                                  strings.formatString(
+                                    substratum.latestBaselineSurveyStatus === 'Overdue'
+                                      ? strings.BASELINE_OVERDUE_X
+                                      : ['Completed', 'Abandoned'].includes(substratum.latestBaselineSurveyStatus)
+                                        ? strings.BASELINE_COMPLETED_X
+                                        : strings.BASELINE_SCHEDULED_X,
+                                    substratum.latestBaselineSurveyDate
+                                  ) as string
+                                }
+                                backgroundColor={
+                                  substratum.latestBaselineSurveyStatus === 'Overdue'
+                                    ? theme.palette.TwClrBgWarningTertiary
+                                    : undefined
+                                }
+                                borderColor={
+                                  substratum.latestBaselineSurveyStatus === 'Overdue'
+                                    ? theme.palette.TwClrBrdrWarning
+                                    : undefined
+                                }
+                                labelColor={
+                                  substratum.latestBaselineSurveyStatus === 'Overdue'
+                                    ? theme.palette.TwClrTxtWarning
+                                    : theme.palette.TwClrTxt
+                                }
+                              />
+                            )}
+                            {plantedSubstrata.has(substratum.id) && (
+                              <Badge
+                                label={strings.HAS_PLANTINGS}
+                                backgroundColor={theme.palette.TwClrBgSuccessTertiary}
+                                borderColor={theme.palette.TwClrBrdrSuccess}
+                                labelColor={theme.palette.TwClrTxtSuccess}
+                              />
+                            )}
+                          </Box>
+                        )}
+                        {!isBaseline && substratum.latestObservationCompletedTime && (
+                          <StatusPill
+                            id={substratum.id}
+                            label={strings.LAST_OBSERVATION}
+                            value={getDateDisplayValue(substratum.latestObservationCompletedTime)}
+                          />
+                        )}
+                      </Box>
+                      <Typography
+                        sx={{
+                          textAlign: 'right',
+                          width: PLOT_COUNT_COLUMN_WIDTH,
+                          flexShrink: 0,
+                        }}
+                      >
+                        {approximate(
+                          (estimate?.numPermanentPlots ?? 0) + (isBaseline ? (estimate?.numTemporaryPlots ?? 0) : 0)
+                        )}
+                      </Typography>
+                      {!isBaseline && (
+                        <Typography
+                          sx={{
+                            textAlign: 'right',
+                            width: PLOT_COUNT_COLUMN_WIDTH,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {approximate(estimate?.numTemporaryPlots ?? 0)}
+                        </Typography>
+                      )}
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Grid>
+          );
+        })}
+        {selectedSubstrata.length > 0 && (
+          <Grid size={12}>
+            <Divider sx={{ marginBottom: theme.spacing(3) }} />
+            <Typography
+              sx={{
+                fontSize: '14px',
+              }}
+            >
+              {strings.formatString(
+                isBaseline
+                  ? strings.X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS
+                  : strings.SCHEDULE_OBSERVATION_PLOTS_ASSIGNED,
+                <b>{totalAssignedPlotsText}</b>,
+                <>{approximate(assignedPlots.temporary)}</>,
+                <>{approximate(assignedPlots.permanent)}</>
+              )}
+            </Typography>
+          </Grid>
+        )}
       </Grid>
-    )}
-  </Grid>));
+    )
+  );
 };
 
 export default ObservationSubstratumSelector;

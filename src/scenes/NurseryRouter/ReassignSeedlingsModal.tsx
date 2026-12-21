@@ -179,11 +179,15 @@ export default function ReassignSeedlingsModal({ deliveryId, onClose }: Reassign
           sx={{
             display: 'flex',
             flexDirection: 'column',
-            textAlign: 'left'
-          }}>
-          <Typography color={theme.palette.TwClrTxt} sx={{
-            marginBottom: theme.spacing(3)
-          }}>
+            textAlign: 'left',
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              marginBottom: theme.spacing(3),
+            }}
+          >
             {strings.REASSIGN_SEEDLINGS_MODAL_DESCRIPTION}
           </Typography>
 
@@ -203,9 +207,12 @@ export default function ReassignSeedlingsModal({ deliveryId, onClose }: Reassign
           </Box>
 
           {noReassignments && (
-            <Typography color={theme.palette.TwClrTxtDanger} sx={{
-              marginBottom: theme.spacing(2)
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxtDanger}
+              sx={{
+                marginBottom: theme.spacing(2),
+              }}
+            >
               {strings.NO_REASSIGNMENTS_TEXT}
             </Typography>
           )}
@@ -255,8 +262,9 @@ const LabelledValue = ({ label, value }: LabelledValueProps): JSX.Element => {
     <Box
       sx={{
         display: 'flex',
-        gap: theme.spacing(1)
-      }}>
+        gap: theme.spacing(1),
+      }}
+    >
       <Typography color={theme.palette.TwClrTxtSecondary}>{label}</Typography>
       <Typography color={theme.palette.TwClrBaseBlack}>{value}</Typography>
     </Box>
@@ -354,32 +362,36 @@ const ReassignmentSpeciesSection = ({
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '14px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {siteLabel}
           </Typography>
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '14px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.NEW_STRATUM}
           </Typography>
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '14px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.NEW_SUBSTRATUM}
           </Typography>
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '14px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.REASSIGN}
           </Typography>
         </Box>
@@ -428,8 +440,9 @@ const ReassignmentSpeciesSection = ({
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'flex-start'
-          }}>
+            alignItems: 'flex-start',
+          }}
+        >
           <Textfield
             id={`reassignQuantity_${row.plantingId}`}
             type='number'
@@ -446,8 +459,9 @@ const ReassignmentSpeciesSection = ({
             sx={{
               paddingLeft: 1,
               paddingTop: isMobile ? (state.error ? '38px' : '34px') : '10px',
-              whiteSpace: 'nowrap'
-            }}>
+              whiteSpace: 'nowrap',
+            }}
+          >
             /{numberFormatter.format(row.numPlants)}
           </Typography>
         </Box>

@@ -19,9 +19,11 @@ const RejectedReportMessage = ({ report, showRejectDialog }: RejectedReportMessa
   return (
     <>
       {activeLocale && report?.status === 'Needs Update' && (
-        <Box sx={{
-          marginBottom: theme.spacing(2)
-        }}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(2),
+          }}
+        >
           <Message
             body={report?.feedback || ''}
             pageButtons={

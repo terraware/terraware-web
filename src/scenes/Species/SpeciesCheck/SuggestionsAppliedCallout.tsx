@@ -31,8 +31,9 @@ const SuggestionsAppliedCallout = ({ applied, total }: SuggestionsAppliedCallout
         color={theme.palette.TwClrTxt}
         sx={{
           fontSize: '16px',
-          fontWeight: 500
-        }}>
+          fontWeight: 500,
+        }}
+      >
         {strings.formatString(strings.SPECIES_CHECK_SUGGESTIONS_APPLIED, applied, total)}
       </Typography>
     </Box>

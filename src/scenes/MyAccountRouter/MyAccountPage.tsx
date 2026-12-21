@@ -78,8 +78,9 @@ const MyAccountContent = (props: MyAccountContentProps): JSX.Element => {
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: 1.5,
-          mb: 2
-        }}>
+          mb: 2,
+        }}
+      >
         <TitleDescription title={strings.MY_ACCOUNT} style={{ padding: 0 }} />
         <OptionsMenu
           key={props.edit ? 'edit' : 'view'}

@@ -25,8 +25,9 @@ const WelcomeBanner = ({ onClose }: WelcomeBannerProps) => {
         columnSpacing={theme.spacing(2)}
         sx={{
           paddingRight: 0,
-          justifyContent: 'flex-start'
-        }}>
+          justifyContent: 'flex-start',
+        }}
+      >
         <Grid size={2}>
           <img
             src='/assets/accelerator-trees.svg'
@@ -45,16 +46,18 @@ const WelcomeBanner = ({ onClose }: WelcomeBannerProps) => {
             sx={{
               fontSize: '24px',
               fontWeight: 600,
-              lineHeight: '32px'
-            }}>
+              lineHeight: '32px',
+            }}
+          >
             {strings.ACCELERATOR_WELCOME_HEADER}
           </Typography>
           <Typography
             sx={{
               fontSize: '16px',
               fontWeight: 400,
-              lineHeight: '24px'
-            }}>
+              lineHeight: '24px',
+            }}
+          >
             {strings.ACCELERATOR_WELCOME_CONTENT}
           </Typography>
         </Grid>

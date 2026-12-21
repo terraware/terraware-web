@@ -389,8 +389,9 @@ export default function QuadratSpeciesEditableTable({
             display: 'flex',
             flex: 1,
             gap: 1,
-            justifyContent: 'flex-end'
-          }}>
+            justifyContent: 'flex-end',
+          }}
+        >
           <Button
             id='cancelAddQuadratSpecies'
             label={strings.CANCEL}

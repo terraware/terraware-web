@@ -70,9 +70,13 @@ export default function PersonDetailsView(): JSX.Element {
         {isAdmin(selectedOrganization) && (
           <PersonModal open={editPersonModalOpened} onClose={() => setEditPersonModalOpened(false)} person={person} />
         )}
-        <Grid container size={12} sx={{
-          padding: theme.spacing(0, 0, 2, 0)
-        }}>
+        <Grid
+          container
+          size={12}
+          sx={{
+            padding: theme.spacing(0, 0, 2, 0),
+          }}
+        >
           <Grid size={12}>
             <BackToLink
               id='back'
@@ -88,16 +92,18 @@ export default function PersonDetailsView(): JSX.Element {
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'space-between',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             <Grid size={9}>
               <Typography
                 sx={{
                   fontSize: '24px',
                   fontWeight: 600,
                   margin: 0,
-                  wordBreak: 'break-all'
-                }}>
+                  wordBreak: 'break-all',
+                }}
+              >
                 {person?.email}
               </Typography>
             </Grid>
@@ -136,24 +142,36 @@ export default function PersonDetailsView(): JSX.Element {
           }}
           size={12}
         >
-          <Grid size={gridSize()} sx={{
-            paddingBottom: theme.spacing(2)
-          }}>
+          <Grid
+            size={gridSize()}
+            sx={{
+              paddingBottom: theme.spacing(2),
+            }}
+          >
             <TextField label={strings.EMAIL} id='email' type='text' value={person?.email} display={true} />
           </Grid>
-          <Grid size={gridSize()} sx={{
-            paddingBottom: theme.spacing(2)
-          }}>
+          <Grid
+            size={gridSize()}
+            sx={{
+              paddingBottom: theme.spacing(2),
+            }}
+          >
             <TextField label={strings.FIRST_NAME} id='firstName' type='text' value={person?.firstName} display={true} />
           </Grid>
-          <Grid size={gridSize()} sx={{
-            paddingBottom: theme.spacing(2)
-          }}>
+          <Grid
+            size={gridSize()}
+            sx={{
+              paddingBottom: theme.spacing(2),
+            }}
+          >
             <TextField label={strings.LAST_NAME} id='lastName' type='text' value={person?.lastName} display={true} />
           </Grid>
-          <Grid size={gridSize()} sx={{
-            paddingBottom: isMobile ? theme.spacing(2) : 0
-          }}>
+          <Grid
+            size={gridSize()}
+            sx={{
+              paddingBottom: isMobile ? theme.spacing(2) : 0,
+            }}
+          >
             <TextField
               label={strings.ROLE}
               id='role'

@@ -21,7 +21,7 @@ const ProjectSdgDisplay = ({ sdgList }: { sdgList?: SustainableDevelopmentGoal[]
           md: 1,
         }}
         sx={{
-          paddingRight: theme.spacing(1)
+          paddingRight: theme.spacing(1),
         }}
       >
         <SdgIcon goal={sdg} size={128} />

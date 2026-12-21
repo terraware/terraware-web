@@ -59,8 +59,9 @@ const ApplicationListView = () => {
       <Box
         sx={{
           paddingRight: '24px',
-          paddingLeft: isMobile ? '24px' : 0
-        }}>
+          paddingLeft: isMobile ? '24px' : 0,
+        }}
+      >
         <PageHeader
           title={strings.YOUR_APPLICATIONS}
           rightComponent={

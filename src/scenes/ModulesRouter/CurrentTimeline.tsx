@@ -45,19 +45,27 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
       sx={{
         borderRadius: theme.spacing(1),
         padding: theme.spacing(3),
-        bgcolor: theme.palette.TwClrBgSecondary
-      }}>
+        bgcolor: theme.palette.TwClrBgSecondary,
+      }}
+    >
       <Grid
         sx={{
           display: 'flex',
-          flexDirection: 'column'
-        }}>
-        <Grid sx={{
-          marginBottom: theme.spacing(2)
-        }}>
-          <Typography sx={{
-            fontWeight: 600
-          }}>{strings.CURRENT_TIMELINE}</Typography>
+          flexDirection: 'column',
+        }}
+      >
+        <Grid
+          sx={{
+            marginBottom: theme.spacing(2),
+          }}
+        >
+          <Typography
+            sx={{
+              fontWeight: 600,
+            }}
+          >
+            {strings.CURRENT_TIMELINE}
+          </Typography>
         </Grid>
         <Grid>
           <Grid
@@ -67,8 +75,9 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
               display: 'flex',
               flexDirection: isDesktop ? 'row' : 'column',
               justifyContent: 'space-between',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             {displayPhases.map((step, index) => {
               const isActivePhase = index === currentIndex;
 
@@ -83,8 +92,9 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                           height: isDesktop ? undefined : '40px',
                           width: isDesktop ? '40px' : undefined,
                           marginX: theme.spacing(2),
-                          marginY: isDesktop ? undefined : theme.spacing(3)
-                        }} />
+                          marginY: isDesktop ? undefined : theme.spacing(3),
+                        }}
+                      />
                     </Grid>
                   ) : null}
                   <Grid
@@ -92,8 +102,9 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                     size={isDesktop ? undefined : 12}
                     sx={{
                       color: theme.palette.TwClrBaseBlack,
-                      alignSelf: 'start'
-                    }}>
+                      alignSelf: 'start',
+                    }}
+                  >
                     {(isDesktop || isActivePhase) && (
                       <Box
                         sx={{
@@ -102,8 +113,9 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                           marginBottom: theme.spacing(1),
                           borderRadius: theme.spacing(0.5),
                           padding: theme.spacing(0.5),
-                          minHeight: theme.spacing(3)
-                        }}>
+                          minHeight: theme.spacing(3),
+                        }}
+                      >
                         {isActivePhase && (
                           <Typography
                             color={theme.palette.TwClrBaseWhite}
@@ -111,8 +123,9 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                               fontWeight: 600,
                               fontSize: '12px',
                               lineHeight: '16px',
-                              textAlign: 'center'
-                            }}>
+                              textAlign: 'center',
+                            }}
+                          >
                             {strings.YOU_ARE_HERE}
                           </Typography>
                         )}
@@ -122,8 +135,9 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                     <Typography
                       sx={{
                         fontWeight: 600,
-                        marginBottom: theme.spacing(1)
-                      }}>
+                        marginBottom: theme.spacing(1),
+                      }}
+                    >
                       {step.name}
                     </Typography>
                     <Typography>{step.description}</Typography>

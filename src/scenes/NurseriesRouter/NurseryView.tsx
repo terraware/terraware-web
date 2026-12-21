@@ -247,13 +247,15 @@ export default function NurseryView(): JSX.Element {
         display: 'flex',
         flexWrap: 'wrap',
         gap: theme.spacing(1.5),
-        paddingLeft: theme.spacing(3)
-      }}>
+        paddingLeft: theme.spacing(3),
+      }}
+    >
       <Typography
         sx={{
           fontSize: '24px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {selectedNursery ? selectedNursery.name : strings.ADD_NURSERY}
       </Typography>
       {isDirty && <UnsavedChangesBadge />}
@@ -266,8 +268,9 @@ export default function NurseryView(): JSX.Element {
         alignItems: 'center',
         display: 'flex',
         gap: theme.spacing(1),
-        justifyContent: 'flex-end'
-      }}>
+        justifyContent: 'flex-end',
+      }}
+    >
       <Button
         disabled={saving}
         id='cancelCreateNursery'

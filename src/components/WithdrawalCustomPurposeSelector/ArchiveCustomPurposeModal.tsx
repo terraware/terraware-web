@@ -57,22 +57,25 @@ const ArchiveCustomPurposeModal = ({
           display: 'flex',
           flexDirection: 'column',
           gap: theme.spacing(3),
-          textAlign: 'center'
-        }}>
+          textAlign: 'center',
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',
             fontWeight: 400,
-            lineHeight: '24px'
-          }}>
+            lineHeight: '24px',
+          }}
+        >
           {strings.formatString(strings.ARCHIVE_CUSTOM_PURPOSE_MESSAGE, customPurpose.name)}
         </Typography>
         <Typography
           sx={{
             fontSize: '16px',
             fontWeight: 400,
-            lineHeight: '24px'
-          }}>
+            lineHeight: '24px',
+          }}
+        >
           {strings.ARE_YOU_SURE}
         </Typography>
       </Box>

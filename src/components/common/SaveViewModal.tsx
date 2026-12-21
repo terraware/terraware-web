@@ -121,9 +121,11 @@ const SaveViewModal = ({
           />,
         ]}
       >
-        <Box sx={{
-          textAlign: 'left'
-        }}>
+        <Box
+          sx={{
+            textAlign: 'left',
+          }}
+        >
           <TextField
             autoFocus
             errorText={isNameTouched ? nameError : undefined}
@@ -135,19 +137,24 @@ const SaveViewModal = ({
             value={name}
           />
           {summary && (
-            <Box sx={{
-              marginTop: theme.spacing(2)
-            }}>
+            <Box
+              sx={{
+                marginTop: theme.spacing(2),
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '14px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.THIS_VIEW_SAVES}
               </Typography>
-              <Box sx={{
-                marginTop: theme.spacing(1)
-              }}>
+              <Box
+                sx={{
+                  marginTop: theme.spacing(1),
+                }}
+              >
                 <PillList data={summary.map((item, index) => ({ id: index, value: item }))} />
               </Box>
             </Box>
@@ -156,8 +163,9 @@ const SaveViewModal = ({
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '14px',
-              marginTop: theme.spacing(2)
-            }}>
+              marginTop: theme.spacing(2),
+            }}
+          >
             {strings.SAVED_VIEWS_PRIVATE}
           </Typography>
         </Box>

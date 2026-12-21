@@ -94,11 +94,14 @@ export default function NurseriesListView({ organization }: NurseriesListProps):
             sx={{
               marginBottom: theme.spacing(2),
               flexDirection: 'row',
-              display: 'flex'
-            }}>
-            <Box sx={{
-              width: '300px'
-            }}>
+              display: 'flex',
+            }}
+          >
+            <Box
+              sx={{
+                width: '300px',
+              }}
+            >
               <TextField
                 placeholder={strings.SEARCH}
                 iconLeft='search'

@@ -18,11 +18,15 @@ const InvertedCard = ({ label, md, value, backgroundColor, units, rightLabel }: 
           textAlign: 'left',
           margin: `0 ${theme.spacing(1)}`,
           padding: `${theme.spacing(2, 2)}`,
-          backgroundColor
-        }}>
-        <Grid container sx={{
-          alignContent: 'left'
-        }}>
+          backgroundColor,
+        }}
+      >
+        <Grid
+          container
+          sx={{
+            alignContent: 'left',
+          }}
+        >
           <Grid size={rightLabel ? 6 : 12}>
             <ProjectFieldValue value={value} units={units} />
             <Typography
@@ -30,8 +34,9 @@ const InvertedCard = ({ label, md, value, backgroundColor, units, rightLabel }: 
                 fontSize: '16px',
                 lineHeight: '24px',
                 fontWeight: 600,
-                marginTop: theme.spacing(1)
-              }}>
+                marginTop: theme.spacing(1),
+              }}
+            >
               {label}
             </Typography>
           </Grid>
@@ -41,15 +46,17 @@ const InvertedCard = ({ label, md, value, backgroundColor, units, rightLabel }: 
               sx={{
                 display: 'flex',
                 alignItems: 'flex-end',
-                justifyContent: 'flex-end'
-              }}>
+                justifyContent: 'flex-end',
+              }}
+            >
               <Typography
                 color={theme.palette.TwClrTxtSecondary}
                 sx={{
                   fontSize: '16px',
                   lineHeight: '24px',
-                  fontWeight: 400
-                }}>
+                  fontWeight: 400,
+                }}
+              >
                 {rightLabel}
               </Typography>
             </Grid>

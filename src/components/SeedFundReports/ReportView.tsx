@@ -95,8 +95,9 @@ export default function ReportView(): JSX.Element {
             justifyContent: 'flex-end',
             gap: isMobile ? 0 : theme.spacing(1),
             flexDirection: isMobile ? 'column' : 'row',
-            marginTop: isMobile ? theme.spacing(1) : theme.spacing(0)
-          }}>
+            marginTop: isMobile ? theme.spacing(1) : theme.spacing(0),
+          }}
+        >
           {report?.isAnnual &&
             (showAnnual ? (
               <Button
@@ -140,8 +141,9 @@ export default function ReportView(): JSX.Element {
           display: 'flex',
           flexDirection: isMobile ? 'column' : 'row',
           justifyContent: 'flex-end',
-          padding: theme.spacing(3)
-        }}>
+          padding: theme.spacing(3),
+        }}
+      >
         {report?.isAnnual &&
           (showAnnual ? (
             <Button

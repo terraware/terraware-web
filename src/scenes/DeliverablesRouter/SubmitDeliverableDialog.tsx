@@ -27,8 +27,9 @@ export default function SubmitDeliverableDialog({ onClose, onSubmit, submitMessa
             fontSize: '16px',
             fontWeight: 400,
             lineHeight: '24px',
-            marginBottom: theme.spacing(2)
-          }}>
+            marginBottom: theme.spacing(2),
+          }}
+        >
           {submitMessage || strings.YOU_ARE_ABOUT_TO_SUBMIT_THIS_SPECIES_DELIVERABLE}
         </Typography>
       }

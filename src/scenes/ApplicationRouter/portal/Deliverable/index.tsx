@@ -118,8 +118,9 @@ const SectionDeliverableWrapper = () => {
       <Box
         sx={{
           display: 'flex',
-          justifyContent: 'right'
-        }}>
+          justifyContent: 'right',
+        }}
+      >
         <Button
           id='edit-deliverable'
           icon='iconEdit'

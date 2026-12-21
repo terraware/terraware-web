@@ -63,9 +63,13 @@ const ObservationsSettingsMenu = ({ plantingSiteId }: ObservationsSettingsMenuPr
   const itemRenderer = useCallback(
     (item: DropdownItem) => (
       <Box sx={{ alignItems: 'center', display: 'flex', gap: theme.spacing(1) }}>
-        <Typography sx={{
-          fontSize: '16px'
-        }}>{item.label}</Typography>
+        <Typography
+          sx={{
+            fontSize: '16px',
+          }}
+        >
+          {item.label}
+        </Typography>
         {item.value === 'survivalRateSettings' && needsSettings && <NotificationDot />}
       </Box>
     ),

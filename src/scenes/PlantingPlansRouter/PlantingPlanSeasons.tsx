@@ -74,8 +74,9 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
             flexDirection: isDesktop ? 'row' : 'column',
             alignItems: 'stretch',
             gap: theme.spacing(2),
-            width: '100%'
-          }}>
+            width: '100%',
+          }}
+        >
           <Box
             sx={{
               backgroundColor: theme.palette.TwClrBgBrandTertiary,
@@ -90,8 +91,9 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
               sx={{
                 fontSize: '24px',
                 fontWeight: 600,
-                lineHeight: '32px'
-              }}>
+                lineHeight: '32px',
+              }}
+            >
               {initialGoalLabel}
             </Typography>
             <Typography
@@ -99,8 +101,9 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
               sx={{
                 fontSize: '14px',
                 fontWeight: 400,
-                lineHeight: '20px'
-              }}>
+                lineHeight: '20px',
+              }}
+            >
               {strings.BY_INITIAL_PLANTING_DENSITY}
             </Typography>
           </Box>
@@ -108,15 +111,17 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
             sx={{
               flex: 1,
               minWidth: '200px',
-              padding: theme.spacing(1.5, 2)
-            }}>
+              padding: theme.spacing(1.5, 2),
+            }}
+          >
             <Typography
               color={theme.palette.TwClrBaseBlack}
               sx={{
                 fontSize: '24px',
                 fontWeight: 600,
-                lineHeight: '32px'
-              }}>
+                lineHeight: '32px',
+              }}
+            >
               {strings.formatString(strings.X_PLANTS, numberFormatter.format(totalPlantingTarget)).toString()}
             </Typography>
             <Typography
@@ -124,17 +129,20 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
               sx={{
                 fontSize: '14px',
                 fontWeight: 400,
-                lineHeight: '20px'
-              }}>
+                lineHeight: '20px',
+              }}
+            >
               {strings.BY_PLANTING_SEASON_TARGETS}
             </Typography>
           </Box>
         </Box>
       </Card>
 
-      <Box sx={{
-        marginTop: theme.spacing(2)
-      }}>
+      <Box
+        sx={{
+          marginTop: theme.spacing(2),
+        }}
+      >
         {isLoading ? (
           <BusySpinner withSkrim={true} />
         ) : seasons.length === 0 ? (
@@ -150,9 +158,12 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
               }}
             >
               <Box component='img' src='/assets/calendar.svg' alt='' sx={{ height: 64, width: 64 }} />
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-                fontSize: '16px'
-              }}>
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '16px',
+                }}
+              >
                 {strings.NO_PLANTING_SEASONS_HAVE_BEEN_CREATED}
               </Typography>
             </Box>

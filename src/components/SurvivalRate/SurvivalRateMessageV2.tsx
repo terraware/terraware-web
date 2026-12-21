@@ -34,8 +34,9 @@ const SurvivalRateMessageV2 = ({ selectedPlantingSiteId }: SurvivalRateMessagePr
     <Box
       sx={{
         marginBottom: theme.spacing(4),
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <Message
         title={strings.SURVIVAL_RATES_UNAVAILABLE_TITLE}
         body={

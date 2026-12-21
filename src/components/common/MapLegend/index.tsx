@@ -60,26 +60,30 @@ export default function MapLegend({
         maxWidth: isDesktop ? '184px' : '100%',
         width: isDesktop ? 'auto' : '100%',
         marginRight: 2,
-        marginTop: isDesktop ? 0 : 2
-      }}>
+        marginTop: isDesktop ? 0 : 2,
+      }}
+    >
       {legends.map((legend, index) => (
         <Box
           key={legend.title}
           sx={{
             borderBottom: index === legends.length - 1 ? 'none' : `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-            opacity: legend.disabled ? 0.7 : 1
-          }}>
+            opacity: legend.disabled ? 0.7 : 1,
+          }}
+        >
           <Box
             sx={{
               paddingBottom: 2,
               paddingTop: index === 0 ? 0 : 2,
-              flexDirection: isDesktop ? 'row' : 'column'
-            }}>
+              flexDirection: isDesktop ? 'row' : 'column',
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               {legend.switch && (
                 <AntSwitch
                   disabled={legend.disabled}
@@ -104,17 +108,20 @@ export default function MapLegend({
                   fontWeight: 600,
                   width: isMobile ? '100%' : undefined,
                   marginRight: isMobile ? 0 : theme.spacing(4),
-                  paddingLeft: legend.switch ? theme.spacing(1) : theme.spacing(0)
-                }}>
+                  paddingLeft: legend.switch ? theme.spacing(1) : theme.spacing(0),
+                }}
+              >
                 {legend.title}
                 {legend.tooltip && (
                   <Tooltip
                     title={legend.tooltip}
                     sx={{ display: 'inline-block', verticalAlign: 'text-top', marginLeft: theme.spacing(1) }}
                   >
-                    <Box sx={{
-                      display: 'flex'
-                    }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                      }}
+                    >
                       <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                     </Box>
                   </Tooltip>
@@ -128,8 +135,9 @@ export default function MapLegend({
                   key={`${legend.title}-${item.label}`}
                   sx={{
                     paddingRight: 1,
-                    paddingTop: 1
-                  }}>
+                    paddingTop: 1,
+                  }}
+                >
                   <LabeledSwatch
                     {...item}
                     onChangeLayer={onChangeLayer}
@@ -197,14 +205,16 @@ function LabeledSwatch({
 
         borderRadius: selectedLayer && selectedLayer === getLayerFromLabel(label) ? '4px' : 'none',
         padding: selectedLayer ? '4px 8px' : 0,
-        opacity: disableLegends ? '0.5' : 1
-      }}>
+        opacity: disableLegends ? '0.5' : 1,
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
-          paddingRight: onChangeLayer ? theme.spacing(1) : 0
-        }}>
+          paddingRight: onChangeLayer ? theme.spacing(1) : 0,
+        }}
+      >
         <Box
           sx={{
             border: `2px solid ${borderColor}`,
@@ -220,8 +230,9 @@ function LabeledSwatch({
         <Typography
           sx={{
             fontSize: '14px',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {label}
         </Typography>
       </Box>
@@ -229,8 +240,9 @@ function LabeledSwatch({
         <Box
           sx={{
             display: 'flex',
-            visibility: selectedLayer && selectedLayer === getLayerFromLabel(label) ? 'visible' : 'hidden'
-          }}>
+            visibility: selectedLayer && selectedLayer === getLayerFromLabel(label) ? 'visible' : 'hidden',
+          }}
+        >
           <Icon name='checkmark' />
         </Box>
       )}

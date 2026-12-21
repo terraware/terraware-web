@@ -143,8 +143,9 @@ const UserLabel = ({ user }: UserLabelProps): JSX.Element => {
       sx={{
         fontSize: '16px',
         fontWeight: 400,
-        lineHeight: '24px'
-      }}>
+        lineHeight: '24px',
+      }}
+    >
       {strings.formatString(strings.VOTER, getUserDisplayName(user))}
     </Typography>
   );

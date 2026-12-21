@@ -517,8 +517,9 @@ export default function MonitoringPlotList({ isBiomass = false }: MonitoringPlot
         <Typography
           sx={{
             fontSize: '14px',
-            padding: '8px 16px'
-          }}>
+            padding: '8px 16px',
+          }}
+        >
           {strings.PLOTS_SIZE_NOTE}
         </Typography>
       )}

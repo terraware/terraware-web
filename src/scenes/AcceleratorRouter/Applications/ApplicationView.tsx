@@ -101,8 +101,9 @@ const ApplicationView = () => {
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'left',
-            width: '100%'
-          }}>
+            width: '100%',
+          }}
+        >
           <ApplicationReview application={selectedApplication} />
 
           <Typography
@@ -110,8 +111,9 @@ const ApplicationView = () => {
               fontSize: '24px',
               fontWeight: 600,
               lineHeight: '32px',
-              marginTop: theme.spacing(3)
-            }}>
+              marginTop: theme.spacing(3),
+            }}
+          >
             {strings.PRESCREEN}
           </Typography>
 
@@ -142,8 +144,9 @@ const ApplicationView = () => {
               fontSize: '24px',
               fontWeight: 600,
               lineHeight: '32px',
-              marginTop: theme.spacing(3)
-            }}>
+              marginTop: theme.spacing(3),
+            }}
+          >
             {strings.APPLICATION}
           </Typography>
 
@@ -154,8 +157,9 @@ const ApplicationView = () => {
                   fontSize: '20px',
                   fontWeight: 600,
                   lineHeight: '28px',
-                  marginTop: theme.spacing(3)
-                }}>
+                  marginTop: theme.spacing(3),
+                }}
+              >
                 {section.name}
               </Typography>
 

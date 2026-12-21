@@ -82,26 +82,36 @@ const MonitoringPlotPhotoPreview = ({
         borderBottom: isLast ? 'none' : `1px solid ${theme.palette.TwClrBgSecondary}`,
         marginBottom: '24px',
         paddingBottom: '24px',
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       {mediaItem.data.type === 'Plot' && mediaItem.data.position && (
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{
-          marginBottom: 3
-        }}>
+        <Typography
+          color={theme.palette.TwClrBaseBlack}
+          sx={{
+            marginBottom: 3,
+          }}
+        >
           {getPositionLabel(mediaItem.data.position, strings)}
         </Typography>
       )}
       {mediaItem.data.type === 'Quadrat' && mediaItem.data.position && (
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{
-          marginBottom: 3
-        }}>
+        <Typography
+          color={theme.palette.TwClrBaseBlack}
+          sx={{
+            marginBottom: 3,
+          }}
+        >
           {getQuadratPhotoLabel(mediaItem.data.position, strings)}
         </Typography>
       )}
       {mediaItem.data.type === 'Explanation' && mediaItem.data.position && (
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{
-          marginBottom: 3
-        }}>
+        <Typography
+          color={theme.palette.TwClrBaseBlack}
+          sx={{
+            marginBottom: 3,
+          }}
+        >
           {getExplanationPhotoLabel(mediaItem.data.position, strings)}
         </Typography>
       )}
@@ -109,18 +119,21 @@ const MonitoringPlotPhotoPreview = ({
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 2
-        }}>
+          gap: 2,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
-            gap: 2
-          }}>
+            gap: 2,
+          }}
+        >
           <Box
             sx={{
               flexShrink: 0,
-              position: 'relative'
-            }}>
+              position: 'relative',
+            }}
+          >
             <PhotoPreview imgUrl={url} includeTrashIcon={false} onTrashClick={onDelete} />
             {showPlaceholder && (
               <Box
@@ -146,8 +159,9 @@ const MonitoringPlotPhotoPreview = ({
             sx={{
               display: 'flex',
               flexDirection: 'column',
-              flex: 1
-            }}>
+              flex: 1,
+            }}
+          >
             {canBeDeleted ? (
               <Button
                 icon='iconTrashCan'
@@ -168,16 +182,18 @@ const MonitoringPlotPhotoPreview = ({
               <Box
                 sx={{
                   display: 'flex',
-                  alignItems: 'center'
-                }}>
+                  alignItems: 'center',
+                }}
+              >
                 <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} />
                 <Typography
                   color={theme.palette.TwClrTxtSecondary}
                   sx={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    paddingLeft: theme.spacing(1)
-                  }}>
+                    paddingLeft: theme.spacing(1),
+                  }}
+                >
                   {mediaItem.data.type === 'Plot' || mediaItem.data.type === 'Explanation'
                     ? strings.PLOT_CORNER_PHOTOS_CANNOT_BE_DELETED
                     : mediaItem.data.type === 'Soil'

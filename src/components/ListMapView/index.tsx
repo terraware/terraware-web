@@ -94,15 +94,17 @@ export default function ListMapView({
           display: 'flex',
           flexDirection: isMobile ? 'column' : 'row',
           justifyContent: 'space-between',
-          alignItems: isMobile ? 'start' : 'center'
-        }}>
+          alignItems: isMobile ? 'start' : 'center',
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
             flexDirection: isMobile ? 'column' : 'row',
             justifyContent: 'start',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           <Box sx={{ position: 'relative', zIndex: MAP_VIEW_STYLE_CONTROL_Z_INDEX + 1 }}>{search}</Box>
           {data && siteAreaHa > 0 && view === 'map' && (
             <Box
@@ -112,27 +114,31 @@ export default function ListMapView({
                 display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'start',
-                alignItems: 'stretch'
-              }}>
+                alignItems: 'stretch',
+              }}
+            >
               <Box
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'flex-start',
-                  marginRight: theme.spacing(3)
-                }}>
+                  marginRight: theme.spacing(3),
+                }}
+              >
                 <Typography
                   sx={{
                     fontSize: '16px',
-                    fontWeight: '600'
-                  }}>
+                    fontWeight: '600',
+                  }}
+                >
                   {strings.PLANTING_SITE_AREA}
                 </Typography>
                 <Typography
                   sx={{
                     fontSize: '24px',
-                    fontWeight: '600'
-                  }}>
+                    fontWeight: '600',
+                  }}
+                >
                   {plantingSiteAreaHaDisplayValue}
                 </Typography>
               </Box>
@@ -147,20 +153,23 @@ export default function ListMapView({
                 sx={{
                   display: 'flex',
                   flexDirection: 'column',
-                  alignItems: 'flex-start'
-                }}>
+                  alignItems: 'flex-start',
+                }}
+              >
                 <Typography
                   sx={{
                     fontSize: '16px',
-                    fontWeight: '600'
-                  }}>
+                    fontWeight: '600',
+                  }}
+                >
                   {strings.PLANTING_COMPLETE_AREA}
                 </Typography>
                 <Typography
                   sx={{
                     fontSize: '24px',
-                    fontWeight: '600'
-                  }}>
+                    fontWeight: '600',
+                  }}
+                >
                   {plantingCompleteAreaDisplayValue}
                 </Typography>
               </Box>
@@ -170,23 +179,29 @@ export default function ListMapView({
         <ListMapSelector defaultView={initialView} view={view} onView={updateView} />
       </Box>
       <Box
-        sx={[{
-          marginTop: theme.spacing(2)
-        }, view === 'map' ? { display: 'flex', flexDirection: 'column', flexGrow: 1 } : undefined]}>
+        sx={[
+          {
+            marginTop: theme.spacing(2),
+          },
+          view === 'map' && { display: 'flex', flexDirection: 'column', flexGrow: 1 },
+        ]}
+      >
         <Box
           sx={{
             flexGrow: 1,
             flexDirection: 'column',
-            display: view === 'list' ? 'flex' : 'none'
-          }}>
+            display: view === 'list' ? 'flex' : 'none',
+          }}
+        >
           {list}
         </Box>
         <Box
           sx={{
             flexGrow: 1,
             flexDirection: 'column',
-            display: view === 'map' ? 'flex' : 'none'
-          }}>
+            display: view === 'map' ? 'flex' : 'none',
+          }}
+        >
           {map}
         </Box>
       </Box>

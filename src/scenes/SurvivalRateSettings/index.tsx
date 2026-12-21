@@ -205,31 +205,42 @@ const SurvivalRateSettings = () => {
             width: '100%',
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           <Box
             sx={{
               paddingY: 3,
               display: 'flex',
               alignItems: isMobile ? 'start' : 'center',
-              flexDirection: isMobile ? 'column' : 'row'
-            }}>
+              flexDirection: isMobile ? 'column' : 'row',
+            }}
+          >
             {(permanentPlots?.length || 0) > 0 && (permanentPlots?.length || 0) === numberOfSetPermanentPlots ? (
-              <Typography color={theme.palette.TwClrTxtSuccess} sx={{
-                fontWeight: 500
-              }}>
+              <Typography
+                color={theme.palette.TwClrTxtSuccess}
+                sx={{
+                  fontWeight: 500,
+                }}
+              >
                 {strings.T0_SET_FOR_PERMANENT_PLOTS}
               </Typography>
             ) : numberOfSetPermanentPlots === 0 ? (
-              <Typography color={theme.palette.TwClrTxtWarning} sx={{
-                fontWeight: 500
-              }}>
+              <Typography
+                color={theme.palette.TwClrTxtWarning}
+                sx={{
+                  fontWeight: 500,
+                }}
+              >
                 {strings.T0_NOT_SET_FOR_PERMANENT_PLOTS}
               </Typography>
             ) : (
-              <Typography color={theme.palette.TwClrTxtWarning} sx={{
-                fontWeight: 500
-              }}>
+              <Typography
+                color={theme.palette.TwClrTxtWarning}
+                sx={{
+                  fontWeight: 500,
+                }}
+              >
                 {strings.formatString(
                   strings.NUMBER_OF_PLOTS_SET_FOR_PERMANENT_PLOTS,
                   numberOfSetPermanentPlots,
@@ -246,25 +257,35 @@ const SurvivalRateSettings = () => {
                       height: '32px',
                       width: '1px',
                       marginX: 1,
-                      backgroundColor: theme.palette.TwClrBrdrTertiary
-                    }} />
+                      backgroundColor: theme.palette.TwClrBrdrTertiary,
+                    }}
+                  />
                 )}
                 {(Object.entries(strataWithObservations).length || 0) === numberOfSetStrata ? (
-                  <Typography color={theme.palette.TwClrTxtSuccess} sx={{
-                    fontWeight: 500
-                  }}>
+                  <Typography
+                    color={theme.palette.TwClrTxtSuccess}
+                    sx={{
+                      fontWeight: 500,
+                    }}
+                  >
                     {strings.T0_SET_FOR_TEMPORARY_PLOTS}
                   </Typography>
                 ) : numberOfSetStrata === 0 ? (
-                  <Typography color={theme.palette.TwClrTxtWarning} sx={{
-                    fontWeight: 500
-                  }}>
+                  <Typography
+                    color={theme.palette.TwClrTxtWarning}
+                    sx={{
+                      fontWeight: 500,
+                    }}
+                  >
                     {strings.T0_NOT_SET_FOR_TEMPORARY_PLOTS}
                   </Typography>
                 ) : (
-                  <Typography color={theme.palette.TwClrTxtWarning} sx={{
-                    fontWeight: 500
-                  }}>
+                  <Typography
+                    color={theme.palette.TwClrTxtWarning}
+                    sx={{
+                      fontWeight: 500,
+                    }}
+                  >
                     {strings.formatString(
                       strings.NUMBER_OF_PLOTS_SET_FOR_TEMPORARY_PLOTS,
                       numberOfSetStrata,

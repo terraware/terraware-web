@@ -220,13 +220,15 @@ export default function SeedBankView(): JSX.Element {
         display: 'flex',
         flexWrap: 'wrap',
         gap: theme.spacing(1.5),
-        paddingLeft: theme.spacing(3)
-      }}>
+        paddingLeft: theme.spacing(3),
+      }}
+    >
       <Typography
         sx={{
           fontSize: '24px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {selectedSeedBank ? selectedSeedBank?.name : strings.ADD_SEED_BANK}
       </Typography>
       {isDirty && <UnsavedChangesBadge />}
@@ -239,8 +241,9 @@ export default function SeedBankView(): JSX.Element {
         alignItems: 'center',
         display: 'flex',
         gap: theme.spacing(1),
-        justifyContent: 'flex-end'
-      }}>
+        justifyContent: 'flex-end',
+      }}
+    >
       <Button
         disabled={saving}
         id='cancelCreateSeedBank'

@@ -141,21 +141,26 @@ export default function SearchFiltersWrapper({
   );
 
   return (
-    <Grid container sx={{
-      width: width
-    }}>
+    <Grid
+      container
+      sx={{
+        width,
+      }}
+    >
       <Grid
         size={12}
         sx={{
           display: 'flex',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         <Box
           sx={{
             width: isMobile ? '200px' : '300px',
             display: 'inline-flex',
-            flexDirection: 'column'
-          }}>
+            flexDirection: 'column',
+          }}
+        >
           <Textfield
             placeholder={strings.SEARCH}
             iconLeft='search'
@@ -195,8 +200,9 @@ export default function SearchFiltersWrapper({
           size={12}
           sx={{
             display: 'flex',
-            marginTop: 1
-          }}>
+            marginTop: 1,
+          }}
+        >
           <PillList data={filterPillData} />
         </Grid>
       )}

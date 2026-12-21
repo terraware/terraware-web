@@ -106,9 +106,12 @@ function EditLocationModalForm({ accession, open, onClose }: EditLocationModalFo
         <Button id='saveEditLocation' onClick={() => void saveLocation()} label={strings.SAVE} key='button-2' />,
       ]}
     >
-      <Grid size={12} sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        size={12}
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Grid size={12}>
           <FacilitySelector
             id='edit-location'

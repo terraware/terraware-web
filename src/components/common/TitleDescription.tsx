@@ -13,15 +13,20 @@ export default function TitleDescription({ title, description, style }: TitleDes
 
   return (
     <Box
-      sx={[{
-        padding: theme.spacing(0, 0, 2, 3)
-      }, ...(Array.isArray(style) ? style : [style])]}>
+      sx={[
+        {
+          padding: theme.spacing(0, 0, 2, 3),
+        },
+        ...(Array.isArray(style) ? style : [style]),
+      ]}
+    >
       <Typography
         sx={{
           fontSize: '24px',
           fontWeight: 600,
-          lineHeight: '32px'
-        }}>
+          lineHeight: '32px',
+        }}
+      >
         {title}
       </Typography>
       {description && (
@@ -30,8 +35,9 @@ export default function TitleDescription({ title, description, style }: TitleDes
             fontSize: '14px',
             fontWeight: 400,
             lineHeight: '24px',
-            marginTop: 1
-          }}>
+            marginTop: 1,
+          }}
+        >
           {description}
         </Typography>
       )}

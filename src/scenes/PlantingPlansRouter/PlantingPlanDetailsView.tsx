@@ -100,8 +100,9 @@ const PlantingPlanDetailsView = (): JSX.Element => {
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '14px',
-              lineHeight: '20px'
-            }}>
+              lineHeight: '20px',
+            }}
+          >
             {strings.PLANTING_PLAN}
           </Typography>
           <Box sx={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: theme.spacing(2) }}>
@@ -109,8 +110,9 @@ const PlantingPlanDetailsView = (): JSX.Element => {
               color={theme.palette.TwClrTxt}
               sx={{
                 fontSize: '24px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {plantingSite.name}
             </Typography>
             <SegmentControl segments={segments} selected={segment} onChange={selectSegment} />
@@ -119,8 +121,9 @@ const PlantingPlanDetailsView = (): JSX.Element => {
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '14px',
-              lineHeight: '20px'
-            }}>
+              lineHeight: '20px',
+            }}
+          >
             {description}
           </Typography>
         </Box>

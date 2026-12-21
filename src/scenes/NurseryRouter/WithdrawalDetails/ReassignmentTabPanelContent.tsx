@@ -60,13 +60,15 @@ export default function ReassignmentTabPanelContent({
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Typography
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.REASSIGNMENT}
       </Typography>
       <Grid container>
@@ -80,8 +82,9 @@ export default function ReassignmentTabPanelContent({
         sx={{
           marginTop: theme.spacing(3),
           minWidth: 0,
-          overflowX: 'auto'
-        }}>
+          overflowX: 'auto',
+        }}
+      >
         <OutplantReassignmentTable
           species={species}
           plantings={combinedPlantings}

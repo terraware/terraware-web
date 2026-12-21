@@ -830,8 +830,9 @@ export default function SpeciesListView(): JSX.Element {
             sx={{
               display: 'flex',
               alignItems: 'center',
-              gap: theme.spacing(0.5)
-            }}>
+              gap: theme.spacing(0.5),
+            }}
+          >
             <Button id='add-species' onClick={onNewSpecies} size='medium' icon='plus' style={{ marginRight: 0 }} />
             <OptionsMenu
               onOptionItemClick={onOptionItemClick}
@@ -867,8 +868,9 @@ export default function SpeciesListView(): JSX.Element {
           sx={{
             marginBottom: theme.spacing(2),
             paddingLeft: theme.spacing(3),
-            paddingRight: theme.spacing(3)
-          }}>
+            paddingRight: theme.spacing(3),
+          }}
+        >
           {showFirstTimeBanner ? (
             <Message
               type='page'

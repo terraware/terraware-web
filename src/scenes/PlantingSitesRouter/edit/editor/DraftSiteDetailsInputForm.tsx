@@ -93,8 +93,9 @@ export default function DraftSiteDetailsInputForm({
       spacing={3}
       sx={{
         display: 'flex',
-        flexGrow: 0
-      }}>
+        flexGrow: 0,
+      }}
+    >
       <Grid size={12}>
         <TextField
           id='name'

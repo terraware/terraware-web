@@ -30,8 +30,9 @@ export default function PublishModal({ disabled, onClose, onSubmit }: PublishMod
               fontSize: '16px',
               fontWeight: 400,
               lineHeight: '24px',
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.YOU_ARE_ABOUT_TO_PUBLISH}
           </Typography>
 
@@ -40,8 +41,9 @@ export default function PublishModal({ disabled, onClose, onSubmit }: PublishMod
               fontSize: '16px',
               fontWeight: 600,
               lineHeight: '24px',
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.THIS_ACTION_IS_NON_REVERSIBLE}
           </Typography>
 
@@ -50,8 +52,9 @@ export default function PublishModal({ disabled, onClose, onSubmit }: PublishMod
               fontSize: '16px',
               fontWeight: 400,
               lineHeight: '24px',
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.ARE_YOU_SURE}
           </Typography>
         </>

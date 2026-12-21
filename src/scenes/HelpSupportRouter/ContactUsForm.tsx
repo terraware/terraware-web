@@ -219,8 +219,9 @@ const ContactUsForm = () => {
                   fontWeight: 400,
                   marginBottom: theme.spacing(1),
                   marginInlineEnd: theme.spacing(1),
-                  display: 'inline'
-                }}>
+                  display: 'inline',
+                }}
+              >
                 {strings.ATTACHMENTS}
               </Typography>
               <Typography
@@ -230,8 +231,9 @@ const ContactUsForm = () => {
                   lineHeight: '24px',
                   fontWeight: 400,
                   marginBottom: theme.spacing(1),
-                  display: 'inline'
-                }}>
+                  display: 'inline',
+                }}
+              >
                 {strings.formatString(strings.ATTACHMENT_DESCRIPTION, MAX_FILES_LIMIT, MAX_FILE_SIZE)}
               </Typography>
               <ContactUsAttachments maxFiles={MAX_FILES_LIMIT} onChange={onChangeAttachments} />

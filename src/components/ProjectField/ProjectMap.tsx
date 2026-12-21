@@ -115,8 +115,9 @@ const ProjectMap = ({ application, countryCode, md, includeLabel, projectId }: P
       }}
       sx={{
         paddingX: theme.spacing(1),
-        position: 'relative'
-      }}>
+        position: 'relative',
+      }}
+    >
       <Box
         sx={{
           position: 'absolute',

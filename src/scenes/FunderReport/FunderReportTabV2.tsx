@@ -128,8 +128,9 @@ const FunderReportTabV2 = ({
                 sx={{
                   alignItems: 'center',
                   display: 'flex',
-                  justifyContent: 'space-between'
-                }}>
+                  justifyContent: 'space-between',
+                }}
+              >
                 {selection && selectedReport ? (
                   <Typography sx={REPORT_TITLE_STYLE}>{getReportName(selectedReport)}</Typography>
                 ) : (
@@ -156,9 +157,11 @@ const FunderReportTabV2 = ({
                 )}
               </Box>
               {selection && (
-                <Box sx={{
-                  marginTop: 3
-                }}>
+                <Box
+                  sx={{
+                    marginTop: 3,
+                  }}
+                >
                   <ReportExportBanner onSelectAll={exporting.selectAll} onClearAll={exporting.clearAll} />
                 </Box>
               )}

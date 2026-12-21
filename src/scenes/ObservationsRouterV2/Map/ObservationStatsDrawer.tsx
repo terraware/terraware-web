@@ -418,8 +418,9 @@ const ObservationStatsDrawer = ({
         sx={{
           display: 'flex',
           width: '100%',
-          justifyContent: 'center'
-        }}>
+          justifyContent: 'center',
+        }}
+      >
         <CircularProgress />
       </Box>
     );
@@ -433,8 +434,9 @@ const ObservationStatsDrawer = ({
             display: 'flex',
             width: '100%',
             flexDirection: 'column',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           <MapDrawerTable header={properties.name} rows={rows} subheader={subheader} subheaderUrl={subheaderUrl} />
           {(onViewOnMap || actionButton) && (
             <Box
@@ -443,8 +445,9 @@ const ObservationStatsDrawer = ({
                 flexWrap: 'wrap',
                 gap: 1,
                 justifyContent: 'center',
-                padding: theme.spacing(2)
-              }}>
+                padding: theme.spacing(2),
+              }}
+            >
               {onViewOnMap && (
                 <Button
                   id='viewPlotOnMap'

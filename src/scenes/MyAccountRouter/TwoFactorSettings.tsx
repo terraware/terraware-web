@@ -37,15 +37,19 @@ const TwoFactorSettings = ({ security, refreshing, onRefresh }: Props) => {
   };
 
   return (
-    <Stack spacing={2} sx={{
-      alignItems: 'flex-start'
-    }}>
+    <Stack
+      spacing={2}
+      sx={{
+        alignItems: 'flex-start',
+      }}
+    >
       <Typography
         component='h2'
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.TWO_FACTOR_AUTHENTICATION}
       </Typography>
       <Typography>{strings.AUTHENTICATOR_APP_DESCRIPTION}</Typography>
@@ -60,8 +64,9 @@ const TwoFactorSettings = ({ security, refreshing, onRefresh }: Props) => {
           sx={{
             alignItems: 'center',
             justifyContent: 'space-between',
-            width: '100%'
-          }}>
+            width: '100%',
+          }}
+        >
           <Typography sx={{ overflowWrap: 'anywhere' }}>{name}</Typography>
           <Button
             disabled={refreshing || !!activeOperation}
@@ -84,8 +89,9 @@ const TwoFactorSettings = ({ security, refreshing, onRefresh }: Props) => {
             component='h3'
             sx={{
               fontSize: '16px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.RECOVERY_CODES}
           </Typography>
           <Typography>

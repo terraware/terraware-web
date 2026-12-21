@@ -95,21 +95,24 @@ const SeedlingBatchBox = ({
           padding: theme.spacing(1.5, 2),
           ...tableSx,
           backgroundColor: theme.palette.TwClrBgSecondary,
-          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-        }}>
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: theme.spacing(2)
-          }}>
+            gap: theme.spacing(2),
+          }}
+        >
           <Typography
             sx={{
               fontSize: '16px',
               fontWeight: 400,
-              textAlign: 'left'
-            }}>
+              textAlign: 'left',
+            }}
+          >
             {speciesName}
           </Typography>
           {remainingToWithdraw !== undefined && (
@@ -117,20 +120,23 @@ const SeedlingBatchBox = ({
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: theme.spacing(1)
-              }}>
+                gap: theme.spacing(1),
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '14px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.REMAINING_TO_WITHDRAW}:
               </Typography>
               <Typography
                 sx={{
                   fontSize: '16px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {remainingToWithdraw.toLocaleString()}
               </Typography>
             </Box>
@@ -144,32 +150,36 @@ const SeedlingBatchBox = ({
           gap: tableGap,
           padding: theme.spacing(1, 2),
           ...tableSx,
-          backgroundColor: theme.palette.TwClrBgSecondary
-        }}>
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
+      >
         {isPlanting ? (
           <>
             <Typography
               sx={{
                 fontSize: '14px',
                 fontWeight: 600,
-                textAlign: 'left'
-              }}>
+                textAlign: 'left',
+              }}
+            >
               {strings.SEEDLING_BATCH}
             </Typography>
             <Typography
               sx={{
                 fontSize: '14px',
                 fontWeight: 600,
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {strings.READY_TO_PLANT}
             </Typography>
             <Typography
               sx={{
                 fontSize: '14px',
                 fontWeight: 600,
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {strings.WITHDRAW}
             </Typography>
           </>
@@ -179,8 +189,9 @@ const SeedlingBatchBox = ({
               sx={{
                 fontSize: '14px',
                 fontWeight: 600,
-                textAlign: 'left'
-              }}>
+                textAlign: 'left',
+              }}
+            >
               {strings.BATCH}
             </Typography>
             {phaseColumns.map((column) => (
@@ -191,8 +202,9 @@ const SeedlingBatchBox = ({
                   fontWeight: 600,
                   lineHeight: 1.2,
                   textAlign: 'left',
-                  whiteSpace: 'pre-line'
-                }}>
+                  whiteSpace: 'pre-line',
+                }}
+              >
                 {phaseHeaderLabel(column)}
               </Typography>
             ))}
@@ -205,13 +217,17 @@ const SeedlingBatchBox = ({
         return (
           <Box
             key={batch.batchId}
-            sx={[{
-              display: 'grid',
-              gridTemplateColumns: tableColumns,
-              gap: tableGap,
-              alignItems: 'center',
-              padding: theme.spacing(1, 2)
-            }, ...(Array.isArray(tableSx) ? tableSx : [tableSx])]}>
+            sx={[
+              {
+                display: 'grid',
+                gridTemplateColumns: tableColumns,
+                gap: tableGap,
+                alignItems: 'center',
+                padding: theme.spacing(1, 2),
+              },
+              ...(Array.isArray(tableSx) ? tableSx : [tableSx]),
+            ]}
+          >
             <Link
               fontSize='16px'
               to={`${APP_PATHS.INVENTORY_ITEM_FOR_SPECIES.replace(':speciesId', batch.speciesId.toString())}?batch=${batch.batchNumber}`}
@@ -233,8 +249,9 @@ const SeedlingBatchBox = ({
                 <Typography
                   sx={{
                     fontSize: '16px',
-                    textAlign: 'right'
-                  }}>
+                    textAlign: 'right',
+                  }}
+                >
                   {batch.readyQuantity.toLocaleString()}
                 </Typography>
                 <Box sx={withdrawInputSx}>
@@ -266,8 +283,9 @@ const SeedlingBatchBox = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'flex-start',
-                        gap: theme.spacing(1)
-                      }}>
+                        gap: theme.spacing(1),
+                      }}
+                    >
                       <Box sx={phaseInputSx}>
                         <TextField
                           id={`withdraw-${batch.batchId}-${column.key}`}
@@ -288,8 +306,9 @@ const SeedlingBatchBox = ({
                           fontSize: '16px',
                           textAlign: 'left',
                           minWidth: '54px',
-                          whiteSpace: 'nowrap'
-                        }}>
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         /{available.toLocaleString()}
                       </Typography>
                     </Box>

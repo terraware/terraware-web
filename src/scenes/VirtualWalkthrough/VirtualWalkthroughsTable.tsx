@@ -183,9 +183,13 @@ export default function VirtualWalkthroughsTable({
     ({ row: { original } }: EditableTableCellContext<OrganizationVirtualWalkthrough>) => {
       const file = original;
       return (
-        <Typography sx={{
-          fontSize: '14px'
-        }}>{getStatusLabel(file)}</Typography>
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
+          {getStatusLabel(file)}
+        </Typography>
       );
     },
     [getStatusLabel]
@@ -261,9 +265,11 @@ export default function VirtualWalkthroughsTable({
       const file = original;
       if (file.type === 'Plot') {
         return (
-          <Typography sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {`${strings.PLOT} ${file.monitoringPlotName ?? file.monitoringPlotId}`}
           </Typography>
         );

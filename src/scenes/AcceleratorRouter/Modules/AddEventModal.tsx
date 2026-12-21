@@ -88,9 +88,13 @@ export default function AddEventModal(props: AddEventModalProps): JSX.Element {
       ]}
       scrolled
     >
-      <Grid container spacing={2} sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Grid sx={{ marginTop: theme.spacing(2) }} size={6}>
           <DatePicker
             id='startTime'
@@ -148,8 +152,9 @@ export default function AddEventModal(props: AddEventModalProps): JSX.Element {
             sx={{
               marginTop: 2,
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.PROJECTS}
           </Typography>
         </Grid>

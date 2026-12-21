@@ -47,8 +47,9 @@ export default function ViabilityTestingPanel(props: ViabilityTestingPanelProps)
             width: isMobile ? '100%' : '700px',
             textAlign: 'center',
             margin: '0 auto',
-            padding: theme.spacing(9, 0)
-          }}>
+            padding: theme.spacing(9, 0),
+          }}
+        >
           <Typography>{strings.VIABILITY_TESTING_EMPTY_MESSAGE}</Typography>
           <Icon
             name='blobbyIconSeedBank'

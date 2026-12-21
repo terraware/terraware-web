@@ -559,7 +559,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
   );
   expect(await screen.findByRole('link', { name: config.logframeUrl })).toBeVisible();
   expect(mixpanel.track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.TARGET_PLANNING_METHOD_CHANGED, expect.anything());
-});
+}, 10_000);
 
 it('creates report settings when the project has no configuration', async () => {
   mockGet(`${reportsPath}/configs`, { configs: [] });

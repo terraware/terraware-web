@@ -217,23 +217,27 @@ const MonitoringPlotObservationDataTab = () => {
           display: 'flex',
           gap: 3,
           flexDirection: isDesktop ? 'row' : 'column',
-          flexWrap: isDesktop ? 'wrap' : 'nowrap'
-        }}>
+          flexWrap: isDesktop ? 'wrap' : 'nowrap',
+        }}
+      >
         <Box
           sx={{
             flex: 1,
-            minWidth: isDesktop ? '500px' : 0
-          }}>
+            minWidth: isDesktop ? '500px' : 0,
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
-              alignContent: 'center'
-            }}>
+              alignContent: 'center',
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
             </Typography>
             <IconTooltip
@@ -245,9 +249,11 @@ const MonitoringPlotObservationDataTab = () => {
             />
           </Box>
 
-          <Box sx={{
-            height: '245px'
-          }}>
+          <Box
+            sx={{
+              height: '245px',
+            }}
+          >
             <SpeciesTotalPlantsChart
               chartId={'plotSpeciesTotalChart'}
               minHeight='245px'
@@ -259,25 +265,30 @@ const MonitoringPlotObservationDataTab = () => {
         <Box
           sx={{
             flex: 1,
-            minWidth: isDesktop ? '500px' : 0
-          }}>
+            minWidth: isDesktop ? '500px' : 0,
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION}
             </Typography>
             <IconTooltip title={strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION_TOOLTIP} />
           </Box>
-          <Box sx={{
-            height: '245px'
-          }}>
+          <Box
+            sx={{
+              height: '245px',
+            }}
+          >
             <SpeciesSurvivalRateChart
               chartId={'plotSpeciesSurvivalRate'}
               minHeight='245px'
@@ -296,8 +307,9 @@ const MonitoringPlotObservationDataTab = () => {
             flexWrap: 'wrap',
             justifyContent: 'end',
             borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-            paddingBottom: 1.5
-          }}>
+            paddingBottom: 1.5,
+          }}
+        >
           <Button
             priority='ghost'
             label={strings.MATCH_UNRECOGNIZED_SPECIES}
@@ -321,12 +333,15 @@ const MonitoringPlotObservationDataTab = () => {
           paddingY: 2,
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
+          alignItems: 'center',
+        }}
+      >
         {monitoringPlot?.claimedByName && monitoringPlot?.completedTime && (
-          <Typography sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.formatString(
               strings.OBSERVED_BY_ON,
               monitoringPlot.claimedByName,
@@ -351,31 +366,36 @@ const MonitoringPlotObservationDataTab = () => {
         )}
       </Box>
       <ExtraData items={extraItems} />
-      <Box sx={{
-        paddingTop: 2
-      }}>
+      <Box
+        sx={{
+          paddingTop: 2,
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
             alignItems: 'self-start',
-            paddingTop: 3
-          }}>
+            paddingTop: 3,
+          }}
+        >
           <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} size='medium' />
           <Box>
             <Typography
               color={theme.palette.TwClrTxtSecondary}
               sx={{
                 fontSize: '14px',
-                paddingLeft: 1
-              }}>
+                paddingLeft: 1,
+              }}
+            >
               {strings.SPECIES_TABLE_INSTRUCTIONS}
             </Typography>
             <Typography
               color={theme.palette.TwClrTxtSecondary}
               sx={{
                 fontSize: '14px',
-                paddingLeft: 1
-              }}>
+                paddingLeft: 1,
+              }}
+            >
               {strings.SPECIES_TABLE_INSTRUCTIONS_NOTE}
             </Typography>
           </Box>

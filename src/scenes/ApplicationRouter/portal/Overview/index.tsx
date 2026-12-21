@@ -80,8 +80,9 @@ const OverviewView = () => {
       <Box
         sx={{
           paddingY: theme.spacing(3),
-          borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`
-        }}>
+          borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`,
+        }}
+      >
         <Typography>{strings.APPLICATION_INSTRUCTIONS}</Typography>
       </Box>
       <ListApplicationModulesContent />

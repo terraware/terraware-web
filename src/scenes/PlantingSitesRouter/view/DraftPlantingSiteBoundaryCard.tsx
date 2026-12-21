@@ -66,13 +66,15 @@ export default function DraftPlantingSiteBoundaryCard({
             flexWrap: 'wrap',
             alignItems: 'flex-start',
             gap: theme.spacing(3.5),
-            marginTop: theme.spacing(2)
-          }}>
+            marginTop: theme.spacing(2),
+          }}
+        >
           <Box
             sx={{
               flex: '1 1 360px',
-              maxWidth: isMobile ? '100%' : '520px'
-            }}>
+              maxWidth: isMobile ? '100%' : '520px',
+            }}
+          >
             <DraftPlantingSiteBoundaryMap boundary={boundary} plantingSite={plantingSite} />
           </Box>
           <Box
@@ -81,8 +83,9 @@ export default function DraftPlantingSiteBoundaryCard({
               flex: '1 1 300px',
               gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
               columnGap: theme.spacing(4),
-              rowGap: theme.spacing(3)
-            }}>
+              rowGap: theme.spacing(3),
+            }}
+          >
             <DetailField label={strings.TOTAL_AREA} value={formatHectares(boundary)} />
             <DetailField label={strings.EXCLUSION_AREAS} value={exclusionSummary} />
             {siteType === 'Detailed' && (
@@ -115,16 +118,18 @@ export default function DraftPlantingSiteBoundaryCard({
             padding: theme.spacing(2),
             borderRadius: '8px',
             border: `1px dashed ${theme.palette.TwClrBrdrSecondary}`,
-            backgroundColor: theme.palette.TwClrBgSecondary
-          }}>
+            backgroundColor: theme.palette.TwClrBgSecondary,
+          }}
+        >
           <Icon name='iconMap' size='large' fillColor={theme.palette.TwClrIcnSecondary} />
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '16px',
               fontWeight: 600,
-              lineHeight: '24px'
-            }}>
+              lineHeight: '24px',
+            }}
+          >
             {strings.NO_SITE_BOUNDARY_YET}
           </Typography>
           <Typography
@@ -132,8 +137,9 @@ export default function DraftPlantingSiteBoundaryCard({
             sx={{
               fontSize: '16px',
               lineHeight: '24px',
-              textAlign: 'center'
-            }}>
+              textAlign: 'center',
+            }}
+          >
             {strings.NO_SITE_BOUNDARY_YET_DESCRIPTION}
           </Typography>
         </Box>

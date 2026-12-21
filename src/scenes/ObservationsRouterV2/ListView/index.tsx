@@ -275,8 +275,9 @@ const ObservationListViewContent = (): JSX.Element => {
       <Box
         sx={{
           marginTop: '24px',
-          width: '100%'
-        }}>
+          width: '100%',
+        }}
+      >
         <MobileAppCard
           description={strings.OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION}
           imageAlt={strings.TERRAWARE_MOBILE_APP_IMAGE_ALT}

@@ -60,8 +60,9 @@ const ApplicationListView = () => {
             display: 'flex',
             flexDirection: 'column',
             flexGrow: 1,
-          }
-        }}>
+          },
+        }}
+      >
         <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
       </Box>
     </Page>

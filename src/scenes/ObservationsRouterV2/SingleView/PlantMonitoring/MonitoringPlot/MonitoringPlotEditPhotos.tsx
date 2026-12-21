@@ -265,19 +265,23 @@ const MonitoringPlotEditPhotos = () => {
           <Typography
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.EDIT_PHOTOS_AND_VIDEOS}
           </Typography>
           <Box
             sx={{
               display: 'flex',
               gap: 3,
-              paddingTop: theme.spacing(3)
-            }}>
-            <Box sx={{
-              width: '40%'
-            }}>
+              paddingTop: theme.spacing(3),
+            }}
+          >
+            <Box
+              sx={{
+                width: '40%',
+              }}
+            >
               <FileChooser
                 acceptFileType={'image/heic, image/jpeg, image/png, video/*'}
                 chooseFileText={strings.CHOOSE_FILES}
@@ -287,9 +291,11 @@ const MonitoringPlotEditPhotos = () => {
                 uploadText={strings.UPLOAD_FILES}
               />
             </Box>
-            <Box sx={{
-              width: '60%'
-            }}>
+            <Box
+              sx={{
+                width: '60%',
+              }}
+            >
               {mediaItems.map((mediaItem, index) => {
                 // skip deleted existing photos
                 if (mediaItem.type === 'existing' && mediaItem.isDeleted) {

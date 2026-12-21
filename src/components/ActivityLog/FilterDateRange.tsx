@@ -82,15 +82,17 @@ export default function DateRange({
         alignItems: 'center',
         display: 'flex',
         flexDirection: 'row',
-        flexWrap: 'wrap'
-      }}>
+        flexWrap: 'wrap',
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'center',
-          marginBottom: theme.spacing(2)
-        }}>
+          marginBottom: theme.spacing(2),
+        }}
+      >
         <DatePicker
           aria-label={strings.START_DATE}
           defaultTimeZone={userTimeZone?.id}
@@ -103,8 +105,9 @@ export default function DateRange({
         <Typography
           sx={{
             lineHeight: '40px',
-            paddingX: '14px'
-          }}>
+            paddingX: '14px',
+          }}
+        >
           {strings.TO.toLowerCase()}
         </Typography>
       </Box>
@@ -114,8 +117,9 @@ export default function DateRange({
           display: 'flex',
           flexDirection: 'row',
           justifyContent: 'center',
-          marginBottom: theme.spacing(2)
-        }}>
+          marginBottom: theme.spacing(2),
+        }}
+      >
         <DatePicker
           aria-label={strings.END_DATE}
           defaultTimeZone={userTimeZone?.id}
@@ -135,8 +139,9 @@ export default function DateRange({
             display: 'flex',
             flexDirection: 'row',
             justifyContent: 'center',
-            marginBottom: theme.spacing(2)
-          }}>
+            marginBottom: theme.spacing(2),
+          }}
+        >
           {rightComponent}
         </Box>
       )}

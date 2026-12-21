@@ -73,34 +73,41 @@ export default function HelpSupportHome(): JSX.Element {
             size={12}
             sx={{
               paddingBottom: theme.spacing(2),
-              borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-            }}>
+              borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+            }}
+          >
             <Grid
               size={12}
               sx={{
                 marginBottom: theme.spacing(1),
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Typography
                 color={theme.palette.TwClrTxt}
                 sx={{
                   fontSize: '20px',
                   fontWeight: 600,
-                  flexGrow: 1
-                }}>
+                  flexGrow: 1,
+                }}
+              >
                 {strings.THANK_YOU_FOR_USING_TERRAWARE}
               </Typography>
             </Grid>
 
-            <Grid size={12} sx={{
-              flexDirection: 'column'
-            }}>
+            <Grid
+              size={12}
+              sx={{
+                flexDirection: 'column',
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '16px',
-                  display: 'inline'
-                }}>
+                  display: 'inline',
+                }}
+              >
                 <TextWithLink
                   href={docLinks.terraformation}
                   isExternal={true}
@@ -127,15 +134,17 @@ export default function HelpSupportHome(): JSX.Element {
                     marginTop: theme.spacing(3),
                     marginBottom: theme.spacing(2),
                     display: 'flex',
-                    alignItems: 'center'
-                  }}>
+                    alignItems: 'center',
+                  }}
+                >
                   {item.icon && <Icon size='medium' name={item.icon} />}
                   <Typography
                     color={theme.palette.TwClrTxt}
                     sx={{
                       fontSize: '20px',
-                      fontWeight: 600
-                    }}>
+                      fontWeight: 600,
+                    }}
+                  >
                     &nbsp;{item.title}
                   </Typography>
                 </Box>
@@ -146,19 +155,25 @@ export default function HelpSupportHome(): JSX.Element {
                     flexDirection: isMobile ? 'column' : 'row',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}>
+                    justifyContent: 'space-between',
+                  }}
+                >
                   <Box
                     sx={{
                       display: 'flex',
                       alignItems: 'center',
                       flexShrink: '1',
                       flexGrow: '0',
-                      marginRight: theme.spacing(3)
-                    }}>
-                    <Typography sx={{
-                      fontSize: '16px'
-                    }}>{item.description}</Typography>
+                      marginRight: theme.spacing(3),
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontSize: '16px',
+                      }}
+                    >
+                      {item.description}
+                    </Typography>
                   </Box>
                   <Box
                     sx={{
@@ -167,8 +182,9 @@ export default function HelpSupportHome(): JSX.Element {
                       justifyContent: 'right',
                       flexShrink: '0',
                       flexGrow: '1',
-                      marginTop: isMobile ? theme.spacing(1) : 0
-                    }}>
+                      marginTop: isMobile ? theme.spacing(1) : 0,
+                    }}
+                  >
                     <Button
                       label={item.buttonText}
                       size='medium'

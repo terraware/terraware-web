@@ -48,8 +48,9 @@ const MapDrawerTable = ({
                         sx={{
                           fontSize: '14px',
                           fontWeight: 400,
-                          lineHeight: '20px'
-                        }}>
+                          lineHeight: '20px',
+                        }}
+                      >
                         {subheader}
                       </Typography>
                     )}

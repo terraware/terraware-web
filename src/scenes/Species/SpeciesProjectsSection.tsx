@@ -183,8 +183,9 @@ export default function SpeciesProjectsSection({
                         color={theme.palette.TwClrTxtSecondary}
                         sx={{
                           fontSize: '14px',
-                          whiteSpace: 'nowrap'
-                        }}>
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         {strings.formatString(strings.SPECIES_PROJECT_DATA_SOURCE_SYNC, projectRow.dataSourceDate)}
                       </Typography>
                     )}
@@ -301,13 +302,15 @@ export default function SpeciesProjectsSection({
             flexDirection: 'row',
             justifyContent: 'space-between',
             marginBottom: theme.spacing(2),
-            width: '100%'
-          }}>
+            width: '100%',
+          }}
+        >
           <Typography
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.PROJECT_NATIVE_STATUS}
           </Typography>
           <TooltipButton
@@ -326,8 +329,9 @@ export default function SpeciesProjectsSection({
           sx={{
             fontSize: '20px',
             fontWeight: 600,
-            marginBottom: theme.spacing(2)
-          }}>
+            marginBottom: theme.spacing(2),
+          }}
+        >
           {strings.PROJECT_NATIVE_STATUS}
         </Typography>
       )}

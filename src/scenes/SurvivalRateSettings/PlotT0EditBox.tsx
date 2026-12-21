@@ -108,9 +108,10 @@ const PlotT0EditBox = ({
   );
 
   const toTObservation = useCallback(
-    (startDate: string) => (({
-      observationStartDate: startDate
-    }) as ObservationSpeciesDensityPayload),
+    (startDate: string) =>
+      ({
+        observationStartDate: startDate,
+      }) as ObservationSpeciesDensityPayload,
     []
   );
 
@@ -308,9 +309,13 @@ const PlotT0EditBox = ({
     return option?.scientificName;
   }, []);
 
-  const toTSpecies = useCallback((scientificName: string) => (({
-    scientificName
-  }) as Species), []);
+  const toTSpecies = useCallback(
+    (scientificName: string) =>
+      ({
+        scientificName,
+      }) as Species,
+    []
+  );
 
   const onDeleteInput = useCallback(
     (rowId: string) => {
@@ -390,8 +395,9 @@ const PlotT0EditBox = ({
           display: 'flex',
           flexDirection: isMobile ? 'column' : 'row',
           paddingY: theme.spacing(2),
-          gap: theme.spacing(2)
-        }}>
+          gap: theme.spacing(2),
+        }}
+      >
         {isMobile && (
           <Box
             sx={{
@@ -399,30 +405,36 @@ const PlotT0EditBox = ({
               flexDirection: 'column',
               padding: 1,
               height: 'fit-content',
-              background: theme.palette.TwClrBgSecondary
-            }}>
+              background: theme.palette.TwClrBgSecondary,
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
-                paddingRight: 3
-              }}>
+                paddingRight: 3,
+              }}
+            >
               <Typography
                 sx={{
                   fontWeight: 600,
-                  paddingRight: 0.5
-                }}>
+                  paddingRight: 0.5,
+                }}
+              >
                 {strings.STRATUM}
               </Typography>
               <Typography>{plot.substratum_stratum_name}</Typography>
             </Box>
-            <Box sx={{
-              display: 'flex'
-            }}>
+            <Box
+              sx={{
+                display: 'flex',
+              }}
+            >
               <Typography
                 sx={{
                   fontWeight: 600,
-                  paddingRight: 0.5
-                }}>
+                  paddingRight: 0.5,
+                }}
+              >
                 {strings.SUBSTRATUM}
               </Typography>
               <Typography>{plot.substratum_name}</Typography>
@@ -436,14 +448,21 @@ const PlotT0EditBox = ({
             display: 'flex',
             alignItems: 'center',
             background: theme.palette.TwClrBaseGray050,
-            justifyContent: 'center'
-          }}>
-          <Box sx={{
-            textAlign: 'center'
-          }}>
-            <Typography sx={{
-              fontWeight: 600
-            }}>{strings.PLOT}</Typography>
+            justifyContent: 'center',
+          }}
+        >
+          <Box
+            sx={{
+              textAlign: 'center',
+            }}
+          >
+            <Typography
+              sx={{
+                fontWeight: 600,
+              }}
+            >
+              {strings.PLOT}
+            </Typography>
             <Typography>{plot.name}</Typography>
           </Box>
         </Box>
@@ -452,34 +471,39 @@ const PlotT0EditBox = ({
             display: 'flex',
             flexGrow: 1,
             alignItems: 'start',
-            flexDirection: 'column'
-          }}>
+            flexDirection: 'column',
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
               flexGrow: 1,
               alignItems: 'start',
-              width: '100%'
-            }}>
+              width: '100%',
+            }}
+          >
             <Box
               sx={{
                 flexGrow: 1,
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <RadioGroup name='radio-buttons-t0' onChange={onChangeT0Origin} value={t0Origin}>
                 <Box>
                   <Box
                     sx={{
                       display: 'flex',
-                      flexDirection: isMobile ? 'column' : 'row'
-                    }}>
+                      flexDirection: isMobile ? 'column' : 'row',
+                    }}
+                  >
                     <Box
                       sx={{
                         display: 'flex',
                         paddingRight: 2,
-                        alignItems: 'center'
-                      }}>
+                        alignItems: 'center',
+                      }}
+                    >
                       <FormControlLabel
                         control={<Radio />}
                         disabled={(selectedPlotSpecies?.observations.length || 0) < 1}
@@ -512,24 +536,29 @@ const PlotT0EditBox = ({
                         <thead>
                           <tr>
                             <th style={{ textAlign: 'left', width: '40%' }}>
-                              <Box sx={{
-                                display: 'flex'
-                              }}>
+                              <Box
+                                sx={{
+                                  display: 'flex',
+                                }}
+                              >
                                 {strings.SPECIES_FROM_T0_OBSERVATION}
                                 <IconTooltip title={strings.SPECIES_FROM_T0_OBSERVATION_TOOLTIP} />
                               </Box>
                             </th>
                             <th style={{ textAlign: 'left', width: '10%' }}>
-                              <Box sx={{
-                                display: 'flex'
-                              }}>
+                              <Box
+                                sx={{
+                                  display: 'flex',
+                                }}
+                              >
                                 {strings.PLANT_DENSITY} <IconTooltip title={strings.PLANT_DENSITY_TOOLTIP} />
                               </Box>
                               <Typography
                                 sx={{
                                   fontSize: '14px',
-                                  fontWeight: 600
-                                }}>
+                                  fontWeight: 600,
+                                }}
+                              >
                                 ({strings.PLANTS_PER_HA_LC})
                               </Typography>
                             </th>
@@ -552,8 +581,9 @@ const PlotT0EditBox = ({
                 <Box
                   sx={{
                     display: 'flex',
-                    alignItems: 'center'
-                  }}>
+                    alignItems: 'center',
+                  }}
+                >
                   <FormControlLabel
                     control={<Radio />}
                     label={strings.PROVIDE_PLANT_DENSITY_PER_SPECIES}
@@ -570,30 +600,36 @@ const PlotT0EditBox = ({
                   display: 'flex',
                   padding: 1,
                   height: 'fit-content',
-                  background: theme.palette.TwClrBgSecondary
-                }}>
+                  background: theme.palette.TwClrBgSecondary,
+                }}
+              >
                 <Box
                   sx={{
                     display: 'flex',
-                    paddingRight: 3
-                  }}>
+                    paddingRight: 3,
+                  }}
+                >
                   <Typography
                     sx={{
                       fontWeight: 600,
-                      paddingRight: 0.5
-                    }}>
+                      paddingRight: 0.5,
+                    }}
+                  >
                     {strings.STRATUM}
                   </Typography>
                   <Typography>{plot.substratum_stratum_name}</Typography>
                 </Box>
-                <Box sx={{
-                  display: 'flex'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                  }}
+                >
                   <Typography
                     sx={{
                       fontWeight: 600,
-                      paddingRight: 0.5
-                    }}>
+                      paddingRight: 0.5,
+                    }}
+                  >
                     {strings.SUBSTRATUM}
                   </Typography>
                   <Typography>{plot.substratum_name}</Typography>
@@ -602,53 +638,65 @@ const PlotT0EditBox = ({
             )}
           </Box>
           {t0Origin === 'manual' && (
-            <Box sx={{
-              paddingY: '16px'
-            }}>
+            <Box
+              sx={{
+                paddingY: '16px',
+              }}
+            >
               <Message type='page' priority='info' body={strings.T0_PLANT_DENSITY_WARNING} />
             </Box>
           )}
           {t0Origin === 'manual' && (
-            <Box sx={{
-              width: '100%'
-            }}>
+            <Box
+              sx={{
+                width: '100%',
+              }}
+            >
               <table>
                 <thead>
                   <tr>
                     <th style={{ textAlign: 'left', width: '40%' }}>
-                      <Box sx={{
-                        display: 'flex'
-                      }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                        }}
+                      >
                         {strings.SPECIES}
                         <IconTooltip title={strings.SPECIES_MANUAL_PLOT_SURVIVAL_RATE_TOOLTIP} />
                       </Box>
                     </th>
                     <th style={{ textAlign: 'left', width: '10%' }}>
-                      <Box sx={{
-                        display: 'flex'
-                      }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                        }}
+                      >
                         {strings.PLANT_DENSITY} <IconTooltip title={strings.PLANT_DENSITY_TITLE_TOOLTIP} />
                       </Box>
                       <Typography
                         sx={{
                           fontSize: '14px',
-                          fontWeight: 600
-                        }}>
+                          fontWeight: 600,
+                        }}
+                      >
                         ({strings.PLANTS_PER_HA_LC})
                       </Typography>
                     </th>
                     <th style={{ textAlign: 'left', width: '20%' }}>
-                      <Box sx={{
-                        display: 'flex'
-                      }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                        }}
+                      >
                         {strings.CALCULATED_PLANT_DENSITY_FROM_WITHDRAWALS}
                         <IconTooltip title={strings.CALCULATED_PLANT_DENSITY_FROM_WITHDRAWALS_TOOLTIP} />
                       </Box>
                       <Typography
                         sx={{
                           fontSize: '14px',
-                          fontWeight: 600
-                        }}>
+                          fontWeight: 600,
+                        }}
+                      >
                         ({strings.PLANTS_PER_HA_LC})
                       </Typography>
                     </th>
@@ -686,12 +734,18 @@ const PlotT0EditBox = ({
                   {newSpeciesRows.length > 0 && (
                     <tr>
                       <td colSpan={3}>
-                        <Box sx={{
-                          display: 'flex'
-                        }}>
-                          <Typography sx={{
-                            fontWeight: 600
-                          }}>{strings.ADDED_SPECIES}</Typography>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                          }}
+                        >
+                          <Typography
+                            sx={{
+                              fontWeight: 600,
+                            }}
+                          >
+                            {strings.ADDED_SPECIES}
+                          </Typography>
                           <IconTooltip title={strings.ADDED_SPECIES_TOOLTIP} />
                         </Box>
                       </td>
@@ -764,19 +818,29 @@ const PlotT0EditBox = ({
                   </tr>
                   <tr>
                     <td>
-                      <Box sx={{
-                        display: 'flex'
-                      }}>
-                        <Typography sx={{
-                          fontWeight: 600
-                        }}>{strings.ALL_SPECIES}</Typography>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontWeight: 600,
+                          }}
+                        >
+                          {strings.ALL_SPECIES}
+                        </Typography>
                         <IconTooltip title={strings.TOTAL_DENSITY_TOOLTIP} />
                       </Box>
                     </td>
                     <td>
-                      <Typography sx={{
-                        fontWeight: 600
-                      }}>{plotTotalDensity}</Typography>
+                      <Typography
+                        sx={{
+                          fontWeight: 600,
+                        }}
+                      >
+                        {plotTotalDensity}
+                      </Typography>
                     </td>
                   </tr>
                 </tbody>

@@ -57,9 +57,11 @@ const DocumentActions = ({ document, onDocumentUpdate }: DocumentActionsProps): 
         />
       )}
       {openPreview && <Preview close={() => setOpenPreview(false)} />}
-      <Box sx={{
-        margin: theme.spacing(isMobile ? 2 : 5, isMobile ? 'auto' : 0, 0)
-      }}>
+      <Box
+        sx={{
+          margin: theme.spacing(isMobile ? 2 : 5, isMobile ? 'auto' : 0, 0),
+        }}
+      >
         <Button
           id={`preview-document-${document.id}`}
           label={strings.PREVIEW}

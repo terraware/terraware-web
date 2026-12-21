@@ -117,8 +117,9 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
             sx={{
               fontSize: '16px',
               fontWeight: 600,
-              paddingLeft: theme.spacing(1)
-            }}>
+              paddingLeft: theme.spacing(1),
+            }}
+          >
             {legend.title}
             {legend.tooltip && (
               <Tooltip
@@ -129,9 +130,11 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                   marginLeft: theme.spacing(1),
                 }}
               >
-                <Box sx={{
-                  display: 'flex'
-                }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                  }}
+                >
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                 </Box>
               </Tooltip>
@@ -180,8 +183,9 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                     height: '13px',
                     width: '24px',
                     minWidth: '24px',
-                    marginRight: theme.spacing(1)
-                  }}>
+                    marginRight: theme.spacing(1),
+                  }}
+                >
                   <Box
                     sx={{
                       height: '100%',
@@ -189,8 +193,9 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                       backgroundColor: item.style.fillColor,
                       backgroundImage: item.style.fillPatternUrl ? `url('${item.style.fillPatternUrl}')` : undefined,
                       backgroundRepeat: 'repeat',
-                      opacity: item.style.opacity ?? 0.2
-                    }} />
+                      opacity: item.style.opacity ?? 0.2,
+                    }}
+                  />
                 </Box>
               );
             }
@@ -204,9 +209,13 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                 const visibleIcon = featureItem.visible ? <Icon name='iconEye' /> : <Icon name='iconEyeOff' />;
 
                 return (
-                  <Box sx={{
-                    display: 'flex'
-                  }}>{visibleIcon}</Box>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                    }}
+                  >
+                    {visibleIcon}
+                  </Box>
                 );
               }
               case 'single-select': {
@@ -216,8 +225,9 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                   <Box
                     sx={{
                       display: 'flex',
-                      visibility: layerItem.id === legend.selectedLayer ? 'visible' : 'hidden'
-                    }}>
+                      visibility: layerItem.id === legend.selectedLayer ? 'visible' : 'hidden',
+                    }}
+                  >
                     <Icon name='checkmark' style={{ marginRight: theme.spacing(1) }} />
                   </Box>
                 );
@@ -241,26 +251,33 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                 borderRadius: theme.spacing(1),
                 padding: '3px 8px',
                 opacity: disabled ? '0.5' : 1,
-                marginBottom: itemIsLast ? 0 : '3px'
-              }}>
+                marginBottom: itemIsLast ? 0 : '3px',
+              }}
+            >
               <Box
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  paddingRight: theme.spacing(1)
-                }}>
+                  paddingRight: theme.spacing(1),
+                }}
+              >
                 {logoComponent()}
                 <Typography
                   sx={{
                     fontSize: '14px',
-                    fontWeight: 400
-                  }}>
+                    fontWeight: 400,
+                  }}
+                >
                   {item.label}
                 </Typography>
               </Box>
-              <Box sx={{
-                display: 'flex'
-              }}>{visibleComponent()}</Box>
+              <Box
+                sx={{
+                  display: 'flex',
+                }}
+              >
+                {visibleComponent()}
+              </Box>
             </Box>
           );
         });
@@ -274,14 +291,16 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
             key={legend.title}
             sx={{
               borderBottom: isLast ? 'none' : `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-              opacity: legend.disabled ? 0.7 : 1
-            }}>
+              opacity: legend.disabled ? 0.7 : 1,
+            }}
+          >
             <Box
               sx={{
                 paddingBottom: '5px',
                 paddingTop: isFirst ? 0 : '5px',
-                flexDirection: 'column'
-              }}>
+                flexDirection: 'column',
+              }}
+            >
               <Box
                 aria-expanded={!collapsed}
                 onClick={() => toggleSection(sectionKey)}
@@ -308,8 +327,9 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                 <Box
                   sx={{
                     display: 'flex',
-                    alignItems: 'center'
-                  }}>
+                    alignItems: 'center',
+                  }}
+                >
                   <Icon
                     fillColor={theme.palette.TwClrIcnSecondary}
                     name={collapsed ? 'caretRight' : 'caretDown'}
@@ -322,22 +342,27 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                   sx={{
                     alignItems: 'center',
                     display: 'flex',
-                    paddingLeft: theme.spacing(1)
-                  }}>
+                    paddingLeft: theme.spacing(1),
+                  }}
+                >
                   {summary && (
                     <Typography
                       color={theme.palette.TwClrTxtSecondary}
                       sx={{
                         fontSize: '14px',
-                        whiteSpace: 'nowrap'
-                      }}>
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
                       {summary}
                     </Typography>
                   )}
                   {switchComponent && (
-                    <Box onClick={(event) => event.stopPropagation()} sx={{
-                      display: 'flex'
-                    }}>
+                    <Box
+                      onClick={(event) => event.stopPropagation()}
+                      sx={{
+                        display: 'flex',
+                      }}
+                    >
                       {switchComponent}
                     </Box>
                   )}
@@ -354,8 +379,9 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                       alignItems: 'center',
                       display: 'flex',
                       paddingLeft: theme.spacing(1),
-                      paddingTop: '3px'
-                    }}>
+                      paddingTop: '3px',
+                    }}
+                  >
                     <Box
                       sx={{
                         border: `1px ${annotation.border} ${theme.palette.TwClrBrdrSecondary}`,
@@ -365,9 +391,12 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                         width: '13px',
                       }}
                     />
-                    <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-                      fontSize: '14px'
-                    }}>
+                    <Typography
+                      color={theme.palette.TwClrTxtSecondary}
+                      sx={{
+                        fontSize: '14px',
+                      }}
+                    >
                       {annotation.label}
                     </Typography>
                   </Box>
@@ -391,8 +420,9 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
         minWidth: isDesktop ? '220px' : undefined,
         width: isDesktop ? '220px' : 'stretch',
         margin: 0,
-        overflow: 'scroll'
-      }}>
+        overflow: 'scroll',
+      }}
+    >
       {legendComponents}
     </Box>
   );

@@ -23,9 +23,13 @@ const DeletePlantingSeasonModal = ({
 }: DeletePlantingSeasonModalProps): JSX.Element => {
   const message = strings.formatString(
     strings.DELETE_PLANTING_SEASON_CONFIRM,
-    <Typography component='span' key='season-name' sx={{
-      fontWeight: 600
-    }}>
+    <Typography
+      component='span'
+      key='season-name'
+      sx={{
+        fontWeight: 600,
+      }}
+    >
       {seasonName}
     </Typography>
   );
@@ -63,8 +67,9 @@ const DeletePlantingSeasonModal = ({
         component='div'
         sx={{
           fontSize: '16px',
-          textAlign: 'center'
-        }}>
+          textAlign: 'center',
+        }}
+      >
         {message}
       </Typography>
       <Typography
@@ -72,8 +77,9 @@ const DeletePlantingSeasonModal = ({
         sx={{
           fontSize: '16px',
           textAlign: 'center',
-          marginTop: 2
-        }}>
+          marginTop: 2,
+        }}
+      >
         {strings.ARE_YOU_SURE_DELETE}
       </Typography>
     </DialogBox>

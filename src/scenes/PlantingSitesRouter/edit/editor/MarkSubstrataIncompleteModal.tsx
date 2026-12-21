@@ -61,8 +61,9 @@ export default function MarkSubstrataIncompleteModal({
           display: 'flex',
           flexDirection: 'column',
           textAlign: 'left',
-          marginTop: 2
-        }}>
+          marginTop: 2,
+        }}
+      >
         {substrata.map(({ id, stratumName, substratumName }) => (
           <Checkbox
             id={`mark-substratum-incomplete-${id}`}

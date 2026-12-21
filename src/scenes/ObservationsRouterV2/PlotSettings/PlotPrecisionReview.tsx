@@ -69,9 +69,13 @@ const PlotPrecisionSummary = ({ change, siteWideLevel, settings, review }: Summa
     const total = numPermanentPlots + numTemporaryPlots;
     return (
       <>
-        <Box sx={{
-          fontWeight: 600
-        }}>{total.toLocaleString(locale)}</Box>
+        <Box
+          sx={{
+            fontWeight: 600,
+          }}
+        >
+          {total.toLocaleString(locale)}
+        </Box>
         <div>
           {strings.formatString(strings.X_COLON_Y, strings.PERMANENT_PLOTS, numPermanentPlots.toLocaleString(locale))}
         </div>
@@ -87,8 +91,9 @@ const PlotPrecisionSummary = ({ change, siteWideLevel, settings, review }: Summa
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 2
-      }}>
+        gap: 2,
+      }}
+    >
       {siteWideLevel && (
         <Typography>
           {strings.formatString(strings.X_COLON_Y, strings.SITE_WIDE_DEFAULT, labels[siteWideLevel])}

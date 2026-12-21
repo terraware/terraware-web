@@ -180,13 +180,16 @@ export default function Search(props: SearchProps): JSX.Element | null {
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
-          gap: theme.spacing(1)
-        }}>
+          gap: theme.spacing(1),
+        }}
+      >
         {showSearch && (
           <>
-            <Box sx={{
-              width: '300px'
-            }}>
+            <Box
+              sx={{
+                width: '300px',
+              }}
+            >
               <Textfield
                 placeholder={strings.SEARCH}
                 iconLeft='search'
@@ -271,8 +274,9 @@ export default function Search(props: SearchProps): JSX.Element | null {
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
-          marginTop: showSearch ? theme.spacing(2) : 0
-        }}>
+          marginTop: showSearch ? theme.spacing(2) : 0,
+        }}
+      >
         <PillList data={filterPillData} onRemove={onRemovePillList} />
       </Grid>
     </Box>

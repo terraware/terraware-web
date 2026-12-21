@@ -187,13 +187,15 @@ export default function SpeciesProjectsTable({
               flexDirection: 'row',
               justifyContent: 'space-between',
               marginBottom: 2,
-              width: '100%'
-            }}>
+              width: '100%',
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {strings.ACCELERATOR_PROJECTS}
             </Typography>
             {editMode && (

@@ -58,8 +58,9 @@ export default function WithdrawalBatchesCellRenderer(props: RendererProps<Table
           sx={{
             display: 'flex',
             alignItems: row.error[id] ? 'start' : 'center',
-            justifyContent: 'end'
-          }}>
+            justifyContent: 'end',
+          }}
+        >
           <Textfield
             id={id}
             type='number'
@@ -73,8 +74,9 @@ export default function WithdrawalBatchesCellRenderer(props: RendererProps<Table
           <Typography
             sx={{
               paddingLeft: 1,
-              paddingTop: row.error[id] ? '10px' : 0
-            }}>
+              paddingTop: row.error[id] ? '10px' : 0,
+            }}
+          >
             / {row[valueProperty]}
           </Typography>
         </Box>
@@ -90,8 +92,9 @@ export default function WithdrawalBatchesCellRenderer(props: RendererProps<Table
           sx={{
             display: 'flex',
             alignItems: row.error.readyQuantityWithdrawn ? 'start' : 'center',
-            justifyContent: 'end'
-          }}>
+            justifyContent: 'end',
+          }}
+        >
           <Textfield
             id='readyQuantityWithdrawn'
             type='number'

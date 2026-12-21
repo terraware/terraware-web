@@ -131,14 +131,16 @@ const SettingsPage = () => {
             display: 'flex',
             flexDirection: 'column',
             flexGrow: 1,
-          }
-        }}>
+          },
+        }}
+      >
         <PageHeaderWrapper nextElement={contentRef.current} hasNav={false}>
           <Box
             sx={{
               display: 'flex',
-              justifyContent: 'space-between'
-            }}>
+              justifyContent: 'space-between',
+            }}
+          >
             <TitleDescription
               title={strings.SETTINGS}
               style={{
@@ -151,8 +153,9 @@ const SettingsPage = () => {
               <Box
                 sx={{
                   display: 'flex',
-                  height: 'fit-content'
-                }}>
+                  height: 'fit-content',
+                }}
+              >
                 {activeTab === 'my-account' && (
                   <Button
                     id='edit-account'

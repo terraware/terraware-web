@@ -44,9 +44,12 @@ export default function AddToProjectConfirmModal(props: AddToProjectConfirmModal
           <Button id='save' onClick={handleOnConfirm} label={strings.ADD} key='button-2' />,
         ]}
       >
-        <Grid container sx={{
-          textAlign: 'center'
-        }}>
+        <Grid
+          container
+          sx={{
+            textAlign: 'center',
+          }}
+        >
           <Typography sx={{ marginBottom: theme.spacing(3), width: '100%' }}>
             {strings.formatString(strings.RESET_STATUS_BODY, projectNames)}
           </Typography>

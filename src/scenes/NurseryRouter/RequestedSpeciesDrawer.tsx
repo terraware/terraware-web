@@ -53,19 +53,24 @@ const RequestedSpeciesDrawer = ({
           justifyContent: 'space-between',
           gap: theme.spacing(1),
           padding: theme.spacing(2, 3),
-          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-        }}>
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
+      >
         <Box>
           <Typography
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.VIEW_SPECIES_QUANTITIES}
           </Typography>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {subtitle}
           </Typography>
         </Box>
@@ -81,8 +86,9 @@ const RequestedSpeciesDrawer = ({
           display: 'flex',
           flexDirection: 'column',
           padding: theme.spacing(0, 3),
-          overflowY: 'auto'
-        }}>
+          overflowY: 'auto',
+        }}
+      >
         <RequestedSpeciesTable
           species={species}
           requestedPlants={request.requestedPlants}
@@ -97,8 +103,9 @@ const RequestedSpeciesDrawer = ({
           alignItems: 'center',
           justifyContent: 'center',
           gap: theme.spacing(1),
-          padding: theme.spacing(3)
-        }}>
+          padding: theme.spacing(3),
+        }}
+      >
         <Button
           id='closeRequestedSpecies'
           label={strings.CLOSE}

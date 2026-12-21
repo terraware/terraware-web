@@ -69,8 +69,9 @@ export default function AddInternalUserRoleModal({
           size={11}
           sx={{
             display: 'flex',
-            textAlign: 'left'
-          }}>
+            textAlign: 'left',
+          }}
+        >
           <Textfield
             id='newContactType'
             label={strings.CONTACT_TYPE}

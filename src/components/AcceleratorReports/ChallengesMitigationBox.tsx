@@ -65,22 +65,27 @@ const ChallengeMitigationPlan = ({
   );
 
   return (
-    <Grid size={12} sx={{
-      marginBottom: 1
-    }}>
+    <Grid
+      size={12}
+      sx={{
+        marginBottom: 1,
+      }}
+    >
       <Grid
         container
         sx={{
           borderBottom: includeBorder && !editing ? `1px solid ${theme.palette.TwClrBgTertiary}` : '',
           marginBottom: 1,
-          marginTop: 2
-        }}>
+          marginTop: 2,
+        }}
+      >
         <Grid size={funderReportView && isMobile ? 12 : editing ? 5.75 : 6}>
           <Box
             sx={{
               paddingRight: theme.spacing(2),
-              marginBottom: 1
-            }}>
+              marginBottom: 1,
+            }}
+          >
             <Textfield
               type='textarea'
               value={challengeMitigation.challenge}
@@ -107,8 +112,9 @@ const ChallengeMitigationPlan = ({
                 fontWeight: 600,
                 marginBottom: 2,
                 paddingTop: 1,
-                fontSize: funderReportView ? '20px' : '16px'
-              }}>
+                fontSize: funderReportView ? '20px' : '16px',
+              }}
+            >
               {strings.MITIGATION_PLAN}
             </Typography>
           </Grid>
@@ -117,8 +123,9 @@ const ChallengeMitigationPlan = ({
           <Box
             sx={{
               paddingRight: editing ? 0 : theme.spacing(2),
-              marginBottom: 1
-            }}>
+              marginBottom: 1,
+            }}
+          >
             <Textfield
               type='textarea'
               value={challengeMitigation.mitigationPlan}
@@ -143,12 +150,15 @@ const ChallengeMitigationPlan = ({
             size={0.5}
             sx={{
               display: 'flex',
-              flexDirection: 'column'
-            }}>
+              flexDirection: 'column',
+            }}
+          >
             <Link onClick={onRemove} style={{ height: '100%' }}>
-              <Box sx={{
-                paddingTop: '8px'
-              }}>
+              <Box
+                sx={{
+                  paddingTop: '8px',
+                }}
+              >
                 <Icon name='iconSubtract' size='medium' />
               </Box>
             </Link>
@@ -224,8 +234,9 @@ const ChallengeMitigationTable = ({
               <Typography
                 sx={{
                   fontSize: funderReportView ? '20px' : '16px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.CHALLENGE}
               </Typography>
             </TableCell>
@@ -233,8 +244,9 @@ const ChallengeMitigationTable = ({
               <Typography
                 sx={{
                   fontSize: funderReportView ? '20px' : '16px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.MITIGATION_PLAN}
               </Typography>
             </TableCell>
@@ -438,27 +450,36 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
             showErrors={validateFields || !!validate}
           />
         ) : (
-          <Grid size={12} sx={{
-            marginBottom: 1
-          }}>
+          <Grid
+            size={12}
+            sx={{
+              marginBottom: 1,
+            }}
+          >
             <EmptyFieldPlaceholder text={strings.NO_CHALLENGES_AND_MITIGATION_PLANS_ADDED} />
           </Grid>
         )
       ) : (
         <>
           {!isEmpty && (
-            <Box sx={{
-              width: '100%'
-            }}>
-              <Grid container sx={{
-                marginBottom: 1
-              }}>
+            <Box
+              sx={{
+                width: '100%',
+              }}
+            >
+              <Grid
+                container
+                sx={{
+                  marginBottom: 1,
+                }}
+              >
                 <Grid size={6}>
                   <Typography
                     sx={{
                       fontWeight: 600,
-                      fontSize: funderReportView ? '20px' : '16px'
-                    }}>
+                      fontSize: funderReportView ? '20px' : '16px',
+                    }}
+                  >
                     {strings.CHALLENGE}
                   </Typography>
                 </Grid>
@@ -466,8 +487,9 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
                   <Typography
                     sx={{
                       fontWeight: 600,
-                      fontSize: funderReportView ? '20px' : '16px'
-                    }}>
+                      fontSize: funderReportView ? '20px' : '16px',
+                    }}
+                  >
                     {strings.MITIGATION_PLAN}
                   </Typography>
                 </Grid>
@@ -475,9 +497,12 @@ const ChallengesMitigationBox = (props: ReportBoxProps) => {
             </Box>
           )}
           {isEmpty ? (
-            <Grid size={12} sx={{
-              marginBottom: 1
-            }}>
+            <Grid
+              size={12}
+              sx={{
+                marginBottom: 1,
+              }}
+            >
               <EmptyFieldPlaceholder text={strings.NO_CHALLENGES_AND_MITIGATION_PLANS_ADDED} />
             </Grid>
           ) : (

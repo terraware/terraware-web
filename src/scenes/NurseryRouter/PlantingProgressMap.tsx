@@ -371,8 +371,9 @@ export default function PlantingProgressMap({ plantingSiteId }: PlantingProgress
         sx={{
           fontSize: '14px',
           fontWeight: 400,
-          textAlign: 'center'
-        }}>
+          textAlign: 'center',
+        }}
+      >
         {strings.NO_MAP_DATA}
       </Typography>
     );

@@ -186,91 +186,97 @@ const EditMonitoringPlotQualitativeDataModal = ({ initialFormData, open, setOpen
     setOpen,
     snackbar,
   ]);
-  return (open && (<>
-    {showConfirmationModalOpened && (
-      <EditQualitativeDataConfirmationModal
-        onClose={() => setShowConfirmationModalOpened(false)}
-        onSubmit={saveEditedData}
-      />
-    )}
-    {!showConfirmationModalOpened && (
-      <DialogBox
-        onClose={() => setOpen(false)}
-        open={true}
-        title={strings.EDIT_OBSERVATION_DATA}
-        size='medium'
-        middleButtons={[
-          <Button
-            id='cancelEditData'
-            label={strings.CANCEL}
-            priority='secondary'
-            type='passive'
-            onClick={() => setOpen(false)}
-            size='medium'
-            key='button-1'
-          />,
-          <Button
-            id='saveData'
-            label={strings.SAVE}
-            onClick={() => setShowConfirmationModalOpened(true)}
-            size='medium'
-            key='button-2'
-          />,
-        ]}
-        skrim={true}
-      >
-        <Box sx={{ textAlign: 'left' }}>
-          <MultiSelect
-            label={strings.PLOT_CONDITIONS}
-            fullWidth={true}
-            onAdd={onAddPlotCondition}
-            onRemove={onRemovePlotCondition}
-            options={plotConditionsMap}
-            valueRenderer={valueRender}
-            selectedOptions={record.conditions || []}
+  return (
+    open && (
+      <>
+        {showConfirmationModalOpened && (
+          <EditQualitativeDataConfirmationModal
+            onClose={() => setShowConfirmationModalOpened(false)}
+            onSubmit={saveEditedData}
           />
+        )}
+        {!showConfirmationModalOpened && (
+          <DialogBox
+            onClose={() => setOpen(false)}
+            open={true}
+            title={strings.EDIT_OBSERVATION_DATA}
+            size='medium'
+            middleButtons={[
+              <Button
+                id='cancelEditData'
+                label={strings.CANCEL}
+                priority='secondary'
+                type='passive'
+                onClick={() => setOpen(false)}
+                size='medium'
+                key='button-1'
+              />,
+              <Button
+                id='saveData'
+                label={strings.SAVE}
+                onClick={() => setShowConfirmationModalOpened(true)}
+                size='medium'
+                key='button-2'
+              />,
+            ]}
+            skrim={true}
+          >
+            <Box sx={{ textAlign: 'left' }}>
+              <MultiSelect
+                label={strings.PLOT_CONDITIONS}
+                fullWidth={true}
+                onAdd={onAddPlotCondition}
+                onRemove={onRemovePlotCondition}
+                options={plotConditionsMap}
+                valueRenderer={valueRender}
+                selectedOptions={record.conditions || []}
+              />
 
-          <Textfield
-            type='textarea'
-            label={strings.FIELD_NOTES}
-            value={record.notes}
-            id={'notes'}
-            sx={{ paddingTop: '16px' }}
-            onChange={onChangeHandler('notes')}
-          />
+              <Textfield
+                type='textarea'
+                label={strings.FIELD_NOTES}
+                value={record.notes}
+                id={'notes'}
+                sx={{ paddingTop: '16px' }}
+                onChange={onChangeHandler('notes')}
+              />
 
-          <Box sx={{ paddingTop: '16px' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, paddingBottom: '8px' }}>
-              <Box>{strings.OPTIONAL_GPS_COORDINATES_OF_PLOT}</Box>
-              <Tooltip title={strings.OPTIONAL_GPS_COORDINATES_OF_PLOT_TOOLTIP}>
-                <Box sx={{
-                  display: 'flex'
-                }}>
-                  <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
+              <Box sx={{ paddingTop: '16px' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, paddingBottom: '8px' }}>
+                  <Box>{strings.OPTIONAL_GPS_COORDINATES_OF_PLOT}</Box>
+                  <Tooltip title={strings.OPTIONAL_GPS_COORDINATES_OF_PLOT_TOOLTIP}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                      }}
+                    >
+                      <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
+                    </Box>
+                  </Tooltip>
                 </Box>
-              </Tooltip>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                  <Textfield
+                    type='number'
+                    label={strings.LATITUDE}
+                    value={record.latitude}
+                    id='latitude'
+                    onChange={onChangeHandler('latitude')}
+                  />
+                  <Textfield
+                    type='number'
+                    label={strings.LONGITUDE}
+                    value={record.longitude}
+                    id='longitude'
+                    onChange={onChangeHandler('longitude')}
+                  />
+                </Box>
+              </Box>
             </Box>
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <Textfield
-                type='number'
-                label={strings.LATITUDE}
-                value={record.latitude}
-                id='latitude'
-                onChange={onChangeHandler('latitude')}
-              />
-              <Textfield
-                type='number'
-                label={strings.LONGITUDE}
-                value={record.longitude}
-                id='longitude'
-                onChange={onChangeHandler('longitude')}
-              />
-            </Box>
-          </Box>
-        </Box>
-      </DialogBox>
-    )}
-  </>));
+          </DialogBox>
+        )}
+      </>
+    )
+  );
 };
 
 export default EditMonitoringPlotQualitativeDataModal;

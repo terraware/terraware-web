@@ -65,13 +65,15 @@ const SettingRow = ({ checked, description, disabled, example, id, labelledBy, o
         display: 'flex',
         alignItems: 'flex-start',
         gap: theme.spacing(1.5),
-        paddingY: theme.spacing(1.5)
-      }}>
+        paddingY: theme.spacing(1.5),
+      }}
+    >
       <Box
         sx={{
           marginTop: 0.5,
-          flexShrink: 0
-        }}>
+          flexShrink: 0,
+        }}
+      >
         <AntSwitch
           id={id}
           checked={checked}
@@ -88,22 +90,27 @@ const SettingRow = ({ checked, description, disabled, example, id, labelledBy, o
       <Box
         sx={{
           flex: 1,
-          minWidth: 0
-        }}>
+          minWidth: 0,
+        }}
+      >
         {title && (
           <Typography
             id={titleId}
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '16px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {title}
           </Typography>
         )}
-        <Typography color={theme.palette.TwClrTxt} sx={{
-          fontSize: '16px'
-        }}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '16px',
+          }}
+        >
           {description}
         </Typography>
         {example && (
@@ -112,8 +119,9 @@ const SettingRow = ({ checked, description, disabled, example, id, labelledBy, o
             sx={{
               fontSize: '14px',
               fontStyle: 'italic',
-              marginTop: 0.5
-            }}>
+              marginTop: 0.5,
+            }}
+          >
             {example}
           </Typography>
         )}
@@ -147,8 +155,9 @@ const EmailNotificationSettings = ({ edit, onChange, value }: EmailNotificationS
         id='emailNotifications-title'
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.EMAIL_NOTIFICATIONS}
       </Typography>
       <SettingRow

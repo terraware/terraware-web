@@ -43,7 +43,7 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
               method='get'
               spacing={2}
               sx={{
-                alignItems: 'flex-start'
+                alignItems: 'flex-start',
               }}
             >
               <div role='alert'>

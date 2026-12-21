@@ -191,24 +191,27 @@ const ActivityHighlightsContent = ({
             flexDirection: 'row',
             justifyContent: 'space-between',
             marginBottom: '24px',
-            width: '100%'
-          }}>
+            width: '100%',
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
               flexDirection: { xs: 'column', md: 'row' },
 
               // z-index is necessary to ensure dropdown options appear above map components
-              '& .select .options-container': { zIndex: 1000 }
-            }}>
+              '& .select .options-container': { zIndex: 1000 },
+            }}
+          >
             {title && (
               <Typography
                 sx={{
                   fontSize: '24px',
                   fontWeight: 600,
                   paddingRight: '24px',
-                  whiteSpace: 'nowrap'
-                }}>
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {title}
               </Typography>
             )}

@@ -19,8 +19,9 @@ const ErrorMessage = ({ error, fontSize }: ErrorMessageProps): JSX.Element | nul
       color={theme.palette.TwClrTxtDanger}
       sx={{
         fontSize: fontSize ? `${fontSize}px` : '20px',
-        fontWeight: 600
-      }}>
+        fontWeight: 600,
+      }}
+    >
       {error}
     </Typography>
   );

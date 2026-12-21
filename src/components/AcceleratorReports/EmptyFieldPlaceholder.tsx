@@ -14,8 +14,9 @@ const EmptyFieldPlaceholder = ({ text }: EmptyFieldPlaceholderProps): JSX.Elemen
       color={theme.palette.TwClrTxtSecondary}
       sx={{
         fontSize: '14px',
-        fontStyle: 'italic'
-      }}>
+        fontStyle: 'italic',
+      }}
+    >
       {text}
     </Typography>
   );

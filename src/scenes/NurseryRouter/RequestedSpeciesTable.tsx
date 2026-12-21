@@ -87,41 +87,58 @@ export const RequestedSpeciesTable = ({
         gridTemplateRows: species.length ? 'auto minmax(64px, auto) auto' : 'auto 0 auto',
         minHeight: species.length ? '160px' : 0,
         marginLeft: theme.spacing(-1),
-        marginRight: theme.spacing(-1)
-      }}>
+        marginRight: theme.spacing(-1),
+      }}
+    >
       <Row>
         <Typography
-          sx={[{
-            fontSize: '14px',
-            fontWeight: 600
-          }, ...(Array.isArray(headerCell) ? headerCell : [headerCell])]}>
+          sx={[
+            {
+              fontSize: '14px',
+              fontWeight: 600,
+            },
+            ...(Array.isArray(headerCell) ? headerCell : [headerCell]),
+          ]}
+        >
           {strings.SPECIES}
         </Typography>
         <Typography
-          sx={[{
-            fontSize: '14px',
-            fontWeight: 600,
-            textAlign: 'right',
-            whiteSpace: 'nowrap'
-          }, ...(Array.isArray(headerCell) ? headerCell : [headerCell])]}>
+          sx={[
+            {
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right',
+              whiteSpace: 'nowrap',
+            },
+            ...(Array.isArray(headerCell) ? headerCell : [headerCell]),
+          ]}
+        >
           {strings.REQUESTED}
         </Typography>
         <Typography
-          sx={[{
-            fontSize: '14px',
-            fontWeight: 600,
-            textAlign: 'right',
-            whiteSpace: 'nowrap'
-          }, ...(Array.isArray(headerCell) ? headerCell : [headerCell])]}>
+          sx={[
+            {
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right',
+              whiteSpace: 'nowrap',
+            },
+            ...(Array.isArray(headerCell) ? headerCell : [headerCell]),
+          ]}
+        >
           {strings.WITHDRAWN}
         </Typography>
         <Typography
-          sx={[{
-            fontSize: '14px',
-            fontWeight: 600,
-            textAlign: 'right',
-            whiteSpace: 'nowrap'
-          }, ...(Array.isArray(headerCell) ? headerCell : [headerCell])]}>
+          sx={[
+            {
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right',
+              whiteSpace: 'nowrap',
+            },
+            ...(Array.isArray(headerCell) ? headerCell : [headerCell]),
+          ]}
+        >
           {strings.STATUS}
         </Typography>
       </Row>
@@ -132,8 +149,9 @@ export const RequestedSpeciesTable = ({
           gridColumn: '1 / -1',
           gridTemplateColumns: 'subgrid',
           overflowY: 'auto',
-          overflowX: 'hidden'
-        }}>
+          overflowX: 'hidden',
+        }}
+      >
         {species.map((speciesDetail) => (
           <SpeciesRow
             key={speciesDetail.speciesId}
@@ -145,44 +163,61 @@ export const RequestedSpeciesTable = ({
 
       <Row>
         <Typography
-          sx={[{
-            fontSize: '16px',
-            fontWeight: 600
-          }, ...(Array.isArray(totalCell) ? totalCell : [totalCell])]}>
+          sx={[
+            {
+              fontSize: '16px',
+              fontWeight: 600,
+            },
+            ...(Array.isArray(totalCell) ? totalCell : [totalCell]),
+          ]}
+        >
           {strings.TOTAL}
         </Typography>
         <Typography
-          sx={[{
-            fontSize: '16px',
-            fontWeight: 600,
-            textAlign: 'right',
-            whiteSpace: 'nowrap'
-          }, ...(Array.isArray(totalCell) ? totalCell : [totalCell])]}>
+          sx={[
+            {
+              fontSize: '16px',
+              fontWeight: 600,
+              textAlign: 'right',
+              whiteSpace: 'nowrap',
+            },
+            ...(Array.isArray(totalCell) ? totalCell : [totalCell]),
+          ]}
+        >
           {format(requestedPlants)}
         </Typography>
         <Typography
-          sx={[{
-            fontSize: '16px',
-            fontWeight: 600,
-            textAlign: 'right',
-            whiteSpace: 'nowrap'
-          }, ...(Array.isArray(totalCell) ? totalCell : [totalCell])]}>
+          sx={[
+            {
+              fontSize: '16px',
+              fontWeight: 600,
+              textAlign: 'right',
+              whiteSpace: 'nowrap',
+            },
+            ...(Array.isArray(totalCell) ? totalCell : [totalCell]),
+          ]}
+        >
           {format(withdrawnPlants)}
         </Typography>
         <Box
-          sx={[{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            alignItems: 'center',
-            gap: theme.spacing(1)
-          }, ...(Array.isArray(totalCell) ? totalCell : [totalCell])]}>
+          sx={[
+            {
+              display: 'flex',
+              justifyContent: 'flex-end',
+              alignItems: 'center',
+              gap: theme.spacing(1),
+            },
+            ...(Array.isArray(totalCell) ? totalCell : [totalCell]),
+          ]}
+        >
           {remainingPlants !== undefined && remainingPlants > 0 && (
             <Typography
               color={theme.palette.TwClrTxtWarning}
               sx={{
                 fontSize: '14px',
-                whiteSpace: 'nowrap'
-              }}>
+                whiteSpace: 'nowrap',
+              }}
+            >
               {strings.formatString(strings.X_LEFT, format(remainingPlants))}
             </Typography>
           )}
@@ -193,9 +228,15 @@ export const RequestedSpeciesTable = ({
   );
 };
 
-const Row = ({ children }: { children: ReactNode }): JSX.Element => <Box sx={{
-  display: 'contents'
-}}>{children}</Box>;
+const Row = ({ children }: { children: ReactNode }): JSX.Element => (
+  <Box
+    sx={{
+      display: 'contents',
+    }}
+  >
+    {children}
+  </Box>
+);
 
 const SpeciesRow = ({
   species,
@@ -224,8 +265,9 @@ const SpeciesRow = ({
           fontStyle: 'italic',
           ...cell,
           minWidth: 0,
-          overflowWrap: 'anywhere'
-        }}>
+          overflowWrap: 'anywhere',
+        }}
+      >
         {species.scientificName}
       </Typography>
       <Typography
@@ -233,8 +275,9 @@ const SpeciesRow = ({
           fontSize: '16px',
           whiteSpace: 'nowrap',
           ...cell,
-          justifyContent: 'flex-end'
-        }}>
+          justifyContent: 'flex-end',
+        }}
+      >
         {format(species.requestedQuantity)}
       </Typography>
       <Typography
@@ -242,8 +285,9 @@ const SpeciesRow = ({
           fontSize: '16px',
           whiteSpace: 'nowrap',
           ...cell,
-          justifyContent: 'flex-end'
-        }}>
+          justifyContent: 'flex-end',
+        }}
+      >
         {format(species.withdrawnQuantity)}
       </Typography>
       <Box sx={{ ...cell, justifyContent: 'flex-end', gap: theme.spacing(1) }}>
@@ -252,8 +296,9 @@ const SpeciesRow = ({
             color={theme.palette.TwClrTxtWarning}
             sx={{
               fontSize: '14px',
-              whiteSpace: 'nowrap'
-            }}>
+              whiteSpace: 'nowrap',
+            }}
+          >
             {strings.formatString(strings.X_LEFT, format(remaining))}
           </Typography>
         )}

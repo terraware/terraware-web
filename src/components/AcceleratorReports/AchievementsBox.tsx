@@ -50,8 +50,9 @@ const Achievement = ({
         size={editing ? 11.5 : 12}
         sx={{
           borderBottom: includeBorder && !editing ? `1px solid ${theme.palette.TwClrBgTertiary}` : '',
-          marginBottom: 1
-        }}>
+          marginBottom: 1,
+        }}
+      >
         <Textfield
           type='textarea'
           value={achievement}
@@ -69,12 +70,15 @@ const Achievement = ({
           size={0.5}
           sx={{
             display: 'flex',
-            flexDirection: 'column'
-          }}>
+            flexDirection: 'column',
+          }}
+        >
           <Link onClick={onRemove} style={{ height: '100%' }}>
-            <Box sx={{
-              paddingTop: '8px'
-            }}>
+            <Box
+              sx={{
+                paddingTop: '8px',
+              }}
+            >
               <Icon name='iconSubtract' size='medium' />
             </Box>
           </Link>
@@ -205,9 +209,12 @@ const AchievementsBox = (props: ReportBoxProps) => {
       isConsoleView={isConsoleView}
     >
       {richTextEnabled ? (
-        <Grid size={12} sx={{
-          marginBottom: 1
-        }}>
+        <Grid
+          size={12}
+          sx={{
+            marginBottom: 1,
+          }}
+        >
           {isEmpty && !isEditing ? (
             <EmptyFieldPlaceholder text={strings.NO_ACHIEVEMENTS_ADDED} />
           ) : (
@@ -222,9 +229,12 @@ const AchievementsBox = (props: ReportBoxProps) => {
       ) : (
         <>
           {isEmpty ? (
-            <Grid size={12} sx={{
-              marginBottom: 1
-            }}>
+            <Grid
+              size={12}
+              sx={{
+                marginBottom: 1,
+              }}
+            >
               <EmptyFieldPlaceholder text={strings.NO_ACHIEVEMENTS_ADDED} />
             </Grid>
           ) : (

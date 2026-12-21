@@ -74,8 +74,9 @@ export default function ModuleView(): JSX.Element {
 
           '& .MuiTab-root': {
             textTransform: 'none',
-          }
-        }}>
+          },
+        }}
+      >
         {moduleId && <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />}
       </Box>
     </Page>

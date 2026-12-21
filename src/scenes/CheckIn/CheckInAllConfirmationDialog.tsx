@@ -37,8 +37,9 @@ export default function CheckInAllConfirmationDialog({
       <Typography
         sx={{
           fontSize: '16px',
-          fontWeight: 400
-        }}>
+          fontWeight: 400,
+        }}
+      >
         {strings.CHECK_IN_ALL_CONFIRM}
       </Typography>
     </DialogBox>

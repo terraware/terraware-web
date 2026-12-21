@@ -87,13 +87,15 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: theme.spacing(2, 3)
-        }}>
+          padding: theme.spacing(2, 3),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.SPECIES_SUMMARY}
         </Typography>
         <IconButton onClick={onClose} size='small' aria-label='close'>
@@ -105,53 +107,60 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
         sx={{
           flex: 1,
           overflow: 'auto',
-          padding: theme.spacing(2, 3)
-        }}>
+          padding: theme.spacing(2, 3),
+        }}
+      >
         <Box
           sx={{
             display: 'grid',
             gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr',
             gap: theme.spacing(1),
             padding: theme.spacing(1, 0),
-            borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`
-          }}>
+            borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`,
+          }}
+        >
           <Typography
             sx={{
               fontSize: '14px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {`${strings.SPECIES} (${rows.length})`}
           </Typography>
           <Typography
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {strings.TARGET}
           </Typography>
           <Typography
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {strings.AVAILABLE_TO_SCHEDULE}
           </Typography>
           <Typography
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {strings.WITHDRAWN}
           </Typography>
           <Typography
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {strings.LEFT_TO_PLANT}
           </Typography>
         </Box>
@@ -167,20 +176,25 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
               padding: theme.spacing(1.5, 0),
               backgroundColor: index % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
               paddingLeft: theme.spacing(1),
-              paddingRight: theme.spacing(1)
-            }}>
+              paddingRight: theme.spacing(1),
+            }}
+          >
             <Box>
               <Typography
                 sx={{
                   fontSize: '16px',
-                  fontWeight: 400
-                }}>
+                  fontWeight: 400,
+                }}
+              >
                 {row.scientificName}
               </Typography>
               {row.commonName && (
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-                  fontSize: '14px'
-                }}>
+                <Typography
+                  color={theme.palette.TwClrTxtSecondary}
+                  sx={{
+                    fontSize: '14px',
+                  }}
+                >
                   {row.commonName}
                 </Typography>
               )}
@@ -188,29 +202,33 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
             <Typography
               sx={{
                 fontSize: '16px',
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {format(row.target)}
             </Typography>
             <Typography
               sx={{
                 fontSize: '16px',
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {format(row.availableToSchedule)}
             </Typography>
             <Typography
               sx={{
                 fontSize: '16px',
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {format(row.withdrawn)}
             </Typography>
             <Typography
               sx={{
                 fontSize: '16px',
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {format(row.leftToPlant)}
             </Typography>
           </Box>
@@ -222,45 +240,51 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
             gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr',
             gap: theme.spacing(1),
             padding: theme.spacing(1.5, 1),
-            backgroundColor: rows.length % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent'
-          }}>
+            backgroundColor: rows.length % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
+          }}
+        >
           <Typography
             sx={{
               fontSize: '16px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.TOTALS}
           </Typography>
           <Typography
             sx={{
               fontSize: '16px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {format(totals.target)}
           </Typography>
           <Typography
             sx={{
               fontSize: '16px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {format(totals.availableToSchedule)}
           </Typography>
           <Typography
             sx={{
               fontSize: '16px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {format(totals.withdrawn)}
           </Typography>
           <Typography
             sx={{
               fontSize: '16px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {format(totals.leftToPlant)}
           </Typography>
         </Box>
@@ -270,8 +294,9 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
         sx={{
           display: 'flex',
           justifyContent: 'left',
-          padding: theme.spacing(2, 3)
-        }}>
+          padding: theme.spacing(2, 3),
+        }}
+      >
         <Button label={strings.CLOSE} onClick={onClose} priority='secondary' type='passive' />
       </Box>
     </Drawer>

@@ -50,8 +50,9 @@ const MarkPlantingDateFulfilledModal = ({
       component='div'
       sx={{
         fontSize: '16px',
-        textAlign: 'center'
-      }}>
+        textAlign: 'center',
+      }}
+    >
       {strings.MARK_PLANTING_DATE_FULFILLED_CONFIRM}
     </Typography>
     <Typography
@@ -59,8 +60,9 @@ const MarkPlantingDateFulfilledModal = ({
       sx={{
         fontSize: '16px',
         textAlign: 'center',
-        marginTop: 2
-      }}>
+        marginTop: 2,
+      }}
+    >
       {strings.ARE_YOU_SURE_MARK_PLANTING_DATE_FULFILLED}
     </Typography>
   </DialogBox>

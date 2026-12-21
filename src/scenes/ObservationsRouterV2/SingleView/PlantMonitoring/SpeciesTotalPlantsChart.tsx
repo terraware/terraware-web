@@ -56,8 +56,9 @@ export default function SpeciesTotalPlantsChart({
     <Box
       sx={{
         position: 'relative',
-        height: '100%'
-      }}>
+        height: '100%',
+      }}
+    >
       {!hasData && <ChartMessage message={strings.DATA_IS_NOT_YET_AVAILABLE} />}
       <BarChart chartId={chartId} chartData={chartData} barWidth={0} minHeight={minHeight} />
     </Box>

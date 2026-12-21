@@ -100,20 +100,23 @@ export default function EditorLayout({
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: theme.spacing(1.5)
-          }}>
+            gap: theme.spacing(1.5),
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
               flexWrap: 'wrap',
-              gap: theme.spacing(1.5)
-            }}>
+              gap: theme.spacing(1.5),
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '24px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {title}
             </Typography>
             {isDirty && <UnsavedChangesBadge />}
@@ -126,8 +129,9 @@ export default function EditorLayout({
                 alignItems: 'center',
                 flexWrap: 'wrap',
                 justifyContent: 'flex-end',
-                gap: theme.spacing(1)
-              }}>
+                gap: theme.spacing(1),
+              }}
+            >
               {actions}
             </Box>
           )}

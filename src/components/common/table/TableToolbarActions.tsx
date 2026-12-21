@@ -23,8 +23,9 @@ const TableToolbarActions = ({ children }: TableToolbarActionsProps) => {
       <Box
         sx={{
           display: 'flex',
-          gap: 0.5
-        }}>
+          gap: 0.5,
+        }}
+      >
         {children}
       </Box>
     );
@@ -50,8 +51,9 @@ const TableToolbarActions = ({ children }: TableToolbarActionsProps) => {
             display: 'flex',
             flexWrap: 'wrap',
             gap: 0.5,
-            padding: 0.5
-          }}>
+            padding: 0.5,
+          }}
+        >
           {children}
         </Box>
       </Popover>

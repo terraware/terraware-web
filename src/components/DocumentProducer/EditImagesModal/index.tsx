@@ -209,8 +209,9 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
         spacing={3}
         sx={{
           textAlign: 'left',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         <Grid sx={{ position: 'relative' }} size={12}>
           <>
             <OptionsMenu
@@ -253,8 +254,9 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
               sx={{
                 display: 'flex',
                 padding: theme.spacing(2, 3),
-                width: '100%'
-              }}>
+                width: '100%',
+              }}
+            >
               <Box
                 sx={{
                   position: 'relative',
@@ -262,8 +264,9 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
                   width: 122,
                   marginLeft: theme.spacing(3),
                   marginTop: theme.spacing(1),
-                  border: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-                }}>
+                  border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+                }}
+              >
                 {!display && (
                   <Button
                     icon='iconTrashCan'
@@ -294,8 +297,9 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
               <Box
                 sx={{
                   paddingLeft: theme.spacing(3),
-                  width: '100%'
-                }}>
+                  width: '100%',
+                }}
+              >
                 <Grid>
                   <Textfield
                     display={display}
@@ -308,9 +312,11 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
                     }
                   />
                 </Grid>
-                <Grid sx={{
-                  paddingTop: theme.spacing(2)
-                }}>
+                <Grid
+                  sx={{
+                    paddingTop: theme.spacing(2),
+                  }}
+                >
                   <Textfield
                     display={display}
                     type='text'

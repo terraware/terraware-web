@@ -75,8 +75,9 @@ const ScheduledObservationSections = ({
                 sx={{
                   fontSize: '16px',
                   fontWeight: 600,
-                  lineHeight: '24px'
-                }}>
+                  lineHeight: '24px',
+                }}
+              >
                 {labels[section]}
               </Typography>
               <Typography
@@ -110,8 +111,9 @@ const ScheduledObservationSections = ({
                       sx={{
                         fontSize: '14px',
                         lineHeight: '20px',
-                        padding: theme.spacing(2, paddingX)
-                      }}>
+                        padding: theme.spacing(2, paddingX),
+                      }}
+                    >
                       {strings.NONE}
                     </Typography>
                   </>
@@ -119,9 +121,12 @@ const ScheduledObservationSections = ({
                 {visibleObservations.map((observation) => (
                   <React.Fragment key={observation.id}>
                     <Divider />
-                    <Box id={`scheduled-observation-${observation.id}`} sx={{
-                      padding: theme.spacing(2, paddingX)
-                    }}>
+                    <Box
+                      id={`scheduled-observation-${observation.id}`}
+                      sx={{
+                        padding: theme.spacing(2, paddingX),
+                      }}
+                    >
                       {renderObservation(observation)}
                     </Box>
                   </React.Fragment>
@@ -129,9 +134,11 @@ const ScheduledObservationSections = ({
                 {onViewAll && sectionObservations.length > visibleObservations.length && (
                   <>
                     <Divider />
-                    <Box sx={{
-                      padding: theme.spacing(1.5, paddingX)
-                    }}>
+                    <Box
+                      sx={{
+                        padding: theme.spacing(1.5, paddingX),
+                      }}
+                    >
                       <Link fontSize='14px' onClick={() => onViewAll(section)}>
                         {strings.formatString(viewAllLabels[section], sectionObservations.length)}
                       </Link>

@@ -249,14 +249,18 @@ const ProjectProfileView = ({
       }}
     >
       {!funderView && (
-        <Grid container sx={{
-          justifyContent: 'space-between'
-        }}>
+        <Grid
+          container
+          sx={{
+            justifyContent: 'space-between',
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             {isProjectInPhase && (
               <>
                 <PhaseBadge label={acceleratorProject?.phase} />
@@ -272,9 +276,11 @@ const ProjectProfileView = ({
               </>
             )}
           </Box>
-          <Box sx={{
-            justifySelf: 'flex-end'
-          }}>
+          <Box
+            sx={{
+              justifySelf: 'flex-end',
+            }}
+          >
             <ProjectFieldInlineMeta
               userLabel={strings.PROJECT_LEAD}
               userId={firstProjectLead?.userId}
@@ -317,9 +323,12 @@ const ProjectProfileView = ({
         </Grid>
       </Grid>
 
-      <Grid container sx={{
-        paddingTop: theme.spacing(2)
-      }}>
+      <Grid
+        container
+        sx={{
+          paddingTop: theme.spacing(2),
+        }}
+      >
         {projectDetails?.projectHighlightPhotoValueId && (
           <ProjectProfileImage
             projectId={projectDetails.projectId}
@@ -425,19 +434,23 @@ const ProjectProfileView = ({
         container
         sx={{
           marginY: theme.spacing(2),
-          marginLeft: theme.spacing(1)
-        }}>
+          marginLeft: theme.spacing(1),
+        }}
+      >
         {((funderView && publishedReports?.length > 0) || (!funderView && acceleratorReports?.length > 0)) && (
           <>
             {lastPublishedReport && (
               <Grid
                 sx={{
                   marginRight: theme.spacing(3),
-                  marginLeft: theme.spacing(1)
-                }}>
-                <Typography sx={{
-                  fontWeight: 500
-                }}>
+                  marginLeft: theme.spacing(1),
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontWeight: 500,
+                  }}
+                >
                   {strings.formatString(
                     strings.LAST_REPORT_PUBLISHED,
                     getReportPrefix(lastPublishedReport),
@@ -447,9 +460,11 @@ const ProjectProfileView = ({
               </Grid>
             )}
 
-            <Grid sx={{
-              marginLeft: isMobile ? theme.spacing(1) : 0
-            }}>
+            <Grid
+              sx={{
+                marginLeft: isMobile ? theme.spacing(1) : 0,
+              }}
+            >
               <ProjectFieldLink
                 value={
                   funderView
@@ -473,17 +488,22 @@ const ProjectProfileView = ({
             marginX: theme.spacing(1),
             paddingX: theme.spacing(1),
             borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-            width: '100%'
-          }}>
-          <Grid size={12} sx={{
-            margin: theme.spacing(2, 0, 1)
-          }}>
+            width: '100%',
+          }}
+        >
+          <Grid
+            size={12}
+            sx={{
+              margin: theme.spacing(2, 0, 1),
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
                 fontWeight: 600,
-                lineHeight: '28px'
-              }}>
+                lineHeight: '28px',
+              }}
+            >
               {strings.LAND_DATA}
             </Typography>
           </Grid>
@@ -535,9 +555,12 @@ const ProjectProfileView = ({
         />
       </Grid>
 
-      <Grid container sx={{
-        marginBottom: theme.spacing(2)
-      }}>
+      <Grid
+        container
+        sx={{
+          marginBottom: theme.spacing(2),
+        }}
+      >
         {(!funderView ||
           (funderView &&
             (projectDetails?.standard ||
@@ -546,17 +569,22 @@ const ProjectProfileView = ({
           <Box
             sx={{
               marginX: theme.spacing(2),
-              width: '100%'
-            }}>
-            <Grid size={12} sx={{
-              margin: theme.spacing(2, 0, 1)
-            }}>
+              width: '100%',
+            }}
+          >
+            <Grid
+              size={12}
+              sx={{
+                margin: theme.spacing(2, 0, 1),
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '20px',
                   fontWeight: 600,
-                  lineHeight: '28px'
-                }}>
+                  lineHeight: '28px',
+                }}
+              >
                 {strings.CARBON_DATA}
               </Typography>
             </Grid>
@@ -599,20 +627,24 @@ const ProjectProfileView = ({
               border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
               borderRadius: theme.spacing(1),
               width: '100%',
-              padding: theme.spacing(2)
-            }}>
+              padding: theme.spacing(2),
+            }}
+          >
             {!funderView && (
-              <Box sx={{
-                paddingBottom: theme.spacing(1)
-              }}>
+              <Box
+                sx={{
+                  paddingBottom: theme.spacing(1),
+                }}
+              >
                 <Typography
                   component={'span'}
                   sx={{
                     fontSize: '16px',
                     fontWeight: 600,
                     lineHeight: '24px',
-                    marginRight: theme.spacing(2)
-                  }}>
+                    marginRight: theme.spacing(2),
+                  }}
+                >
                   {strings.PROJECT_LINKS}
                 </Typography>
                 {projectApplication && (
@@ -672,8 +704,9 @@ const ProjectProfileView = ({
                   fontSize: '16px',
                   fontWeight: 600,
                   lineHeight: '24px',
-                  marginRight: theme.spacing(2)
-                }}>
+                  marginRight: theme.spacing(2),
+                }}
+              >
                 {strings.EXTERNAL_PROJECT_LINKS}
               </Typography>
               {!funderView && (
@@ -707,17 +740,22 @@ const ProjectProfileView = ({
         <Box
           sx={{
             margin: theme.spacing(0, 2, 1),
-            width: '100%'
-          }}>
-          <Grid size={12} sx={{
-            marginBottom: theme.spacing(2)
-          }}>
+            width: '100%',
+          }}
+        >
+          <Grid
+            size={12}
+            sx={{
+              marginBottom: theme.spacing(2),
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '20px',
                 fontWeight: 600,
-                lineHeight: '28px'
-              }}>
+                lineHeight: '28px',
+              }}
+            >
               {strings.UN_SDG}
             </Typography>
           </Grid>
@@ -730,17 +768,22 @@ const ProjectProfileView = ({
           <Box
             sx={{
               marginX: theme.spacing(2),
-              width: '100%'
-            }}>
-            <Grid size={12} sx={{
-              marginY: theme.spacing(2)
-            }}>
+              width: '100%',
+            }}
+          >
+            <Grid
+              size={12}
+              sx={{
+                marginY: theme.spacing(2),
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '20px',
                   fontWeight: 600,
-                  lineHeight: '24px'
-                }}>
+                  lineHeight: '24px',
+                }}
+              >
                 {strings.FUNDING_ENTITIES}
               </Typography>
             </Grid>
@@ -751,8 +794,9 @@ const ProjectProfileView = ({
                   fontSize: '24px',
                   fontWeight: 600,
                   lineHeight: '28px',
-                  paddingBottom: theme.spacing(1)
-                }}>
+                  paddingBottom: theme.spacing(1),
+                }}
+              >
                 {e.name}
               </Typography>
             ))}

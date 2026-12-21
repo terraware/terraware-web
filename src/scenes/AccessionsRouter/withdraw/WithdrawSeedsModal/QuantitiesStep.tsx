@@ -81,19 +81,25 @@ const QuantitiesStep = ({
   );
 
   return (
-    <Box sx={{
-      textAlign: 'left'
-    }}>
+    <Box
+      sx={{
+        textAlign: 'left',
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
           gap: 2,
-          marginBottom: theme.spacing(2)
-        }}>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-          fontSize: '14px'
-        }}>
+          marginBottom: theme.spacing(2),
+        }}
+      >
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {strings.WITHDRAW_BY}
         </Typography>
         <RadioGroup row name='withdraw-by' value={withdrawByWeight ? 'weight' : 'count'} onChange={onChangeMode}>
@@ -121,15 +127,17 @@ const QuantitiesStep = ({
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 0.5
-                }}>
+                  gap: 0.5,
+                }}
+              >
                 {strings.SUBSET_WEIGHT_COUNT}
                 <Tooltip title={strings.SUBSET_WEIGHT_COUNT_TOOLTIP}>
                   <Box
                     sx={{
                       display: 'flex',
-                      alignItems: 'center'
-                    }}>
+                      alignItems: 'center',
+                    }}
+                  >
                     <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
                   </Box>
                 </Tooltip>

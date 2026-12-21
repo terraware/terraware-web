@@ -481,8 +481,9 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Button
                 id='new-batch'
                 icon='plus'
@@ -573,15 +574,17 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
                     gap: 1,
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    width: '100%'
-                  }}>
+                    width: '100%',
+                  }}
+                >
                   {selectedAlert}
                   <Box
                     sx={{
                       display: 'flex',
                       gap: 1,
-                      alignItems: 'center'
-                    }}>
+                      alignItems: 'center',
+                    }}
+                  >
                     <Button
                       type='destructive'
                       onClick={() => setOpenDeleteModal(true)}

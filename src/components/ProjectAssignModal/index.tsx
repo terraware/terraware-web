@@ -82,9 +82,12 @@ function ProjectAssignModal<T extends ProjectAssignableEntity>(props: ProjectAss
         <Button label={strings.SAVE} onClick={handleSave} key='button-2' id='saveButton' />,
       ]}
     >
-      <Grid size={12} sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        size={12}
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <ProjectsDropdown
           availableProjects={availableProjects}
           record={entity}

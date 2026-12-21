@@ -38,8 +38,9 @@ const ConfirmModal = ({ open, title, body, onClose, onConfirm }: NewApplicationM
           lineHeight: '20px',
           fontWeight: 400,
           whiteSpace: 'pre-wrap',
-          wordBreak: 'break-word'
-        }}>
+          wordBreak: 'break-word',
+        }}
+      >
         {body}
       </Typography>
     </DialogBox>

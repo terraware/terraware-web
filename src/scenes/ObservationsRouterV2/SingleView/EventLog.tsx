@@ -255,31 +255,35 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
                     <Typography
                       sx={{
                         display: 'inline',
-                        textTransform: 'capitalize'
-                      }}>
+                        textTransform: 'capitalize',
+                      }}
+                    >
                       {event.subject.scientificName || getSpeciesName(event.subject.speciesId)}
                     </Typography>,
                     <Typography
                       sx={{
                         display: 'inline',
-                        textTransform: 'capitalize'
-                      }}>
+                        textTransform: 'capitalize',
+                      }}
+                    >
                       {event.action.fieldName}
                     </Typography>,
                     <Typography
                       color={theme.palette.TwClrTxtWarning}
                       sx={{
                         display: 'inline',
-                        fontWeight: 600
-                      }}>
+                        fontWeight: 600,
+                      }}
+                    >
                       {event.action.changedFrom?.toString() || strings.NONE}
                     </Typography>,
                     <Typography
                       color={theme.palette.TwClrTxtSuccess}
                       sx={{
                         display: 'inline',
-                        fontWeight: 600
-                      }}>
+                        fontWeight: 600,
+                      }}
+                    >
                       {event.action.changedTo?.toString() || strings.NONE}
                     </Typography>
                   )
@@ -288,8 +292,9 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
                     <Typography
                       sx={{
                         display: 'inline',
-                        textTransform: 'capitalize'
-                      }}>
+                        textTransform: 'capitalize',
+                      }}
+                    >
                       {event.subject.type === 'ObservationPlotMedia'
                         ? `${event.subject.fileId} ${event.subject.mediaKind} ${event.action.fieldName}`
                         : event.subject.type === 'RecordedTree'
@@ -306,16 +311,18 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
                       color={theme.palette.TwClrTxtWarning}
                       sx={{
                         display: 'inline',
-                        fontWeight: 600
-                      }}>
+                        fontWeight: 600,
+                      }}
+                    >
                       {event.action.changedFrom?.toString() || strings.NONE}
                     </Typography>,
                     <Typography
                       color={theme.palette.TwClrTxtSuccess}
                       sx={{
                         display: 'inline',
-                        fontWeight: 600
-                      }}>
+                        fontWeight: 600,
+                      }}
+                    >
                       {event.action.changedTo?.toString() || strings.NONE}
                     </Typography>
                   ))}
@@ -370,8 +377,9 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              aspectRatio: '16 / 9'
-            }}>
+              aspectRatio: '16 / 9',
+            }}
+          >
             {isOpenedVideoDeleted ? (
               <Typography>{strings.VIDEO_HAS_BEEN_DELETED}</Typography>
             ) : isStreamLoading ? (

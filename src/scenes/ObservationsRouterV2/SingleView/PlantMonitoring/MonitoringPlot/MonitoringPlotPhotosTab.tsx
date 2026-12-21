@@ -81,13 +81,15 @@ const MonitoringPlotPhotosTab = () => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: 2
-        }}>
+          marginBottom: 2,
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.PLOT_CORNER_PHOTOS}
         </Typography>
         {isCompleted && (
@@ -96,9 +98,11 @@ const MonitoringPlotPhotosTab = () => {
       </Box>
       {monitoringPlot && (
         <>
-          <Box sx={{
-            marginBottom: 4
-          }}>
+          <Box
+            sx={{
+              marginBottom: 4,
+            }}
+          >
             {(plotCornerPhotos?.length || 0) > 0 ? (
               <MonitoringPlotPhotosWithActions
                 observationId={observationId}
@@ -117,13 +121,16 @@ const MonitoringPlotPhotosTab = () => {
             sx={{
               fontSize: '20px',
               fontWeight: 600,
-              marginBottom: 2
-            }}>
+              marginBottom: 2,
+            }}
+          >
             {strings.PHOTOS_AND_VIDEOS}
           </Typography>
-          <Box sx={{
-            marginBottom: 4
-          }}>
+          <Box
+            sx={{
+              marginBottom: 4,
+            }}
+          >
             {(otherPlotPhotos?.length || 0) > 0 ? (
               <MonitoringPlotPhotosWithActions
                 observationId={observationId}

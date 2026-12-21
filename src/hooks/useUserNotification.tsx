@@ -103,9 +103,11 @@ export default function useUserNotification(): ClientNotification | null {
                 </li>
               )}
             </ul>
-            <Box sx={{
-              paddingTop: 1
-            }}>
+            <Box
+              sx={{
+                paddingTop: 1,
+              }}
+            >
               {user?.userType === 'Funder' ? (
                 <TextWithLink
                   text={strings.USER_NOTIFICATION_ACTION_SETTINGS}

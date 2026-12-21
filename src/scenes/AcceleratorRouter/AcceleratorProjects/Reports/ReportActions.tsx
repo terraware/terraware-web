@@ -47,8 +47,9 @@ const ConfiguredReportActions = ({ projectId, reportId }: ReportActionsProps): J
       sx={{
         display: 'flex',
         gap: theme.spacing(1),
-        justifyContent: 'flex-end'
-      }}>
+        justifyContent: 'flex-end',
+      }}
+    >
       {isAllowed('EDIT_REPORTS') && (
         <Button
           disabled={isLoading}

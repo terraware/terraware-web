@@ -57,8 +57,9 @@ const DocumentDeliverableCard = (props: EditProps): JSX.Element => {
         display: 'flex',
         flexDirection: 'column',
         flexGrow: 1,
-        overflow: 'auto'
-      }}>
+        overflow: 'auto',
+      }}
+    >
       <DocumentDeliverableStatusMessage {...viewProps} />
       {documentLimitReached && <DocumentLimitReachedMessage maxFiles={MAX_FILES_LIMIT} />}
       <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
@@ -68,8 +69,9 @@ const DocumentDeliverableCard = (props: EditProps): JSX.Element => {
             marginBottom: theme.spacing(2),
             fontSize: '20px',
             lineHeight: '28px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.DOCUMENTS}
         </Typography>
         {!documentLimitReached && (

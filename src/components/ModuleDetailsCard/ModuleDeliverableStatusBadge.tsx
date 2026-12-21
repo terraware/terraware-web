@@ -109,8 +109,9 @@ const DeliverableStatusBadge = ({ status, showSimplifiedStatus = false }: Delive
           fontSize: '14px',
           fontWeight: 500,
           lineHeight: '20px',
-          whiteSpace: 'nowrap'
-        }}>
+          whiteSpace: 'nowrap',
+        }}
+      >
         {getStatusText(status, showSimplifiedStatus)}
       </Typography>
     </Box>

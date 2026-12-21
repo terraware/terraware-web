@@ -873,8 +873,9 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
             display: 'flex',
             flex: 1,
             gap: 1,
-            justifyContent: 'flex-end'
-          }}>
+            justifyContent: 'flex-end',
+          }}
+        >
           <Button
             id='cancelAddTreeOrShrub'
             label={strings.CANCEL}

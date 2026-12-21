@@ -52,8 +52,9 @@ export default function ApproveDeliverableDialog({
               fontSize: '16px',
               fontWeight: 400,
               lineHeight: '24px',
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {approveMessage ?? defaultApproveMessages}
           </Typography>
 
@@ -62,8 +63,9 @@ export default function ApproveDeliverableDialog({
               fontSize: '16px',
               fontWeight: 400,
               lineHeight: '24px',
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.ARE_YOU_SURE}
           </Typography>
         </>

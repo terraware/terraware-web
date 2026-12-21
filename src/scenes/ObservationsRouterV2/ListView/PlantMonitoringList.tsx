@@ -228,17 +228,21 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
             sx={{
               alignItems: 'center',
               display: 'flex',
-              gap: 1
-            }}>
+              gap: 1,
+            }}
+          >
             <Link fontSize='16px' to={url}>
               {row.observationDate ? getShortDate(row.observationDate, activeLocale) : null}
             </Link>
             {showSelectObservation && <SelectObservationButton observationId={row.observationId} />}
           </Box>
           {showSiteName && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '14px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {row.plantingSiteName}
             </Typography>
           )}
@@ -398,8 +402,9 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
             <Typography
               sx={{
                 padding: theme.spacing(4),
-                textAlign: 'center'
-              }}>
+                textAlign: 'center',
+              }}
+            >
               {emptyMessage}
             </Typography>
           ) : null

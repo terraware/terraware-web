@@ -49,8 +49,9 @@ const PhotoPreview = ({
         position: 'relative',
         width: imageWidth ? imageWidth + 2 : 122,
         height: aspectRatio && imageWidth ? aspectRatio * imageWidth + 2 : 122,
-        border: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-      }}>
+        border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
+    >
       {includeTrashIcon && (
         <Button
           icon='iconTrashCan'

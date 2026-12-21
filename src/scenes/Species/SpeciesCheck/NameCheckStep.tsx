@@ -49,8 +49,9 @@ const NameCheckStep = ({
         display: 'flex',
         flexDirection: 'column',
         gap: theme.spacing(2),
-        textAlign: 'left'
-      }}>
+        textAlign: 'left',
+      }}
+    >
       <Box
         sx={{
           backgroundColor: theme.palette.TwClrBgSecondary,
@@ -78,16 +79,23 @@ const NameCheckStep = ({
         <Box
           sx={{
             padding: theme.spacing(4),
-            textAlign: 'center'
-          }}>
-          <Typography color={theme.palette.TwClrTxt} sx={{
-            fontSize: '16px'
-          }}>
+            textAlign: 'center',
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {strings.NAME_CHECK_NO_SUGGESTIONS}
           </Typography>
-          <Typography color={theme.palette.TwClrTxt} sx={{
-            fontSize: '16px'
-          }}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {strings.NAME_CHECK_NO_SUGGESTIONS_HINT}
           </Typography>
         </Box>
@@ -99,8 +107,9 @@ const NameCheckStep = ({
               gridTemplateColumns: '48px 1.5fr 1.5fr 2fr',
               alignItems: 'center',
               padding: theme.spacing(1.5, 2),
-              backgroundColor: theme.palette.TwClrBgSecondary
-            }}>
+              backgroundColor: theme.palette.TwClrBgSecondary,
+            }}
+          >
             <span />
             <Typography sx={headerCell}>{strings.SPECIES}</Typography>
             <Typography sx={headerCell}>{strings.ISSUE}</Typography>
@@ -133,8 +142,9 @@ const NameCheckStep = ({
                   display: 'grid',
                   gridTemplateColumns: '48px 1.5fr 1.5fr 2fr',
                   alignItems: 'center',
-                  padding: theme.spacing(1, 2, 1, 0)
-                }}>
+                  padding: theme.spacing(1, 2, 1, 0),
+                }}
+              >
                 <Checkbox
                   checked={isChecked}
                   onChange={() => onToggleSpecies(species.id)}

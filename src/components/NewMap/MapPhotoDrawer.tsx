@@ -19,8 +19,9 @@ const MapPhotoDrawer = ({ children, imageUrl, rows, tableHeader }: MapPhotoDrawe
         display: 'flex',
         flexDirection: 'column',
         width: '100%',
-        gap: children ? 2 : 0
-      }}>
+        gap: children ? 2 : 0,
+      }}
+    >
       {imageUrl && <ThumbnailImage src={`${imageUrl}?maxWidth=377`} />}
       <MapDrawerTable header={tableHeader} rows={rows} />
       {children}

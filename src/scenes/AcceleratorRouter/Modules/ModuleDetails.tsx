@@ -59,15 +59,17 @@ export default function ModuleDetails({ moduleId, module }: ModuleDetailsProps):
           paddingBottom: theme.spacing(3),
           display: 'flex',
           alignItems: 'center',
-          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-        }}>
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxt}
           sx={{
             fontSize: '20px',
             fontWeight: 600,
-            flexGrow: 1
-          }}>
+            flexGrow: 1,
+          }}
+        >
           {strings.DETAILS}
         </Typography>
       </Box>
@@ -76,14 +78,16 @@ export default function ModuleDetails({ moduleId, module }: ModuleDetailsProps):
           sx={{
             marginBottom: theme.spacing(3),
             paddingBottom: theme.spacing(3),
-            borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-          }}>
+            borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.OVERVIEW}
           </Typography>
           <Box dangerouslySetInnerHTML={{ __html: module?.overview || '' }} />
@@ -94,21 +98,25 @@ export default function ModuleDetails({ moduleId, module }: ModuleDetailsProps):
             sx={{
               fontSize: '20px',
               fontWeight: 600,
-              paddingBottom: 1
-            }}>
+              paddingBottom: 1,
+            }}
+          >
             {strings.PROJECTS}
           </Typography>
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '14px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             {strings.MODULE_PROJECTS_DESCRIPTION}
           </Typography>
-          <Box sx={{
-            paddingTop: 4
-          }}>
+          <Box
+            sx={{
+              paddingTop: 4,
+            }}
+          >
             <Table
               rows={tableRows}
               columns={columns}

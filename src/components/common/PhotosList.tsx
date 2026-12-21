@@ -34,8 +34,9 @@ export default function PhotosList({ photoUrls, initialSlide, fillSpace }: Photo
           flexDirection: 'row',
           flexWrap: 'wrap',
           marginBottom: 2,
-          minHeight: fillSpace ? 122 : 'auto'
-        }}>
+          minHeight: fillSpace ? 122 : 'auto',
+        }}
+      >
         {photoUrls.map((photoUrl, index) => (
           <Box
             key={index}
@@ -47,8 +48,9 @@ export default function PhotosList({ photoUrls, initialSlide, fillSpace }: Photo
               marginRight: isMobile ? 2 : 3,
               marginTop: 1,
               border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-              cursor: 'pointer'
-            }}>
+              cursor: 'pointer',
+            }}
+          >
             <ThumbnailImage
               src={`${photoUrl}?maxHeight=120`}
               alt={`${index}`}

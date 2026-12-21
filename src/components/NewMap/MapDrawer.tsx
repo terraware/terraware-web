@@ -48,8 +48,9 @@ const MapDrawer = (props: MapDrawerProp) => {
       sx={{
         borderLeft: isDesktop && !hideBorder ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined,
         borderRight: isDesktop && !hideBorder ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined,
-        position: ear ? 'relative' : undefined
-      }}>
+        position: ear ? 'relative' : undefined,
+      }}
+    >
       {ear && (
         <Box
           sx={{
@@ -57,8 +58,9 @@ const MapDrawer = (props: MapDrawerProp) => {
             left: 0,
             top: '50%',
             zIndex: 1,
-            transform: 'translate(-100%, -50%)'
-          }}>
+            transform: 'translate(-100%, -50%)',
+          }}
+        >
           {ear}
         </Box>
       )}
@@ -69,14 +71,22 @@ const MapDrawer = (props: MapDrawerProp) => {
               <Icon name='close' className='icon-close' />
             </IconButton>
           )}
-          <Box sx={{
-            flexGrow: 1
-          }}>{headerComponent}</Box>
+          <Box
+            sx={{
+              flexGrow: 1,
+            }}
+          >
+            {headerComponent}
+          </Box>
         </Box>
       )}
-      <Box className={'map-drawer--body'} ref={drawerRef} sx={{
-        height: '100%'
-      }}>
+      <Box
+        className={'map-drawer--body'}
+        ref={drawerRef}
+        sx={{
+          height: '100%',
+        }}
+      >
         {children}
       </Box>
     </Box>

@@ -18,25 +18,30 @@ const TitleBar = (props: {
         alignItems: 'center',
         justifyContent: 'space-between',
         display: 'flex',
-        flexDirection: 'row'
-      }}>
+        flexDirection: 'row',
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'column'
-        }}>
+          flexDirection: 'column',
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxt}
           sx={{
             fontSize: '14px',
             lineHeight: '20px',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {header}
         </Typography>
-        <Box sx={{
-          display: 'flex'
-        }}>
+        <Box
+          sx={{
+            display: 'flex',
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
@@ -44,8 +49,9 @@ const TitleBar = (props: {
               lineHeight: '32px',
               fontWeight: 600,
               margin: theme.spacing(1, 0),
-              paddingRight: 1
-            }}>
+              paddingRight: 1,
+            }}
+          >
             {title}
           </Typography>
           {titleExtraComponent}
@@ -55,8 +61,9 @@ const TitleBar = (props: {
           sx={{
             fontSize: '14px',
             lineHeight: '20px',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {subtitle}
         </Typography>
       </Box>

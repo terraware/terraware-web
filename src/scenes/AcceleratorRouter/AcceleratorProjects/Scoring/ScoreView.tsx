@@ -29,8 +29,9 @@ const ScoreView = () => {
             flexDirection: 'row',
             flexGrow: 0,
             marginRight: theme.spacing(3),
-            justifyContent: 'right'
-          }}>
+            justifyContent: 'right',
+          }}
+        >
           <Button
             id='editScores'
             icon='iconEdit'
@@ -53,8 +54,9 @@ const ScoreView = () => {
           flexDirection: 'row',
           flexGrow: 0,
           margin: theme.spacing(3),
-          justifyContent: 'right'
-        }}>
+          justifyContent: 'right',
+        }}
+      >
         <Button
           id='goToVotes'
           label={strings.SEE_IC_VOTES}

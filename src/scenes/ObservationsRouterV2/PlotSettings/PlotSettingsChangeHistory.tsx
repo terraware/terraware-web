@@ -39,9 +39,10 @@ const HistoryDetails = ({
     sx={{
       display: 'flex',
       flexWrap: 'wrap',
-      gap: gap,
-      margin: 0
-    }}>
+      gap,
+      margin: 0,
+    }}
+  >
     {Object.entries(fields).map(([label, value], index) => (
       <Box
         key={label}
@@ -50,15 +51,17 @@ const HistoryDetails = ({
           flexDirection: 'column',
           gap: 0.5,
           maxWidth: '100%',
-          width: widths[index]
-        }}>
+          width: widths[index],
+        }}
+      >
         <Typography
           component='dt'
           color='TwClrTxtSecondary'
           sx={{
             fontSize: 14,
-            lineHeight: '20px'
-          }}>
+            lineHeight: '20px',
+          }}
+        >
           {label}
         </Typography>
         <Typography
@@ -67,8 +70,9 @@ const HistoryDetails = ({
           sx={{
             fontSize: 16,
             lineHeight: '24px',
-            margin: 0
-          }}>
+            margin: 0,
+          }}
+        >
           {value ?? '—'}
         </Typography>
       </Box>
@@ -129,8 +133,9 @@ const HistoryHeading = ({ children }: { children: ReactNode }) => (
     sx={{
       fontSize: 16,
       lineHeight: '24px',
-      overflowWrap: 'anywhere'
-    }}>
+      overflowWrap: 'anywhere',
+    }}
+  >
     {children}
   </Typography>
 );
@@ -150,8 +155,9 @@ const HistoryHeader = ({
     sx={{
       display: 'grid',
       gap: { xs: 0.5, sm: 2 },
-      gridTemplateColumns: { xs: '1fr', sm: '280px minmax(0, 1fr)' }
-    }}>
+      gridTemplateColumns: { xs: '1fr', sm: '280px minmax(0, 1fr)' },
+    }}
+  >
     <Typography
       component='div'
       color='TwClrTxtSecondary'
@@ -160,11 +166,15 @@ const HistoryHeader = ({
         lineHeight: '24px',
         display: 'flex',
         gap: 1,
-        minWidth: 0
-      }}>
-      <Box component='span' sx={{
-        whiteSpace: 'nowrap'
-      }}>
+        minWidth: 0,
+      }}
+    >
+      <Box
+        component='span'
+        sx={{
+          whiteSpace: 'nowrap',
+        }}
+      >
         {getDateDisplayValue(timestamp)}
       </Box>
       <Typography component='span' noWrap title={userName} variant='inherit'>
@@ -216,8 +226,9 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
           alignItems: 'center',
           display: 'flex',
           flexWrap: 'wrap',
-          gap: 2
-        }}>
+          gap: 2,
+        }}
+      >
         <Typography color='TwClrTxtSecondary' variant='body2'>
           {strings.formatString(strings.LAST_MODIFIED_ON_BY, getDateDisplayValue(latest.timestamp), author(latest))}
         </Typography>
@@ -230,9 +241,11 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
         />
       </Box>
       {expanded && (
-        <Box sx={{
-          mt: 3
-        }}>
+        <Box
+          sx={{
+            mt: 3,
+          }}
+        >
           {saves.map((save, index) => {
             const first = save[0];
             const strata = save.filter(isStratumHistoryEntry);
@@ -256,8 +269,9 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 2,
-                  py: 2
-                }}>
+                  py: 2,
+                }}
+              >
                 {grouped && (
                   <HistoryHeader timestamp={first.timestamp} userName={author(first)} by={by}>
                     {strings.formatString(strings.X_STRATA_WERE_UPDATED, strata.length.toLocaleString(locale))}
@@ -285,8 +299,9 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                       component='span'
                       sx={{
                         color: 'TwClrBaseLightGreen500',
-                        fontWeight: 600
-                      }}>
+                        fontWeight: 600,
+                      }}
+                    >
                       {precision}
                     </Box>
                   );
@@ -299,8 +314,9 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                             component='span'
                             sx={{
                               color: '#a36a2d',
-                              fontWeight: 600
-                            }}>
+                              fontWeight: 600,
+                            }}
+                          >
                             {previousPrecision}
                           </Box>,
                           precisionTo
@@ -319,8 +335,9 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                       sx={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 2
-                      }}>
+                        gap: 2,
+                      }}
+                    >
                       {grouped || defaultChange ? (
                         <HistoryHeading>{summary}</HistoryHeading>
                       ) : (

@@ -55,16 +55,18 @@ const Metadata = (props: ViewProps): JSX.Element => {
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       {isAcceleratorRoute && (
         <Box
           sx={{
             border: `1px solid ${theme.palette.TwClrBaseGray100}`,
             borderRadius: '8px',
             marginBottom: '16px',
-            padding: '16px'
-          }}>
+            padding: '16px',
+          }}
+        >
           {deliverable.status !== 'Rejected' && (
             <div style={{ float: 'right', marginBottom: '0px', marginLeft: '16px' }}>
               <DeliverableStatusBadge status={deliverable.status} />
@@ -74,9 +76,11 @@ const Metadata = (props: ViewProps): JSX.Element => {
         </Box>
       )}
 
-      <Box sx={{
-        marginBottom: '16px'
-      }}>
+      <Box
+        sx={{
+          marginBottom: '16px',
+        }}
+      >
         {deliverable.status !== 'Rejected' && !isAcceleratorRoute && hideStatusBadge !== true && (
           <div style={{ float: 'right', marginBottom: '8px', marginLeft: '16px' }}>
             <DeliverableStatusBadge status={deliverable.status} />
@@ -88,8 +92,9 @@ const Metadata = (props: ViewProps): JSX.Element => {
             fontWeight: 400,
             fontSize: '16px',
             lineHeight: '24px',
-            fontStyle: 'italic'
-          }}>
+            fontStyle: 'italic',
+          }}
+        >
           {dueDateText}
         </Typography>
 

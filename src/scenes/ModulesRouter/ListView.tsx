@@ -83,8 +83,9 @@ export default function ListView(): JSX.Element {
         <Box
           sx={{
             paddingY: theme.spacing(3),
-            borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`
-          }}>
+            borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`,
+          }}
+        >
           <Typography>{currentPhaseIndex === 0 ? dueDiligencePhaseDescription : phaseDescription}</Typography>
         </Box>
 

@@ -78,9 +78,11 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
         <Grid size={12}>
           <PageSnackbar />
         </Grid>
-        <Box sx={{
-          marginTop: theme.spacing(3)
-        }}>
+        <Box
+          sx={{
+            marginTop: theme.spacing(3),
+          }}
+        >
           <PlantingSiteDetailsCard key={plantingSite.id} plantingSite={plantingSite} />
         </Box>
         {(plantingSite.boundary || selectedVersion) && (
@@ -90,8 +92,9 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
               display: 'flex',
               flexDirection: 'column',
               flexGrow: 1,
-              scrollMarginTop: '96px'
-            }}>
+              scrollMarginTop: '96px',
+            }}
+          >
             <Card
               flushMobile
               radius={theme.spacing(1)}
@@ -103,8 +106,9 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
                     sx={{
                       display: 'flex',
                       flexWrap: 'wrap',
-                      gap: 1
-                    }}>
+                      gap: 1,
+                    }}
+                  >
                     <PlantingSiteMapDownload plantingSiteId={plantingSite.id} map={plantingSite} />
                     {isAdmin(selectedOrganization) && !!plantingSite.strata?.length && (
                       <Button
@@ -151,8 +155,9 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
                 <Box
                   sx={{
                     display: 'flex',
-                    flexGrow: 1
-                  }}>
+                    flexGrow: 1,
+                  }}
+                >
                   <SimplePlantingSiteMap plantingSiteId={plantingSite.id} />
                 </Box>
               )}

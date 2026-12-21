@@ -35,8 +35,9 @@ const WithdrawalOverview = ({ withdrawal, batches, seedBankNames }: WithdrawalOv
         sx={{
           display: 'flex',
           flexWrap: 'wrap',
-          gap: 1
-        }}>
+          gap: 1,
+        }}
+      >
         {batches.map((batch) => (
           <Link key={batch.id} fontSize='16px' to={APP_PATHS.INVENTORY_BATCH.replace(':batchId', String(batch.id))}>
             {batch.batchNumber ?? `#${batch.id}`}

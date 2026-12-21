@@ -96,8 +96,9 @@ export default function EmptyMessage(props: EmptyMessageProps): JSX.Element {
                     sx={{
                       fontSize: '16px',
                       fontWeight: 600,
-                      lineHeight: '20px'
-                    }}>
+                      lineHeight: '20px',
+                    }}
+                  >
                     {rowItem.title}
                   </Typography>
                   <Typography
@@ -105,8 +106,9 @@ export default function EmptyMessage(props: EmptyMessageProps): JSX.Element {
                     sx={{
                       fontSize: '14px',
                       fontWeight: 500,
-                      lineHeight: '20px'
-                    }}>
+                      lineHeight: '20px',
+                    }}
+                  >
                     {rowItem.text}
                   </Typography>
                 </Box>
@@ -124,8 +126,9 @@ export default function EmptyMessage(props: EmptyMessageProps): JSX.Element {
                         sx={{
                           fontSize: '16px',
                           fontWeight: 600,
-                          lineHeight: '20px'
-                        }}>
+                          lineHeight: '20px',
+                        }}
+                      >
                         {rowItem.altItem.title}
                       </Typography>
                       <Typography
@@ -133,8 +136,9 @@ export default function EmptyMessage(props: EmptyMessageProps): JSX.Element {
                         sx={{
                           fontSize: '14px',
                           fontWeight: 500,
-                          lineHeight: '20px'
-                        }}>
+                          lineHeight: '20px',
+                        }}
+                      >
                         {rowItem.altItem.text}
                       </Typography>
                       <Link onClick={rowItem.altItem.onLinkClick}>{rowItem.altItem.linkText}</Link>

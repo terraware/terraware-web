@@ -95,32 +95,46 @@ export default function ViewViabilityTestModal(props: ViewViabilityTestModalProp
         sx={{
           textAlign: 'left',
           color: theme.palette.TwClrTxt,
-          fontSize: '14px'
-        }}>
-        <Grid container spacing={0} size={12} sx={{
-          display: 'flex'
-        }}>
+          fontSize: '14px',
+        }}
+      >
+        <Grid
+          container
+          spacing={0}
+          size={12}
+          sx={{
+            display: 'flex',
+          }}
+        >
           <Grid size={isEditable ? 6 : 12}>
-            <Typography sx={{
-              fontSize: '20px'
-            }}>
+            <Typography
+              sx={{
+                fontSize: '20px',
+              }}
+            >
               {strings.TEST} #{viabilityTest.id}
             </Typography>
-            <Typography sx={{
-              fontSize: '14px'
-            }}>
+            <Typography
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {strings.VIABILITY_RESULT}: {viabilityTest.endDate ? strings.COMPLETE : strings.PENDING}
             </Typography>
           </Grid>
           {isEditable ? (
-            <Grid size={6} sx={{
-              textAlign: 'right'
-            }}>
+            <Grid
+              size={6}
+              sx={{
+                textAlign: 'right',
+              }}
+            >
               <Box
                 sx={{
                   marginRight: 1,
-                  display: 'inline-block'
-                }}>
+                  display: 'inline-block',
+                }}
+              >
                 <Button
                   type='passive'
                   priority='secondary'
@@ -133,9 +147,14 @@ export default function ViewViabilityTestModal(props: ViewViabilityTestModalProp
             </Grid>
           ) : null}
         </Grid>
-        <Grid container spacing={0} size={12} sx={{
-          display: 'flex'
-        }}>
+        <Grid
+          container
+          spacing={0}
+          size={12}
+          sx={{
+            display: 'flex',
+          }}
+        >
           <Grid size={smallColumn}>
             <Grid sx={titleStyle} size={12}>
               {strings.TEST_METHOD}
@@ -195,9 +214,14 @@ export default function ViewViabilityTestModal(props: ViewViabilityTestModalProp
             </Grid>
           )}
         </Grid>
-        <Grid container spacing={0} size={12} sx={{
-          display: 'flex'
-        }}>
+        <Grid
+          container
+          spacing={0}
+          size={12}
+          sx={{
+            display: 'flex',
+          }}
+        >
           {isMobile && viabilityTest.testType !== 'Cut' && (
             <Grid size={smallColumn}>
               <Grid sx={titleStyle} size={12}>
@@ -254,9 +278,14 @@ export default function ViewViabilityTestModal(props: ViewViabilityTestModalProp
           )}
         </Grid>
         {isMobile && (
-          <Grid container spacing={0} size={12} sx={{
-            display: 'flex'
-          }}>
+          <Grid
+            container
+            spacing={0}
+            size={12}
+            sx={{
+              display: 'flex',
+            }}
+          >
             <Grid size={smallColumn}>
               <Grid sx={titleStyle} size={12}>
                 {strings.STAFF}
@@ -285,9 +314,14 @@ export default function ViewViabilityTestModal(props: ViewViabilityTestModalProp
           }}
           size={12}
         >
-          <Grid container spacing={0} size={12} sx={{
-            display: 'flex'
-          }}>
+          <Grid
+            container
+            spacing={0}
+            size={12}
+            sx={{
+              display: 'flex',
+            }}
+          >
             <Grid size={smallColumn}>
               <Grid sx={titleStyle} size={12}>
                 {strings.START_DATE}
@@ -313,8 +347,9 @@ export default function ViewViabilityTestModal(props: ViewViabilityTestModalProp
                 size={12}
                 sx={{
                   display: 'flex',
-                  paddingTop: 2
-                }}>
+                  paddingTop: 2,
+                }}
+              >
                 <Grid size={smallColumn}>
                   <Grid sx={titleStyle} size={12}>
                     {strings.NUMBER_OF_SEEDS_COMPROMISED_V2}
@@ -328,9 +363,12 @@ export default function ViewViabilityTestModal(props: ViewViabilityTestModalProp
                   <Grid size={12}>{numberFormatter.format(viabilityTest.seedsEmpty)}</Grid>
                 </Grid>
               </Grid>
-              <Grid size={12} sx={{
-                paddingTop: 2
-              }}>
+              <Grid
+                size={12}
+                sx={{
+                  paddingTop: 2,
+                }}
+              >
                 <Grid sx={titleStyle} size={12}>
                   #{strings.TOTAL_SEEDS_TESTED}
                 </Grid>
@@ -347,8 +385,9 @@ export default function ViewViabilityTestModal(props: ViewViabilityTestModalProp
                 size={12}
                 sx={{
                   display: 'flex',
-                  paddingTop: 1
-                }}>
+                  paddingTop: 1,
+                }}
+              >
                 <Grid size={smallColumn}>
                   <Grid sx={titleStyle} size={12}>
                     {strings.CHECK_DATE}

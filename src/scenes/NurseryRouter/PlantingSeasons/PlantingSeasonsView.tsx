@@ -82,8 +82,9 @@ const PlantingSeasonsView = (): JSX.Element => {
         <Typography
           sx={{
             fontSize: '24px',
-            fontWeight: '600'
-          }}>
+            fontWeight: '600',
+          }}
+        >
           {strings.PLANTING_SEASONS}
         </Typography>
         <Separator height={'40px'} />
@@ -91,8 +92,9 @@ const PlantingSeasonsView = (): JSX.Element => {
           sx={{
             lineHeight: '40px',
             marginRight: theme.spacing(1),
-            whiteSpace: 'nowrap'
-          }}>
+            whiteSpace: 'nowrap',
+          }}
+        >
           {strings.PLANTING_SITE}
         </Typography>
         {plantingSiteDropdown}
@@ -100,8 +102,9 @@ const PlantingSeasonsView = (): JSX.Element => {
       <Typography
         sx={{
           fontSize: '14px',
-          marginTop: theme.spacing(0.5)
-        }}>
+          marginTop: theme.spacing(0.5),
+        }}
+      >
         {strings.MANAGE_PLANTING_TARGETS_WITHIN_PLANTING_SEASONS}
       </Typography>
     </Box>
@@ -144,8 +147,9 @@ const PlantingSeasonsView = (): JSX.Element => {
         color={theme.palette.TwClrTxt}
         sx={{
           fontSize: '24px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.PLANTING_SEASONS}
       </Typography>
       <Box sx={{ alignItems: 'center', display: 'flex', gap: theme.spacing(1), width: '100%' }}>
@@ -153,8 +157,9 @@ const PlantingSeasonsView = (): JSX.Element => {
           color={theme.palette.TwClrTxt}
           sx={{
             lineHeight: '40px',
-            whiteSpace: 'nowrap'
-          }}>
+            whiteSpace: 'nowrap',
+          }}
+        >
           {strings.PLANTING_SITE}
         </Typography>
         {plantingSiteDropdown}
@@ -163,8 +168,9 @@ const PlantingSeasonsView = (): JSX.Element => {
         color={theme.palette.TwClrTxt}
         sx={{
           fontSize: '14px',
-          lineHeight: '20px'
-        }}>
+          lineHeight: '20px',
+        }}
+      >
         {strings.MANAGE_PLANTING_TARGETS_WITHIN_PLANTING_SEASONS}
       </Typography>
       {isManagerOrHigher(selectedOrganization) && seasonRows.length > 0 && addButton(true)}
@@ -204,9 +210,12 @@ const PlantingSeasonsView = (): JSX.Element => {
             }}
           >
             <Box component='img' src='/assets/calendar.svg' alt='' sx={{ width: 64, height: 64 }} />
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '16px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '16px',
+              }}
+            >
               {strings.THERE_ARE_NO_PLANTING_SEASONS}
             </Typography>
             {isManagerOrHigher(selectedOrganization) && addButton()}

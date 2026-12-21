@@ -46,14 +46,16 @@ const ProjectCheckSummary = ({
             display: 'flex',
             alignItems: 'center',
             gap: theme.spacing(1),
-            marginBottom: theme.spacing(0.5)
-          }}>
+            marginBottom: theme.spacing(0.5),
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '16px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {projectName}
           </Typography>
         </Box>
@@ -62,25 +64,38 @@ const ProjectCheckSummary = ({
             sx={{
               display: 'flex',
               flexWrap: 'wrap',
-              gap: theme.spacing(2)
-            }}>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '16px'
-            }}>
+              gap: theme.spacing(2),
+            }}
+          >
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '16px',
+              }}
+            >
               {strings.COUNTRY}{' '}
-              <Box component='span' sx={{
-                color: theme.palette.TwClrBaseBlack
-              }}>
+              <Box
+                component='span'
+                sx={{
+                  color: theme.palette.TwClrBaseBlack,
+                }}
+              >
                 {countryName ?? '—'}
               </Box>
             </Typography>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '16px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '16px',
+              }}
+            >
               {strings.BOTANICAL_COUNTRY}{' '}
-              <Box component='span' sx={{
-                color: theme.palette.TwClrBaseBlack
-              }}>
+              <Box
+                component='span'
+                sx={{
+                  color: theme.palette.TwClrBaseBlack,
+                }}
+              >
                 {botanicalCountryName ?? '—'}
               </Box>
             </Typography>
@@ -91,12 +106,16 @@ const ProjectCheckSummary = ({
         <Box
           sx={{
             textAlign: 'right',
-            whiteSpace: 'nowrap'
-          }}>
+            whiteSpace: 'nowrap',
+          }}
+        >
           {showSpeciesChecked && (
-            <Typography color={theme.palette.TwClrBaseBlack} sx={{
-              fontSize: '16px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrBaseBlack}
+              sx={{
+                fontSize: '16px',
+              }}
+            >
               {strings.formatString(strings.SPECIES_CHECK_SPECIES_CHECKED, speciesChecked)}
             </Typography>
           )}
@@ -105,8 +124,9 @@ const ProjectCheckSummary = ({
               color={theme.palette.TwClrBaseBlack}
               sx={{
                 fontSize: '16px',
-                fontWeight: 500
-              }}>
+                fontWeight: 500,
+              }}
+            >
               {updatesLabel}
             </Typography>
           )}

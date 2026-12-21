@@ -24,8 +24,9 @@ const EditableSectionDisplay = ({
     <Typography
       sx={{
         fontSize: '14px',
-        fontWeight: 400
-      }}>
+        fontWeight: 400,
+      }}
+    >
       {sectionValues.map((v, index) => (
         <SectionValue
           allVariables={allVariables}

@@ -31,8 +31,9 @@ const MultiProjectView = ({ projects, selectProject }: MultiProjectViewProps) =>
           sx={{
             fontWeight: 600,
             lineHeight: '40px',
-            fontSize: '24px'
-          }}>
+            fontSize: '24px',
+          }}
+        >
           {strings.ALL_PROJECTS}
         </Typography>
         {projects
@@ -57,8 +58,9 @@ const MultiProjectView = ({ projects, selectProject }: MultiProjectViewProps) =>
                   sx={{
                     fontSize: '20px',
                     fontWeight: 600,
-                    lineHeight: '28px'
-                  }}>
+                    lineHeight: '28px',
+                  }}
+                >
                   {project.dealName?.replace(DEAL_NAME_COUNTRY_CODE_REGEX, '')}
                 </Typography>
               </Card>

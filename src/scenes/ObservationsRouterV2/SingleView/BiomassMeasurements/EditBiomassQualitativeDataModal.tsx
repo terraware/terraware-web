@@ -335,269 +335,276 @@ const EditBiomassQualitativeDataModal = ({ initialFormData, open, setOpen }: Edi
     })();
   }, [monitoringPlot, observationId, record, setOpen, snackbar, update]);
 
-  return (open && (<>
-    {showConfirmationModalOpened && (
-      <EditQualitativeDataConfirmationModal
-        onClose={() => setShowConfirmationModalOpened(false)}
-        onSubmit={saveEditedData}
-      />
-    )}
-    {showWaterClearConfirm && (
-      <DialogBox
-        onClose={() => setShowWaterClearConfirm(false)}
-        open={true}
-        title={strings.IS_THERE_WATER_IN_THIS_PLOT}
-        size='medium'
-        middleButtons={[
-          <Button
-            id='cancelClearWater'
-            label={strings.CANCEL}
-            priority='secondary'
-            type='passive'
-            onClick={() => setShowWaterClearConfirm(false)}
-            size='medium'
-            key='button-1'
-          />,
-          <Button
-            id='confirmClearWater'
-            label={strings.CONTINUE}
-            type='destructive'
-            onClick={confirmClearWaterFields}
-            size='medium'
-            key='button-2'
-          />,
-        ]}
-        skrim={true}
-        message={strings.WATER_FIELDS_WILL_BE_CLEARED}
-      />
-    )}
-    {!showConfirmationModalOpened && !showWaterClearConfirm && (
-      <DialogBox
-        onClose={() => setOpen(false)}
-        open={true}
-        title={strings.EDIT_OBSERVATION_DATA}
-        size='medium'
-        middleButtons={[
-          <Button
-            id='cancelEditData'
-            label={strings.CANCEL}
-            priority='secondary'
-            type='passive'
-            onClick={() => setOpen(false)}
-            size='medium'
-            key='button-1'
-          />,
-          <Button
-            id='saveData'
-            label={strings.SAVE}
-            onClick={() => {
-              setValidateFields(true);
-              if (isValid) {
-                setShowConfirmationModalOpened(true);
-              }
-            }}
-            size='medium'
-            key='button-2'
-          />,
-        ]}
-        skrim={true}
-        scrolled
-      >
-        <Box sx={{ textAlign: 'left' }}>
-          <Textfield
-            type='textarea'
-            label={strings.PLOT_DESCRIPTION}
-            value={record.biomassMeasurement?.description}
-            id={'description'}
-            onChange={onChangeHandler('biomassMeasurement.description')}
+  return (
+    open && (
+      <>
+        {showConfirmationModalOpened && (
+          <EditQualitativeDataConfirmationModal
+            onClose={() => setShowConfirmationModalOpened(false)}
+            onSubmit={saveEditedData}
           />
-
-          <Dropdown
-            label={strings.TYPE_OF_FOREST}
-            selectedValue={record.biomassMeasurement?.forestType}
-            options={forestTypeOptions}
-            onChange={onChangeHandler('biomassMeasurement.forestType')}
-            sx={{ paddingTop: '16px' }}
-            required
-            errorText={forestTypeError}
+        )}
+        {showWaterClearConfirm && (
+          <DialogBox
+            onClose={() => setShowWaterClearConfirm(false)}
+            open={true}
+            title={strings.IS_THERE_WATER_IN_THIS_PLOT}
+            size='medium'
+            middleButtons={[
+              <Button
+                id='cancelClearWater'
+                label={strings.CANCEL}
+                priority='secondary'
+                type='passive'
+                onClick={() => setShowWaterClearConfirm(false)}
+                size='medium'
+                key='button-1'
+              />,
+              <Button
+                id='confirmClearWater'
+                label={strings.CONTINUE}
+                type='destructive'
+                onClick={confirmClearWaterFields}
+                size='medium'
+                key='button-2'
+              />,
+            ]}
+            skrim={true}
+            message={strings.WATER_FIELDS_WILL_BE_CLEARED}
           />
-
-          <Box sx={{ display: 'flex', gap: 2, paddingTop: '16px' }}>
-            <Box sx={{ flex: 1 }}>
-              <Dropdown
-                label={strings.NUMBER_OF_SMALL_TREES}
-                selectedValue={smallTreeCountValue}
-                options={smallTreeCountOptions}
-                onChange={onChangeNumberOfSmallTrees}
-                id={'numberOfSmallTrees'}
-                required
-                errorText={smallTreesError}
-              />
-            </Box>
-
-            <Box sx={{ flex: 1 }}>
-              <Textfield
-                type='text'
-                label={strings.HERBACEOUS_COVER_PERCENT}
-                value={record.biomassMeasurement?.herbaceousCoverPercent}
-                id={'herbaceousCoverPercent'}
-                onChange={onChangeHandler('biomassMeasurement.herbaceousCoverPercent')}
-              />
-            </Box>
-          </Box>
-          {isMangrove && (
-            <>
-              <Dropdown
-                label={strings.IS_THERE_WATER_IN_THIS_PLOT}
-                selectedValue={waterPresence ? 'Yes' : 'No'}
-                options={waterPresenceOptions}
-                onChange={onChangeWaterPresence}
-                sx={{ paddingTop: '16px' }}
-                required
-              />
-              {hasWater && (
-                <>
-                  <Box sx={{ display: 'flex', gap: 2, paddingTop: '16px' }}>
-                    <Box sx={{ flex: 1 }}>
-                      <Textfield
-                        type='text'
-                        label={strings.WATER_DEPTH_CM}
-                        value={record.biomassMeasurement?.waterDepth ?? undefined}
-                        id={'waterDepth'}
-                        onChange={onChangeHandler('biomassMeasurement.waterDepth')}
-                        errorText={waterDepthError}
-                        required
-                      />
-                    </Box>
-
-                    <Box sx={{ flex: 1 }}>
-                      <Textfield
-                        type='text'
-                        label={strings.SALINITY_PPT}
-                        value={record.biomassMeasurement?.salinity}
-                        id={'salinity'}
-                        onChange={onChangeHandler('biomassMeasurement.salinity')}
-                        errorText={salinityError}
-                        required
-                      />
-                    </Box>
-                  </Box>
-
-                  <Box sx={{ display: 'flex', gap: 2, paddingTop: '16px' }}>
-                    <Box sx={{ flex: 1 }}>
-                      <Textfield
-                        type='text'
-                        label={strings.PH}
-                        value={record.biomassMeasurement?.ph}
-                        id={'ph'}
-                        onChange={onChangeHandler('biomassMeasurement.ph')}
-                        errorText={phError}
-                        required
-                      />
-                    </Box>
-
-                    <Box sx={{ flex: 1 }}>
-                      <Dropdown
-                        label={strings.TIDE}
-                        selectedValue={record.biomassMeasurement?.tide}
-                        id={'tide'}
-                        onChange={onChangeHandler('biomassMeasurement.tide')}
-                        options={[
-                          { label: strings.LOW, value: 'Low' },
-                          { label: strings.HIGH, value: 'High' },
-                        ]}
-                        errorText={tideError}
-                        required
-                      />
-                    </Box>
-                  </Box>
-
-                  <DatePicker
-                    id='startTime'
-                    label={`${strings.MEASUREMENT_TIME} *`}
-                    value={record.biomassMeasurement?.tideTime}
-                    onDateChange={(value?: DateTime) => {
-                      onChangeHandler('biomassMeasurement.tideTime')(value?.toISO());
-                    }}
-                    aria-label='date-picker'
-                    showTime={true}
-                    sx={{ paddingTop: '16px' }}
-                    errorText={tideTimeError}
-                  />
-                </>
-              )}
-            </>
-          )}
-
-          <MultiSelect
-            label={strings.PLOT_CONDITIONS}
-            fullWidth={true}
-            onAdd={onAddPlotCondition}
-            onRemove={onRemovePlotCondition}
-            options={plotConditionsMap}
-            valueRenderer={valueRender}
-            selectedOptions={record.conditions || []}
-            sx={{ paddingTop: '16px' }}
-          />
-
-          <Textfield
-            type='textarea'
-            label={strings.FIELD_NOTES}
-            value={record.notes}
-            id={'notes'}
-            sx={{ paddingTop: '16px' }}
-            onChange={onChangeHandler('notes')}
-          />
-
-          <Box sx={{
-            display: 'flex'
-          }}>
-            <Box
-              sx={{
-                paddingRight: '16px',
-                paddingTop: '16px'
-              }}>
-              {photoUrl && (
-                <ThumbnailImage
-                  src={`${photoUrl}?maxHeight=120`}
-                  alt={'soilAssessmentImage'}
-                  style={{
-                    margin: 'auto auto',
-                    objectFit: 'contain',
-                    display: 'flex',
-                    maxWidth: '210px',
-                    maxHeight: '210px',
-                  }}
-                />
-              )}
-            </Box>
-
-            <Box sx={{ paddingTop: '16px', flex: 1 }}>
+        )}
+        {!showConfirmationModalOpened && !showWaterClearConfirm && (
+          <DialogBox
+            onClose={() => setOpen(false)}
+            open={true}
+            title={strings.EDIT_OBSERVATION_DATA}
+            size='medium'
+            middleButtons={[
+              <Button
+                id='cancelEditData'
+                label={strings.CANCEL}
+                priority='secondary'
+                type='passive'
+                onClick={() => setOpen(false)}
+                size='medium'
+                key='button-1'
+              />,
+              <Button
+                id='saveData'
+                label={strings.SAVE}
+                onClick={() => {
+                  setValidateFields(true);
+                  if (isValid) {
+                    setShowConfirmationModalOpened(true);
+                  }
+                }}
+                size='medium'
+                key='button-2'
+              />,
+            ]}
+            skrim={true}
+            scrolled
+          >
+            <Box sx={{ textAlign: 'left' }}>
               <Textfield
                 type='textarea'
-                label={strings.SOIL_ASSESSMENT_DESCRIPTION_NOTES}
-                value={record.biomassMeasurement?.soilAssessment}
-                id={'soilAssessment'}
-                onChange={onChangeHandler('biomassMeasurement.soilAssessment')}
-                sx={{ height: '100%', 'flex-flow': 'column !important', '.textfield-value': { flex: 1 } }}
+                label={strings.PLOT_DESCRIPTION}
+                value={record.biomassMeasurement?.description}
+                id={'description'}
+                onChange={onChangeHandler('biomassMeasurement.description')}
+              />
+
+              <Dropdown
+                label={strings.TYPE_OF_FOREST}
+                selectedValue={record.biomassMeasurement?.forestType}
+                options={forestTypeOptions}
+                onChange={onChangeHandler('biomassMeasurement.forestType')}
+                sx={{ paddingTop: '16px' }}
                 required
-                errorText={soilAssessmentError}
+                errorText={forestTypeError}
+              />
+
+              <Box sx={{ display: 'flex', gap: 2, paddingTop: '16px' }}>
+                <Box sx={{ flex: 1 }}>
+                  <Dropdown
+                    label={strings.NUMBER_OF_SMALL_TREES}
+                    selectedValue={smallTreeCountValue}
+                    options={smallTreeCountOptions}
+                    onChange={onChangeNumberOfSmallTrees}
+                    id={'numberOfSmallTrees'}
+                    required
+                    errorText={smallTreesError}
+                  />
+                </Box>
+
+                <Box sx={{ flex: 1 }}>
+                  <Textfield
+                    type='text'
+                    label={strings.HERBACEOUS_COVER_PERCENT}
+                    value={record.biomassMeasurement?.herbaceousCoverPercent}
+                    id={'herbaceousCoverPercent'}
+                    onChange={onChangeHandler('biomassMeasurement.herbaceousCoverPercent')}
+                  />
+                </Box>
+              </Box>
+              {isMangrove && (
+                <>
+                  <Dropdown
+                    label={strings.IS_THERE_WATER_IN_THIS_PLOT}
+                    selectedValue={waterPresence ? 'Yes' : 'No'}
+                    options={waterPresenceOptions}
+                    onChange={onChangeWaterPresence}
+                    sx={{ paddingTop: '16px' }}
+                    required
+                  />
+                  {hasWater && (
+                    <>
+                      <Box sx={{ display: 'flex', gap: 2, paddingTop: '16px' }}>
+                        <Box sx={{ flex: 1 }}>
+                          <Textfield
+                            type='text'
+                            label={strings.WATER_DEPTH_CM}
+                            value={record.biomassMeasurement?.waterDepth ?? undefined}
+                            id={'waterDepth'}
+                            onChange={onChangeHandler('biomassMeasurement.waterDepth')}
+                            errorText={waterDepthError}
+                            required
+                          />
+                        </Box>
+
+                        <Box sx={{ flex: 1 }}>
+                          <Textfield
+                            type='text'
+                            label={strings.SALINITY_PPT}
+                            value={record.biomassMeasurement?.salinity}
+                            id={'salinity'}
+                            onChange={onChangeHandler('biomassMeasurement.salinity')}
+                            errorText={salinityError}
+                            required
+                          />
+                        </Box>
+                      </Box>
+
+                      <Box sx={{ display: 'flex', gap: 2, paddingTop: '16px' }}>
+                        <Box sx={{ flex: 1 }}>
+                          <Textfield
+                            type='text'
+                            label={strings.PH}
+                            value={record.biomassMeasurement?.ph}
+                            id={'ph'}
+                            onChange={onChangeHandler('biomassMeasurement.ph')}
+                            errorText={phError}
+                            required
+                          />
+                        </Box>
+
+                        <Box sx={{ flex: 1 }}>
+                          <Dropdown
+                            label={strings.TIDE}
+                            selectedValue={record.biomassMeasurement?.tide}
+                            id={'tide'}
+                            onChange={onChangeHandler('biomassMeasurement.tide')}
+                            options={[
+                              { label: strings.LOW, value: 'Low' },
+                              { label: strings.HIGH, value: 'High' },
+                            ]}
+                            errorText={tideError}
+                            required
+                          />
+                        </Box>
+                      </Box>
+
+                      <DatePicker
+                        id='startTime'
+                        label={`${strings.MEASUREMENT_TIME} *`}
+                        value={record.biomassMeasurement?.tideTime}
+                        onDateChange={(value?: DateTime) => {
+                          onChangeHandler('biomassMeasurement.tideTime')(value?.toISO());
+                        }}
+                        aria-label='date-picker'
+                        showTime={true}
+                        sx={{ paddingTop: '16px' }}
+                        errorText={tideTimeError}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+
+              <MultiSelect
+                label={strings.PLOT_CONDITIONS}
+                fullWidth={true}
+                onAdd={onAddPlotCondition}
+                onRemove={onRemovePlotCondition}
+                options={plotConditionsMap}
+                valueRenderer={valueRender}
+                selectedOptions={record.conditions || []}
+                sx={{ paddingTop: '16px' }}
+              />
+
+              <Textfield
+                type='textarea'
+                label={strings.FIELD_NOTES}
+                value={record.notes}
+                id={'notes'}
+                sx={{ paddingTop: '16px' }}
+                onChange={onChangeHandler('notes')}
+              />
+
+              <Box
+                sx={{
+                  display: 'flex',
+                }}
+              >
+                <Box
+                  sx={{
+                    paddingRight: '16px',
+                    paddingTop: '16px',
+                  }}
+                >
+                  {photoUrl && (
+                    <ThumbnailImage
+                      src={`${photoUrl}?maxHeight=120`}
+                      alt={'soilAssessmentImage'}
+                      style={{
+                        margin: 'auto auto',
+                        objectFit: 'contain',
+                        display: 'flex',
+                        maxWidth: '210px',
+                        maxHeight: '210px',
+                      }}
+                    />
+                  )}
+                </Box>
+
+                <Box sx={{ paddingTop: '16px', flex: 1 }}>
+                  <Textfield
+                    type='textarea'
+                    label={strings.SOIL_ASSESSMENT_DESCRIPTION_NOTES}
+                    value={record.biomassMeasurement?.soilAssessment}
+                    id={'soilAssessment'}
+                    onChange={onChangeHandler('biomassMeasurement.soilAssessment')}
+                    sx={{ height: '100%', 'flex-flow': 'column !important', '.textfield-value': { flex: 1 } }}
+                    required
+                    errorText={soilAssessmentError}
+                  />
+                </Box>
+              </Box>
+
+              <Dropdown
+                label={strings.SOIL_TYPE}
+                selectedValue={record.biomassMeasurement?.soilType}
+                options={soilTypeOptions}
+                onChange={onChangeHandler('biomassMeasurement.soilType')}
+                fixedMenu
+                sx={{ paddingTop: '16px' }}
               />
             </Box>
-          </Box>
-
-          <Dropdown
-            label={strings.SOIL_TYPE}
-            selectedValue={record.biomassMeasurement?.soilType}
-            options={soilTypeOptions}
-            onChange={onChangeHandler('biomassMeasurement.soilType')}
-            fixedMenu
-            sx={{ paddingTop: '16px' }}
-          />
-        </Box>
-      </DialogBox>
-    )}
-  </>));
+          </DialogBox>
+        )}
+      </>
+    )
+  );
 };
 
 export default EditBiomassQualitativeDataModal;

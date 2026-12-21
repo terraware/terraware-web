@@ -68,15 +68,17 @@ export default function ContentAndMaterials({ module, deliverables }: contentAnd
           paddingBottom: theme.spacing(3),
           display: 'flex',
           alignItems: 'center',
-          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-        }}>
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxt}
           sx={{
             fontSize: '20px',
             fontWeight: 600,
-            flexGrow: 1
-          }}>
+            flexGrow: 1,
+          }}
+        >
           {strings.CONTENT_AND_MATERIALS}
         </Typography>
       </Box>
@@ -86,8 +88,9 @@ export default function ContentAndMaterials({ module, deliverables }: contentAnd
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.DELIVERABLES}
           </Typography>
           <Table
@@ -103,8 +106,9 @@ export default function ContentAndMaterials({ module, deliverables }: contentAnd
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.PREPARATION_MATERIALS}
           </Typography>
           <Box dangerouslySetInnerHTML={{ __html: module?.preparationMaterials || '' }} />
@@ -114,8 +118,9 @@ export default function ContentAndMaterials({ module, deliverables }: contentAnd
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.ADDITIONAL_RESOURCES}
           </Typography>
           <Box dangerouslySetInnerHTML={{ __html: module?.additionalResources || '' }} />

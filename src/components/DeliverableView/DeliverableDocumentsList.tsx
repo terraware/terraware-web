@@ -48,8 +48,9 @@ const DeliverableDocumentsList = (props: DocumentsListProps): JSX.Element => {
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Grid size={12}>
         <Table
           id={'documents-list' + isAcceleratorRoute ? '-admin' : ''}

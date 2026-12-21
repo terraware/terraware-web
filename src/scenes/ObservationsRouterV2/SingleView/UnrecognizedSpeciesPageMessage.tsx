@@ -33,8 +33,9 @@ export default function UnrecognizedSpeciesPageMessage(props: UnrecognizedSpecie
       sx={{
         marginTop: 1,
         marginBottom: 4,
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <Message
         body={pageMessage}
         onClose={() => setShowPageMessage(false)}

@@ -110,12 +110,16 @@ export default function Page({
         </>
         <Grid
           container
-          sx={[{
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: theme.spacing(2),
-            paddingX: headerPaddingX
-          }, ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle])]}>
+          sx={[
+            {
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: theme.spacing(2),
+              paddingX: headerPaddingX,
+            },
+            ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle]),
+          ]}
+        >
           {title && typeof title !== 'string' && (
             <Grid
               size={{
@@ -197,28 +201,37 @@ export default function Page({
         {subHeader && (
           <Grid
             size={12}
-            sx={[{
-              marginBottom: theme.spacing(2),
-              paddingX: headerPaddingX
-            }, ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle])]}>
+            sx={[
+              {
+                marginBottom: theme.spacing(2),
+                paddingX: headerPaddingX,
+              },
+              ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle]),
+            ]}
+          >
             <Box sx={{ paddingLeft: headerInset }}>{subHeader}</Box>
           </Grid>
         )}
         {description ? (
           <Grid
             size={12}
-            sx={[{
-              marginBottom: theme.spacing(2),
-              paddingX: headerPaddingX
-            }, ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle])]}>
+            sx={[
+              {
+                marginBottom: theme.spacing(2),
+                paddingX: headerPaddingX,
+              },
+              ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle]),
+            ]}
+          >
             <Typography
               sx={{
                 margin: 0,
                 fontSize: '14px',
                 fontWeight: 400,
                 paddingLeft: headerInset,
-                ...descriptionStyle
-              }}>
+                ...descriptionStyle,
+              }}
+            >
               {description}
             </Typography>
           </Grid>

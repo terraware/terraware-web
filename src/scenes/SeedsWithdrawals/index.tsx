@@ -15,8 +15,9 @@ const SeedsWithdrawalsView = (): JSX.Element => {
           display: 'flex',
           flexDirection: 'column',
           flexGrow: 1,
-          maxWidth: '100%'
-        }}>
+          maxWidth: '100%',
+        }}
+      >
         <Card flushMobile radius={'8px'}>
           <SeedsWithdrawalsTable />
         </Card>

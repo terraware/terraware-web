@@ -31,16 +31,18 @@ export default function ConcurrentEditorWarningDialog({
           <Typography
             sx={{
               fontSize: '16px',
-              fontWeight: 400
-            }}>
+              fontWeight: 400,
+            }}
+          >
             {strings.formatString(strings.REPORT_CONCURRENT_EDITOR_WARNING_1, lockedBy ?? '')}
           </Typography>
           <Typography
             sx={{
               fontSize: '16px',
               fontWeight: 400,
-              marginTop: theme.spacing(3)
-            }}>
+              marginTop: theme.spacing(3),
+            }}
+          >
             {strings.REPORT_CONCURRENT_EDITOR_WARNING_2}
           </Typography>
         </>

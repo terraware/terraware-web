@@ -350,21 +350,25 @@ export default function NavBar({
 
                 '&:hover': {
                   cursor: 'pointer',
-                }
-              }}>
+                },
+              }}
+            >
               <Icon name='iconFile' className='nav-item--icon' fillColor={theme.palette.TwClrIcnSecondary} />
               <Typography
                 color={theme.palette.TwClrTxt}
                 sx={{
                   fontSize: '14px',
                   fontWeight: 500,
-                  lineHeight: 'normal'
-                }}>
+                  lineHeight: 'normal',
+                }}
+              >
                 {strings.APPLICATION}
               </Typography>
-              <Box sx={{
-                marginLeft: '8px'
-              }}>
+              <Box
+                sx={{
+                  marginLeft: '8px',
+                }}
+              >
                 <NewBadge />
               </Box>
             </Box>

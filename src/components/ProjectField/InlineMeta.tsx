@@ -39,8 +39,9 @@ const ProjectFieldInlineMeta = ({
         container
         sx={{
           alignContent: 'center',
-          paddingX: theme.spacing(2)
-        }}>
+          paddingX: theme.spacing(2),
+        }}
+      >
         <Grid size={12}>
           <Box>
             {dateLabel && (
@@ -50,8 +51,9 @@ const ProjectFieldInlineMeta = ({
                   fontSize: fontSize || '14px',
                   lineHeight: lineHeight || '20px',
                   marginBottom: theme.spacing(1),
-                  marginRight: theme.spacing(0.5)
-                }}>
+                  marginRight: theme.spacing(0.5),
+                }}
+              >
                 {dateLabel}
               </Typography>
             )}
@@ -60,8 +62,9 @@ const ProjectFieldInlineMeta = ({
               sx={{
                 fontSize: fontSize || '14px',
                 lineHeight: lineHeight || '20px',
-                marginBottom: theme.spacing(1)
-              }}>
+                marginBottom: theme.spacing(1),
+              }}
+            >
               {date ? getDateDisplayValue(date) : ''}
             </Typography>
             &nbsp;
@@ -72,8 +75,9 @@ const ProjectFieldInlineMeta = ({
                 lineHeight: lineHeight || '20px',
                 fontWeight: fontWeight || 400,
                 marginBottom: theme.spacing(1),
-                marginRight: theme.spacing(0.5)
-              }}>
+                marginRight: theme.spacing(0.5),
+              }}
+            >
               {userLabel}
             </Typography>
             {userId && userName ? (
@@ -100,8 +104,9 @@ const ProjectFieldInlineMeta = ({
                     fontSize: fontSize || '14px',
                     lineHeight: lineHeight || '20px',
                     marginBottom: theme.spacing(1),
-                    marginRight: theme.spacing(0.5)
-                  }}>
+                    marginRight: theme.spacing(0.5),
+                  }}
+                >
                   {' | '}
                   {strings.OTHER_CONTACTS}
                 </Typography>

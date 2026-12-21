@@ -410,20 +410,23 @@ const MyAccountForm = ({
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 flexWrap: 'wrap',
-                gap: 1
-              }}>
+                gap: 1,
+              }}
+            >
               <Box
                 sx={{
                   alignItems: 'center',
                   display: 'flex',
                   flexWrap: 'wrap',
-                  gap: 1.5
-                }}>
+                  gap: 1.5,
+                }}
+              >
                 <Typography
                   sx={{
                     fontSize: '20px',
-                    fontWeight: 600
-                  }}>
+                    fontWeight: 600,
+                  }}
+                >
                   {userIsFunder ? strings.FUNDER : strings.GENERAL}
                 </Typography>
                 {inlineActions && edit && isDirty && <UnsavedChangesBadge />}
@@ -434,8 +437,9 @@ const MyAccountForm = ({
                     alignItems: 'center',
                     display: 'flex',
                     gap: 1,
-                    justifyContent: 'flex-end'
-                  }}>
+                    justifyContent: 'flex-end',
+                  }}
+                >
                   <Button
                     disabled={saving}
                     id='cancelAccountChange'
@@ -499,8 +503,9 @@ const MyAccountForm = ({
               <Typography
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {userIsFunder ? strings.REGION : strings.LANGUAGE_AND_REGION}
               </Typography>
             </Grid>
@@ -591,15 +596,17 @@ const MyAccountForm = ({
                   sx={{
                     fontSize: '20px',
                     fontWeight: 600,
-                    marginBottom: theme.spacing(1.5)
-                  }}>
+                    marginBottom: theme.spacing(1.5),
+                  }}
+                >
                   {strings.FUNDER_DISCLAIMER_TITLE}
                 </Typography>
                 <Typography
                   sx={{
                     fontSize: '14px',
-                    whiteSpace: 'pre-line'
-                  }}>
+                    whiteSpace: 'pre-line',
+                  }}
+                >
                   {disclaimer.acceptedOn
                     ? strings.formatString(
                         strings.YOU_ACCEPTED_THE_TERMS_ON,
@@ -615,8 +622,9 @@ const MyAccountForm = ({
                 sx={{
                   fontSize: '20px',
                   fontWeight: 600,
-                  marginBottom: theme.spacing(1.5)
-                }}>
+                  marginBottom: theme.spacing(1.5),
+                }}
+              >
                 {strings.COOKIES}
               </Typography>
               <RadioGroup
@@ -629,8 +637,9 @@ const MyAccountForm = ({
                   sx={{
                     textAlign: 'left',
                     display: 'flex',
-                    flexDirection: 'row'
-                  }}>
+                    flexDirection: 'row',
+                  }}
+                >
                   <FormControlLabel control={<Radio />} disabled={!edit} label={strings.COOKIES_ACCEPT} value={true} />
                   <FormControlLabel
                     control={<Radio />}
@@ -652,8 +661,9 @@ const MyAccountForm = ({
               <Typography
                 sx={{
                   fontSize: '20px',
-                  fontWeight: 600
-                }}>
+                  fontWeight: 600,
+                }}
+              >
                 {strings.ORGANIZATIONS}
               </Typography>
             </Grid>

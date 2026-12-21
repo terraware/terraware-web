@@ -50,15 +50,17 @@ const Photos = ({ batchIds }: PhotosProps): JSX.Element => {
       <Typography
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.PHOTOS}
       </Typography>
       <Box
         sx={{
           display: 'flex',
-          flexWrap: 'wrap'
-        }}>
+          flexWrap: 'wrap',
+        }}
+      >
         <PhotosList photoUrls={photoUrls} />
       </Box>
     </>

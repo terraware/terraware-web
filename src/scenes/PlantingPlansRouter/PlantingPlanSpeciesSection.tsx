@@ -91,8 +91,9 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
     <Box
       sx={{
         flex: 1,
-        minWidth: 0
-      }}>
+        minWidth: 0,
+      }}
+    >
       {assigningSpeciesId !== undefined && (
         <PlantingPlanAssignStrataModal
           plantingSite={plantingSite}
@@ -107,8 +108,9 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
         color={theme.palette.TwClrTxtSecondary}
         sx={{
           fontSize: '14px',
-          marginBottom: theme.spacing(2)
-        }}>
+          marginBottom: theme.spacing(2),
+        }}
+      >
         {strings.SELECT_SPECIES_TO_PLANT_DESCRIPTION}
       </Typography>
       <Box
@@ -116,16 +118,18 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
           display: 'flex',
           alignItems: 'center',
           gap: theme.spacing(1),
-          marginBottom: theme.spacing(2)
-        }}>
+          marginBottom: theme.spacing(2),
+        }}
+      >
         <Icon name='iconMyLocation' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
         <Typography
           color={theme.palette.TwClrBaseBlack}
           sx={{
             fontSize: '16px',
             fontWeight: 600,
-            flex: 1
-          }}>
+            flex: 1,
+          }}
+        >
           {strings.SPECIES_TO_PLANT}
         </Typography>
         <PlantingPlanPlantsChip plants={totalPlants} />
@@ -141,8 +145,9 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
             sx={{
               fontSize: '14px',
               fontWeight: 500,
-              whiteSpace: 'nowrap'
-            }}>
+              whiteSpace: 'nowrap',
+            }}
+          >
             {strings.formatString(strings.X_SPECIES, numberFormatter.format(targets.length)).toString()}
           </Typography>
         </Box>
@@ -182,9 +187,11 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
                 }}
               />
             ) : (
-              <Box sx={{
-                padding: theme.spacing(1.5, 2)
-              }}>
+              <Box
+                sx={{
+                  padding: theme.spacing(1.5, 2),
+                }}
+              >
                 <Button
                   icon='iconAdd'
                   label={strings.ADD_SPECIES}
@@ -197,12 +204,17 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
             ))}
 
           {!canEdit && targets.length === 0 && (
-            <Box sx={{
-              padding: theme.spacing(1.5, 2)
-            }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{
-                fontSize: '16px'
-              }}>
+            <Box
+              sx={{
+                padding: theme.spacing(1.5, 2),
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '16px',
+                }}
+              >
                 {PLACEHOLDER}
               </Typography>
             </Box>
@@ -263,28 +275,38 @@ const SpeciesRow = ({
         alignItems: 'center',
         gap: theme.spacing(isMobile ? 1 : 2),
         padding: theme.spacing(1.5, 2),
-        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-      }}>
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
+    >
       <Box
         sx={{
           flex: 1,
           minWidth: 0,
-          marginRight: isMobile ? theme.spacing(1) : 0
-        }}>
+          marginRight: isMobile ? theme.spacing(1) : 0,
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxt}
-          sx={[{
-            fontSize: '16px',
-            fontWeight: 600
-          }, isMobile ? { overflowWrap: 'anywhere' } : undefined]}>
+          sx={[
+            {
+              fontSize: '16px',
+              fontWeight: 600,
+            },
+            isMobile && { overflowWrap: 'anywhere' },
+          ]}
+        >
           {name}
         </Typography>
         {commonName && (
           <Typography
             color={theme.palette.TwClrTxt}
-            sx={[{
-              fontSize: '14px'
-            }, isMobile ? { overflowWrap: 'anywhere' } : undefined]}>
+            sx={[
+              {
+                fontSize: '14px',
+              },
+              isMobile && { overflowWrap: 'anywhere' },
+            ]}
+          >
             {commonName}
           </Typography>
         )}
@@ -297,8 +319,9 @@ const SpeciesRow = ({
           gap: theme.spacing(0.5),
           width: isMobile ? '84px' : '90px',
           flexShrink: 0,
-          justifyContent: 'flex-end'
-        }}>
+          justifyContent: 'flex-end',
+        }}
+      >
         {editing ? (
           <TextField
             id={`species-target-${target.speciesId}`}
@@ -318,9 +341,12 @@ const SpeciesRow = ({
           />
         ) : (
           <>
-            <Typography color={theme.palette.TwClrTxt} sx={{
-              fontSize: '16px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '16px',
+              }}
+            >
               {target.targetPlants === undefined ? PLACEHOLDER : numberFormatter.format(target.targetPlants)}
             </Typography>
             {canEdit && (
@@ -340,20 +366,27 @@ const SpeciesRow = ({
       </Box>
 
       <Box
-        sx={[{
-          width: isMobile ? 'auto' : '180px',
-          minWidth: 0,
-          flexShrink: isMobile ? 'inherit' : 0,
-          textAlign: isMobile ? 'left' : 'right',
-          alignItems: isMobile ? 'flex-start' : 'flex-end'
-        }, isMobile ? { overflowWrap: 'anywhere' } : undefined]}>
+        sx={[
+          {
+            width: isMobile ? 'auto' : '180px',
+            minWidth: 0,
+            flexShrink: isMobile ? 'inherit' : 0,
+            textAlign: isMobile ? 'left' : 'right',
+            alignItems: isMobile ? 'flex-start' : 'flex-end',
+          },
+          isMobile && { overflowWrap: 'anywhere' },
+        ]}
+      >
         {target.stratumIds.length === 0 ? (
           canEdit ? (
             <Link onClick={onAssignStrata}>{strings.ASSIGN_STRATA}</Link>
           ) : (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-              fontSize: '14px'
-            }}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {PLACEHOLDER}
             </Typography>
           )
@@ -362,8 +395,9 @@ const SpeciesRow = ({
             sx={{
               display: 'flex',
               flexDirection: 'column',
-              alignItems: isMobile ? 'flex-start' : 'flex-end'
-            }}>
+              alignItems: isMobile ? 'flex-start' : 'flex-end',
+            }}
+          >
             {target.stratumIds.map((stratumId) =>
               canEdit ? (
                 <Link key={stratumId} onClick={onAssignStrata} style={{ fontWeight: 400, textDecoration: 'underline' }}>
@@ -375,8 +409,9 @@ const SpeciesRow = ({
                   color={theme.palette.TwClrTxtSecondary}
                   sx={{
                     fontSize: '14px',
-                    fontWeight: 400
-                  }}>
+                    fontWeight: 400,
+                  }}
+                >
                   {stratumName(stratumId) ?? `#${stratumId}`}
                 </Typography>
               )
@@ -419,13 +454,15 @@ const AddSpeciesRow = ({ options, onCancel, onAdd }: AddSpeciesRowProps): JSX.El
         alignItems: 'center',
         gap: theme.spacing(1),
         padding: theme.spacing(1.5, 2),
-        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-      }}>
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
+    >
       <Box
         sx={{
           flex: 1,
-          minWidth: 0
-        }}>
+          minWidth: 0,
+        }}
+      >
         <Dropdown
           id='add-species'
           placeholder={strings.SPECIES}
@@ -440,8 +477,9 @@ const AddSpeciesRow = ({ options, onCancel, onAdd }: AddSpeciesRowProps): JSX.El
       <Box
         sx={{
           width: isMobile ? '66px' : '100px',
-          flexShrink: 0
-        }}>
+          flexShrink: 0,
+        }}
+      >
         <TextField
           id='add-species-target'
           type='number'

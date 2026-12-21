@@ -133,33 +133,46 @@ export default function MonitoringPlotPhotosWithActions({
         sx={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(213px, 1fr))',
-          gap: 2
-        }}>
+          gap: 2,
+        }}
+      >
         {mediaFiles.map((mediaFile) => {
           const splat = observationSplats.find((_splat) => _splat.fileId === mediaFile.fileId);
 
           return (
-            <Box key={mediaFile.fileId} sx={{
-              position: 'relative'
-            }}>
+            <Box
+              key={mediaFile.fileId}
+              sx={{
+                position: 'relative',
+              }}
+            >
               {mediaFile.photoType === 'Plot' && mediaFile.position && !!monitoringPlotName && (
-                <Typography color={theme.palette.TwClrBaseBlack} sx={{
-                  fontSize: 14
-                }}>
+                <Typography
+                  color={theme.palette.TwClrBaseBlack}
+                  sx={{
+                    fontSize: 14,
+                  }}
+                >
                   {getPositionLabel(mediaFile.position, strings)}
                 </Typography>
               )}
               {mediaFile.photoType === 'Quadrat' && mediaFile.position && (
-                <Typography color={theme.palette.TwClrBaseBlack} sx={{
-                  fontSize: 14
-                }}>
+                <Typography
+                  color={theme.palette.TwClrBaseBlack}
+                  sx={{
+                    fontSize: 14,
+                  }}
+                >
                   {getQuadratPhotoLabel(mediaFile.position, strings)}
                 </Typography>
               )}
               {mediaFile.photoType === 'Explanation' && mediaFile.position && (
-                <Typography color={theme.palette.TwClrBaseBlack} sx={{
-                  fontSize: 14
-                }}>
+                <Typography
+                  color={theme.palette.TwClrBaseBlack}
+                  sx={{
+                    fontSize: 14,
+                  }}
+                >
                   {getExplanationPhotoLabel(mediaFile.position, strings)}
                 </Typography>
               )}

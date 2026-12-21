@@ -194,8 +194,9 @@ export default function EditOrganizationModal({
           spacing={3}
           sx={{
             textAlign: 'left',
-            padding: 0
-          }}>
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               id='name'
@@ -255,9 +256,12 @@ export default function EditOrganizationModal({
               />
             </Grid>
           )}
-          <Grid size={12} sx={{
-            marginTop: theme.spacing(-3)
-          }}>
+          <Grid
+            size={12}
+            sx={{
+              marginTop: theme.spacing(-3),
+            }}
+          >
             <TimeZoneSelector
               selectedTimeZone={organizationRecord.timeZone || defaultTimeZone}
               countryCode={organizationRecord.countryCode}

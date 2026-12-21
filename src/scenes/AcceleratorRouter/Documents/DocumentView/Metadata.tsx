@@ -42,16 +42,18 @@ const Metadata = ({ disabled }: { disabled: boolean }): JSX.Element => {
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       {document && (
         <Box
           sx={{
             border: `1px solid ${theme.palette.TwClrBaseGray100}`,
             borderRadius: '8px',
             marginBottom: '16px',
-            padding: '16px'
-          }}>
+            padding: '16px',
+          }}
+        >
           <div style={{ float: 'right', marginBottom: '0px', marginLeft: '16px' }}>
             <StatusBadge status={document.status} />
           </div>

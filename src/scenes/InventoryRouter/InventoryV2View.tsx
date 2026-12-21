@@ -276,8 +276,9 @@ export default function InventoryV2View(props: InventoryProps): JSX.Element {
             <Typography
               sx={{
                 fontSize: '24px',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {strings.INVENTORY}
             </Typography>
           </Grid>
@@ -314,15 +315,21 @@ export default function InventoryV2View(props: InventoryProps): JSX.Element {
             display: 'flex',
             flexDirection: 'column',
             flexGrow: 1,
-          }
-        }}>
+          },
+        }}
+      >
         {isOnboarded ? (
           <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
         ) : (
           <Container maxWidth={false} sx={{ padding: '32px 0' }}>
-            {!isMobile && <Grid size={12} sx={{
-              padding: theme.spacing(3)
-            }} />}
+            {!isMobile && (
+              <Grid
+                size={12}
+                sx={{
+                  padding: theme.spacing(3),
+                }}
+              />
+            )}
             {isAdmin(selectedOrganization) ? (
               <EmptyMessage title={strings.ONBOARDING_ADMIN_TITLE} rowItems={getEmptyState()} sx={messageStyles} />
             ) : (

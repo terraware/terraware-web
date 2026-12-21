@@ -355,8 +355,9 @@ const DeliverableVariableDetailsInput = ({
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  position: 'relative'
-                }}>
+                  position: 'relative',
+                }}
+              >
                 <Textfield
                   id='value'
                   key={`input-${index}`}

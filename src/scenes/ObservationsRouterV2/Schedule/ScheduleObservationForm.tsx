@@ -260,9 +260,12 @@ export default function ScheduleObservationForm({
             </Grid>
 
             {showMonitoringTypeSelector && (
-              <Grid size={12} sx={{
-                paddingTop: 0
-              }}>
+              <Grid
+                size={12}
+                sx={{
+                  paddingTop: 0,
+                }}
+              >
                 <MonitoringTypeSelector
                   hasPlantings={hasPlantings}
                   onChange={setMonitoringType}
@@ -330,8 +333,9 @@ export default function ScheduleObservationForm({
                     fontSize: '14px',
                     fontWeight: 400,
                     lineHeight: '20px',
-                    padding: theme.spacing(1, 3)
-                  }}>
+                    padding: theme.spacing(1, 3),
+                  }}
+                >
                   {strings.OBSERVATION_PERIOD_WARN}
                 </Typography>
               </>
@@ -364,14 +368,19 @@ export default function ScheduleObservationForm({
             <Button key='schedule-anyway' label={strings.SCHEDULE_ANYWAY} onClick={doSave} />,
           ]}
         >
-          <Typography sx={{
-            textAlign: 'left'
-          }}>
+          <Typography
+            sx={{
+              textAlign: 'left',
+            }}
+          >
             {strings.THESE_SUBSTRATA_ARE_ALREADY_INCLUDED_IN_A_COMPLETED_OR_SCHEDULED_BASELINE_SURVEY}
           </Typography>
-          <Box component='ul' sx={{
-            textAlign: 'left'
-          }}>
+          <Box
+            component='ul'
+            sx={{
+              textAlign: 'left',
+            }}
+          >
             {baselineOverlaps.map((substratum) => (
               <Typography component='li' key={substratum.id}>
                 {strings.formatString(
@@ -386,9 +395,13 @@ export default function ScheduleObservationForm({
               </Typography>
             ))}
           </Box>
-          <Typography sx={{
-            textAlign: 'left'
-          }}>{strings.DO_YOU_WANT_TO_SCHEDULE_ANOTHER_BASELINE_FOR_THEM}</Typography>
+          <Typography
+            sx={{
+              textAlign: 'left',
+            }}
+          >
+            {strings.DO_YOU_WANT_TO_SCHEDULE_ANOTHER_BASELINE_FOR_THEM}
+          </Typography>
         </DialogBox>
       )}
     </Page>

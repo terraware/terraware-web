@@ -115,11 +115,15 @@ const ActivityListItem = ({ activity, focused, onClick, onMouseEnter, onMouseLea
         backgroundColor: focused ? theme.palette.TwClrBgSecondary : undefined,
         borderBottom: '1px solid',
         borderColor: theme.palette.TwClrBrdrTertiary,
-        cursor: 'pointer'
-      }}>
-      <Grid size='auto' sx={{
-        paddingRight: theme.spacing(2)
-      }}>
+        cursor: 'pointer',
+      }}
+    >
+      <Grid
+        size='auto'
+        sx={{
+          paddingRight: theme.spacing(2),
+        }}
+      >
         <ThumbnailImage
           alt={coverPhoto?.caption}
           height='100'
@@ -137,15 +141,17 @@ const ActivityListItem = ({ activity, focused, onClick, onMouseEnter, onMouseLea
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxtBrand}
             sx={{
               fontSize: '20px',
               fontWeight: '600',
-              lineHeight: '28px'
-            }}>
+              lineHeight: '28px',
+            }}
+          >
             {obsListTitle ?? activityType}
           </Typography>
           {isDesktop && (
@@ -158,14 +164,17 @@ const ActivityListItem = ({ activity, focused, onClick, onMouseEnter, onMouseLea
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
+            alignItems: 'center',
+          }}
+        >
           <Box>{isAcceleratorRoute && <ActivityStatusBadges activity={activity} />}</Box>
           {activity.payload.isHighlight && (isAcceleratorRoute || isFunderRoute) && (
             <Tooltip title={strings.HIGHLIGHTED_ACTIVITY}>
-              <Box sx={{
-                display: 'inline-flex'
-              }}>
+              <Box
+                sx={{
+                  display: 'inline-flex',
+                }}
+              >
                 <Icon name='star' size='medium' fillColor={theme.palette.TwClrBaseYellow200} />
               </Box>
             </Tooltip>
@@ -723,8 +732,9 @@ const ActivitiesListView = ({
                   sx={{
                     fontSize: '20px',
                     fontWeight: 400,
-                    marginTop: theme.spacing(2)
-                  }}>
+                    marginTop: theme.spacing(2),
+                  }}
+                >
                   {strings.NO_ACTIVITIES_TO_SHOW}
                 </Typography>
               ) : (
@@ -737,8 +747,9 @@ const ActivitiesListView = ({
                           fontSize: '20px',
                           fontWeight: 600,
                           lineHeight: '28px',
-                          marginY: theme.spacing(1)
-                        }}>
+                          marginY: theme.spacing(1),
+                        }}
+                      >
                         {quarter}
                       </Typography>
 
@@ -762,13 +773,15 @@ const ActivitiesListView = ({
                         display: 'flex',
                         justifyContent: 'center',
                         marginTop: theme.spacing(3),
-                        alignItems: 'center'
-                      }}>
+                        alignItems: 'center',
+                      }}
+                    >
                       <Typography
                         sx={{
                           fontSize: '14px',
-                          paddingRight: '8px'
-                        }}>
+                          paddingRight: '8px',
+                        }}
+                      >
                         {strings.formatString(
                           strings.PAGINATION_FOOTER_RANGE,
                           (currentPage - 1) * itemsPerPage + 1,

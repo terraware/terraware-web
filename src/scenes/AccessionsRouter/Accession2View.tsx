@@ -198,9 +198,11 @@ export default function Accession2View(): JSX.Element {
     const formattedQuantity = numberFormatter.format(quantity ?? 0);
     if (!isUnitInPreferredSystem(unit, userPreferences.preferredWeightSystem as string)) {
       return (
-        <Box sx={{
-          marginBottom: 1
-        }}>
+        <Box
+          sx={{
+            marginBottom: 1,
+          }}
+        >
           {isEstimated && '~'} {formattedQuantity} {getUnitName(unit)}
           <ConvertedValue quantity={quantity} unit={unit} isEstimated={isEstimated} />
         </Box>
@@ -429,35 +431,43 @@ export default function Accession2View(): JSX.Element {
       leftComponentGridSize={0}
       rightComponentGridSize={0}
       title={
-        <Box sx={{
-          padding: isMobile ? themeObj.spacing(3, 0, 2, 0) : themeObj.spacing(3, 1, 0, 1)
-        }}>
-          <Typography color={themeObj.palette.TwClrTxt} sx={{
-            fontSize: '14px'
-          }}>
+        <Box
+          sx={{
+            padding: isMobile ? themeObj.spacing(3, 0, 2, 0) : themeObj.spacing(3, 1, 0, 1),
+          }}
+        >
+          <Typography
+            color={themeObj.palette.TwClrTxt}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {accession?.accessionNumber}
           </Typography>
           <Box
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             <Typography
               color={themeObj.palette.TwClrTxt}
               sx={{
                 fontSize: '20px',
                 fontStyle: 'italic',
-                fontWeight: 600
-              }}>
+                fontWeight: 600,
+              }}
+            >
               {findSpeciesById(accession?.speciesId)?.scientificName ?? accession?.speciesScientificName}
             </Typography>
             {!isMobile && userCanEdit && (
               <Box
                 sx={{
                   display: 'flex',
-                  alignItems: 'center'
-                }}>
+                  alignItems: 'center',
+                }}
+              >
                 {accession && isAwaitingCheckin ? (
                   <Button onClick={() => void checkInAccession()} label={strings.CHECK_IN} size='small' />
                 ) : (
@@ -467,9 +477,12 @@ export default function Accession2View(): JSX.Element {
               </Box>
             )}
           </Box>
-          <Typography color={themeObj.palette.TwClrTxt} sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            color={themeObj.palette.TwClrTxt}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {findSpeciesById(accession?.speciesId)?.commonName ?? accession?.speciesCommonName}
           </Typography>
           {isMobile && userCanEdit && (
@@ -478,13 +491,15 @@ export default function Accession2View(): JSX.Element {
                 display: 'flex',
                 alignItems: 'center',
                 paddingRight: 2,
-                marginTop: 2
-              }}>
+                marginTop: 2,
+              }}
+            >
               <Box
                 sx={{
                   paddingLeft: 2,
-                  width: '100%'
-                }}>
+                  width: '100%',
+                }}
+              >
                 {accession && isAwaitingCheckin ? (
                   <Button
                     onClick={() => void checkInAccession()}
@@ -578,12 +593,16 @@ export default function Accession2View(): JSX.Element {
         spacing={themeObj.spacing(3)}
         sx={{
           marginBottom: themeObj.spacing(3),
-          alignItems: 'stretch'
-        }}>
+          alignItems: 'stretch',
+        }}
+      >
         {accession?.timeInState && (
-          <Grid size={12} sx={{
-            minWidth: 0
-          }}>
+          <Grid
+            size={12}
+            sx={{
+              minWidth: 0,
+            }}
+          >
             <AccessionTimeInStatus timeInState={accession.timeInState} />
           </Grid>
         )}
@@ -592,8 +611,9 @@ export default function Accession2View(): JSX.Element {
           <Grid
             sx={{
               flexBasis: overviewGridFlexBasis,
-              flexGrow: 1
-            }}>
+              flexGrow: 1,
+            }}
+          >
             <OverviewItemCard
               isEditable={stateEditable}
               handleEdit={() => setOpenEditStateModal(true)}
@@ -606,8 +626,9 @@ export default function Accession2View(): JSX.Element {
                     padding: themeObj.spacing(0.5, 1),
                     borderRadius: '8px',
                     fontSize: '14px',
-                    marginTop: isMobile ? -0.5 : 0
-                  }}>
+                    marginTop: isMobile ? -0.5 : 0,
+                  }}
+                >
                   {stateName(accession.state)}
                 </Typography>
               }
@@ -619,8 +640,9 @@ export default function Accession2View(): JSX.Element {
           <Grid
             sx={{
               flexBasis: overviewGridFlexBasis,
-              flexGrow: 1
-            }}>
+              flexGrow: 1,
+            }}
+          >
             <OverviewItemCard
               isEditable={userCanEdit}
               handleEdit={() => setOpenEditLocationModal(true)}
@@ -639,8 +661,9 @@ export default function Accession2View(): JSX.Element {
           <Grid
             sx={{
               flexBasis: overviewGridFlexBasis,
-              flexGrow: 1
-            }}>
+              flexGrow: 1,
+            }}
+          >
             <OverviewItemCard
               isEditable={userCanEdit}
               handleEdit={() => setOpenEndDryingReminderModal(true)}
@@ -659,8 +682,9 @@ export default function Accession2View(): JSX.Element {
           <Grid
             sx={{
               flexBasis: overviewGridFlexBasis,
-              flexGrow: 1
-            }}>
+              flexGrow: 1,
+            }}
+          >
             <ProjectOverviewItemCard<Accession>
               entity={accession}
               reloadData={reloadData}
@@ -674,8 +698,9 @@ export default function Accession2View(): JSX.Element {
           <Grid
             sx={{
               flexBasis: overviewGridFlexBasis,
-              flexGrow: 1
-            }}>
+              flexGrow: 1,
+            }}
+          >
             <OverviewItemCard isEditable={false} title={strings.BAG_ID} contents={accession.bagNumbers.join(', ')} />
           </Grid>
         )}
@@ -683,8 +708,9 @@ export default function Accession2View(): JSX.Element {
         <Grid
           sx={{
             flexBasis: overviewGridFlexBasis,
-            flexGrow: 1
-          }}>
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCard
             isEditable={quantityEditable}
             handleEdit={() => setOpenQuantityModal(true)}
@@ -696,8 +722,9 @@ export default function Accession2View(): JSX.Element {
                 <Box
                   sx={{
                     display: 'flex',
-                    flexDirection: 'column'
-                  }}>
+                    flexDirection: 'column',
+                  }}
+                >
                   <Box>{getAbsoluteQuantity()}</Box>
                   <Box>{getEstimatedQuantity()}</Box>
                 </Box>
@@ -707,8 +734,9 @@ export default function Accession2View(): JSX.Element {
                     component='span'
                     sx={{
                       display: 'flex',
-                      alignItems: 'center'
-                    }}>
+                      alignItems: 'center',
+                    }}
+                  >
                     <Icon name='iconAdd' style={addIconEnableStyles} />
                     &nbsp;{strings.ADD}
                   </Box>
@@ -719,8 +747,9 @@ export default function Accession2View(): JSX.Element {
                     component='span'
                     sx={{
                       display: 'flex',
-                      alignItems: 'center'
-                    }}>
+                      alignItems: 'center',
+                    }}
+                  >
                     <Icon name='iconAdd' style={addIconDisabledStyles} />
                     &nbsp;{strings.ADD}
                   </Box>
@@ -733,16 +762,18 @@ export default function Accession2View(): JSX.Element {
         <Grid
           sx={{
             flexBasis: overviewGridFlexBasis,
-            flexGrow: 1
-          }}>
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCard isEditable={false} title={strings.AGE} contents={age} />
         </Grid>
 
         <Grid
           sx={{
             flexBasis: overviewGridFlexBasis,
-            flexGrow: 1
-          }}>
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCard
             isEditable={viabilityEditable}
             handleEdit={() => setOpenViabilityModal(true)}
@@ -757,8 +788,9 @@ export default function Accession2View(): JSX.Element {
                     component='span'
                     sx={{
                       display: 'flex',
-                      alignItems: 'center'
-                    }}>
+                      alignItems: 'center',
+                    }}
+                  >
                     <Icon name='iconAdd' style={addIconEnableStyles} />
                     &nbsp;{strings.ADD}
                   </Box>
@@ -769,8 +801,9 @@ export default function Accession2View(): JSX.Element {
                     component='span'
                     sx={{
                       display: 'flex',
-                      alignItems: 'center'
-                    }}>
+                      alignItems: 'center',
+                    }}
+                  >
                     <Icon name='iconAdd' style={addIconDisabledStyles} />
                     &nbsp;{strings.ADD}
                   </Box>

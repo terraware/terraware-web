@@ -26,8 +26,9 @@ const SpeciesTargetsTable = ({ rows }: SpeciesTargetsTableProps): JSX.Element | 
         sx={{
           fontSize: '14px',
           marginBottom: theme.spacing(1),
-          textAlign: 'left'
-        }}>
+          textAlign: 'left',
+        }}
+      >
         {strings.SPECIES_WITH_TARGETS_IN_SEASON_DESCRIPTION}
       </Typography>
       <Box sx={{ border: `1px solid ${theme.palette.TwClrBrdrTertiary}`, borderRadius: '8px' }}>
@@ -39,38 +40,43 @@ const SpeciesTargetsTable = ({ rows }: SpeciesTargetsTableProps): JSX.Element | 
             padding: theme.spacing(1, 2),
             backgroundColor: theme.palette.TwClrBgSuccessTertiary,
             borderTopLeftRadius: '8px',
-            borderTopRightRadius: '8px'
-          }}>
+            borderTopRightRadius: '8px',
+          }}
+        >
           <Typography
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              textAlign: 'left'
-            }}>
+              textAlign: 'left',
+            }}
+          >
             {strings.SPECIES}
           </Typography>
           <Typography
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {strings.TARGET}
           </Typography>
           <Typography
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {strings.ALREADY_WITHDRAWN}
           </Typography>
           <Typography
             sx={{
               fontSize: '14px',
               fontWeight: 600,
-              textAlign: 'right'
-            }}>
+              textAlign: 'right',
+            }}
+          >
             {strings.NOT_YET_WITHDRAWN}
           </Typography>
         </Box>
@@ -82,33 +88,39 @@ const SpeciesTargetsTable = ({ rows }: SpeciesTargetsTableProps): JSX.Element | 
               gridTemplateColumns: '2fr 1fr 1fr 1fr',
               gap: theme.spacing(1),
               padding: theme.spacing(1, 2),
-              textAlign: 'left'
-            }}>
-            <Typography sx={{
-              fontSize: '14px'
-            }}>
+              textAlign: 'left',
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {row.scientificName}
               {row.commonName ? ` (${row.commonName})` : ''}
             </Typography>
             <Typography
               sx={{
                 fontSize: '14px',
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {format(row.target)}
             </Typography>
             <Typography
               sx={{
                 fontSize: '14px',
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {format(row.alreadyWithdrawn)}
             </Typography>
             <Typography
               sx={{
                 fontSize: '14px',
-                textAlign: 'right'
-              }}>
+                textAlign: 'right',
+              }}
+            >
               {format(row.notYetWithdrawn)}
             </Typography>
           </Box>

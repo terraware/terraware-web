@@ -299,14 +299,22 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
       ]}
       scrolled={true}
     >
-      <Grid container spacing={2} sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Grid
           size={gridSize}
-          sx={[{
-            paddingLeft: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
+          sx={[
+            {
+              paddingLeft: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        >
           <DatePicker
             id='seedsSownDate'
             label={strings.SEEDS_SOWN_DATE}
@@ -331,9 +339,13 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
         </Grid>
         <Grid
           size={gridSize}
-          sx={[{
-            paddingLeft: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
+          sx={[
+            {
+              paddingLeft: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        >
           <DatePicker
             id='germinationStartedDate'
             label={strings.GERMINATION_ESTABLISHMENT_STARTED_DATE}
@@ -345,9 +357,13 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
         </Grid>
         <Grid
           size={gridSize}
-          sx={[{
-            paddingRight: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
+          sx={[
+            {
+              paddingRight: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        >
           <Textfield
             id='activeGrowthQuantity'
             value={record.activeGrowthQuantity}
@@ -361,9 +377,13 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
         </Grid>
         <Grid
           size={gridSize}
-          sx={[{
-            paddingLeft: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
+          sx={[
+            {
+              paddingLeft: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        >
           <DatePicker
             id='readyByDate'
             label={strings.ESTIMATED_READY_DATE}
@@ -376,9 +396,13 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
 
         <Grid
           size={gridSize}
-          sx={[{
-            paddingRight: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
+          sx={[
+            {
+              paddingRight: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        >
           <Textfield
             id='hardeningOffQuantity'
             value={record.hardeningOffQuantity}
@@ -393,15 +417,23 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
 
         <Grid
           size={gridSize}
-          sx={[{
-            paddingLeft: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]} />
+          sx={[
+            {
+              paddingLeft: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        />
 
         <Grid
           size={gridSize}
-          sx={[{
-            paddingRight: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
+          sx={[
+            {
+              paddingRight: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        >
           <Textfield
             id='readyQuantity'
             value={record.readyQuantity}
@@ -416,14 +448,22 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
 
         <Grid
           size={gridSize}
-          sx={[{
-            paddingLeft: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]} />
+          sx={[
+            {
+              paddingLeft: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        />
         <Grid
           size={gridSize}
-          sx={[{
-            paddingRight: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
+          sx={[
+            {
+              paddingRight: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        >
           <Textfield
             id='totalQuantity'
             value={numberFormatter.format(totalQuantity)}
@@ -435,9 +475,13 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
         </Grid>
         <Grid
           size={12}
-          sx={[{
-            paddingRight: paddingSeparator
-          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
+          sx={[
+            {
+              paddingRight: paddingSeparator,
+            },
+            ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+          ]}
+        >
           <Textfield
             id='quantityNotes'
             value={quantityNotes}
@@ -453,9 +497,12 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
           <Divider />
         </Grid>
 
-        <Grid size={gridSize} sx={{
-          padding: theme.spacing(2, 0, 0, 2)
-        }}>
+        <Grid
+          size={gridSize}
+          sx={{
+            padding: theme.spacing(2, 0, 0, 2),
+          }}
+        >
           <Dropdown
             id='substrate'
             label={strings.SUBSTRATE}
@@ -469,8 +516,9 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
           size={gridSize}
           sx={{
             padding: theme.spacing(2, 0, 0, 2),
-            alignSelf: 'flex-end'
-          }}>
+            alignSelf: 'flex-end',
+          }}
+        >
           {record.substrate === 'Other' && (
             <Textfield
               preserveNewlines={true}
@@ -482,9 +530,12 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
             />
           )}
         </Grid>
-        <Grid size={gridSize} sx={{
-          padding: theme.spacing(2, 0, 0, 2)
-        }}>
+        <Grid
+          size={gridSize}
+          sx={{
+            padding: theme.spacing(2, 0, 0, 2),
+          }}
+        >
           <Dropdown
             id='treatment'
             label={strings.TREATMENT}
@@ -498,8 +549,9 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
           size={gridSize}
           sx={{
             padding: theme.spacing(2, 0, 0, 2),
-            alignSelf: 'flex-end'
-          }}>
+            alignSelf: 'flex-end',
+          }}
+        >
           {record.treatment === 'Other' && (
             <Textfield
               id='treatmentNotes'
@@ -513,9 +565,12 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
         <Grid sx={marginTop} size={12}>
           <Divider />
         </Grid>
-        <Grid size={12} sx={{
-          padding: theme.spacing(2, 0, 0, 2)
-        }}>
+        <Grid
+          size={12}
+          sx={{
+            padding: theme.spacing(2, 0, 0, 2),
+          }}
+        >
           <Textfield
             id='notes'
             value={record?.notes}
@@ -525,20 +580,27 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
           />
         </Grid>
 
-        <Grid size={12} sx={{
-          padding: theme.spacing(2, 0, 0, 2)
-        }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-            fontSize: '14px'
-          }}>
+        <Grid
+          size={12}
+          sx={{
+            padding: theme.spacing(2, 0, 0, 2),
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.PHOTOS}
           </Typography>
           <Box
             sx={{
               display: 'flex',
               flexWrap: 'wrap',
-              flexDirection: 'row'
-            }}>
+              flexDirection: 'row',
+            }}
+          >
             {photos.map((photo, index) => {
               return (
                 <Box
@@ -551,8 +613,9 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
                     marginRight: isMobile ? 2 : 3,
                     marginTop: 1,
                     border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-                    cursor: 'pointer'
-                  }}>
+                    cursor: 'pointer',
+                  }}
+                >
                   <Button
                     icon='iconTrashCan'
                     onClick={() => handleRemovePhoto(photo.id)}

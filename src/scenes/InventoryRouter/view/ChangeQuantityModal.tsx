@@ -328,8 +328,9 @@ export default function ChangeQuantityModal({
           sx={{
             display: 'flex',
             marginBottom: '16px',
-            textAlign: 'left'
-          }}>
+            textAlign: 'left',
+          }}
+        >
           <Dropdown
             errorText={undefined}
             fullWidth
@@ -346,15 +347,17 @@ export default function ChangeQuantityModal({
           size={11}
           sx={{
             textAlign: 'left',
-            display: 'flex'
-          }}>
+            display: 'flex',
+          }}
+        >
           <Textfield display id='previousValue' label={fromLabel} type='number' value={fromValueFormatted} />
 
           <Box
             sx={{
               maxWidth: '120px',
-              marginLeft: 2
-            }}>
+              marginLeft: 2,
+            }}
+          >
             <Textfield
               value={movedValue ?? ''}
               label={strings.MOVE}
@@ -368,8 +371,9 @@ export default function ChangeQuantityModal({
             sx={{
               paddingLeft: 1,
               paddingRight: 3,
-              paddingTop: 4
-            }}>
+              paddingTop: 4,
+            }}
+          >
             <Icon name='iconArrowRight' />
           </Box>
           <Textfield display id='changedValue' label={toLabel} type='number' value={toValueFormatted} />

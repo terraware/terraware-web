@@ -87,8 +87,9 @@ const PlantingPlanAssignStrataModal = ({
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 1
-        }}>
+          gap: 1,
+        }}
+      >
         {strata.map((stratum) => (
           <Checkbox
             key={stratum.id}

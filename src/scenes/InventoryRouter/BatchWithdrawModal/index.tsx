@@ -654,8 +654,9 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
             sx={{
               marginBottom: showsDestinationSummary ? theme.spacing(1) : theme.spacing(3),
               backgroundColor: theme.palette.TwClrBgSecondary,
-              padding: theme.spacing(2)
-            }}>
+              padding: theme.spacing(2),
+            }}
+          >
             {selectedNurseryName && (
               <Box
                 sx={{
@@ -665,16 +666,24 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
                   paddingBottom: theme.spacing(1),
                   marginBottom: theme.spacing(1),
                   textAlign: 'left',
-                  borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-                }}>
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-                  fontSize: '14px'
-                }}>
+                  borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+                }}
+              >
+                <Typography
+                  color={theme.palette.TwClrTxtSecondary}
+                  sx={{
+                    fontSize: '14px',
+                  }}
+                >
                   {strings.NURSERY}
                 </Typography>
-                <Typography sx={{
-                  fontSize: '14px'
-                }}>{selectedNurseryName}</Typography>
+                <Typography
+                  sx={{
+                    fontSize: '14px',
+                  }}
+                >
+                  {selectedNurseryName}
+                </Typography>
               </Box>
             )}
             {speciesSummary.map((s, i) => (
@@ -689,20 +698,25 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
                   textAlign: 'left',
 
                   borderBottom:
-                    i === speciesSummary.length - 1 ? undefined : `1px solid ${theme.palette.TwClrBrdrTertiary}`
-                }}>
+                    i === speciesSummary.length - 1 ? undefined : `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+                }}
+              >
                 <Box>
                   <Typography
                     color={theme.palette.TwClrTxtSecondary}
                     sx={{
                       fontSize: '14px',
-                      paddingBottom: 1
-                    }}>
+                      paddingBottom: 1,
+                    }}
+                  >
                     {strings.SPECIES}
                   </Typography>
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-                    fontSize: '14px'
-                  }}>
+                  <Typography
+                    color={theme.palette.TwClrTxtSecondary}
+                    sx={{
+                      fontSize: '14px',
+                    }}
+                  >
                     {strings
                       .formatString(
                         s.batchNumbers.length === 1 ? strings.X_BATCH : strings.X_BATCHES,
@@ -715,8 +729,9 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
                   <Typography
                     sx={{
                       fontSize: '14px',
-                      paddingBottom: 1
-                    }}>
+                      paddingBottom: 1,
+                    }}
+                  >
                     {s.name}
                   </Typography>
                   <Box
@@ -724,12 +739,17 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
                       display: 'flex',
                       flexWrap: 'wrap',
                       columnGap: theme.spacing(2),
-                      rowGap: theme.spacing(1)
-                    }}>
+                      rowGap: theme.spacing(1),
+                    }}
+                  >
                     {s.batchNumbers.map((batchNumber, batchIndex) => (
-                      <Typography key={`${batchNumber}-${batchIndex}`} component='span' sx={{
-                        fontSize: '14px'
-                      }}>
+                      <Typography
+                        key={`${batchNumber}-${batchIndex}`}
+                        component='span'
+                        sx={{
+                          fontSize: '14px',
+                        }}
+                      >
                         {batchNumber}
                       </Typography>
                     ))}

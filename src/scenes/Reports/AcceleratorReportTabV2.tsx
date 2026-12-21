@@ -100,15 +100,17 @@ const AcceleratorReportTabV2 = ({
               alignItems: 'center',
               display: 'flex',
               justifyContent: 'space-between',
-              marginBottom: theme.spacing(3)
-            }}>
+              marginBottom: theme.spacing(3),
+            }}
+          >
             {exportActions && selectedReport ? (
               <>
                 <Typography
                   sx={{
                     fontSize: '24px',
-                    fontWeight: 600
-                  }}>
+                    fontWeight: 600,
+                  }}
+                >
                   {getReportName(selectedReport)}
                 </Typography>
                 {exportActions}

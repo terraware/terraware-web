@@ -85,15 +85,17 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
         <Box
           sx={{
             display: 'flex',
-            alignItems: 'end'
-          }}>
+            alignItems: 'end',
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '20px',
               lineHeight: '28px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {stratumName === undefined
               ? `${observationDate} (${plantingSite?.name ?? ''})`
               : monitoringPlot?.monitoringPlotNumber}
@@ -104,9 +106,11 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
               slotProps={{ tooltip: { sx: { maxWidth: 'none' } } }}
               title={
                 <Box>
-                  <Typography sx={{
-                    whiteSpace: 'nowrap'
-                  }}>
+                  <Typography
+                    sx={{
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     {strings.LOCATION}: {swCoordinatesLat}, {swCoordinatesLong}
                   </Typography>
                   <Typography>
@@ -120,8 +124,9 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
                 sx={{
                   fontSize: '16px',
                   fontWeight: 400,
-                  paddingLeft: theme.spacing(1)
-                }}>
+                  paddingLeft: theme.spacing(1),
+                }}
+              >
                 {strings.PLOT_INFO}
               </Typography>
             </Tooltip>
@@ -183,9 +188,11 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
       titleContainerStyle={{ paddingTop: 3, paddingBottom: 1 }}
       hierarchicalCrumbs={false}
     >
-      <Box sx={{
-        width: '100%'
-      }}>
+      <Box
+        sx={{
+          width: '100%',
+        }}
+      >
         <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
       </Box>
     </Page>

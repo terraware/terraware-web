@@ -57,9 +57,14 @@ export default function OptionsMenu({
   return (
     <>
       <Box
-        sx={[{
-          display: 'inline'
-        }, { marginLeft: 1 }, ...(Array.isArray(sx) ? sx : [sx])]}>
+        sx={[
+          {
+            display: 'inline',
+          },
+          { marginLeft: 1 },
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
+      >
         <Tooltip title={strings.MORE_OPTIONS}>
           <Button
             id='more-options'

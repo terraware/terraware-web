@@ -330,8 +330,9 @@ export default function VirtualWalkthroughsMap({
           display: 'flex',
           flexDirection: 'column',
           width: '100%',
-          gap: 2
-        }}>
+          gap: 2,
+        }}
+      >
         {thumbnailSrc && (
           <Box sx={{ position: 'relative', width: '100%' }}>
             <ThumbnailImage
@@ -373,8 +374,9 @@ export default function VirtualWalkthroughsMap({
                   color={theme.palette.TwClrBaseBlack}
                   sx={{
                     fontSize: '14px',
-                    fontWeight: 400
-                  }}>
+                    fontWeight: 400,
+                  }}
+                >
                   {strings.PROCESSING_VIDEO}
                 </Typography>
               </Box>

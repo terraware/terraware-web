@@ -35,13 +35,15 @@ export default function WithdrawalTabPanelContent({
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <Typography
         sx={{
           fontSize: '20px',
-          fontWeight: 600
-        }}>
+          fontWeight: 600,
+        }}
+      >
         {strings.WITHDRAWAL}
       </Typography>
       <WithdrawalOverview
@@ -54,13 +56,16 @@ export default function WithdrawalTabPanelContent({
         sx={{
           marginTop: theme.spacing(3),
           minWidth: 0,
-          overflowX: 'auto'
-        }}>
+          overflowX: 'auto',
+        }}
+      >
         <OutplantWithdrawalTable species={species} delivery={delivery} batches={batches} withdrawal={withdrawal} />
       </Box>
-      <Box sx={{
-        marginTop: theme.spacing(3)
-      }}>
+      <Box
+        sx={{
+          marginTop: theme.spacing(3),
+        }}
+      >
         <Photos withdrawalId={withdrawal?.id} />
       </Box>
     </Box>

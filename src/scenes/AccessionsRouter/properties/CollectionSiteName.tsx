@@ -33,11 +33,10 @@ export default function CollectionSiteName({
     <Box
       sx={{
         mb: 2,
-        display: 'flex',
-        alignItems: 'center',
         display: 'block',
-        position: 'relative'
-      }}>
+        position: 'relative',
+      }}
+    >
       <RecentValuesAutocomplete
         id='collectionSiteName'
         label={label}

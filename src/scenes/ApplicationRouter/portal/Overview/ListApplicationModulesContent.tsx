@@ -50,41 +50,48 @@ export default function ListModulesContent(): JSX.Element {
   );
 
   return (
-    <Box sx={{
-      paddingX: theme.spacing(2)
-    }}>
+    <Box
+      sx={{
+        paddingX: theme.spacing(2),
+      }}
+    >
       {applicationSections.map((section, index) => (
         <Box
           key={`section-${index}`}
           sx={{
             borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`,
             paddingY: theme.spacing(3),
-            '&:last-child': { border: 'none' }
-          }}>
+            '&:last-child': { border: 'none' },
+          }}
+        >
           <Box
             sx={{
               marginBottom: theme.spacing(1),
               display: 'flex',
-              justifyContent: 'space-between'
-            }}>
+              justifyContent: 'space-between',
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
-                alignItems: 'center'
-              }}>
+                alignItems: 'center',
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '24px',
                   fontWeight: 600,
-                  lineHeight: '32px'
-                }}>
+                  lineHeight: '32px',
+                }}
+              >
                 {section.name}
               </Typography>
               <Box
                 sx={{
                   paddingLeft: theme.spacing(2),
-                  alignSelf: 'flex-start'
-                }}>
+                  alignSelf: 'flex-start',
+                }}
+              >
                 <CompleteIncompleteBadge status={getSectionStatus(section) ?? 'Incomplete'} />
               </Box>
             </Box>

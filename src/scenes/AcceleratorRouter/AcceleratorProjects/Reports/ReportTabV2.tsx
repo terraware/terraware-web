@@ -142,9 +142,15 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
         flexGrow: 1,
       }}
     >
-      {header && <Box sx={{
-        marginBottom: theme.spacing(3)
-      }}>{header}</Box>}
+      {header && (
+        <Box
+          sx={{
+            marginBottom: theme.spacing(3),
+          }}
+        >
+          {header}
+        </Box>
+      )}
 
       {isEmpty ? (
         <ReportEmptyState />
@@ -153,21 +159,24 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
           <Box
             {...{ [SCROLL_ANCHOR]: 'reportTitle' }}
             sx={{
-              marginBottom: theme.spacing(3)
-            }}>
+              marginBottom: theme.spacing(3),
+            }}
+          >
             <Box
               sx={{
                 alignItems: 'center',
                 display: 'flex',
-                justifyContent: 'space-between'
-              }}>
+                justifyContent: 'space-between',
+              }}
+            >
               {exporting?.selection && selectedReport ? (
                 <>
                   <Typography
                     sx={{
                       fontSize: '24px',
-                      fontWeight: 600
-                    }}>
+                      fontWeight: 600,
+                    }}
+                  >
                     {getReportName(selectedReport)}
                   </Typography>
                   <ReportExportActions
@@ -187,8 +196,9 @@ const ReportTabV2 = ({ active, header, onSelectReport, selectedReportId }: Repor
                 color={theme.palette.TwClrTxt}
                 sx={{
                   fontSize: '14px',
-                  lineHeight: '20px'
-                }}>
+                  lineHeight: '20px',
+                }}
+              >
                 {lastPublished}
               </Typography>
             )}

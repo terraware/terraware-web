@@ -63,10 +63,10 @@ export default function SingleSelection(props: Props): JSX.Element {
       <Dropdown
         options={options.map(
           ({ label, value }) =>
-            (({
+            ({
               label,
-              value
-            }) as DropdownItem)
+              value,
+            }) as DropdownItem
         )}
         onChange={(val) => handleChange(val)}
         selectedValue={props.value}

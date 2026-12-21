@@ -16,8 +16,9 @@ const ProjectFigureLabel = ({ labelText }: { labelText: string }) => {
           padding: theme.spacing(0.5, 1),
           fontWeight: 400,
           lineHeight: '24px',
-          fontSize: '14px'
-        }}>
+          fontSize: '14px',
+        }}
+      >
         {strings.VIEWING}: {labelText}
       </Typography>
     </Box>

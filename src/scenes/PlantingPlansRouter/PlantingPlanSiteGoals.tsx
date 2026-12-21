@@ -115,28 +115,31 @@ const PlantingPlanSiteGoals = ({ plantingSite }: PlantingPlanSiteGoalsProps): JS
         }
         spacing={3}
         sx={{
-          marginTop: theme.spacing(3)
+          marginTop: theme.spacing(3),
         }}
       >
         <Box
           sx={{
             flex: 1,
-            minWidth: 0
-          }}>
+            minWidth: 0,
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxtSecondary}
             sx={{
               fontSize: '14px',
-              marginBottom: theme.spacing(2)
-            }}>
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.SET_INITIAL_DENSITY_DESCRIPTION}
           </Typography>
           <Box
             sx={{
               display: 'flex',
               flexDirection: 'column',
-              gap: theme.spacing(3)
-            }}>
+              gap: theme.spacing(3),
+            }}
+          >
             <PlantingPlanDensityTable
               plantingSite={plantingSite}
               densityType='initial'

@@ -258,30 +258,38 @@ const ActivityPhotoPreview = ({
         borderBottom: isLast ? 'none' : `1px solid ${theme.palette.TwClrBgSecondary}`,
         marginBottom: '24px',
         paddingBottom: '24px',
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       {obsPhotoTypeLabel && (
         <Typography
           sx={{
             fontSize: '16px',
             fontWeight: 500,
-            marginBottom: theme.spacing(2)
-          }}>
+            marginBottom: theme.spacing(2),
+          }}
+        >
           {obsPhotoTypeLabel}
         </Typography>
       )}
-      <Grid container spacing={2} sx={{
-        textAlign: 'left'
-      }}>
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Grid
           size={{
             sm: 'auto',
             xs: 12,
           }}
         >
-          <Box sx={{
-            position: 'relative'
-          }}>
+          <Box
+            sx={{
+              position: 'relative',
+            }}
+          >
             <PhotoPreview imgUrl={url} includeTrashIcon={false} onTrashClick={onDelete} />
             {isVideo && (
               <Box
@@ -330,8 +338,9 @@ const ActivityPhotoPreview = ({
           <Box
             sx={{
               display: 'flex',
-              flexDirection: 'column'
-            }}>
+              flexDirection: 'column',
+            }}
+          >
             {isUndeletable && undeletableMessage && (
               <Box
                 sx={{
@@ -339,12 +348,16 @@ const ActivityPhotoPreview = ({
                   alignItems: 'center',
                   gap: 1,
                   marginBottom: theme.spacing(2),
-                  width: '100%'
-                }}>
+                  width: '100%',
+                }}
+              >
                 <Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-                  fontSize: '14px'
-                }}>
+                <Typography
+                  color={theme.palette.TwClrTxtSecondary}
+                  sx={{
+                    fontSize: '14px',
+                  }}
+                >
                   {undeletableMessage}
                 </Typography>
               </Box>
@@ -355,8 +368,9 @@ const ActivityPhotoPreview = ({
                 display: 'flex',
                 flexDirection: 'row',
                 gap: 1,
-                marginBottom: theme.spacing(2)
-              }}>
+                marginBottom: theme.spacing(2),
+              }}
+            >
               <Button
                 disabled={currentPosition <= 1}
                 icon='caretUp'
@@ -406,16 +420,18 @@ const ActivityPhotoPreview = ({
                 '& .MuiFormControlLabel-root': {
                   marginBottom: theme.spacing(1),
                   marginTop: 0,
-                }
-              }}>
+                },
+              }}
+            >
               <Typography
                 sx={{
                   fontSize: '14px',
                   lineHeight: '24px',
                   marginBottom: theme.spacing(2),
                   marginRight: theme.spacing(1),
-                  opacity: mediaItem.data.isHiddenOnMap ? 0.5 : 1
-                }}>
+                  opacity: mediaItem.data.isHiddenOnMap ? 0.5 : 1,
+                }}
+              >
                 {coordinatesLabel}
               </Typography>
 
@@ -437,8 +453,9 @@ const ActivityPhotoPreview = ({
                   sx={{
                     alignItems: 'center',
                     display: 'flex',
-                    gap: 1
-                  }}>
+                    gap: 1,
+                  }}
+                >
                   <Button
                     disabled
                     icon='iconTrashCan'
@@ -483,11 +500,14 @@ const ActivityPhotoPreview = ({
             sx={{
               alignItems: 'flex-start',
               display: 'flex',
-              gap: 1
-            }}>
-            <Box sx={{
-              flex: 1
-            }}>
+              gap: 1,
+            }}
+          >
+            <Box
+              sx={{
+                flex: 1,
+              }}
+            >
               <Textfield
                 id={`caption-${mediaItem.type === 'new' ? mediaItem.data.file.name : mediaItem.data.fileId}`}
                 label={strings.CAPTION}
@@ -501,8 +521,9 @@ const ActivityPhotoPreview = ({
               <Box
                 sx={{
                   flexShrink: 0,
-                  width: '120px'
-                }}>
+                  width: '120px',
+                }}
+              >
                 <Dropdown
                   errorText={validateFields && selectedPlotId === undefined ? strings.REQUIRED_FIELD : ''}
                   fullWidth

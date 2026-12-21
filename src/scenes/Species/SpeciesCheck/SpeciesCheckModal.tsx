@@ -722,8 +722,9 @@ const SpeciesCheckModal = ({
                 fontSize: '16px',
                 textAlign: 'left',
                 marginTop: theme.spacing(2),
-                marginBottom: theme.spacing(2)
-              }}>
+                marginBottom: theme.spacing(2),
+              }}
+            >
               {strings.SPECIES_CHECK_UPDATE_HINT}
             </Typography>
             {nameSuggestionsTotal > 0 && (
@@ -740,8 +741,9 @@ const SpeciesCheckModal = ({
                 fontSize: '16px',
                 textAlign: 'left',
                 marginTop: theme.spacing(2),
-                marginBottom: theme.spacing(2)
-              }}>
+                marginBottom: theme.spacing(2),
+              }}
+            >
               {strings.NATIVE_CHECK_UPDATE_HINT}
             </Typography>
             <SuggestionsAppliedCallout applied={nativeSuggestionsApplied} total={nativeSuggestionsTotal} />
@@ -756,8 +758,9 @@ const SpeciesCheckModal = ({
                 fontSize: '16px',
                 textAlign: 'left',
                 marginTop: theme.spacing(2),
-                marginBottom: theme.spacing(2)
-              }}>
+                marginBottom: theme.spacing(2),
+              }}
+            >
               {targets.length > 1
                 ? strings.SPECIES_CHECK_SET_LOCATION_HINT_PROJECTS
                 : strings.SPECIES_CHECK_SET_LOCATION_HINT}

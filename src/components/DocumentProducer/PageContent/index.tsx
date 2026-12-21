@@ -26,8 +26,9 @@ const PageContent = ({ title, secondaryButton, children, styles }: PageContentPr
           marginTop: '32px',
           display: 'flex',
           flexDirection: 'row',
-          flexGrow: 1
-        }}>
+          flexGrow: 1,
+        }}
+      >
         <CircularProgress
           sx={{
             height: '40px',
@@ -56,8 +57,9 @@ const PageContent = ({ title, secondaryButton, children, styles }: PageContentPr
         marginTop: '16px',
         padding: theme.spacing(3),
         minWidth: 'fit-content',
-        ...(styles || {})
-      }}>
+        ...(styles || {}),
+      }}
+    >
       {(title || secondaryButton) && (
         <Box
           sx={{
@@ -65,14 +67,16 @@ const PageContent = ({ title, secondaryButton, children, styles }: PageContentPr
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 2
-          }}>
+            marginBottom: 2,
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {title ?? ''}
           </Typography>
           {secondaryButton && (

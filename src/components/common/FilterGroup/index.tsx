@@ -72,8 +72,9 @@ export default function FilterGroup(props: FilterGroupProps): JSX.Element {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        maxHeight: '90vh'
-      }}>
+        maxHeight: '90vh',
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
@@ -83,13 +84,15 @@ export default function FilterGroup(props: FilterGroupProps): JSX.Element {
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           borderRadius: theme.spacing(1, 1, 0, 0),
           padding: theme.spacing(2, 3),
-          background: theme.palette.TwClrBgSecondary
-        }}>
+          background: theme.palette.TwClrBgSecondary,
+        }}
+      >
         <Typography
           sx={{
             fontSize: '20px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.FILTERS}
         </Typography>
       </Box>
@@ -98,8 +101,9 @@ export default function FilterGroup(props: FilterGroupProps): JSX.Element {
         sx={{
           flex: '1 1 auto',
           overflow: noScroll ? 'visible' : 'auto',
-          maxHeight: '380px'
-        }}>
+          maxHeight: '380px',
+        }}
+      >
         {fields.map((f, index) => {
           const options: Option[] | undefined = optionsRenderer && optionsRenderer(f.name, values || {});
 
@@ -119,8 +123,9 @@ export default function FilterGroup(props: FilterGroupProps): JSX.Element {
                   sx={{
                     fontSize: '14px',
                     fontWeight: 600,
-                    margin: theme.spacing(2, 2, 0, 2)
-                  }}>
+                    margin: theme.spacing(2, 2, 0, 2),
+                  }}
+                >
                   {f.label}
                 </Typography>
               ) : null}
@@ -196,8 +201,9 @@ export default function FilterGroup(props: FilterGroupProps): JSX.Element {
           borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           borderRadius: theme.spacing(0, 0, 1, 1),
           padding: theme.spacing(2, 3),
-          background: theme.palette.TwClrBgSecondary
-        }}>
+          background: theme.palette.TwClrBgSecondary,
+        }}
+      >
         <Button onClick={onCancel} type='passive' priority='secondary' label={strings.CANCEL} style={buttonStyles} />
         <Button onClick={clearFilters} type='passive' priority='secondary' label={strings.RESET} style={buttonStyles} />
         <Button

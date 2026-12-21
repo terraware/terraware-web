@@ -107,8 +107,9 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
           border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           borderRadius: theme.spacing(1),
           padding: theme.spacing(3),
-          textAlign: 'left'
-        }}>
+          textAlign: 'left',
+        }}
+      >
         <Grid container spacing={2}>
           <Grid size={8}>
             <TextField
@@ -162,9 +163,12 @@ export default function EditProjectIndicatorModal(props: EditProjectIndicatorMod
               tooltipTitle={fieldTooltip(strings.IS_CUMULATIVE_TOOLTIP)}
             />
           </Grid>
-          <Grid size={4} sx={{
-            alignContent: 'center'
-          }}>
+          <Grid
+            size={4}
+            sx={{
+              alignContent: 'center',
+            }}
+          >
             <IndicatorCheckbox
               id='isDecimal'
               label={strings.IS_DECIMAL}

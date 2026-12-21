@@ -490,8 +490,9 @@ const ActivityHighlightsView = ({
                             flexDirection: {
                               xs: 'column',
                               sm: 'row',
-                            }
-                          }}>
+                            },
+                          }}
+                        >
                           {slide.report && (
                             <Typography
                               sx={{
@@ -503,8 +504,9 @@ const ActivityHighlightsView = ({
                                 marginBottom: {
                                   xs: '8px',
                                   sm: 0,
-                                }
-                              }}>
+                                },
+                              }}
+                            >
                               {strings.QUARTERLY_HIGHLIGHTS}
                             </Typography>
                           )}
@@ -513,8 +515,9 @@ const ActivityHighlightsView = ({
                             sx={{
                               fontSize: '24px',
                               fontWeight: 600,
-                              lineHeight: '32px'
-                            }}>
+                              lineHeight: '32px',
+                            }}
+                          >
                             {slide.title}
                           </Typography>
                         </Box>
@@ -549,14 +552,19 @@ const ActivityHighlightsView = ({
 
                             return (
                               <Box key={indicator}>
-                                <Typography sx={{
-                                  fontWeight: 600
-                                }}>{indicator}</Typography>
+                                <Typography
+                                  sx={{
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {indicator}
+                                </Typography>
                                 <Typography
                                   sx={{
                                     fontSize: '24px',
-                                    fontWeight: 600
-                                  }}>
+                                    fontWeight: 600,
+                                  }}
+                                >
                                   {formatter(value)}
                                 </Typography>
                               </Box>

@@ -39,14 +39,19 @@ export default function SeedlingsByStage({ summary, loading, error }: Props): JS
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: 1
-        }}>
+          gap: 1,
+        }}
+      >
         <Icon fillColor={theme.palette.TwClrIcnSecondary} name='futures' size='medium' />
         <PanelTitle id='seedlings-by-stage' title={strings.SEEDLINGS_BY_STAGE} />
       </Box>
-      <Grid container spacing={3} sx={{
-        marginBottom: theme.spacing(3.5)
-      }}>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          marginBottom: theme.spacing(3.5),
+        }}
+      >
         {stages.map((stage) => (
           <Grid key={stage.label} size={isMobile ? 12 : 3}>
             <Box
@@ -54,8 +59,9 @@ export default function SeedlingsByStage({ summary, loading, error }: Props): JS
               aria-label={stage.label}
               sx={{
                 textAlign: 'center',
-                padding: '22px 10px 40px'
-              }}>
+                padding: '22px 10px 40px',
+              }}
+            >
               {error ? (
                 strings.GENERIC_ERROR
               ) : loading ? (
@@ -65,8 +71,9 @@ export default function SeedlingsByStage({ summary, loading, error }: Props): JS
                   color={theme.palette.TwClrTxt}
                   sx={{
                     fontSize: '36px',
-                    fontWeight: 600
-                  }}>
+                    fontWeight: 600,
+                  }}
+                >
                   {numberFormatter.format(stage.quantity)}
                 </Typography>
               )}
@@ -74,8 +81,9 @@ export default function SeedlingsByStage({ summary, loading, error }: Props): JS
                 color={theme.palette.TwClrTxt}
                 sx={{
                   fontSize: '16px',
-                  fontWeight: 500
-                }}>
+                  fontWeight: 500,
+                }}
+              >
                 {stage.label}
               </Typography>
             </Box>

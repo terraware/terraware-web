@@ -315,22 +315,25 @@ const PurposeAndDestinationStep = ({
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        gap: theme.spacing(2)
-      }}>
+        gap: theme.spacing(2),
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
           alignItems: 'flex-start',
           gap: theme.spacing(2),
-          flexWrap: 'wrap'
-        }}>
+          flexWrap: 'wrap',
+        }}
+      >
         <Typography
           color={theme.palette.TwClrTxtSecondary}
           sx={{
             fontSize: '14px',
             fontWeight: 500,
-            paddingTop: theme.spacing(1.25)
-          }}>
+            paddingTop: theme.spacing(1.25),
+          }}
+        >
           {strings.PURPOSE_REQUIRED}
         </Typography>
         <RadioGroup
@@ -341,8 +344,9 @@ const PurposeAndDestinationStep = ({
             sx={{
               display: 'flex',
               alignItems: 'center',
-              flexWrap: 'wrap'
-            }}>
+              flexWrap: 'wrap',
+            }}
+          >
             <FormControlLabel value={NurseryWithdrawalRequestPurposes.DEAD} control={<Radio />} label={strings.DEAD} />
             {!contributor && (
               <FormControlLabel
@@ -365,8 +369,9 @@ const PurposeAndDestinationStep = ({
               display: 'flex',
               alignItems: 'center',
               gap: theme.spacing(1),
-              flexWrap: 'wrap'
-            }}>
+              flexWrap: 'wrap',
+            }}
+          >
             <FormControlLabel
               value={NurseryWithdrawalRequestPurposes.OTHER}
               control={<Radio />}
@@ -403,9 +408,13 @@ const PurposeAndDestinationStep = ({
 
         {batches.length > 1 && (availableProjectsForBatches?.length ?? 0) > 0 && (
           <Box
-            sx={[{
-              textAlign: 'left'
-            }, ...(Array.isArray(fieldCellSx) ? fieldCellSx : [fieldCellSx])]}>
+            sx={[
+              {
+                textAlign: 'left',
+              },
+              ...(Array.isArray(fieldCellSx) ? fieldCellSx : [fieldCellSx]),
+            ]}
+          >
             <ProjectsDropdown<{ projectId?: number }>
               availableProjects={availableProjectsForBatches}
               label={strings.PROJECT}
@@ -451,19 +460,24 @@ const PurposeAndDestinationStep = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: theme.spacing(0.5),
-                marginBottom: theme.spacing(0.5)
-              }}>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-                fontSize: '14px'
-              }}>
+                marginBottom: theme.spacing(0.5),
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '14px',
+                }}
+              >
                 {strings.PLANTING_SEASON_OPTIONAL}
               </Typography>
               <Tooltip title={strings.PLANTING_SEASON_OPTIONAL_TOOLTIP}>
                 <Box
                   sx={{
                     display: 'flex',
-                    alignItems: 'center'
-                  }}>
+                    alignItems: 'center',
+                  }}
+                >
                   <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
                 </Box>
               </Tooltip>
@@ -473,8 +487,9 @@ const PurposeAndDestinationStep = ({
                 sx={{
                   fontSize: '16px',
                   fontWeight: 500,
-                  textAlign: 'left'
-                }}>
+                  textAlign: 'left',
+                }}
+              >
                 {strings.NO_ACTIVE_SEASONS_FOR_SITE}
               </Typography>
             ) : (

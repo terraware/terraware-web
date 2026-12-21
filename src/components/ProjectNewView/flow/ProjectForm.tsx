@@ -82,8 +82,9 @@ export default function ProjectForm<T extends CreateProjectRequest | UpdateProje
             width: isMobile ? '100%' : '700px',
             backgroundColor: theme.palette.TwClrBg,
             borderRadius: theme.spacing(4),
-            padding: theme.spacing(3)
-          }}>
+            padding: theme.spacing(3),
+          }}
+        >
           <Grid sx={{ marginTop: theme.spacing(2) }} size={12}>
             <Textfield
               id='name'

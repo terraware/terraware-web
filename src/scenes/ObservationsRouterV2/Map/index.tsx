@@ -104,9 +104,12 @@ const ObservationMapWrapper = ({
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(0.5) }}>
         {mappedObservationDate && (
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.formatString(strings.SHOWING_OBSERVATION_ON_MAP, mappedObservationDate)}
           </Typography>
         )}

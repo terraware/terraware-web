@@ -70,17 +70,22 @@ const ReportsContent = ({
         display: 'flex',
         flexDirection: 'column',
         flexGrow: 1,
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       {segment === 'reports' && (
         <ReportTabV2 active header={header} onSelectReport={onSelectReport} selectedReportId={selectedReportId} />
       )}
 
       {segment === 'targets' && (
         <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-          <Box sx={{
-            marginBottom: theme.spacing(3)
-          }}>{header}</Box>
+          <Box
+            sx={{
+              marginBottom: theme.spacing(3),
+            }}
+          >
+            {header}
+          </Box>
           <AcceleratorReportTargetsTable />
         </Card>
       )}

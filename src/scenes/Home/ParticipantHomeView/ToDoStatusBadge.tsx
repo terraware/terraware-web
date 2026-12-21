@@ -79,8 +79,9 @@ const ToDoStatusBadge = ({ status }: ToDoStatusBadgeProps) => {
           fontSize: '14px',
           fontWeight: 500,
           lineHeight: '20px',
-          whiteSpace: 'nowrap'
-        }}>
+          whiteSpace: 'nowrap',
+        }}
+      >
         {getToDoStatus(status)}
       </Typography>
     </Box>

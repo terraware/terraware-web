@@ -14,9 +14,10 @@ const FluidEntryWrapper = ({ height, children }: FluidWrapperProps) => {
     <Grid
       sx={{
         width: 'fit-content',
-        height: height,
-        margin: `${theme.spacing(2)} 0`
-      }}>
+        height,
+        margin: `${theme.spacing(2)} 0`,
+      }}
+    >
       {children}
     </Grid>
   );

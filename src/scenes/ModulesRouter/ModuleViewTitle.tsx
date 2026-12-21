@@ -20,16 +20,18 @@ const ModuleViewTitle = ({ module, projectId }: ModulePageTitleProps) => {
         flexDirection: 'row',
         flexWrap: 'wrap',
         marginTop: '16px',
-        width: '100%'
-      }}>
+        width: '100%',
+      }}
+    >
       <Typography
         sx={{
           fontSize: '24px',
           lineHeight: '32px',
           fontWeight: 600,
           paddingRight: '24px',
-          whiteSpace: 'nowrap'
-        }}>
+          whiteSpace: 'nowrap',
+        }}
+      >
         {project?.name ?? ''}
       </Typography>
 
@@ -37,16 +39,18 @@ const ModuleViewTitle = ({ module, projectId }: ModulePageTitleProps) => {
         sx={{
           alignItems: 'center',
           display: 'flex',
-          flexDirection: 'row'
-        }}>
+          flexDirection: 'row',
+        }}
+      >
         {module && (
           <Typography
             sx={{
               fontSize: '20px',
               lineHeight: '28px',
               fontWeight: 600,
-              paddingRight: '8px'
-            }}>
+              paddingRight: '8px',
+            }}
+          >
             {module.title}
           </Typography>
         )}
@@ -56,8 +60,9 @@ const ModuleViewTitle = ({ module, projectId }: ModulePageTitleProps) => {
             sx={{
               fontSize: '16px',
               fontWeight: 400,
-              lineHeight: '24px'
-            }}>
+              lineHeight: '24px',
+            }}
+          >
             {getDateRangeString(module?.startDate, module?.endDate)}
           </Typography>
         )}

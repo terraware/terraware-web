@@ -70,8 +70,9 @@ export default function NurseryPlantingsAndWithdrawalsView(): JSX.Element {
           display: 'flex',
           flexDirection: 'column',
           flexGrow: 1,
-          maxWidth: '100%'
-        }}>
+          maxWidth: '100%',
+        }}
+      >
         {hasPlantingSeasons ? (
           <>
             <PlantingSeasonNotificationBanners

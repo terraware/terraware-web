@@ -43,9 +43,11 @@ const ApplicationStatus = ({ body, buttonLabel, onClickButton, title }: Applicat
         padding: theme.spacing(8),
       }}
     >
-      <Box sx={{
-        alignItems: 'center'
-      }}>
+      <Box
+        sx={{
+          alignItems: 'center',
+        }}
+      >
         <img src={'/assets/application-success-splash.svg'} />
       </Box>
       <h3>{title}</h3>
@@ -53,8 +55,9 @@ const ApplicationStatus = ({ body, buttonLabel, onClickButton, title }: Applicat
         sx={{
           whiteSpace: 'pre-line',
           marginBottom: theme.spacing(2),
-          textAlign: 'center'
-        }}>
+          textAlign: 'center',
+        }}
+      >
         {body}
       </Typography>
       <Button label={buttonLabel} onClick={onClickButton} priority='secondary' />

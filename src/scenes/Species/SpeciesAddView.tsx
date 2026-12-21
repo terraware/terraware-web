@@ -135,15 +135,17 @@ export default function SpeciesAddView({ reloadData }: SpeciesAddViewProps): JSX
         display: 'flex',
         flexWrap: 'wrap',
         gap: theme.spacing(1.5),
-        paddingLeft: theme.spacing(3)
-      }}>
+        paddingLeft: theme.spacing(3),
+      }}
+    >
       <Typography
         component='h2'
         sx={{
           fontSize: '24px',
           fontWeight: 600,
-          margin: 0
-        }}>
+          margin: 0,
+        }}
+      >
         {strings.ADD_SPECIES}
       </Typography>
       {isDirty && <UnsavedChangesBadge />}
@@ -156,8 +158,9 @@ export default function SpeciesAddView({ reloadData }: SpeciesAddViewProps): JSX
         alignItems: 'center',
         display: 'flex',
         gap: theme.spacing(1),
-        justifyContent: 'flex-end'
-      }}>
+        justifyContent: 'flex-end',
+      }}
+    >
       <Button
         disabled={saving}
         id='cancelAddSpecies'
@@ -201,8 +204,9 @@ export default function SpeciesAddView({ reloadData }: SpeciesAddViewProps): JSX
           <Box
             sx={{
               marginTop: theme.spacing(4),
-              width: '100%'
-            }}>
+              width: '100%',
+            }}
+          >
             <SpeciesProjectsSection
               speciesId={record.id}
               speciesName={record.scientificName}

@@ -60,8 +60,9 @@ export default function SpeciesSurvivalRateChart({
     <Box
       sx={{
         position: 'relative',
-        height: '100%'
-      }}>
+        height: '100%',
+      }}
+    >
       {(isTemporary || isAdHoc || !hasData) && (
         <ChartMessage
           message={

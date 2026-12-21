@@ -45,13 +45,15 @@ export default function VideoDialog(props: VideoDialogProps): JSX.Element {
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'column'
-        }}>
+          flexDirection: 'column',
+        }}
+      >
         <Typography
           sx={{
             margin: theme.spacing(0, 'auto', 2),
-            display: 'inline-block'
-          }}>
+            display: 'inline-block',
+          }}
+        >
           {description}
         </Typography>
         <iframe

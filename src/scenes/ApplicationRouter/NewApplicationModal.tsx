@@ -204,8 +204,9 @@ const NewApplicationModal = ({ open, onClose }: NewApplicationModalProps): JSX.E
           spacing={3}
           sx={{
             textAlign: 'left',
-            padding: 0
-          }}>
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <RadioGroup
               name='radio-buttons-project-selection'
@@ -217,8 +218,9 @@ const NewApplicationModal = ({ open, onClose }: NewApplicationModalProps): JSX.E
                 sx={{
                   textAlign: 'left',
                   display: 'flex',
-                  flexDirection: 'row'
-                }}>
+                  flexDirection: 'row',
+                }}
+              >
                 <FormControlLabel
                   checked={newApplication.projectType === 'Existing'}
                   control={<Radio />}

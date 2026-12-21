@@ -96,8 +96,9 @@ export default function ProjectsList(): JSX.Element {
               marginBottom: '16px',
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center'
-            }}>
+              alignItems: 'center',
+            }}
+          >
             <Box sx={{ display: 'flex' }}>
               <TextField
                 placeholder={strings.SEARCH}

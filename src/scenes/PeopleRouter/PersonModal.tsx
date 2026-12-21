@@ -203,8 +203,9 @@ export default function PersonModal({ open, onClose, person }: PersonModalProps)
         spacing={3}
         sx={{
           textAlign: 'left',
-          padding: 0
-        }}>
+          padding: 0,
+        }}
+      >
         {!person && (
           <Grid size={12}>
             <Typography>{strings.ADD_PERSON_DESC}</Typography>

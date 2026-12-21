@@ -17,9 +17,11 @@ const DocumentLimitReachedMessage = ({ maxFiles }: DocumentLimitReachedMessagePr
   return (
     <>
       {activeLocale && (
-        <Box sx={{
-          marginBottom: theme.spacing(4)
-        }}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(4),
+          }}
+        >
           <Message
             body={strings.formatString(strings.DOCUMENT_LIMIT_REACHED_MESSAGE, maxFiles) as string}
             priority='warning'

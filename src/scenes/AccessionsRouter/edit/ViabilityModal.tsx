@@ -106,12 +106,19 @@ function ViabilityDialogForm(props: ViabilityDialogFormProps): JSX.Element {
           <Button id='saveEditViabilityTest' onClick={() => void saveQuantity()} label={strings.SAVE} key='button-2' />,
         ]}
       >
-        <Grid container spacing={2} sx={{
-          textAlign: 'left'
-        }}>
-          <Grid size={10} sx={{
-            textAlign: 'left'
-          }}>
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            textAlign: 'left',
+          }}
+        >
+          <Grid
+            size={10}
+            sx={{
+              textAlign: 'left',
+            }}
+          >
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
               <Textfield
                 label={strings.VIABILITY_RATE}
@@ -124,8 +131,9 @@ function ViabilityDialogForm(props: ViabilityDialogFormProps): JSX.Element {
               <Box
                 sx={{
                   paddingLeft: 2,
-                  paddingTop: error === '' ? 3 : 0
-                }}>
+                  paddingTop: error === '' ? 3 : 0,
+                }}
+              >
                 <Typography>%</Typography>
               </Box>
             </Box>

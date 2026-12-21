@@ -32,9 +32,11 @@ const QuestionsDeliverableStatusMessage = ({ deliverable, variables }: Props): J
   return !activeLocale ? null : (
     <>
       {deliverable?.status === 'Approved' && (
-        <Box sx={{
-          marginBottom: theme.spacing(4)
-        }}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(4),
+          }}
+        >
           <Message
             body={strings.THIS_DELIVERABLE_HAS_BEEN_APPROVED_QUESTIONNAIRE}
             priority='success'
@@ -45,9 +47,11 @@ const QuestionsDeliverableStatusMessage = ({ deliverable, variables }: Props): J
       )}
 
       {deliverable?.status === 'Rejected' && (
-        <Box sx={{
-          marginBottom: theme.spacing(4)
-        }}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(4),
+          }}
+        >
           <Message
             body={deliverable?.feedback || ''}
             priority='critical'
@@ -58,9 +62,11 @@ const QuestionsDeliverableStatusMessage = ({ deliverable, variables }: Props): J
       )}
 
       {!!rejectedAnswers?.length && (
-        <Box sx={{
-          marginBottom: theme.spacing(4)
-        }}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(4),
+          }}
+        >
           <Message
             body={strings.ONE_OR_MORE_ANSWERS_NEEDED_UPDATES}
             priority='critical'

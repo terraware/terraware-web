@@ -35,9 +35,11 @@ const ProjectFieldTextAreaEdit = ({ id, label, onChange, value, height }: Projec
 
   return (
     <GridEntryWrapper md={12} height={height || `${finalHeight}px`}>
-      <Box sx={{
-        paddingX: theme.spacing(2)
-      }}>
+      <Box
+        sx={{
+          paddingX: theme.spacing(2),
+        }}
+      >
         <Textfield id={id} label={label} onChange={handleOnChange} value={localValue} styles={styles} type='textarea' />
       </Box>
     </GridEntryWrapper>

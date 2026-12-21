@@ -31,9 +31,13 @@ const TemporaryPlotsTab = ({
 
   if (Object.entries(strataWithObservations).length === 0) {
     return (
-      <Box sx={{
-        padding: theme.spacing(2)
-      }}>{strings.NO_TEMPORARY_PLOTS_WITHIN_STRATA}</Box>
+      <Box
+        sx={{
+          padding: theme.spacing(2),
+        }}
+      >
+        {strings.NO_TEMPORARY_PLOTS_WITHIN_STRATA}
+      </Box>
     );
   }
 
@@ -57,8 +61,9 @@ const TemporaryPlotsTab = ({
       sx={{
         display: 'flex',
         alignItems: 'center',
-        paddingTop: theme.spacing(1.5)
-      }}>
+        paddingTop: theme.spacing(1.5),
+      }}
+    >
       <Checkbox
         id={'temporaryPlotsCheck'}
         name={'temporaryPlotsCheck'}
@@ -70,12 +75,15 @@ const TemporaryPlotsTab = ({
       <Box
         sx={{
           marginTop: 1,
-          paddingLeft: 1
-        }}>
+          paddingLeft: 1,
+        }}
+      >
         <Tooltip title={strings.USE_TEMPORARY_PLOTS_IN_SURVIVAL_RATE_TOOLTIP}>
-          <Box sx={{
-            display: 'flex'
-          }}>
+          <Box
+            sx={{
+              display: 'flex',
+            }}
+          >
             <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
           </Box>
         </Tooltip>

@@ -77,8 +77,9 @@ export default function PlantingSitesListTab({ isDraft }: PlantingSitesListTabPr
     <Box
       sx={{
         display: 'flex',
-        flexDirection: 'column'
-      }}>
+        flexDirection: 'column',
+      }}
+    >
       <PlantingSitesTable
         isDraft={isDraft}
         results={combinedSites}

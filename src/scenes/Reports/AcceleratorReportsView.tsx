@@ -239,8 +239,9 @@ const AcceleratorReportsView = ({
           sx={{
             display: 'flex',
             gap: theme.spacing(1),
-            justifyContent: 'flex-end'
-          }}>
+            justifyContent: 'flex-end',
+          }}
+        >
           <Button
             disabled={!canEdit || isLoading}
             icon='iconEdit'
@@ -328,8 +329,9 @@ const AcceleratorReportsView = ({
           display: 'flex',
           flexDirection: 'column',
           flexGrow: 1,
-          width: '100%'
-        }}>
+          width: '100%',
+        }}
+      >
         {needsSetup && selectedProject && (
           <ReportsSetupEmptyState
             key={selectedProject.id}

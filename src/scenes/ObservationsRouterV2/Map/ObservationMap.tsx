@@ -1430,8 +1430,9 @@ const ObservationMap = ({
               fontSize: '12px',
               fontWeight: 400,
               lineHeight: '20px',
-              whiteSpace: 'nowrap'
-            }}>
+              whiteSpace: 'nowrap',
+            }}
+          >
             {strings.AREA_NOT_OBSERVED}
           </Typography>
         </div>

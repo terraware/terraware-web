@@ -198,8 +198,9 @@ const PrintWindow = ({ children, onClose, ready, title }: PrintWindowProps): JSX
           sx={{
             display: 'flex',
             justifyContent: 'flex-end',
-            padding: 2
-          }}>
+            padding: 2,
+          }}
+        >
           <Button label={strings.PRINT} onClick={onPrint} size='medium' />
         </Box>
 

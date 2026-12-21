@@ -38,8 +38,9 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
       color={status === 'Incomplete' ? theme.palette.TwClrTxtDanger : theme.palette.TwClrTxtSuccess}
       sx={{
         display: 'inline',
-        fontWeight: 'bold'
-      }}>
+        fontWeight: 'bold',
+      }}
+    >
       {status}
     </Typography>
   );
@@ -82,16 +83,18 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
             border: 1,
             paddingY: theme.spacing(1),
             marginBottom: theme.spacing(2),
-            width: '600px'
-          }}>
+            width: '600px',
+          }}
+        >
           <Typography
             align={'center'}
             color={theme.palette.TwClrTxt}
             sx={{
               fontSize: '16px',
               fontWeight: 400,
-              lineHeight: '24px'
-            }}>
+              lineHeight: '24px',
+            }}
+          >
             {strings.formatString(
               strings.REVIEW_APPLICATION_STATUS_TEXT,
               <b>{name}</b>,
@@ -108,8 +111,9 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
           fontWeight: 400,
           lineHeight: '24px',
           marginTop: theme.spacing(2),
-          marginBottom: theme.spacing(2)
-        }}>
+          marginBottom: theme.spacing(2),
+        }}
+      >
         {allSectionsCompleted ? strings.REVIEW_APPLICATION_COMPLETE : strings.REVIEW_APPLICATION_INCOMPLETE}
       </Typography>
 

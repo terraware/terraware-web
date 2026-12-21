@@ -209,8 +209,9 @@ const DeliverableView = () => {
           flexDirection: 'row',
           flexGrow: 0,
           marginRight: theme.spacing(3),
-          justifyContent: 'right'
-        }}>
+          justifyContent: 'right',
+        }}
+      >
         {callToAction}
         {optionsMenu}
       </Box>
@@ -269,8 +270,9 @@ const DeliverableView = () => {
               display: 'flex',
               flexDirection: 'column',
               flexGrow: 1,
-              overflow: 'auto'
-            }}>
+              overflow: 'auto',
+            }}
+          >
             <ApprovedDeliverableMessage deliverable={deliverable} />
             <RejectedDeliverableMessage deliverable={deliverable} showRejectDialog={onShowRejectDialog} />
             <AcceleratorDeliverableCard deliverable={deliverable} />

@@ -50,15 +50,17 @@ const RequestedSpeciesBottomSheet = ({
           display: 'flex',
           justifyContent: 'center',
           paddingTop: theme.spacing(1),
-          flexShrink: 0
-        }}>
+          flexShrink: 0,
+        }}
+      >
         <Box
           sx={{
             width: '40px',
             height: '4px',
             borderRadius: '2px',
-            backgroundColor: theme.palette.TwClrBrdrSecondary
-          }} />
+            backgroundColor: theme.palette.TwClrBrdrSecondary,
+          }}
+        />
       </Box>
 
       <Box
@@ -69,19 +71,24 @@ const RequestedSpeciesBottomSheet = ({
           gap: theme.spacing(1),
           padding: theme.spacing(1, 2, 2),
           flexShrink: 0,
-          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-        }}>
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
+      >
         <Box>
           <Typography
             sx={{
               fontSize: '20px',
-              fontWeight: 600
-            }}>
+              fontWeight: 600,
+            }}
+          >
             {strings.VIEW_SPECIES_QUANTITIES}
           </Typography>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {subtitle}
           </Typography>
         </Box>
@@ -94,8 +101,9 @@ const RequestedSpeciesBottomSheet = ({
         sx={{
           flex: 1,
           minHeight: 0,
-          overflowY: 'auto'
-        }}>
+          overflowY: 'auto',
+        }}
+      >
         {species.map((speciesDetail) => (
           <SpeciesEntry key={speciesDetail.speciesId} species={speciesDetail} />
         ))}
@@ -110,18 +118,25 @@ const RequestedSpeciesBottomSheet = ({
           padding: theme.spacing(2),
           flexShrink: 0,
           backgroundColor: theme.palette.TwClrBgSecondary,
-          borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-        }}>
-        <Typography sx={{
-          fontSize: '14px'
-        }}>
+          borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {strings.formatString(strings.X_REQUESTED, <b>{format(request.requestedPlants)}</b>)}
           {' · '}
           {strings.formatString(strings.X_WITHDRAWN, <b>{format(request.withdrawnPlants)}</b>)}
           {remainingPlants > 0 && (
-            <Typography component='span' color={theme.palette.TwClrTxtWarning} sx={{
-              fontSize: '14px'
-            }}>
+            <Typography
+              component='span'
+              color={theme.palette.TwClrTxtWarning}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {' \u00b7 '}
               {strings.formatString(strings.X_LEFT, <b>{format(remainingPlants)}</b>)}
             </Typography>
@@ -144,20 +159,23 @@ const SpeciesEntry = ({ species }: { species: PlantingDateRequestSpeciesDetail }
     <Box
       sx={{
         padding: theme.spacing(2),
-        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
-      }}>
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
+    >
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: theme.spacing(1)
-        }}>
+          gap: theme.spacing(1),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',
-            fontStyle: 'italic'
-          }}>
+            fontStyle: 'italic',
+          }}
+        >
           {species.scientificName}
         </Typography>
         <PlantingDateRequestFulfillmentBadge
@@ -169,22 +187,32 @@ const SpeciesEntry = ({ species }: { species: PlantingDateRequestSpeciesDetail }
           display: 'flex',
           gap: theme.spacing(2),
           marginTop: theme.spacing(0.5),
-          flexWrap: 'wrap'
-        }}>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-          fontSize: '14px'
-        }}>
+          flexWrap: 'wrap',
+        }}
+      >
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {strings.formatString(strings.REQUESTED_X, <b>{format(species.requestedQuantity)}</b>)}
         </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
-          fontSize: '14px'
-        }}>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {strings.formatString(strings.WITHDRAWN_X, <b>{format(species.withdrawnQuantity)}</b>)}
         </Typography>
         {remaining > 0 && species.withdrawnQuantity > 0 && (
-          <Typography color={theme.palette.TwClrTxtWarning} sx={{
-            fontSize: '14px'
-          }}>
+          <Typography
+            color={theme.palette.TwClrTxtWarning}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.formatString(strings.X_LEFT, format(remaining))}
           </Typography>
         )}

@@ -161,13 +161,15 @@ export default function SubLocations({
           alignItems: 'center',
           justifyContent: 'space-between',
           marginTop: 4,
-          marginBottom: 2
-        }}>
+          marginBottom: 2,
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',
-            fontWeight: 600
-          }}>
+            fontWeight: 600,
+          }}
+        >
           {strings.SUB_LOCATIONS}
         </Typography>
         {editMode && (
@@ -203,13 +205,15 @@ export default function SubLocations({
           <Box
             sx={{
               paddingY: isMobile ? 3 : 6,
-              textAlign: 'center'
-            }}>
+              textAlign: 'center',
+            }}
+          >
             <Typography
               sx={{
                 fontSize: '14px',
-                fontWeight: 400
-              }}>
+                fontWeight: 400,
+              }}
+            >
               {isSeedbank ? strings.NO_SUB_LOCATIONS : strings.NO_SUB_LOCATIONS_NURSERY}
             </Typography>
           </Box>

@@ -26,8 +26,9 @@ export default function SubmitConfirmationDialog({
         <Typography
           sx={{
             fontSize: '16px',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {strings.REPORT_CONFIRM_SUBMIT}
         </Typography>
       }

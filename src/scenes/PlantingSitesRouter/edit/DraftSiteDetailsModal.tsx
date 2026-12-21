@@ -89,9 +89,11 @@ const DraftSiteDetailsModal = ({
         />,
       ]}
     >
-      <Box sx={{
-        textAlign: 'left'
-      }}>
+      <Box
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <DraftSiteDetailsInputForm
           onChange={onChange}
           onLoadingChange={setIsLoadingNames}

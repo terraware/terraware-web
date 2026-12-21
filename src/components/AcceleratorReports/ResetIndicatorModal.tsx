@@ -25,8 +25,9 @@ const ResetIndicatorModal = ({ onClose, onSubmit }: ResetIndicatorModalProps): J
         <Typography
           sx={{
             fontSize: '16px',
-            fontWeight: 400
-          }}>
+            fontWeight: 400,
+          }}
+        >
           {strings.RESET_INDICATOR_CONFIRM}
         </Typography>
       }

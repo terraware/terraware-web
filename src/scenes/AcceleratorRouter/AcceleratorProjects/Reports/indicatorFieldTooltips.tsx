@@ -32,8 +32,9 @@ export const IndicatorCheckbox = ({ tooltipTitle, ...checkboxProps }: IndicatorC
     <Box
       sx={{
         alignItems: 'center',
-        display: 'flex'
-      }}>
+        display: 'flex',
+      }}
+    >
       <Checkbox {...checkboxProps} />
       {!!tooltipTitle && (
         // the checkbox's label sits a step down from the top of its row, so the icon follows it
@@ -41,8 +42,9 @@ export const IndicatorCheckbox = ({ tooltipTitle, ...checkboxProps }: IndicatorC
           sx={{
             alignItems: 'center',
             display: 'flex',
-            marginTop: theme.spacing(1)
-          }}>
+            marginTop: theme.spacing(1),
+          }}
+        >
           <IconTooltip title={tooltipTitle} />
         </Box>
       )}

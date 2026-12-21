@@ -24,14 +24,18 @@ export default function Accession2PlantSiteDetails(props: Accession2PlantSiteDet
 
   if (!isOpen) {
     return (
-      <Grid size={12} sx={{
-        marginTop: theme.spacing(2)
-      }}>
+      <Grid
+        size={12}
+        sx={{
+          marginTop: theme.spacing(2),
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
-            justifyContent: 'flex-start'
-          }}>
+            justifyContent: 'flex-start',
+          }}
+        >
           <AddLink
             id='addPlantSiteDescription'
             onClick={() => setIsOpen(true)}
@@ -49,8 +53,9 @@ export default function Accession2PlantSiteDetails(props: Accession2PlantSiteDet
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        marginTop: theme.spacing(2)
-      }}>
+        marginTop: theme.spacing(2),
+      }}
+    >
       <Grid size={12}>
         <CollectionSource
           id='collectionSource'
@@ -65,8 +70,9 @@ export default function Accession2PlantSiteDetails(props: Accession2PlantSiteDet
         sx={{
           display: 'flex',
           flexDirection: isMobile ? 'column' : 'row',
-          marginTop: theme.spacing(2)
-        }}>
+          marginTop: theme.spacing(2),
+        }}
+      >
         <Grid sx={{ marginRight: isMobile ? 0 : theme.spacing(2) }} size={isMobile ? 12 : 7}>
           <Textfield
             id='plantsCollectedFrom'
