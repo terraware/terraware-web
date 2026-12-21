@@ -121,7 +121,11 @@ const OnboardingHomeView = () => {
         }}
       >
         {isLoadingInitialData ? null : (
-          <Box paddingRight={'24px'} paddingLeft={isMobile ? '24px' : 0}>
+          <Box
+            sx={{
+              paddingRight: '24px',
+              paddingLeft: isMobile ? '24px' : 0
+            }}>
             <PageHeader
               title={
                 user?.firstName

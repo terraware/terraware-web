@@ -13,12 +13,30 @@ const ApplicationDeliverableRow = ({ title, modifiedDate, goToDeliverable }: App
   const theme = useTheme();
 
   return (
-    <Box display={'flex'} flexDirection={'row'} marginTop={theme.spacing(3)} alignItems={'center'}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'row',
+        marginTop: theme.spacing(3),
+        alignItems: 'center'
+      }}>
       <Button label={strings.REVIEW} onClick={goToDeliverable} size={'small'} priority={'secondary'} />
-      <Typography fontSize={'16px'} fontWeight={500} lineHeight={'24px'} marginLeft={theme.spacing(2)}>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          fontWeight: 500,
+          lineHeight: '24px',
+          marginLeft: theme.spacing(2)
+        }}>
         {title}
       </Typography>
-      <Typography fontSize={'14px'} fontWeight={400} lineHeight={'20px'} marginLeft={theme.spacing(2)}>
+      <Typography
+        sx={{
+          fontSize: '14px',
+          fontWeight: 400,
+          lineHeight: '20px',
+          marginLeft: theme.spacing(2)
+        }}>
         {modifiedDate ? `${strings.LAST_UPDATED}:  ${modifiedDate}` : ''}
       </Typography>
     </Box>

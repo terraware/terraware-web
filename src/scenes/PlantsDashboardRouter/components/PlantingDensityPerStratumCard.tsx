@@ -98,7 +98,9 @@ export default function PlantingDensityPerStratumCard({
   return (
     <Box>
       <Box id='legend-container-density' sx={{ marginTop: 3, marginBottom: 2 }} />
-      <Box marginBottom={theme.spacing(1.5)}>
+      <Box sx={{
+        marginBottom: theme.spacing(1.5)
+      }}>
         <BarChart
           showLegend={true}
           elementColor={theme.palette.TwClrBgBrand}

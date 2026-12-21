@@ -33,7 +33,9 @@ const FeaturedFilters = ({ featuredFilters, setFilters, allFilters }: FeaturedFi
         );
 
         return (
-          <Box marginLeft={theme.spacing(2)} key={index}>
+          <Box key={index} sx={{
+            marginLeft: theme.spacing(2)
+          }}>
             <FilterMultiSelectContainer
               disabled={featuredFilter.options.length === 0}
               filterKey={featuredFilter.field}

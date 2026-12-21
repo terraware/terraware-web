@@ -16,7 +16,11 @@ const SurvivalRateRecalculationMessage = ({ inProgress }: SurvivalRateRecalculat
   }
 
   return (
-    <Box marginBottom={theme.spacing(4)} width={'100%'}>
+    <Box
+      sx={{
+        marginBottom: theme.spacing(4),
+        width: '100%'
+      }}>
       <Message
         title={strings.SURVIVAL_RATE_RECALCULATION_TITLE}
         body={<Typography>{strings.SURVIVAL_RATE_RECALCULATION_MESSAGE}</Typography>}

@@ -20,27 +20,42 @@ const ModuleEntry = ({ module, projectId }: ModuleEntryProps) => {
 
   return (
     <Box
-      borderBottom={`1px solid ${theme.palette.TwClrBgTertiary}`}
-      paddingY={theme.spacing(3)}
-      sx={{ '&:last-child': { border: 'none' } }}
-    >
-      <Grid container display={'flex'} justifyContent={'space-between'} marginBottom={theme.spacing(1)}>
+      sx={{
+        borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`,
+        paddingY: theme.spacing(3),
+        '&:last-child': { border: 'none' }
+      }}>
+      <Grid
+        container
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          marginBottom: theme.spacing(1)
+        }}>
         <Grid size={isDesktop ? undefined : 12}>
           <Typography
             component={'span'}
-            fontSize={'20px'}
-            fontWeight={600}
-            lineHeight={'28px'}
-            marginRight={theme.spacing(3)}
-            whiteSpace={'nowrap'}
-          >
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+              lineHeight: '28px',
+              marginRight: theme.spacing(3),
+              whiteSpace: 'nowrap'
+            }}>
             {module.title}
           </Typography>
 
           {isMobile && <br />}
 
           {module?.startDate && module?.endDate && (
-            <Typography component={'span'} fontSize={'16px'} fontWeight={400} lineHeight={'24px'} whiteSpace={'nowrap'}>
+            <Typography
+              component={'span'}
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400,
+                lineHeight: '24px',
+                whiteSpace: 'nowrap'
+              }}>
               {getDateRangeString(module?.startDate, module?.endDate)}
             </Typography>
           )}
@@ -56,8 +71,15 @@ const ModuleEntry = ({ module, projectId }: ModuleEntryProps) => {
         </Grid>
       </Grid>
 
-      <Box marginBottom={theme.spacing(1)}>
-        <Typography fontSize={'24px'} fontWeight={600} lineHeight={'32px'}>
+      <Box sx={{
+        marginBottom: theme.spacing(1)
+      }}>
+        <Typography
+          sx={{
+            fontSize: '24px',
+            fontWeight: 600,
+            lineHeight: '32px'
+          }}>
           {module.name}
         </Typography>
       </Box>

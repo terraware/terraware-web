@@ -30,35 +30,39 @@ const ApplicationReview = ({ application }: ApplicationReviewProps) => {
         <ApplicationReviewModal application={application} open={isReviewModalOpen} onClose={closeReviewModal} />
       )}
       <Box
-        borderRadius={theme.spacing(1)}
-        display={'flex'}
-        flexDirection={'column'}
-        justifyContent={'left'}
-        width={'100%'}
         sx={{
-          backgroundColor: theme.palette.TwClrBgSecondary,
-        }}
-      >
+          borderRadius: theme.spacing(1),
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'left',
+          width: '100%',
+          backgroundColor: theme.palette.TwClrBgSecondary
+        }}>
         <Box
-          display={'flex'}
-          flexDirection={'row'}
-          justifyContent={'start'}
-          width={'100%'}
-          alignItems={'center'}
           sx={{
-            padding: theme.spacing(2),
-          }}
-        >
-          <Typography fontSize={'24px'} fontWeight={600} lineHeight={'32px'}>
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'start',
+            width: '100%',
+            alignItems: 'center',
+            padding: theme.spacing(2)
+          }}>
+          <Typography
+            sx={{
+              fontSize: '24px',
+              fontWeight: 600,
+              lineHeight: '32px'
+            }}>
             {strings.APPLICATION_STATUS}
           </Typography>
           <Typography
-            fontSize={'20px'}
-            lineHeight={'28px'}
-            fontWeight={600}
             color={color || 'black'}
-            marginLeft={theme.spacing(2)}
-          >
+            sx={{
+              fontSize: '20px',
+              lineHeight: '28px',
+              fontWeight: 600,
+              marginLeft: theme.spacing(2)
+            }}>
             {application.status}
           </Typography>
           <Button

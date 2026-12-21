@@ -94,7 +94,9 @@ export default function AddModuleModal(props: AddModuleModalProps): JSX.Element 
         <Button id='save' onClick={save} label={strings.SAVE} key='button-2' />,
       ]}
     >
-      <Grid container textAlign={'left'}>
+      <Grid container sx={{
+        textAlign: 'left'
+      }}>
         <Grid size={12}>
           <TextField
             id='title'

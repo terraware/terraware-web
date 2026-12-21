@@ -118,18 +118,34 @@ export default function PlantingSiteTrendsCard({ plantingSiteId }: PlantingSiteT
       radius='8px'
       style={{ display: 'flex', 'justify-content': 'space-between', flexDirection: isDesktop ? 'row' : 'column' }}
     >
-      <Box flexBasis='100%'>
+      <Box sx={{
+        flexBasis: '100%'
+      }}>
         <Box
-          display={'flex'}
-          flexDirection={isMobile ? 'column' : 'row'}
-          alignItems={isMobile ? 'flex-start' : 'center'}
-        >
-          <Box display={'flex'} alignItems={'center'}>
-            <Typography fontSize={'20px'} fontWeight={600} marginRight={1}>
+          sx={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            alignItems: isMobile ? 'flex-start' : 'center'
+          }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center'
+            }}>
+            <Typography
+              sx={{
+                fontSize: '20px',
+                fontWeight: 600,
+                marginRight: 1
+              }}>
               {strings.PLANTS_PER_HA}
             </Typography>
             <Tooltip title={strings.PLANTS_PER_HA_TOOLTIP}>
-              <Box display='flex' marginRight={1}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  marginRight: 1
+                }}>
                 <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
               </Box>
             </Tooltip>
@@ -142,7 +158,9 @@ export default function PlantingSiteTrendsCard({ plantingSiteId }: PlantingSiteT
           />
         </Box>
         <Box id='legend-container-th' sx={{ marginTop: 3 }} />
-        <Box marginTop={2}>
+        <Box sx={{
+          marginTop: 2
+        }}>
           <Chart
             chartId='plantsPerHaChart'
             chartData={plantsChartData}
@@ -166,18 +184,36 @@ export default function PlantingSiteTrendsCard({ plantingSiteId }: PlantingSiteT
           marginLeft: '24px',
         }}
       />
-      <Box flexBasis='100%' marginTop={isDesktop ? 0 : 4}>
+      <Box
+        sx={{
+          flexBasis: '100%',
+          marginTop: isDesktop ? 0 : 4
+        }}>
         <Box
-          display={'flex'}
-          flexDirection={isMobile ? 'column' : 'row'}
-          alignItems={isMobile ? 'flex-start' : 'center'}
-        >
-          <Box display={'flex'} alignItems={'center'}>
-            <Typography fontSize={'20px'} fontWeight={600} marginRight={1}>
+          sx={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            alignItems: isMobile ? 'flex-start' : 'center'
+          }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center'
+            }}>
+            <Typography
+              sx={{
+                fontSize: '20px',
+                fontWeight: 600,
+                marginRight: 1
+              }}>
               {strings.SURVIVAL_RATE}
             </Typography>
             <Tooltip title={strings.SURVIVAL_RATE_TREND_TOOLTIP}>
-              <Box display='flex' marginRight={1}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  marginRight: 1
+                }}>
                 <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
               </Box>
             </Tooltip>
@@ -191,7 +227,9 @@ export default function PlantingSiteTrendsCard({ plantingSiteId }: PlantingSiteT
           />
         </Box>
         <Box id='legend-container-mr' sx={{ marginTop: 3 }} />
-        <Box paddingTop={2}>
+        <Box sx={{
+          paddingTop: 2
+        }}>
           <Chart
             chartId='survivalChart'
             chartData={survivalChartData}

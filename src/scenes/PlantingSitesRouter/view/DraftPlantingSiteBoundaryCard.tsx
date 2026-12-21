@@ -61,22 +61,28 @@ export default function DraftPlantingSiteBoundaryCard({
     <Card flushMobile radius={theme.spacing(1)} title={strings.SITE_BOUNDARY}>
       {boundary ? (
         <Box
-          display='flex'
-          flexWrap='wrap'
-          alignItems='flex-start'
-          gap={theme.spacing(3.5)}
-          marginTop={theme.spacing(2)}
-        >
-          <Box flex='1 1 360px' maxWidth={isMobile ? '100%' : '520px'}>
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-start',
+            gap: theme.spacing(3.5),
+            marginTop: theme.spacing(2)
+          }}>
+          <Box
+            sx={{
+              flex: '1 1 360px',
+              maxWidth: isMobile ? '100%' : '520px'
+            }}>
             <DraftPlantingSiteBoundaryMap boundary={boundary} plantingSite={plantingSite} />
           </Box>
           <Box
-            display='grid'
-            flex='1 1 300px'
-            gridTemplateColumns='repeat(2, minmax(0, 1fr))'
-            columnGap={theme.spacing(4)}
-            rowGap={theme.spacing(3)}
-          >
+            sx={{
+              display: 'grid',
+              flex: '1 1 300px',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              columnGap: theme.spacing(4),
+              rowGap: theme.spacing(3)
+            }}>
             <DetailField label={strings.TOTAL_AREA} value={formatHectares(boundary)} />
             <DetailField label={strings.EXCLUSION_AREAS} value={exclusionSummary} />
             {siteType === 'Detailed' && (
@@ -98,23 +104,36 @@ export default function DraftPlantingSiteBoundaryCard({
         </Box>
       ) : (
         <Box
-          display='flex'
-          flexDirection='column'
-          alignItems='center'
-          justifyContent='center'
-          gap={theme.spacing(1.5)}
-          height='260px'
-          marginTop={theme.spacing(2)}
-          padding={theme.spacing(2)}
-          borderRadius='8px'
-          border={`1px dashed ${theme.palette.TwClrBrdrSecondary}`}
-          sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}
-        >
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: theme.spacing(1.5),
+            height: '260px',
+            marginTop: theme.spacing(2),
+            padding: theme.spacing(2),
+            borderRadius: '8px',
+            border: `1px dashed ${theme.palette.TwClrBrdrSecondary}`,
+            backgroundColor: theme.palette.TwClrBgSecondary
+          }}>
           <Icon name='iconMap' size='large' fillColor={theme.palette.TwClrIcnSecondary} />
-          <Typography fontSize='16px' fontWeight={600} lineHeight='24px' color={theme.palette.TwClrTxt}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+              lineHeight: '24px'
+            }}>
             {strings.NO_SITE_BOUNDARY_YET}
           </Typography>
-          <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxt} textAlign='center'>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+              lineHeight: '24px',
+              textAlign: 'center'
+            }}>
             {strings.NO_SITE_BOUNDARY_YET_DESCRIPTION}
           </Typography>
         </Box>

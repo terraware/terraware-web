@@ -180,7 +180,12 @@ const ObservationFilterPanel = ({ plantingSiteId }: ObservationFilterPanelProps)
         sx={isMobile ? mobileFieldStyles : observationTypeStyles}
       />
       <Box>
-        <Typography fontSize='14px' fontWeight={500} marginBottom={theme.spacing(0.5)}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 500,
+            marginBottom: theme.spacing(0.5)
+          }}>
           {strings.DATE_OBSERVED}
         </Typography>
         <Box sx={rangeStyles}>
@@ -205,7 +210,12 @@ const ObservationFilterPanel = ({ plantingSiteId }: ObservationFilterPanelProps)
       </Box>
       {plotType === 'adHoc' && (
         <Box>
-          <Typography fontSize='14px' fontWeight={500} marginBottom={theme.spacing(0.5)}>
+          <Typography
+            sx={{
+              fontSize: '14px',
+              fontWeight: 500,
+              marginBottom: theme.spacing(0.5)
+            }}>
             {strings.PLOT}
           </Typography>
           <Box sx={rangeStyles}>

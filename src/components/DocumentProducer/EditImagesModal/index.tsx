@@ -204,7 +204,13 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
             ]
       }
     >
-      <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          textAlign: 'left',
+          padding: 0
+        }}>
         <Grid sx={{ position: 'relative' }} size={12}>
           <>
             <OptionsMenu
@@ -242,15 +248,22 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
         </Grid>
         {(variable.isList || (!variable.isList && (!newImages || newImages?.length === 0))) &&
           imagesCopy.map((image, index) => (
-            <Box key={`image-${index}`} display='flex' padding={theme.spacing(2, 3)} width='100%'>
+            <Box
+              key={`image-${index}`}
+              sx={{
+                display: 'flex',
+                padding: theme.spacing(2, 3),
+                width: '100%'
+              }}>
               <Box
-                position='relative'
-                height={122}
-                width={122}
-                marginLeft={theme.spacing(3)}
-                marginTop={theme.spacing(1)}
-                border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-              >
+                sx={{
+                  position: 'relative',
+                  height: 122,
+                  width: 122,
+                  marginLeft: theme.spacing(3),
+                  marginTop: theme.spacing(1),
+                  border: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+                }}>
                 {!display && (
                   <Button
                     icon='iconTrashCan'
@@ -278,7 +291,11 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
                   }}
                 />
               </Box>
-              <Box paddingLeft={theme.spacing(3)} width='100%'>
+              <Box
+                sx={{
+                  paddingLeft: theme.spacing(3),
+                  width: '100%'
+                }}>
                 <Grid>
                   <Textfield
                     display={display}
@@ -291,7 +308,9 @@ const EditImagesModal = (props: EditImagesModalProps): JSX.Element => {
                     }
                   />
                 </Grid>
-                <Grid paddingTop={theme.spacing(2)}>
+                <Grid sx={{
+                  paddingTop: theme.spacing(2)
+                }}>
                   <Textfield
                     display={display}
                     type='text'

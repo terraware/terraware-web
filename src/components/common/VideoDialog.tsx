@@ -42,8 +42,16 @@ export default function VideoDialog(props: VideoDialogProps): JSX.Element {
 
   return (
     <DialogBox scrolled onClose={onClose} open={open} title={title} size={'large'} middleButtons={buttons()}>
-      <Box display='flex' flexDirection='column'>
-        <Typography margin={theme.spacing(0, 'auto', 2)} display='inline-block'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column'
+        }}>
+        <Typography
+          sx={{
+            margin: theme.spacing(0, 'auto', 2),
+            display: 'inline-block'
+          }}>
           {description}
         </Typography>
         <iframe

@@ -219,7 +219,11 @@ const EditTemporaryPlotsTab = ({
   }, [updateT0, goToViewSettings, record, updatePlantingSiteSetting]);
 
   if (Object.entries(strataWithObservations).length === 0) {
-    return <Box padding={theme.spacing(2)}>{strings.NO_TEMPORARY_PLOTS_WITHIN_STRATA}</Box>;
+    return (
+      <Box sx={{
+        padding: theme.spacing(2)
+      }}>{strings.NO_TEMPORARY_PLOTS_WITHIN_STRATA}</Box>
+    );
   }
 
   return (
@@ -228,14 +232,18 @@ const EditTemporaryPlotsTab = ({
         <SpeciesDensityWarningMessage onClose={cancelWarningHandler} onSave={saveWithDefaultDensity} type='temporary' />
       )}
       <Box
-        paddingTop={1.5}
         sx={{
+          paddingTop: 1.5,
+
           '& .MuiFormControlLabel-label': {
             fontWeight: 500,
-          },
-        }}
-      >
-        <Box display={'flex'} alignItems={'center'}>
+          }
+        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center'
+          }}>
           <Checkbox
             id={'temporaryPlotsCheck'}
             name={'temporaryPlotsCheck'}
@@ -243,9 +251,15 @@ const EditTemporaryPlotsTab = ({
             value={isTemporaryPlotsChecked}
             onChange={onChangeTemporaryPlotsCheck}
           />
-          <Box marginTop={1} paddingLeft={1}>
+          <Box
+            sx={{
+              marginTop: 1,
+              paddingLeft: 1
+            }}>
             <Tooltip title={strings.USE_TEMPORARY_PLOTS_IN_SURVIVAL_RATE_TOOLTIP}>
-              <Box display='flex'>
+              <Box sx={{
+                display: 'flex'
+              }}>
                 <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
               </Box>
             </Tooltip>

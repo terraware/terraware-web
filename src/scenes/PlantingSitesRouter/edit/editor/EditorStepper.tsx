@@ -53,18 +53,38 @@ const EditorStepper = ({
   const activeStepContent = collapsed
     ? status && (
         // zero width keeps the status from widening the collapsed drawer
-        <Box minWidth='100%' width={0}>
+        <Box
+          sx={{
+            minWidth: '100%',
+            width: 0
+          }}>
           {status}
         </Box>
       )
     : description;
 
   return (
-    <Box display='flex' flexDirection='column' height='100%'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%'
+      }}>
       {onStartOver && !collapsed && (
-        <Box display='flex' justifyContent='flex-end' paddingBottom={theme.spacing(1)}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            paddingBottom: theme.spacing(1)
+          }}>
           <Link disabled={busy} id='start-over' onClick={onStartOver}>
-            <Box component='span' display='inline-flex' alignItems='center' gap={theme.spacing(0.5)}>
+            <Box
+              component='span'
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: theme.spacing(0.5)
+              }}>
               <Icon name='iconSynced' size='small' style={{ fill: theme.palette.TwClrTxtBrand }} />
               {strings.RESET_BOUNDARY_SETUP}
             </Box>
@@ -72,7 +92,12 @@ const EditorStepper = ({
         </Box>
       )}
       {/* zero basis keeps the steps from growing the map past its own height, so they scroll instead */}
-      <Box flexBasis={0} flexGrow={1} overflow='auto'>
+      <Box
+        sx={{
+          flexBasis: 0,
+          flexGrow: 1,
+          overflow: 'auto'
+        }}>
         <Stepper
           activeStep={currentStepIndex}
           orientation='vertical'

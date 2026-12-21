@@ -113,7 +113,9 @@ const AccessionTimeInStatus = ({ timeInState }: { timeInState: AccessionTimeInSt
                 px: 2,
               }}
             >
-              <Box component='span' fontWeight={600}>
+              <Box component='span' sx={{
+                fontWeight: 600
+              }}>
                 {value}
               </Box>
               {inProgress && <Box component='span'>{strings.IN_PROGRESS}</Box>}

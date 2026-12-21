@@ -60,11 +60,29 @@ const MethodTile = ({ description, icon, id, label, onClick }: MethodTileProps):
       >
         <Icon name={icon} style={{ fill: theme.palette.TwClrIcnBrand, height: '20px', width: '20px' }} />
       </Box>
-      <Box display='flex' flexDirection='column' gap={theme.spacing(0.5)} minWidth={0}>
-        <Typography fontSize='14px' fontWeight={600} lineHeight='20px' color={theme.palette.TwClrTxt}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: theme.spacing(0.5),
+          minWidth: 0
+        }}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600,
+            lineHeight: '20px'
+          }}>
           {label}
         </Typography>
-        <Typography fontSize='12px' fontWeight={400} lineHeight='16px' color={theme.palette.TwClrTxtSecondary}>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '12px',
+            fontWeight: 400,
+            lineHeight: '16px'
+          }}>
           {description}
         </Typography>
       </Box>
@@ -116,15 +134,23 @@ export default function BoundaryMethodChooser({ onSelect }: BoundaryMethodChoose
         }}
       >
         <Typography
-          fontSize='16px'
-          fontWeight={600}
-          lineHeight='24px'
           color={theme.palette.TwClrTxt}
-          textAlign='center'
-        >
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600,
+            lineHeight: '24px',
+            textAlign: 'center'
+          }}>
           {strings.BOUNDARY_METHOD_TITLE}
         </Typography>
-        <Box display='flex' flexWrap='wrap' gap={theme.spacing(2)} justifyContent='center' width='100%'>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: theme.spacing(2),
+            justifyContent: 'center',
+            width: '100%'
+          }}>
           <MethodTile
             description={strings.BOUNDARY_METHOD_UPLOAD_DESCRIPTION}
             icon='uploadCloud'
@@ -141,12 +167,13 @@ export default function BoundaryMethodChooser({ onSelect }: BoundaryMethodChoose
           />
         </Box>
         <Typography
-          fontSize='12px'
-          fontWeight={400}
-          lineHeight='16px'
           color={theme.palette.TwClrTxtSecondary}
-          textAlign='center'
-        >
+          sx={{
+            fontSize: '12px',
+            fontWeight: 400,
+            lineHeight: '16px',
+            textAlign: 'center'
+          }}>
           {strings.BOUNDARY_METHOD_SWITCH_NOTE}
         </Typography>
       </Box>

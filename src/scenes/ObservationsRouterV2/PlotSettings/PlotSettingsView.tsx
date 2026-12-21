@@ -210,7 +210,12 @@ const PlotSettingsView = () => {
       rightComponent={
         canEdit &&
         settings && (
-          <Box display='flex' gap={1} justifyContent='flex-end'>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1,
+              justifyContent: 'flex-end'
+            }}>
             <Button label={strings.CANCEL} onClick={discard} priority='secondary' disabled={!hasChanges} />
             <Button label={strings.SAVE} onClick={openReview} disabled={!hasChanges} />
           </Box>
@@ -219,8 +224,18 @@ const PlotSettingsView = () => {
     >
       <Card flushMobile radius='8px'>
         {settings ? (
-          <Box display='flex' flexDirection='column' gap={2}>
-            <Box display='flex' alignItems='center' gap={1}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2
+            }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1
+              }}>
               <Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnInfo} />
               <Typography>{strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS}</Typography>
             </Box>
@@ -232,13 +247,14 @@ const PlotSettingsView = () => {
               sx={{ gap: 2 }}
             >
               <Box
-                border={1}
-                borderColor='TwClrBrdrTertiary'
-                borderRadius={2}
-                padding={2}
-                position='relative'
-                bgcolor={canEdit && !perStratum ? 'TwClrBgSecondary' : undefined}
-              >
+                sx={{
+                  border: 1,
+                  borderColor: 'TwClrBrdrTertiary',
+                  borderRadius: 2,
+                  padding: 2,
+                  position: 'relative',
+                  bgcolor: canEdit && !perStratum ? 'TwClrBgSecondary' : undefined
+                }}>
                 {canEdit ? (
                   <FormControlLabel
                     value='site'
@@ -250,7 +266,9 @@ const PlotSettingsView = () => {
                     label={<span id={`${scopeId}-site-title`}>{strings.SITE_WIDE_DEFAULT}</span>}
                   />
                 ) : (
-                  <Typography component='h2' fontWeight={600}>
+                  <Typography component='h2' sx={{
+                    fontWeight: 600
+                  }}>
                     {strings.SITE_WIDE_DEFAULT}
                   </Typography>
                 )}
@@ -270,7 +288,13 @@ const PlotSettingsView = () => {
                     )}
                   </Typography>
                 )}
-                <Box display='flex' flexWrap='wrap' alignItems='center' gap={2}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: 2
+                  }}>
                   {canEdit && (
                     <Typography component='label' htmlFor={`${scopeId}-site`} sx={scopeCardLabelSx}>
                       {site.name}
@@ -278,7 +302,12 @@ const PlotSettingsView = () => {
                   )}
                   <PlotPrecisionChip level={(!perStratum && level) || settings.defaultPlotPrecisionLevel} />
                   {canEdit && !perStratum && (
-                    <Box marginInlineStart='auto' position='relative' zIndex={1}>
+                    <Box
+                      sx={{
+                        marginInlineStart: 'auto',
+                        position: 'relative',
+                        zIndex: 1
+                      }}>
                       <Button
                         icon='iconEdit'
                         label={strings.EDIT_PRECISION}
@@ -289,7 +318,9 @@ const PlotSettingsView = () => {
                   )}
                 </Box>
                 {canEdit && (
-                  <Typography marginTop={1} color={perStratum ? 'TwClrTxtSecondary' : undefined}>
+                  <Typography color={perStratum ? 'TwClrTxtSecondary' : undefined} sx={{
+                    marginTop: 1
+                  }}>
                     {siteWideCalculation && <>{siteWideCalculation} </>}
                     {strings.SELECTING_EDIT_PRECISION_LETS_YOU_CHOOSE_A_DIFFERENT_LEVEL}
                   </Typography>
@@ -297,13 +328,14 @@ const PlotSettingsView = () => {
               </Box>
               {canEdit && (
                 <Box
-                  border={1}
-                  borderColor='TwClrBrdrTertiary'
-                  borderRadius={2}
-                  padding={2}
-                  position='relative'
-                  bgcolor={perStratum ? 'TwClrBgSecondary' : undefined}
-                >
+                  sx={{
+                    border: 1,
+                    borderColor: 'TwClrBrdrTertiary',
+                    borderRadius: 2,
+                    padding: 2,
+                    position: 'relative',
+                    bgcolor: perStratum ? 'TwClrBgSecondary' : undefined
+                  }}>
                   <FormControlLabel
                     value='stratum'
                     control={
@@ -321,21 +353,30 @@ const PlotSettingsView = () => {
                   />
                   <Typography
                     component='label'
-                    display='block'
                     htmlFor={`${scopeId}-stratum`}
                     id={`${scopeId}-stratum-description`}
-                    sx={scopeCardLabelSx}
-                  >
+                    sx={[{
+                      display: 'block'
+                    }, ...(Array.isArray(scopeCardLabelSx) ? scopeCardLabelSx : [scopeCardLabelSx])]}>
                     {strings.SET_PRECISION_INDIVIDUALLY}
                   </Typography>
-                  <Box marginTop={1} color={perStratum ? undefined : 'TwClrTxtSecondary'}>
+                  <Box
+                    sx={{
+                      marginTop: 1,
+                      color: perStratum ? undefined : 'TwClrTxtSecondary'
+                    }}>
                     <Typography>
                       {strings.formatString(
                         strings.EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS,
                         <strong key='edit'>{strings.EDIT_PRECISION}</strong>
                       )}
                     </Typography>
-                    <Box component='ul' margin={0} sx={{ paddingInlineStart: 2.5 }}>
+                    <Box
+                      component='ul'
+                      sx={{
+                        margin: 0,
+                        paddingInlineStart: 2.5
+                      }}>
                       <Typography component='li'>{strings.CHOOSE_A_PRECISION_LEVEL_VERY_LOW_TO_VERY_HIGH}</Typography>
                       <Typography component='li'>{strings.ENTER_CUSTOM_VALUES_FOR_CONFIDENCE_LEVEL}</Typography>
                       <Typography component='li'>{strings.SET_THE_NUMBER_OF_PERMANENT_AND_TEMPORARY_PLOTS}</Typography>

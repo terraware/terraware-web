@@ -222,7 +222,12 @@ export default function UploadBoundaryModal({ onClose, onSuccess }: UploadBounda
       ]}
     >
       {isLoading && <BusySpinner withSkrim={true} />}
-      <Box display='flex' flexDirection='column' textAlign='left'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          textAlign: 'left'
+        }}>
         <FileChooser
           acceptFileType={BOUNDARY_FILE_EXTENSIONS}
           chooseFileText={strings.CHOOSE_FILE}
@@ -234,17 +239,20 @@ export default function UploadBoundaryModal({ onClose, onSuccess }: UploadBounda
           uploadText={strings.UPLOAD_SITE_BOUNDARY}
         />
         {errorMessage && (
-          <Box marginTop={theme.spacing(1.75)}>
+          <Box sx={{
+            marginTop: theme.spacing(1.75)
+          }}>
             <Message body={errorMessage} priority='critical' type='page' />
           </Box>
         )}
         <Typography
-          fontSize='12px'
-          fontWeight={400}
-          lineHeight='18px'
           color={theme.palette.TwClrTxtSecondary}
-          margin={theme.spacing(2, 0, 1)}
-        >
+          sx={{
+            fontSize: '12px',
+            fontWeight: 400,
+            lineHeight: '18px',
+            margin: theme.spacing(2, 0, 1)
+          }}>
           {strings.UPLOAD_SITE_BOUNDARY_ACCEPTED_FORMATS}
         </Typography>
         <Link

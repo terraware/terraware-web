@@ -107,12 +107,13 @@ export default function ActivityLogView(): JSX.Element {
     () =>
       isAllowedCreateActivities && !activityId ? (
         <Box
-          alignItems='center'
-          display='flex'
-          flexDirection='row'
-          flexWrap={isMobile ? 'wrap' : 'nowrap'}
-          justifyContent={isDesktop ? 'flex-end' : 'flex-start'}
-        >
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            flexDirection: 'row',
+            flexWrap: isMobile ? 'wrap' : 'nowrap',
+            justifyContent: isDesktop ? 'flex-end' : 'flex-start'
+          }}>
           <Button
             disabled={!projectId}
             icon='plus'
@@ -168,7 +169,11 @@ export default function ActivityLogView(): JSX.Element {
             selectedActivity.payload.publishedTime &&
             selectedActivity.payload.modifiedTime > selectedActivity.payload.publishedTime) ||
             (selectedActivity.payload.modifiedTime && !selectedActivity.payload.publishedTime)) && (
-            <Box marginBottom={theme.spacing(3)} width={'100%'}>
+            <Box
+              sx={{
+                marginBottom: theme.spacing(3),
+                width: '100%'
+              }}>
               <Message
                 type='page'
                 priority={'info'}

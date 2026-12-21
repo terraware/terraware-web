@@ -14,7 +14,9 @@ const ProjectProfileFooter = ({ project, projectMeta }: ProjectProfileFooterProp
   const theme = useTheme();
 
   return (
-    <Grid container paddingTop={theme.spacing(1)}>
+    <Grid container sx={{
+      paddingTop: theme.spacing(1)
+    }}>
       <ProjectFieldInlineMeta
         date={project?.createdTime}
         dateLabel={strings.CREATED_ON}

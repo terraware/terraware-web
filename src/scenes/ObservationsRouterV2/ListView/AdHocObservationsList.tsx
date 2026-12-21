@@ -180,7 +180,12 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
       const url = APP_PATHS.OBSERVATION_DETAILS_V2.replace(':observationId', row.observationId.toString());
       return (
         <Box>
-          <Box alignItems='center' display='flex' gap={1}>
+          <Box
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              gap: 1
+            }}>
             <Link fontSize='16px' to={url}>
               {row.monitoringPlotNumber}
             </Link>
@@ -192,7 +197,9 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
             )}
           </Box>
           {showSiteName && (
-            <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+              fontSize: '14px'
+            }}>
               {row.plantingSiteName}
             </Typography>
           )}
@@ -362,7 +369,11 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
         positionGlobalFilter={'right' as const}
         renderEmptyRowsFallback={() =>
           emptyMessage ? (
-            <Typography padding={theme.spacing(4)} textAlign='center'>
+            <Typography
+              sx={{
+                padding: theme.spacing(4),
+                textAlign: 'center'
+              }}>
               {emptyMessage}
             </Typography>
           ) : null

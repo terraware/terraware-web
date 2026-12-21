@@ -17,7 +17,9 @@ const AttachmentLimitReachedMessage = ({ maxFiles }: AttachmentLimitReachedMessa
   return (
     <>
       {activeLocale && (
-        <Box marginBottom={theme.spacing(4)}>
+        <Box sx={{
+          marginBottom: theme.spacing(4)
+        }}>
           <Message
             body={strings.formatString(strings.ATTACHMENT_LIMIT_REACHED_MESSAGE, maxFiles) as string}
             priority='warning'

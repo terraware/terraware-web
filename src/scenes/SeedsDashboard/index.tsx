@@ -70,7 +70,9 @@ export default function SeedSummary(): JSX.Element {
         {selectedOrganization && seedBankSummary ? (
           <Grid container spacing={3}>
             {isEmptyState === true && (
-              <Grid paddingBottom={theme.spacing(1)} size={12}>
+              <Grid size={12} sx={{
+                paddingBottom: theme.spacing(1)
+              }}>
                 <Box
                   sx={{
                     background: theme.palette.TwClrBgInfoTertiary,
@@ -167,18 +169,26 @@ export default function SeedSummary(): JSX.Element {
                       padding: theme.spacing(3),
                     }}
                   >
-                    <Box display='flex' alignContent='center' alignItems='center'>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignContent: 'center',
+                        alignItems: 'center'
+                      }}>
                       <Icon fillColor={theme.palette.TwClrIcnSecondary} name='futures' size='medium' />
                       <Typography
-                        fontSize='20px'
-                        fontWeight={600}
                         color={theme.palette.TwClrTxt}
-                        paddingLeft={theme.spacing(1)}
-                      >
+                        sx={{
+                          fontSize: '20px',
+                          fontWeight: 600,
+                          paddingLeft: theme.spacing(1)
+                        }}>
                         {strings.ACCESSION_BY_STATUS}
                       </Typography>
                     </Box>
-                    <Grid container spacing={3} marginBottom={theme.spacing(3.5)}>
+                    <Grid container spacing={3} sx={{
+                      marginBottom: theme.spacing(3.5)
+                    }}>
                       {cardStates.map((state) => (
                         <Grid key={state} size={cardGridSize()}>
                           <AccessionByStatus

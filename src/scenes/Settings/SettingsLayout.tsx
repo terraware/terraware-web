@@ -54,11 +54,18 @@ const SettingsLayout = ({ activeSection, children }: SettingsLayoutProps): JSX.E
   // (empty) panels are hidden since the section content is provided via children.
   return (
     <Box>
-      <Box paddingRight={theme.spacing(4)}>
+      <Box sx={{
+        paddingRight: theme.spacing(4)
+      }}>
         <DetectAppVersion />
       </Box>
       <Box sx={{ '& .MuiTabPanel-root': { display: 'none' } }}>
-        <Typography fontSize='24px' fontWeight={600} margin={theme.spacing(0, 4, 2)}>
+        <Typography
+          sx={{
+            fontSize: '24px',
+            fontWeight: 600,
+            margin: theme.spacing(0, 4, 2)
+          }}>
           {selectedOrganization
             ? strings.formatString(strings.SETTINGS_FOR, selectedOrganization.name)
             : strings.SETTINGS}

@@ -37,36 +37,70 @@ export default function PlantingDensityCard({
     >
       {hasObservations && (
         <>
-          <Box flexBasis='100%' marginTop={isDesktop ? 0 : 4}>
-            <Box display={'flex'} alignItems={'center'}>
-              <Typography fontSize={'20px'} fontWeight={600} marginRight={1}>
+          <Box
+            sx={{
+              flexBasis: '100%',
+              marginTop: isDesktop ? 0 : 4
+            }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center'
+              }}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                  marginRight: 1
+                }}>
                 {strings.SITE_PLANT_DENSITY}
               </Typography>
               <Tooltip title={strings.PLANT_DENSITY_DASHBOARD_TOOLTIP}>
-                <Box display='flex'>
+                <Box sx={{
+                  display: 'flex'
+                }}>
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                 </Box>
               </Tooltip>
             </Box>
-            <Box paddingTop={2}>
+            <Box sx={{
+              paddingTop: 2
+            }}>
               <PlantingSiteDensityCard plantingSiteId={plantingSiteId} />
             </Box>
           </Box>
           <div style={separatorStyles} />
         </>
       )}
-      <Box flexBasis='100%' marginTop={isDesktop ? 0 : 4}>
-        <Box display={'flex'} alignItems={'center'}>
-          <Typography fontSize={'20px'} fontWeight={600} marginRight={1}>
+      <Box
+        sx={{
+          flexBasis: '100%',
+          marginTop: isDesktop ? 0 : 4
+        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center'
+          }}>
+          <Typography
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+              marginRight: 1
+            }}>
             {strings.PLANT_DENSITY_PER_STRATUM}
           </Typography>
           <Tooltip title={strings.PLANT_DENSITY_DASHBOARD_TOOLTIP}>
-            <Box display='flex'>
+            <Box sx={{
+              display: 'flex'
+            }}>
               <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
             </Box>
           </Tooltip>
         </Box>
-        <Box paddingTop={1}>
+        <Box sx={{
+          paddingTop: 1
+        }}>
           <PlantingDensityPerStratumCard plantingSiteId={plantingSiteId} />
         </Box>
       </Box>

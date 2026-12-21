@@ -320,19 +320,19 @@ const VariableDetailsInput = ({
             .map((iValue, index) => (
               <Box
                 key={index}
-                display='flex'
-                alignItems='center'
                 sx={{
+                  display: 'flex',
+                  alignItems: 'center',
                   position: 'relative',
                   marginBottom: theme.spacing(2),
                   paddingBottom: theme.spacing(2),
+
                   ...(variable.isList
                     ? {
                         borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
                       }
-                    : {}),
-                }}
-              >
+                    : {})
+                }}>
                 <Textfield
                   display={display}
                   errorText={validate ? valueError() : ''}
@@ -470,7 +470,9 @@ const VariableDetailsInput = ({
             >
               {strings.SECTIONS_USED}
             </Typography>
-            <Box marginBottom={theme.spacing(1.5)}>
+            <Box sx={{
+              marginBottom: theme.spacing(1.5)
+            }}>
               {sectionsUsed?.map((sectionNumber, index) => {
                 const occurrence = sectionOccurrences.get(sectionNumber) ?? 0;
                 sectionOccurrences.set(sectionNumber, occurrence + 1);

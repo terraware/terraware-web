@@ -134,9 +134,20 @@ export default function PlantsAndSpeciesCard({
     <Grid container spacing={3}>
       <Grid size={isDesktop ? 4 : 12}>
         <Card radius='8px'>
-          <Box flexBasis='100%'>
-            <Box display={'flex'} alignItems={'center'}>
-              <Typography fontSize='24px' fontWeight={600} paddingRight={1}>
+          <Box sx={{
+            flexBasis: '100%'
+          }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center'
+              }}>
+              <Typography
+                sx={{
+                  fontSize: '24px',
+                  fontWeight: 600,
+                  paddingRight: 1
+                }}>
                 {strings.formatString(strings.X_HA, <FormattedNumber decimals={1} value={totalPlantedArea} />)}
               </Typography>
               <Tooltip
@@ -146,34 +157,62 @@ export default function PlantsAndSpeciesCard({
                     : strings.PLANTING_COMPLETE_ROLLED_UP_DASHBOARD_TOOLTIP
                 }
               >
-                <Box display='flex'>
+                <Box sx={{
+                  display: 'flex'
+                }}>
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                 </Box>
               </Tooltip>
             </Box>
-            <Box display='flex' justifyContent={'space-between'} maxWidth={'440px'}>
-              <Typography fontSize={'16px'} fontWeight={600} marginRight={1}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                maxWidth: '440px'
+              }}>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  marginRight: 1
+                }}>
                 {strings.TOTAL_PLANTED_COMPLETE}
               </Typography>
               <Typography
-                fontSize='14px'
-                fontWeight={400}
-                marginTop={1}
-                textAlign='right'
                 color={theme.palette.TwClrTxtSecondary}
-              >
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 400,
+                  marginTop: 1,
+                  textAlign: 'right'
+                }}>
                 {strings.formatString(
                   strings.TARGET_HECTARES_PLANTED,
                   <FormattedNumber decimals={1} value={totalArea || 0} />
                 )}
               </Typography>
             </Box>
-            <Box marginTop={1}>
-              <Box display='flex' alignItems={'center'}>
-                <Typography fontSize='14px' fontWeight={500} maxWidth={'190px'}>
+            <Box sx={{
+              marginTop: 1
+            }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center'
+                }}>
+                <Typography
+                  sx={{
+                    fontSize: '14px',
+                    fontWeight: 500,
+                    maxWidth: '190px'
+                  }}>
                   {strings.PLANTING_COMPLETE_CHART}: {percentagePlanted}%
                 </Typography>
-                <Box width={'280px'} marginLeft={1}>
+                <Box
+                  sx={{
+                    width: '280px',
+                    marginLeft: 1
+                  }}>
                   <ProgressChart value={totalPlantedArea || 0} target={totalArea} />
                 </Box>
               </Box>
@@ -183,9 +222,20 @@ export default function PlantsAndSpeciesCard({
       </Grid>
       <Grid size={isDesktop ? 4 : 12}>
         <Card radius='8px' style={{ height: '100%' }}>
-          <Box flexBasis='100%'>
-            <Box display={'flex'} alignItems={'center'}>
-              <Typography fontSize={'24px'} fontWeight={600} paddingRight={1}>
+          <Box sx={{
+            flexBasis: '100%'
+          }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center'
+              }}>
+              <Typography
+                sx={{
+                  fontSize: '24px',
+                  fontWeight: 600,
+                  paddingRight: 1
+                }}>
                 {typeof projectId === 'number' && plantingSiteId === undefined ? (
                   <FormattedNumber
                     value={projectReportedPlants.reduce((sum, sitePlants) => sum + sitePlants.totalPlants, 0)}
@@ -206,12 +256,19 @@ export default function PlantsAndSpeciesCard({
                   plantingSiteId ? strings.TOTAL_PLANTS_PLANTED_TOOLTIP : strings.TOTAL_PLANTS_PLANTED_ROLLED_UP_TOOLTIP
                 }
               >
-                <Box display='flex'>
+                <Box sx={{
+                  display: 'flex'
+                }}>
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                 </Box>
               </Tooltip>
             </Box>
-            <Typography fontSize={'16px'} fontWeight={600} marginRight={1}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight: 600,
+                marginRight: 1
+              }}>
               {strings.TOTAL_PLANTED}
             </Typography>
           </Box>
@@ -220,8 +277,17 @@ export default function PlantsAndSpeciesCard({
       <Grid size={isDesktop ? 4 : 12}>
         <Card radius='8px' style={{ height: '100%' }}>
           <Box>
-            <Box display={'flex'} alignItems={'center'}>
-              <Typography fontSize={'24px'} fontWeight={600} paddingRight={1}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center'
+              }}>
+              <Typography
+                sx={{
+                  fontSize: '24px',
+                  fontWeight: 600,
+                  paddingRight: 1
+                }}>
                 {typeof projectId === 'number' && plantingSiteId === undefined ? (
                   <FormattedNumber value={projectTotalSpecies} />
                 ) : (
@@ -242,13 +308,20 @@ export default function PlantsAndSpeciesCard({
                     : strings.TOTAL_SPECIES_PLANTED_ROLLED_UP_TOOLTIP
                 }
               >
-                <Box display='flex'>
+                <Box sx={{
+                  display: 'flex'
+                }}>
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                 </Box>
               </Tooltip>
             </Box>
 
-            <Typography fontSize={'16px'} fontWeight={600} marginRight={1}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight: 600,
+                marginRight: 1
+              }}>
               {strings.TOTAL_PLANTED}
             </Typography>
           </Box>
@@ -257,7 +330,9 @@ export default function PlantsAndSpeciesCard({
 
       <Grid size={12}>
         <Card radius='8px' style={{ display: 'flex', flexDirection: isDesktop ? 'row' : 'column' }}>
-          <Box flexBasis='100%'>
+          <Box sx={{
+            flexBasis: '100%'
+          }}>
             <PlantsReportedPerSpeciesCard
               newVersion
               plantingSiteId={plantingSiteId}
@@ -275,7 +350,9 @@ export default function PlantsAndSpeciesCard({
               marginLeft: '16px',
             }}
           />
-          <Box flexBasis='100%'>
+          <Box sx={{
+            flexBasis: '100%'
+          }}>
             <NumberOfSpeciesPlantedCard
               plantingSiteId={plantingSiteId}
               projectId={projectId}

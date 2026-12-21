@@ -20,7 +20,13 @@ export default function SubmitReportDialog({ onClose, onSubmit }: SubmitDialogPr
       confirmButtonId='confirmSubmit'
       confirmButtonText={strings.SUBMIT}
       message={
-        <Typography fontSize='16px' fontWeight={400} lineHeight='24px' marginBottom={theme.spacing(2)}>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+            lineHeight: '24px',
+            marginBottom: theme.spacing(2)
+          }}>
           {strings.SUBMIT_ACCELERATOR_REPORT_MESSAGE}
         </Typography>
       }

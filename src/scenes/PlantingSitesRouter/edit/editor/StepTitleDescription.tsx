@@ -69,13 +69,14 @@ export default function StepTitleDescription(props: StepTitleDescriptionProps): 
 
   return (
     <Box
-      display='flex'
-      flexDirection='column'
-      gap={theme.spacing(1)}
-      marginBottom={theme.spacing(2)}
-      minHeight={minHeight}
-      paddingTop={theme.spacing(1)}
-    >
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(1),
+        marginBottom: theme.spacing(2),
+        minHeight: minHeight,
+        paddingTop: theme.spacing(1)
+      }}>
       {tutorialDescription && tutorialDocLinkKey && titleWithPrefix && (
         <VideoDialog
           description={tutorialDescription}
@@ -86,22 +87,29 @@ export default function StepTitleDescription(props: StepTitleDescriptionProps): 
         />
       )}
       {title && (
-        <Typography fontSize='20px' fontWeight={600} lineHeight='28px' color={theme.palette.TwClrTxt}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            lineHeight: '28px'
+          }}>
           {title}
         </Typography>
       )}
       {description.map((line: Description, index: number) => (
         <Typography
-          display='inline'
-          alignItems='center'
           key={index}
-          fontSize={fontSize}
-          fontWeight={line.isBold ? 600 : 400}
-          lineHeight={largeText ? '24px' : '20px'}
           color={line.isWarning ? theme.palette.TwClrIcnWarning : theme.palette.TwClrTxt}
-          marginTop={line.startsSection ? theme.spacing(1.5) : 0}
-          whiteSpace={'line-wrap'}
-        >
+          sx={{
+            display: 'inline',
+            alignItems: 'center',
+            fontSize: fontSize,
+            fontWeight: line.isBold ? 600 : 400,
+            lineHeight: largeText ? '24px' : '20px',
+            marginTop: line.startsSection ? theme.spacing(1.5) : 0,
+            whiteSpace: 'line-wrap'
+          }}>
           {line.hasTutorial ? (
             <TextWithLink
               fontSize={fontSize}

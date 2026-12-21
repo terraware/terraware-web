@@ -44,7 +44,11 @@ const ActivitiesEmptyState = ({ projectId }: ActivitiesEmptyStateProps): JSX.Ele
     >
       <img src='/assets/no-activities.png' alt={strings.THIS_PROJECT_HAS_NO_ACTIVITIES} />
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingY: '24px' }}>
-        <Typography fontSize={'20px'} paddingBottom={'8px'}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            paddingBottom: '8px'
+          }}>
           {strings.THIS_PROJECT_HAS_NO_ACTIVITIES}
         </Typography>
         {canCreateActivities && (

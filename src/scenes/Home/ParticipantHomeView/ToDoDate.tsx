@@ -31,12 +31,13 @@ const ToDoDate = ({ toDo }: ToDoDateProps) => {
   return (
     <Typography
       color={getDateColor(toDo.getBadge(), theme)}
-      fontSize={'16px'}
-      fontWeight={600}
-      lineHeight={'24px'}
       component={'span'}
-      whiteSpace={'nowrap'}
-    >
+      sx={{
+        fontSize: '16px',
+        fontWeight: 600,
+        lineHeight: '24px',
+        whiteSpace: 'nowrap'
+      }}>
       {dateString}
     </Typography>
   );

@@ -203,19 +203,34 @@ const CurrentViewSelect = ({
   );
 
   const renderLabel = (label: string, value: string, isMyView = false, description?: string) => (
-    <Box display='flex' alignItems='center' width='100%'>
-      <Box flexGrow={1} minWidth={0}>
-        <Box overflow='hidden' textOverflow='ellipsis' whiteSpace='nowrap'>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        width: '100%'
+      }}>
+      <Box
+        sx={{
+          flexGrow: 1,
+          minWidth: 0
+        }}>
+        <Box
+          sx={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap'
+          }}>
           {label}
         </Box>
         {description && (
           <Box
-            color={theme.palette.TwClrTxtSecondary}
-            fontSize='12px'
-            overflow='hidden'
-            textOverflow='ellipsis'
-            whiteSpace='nowrap'
-          >
+            sx={{
+              color: theme.palette.TwClrTxtSecondary,
+              fontSize: '12px',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
+            }}>
             {description}
           </Box>
         )}
@@ -266,14 +281,15 @@ const CurrentViewSelect = ({
 
   const renderEditingLabel = (value: string) => (
     <Box
-      alignItems='center'
-      display='flex'
       onClick={stopPropagation}
       onKeyDown={handleEditingKeyDown}
       onKeyUp={stopPropagation}
-      padding={theme.spacing(0.5, 2)}
-      width='100%'
-    >
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        padding: theme.spacing(0.5, 2),
+        width: '100%'
+      }}>
       <TextField
         autoFocus
         error={!!renameError}
@@ -313,11 +329,26 @@ const CurrentViewSelect = ({
         defaultViewLabel ??
         '';
       return modified ? (
-        <Box display='flex' minWidth={0}>
-          <Box component='span' overflow='hidden' textOverflow='ellipsis' whiteSpace='nowrap'>
+        <Box
+          sx={{
+            display: 'flex',
+            minWidth: 0
+          }}>
+          <Box
+            component='span'
+            sx={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
+            }}>
             {label}
           </Box>
-          <Box component='i' flexShrink={0} marginLeft={theme.spacing(0.5)}>
+          <Box
+            component='i'
+            sx={{
+              flexShrink: 0,
+              marginLeft: theme.spacing(0.5)
+            }}>
             ({strings.MODIFIED})
           </Box>
         </Box>

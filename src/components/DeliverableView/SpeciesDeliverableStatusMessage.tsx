@@ -23,7 +23,9 @@ const SpeciesDeliverableStatusMessage = ({ deliverable, species }: Props): JSX.E
   return !activeLocale ? null : (
     <>
       {deliverable?.status === 'Approved' && (
-        <Box marginBottom={theme.spacing(4)}>
+        <Box sx={{
+          marginBottom: theme.spacing(4)
+        }}>
           <Message
             body={strings.THIS_DELIVERABLE_HAS_BEEN_APPROVED_SPECIES}
             priority='success'
@@ -34,7 +36,9 @@ const SpeciesDeliverableStatusMessage = ({ deliverable, species }: Props): JSX.E
       )}
 
       {deliverable?.status === 'Rejected' && (
-        <Box marginBottom={theme.spacing(4)}>
+        <Box sx={{
+          marginBottom: theme.spacing(4)
+        }}>
           <Message
             body={deliverable?.feedback || ''}
             priority='critical'
@@ -49,7 +53,9 @@ const SpeciesDeliverableStatusMessage = ({ deliverable, species }: Props): JSX.E
       )}
 
       {!!rejectedSpecies?.length && (
-        <Box marginBottom={theme.spacing(4)}>
+        <Box sx={{
+          marginBottom: theme.spacing(4)
+        }}>
           <Message
             body={
               <ul>

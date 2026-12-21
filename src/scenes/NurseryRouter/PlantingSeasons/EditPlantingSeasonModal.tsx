@@ -114,9 +114,17 @@ const EditPlantingSeasonModal = ({
         />,
       ]}
     >
-      <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          textAlign: 'left',
+          padding: 0
+        }}>
         <Grid size={12}>
-          <Typography fontWeight={600}>{plantingSite.name}</Typography>
+          <Typography sx={{
+            fontWeight: 600
+          }}>{plantingSite.name}</Typography>
         </Grid>
         <Grid size={12}>
           <TextField

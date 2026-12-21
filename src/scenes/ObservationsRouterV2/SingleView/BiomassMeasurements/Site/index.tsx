@@ -80,9 +80,15 @@ const BiomassSiteDetails = (): JSX.Element => {
       : undefined;
     const observationDate = getShortDate(completedDate ?? results.startDate, activeLocale);
     return (
-      <Typography fontSize='20px' lineHeight='28px' fontWeight={600} color={theme.palette.TwClrTxt}>
-        {observationDate} ({plantingSite?.name ?? ''})
-      </Typography>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '20px',
+          lineHeight: '28px',
+          fontWeight: 600
+        }}>
+        {observationDate}({plantingSite?.name ?? ''})
+              </Typography>
     );
   }, [activeLocale, defaultTimezone, plantingSite?.name, plantingSite?.timeZone, results, theme]);
 
@@ -111,24 +117,37 @@ const BiomassSiteDetails = (): JSX.Element => {
       )}
       <Card radius='24px' style={{ width: '100%' }}>
         <ObservationDataNumbers items={items} isCompleted={!!results?.completedTime} />
-        <Box display='flex' alignItems='center' paddingBottom={2}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            paddingBottom: 2
+          }}>
           <Typography
-            fontSize='20px'
-            lineHeight='28px'
-            fontWeight={600}
             color={theme.palette.TwClrTxt}
-            paddingRight={1}
-          >
+            sx={{
+              fontSize: '20px',
+              lineHeight: '28px',
+              fontWeight: 600,
+              paddingRight: 1
+            }}>
             {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
           </Typography>
           <Tooltip title={strings.BIOMASS_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP}>
             <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} />
           </Tooltip>
         </Box>
-        <Box height='300px'>
+        <Box sx={{
+          height: '300px'
+        }}>
           <LiveTreesPerSpecies treeSpecies={totals.treeSpecies} />
         </Box>
-        <Box display='flex' justifyContent='flex-end' paddingY={2}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            paddingY: 2
+          }}>
           <Button
             id='matchBiomassUnrecognizedSpecies'
             label={strings.MATCH_UNRECOGNIZED_SPECIES}

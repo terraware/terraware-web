@@ -90,14 +90,15 @@ export default function NurseriesListView({ organization }: NurseriesListProps):
       <Card flushMobile>
         <Grid container>
           <Grid
-            marginBottom={theme.spacing(2)}
-            flexDirection={'row'}
-            sx={{
-              display: 'flex',
-            }}
             size={12}
-          >
-            <Box width='300px'>
+            sx={{
+              marginBottom: theme.spacing(2),
+              flexDirection: 'row',
+              display: 'flex'
+            }}>
+            <Box sx={{
+              width: '300px'
+            }}>
               <TextField
                 placeholder={strings.SEARCH}
                 iconLeft='search'

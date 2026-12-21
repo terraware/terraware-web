@@ -37,8 +37,15 @@ const TwoFactorSettings = ({ security, refreshing, onRefresh }: Props) => {
   };
 
   return (
-    <Stack spacing={2} alignItems='flex-start'>
-      <Typography component='h2' fontSize='20px' fontWeight={600}>
+    <Stack spacing={2} sx={{
+      alignItems: 'flex-start'
+    }}>
+      <Typography
+        component='h2'
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600
+        }}>
         {strings.TWO_FACTOR_AUTHENTICATION}
       </Typography>
       <Typography>{strings.AUTHENTICATOR_APP_DESCRIPTION}</Typography>
@@ -46,7 +53,15 @@ const TwoFactorSettings = ({ security, refreshing, onRefresh }: Props) => {
         <Message body={strings.RECOVERY_CODES_ONLY_WARNING} priority='warning' type='page' />
       )}
       {devices.map(({ id, name }) => (
-        <Stack key={id} direction='row' alignItems='center' justifyContent='space-between' width='100%' spacing={2}>
+        <Stack
+          key={id}
+          direction='row'
+          spacing={2}
+          sx={{
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: '100%'
+          }}>
           <Typography sx={{ overflowWrap: 'anywhere' }}>{name}</Typography>
           <Button
             disabled={refreshing || !!activeOperation}
@@ -65,7 +80,12 @@ const TwoFactorSettings = ({ security, refreshing, onRefresh }: Props) => {
       />
       {enrolled && (
         <>
-          <Typography component='h3' fontSize='16px' fontWeight={600}>
+          <Typography
+            component='h3'
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600
+            }}>
             {strings.RECOVERY_CODES}
           </Typography>
           <Typography>

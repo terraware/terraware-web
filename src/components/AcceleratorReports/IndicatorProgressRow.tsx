@@ -236,7 +236,13 @@ const IndicatorProgressRow = ({
   }, [isLifetime, isYearly, strings, year]);
 
   const unitSuffix = indicator.unit ? (
-    <Typography component='span' color={theme.palette.TwClrTxtSecondary} fontSize='14px' fontWeight={400}>
+    <Typography
+      component='span'
+      color={theme.palette.TwClrTxtSecondary}
+      sx={{
+        fontSize: '14px',
+        fontWeight: 400
+      }}>
       {` ${indicator.unit}`}
     </Typography>
   ) : null;
@@ -246,12 +252,18 @@ const IndicatorProgressRow = ({
 
   const projectComments = (
     <>
-      <Typography fontSize='14px' fontWeight={600}>
+      <Typography
+        sx={{
+          fontSize: '14px',
+          fontWeight: 600
+        }}>
         {strings.PROJECTS_COMMENTS}
       </Typography>
 
       {indicator.projectsComments ? (
-        <Typography fontSize='14px'>{indicator.projectsComments}</Typography>
+        <Typography sx={{
+          fontSize: '14px'
+        }}>{indicator.projectsComments}</Typography>
       ) : (
         <EmptyFieldPlaceholder text={strings.NO_COMMENTS_ADDED} />
       )}
@@ -260,12 +272,18 @@ const IndicatorProgressRow = ({
 
   const progressNotes = (
     <>
-      <Typography fontSize='14px' fontWeight={600}>
+      <Typography
+        sx={{
+          fontSize: '14px',
+          fontWeight: 600
+        }}>
         {strings.PROGRESS_NOTES}
       </Typography>
 
       {indicator.progressNotes ? (
-        <Typography fontSize='14px'>{indicator.progressNotes}</Typography>
+        <Typography sx={{
+          fontSize: '14px'
+        }}>{indicator.progressNotes}</Typography>
       ) : (
         <EmptyFieldPlaceholder text={strings.NO_NOTES_ADDED} />
       )}
@@ -274,17 +292,34 @@ const IndicatorProgressRow = ({
 
   return (
     <Box
-      borderTop={`1px solid ${theme.palette.TwClrBgTertiary}`}
       className={printMode ? 'print-section' : undefined}
-      padding={theme.spacing(2, 0)}
-      sx={reportExportUncheckedSx}
       {...{ [SCROLL_ANCHOR]: fieldKey }}
-    >
-      <Box display='flex'>
-        <Box flexShrink={0} paddingRight={theme.spacing(2)} width={`${TITLE_COLUMN_WIDTH}px`}>
-          <Box alignItems='center' display='flex'>
+      sx={[{
+        borderTop: `1px solid ${theme.palette.TwClrBgTertiary}`,
+        padding: theme.spacing(2, 0)
+      }, ...(Array.isArray(reportExportUncheckedSx) ? reportExportUncheckedSx : [reportExportUncheckedSx])]}>
+      <Box sx={{
+        display: 'flex'
+      }}>
+        <Box
+          sx={{
+            flexShrink: 0,
+            paddingRight: theme.spacing(2),
+            width: `${TITLE_COLUMN_WIDTH}px`
+          }}>
+          <Box
+            sx={{
+              alignItems: 'center',
+              display: 'flex'
+            }}>
             <ReportExportCheckbox indicatorKey={reportExportIndicatorKey(indicator)}>
-              <Typography component='span' fontSize='14px' fontWeight={600} lineHeight='20px'>
+              <Typography
+                component='span'
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  lineHeight: '20px'
+                }}>
                 {indicator.name}
               </Typography>
             </ReportExportCheckbox>
@@ -292,7 +327,14 @@ const IndicatorProgressRow = ({
             {description && !printMode && <IconTooltip title={description} />}
           </Box>
 
-          <Box columnGap={theme.spacing(1)} display='flex' flexWrap='wrap' marginTop={theme.spacing(1)} rowGap={1}>
+          <Box
+            sx={{
+              columnGap: theme.spacing(1),
+              display: 'flex',
+              flexWrap: 'wrap',
+              marginTop: theme.spacing(1),
+              rowGap: 1
+            }}>
             {indicator.status && <IndicatorStatusBadge status={indicator.status} />}
 
             <Badge
@@ -304,14 +346,17 @@ const IndicatorProgressRow = ({
 
             {isConsoleView && (
               <Box
-                alignItems='center'
-                border={`1px solid ${
-                  indicator.isPublishable ? theme.palette.TwClrBrdrBrand : theme.palette.TwClrBaseGray300
-                }`}
-                borderRadius={theme.spacing(0.5)}
-                display='flex'
-                padding={theme.spacing(0.25, 0.75)}
-              >
+                sx={{
+                  alignItems: 'center',
+
+                  border: `1px solid ${
+                    indicator.isPublishable ? theme.palette.TwClrBrdrBrand : theme.palette.TwClrBaseGray300
+                  }`,
+
+                  borderRadius: theme.spacing(0.5),
+                  display: 'flex',
+                  padding: theme.spacing(0.25, 0.75)
+                }}>
                 <Icon
                   fillColor={indicator.isPublishable ? theme.palette.TwClrIcnBrand : theme.palette.TwClrIcnSecondary}
                   name={indicator.isPublishable ? 'iconEye' : 'lock'}
@@ -322,16 +367,36 @@ const IndicatorProgressRow = ({
           </Box>
         </Box>
 
-        <Box flexGrow={1} minWidth={0}>
-          <Box marginBottom={theme.spacing(1)} position='relative'>
-            <Box alignItems='baseline' columnGap={theme.spacing(1)} display='flex'>
-              <Typography fontSize='20px' fontWeight={600} lineHeight='28px'>
+        <Box
+          sx={{
+            flexGrow: 1,
+            minWidth: 0
+          }}>
+          <Box
+            sx={{
+              marginBottom: theme.spacing(1),
+              position: 'relative'
+            }}>
+            <Box
+              sx={{
+                alignItems: 'baseline',
+                columnGap: theme.spacing(1),
+                display: 'flex'
+              }}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                  lineHeight: '28px'
+                }}>
                 {cumulativeValue !== undefined ? formatPrecision(cumulativeValue, precision) : '--'}
                 {cumulativeValue !== undefined && unitSuffix}
               </Typography>
 
               {quarterlyValue !== undefined && (
-                <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+                <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                  fontSize: '14px'
+                }}>
                   {strings.formatString(
                     strings.X_THIS_QUARTER,
                     `+${formatPrecision(quarterlyValue, precision)}${indicator.unit ? ` ${indicator.unit}` : ''}`
@@ -342,16 +407,22 @@ const IndicatorProgressRow = ({
 
             <Typography
               color={theme.palette.TwClrTxtSecondary}
-              fontSize='14px'
-              position='absolute'
-              sx={{ right: 0 }}
-              top={0}
-              whiteSpace='nowrap'
-            >
+              sx={{
+                fontSize: '14px',
+                position: 'absolute',
+                top: 0,
+                whiteSpace: 'nowrap',
+                right: 0
+              }}>
               {indicator.target !== undefined && (
                 <>
                   {`${targetLabel} `}
-                  <Typography component='span' fontSize='14px' fontWeight={600}>
+                  <Typography
+                    component='span'
+                    sx={{
+                      fontSize: '14px',
+                      fontWeight: 600
+                    }}>
                     {formatPrecision(indicator.target, precision)}
                   </Typography>
                   {unitSuffix}
@@ -361,18 +432,26 @@ const IndicatorProgressRow = ({
           </Box>
 
           {indicator.target === undefined ? (
-            <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' fontStyle='italic'>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+                fontStyle: 'italic'
+              }}>
               {strings.NO_TARGET_SET}
             </Typography>
           ) : (
-            <Box position='relative'>
+            <Box sx={{
+              position: 'relative'
+            }}>
               <Box
-                borderRadius='4px'
-                height={`${BAR_HEIGHT}px`}
-                overflow='hidden'
-                position='relative'
-                sx={{ backgroundColor: theme.palette.TwClrBaseGray100 }}
-              >
+                sx={{
+                  borderRadius: '4px',
+                  height: `${BAR_HEIGHT}px`,
+                  overflow: 'hidden',
+                  position: 'relative',
+                  backgroundColor: theme.palette.TwClrBaseGray100
+                }}>
                 {segments.map((segment) => (
                   <Box
                     key={segment.key}
@@ -442,10 +521,22 @@ const IndicatorProgressRow = ({
           )}
 
           {targetPercentComplete !== undefined && (expanded || printMode) && (
-            <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' marginTop={theme.spacing(1)}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+                marginTop: theme.spacing(1)
+              }}>
               {strings.formatString(
                 isLifetime ? strings.X_OF_YEAR_CUMULATIVE_TARGET : strings.X_OF_YEAR_TARGET,
-                <Typography component='span' color={statusColor} fontSize='14px' fontWeight={600} key='percent'>
+                <Typography
+                  component='span'
+                  color={statusColor}
+                  key='percent'
+                  sx={{
+                    fontSize: '14px',
+                    fontWeight: 600
+                  }}>
                   {`${targetPercentComplete}%`}
                 </Typography>
               )}
@@ -465,7 +556,12 @@ const IndicatorProgressRow = ({
         </Box>
 
         {!printMode && (
-          <Box flexShrink={0} paddingLeft={theme.spacing(1)} width={theme.spacing(7)}>
+          <Box
+            sx={{
+              flexShrink: 0,
+              paddingLeft: theme.spacing(1),
+              width: theme.spacing(7)
+            }}>
             <IconButton aria-expanded={expanded} aria-label={indicator.name} onClick={onToggle} size='small'>
               <Icon name={expanded ? 'chevronUp' : 'chevronDown'} size='large' />
             </IconButton>
@@ -474,14 +570,33 @@ const IndicatorProgressRow = ({
       </Box>
 
       {printMode ? (
-        <Box paddingTop={theme.spacing(2)}>{showProgressNotes ? progressNotes : projectComments}</Box>
+        <Box sx={{
+          paddingTop: theme.spacing(2)
+        }}>{showProgressNotes ? progressNotes : projectComments}</Box>
       ) : (
         <Collapse in={expanded}>
           {editing ? (
-            <Box display='flex' flexWrap='wrap' gap={theme.spacing(3)} paddingTop={theme.spacing(2)}>
-              <Box flex='1 1 45%' minWidth={0}>
-                <Box alignItems='flex-end' display='flex' gap={theme.spacing(1)}>
-                  <Box flexGrow={1}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: theme.spacing(3),
+                paddingTop: theme.spacing(2)
+              }}>
+              <Box
+                sx={{
+                  flex: '1 1 45%',
+                  minWidth: 0
+                }}>
+                <Box
+                  sx={{
+                    alignItems: 'flex-end',
+                    display: 'flex',
+                    gap: theme.spacing(1)
+                  }}>
+                  <Box sx={{
+                    flexGrow: 1
+                  }}>
                     <Textfield
                       disabled={valueDisabled}
                       id={`value-${fieldKey}`}
@@ -512,7 +627,9 @@ const IndicatorProgressRow = ({
                 </Box>
 
                 {isAutoCalculated && hasOverride && indicator.systemValue !== undefined && (
-                  <Typography color={theme.palette.TwClrTxtSecondary} fontSize='12px'>
+                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                    fontSize: '12px'
+                  }}>
                     {strings.formatString(
                       strings.INDICATOR_OVERWRITTEN_ORIGINAL_VALUE,
                       `${formatPrecision(indicator.systemValue, precision)}${indicator.unit ? ` ${indicator.unit}` : ''}`
@@ -521,7 +638,11 @@ const IndicatorProgressRow = ({
                 )}
               </Box>
 
-              <Box flex='1 1 45%' minWidth={0}>
+              <Box
+                sx={{
+                  flex: '1 1 45%',
+                  minWidth: 0
+                }}>
                 <Dropdown
                   fullWidth
                   label={strings.STATUS}
@@ -532,7 +653,11 @@ const IndicatorProgressRow = ({
                 />
               </Box>
 
-              <Box flex='1 1 45%' minWidth={0}>
+              <Box
+                sx={{
+                  flex: '1 1 45%',
+                  minWidth: 0
+                }}>
                 <Textfield
                   id={`projectsComments-${fieldKey}`}
                   label={strings.PROJECTS_COMMENTS}
@@ -544,7 +669,11 @@ const IndicatorProgressRow = ({
               </Box>
 
               {isConsoleView && (
-                <Box flex='1 1 45%' minWidth={0}>
+                <Box
+                  sx={{
+                    flex: '1 1 45%',
+                    minWidth: 0
+                  }}>
                   <Textfield
                     id={`progressNotes-${fieldKey}`}
                     label={strings.NOTES_TO_FUNDER}
@@ -554,13 +683,19 @@ const IndicatorProgressRow = ({
                     value={indicator.progressNotes ?? ''}
                   />
 
-                  <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                    fontSize: '14px'
+                  }}>
                     {strings.PROGRESS_NOTES_DESCRIPTION}
                   </Typography>
                 </Box>
               )}
 
-              <Box flex='1 1 45%' minWidth={0}>
+              <Box
+                sx={{
+                  flex: '1 1 45%',
+                  minWidth: 0
+                }}>
                 <Textfield
                   id={`supportingDocumentUrl-${fieldKey}`}
                   label={strings.LINK_TO_SUPPORTING_DOCUMENTS}
@@ -572,33 +707,50 @@ const IndicatorProgressRow = ({
             </Box>
           ) : (
             <Box
-              display='flex'
-              flexWrap='wrap'
-              gap={theme.spacing(3)}
-              paddingLeft={funderReportView ? `${TITLE_COLUMN_WIDTH}px` : undefined}
-              paddingTop={theme.spacing(2)}
-            >
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: theme.spacing(3),
+                paddingLeft: funderReportView ? `${TITLE_COLUMN_WIDTH}px` : undefined,
+                paddingTop: theme.spacing(2)
+              }}>
               {!funderReportView && (
-                <Box flex='1 1 45%' minWidth={0}>
+                <Box
+                  sx={{
+                    flex: '1 1 45%',
+                    minWidth: 0
+                  }}>
                   {projectComments}
                 </Box>
               )}
 
               {showProgressNotes && (
-                <Box flex={funderReportView ? '1 1 100%' : '1 1 45%'} minWidth={0}>
+                <Box
+                  sx={{
+                    flex: funderReportView ? '1 1 100%' : '1 1 45%',
+                    minWidth: 0
+                  }}>
                   {progressNotes}
                 </Box>
               )}
 
               {!funderReportView && (
-                <Box flexBasis='100%'>
-                  <Typography fontSize='14px' fontWeight={600}>
+                <Box sx={{
+                  flexBasis: '100%'
+                }}>
+                  <Typography
+                    sx={{
+                      fontSize: '14px',
+                      fontWeight: 600
+                    }}>
                     {strings.LINK_TO_SUPPORTING_DOCUMENTS}
                   </Typography>
 
                   {indicator.supportingDocumentUrl ? (
                     <Link href={indicator.supportingDocumentUrl} rel='noopener noreferrer' target='_blank'>
-                      <Typography fontSize='14px'>{strings.VIEW_DOCUMENTS}</Typography>
+                      <Typography sx={{
+                        fontSize: '14px'
+                      }}>{strings.VIEW_DOCUMENTS}</Typography>
                     </Link>
                   ) : (
                     <EmptyFieldPlaceholder text={strings.NO_LINK_ADDED} />

@@ -111,21 +111,24 @@ export default function InventoryCreateView(): JSX.Element {
         saveButtonText={strings.SAVE}
       >
         <Box
-          display='flex'
-          flexDirection='column'
-          margin='0 auto'
-          maxWidth='584px'
-          marginTop={5}
-          marginBottom={5}
-          padding={theme.spacing(3)}
-          borderRadius='16px'
-          sx={{ backgroundColor: theme.palette.TwClrBg }}
-        >
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            margin: '0 auto',
+            maxWidth: '584px',
+            marginTop: 5,
+            marginBottom: 5,
+            padding: theme.spacing(3),
+            borderRadius: '16px',
+            backgroundColor: theme.palette.TwClrBg
+          }}>
           <Typography variant='h2' sx={{ fontSize: '20px', fontWeight: 'bold', paddingBottom: 1 }}>
             {strings.ADD_INVENTORY}
           </Typography>
           <Typography sx={{ fontSize: '14px' }}>{strings.ADD_INVENTORY_DESCRIPTION}</Typography>
-          <Box marginTop={theme.spacing(3)}>
+          <Box sx={{
+            marginTop: theme.spacing(3)
+          }}>
             <BatchDetailsForm
               onBatchValidated={onBatchValidated}
               doValidateBatch={doValidateBatch}

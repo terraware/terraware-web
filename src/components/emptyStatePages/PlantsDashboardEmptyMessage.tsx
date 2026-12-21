@@ -31,22 +31,35 @@ export default function PlantsDashboardEmptyMessage(): JSX.Element {
         marginBottom: theme.spacing(4),
       }}
     >
-      <Box paddingRight={2} display={'flex'} alignItems={'center'}>
+      <Box
+        sx={{
+          paddingRight: 2,
+          display: 'flex',
+          alignItems: 'center'
+        }}>
         <img src='/assets/planting-site-map.svg' alt={strings.PLANTS_DASHBOARD_ICON} />
       </Box>
       <Box>
-        <Typography fontSize={'20px'} fontWeight={600}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600
+          }}>
           {isAllowedCreatePlantingSite
             ? strings.DASHBOARD_NO_PLANTING_SITES_TITLE_ADMIN
             : strings.DASHBOARD_NO_PLANTING_SITES_TITLE_NON_ADMIN}
         </Typography>
-        <Typography paddingTop={1}>
+        <Typography sx={{
+          paddingTop: 1
+        }}>
           {isAllowedCreatePlantingSite
             ? strings.DASHBOARD_NO_PLANTING_SITES_DESCRIPTION_ADMIN
             : strings.DASHBOARD_NO_PLANTING_SITES_DESCRIPTION_NON_ADMIN}
         </Typography>
         {isAllowedCreatePlantingSite && (
-          <Box marginTop={2}>
+          <Box sx={{
+            marginTop: 2
+          }}>
             <Button onClick={goToCreatePlantingSite} label={strings.ADD_A_PLANTING_SITE} />
           </Box>
         )}

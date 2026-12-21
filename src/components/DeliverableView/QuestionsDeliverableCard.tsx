@@ -50,7 +50,12 @@ const QuestionBox = ({
         {hideStatusBadge !== true && <VariableStatusBadge status={firstVariableValueStatus} />}
       </Box>
       {hideId !== true && (
-        <Typography fontSize={'14px'} fontWeight={'400'} lineHeight={'20px'}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: '400',
+            lineHeight: '20px'
+          }}>
           {`${strings.ID}#: ${variable.stableId}`}
         </Typography>
       )}
@@ -73,7 +78,9 @@ const QuestionBox = ({
         </Typography>
       )}
       {!!firstVariableValue?.feedback && firstVariableValue?.status === 'Rejected' && (
-        <Box marginBottom={theme.spacing(2)}>
+        <Box sx={{
+          marginBottom: theme.spacing(2)
+        }}>
           <Message body={firstVariableValue.feedback} priority='critical' type='page' />
         </Box>
       )}
@@ -116,7 +123,12 @@ const QuestionsDeliverableCard = (props: EditProps): JSX.Element | null => {
   }
 
   return (
-    <Box display='flex' flexDirection='column' flexGrow={1}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1
+      }}>
       <QuestionsDeliverableStatusMessage deliverable={deliverable} variables={filteredVariablesWithValues} />
       <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
         <Metadata {...props} />

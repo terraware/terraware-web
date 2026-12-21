@@ -65,7 +65,12 @@ export default function AddInternalUserRoleModal({
       ]}
     >
       <Grid container>
-        <Grid display='flex' textAlign='left' size={11}>
+        <Grid
+          size={11}
+          sx={{
+            display: 'flex',
+            textAlign: 'left'
+          }}>
           <Textfield
             id='newContactType'
             label={strings.CONTACT_TYPE}

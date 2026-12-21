@@ -65,7 +65,13 @@ export default function NurseryPlantingsAndWithdrawalsView(): JSX.Element {
 
   return (
     <Page title={strings.SEEDLINGS_WITHDRAWALS} contentStyle={{ display: 'contents' }}>
-      <Box display='flex' flexDirection='column' flexGrow={1} maxWidth='100%'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          maxWidth: '100%'
+        }}>
         {hasPlantingSeasons ? (
           <>
             <PlantingSeasonNotificationBanners

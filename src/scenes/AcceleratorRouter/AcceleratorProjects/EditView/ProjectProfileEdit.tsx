@@ -543,7 +543,9 @@ const ProjectProfileEdit = () => {
   );
 
   return (
-    <Grid container paddingRight={theme.spacing(3)}>
+    <Grid container sx={{
+      paddingRight: theme.spacing(3)
+    }}>
       {addInternalUserRoleModalOpen && (
         <AddInternalUserRoleModal
           addInternalUserRole={addInternalUserRole}
@@ -563,8 +565,15 @@ const ProjectProfileEdit = () => {
         saveDisabled={hasInvalidUsers}
         saveID='createNewAcceleratorProject'
       >
-        <Box margin={theme.spacing(2, 3)}>
-          <Typography fontSize={'24px'} lineHeight={'32px'} fontWeight={600}>
+        <Box sx={{
+          margin: theme.spacing(2, 3)
+        }}>
+          <Typography
+            sx={{
+              fontSize: '24px',
+              lineHeight: '32px',
+              fontWeight: 600
+            }}>
             {acceleratorProject?.dealName}
           </Typography>
         </Box>
@@ -590,13 +599,16 @@ const ProjectProfileEdit = () => {
               />
             </Grid>
             <Grid
-              display={'flex'}
-              flexDirection={'column'}
               size={{
                 md: 6,
               }}
-            >
-              <Box width={'100%'}>
+              sx={{
+                display: 'flex',
+                flexDirection: 'column'
+              }}>
+              <Box sx={{
+                width: '100%'
+              }}>
                 <CountrySelect
                   allowedCountryNames={countryOptionNames}
                   id={'countryCode'}
@@ -621,13 +633,16 @@ const ProjectProfileEdit = () => {
               />
             </Grid>
             <Grid
-              display={'flex'}
-              flexDirection={'column'}
               size={{
                 md: 6,
               }}
-            >
-              <Box width={'100%'}>
+              sx={{
+                display: 'flex',
+                flexDirection: 'column'
+              }}>
+              <Box sx={{
+                width: '100%'
+              }}>
                 <ProjectFieldSelect
                   id={'phase'}
                   md={12}
@@ -645,14 +660,32 @@ const ProjectProfileEdit = () => {
                   md: 12,
                 }}
               >
-                <Box border='1px solid gray' borderRadius='8px' marginX={theme.spacing(2)} padding={theme.spacing(2)}>
-                  <Box borderBottom='1px solid gray' marginBottom='16px' paddingBottom='8px'>
-                    <Typography fontSize='16px' fontWeight={600} lineHeight='24px'>
+                <Box
+                  sx={{
+                    border: '1px solid gray',
+                    borderRadius: '8px',
+                    marginX: theme.spacing(2),
+                    padding: theme.spacing(2)
+                  }}>
+                  <Box
+                    sx={{
+                      borderBottom: '1px solid gray',
+                      marginBottom: '16px',
+                      paddingBottom: '8px'
+                    }}>
+                    <Typography
+                      sx={{
+                        fontSize: '16px',
+                        fontWeight: 600,
+                        lineHeight: '24px'
+                      }}>
                       {strings.INTERNAL_LEADS} <IconTooltip title={strings.INTERNAL_LEADS_TOOLTIP} />
                     </Typography>
                   </Box>
 
-                  <Grid container marginBottom='4px'>
+                  <Grid container sx={{
+                    marginBottom: '4px'
+                  }}>
                     <Grid
                       size={{
                         md: 6,
@@ -660,10 +693,11 @@ const ProjectProfileEdit = () => {
                     >
                       <Typography
                         color={theme.palette.TwClrTxtSecondary}
-                        fontSize='14px'
-                        fontWeight={400}
-                        lineHeight='20px'
-                      >
+                        sx={{
+                          fontSize: '14px',
+                          fontWeight: 400,
+                          lineHeight: '20px'
+                        }}>
                         {strings.PERSON}
                       </Typography>
                     </Grid>
@@ -674,10 +708,11 @@ const ProjectProfileEdit = () => {
                     >
                       <Typography
                         color={theme.palette.TwClrTxtSecondary}
-                        fontSize='14px'
-                        fontWeight={400}
-                        lineHeight='20px'
-                      >
+                        sx={{
+                          fontSize: '14px',
+                          fontWeight: 400,
+                          lineHeight: '20px'
+                        }}>
                         {strings.CONTACT_TYPE}
                       </Typography>
                     </Grid>
@@ -689,11 +724,15 @@ const ProjectProfileEdit = () => {
                       user.userId !== undefined &&
                       !globalUsersOptions.some((opt) => opt.value === user.userId);
                     return (
-                      <Grid container key={`internal-user-${index}`} marginBottom='8px'>
+                      <Grid container key={`internal-user-${index}`} sx={{
+                        marginBottom: '8px'
+                      }}>
                         <Grid
-                          paddingRight='8px'
                           size={{
                             md: 6,
+                          }}
+                          sx={{
+                            paddingRight: '8px'
                           }}
                         >
                           <Dropdown
@@ -708,7 +747,12 @@ const ProjectProfileEdit = () => {
                             selectedValue={user?.userId}
                           />
                           {isInvalidUser && (
-                            <Typography color='error' fontSize='12px' marginTop='4px'>
+                            <Typography
+                              color='error'
+                              sx={{
+                                fontSize: '12px',
+                                marginTop: '4px'
+                              }}>
                               {strings.INVALID_USER_SELECT_DELETE}
                             </Typography>
                           )}
@@ -733,9 +777,16 @@ const ProjectProfileEdit = () => {
                         </Grid>
 
                         {showDeleteInternalUserButton && (
-                          <Grid display={'flex'} flexDirection={'column'} size={1}>
+                          <Grid
+                            size={1}
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'column'
+                            }}>
                             <Link onClick={getOnRemoveInternalUser(index)} style={{ height: '100%' }}>
-                              <Box paddingTop='8px'>
+                              <Box sx={{
+                                paddingTop: '8px'
+                              }}>
                                 <Icon name='iconSubtract' size='medium' />
                               </Box>
                             </Link>
@@ -763,9 +814,11 @@ const ProjectProfileEdit = () => {
                     </Grid>
 
                     <Grid
-                      textAlign='right'
                       size={{
                         md: 6,
+                      }}
+                      sx={{
+                        textAlign: 'right'
                       }}
                     >
                       <Button
@@ -813,9 +866,20 @@ const ProjectProfileEdit = () => {
               />
             ))}
 
-            <Box marginX={theme.spacing(2)} width={'100%'}>
-              <Grid marginTop={theme.spacing(2)} size={12}>
-                <Typography fontSize='20px' fontWeight={600} lineHeight='28px'>
+            <Box
+              sx={{
+                marginX: theme.spacing(2),
+                width: '100%'
+              }}>
+              <Grid size={12} sx={{
+                marginTop: theme.spacing(2)
+              }}>
+                <Typography
+                  sx={{
+                    fontSize: '20px',
+                    fontWeight: 600,
+                    lineHeight: '28px'
+                  }}>
                   {strings.LAND_DATA}
                 </Typography>
               </Grid>
@@ -866,9 +930,20 @@ const ProjectProfileEdit = () => {
               tooltip={strings.EXPANSION_POTENTIAL_DESCRIPTION}
             />
 
-            <Box marginX={theme.spacing(2)} width={'100%'}>
-              <Grid marginTop={theme.spacing(2)} size={12}>
-                <Typography fontSize='20px' fontWeight={600} lineHeight='28px'>
+            <Box
+              sx={{
+                marginX: theme.spacing(2),
+                width: '100%'
+              }}>
+              <Grid size={12} sx={{
+                marginTop: theme.spacing(2)
+              }}>
+                <Typography
+                  sx={{
+                    fontSize: '20px',
+                    fontWeight: 600,
+                    lineHeight: '28px'
+                  }}>
                   {strings.CARBON}
                 </Typography>
               </Grid>
@@ -937,9 +1012,20 @@ const ProjectProfileEdit = () => {
               />
             )}
 
-            <Box marginX={theme.spacing(2)} width={'100%'}>
-              <Grid marginTop={theme.spacing(2)} size={12}>
-                <Typography fontSize='20px' fontWeight={600} lineHeight='28px'>
+            <Box
+              sx={{
+                marginX: theme.spacing(2),
+                width: '100%'
+              }}>
+              <Grid size={12} sx={{
+                marginTop: theme.spacing(2)
+              }}>
+                <Typography
+                  sx={{
+                    fontSize: '20px',
+                    fontWeight: 600,
+                    lineHeight: '28px'
+                  }}>
                   {strings.PROJECT_LINKS}
                 </Typography>
               </Grid>

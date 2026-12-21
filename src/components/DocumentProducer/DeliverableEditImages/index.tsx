@@ -49,18 +49,31 @@ const DeliverableEditImages = (props: DeliverableEditImagesProps): JSX.Element =
   };
 
   return (
-    <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+    <Grid
+      container
+      spacing={3}
+      sx={{
+        textAlign: 'left',
+        padding: 0
+      }}>
       {(variable.isList || (!variable.isList && !newImages?.length)) &&
         imagesCopy.map((image, index) => (
-          <Box key={`image-${index}`} display='flex' padding={theme.spacing(2, 3)} width='100%'>
+          <Box
+            key={`image-${index}`}
+            sx={{
+              display: 'flex',
+              padding: theme.spacing(2, 3),
+              width: '100%'
+            }}>
             <Box
-              position='relative'
-              height={122}
-              width={122}
-              marginLeft={theme.spacing(3)}
-              marginTop={theme.spacing(1)}
-              border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-            >
+              sx={{
+                position: 'relative',
+                height: 122,
+                width: 122,
+                marginLeft: theme.spacing(3),
+                marginTop: theme.spacing(1),
+                border: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+              }}>
               <Button
                 icon='iconTrashCan'
                 onClick={() => removeFileAtIndex(index)}
@@ -85,7 +98,11 @@ const DeliverableEditImages = (props: DeliverableEditImagesProps): JSX.Element =
                 }}
               />
             </Box>
-            <Box paddingLeft={theme.spacing(3)} width='100%'>
+            <Box
+              sx={{
+                paddingLeft: theme.spacing(3),
+                width: '100%'
+              }}>
               <Grid>
                 <Textfield
                   type='text'
@@ -95,7 +112,9 @@ const DeliverableEditImages = (props: DeliverableEditImagesProps): JSX.Element =
                   onChange={(newValue) => onUpdateImage({ ...image, caption: newValue as string })}
                 />
               </Grid>
-              <Grid paddingTop={theme.spacing(2)}>
+              <Grid sx={{
+                paddingTop: theme.spacing(2)
+              }}>
                 <Textfield
                   type='text'
                   label={strings.CITATION}

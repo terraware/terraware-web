@@ -72,10 +72,20 @@ export default function SpeciesEditView(): JSX.Element {
       title={
         speciesRecord && acceleratorProjectSpeciesRecord ? (
           <>
-            <Typography fontSize='14px' lineHeight='20px' fontWeight={400} color={theme.palette.TwClrTxt}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '14px',
+                lineHeight: '20px',
+                fontWeight: 400
+              }}>
               {strings.formatString(strings.DELIVERABLE_PROJECT, currentDeliverable?.projectName ?? '')}
             </Typography>
-            <Typography fontSize='24px' fontWeight={600}>
+            <Typography
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600
+              }}>
               {speciesRecord.scientificName}
             </Typography>
           </>
@@ -94,7 +104,9 @@ export default function SpeciesEditView(): JSX.Element {
           onCancel={() => goToAcceleratorProjectSpecies(deliverableId, projectId, acceleratorProjectSpeciesId)}
           onSave={saveSpecies}
         >
-          <Box marginBottom={4}>
+          <Box sx={{
+            marginBottom: 4
+          }}>
             <Message
               title={strings.formatString(
                 strings.EDITING_SPECIES_DATA_FOR_ORGANIZATION,
@@ -116,7 +128,9 @@ export default function SpeciesEditView(): JSX.Element {
               margin: 0,
             }}
           >
-            <Grid paddingBottom={theme.spacing(2)} size={12}>
+            <Grid size={12} sx={{
+              paddingBottom: theme.spacing(2)
+            }}>
               <Dropdown
                 id='speciesNativeCategory'
                 selectedValue={acceleratorProjectSpeciesRecord?.speciesNativeCategory}
@@ -129,7 +143,9 @@ export default function SpeciesEditView(): JSX.Element {
                 required
               />
             </Grid>
-            <Grid paddingBottom={theme.spacing(3)} size={12}>
+            <Grid size={12} sx={{
+              paddingBottom: theme.spacing(3)
+            }}>
               <TextField
                 label={strings.RATIONALE}
                 id='rationale'
@@ -141,10 +157,11 @@ export default function SpeciesEditView(): JSX.Element {
 
             {speciesRecord && (
               <Grid
-                sx={{ borderTop: `1px solid ${theme.palette.TwClrBaseGray100}` }}
                 container
-                padding={theme.spacing(3, 0, 0, 0)}
-              >
+                sx={{
+                  padding: theme.spacing(3, 0, 0, 0),
+                  borderTop: `1px solid ${theme.palette.TwClrBaseGray100}`
+                }}>
                 <SpeciesDetailsForm
                   gridSize={gridSize()}
                   record={speciesRecord}

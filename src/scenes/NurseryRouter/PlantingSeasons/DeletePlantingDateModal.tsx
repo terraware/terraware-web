@@ -54,10 +54,21 @@ const DeletePlantingDateModal = ({
         />,
       ]}
     >
-      <Typography component='div' fontSize='16px' textAlign='center'>
+      <Typography
+        component='div'
+        sx={{
+          fontSize: '16px',
+          textAlign: 'center'
+        }}>
         {message}
       </Typography>
-      <Typography component='div' fontSize='16px' textAlign='center' marginTop={2}>
+      <Typography
+        component='div'
+        sx={{
+          fontSize: '16px',
+          textAlign: 'center',
+          marginTop: 2
+        }}>
         {strings.ARE_YOU_SURE_DELETE_PLANTING_DATE}
       </Typography>
     </DialogBox>

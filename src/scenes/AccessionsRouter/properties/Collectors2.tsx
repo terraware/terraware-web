@@ -57,7 +57,15 @@ export default function Collectors2({ collectors = [''], onChange }: Props): JSX
   return (
     <>
       {collectorsList.map((collector, index) => (
-        <Box key={index} mb={2} display='flex' alignItems='center' sx={{ display: 'block', position: 'relative' }}>
+        <Box
+          key={index}
+          sx={{
+            mb: 2,
+            display: 'flex',
+            alignItems: 'center',
+            display: 'block',
+            position: 'relative'
+          }}>
           <RecentValuesAutocomplete
             id={`collector${index}`}
             selected={collector}
@@ -80,7 +88,11 @@ export default function Collectors2({ collectors = [''], onChange }: Props): JSX
           )}
         </Box>
       ))}
-      <Box display='flex' justifyContent='flex-end'>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-end'
+        }}>
         <AddLink
           id='addCollectorButton'
           onClick={(event?: React.SyntheticEvent) => {

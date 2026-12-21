@@ -239,13 +239,21 @@ const ActivityMediaItem = ({
   if (mediaFile.type === 'Video' && isPreconditionFailedError) {
     return (
       <Box sx={processingFallbackStyles}>
-        <Typography fontSize='14px' fontWeight={600}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600
+          }}>
           {strings.VIDEO_PROCESSING}
         </Typography>
 
         <img alt={strings.LOADING} height='24px' src='/assets/loading.gif' style={{ margin: '24px 0' }} width='24px' />
 
-        <Typography fontSize='12px' fontWeight={400}>
+        <Typography
+          sx={{
+            fontSize: '12px',
+            fontWeight: 400
+          }}>
           {strings.YOUR_VIDEO_IS_PROCESSING}
         </Typography>
       </Box>
@@ -254,12 +262,13 @@ const ActivityMediaItem = ({
 
   return (
     <Box
-      display='inline-block'
-      position='relative'
       id={`activity-media-item-${mediaFile.fileId}`}
-      sx={{ '&:hover .info-panel': { opacity: 1 } }}
-      width='100%'
-    >
+      sx={{
+        display: 'inline-block',
+        position: 'relative',
+        width: '100%',
+        '&:hover .info-panel': { opacity: 1 }
+      }}>
       <ThumbnailImage
         alt={mediaFile?.caption}
         onClick={onClickMediaItem(mediaFile.fileId)}
@@ -283,12 +292,27 @@ const ActivityMediaItem = ({
       )}
 
       <Box className='info-panel' onClick={onClickMediaItem(mediaFile.fileId)} sx={infoPanelStyles}>
-        <Box alignItems='center' display='flex' justifyContent='space-between'>
-          <Typography component='div' fontSize='16px' lineHeight='16px'>
+        <Box
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            justifyContent: 'space-between'
+          }}>
+          <Typography
+            component='div'
+            sx={{
+              fontSize: '16px',
+              lineHeight: '16px'
+            }}>
             {activity.payload.date}
           </Typography>
           {mediaFile.observation?.monitoringPlotNumber !== undefined && (
-            <Typography component='div' fontSize='16px' lineHeight='16px'>
+            <Typography
+              component='div'
+              sx={{
+                fontSize: '16px',
+                lineHeight: '16px'
+              }}>
               {strings.PLOT} {mediaFile.observation.monitoringPlotNumber}
             </Typography>
           )}
@@ -578,7 +602,13 @@ const ActivityDetailView = ({
   }, [activity.payload.id, publishActivityMutation, snackbar, strings.ACTIVITY_PUBLISHED]);
 
   return (
-    <Grid container paddingY={theme.spacing(2)} spacing={2} textAlign='left'>
+    <Grid
+      container
+      spacing={2}
+      sx={{
+        paddingY: theme.spacing(2),
+        textAlign: 'left'
+      }}>
       {publishActivityModalOpened && (
         <DialogBox
           onClose={onCloseModal}
@@ -614,7 +644,9 @@ const ActivityDetailView = ({
         }}
       >
         {crumbs && (
-          <Box marginBottom={theme.spacing(2)}>
+          <Box sx={{
+            marginBottom: theme.spacing(2)
+          }}>
             <BreadCrumbs crumbs={crumbs} />
           </Box>
         )}
@@ -628,7 +660,11 @@ const ActivityDetailView = ({
         }}
       >
         {isAllowedEditActivities && !isFunderRoute && (
-          <Box display='flex' justifyContent={'end'}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'end'
+            }}>
             <Button
               disabled={!projectId || !isActivityEditable}
               icon='iconEdit'
@@ -653,8 +689,18 @@ const ActivityDetailView = ({
       </Grid>
 
       <Grid>
-        <Box display='flex' flexDirection='row' alignItems='center'>
-          <Typography fontSize='24px' fontWeight={600} lineHeight='32px'>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center'
+          }}>
+          <Typography
+            sx={{
+              fontSize: '24px',
+              fontWeight: 600,
+              lineHeight: '32px'
+            }}>
             {obsTitle ? (
               <>
                 {obsTitle.prefix}
@@ -670,7 +716,9 @@ const ActivityDetailView = ({
               activityType
             )}
           </Typography>
-          <Box paddingX={isAcceleratorRoute ? theme.spacing(3) : theme.spacing(1.5)}>
+          <Box sx={{
+            paddingX: isAcceleratorRoute ? theme.spacing(3) : theme.spacing(1.5)
+          }}>
             {isAcceleratorRoute && <ActivityStatusBadges activity={activity} />}
           </Box>
           {activity.payload.isHighlight && isAcceleratorRoute && (

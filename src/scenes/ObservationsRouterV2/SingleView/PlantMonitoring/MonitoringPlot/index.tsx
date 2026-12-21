@@ -132,8 +132,18 @@ const MonitoringPlotDetails = (): JSX.Element => {
     )?.gpsCoordinates?.coordinates;
 
     return (
-      <Box display='flex' alignItems={'end'}>
-        <Typography fontSize='20px' lineHeight='28px' fontWeight={600} color={theme.palette.TwClrTxt}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'end'
+        }}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '20px',
+            lineHeight: '28px',
+            fontWeight: 600
+          }}>
           {monitoringPlot?.monitoringPlotNumber}
         </Typography>
         <Tooltip
@@ -159,11 +169,15 @@ const MonitoringPlotDetails = (): JSX.Element => {
                     ? strings.PERMANENT
                     : strings.TEMPORARY}
               </Typography>
-              <Typography whiteSpace='nowrap'>
+              <Typography sx={{
+                whiteSpace: 'nowrap'
+              }}>
                 {strings.ASSIGNED_LOCATION}: {swCoordinatesLat}, {swCoordinatesLng}
               </Typography>
               {fieldSwCoordinates && (
-                <Typography whiteSpace='nowrap'>
+                <Typography sx={{
+                  whiteSpace: 'nowrap'
+                }}>
                   {strings.FIELD_LOCATION}: {fieldSwCoordinates[1]}, {fieldSwCoordinates[0]}
                   {hasLocationDeviation ? ` ${strings.MORE_THAN_20M_FROM_ASSIGNED_LOCATION}` : ''}
                 </Typography>
@@ -175,11 +189,12 @@ const MonitoringPlotDetails = (): JSX.Element => {
           }
         >
           <Typography
-            fontSize='16px'
             color={theme.palette.TwClrTxtBrand}
-            fontWeight={400}
-            paddingLeft={theme.spacing(1)}
-          >
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+              paddingLeft: theme.spacing(1)
+            }}>
             {strings.PLOT_INFO}
           </Typography>
         </Tooltip>
@@ -252,7 +267,11 @@ const MonitoringPlotDetails = (): JSX.Element => {
         />
       )}
       {showLocationDeviationBanner && (
-        <Box marginBottom={theme.spacing(4)} width={'100%'}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(4),
+            width: '100%'
+          }}>
           <Message
             type='page'
             priority='info'
@@ -268,7 +287,9 @@ const MonitoringPlotDetails = (): JSX.Element => {
           <SurvivalRateRecalculationMessage inProgress={!!monitoringPlot?.pending} />
         </>
       )}
-      <Box width='100%'>
+      <Box sx={{
+        width: '100%'
+      }}>
         <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
       </Box>
     </Page>

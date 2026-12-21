@@ -41,7 +41,9 @@ const ProjectFieldTextfield = ({
 
   return (
     <GridEntryWrapper height={height} md={md || 3}>
-      <Box paddingX={theme.spacing(2)}>
+      <Box sx={{
+        paddingX: theme.spacing(2)
+      }}>
         <Textfield
           id={id}
           label={label}

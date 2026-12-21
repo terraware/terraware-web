@@ -392,7 +392,9 @@ export default function SelectBatches(props: SelectBatchesWithdrawnQuantityProps
                     {iSpecies.scientificName} {iSpecies.commonName ? `(${iSpecies.commonName})` : null}
                   </Typography>
                 </Grid>
-                <Grid marginBottom={5} size={12}>
+                <Grid size={12} sx={{
+                  marginBottom: 5
+                }}>
                   {record.length > 0 && (
                     <Table
                       id={`batch-withdraw-quantity-table${nurseryWithdrawal.purpose === OUTPLANT ? '-outplant' : ''}`}

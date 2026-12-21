@@ -133,7 +133,9 @@ const SpeciesTimeInStatus = ({ timeInState }: { timeInState: SpeciesTimeInStateP
                     px: 2,
                   }}
                 >
-                  <Box component='span' fontWeight={hasMedian ? 600 : undefined}>
+                  <Box component='span' sx={{
+                    fontWeight: hasMedian ? 600 : undefined
+                  }}>
                     {value}
                   </Box>
                   {typicalRange && <Box component='span'>{`· ${typicalRange}`}</Box>}

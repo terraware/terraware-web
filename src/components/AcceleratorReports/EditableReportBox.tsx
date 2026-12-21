@@ -51,7 +51,12 @@ const EditableReportBox = ({
 
   const showTooltip = usabilityImprovementsEnabled && !!tooltipTitle && !!name && !printMode;
   const heading = (
-    <Typography component='span' fontWeight={600} fontSize='20px'>
+    <Typography
+      component='span'
+      sx={{
+        fontWeight: 600,
+        fontSize: '20px'
+      }}>
       {name}
     </Typography>
   );
@@ -106,12 +111,13 @@ const EditableReportBox = ({
                 {showTooltip && <IconTooltip title={tooltipTitle} />}
                 {visibleToFunder !== undefined && (
                   <Typography
-                    fontWeight={500}
-                    fontSize={'14px'}
-                    lineHeight={'20px'}
                     color={visibleToFunder ? theme.palette.TwClrTxtSuccess : theme.palette.TwClrTxtDanger}
-                    paddingLeft={theme.spacing(2)}
-                  >
+                    sx={{
+                      fontWeight: 500,
+                      fontSize: '14px',
+                      lineHeight: '20px',
+                      paddingLeft: theme.spacing(2)
+                    }}>
                     {visibleToFunder ? strings.INDICATOR_VISIBLE_TO_FUNDER : strings.INDICATOR_NOT_VISIBLE_TO_FUNDER}
                   </Typography>
                 )}

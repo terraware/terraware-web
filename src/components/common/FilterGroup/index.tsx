@@ -68,25 +68,38 @@ export default function FilterGroup(props: FilterGroupProps): JSX.Element {
   const clearFilters = () => setFilters({});
 
   return (
-    <Box display='flex' flexDirection='column' maxHeight='90vh'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        maxHeight: '90vh'
+      }}>
       <Box
-        display='flex'
-        alignItems='center'
-        justifyContent='left'
-        width='100%'
-        borderBottom={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-        borderRadius={theme.spacing(1, 1, 0, 0)}
-        padding={theme.spacing(2, 3)}
         sx={{
-          background: theme.palette.TwClrBgSecondary,
-        }}
-      >
-        <Typography fontSize='20px' fontWeight={600}>
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'left',
+          width: '100%',
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          borderRadius: theme.spacing(1, 1, 0, 0),
+          padding: theme.spacing(2, 3),
+          background: theme.palette.TwClrBgSecondary
+        }}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600
+          }}>
           {strings.FILTERS}
         </Typography>
       </Box>
 
-      <Box flex='1 1 auto' overflow={noScroll ? 'visible' : 'auto'} maxHeight='380px'>
+      <Box
+        sx={{
+          flex: '1 1 auto',
+          overflow: noScroll ? 'visible' : 'auto',
+          maxHeight: '380px'
+        }}>
         {fields.map((f, index) => {
           const options: Option[] | undefined = optionsRenderer && optionsRenderer(f.name, values || {});
 
@@ -102,7 +115,12 @@ export default function FilterGroup(props: FilterGroupProps): JSX.Element {
                 />
               )}
               {f.showLabel !== false ? (
-                <Typography fontSize='14px' fontWeight={600} margin={theme.spacing(2, 2, 0, 2)}>
+                <Typography
+                  sx={{
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    margin: theme.spacing(2, 2, 0, 2)
+                  }}>
                   {f.label}
                 </Typography>
               ) : null}
@@ -170,17 +188,16 @@ export default function FilterGroup(props: FilterGroupProps): JSX.Element {
       </Box>
 
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column-reverse' : 'row'}
-        justifyContent='flex-end'
-        width='100%'
-        borderTop={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-        borderRadius={theme.spacing(0, 0, 1, 1)}
-        padding={theme.spacing(2, 3)}
         sx={{
-          background: theme.palette.TwClrBgSecondary,
-        }}
-      >
+          display: 'flex',
+          flexDirection: isMobile ? 'column-reverse' : 'row',
+          justifyContent: 'flex-end',
+          width: '100%',
+          borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          borderRadius: theme.spacing(0, 0, 1, 1),
+          padding: theme.spacing(2, 3),
+          background: theme.palette.TwClrBgSecondary
+        }}>
         <Button onClick={onCancel} type='passive' priority='secondary' label={strings.CANCEL} style={buttonStyles} />
         <Button onClick={clearFilters} type='passive' priority='secondary' label={strings.RESET} style={buttonStyles} />
         <Button

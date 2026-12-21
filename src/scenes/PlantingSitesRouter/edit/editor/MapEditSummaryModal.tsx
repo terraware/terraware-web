@@ -120,7 +120,13 @@ const MapEditSummaryModal = ({ onBackToEdit, onSave, summary }: MapEditSummaryMo
       ]}
     >
       {summary.length > 0 && (
-        <Box component='ul' textAlign='left' marginBottom={0} marginTop={2}>
+        <Box
+          component='ul'
+          sx={{
+            textAlign: 'left',
+            marginBottom: 0,
+            marginTop: 2
+          }}>
           {summary.map((item, index) => (
             <Typography component='li' key={index}>
               {summaryItemText(item)}

@@ -55,7 +55,12 @@ const InventoryPlanningEventLog = ({
 
   const renderChangedFrom = useCallback(
     (value?: string[]): JSX.Element => (
-      <Typography display='inline' color={theme.palette.TwClrTxtWarning} fontWeight={600}>
+      <Typography
+        color={theme.palette.TwClrTxtWarning}
+        sx={{
+          display: 'inline',
+          fontWeight: 600
+        }}>
         {value?.[0] || strings.NONE}
       </Typography>
     ),
@@ -64,7 +69,12 @@ const InventoryPlanningEventLog = ({
 
   const renderChangedTo = useCallback(
     (value?: string[]): JSX.Element => (
-      <Typography display='inline' color={theme.palette.TwClrTxtSuccess} fontWeight={600}>
+      <Typography
+        color={theme.palette.TwClrTxtSuccess}
+        sx={{
+          display: 'inline',
+          fontWeight: 600
+        }}>
         {value?.[0] || strings.NONE}
       </Typography>
     ),

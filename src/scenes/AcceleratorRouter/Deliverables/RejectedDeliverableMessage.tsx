@@ -20,7 +20,9 @@ const RejectedDeliverableMessage = ({ deliverable, showRejectDialog }: Props): J
   return (
     <>
       {activeLocale && deliverable?.status === 'Rejected' && (
-        <Box marginBottom={theme.spacing(4)}>
+        <Box sx={{
+          marginBottom: theme.spacing(4)
+        }}>
           <Message
             body={deliverable?.feedback || ''}
             pageButtons={[

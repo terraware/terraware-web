@@ -32,26 +32,26 @@ const indicator = (overrides: Partial<ProgressIndicator> = {}): ProgressIndicato
 });
 
 const acceleratorReport = (overrides: Partial<AcceleratorReportPayload> = {}) =>
-  ({
+  (({
     autoCalculatedIndicators: [],
     commonIndicators: [],
     endDate: '2026-06-30',
     projectIndicators: [],
     quarter: 'Q2',
     startDate: '2026-04-01',
-    ...overrides,
-  }) as AcceleratorReportPayload;
+    ...overrides
+  }) as AcceleratorReportPayload);
 
 const publishedReport = (overrides: Partial<PublishedReportPayload> = {}) =>
-  ({
+  (({
     autoCalculatedIndicators: [],
     commonIndicators: [],
     endDate: '2026-06-30',
     projectIndicators: [],
     quarter: 'Q2',
     startDate: '2026-04-01',
-    ...overrides,
-  }) as PublishedReportPayload;
+    ...overrides
+  }) as PublishedReportPayload);
 
 describe('getReportName', () => {
   test('joins the year and the quarter', () => {

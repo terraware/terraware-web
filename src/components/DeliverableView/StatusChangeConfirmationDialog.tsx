@@ -22,11 +22,20 @@ export default function StatusChangeConfirmationDialog({
       confirmButtonText={strings.CONTINUE_AND_RESET_STATUS}
       message={
         <>
-          <Typography fontSize='16px' fontWeight={400} marginBottom={theme.spacing(2)}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+              marginBottom: theme.spacing(2)
+            }}>
             {strings.DELIVERABLE_STATUS_CHANGE_CONFIRMATION_1}
           </Typography>
 
-          <Typography fontSize='16px' fontWeight={400}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400
+            }}>
             {strings.DELIVERABLE_STATUS_CHANGE_CONFIRMATION_2}
           </Typography>
         </>

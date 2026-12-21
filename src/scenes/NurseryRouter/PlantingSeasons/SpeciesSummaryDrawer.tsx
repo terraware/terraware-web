@@ -82,8 +82,18 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
         },
       }}
     >
-      <Box display='flex' alignItems='center' justifyContent='space-between' padding={theme.spacing(2, 3)}>
-        <Typography fontSize='20px' fontWeight={600}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: theme.spacing(2, 3)
+        }}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600
+          }}>
           {strings.SPECIES_SUMMARY}
         </Typography>
         <IconButton onClick={onClose} size='small' aria-label='close'>
@@ -91,27 +101,57 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
         </IconButton>
       </Box>
 
-      <Box flex={1} overflow='auto' padding={theme.spacing(2, 3)}>
+      <Box
+        sx={{
+          flex: 1,
+          overflow: 'auto',
+          padding: theme.spacing(2, 3)
+        }}>
         <Box
-          display='grid'
-          gridTemplateColumns='2fr 1fr 1fr 1fr 1fr'
-          gap={theme.spacing(1)}
-          padding={theme.spacing(1, 0)}
-          sx={{ borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}` }}
-        >
-          <Typography fontSize='14px' fontWeight={600}>
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr',
+            gap: theme.spacing(1),
+            padding: theme.spacing(1, 0),
+            borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`
+          }}>
+          <Typography
+            sx={{
+              fontSize: '14px',
+              fontWeight: 600
+            }}>
             {`${strings.SPECIES} (${rows.length})`}
           </Typography>
-          <Typography fontSize='14px' fontWeight={600} textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right'
+            }}>
             {strings.TARGET}
           </Typography>
-          <Typography fontSize='14px' fontWeight={600} textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right'
+            }}>
             {strings.AVAILABLE_TO_SCHEDULE}
           </Typography>
-          <Typography fontSize='14px' fontWeight={600} textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right'
+            }}>
             {strings.WITHDRAWN}
           </Typography>
-          <Typography fontSize='14px' fontWeight={600} textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right'
+            }}>
             {strings.LEFT_TO_PLANT}
           </Typography>
         </Box>
@@ -119,70 +159,119 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
         {rows.map((row, index) => (
           <Box
             key={row.speciesId}
-            display='grid'
-            gridTemplateColumns='2fr 1fr 1fr 1fr 1fr'
-            gap={theme.spacing(1)}
-            alignItems='center'
-            padding={theme.spacing(1.5, 0)}
             sx={{
+              display: 'grid',
+              gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr',
+              gap: theme.spacing(1),
+              alignItems: 'center',
+              padding: theme.spacing(1.5, 0),
               backgroundColor: index % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
               paddingLeft: theme.spacing(1),
-              paddingRight: theme.spacing(1),
-            }}
-          >
+              paddingRight: theme.spacing(1)
+            }}>
             <Box>
-              <Typography fontSize='16px' fontWeight={400}>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400
+                }}>
                 {row.scientificName}
               </Typography>
               {row.commonName && (
-                <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+                <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                  fontSize: '14px'
+                }}>
                   {row.commonName}
                 </Typography>
               )}
             </Box>
-            <Typography fontSize='16px' textAlign='right'>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                textAlign: 'right'
+              }}>
               {format(row.target)}
             </Typography>
-            <Typography fontSize='16px' textAlign='right'>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                textAlign: 'right'
+              }}>
               {format(row.availableToSchedule)}
             </Typography>
-            <Typography fontSize='16px' textAlign='right'>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                textAlign: 'right'
+              }}>
               {format(row.withdrawn)}
             </Typography>
-            <Typography fontSize='16px' textAlign='right'>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                textAlign: 'right'
+              }}>
               {format(row.leftToPlant)}
             </Typography>
           </Box>
         ))}
 
         <Box
-          display='grid'
-          gridTemplateColumns='2fr 1fr 1fr 1fr 1fr'
-          gap={theme.spacing(1)}
-          padding={theme.spacing(1.5, 1)}
           sx={{
-            backgroundColor: rows.length % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
-          }}
-        >
-          <Typography fontSize='16px' fontWeight={600}>
+            display: 'grid',
+            gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr',
+            gap: theme.spacing(1),
+            padding: theme.spacing(1.5, 1),
+            backgroundColor: rows.length % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent'
+          }}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600
+            }}>
             {strings.TOTALS}
           </Typography>
-          <Typography fontSize='16px' fontWeight={600} textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+              textAlign: 'right'
+            }}>
             {format(totals.target)}
           </Typography>
-          <Typography fontSize='16px' fontWeight={600} textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+              textAlign: 'right'
+            }}>
             {format(totals.availableToSchedule)}
           </Typography>
-          <Typography fontSize='16px' fontWeight={600} textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+              textAlign: 'right'
+            }}>
             {format(totals.withdrawn)}
           </Typography>
-          <Typography fontSize='16px' fontWeight={600} textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+              textAlign: 'right'
+            }}>
             {format(totals.leftToPlant)}
           </Typography>
         </Box>
       </Box>
 
-      <Box display='flex' justifyContent='left' padding={theme.spacing(2, 3)}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'left',
+          padding: theme.spacing(2, 3)
+        }}>
         <Button label={strings.CLOSE} onClick={onClose} priority='secondary' type='passive' />
       </Box>
     </Drawer>

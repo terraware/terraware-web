@@ -94,11 +94,21 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
       middleButtons={[<Button id='done' onClick={onClose} label={strings.DONE} key='button-1' />]}
       scrolled={true}
     >
-      <Grid container spacing={2} textAlign='left' size={12}>
-        <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+      <Grid container spacing={2} size={12} sx={{
+        textAlign: 'left'
+      }}>
+        <Grid
+          size={12}
+          sx={[{
+            paddingRight: paddingSeparator
+          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
           <Textfield id='event' value={getEventType(selectedEvent)} type='text' label={strings.EVENT} display={true} />
         </Grid>
-        <Grid sx={marginTop} paddingLeft={paddingSeparator} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={[{
+            paddingLeft: paddingSeparator
+          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
           <Textfield
             id='createdTime'
             value={getDateDisplayValue(selectedEvent.createdTime)}
@@ -107,7 +117,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             display={true}
           />
         </Grid>
-        <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={[{
+            paddingRight: paddingSeparator
+          }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
           <Textfield
             id='editedByName'
             value={selectedEvent.editedByName}
@@ -128,7 +142,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             {(!previousEvent ||
               previousEvent?.type === 'QuantityEdited' ||
               previousEvent?.type === 'StatusChanged') && (
-              <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   id='germinationQuantityBefore'
                   value={previousEvent?.germinatingQuantity || 0}
@@ -141,7 +159,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             {(selectedEvent.type === 'QuantityEdited' ||
               selectedEvent.type === 'StatusChanged' ||
               selectedEvent.type === 'AddedFromAccession') && (
-              <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   id='germinationQuantityAfter'
                   value={selectedEvent.germinatingQuantity}
@@ -158,7 +180,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             {(!previousEvent ||
               previousEvent?.type === 'QuantityEdited' ||
               previousEvent?.type === 'StatusChanged') && (
-              <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   id='activeGrowthQuantityBefore'
                   value={previousEvent?.activeGrowthQuantity || 0}
@@ -169,7 +195,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
               </Grid>
             )}
             {(selectedEvent.type === 'QuantityEdited' || selectedEvent.type === 'StatusChanged') && (
-              <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   id='notReadQuantityAfter'
                   value={selectedEvent.activeGrowthQuantity}
@@ -187,7 +217,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             {(!previousEvent ||
               previousEvent?.type === 'QuantityEdited' ||
               previousEvent?.type === 'StatusChanged') && (
-              <Grid paddingRight={paddingSeparator} sx={marginTop} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   display
                   id='hardeningOffQuantityBefore'
@@ -198,7 +232,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
               </Grid>
             )}
             {(selectedEvent.type === 'QuantityEdited' || selectedEvent.type === 'StatusChanged') && (
-              <Grid paddingRight={paddingSeparator} sx={marginTop} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   display
                   id='hardeningOffQuantityAfter'
@@ -216,7 +254,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             {(!previousEvent ||
               previousEvent?.type === 'QuantityEdited' ||
               previousEvent?.type === 'StatusChanged') && (
-              <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   id='readyQuantityBefore'
                   value={previousEvent?.readyQuantity || 0}
@@ -227,7 +269,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
               </Grid>
             )}
             {(selectedEvent.type === 'QuantityEdited' || selectedEvent.type === 'StatusChanged') && (
-              <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   id='readyQuantityAfter'
                   value={selectedEvent.readyQuantity}
@@ -246,7 +292,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             </Grid>
             {previousEvent?.type === 'DetailsEdited' && (
               <>
-                <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+                <Grid
+                  size={gridSize()}
+                  sx={[{
+                    paddingRight: paddingSeparator
+                  }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                   <Textfield
                     id='substrateBefore'
                     value={previousEvent.substrate}
@@ -255,7 +305,12 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
                     display={true}
                   />
                 </Grid>
-                <Grid padding={theme.spacing(3, 0, 1, 2)} sx={{ alignSelf: 'flex-end' }} size={gridSize()}>
+                <Grid
+                  size={gridSize()}
+                  sx={{
+                    padding: theme.spacing(3, 0, 1, 2),
+                    alignSelf: 'flex-end'
+                  }}>
                   {previousEvent.substrate === OTHER_VALUE && (
                     <Textfield id='substrateNotesBefore' value={previousEvent.substrateNotes} type='text' label='' />
                   )}
@@ -264,7 +319,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             )}
             {selectedEvent?.type === 'DetailsEdited' && (
               <>
-                <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+                <Grid
+                  size={gridSize()}
+                  sx={[{
+                    paddingRight: paddingSeparator
+                  }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                   <Textfield
                     id='substrateAfter'
                     value={selectedEvent.substrate}
@@ -273,7 +332,12 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
                     display={true}
                   />
                 </Grid>
-                <Grid padding={theme.spacing(3, 0, 1, 2)} sx={{ alignSelf: 'flex-end' }} size={gridSize()}>
+                <Grid
+                  size={gridSize()}
+                  sx={{
+                    padding: theme.spacing(3, 0, 1, 2),
+                    alignSelf: 'flex-end'
+                  }}>
                   {selectedEvent.substrate === OTHER_VALUE && (
                     <Textfield id='substrateNotesAfter' value={selectedEvent.substrateNotes} type='text' label='' />
                   )}
@@ -290,7 +354,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             </Grid>
             {previousEvent?.type === 'DetailsEdited' && (
               <>
-                <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+                <Grid
+                  size={gridSize()}
+                  sx={[{
+                    paddingRight: paddingSeparator
+                  }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                   <Textfield
                     id='treatmentBefore'
                     value={previousEvent.treatment}
@@ -299,7 +367,12 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
                     display={true}
                   />
                 </Grid>
-                <Grid padding={theme.spacing(3, 0, 1, 2)} sx={{ alignSelf: 'flex-end' }} size={gridSize()}>
+                <Grid
+                  size={gridSize()}
+                  sx={{
+                    padding: theme.spacing(3, 0, 1, 2),
+                    alignSelf: 'flex-end'
+                  }}>
                   {previousEvent.treatment === OTHER_VALUE && (
                     <Textfield id='treatmentNotesBefore' value={previousEvent.treatmentNotes} type='text' label='' />
                   )}
@@ -308,7 +381,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
             )}
             {selectedEvent?.type === 'DetailsEdited' && (
               <>
-                <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+                <Grid
+                  size={gridSize()}
+                  sx={[{
+                    paddingRight: paddingSeparator
+                  }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                   <Textfield
                     id='treatmentAfter'
                     value={selectedEvent.treatment}
@@ -317,7 +394,12 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
                     display={true}
                   />
                 </Grid>
-                <Grid padding={theme.spacing(3, 0, 1, 2)} sx={{ alignSelf: 'flex-end' }} size={gridSize()}>
+                <Grid
+                  size={gridSize()}
+                  sx={{
+                    padding: theme.spacing(3, 0, 1, 2),
+                    alignSelf: 'flex-end'
+                  }}>
                   {selectedEvent.treatment === OTHER_VALUE && (
                     <Textfield id='treatmentNotesAfter' value={selectedEvent.treatmentNotes} type='text' label='' />
                   )}
@@ -333,7 +415,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
               <Divider />
             </Grid>
             {previousEvent?.type === 'DetailsEdited' && (
-              <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   id='notesBefore'
                   value={previousEvent.notes}
@@ -344,7 +430,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
               </Grid>
             )}
             {selectedEvent?.type === 'DetailsEdited' && (
-              <Grid sx={marginTop} paddingRight={paddingSeparator} size={12}>
+              <Grid
+                size={12}
+                sx={[{
+                  paddingRight: paddingSeparator
+                }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
                 <Textfield
                   id='notesAfter'
                   value={selectedEvent.notes}
@@ -363,10 +453,18 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
         )}
         {changedDates.map((date) => (
           <React.Fragment key={date.id}>
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+            <Grid
+              size={gridSize()}
+              sx={[{
+                paddingRight: paddingSeparator
+              }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
               <Textfield display id={`${date.id}Before`} label={date.labelBefore} type='text' value={date.before} />
             </Grid>
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+            <Grid
+              size={gridSize()}
+              sx={[{
+                paddingRight: paddingSeparator
+              }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
               <Textfield display id={`${date.id}After`} label={date.labelAfter} type='text' value={date.after} />
             </Grid>
           </React.Fragment>
@@ -374,7 +472,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
 
         {selectedEvent?.type === 'IncomingWithdrawal' && relatedBatch && (
           <>
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+            <Grid
+              size={gridSize()}
+              sx={[{
+                paddingRight: paddingSeparator
+              }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
               <Textfield
                 id='fromNursery'
                 value={
@@ -386,7 +488,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
               />
             </Grid>
 
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+            <Grid
+              size={gridSize()}
+              sx={[{
+                paddingRight: paddingSeparator
+              }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
               <Textfield
                 id='toNursery'
                 value={selectedEvent.nurseryName || ''}
@@ -395,7 +501,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
                 display={true}
               />
             </Grid>
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+            <Grid
+              size={gridSize()}
+              sx={[{
+                paddingRight: paddingSeparator
+              }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
               <Textfield
                 id='totalQuantityMoved'
                 value={
@@ -408,7 +518,11 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
                 display={true}
               />
             </Grid>
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+            <Grid
+              size={gridSize()}
+              sx={[{
+                paddingRight: paddingSeparator
+              }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
               <Textfield
                 id='fromBatchNumber'
                 value={relatedBatch.batchNumber}
@@ -420,16 +534,21 @@ export default function EventDetailsModal(props: EventDetailsModalProps): JSX.El
           </>
         )}
         {selectedEvent?.type === 'PhotoCreated' && photoUrl && (
-          <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize()}>
+          <Grid
+            size={gridSize()}
+            sx={[{
+              paddingRight: paddingSeparator
+            }, ...(Array.isArray(marginTop) ? marginTop : [marginTop])]}>
             <Box
-              display='flex'
-              position='relative'
-              height={122}
-              width={122}
-              marginRight={isMobile ? 2 : 3}
-              marginTop={1}
-              border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-            >
+              sx={{
+                display: 'flex',
+                position: 'relative',
+                height: 122,
+                width: 122,
+                marginRight: isMobile ? 2 : 3,
+                marginTop: 1,
+                border: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+              }}>
               <ThumbnailImage
                 src={`${photoUrl}?maxHeight=120`}
                 alt={'new'}

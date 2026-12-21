@@ -29,9 +29,9 @@ export default function FacilitySelector(props: FacilitySelectorProps): JSX.Elem
       displayLabel={(facility) => facility?.name || ''}
       selectedValue={selectedFacility}
       toT={(name: string) =>
-        ({
-          name,
-        }) as Facility
+        (({
+          name
+        }) as Facility)
       }
       fullWidth={true}
       errorText={errorText}

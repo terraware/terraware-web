@@ -282,8 +282,15 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
           </Box>
         )}
         <Grid container spacing={2}>
-          <Grid textAlign='left' size={12}>
-            <Typography color={theme.palette.TwClrTxtSecondary} display='flex' fontSize={14}>
+          <Grid size={12} sx={{
+            textAlign: 'left'
+          }}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                display: 'flex',
+                fontSize: 14
+              }}>
               {strings.SEED_QUANTITY_BY}
             </Typography>
             <RadioGroup
@@ -291,13 +298,21 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
               defaultValue={accession.remainingQuantity?.units === 'Seeds' ? 'count' : 'weight'}
               onChange={onChangeQuantityBy}
             >
-              <Grid textAlign='left' display='flex' flexDirection='row' size={12}>
+              <Grid
+                size={12}
+                sx={{
+                  textAlign: 'left',
+                  display: 'flex',
+                  flexDirection: 'row'
+                }}>
                 <FormControlLabel value='count' control={<Radio />} label={strings.COUNT} />
                 <FormControlLabel value='weight' control={<Radio />} label={strings.WEIGHT} />
               </Grid>
             </RadioGroup>
           </Grid>
-          <Grid textAlign='left' size={12}>
+          <Grid size={12} sx={{
+            textAlign: 'left'
+          }}>
             {!isByWeight ? (
               <Textfield
                 label={strings.SEED_COUNT}
@@ -317,7 +332,12 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
                 required={true}
               />
             ) : (
-              <Box display='flex' textAlign='left' alignItems='end'>
+              <Box
+                sx={{
+                  display: 'flex',
+                  textAlign: 'left',
+                  alignItems: 'end'
+                }}>
                 <Textfield
                   label={strings.TOTAL_WEIGHT}
                   id='remainingQuantity'
@@ -332,7 +352,9 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
                   }
                   errorText={totalWeightError}
                 />
-                <Box height={totalWeightError ? '85px' : 'auto'}>
+                <Box sx={{
+                  height: totalWeightError ? '85px' : 'auto'
+                }}>
                   <WeightUnitsSelector
                     onChange={onChangeRemainingQuantityUnit}
                     selectedValue={
@@ -352,7 +374,9 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
               record.remainingQuantity.units,
               userPreferences.preferredWeightSystem as string
             ) && (
-              <Grid textAlign='left' size={12}>
+              <Grid size={12} sx={{
+                textAlign: 'left'
+              }}>
                 <ConvertedValue
                   quantity={record.remainingQuantity.quantity}
                   unit={record.remainingQuantity.units}
@@ -361,7 +385,9 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
               </Grid>
             )}
 
-          <Grid textAlign='left' size={12}>
+          <Grid size={12} sx={{
+            textAlign: 'left'
+          }}>
             <Textfield
               id='notes'
               value={remainingQuantityNotes}
@@ -376,9 +402,17 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
 
           <Grid size={12}>
             {!isSubsetOpen ? (
-              <Box display='flex' justifyContent='flex-start'>
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-start'
+                }}>
                 <Link id='addNotes' onClick={showSubset} fontSize='16px'>
-                  <Box display='flex' alignItems='center'>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center'
+                    }}>
                     <Icon
                       name='iconAdd'
                       style={{
@@ -398,9 +432,13 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
                   paddingTop: theme.spacing(2),
                 }}
               >
-                <Grid container justifyContent='space-between'>
+                <Grid container sx={{
+                  justifyContent: 'space-between'
+                }}>
                   <Grid container spacing={1} size={isMobile ? 12 : 7}>
-                    <Grid textAlign='left' size={8}>
+                    <Grid size={8} sx={{
+                      textAlign: 'left'
+                    }}>
                       <Textfield
                         label={strings.SUBSET_WEIGHT}
                         id='subsetWeight'
@@ -414,12 +452,21 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
                       />
                     </Grid>
                     <Grid size={4}>
-                      <Box height={subsetWeightError ? '85px' : subsetError ? '65px' : 'auto'} paddingTop='24px'>
+                      <Box
+                        sx={{
+                          height: subsetWeightError ? '85px' : subsetError ? '65px' : 'auto',
+                          paddingTop: '24px'
+                        }}>
                         <WeightUnitsSelector onChange={onChangeSubsetUnit} selectedValue={record.subsetWeight?.units} />
                       </Box>
                     </Grid>
                   </Grid>
-                  <Grid paddingTop={isMobile ? '4px' : '0px'} textAlign='left' size={isMobile ? 12 : 4}>
+                  <Grid
+                    size={isMobile ? 12 : 4}
+                    sx={{
+                      paddingTop: isMobile ? '4px' : '0px',
+                      textAlign: 'left'
+                    }}>
                     <Textfield
                       label={strings.SUBSET_COUNT}
                       id='subsetCount'

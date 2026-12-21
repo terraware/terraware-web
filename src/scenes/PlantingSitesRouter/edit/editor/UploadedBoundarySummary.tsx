@@ -62,11 +62,26 @@ export default function UploadedBoundarySummary({
       }}
     >
       <Icon name='iconFile' style={{ fill: theme.palette.TwClrIcnSecondary, flex: 'none' }} />
-      <Box display='flex' flexDirection='column' gap={theme.spacing(1)}>
-        <Typography fontSize='14px' fontWeight={400} lineHeight='20px' color={theme.palette.TwClrTxt}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: theme.spacing(1)
+        }}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '14px',
+            fontWeight: 400,
+            lineHeight: '20px'
+          }}>
           {summary}
         </Typography>
-        <Box display='flex' gap={theme.spacing(1)}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: theme.spacing(1)
+          }}>
           <Button
             id='replace-boundary-file'
             label={strings.REPLACE_FILE}

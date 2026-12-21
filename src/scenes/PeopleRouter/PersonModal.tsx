@@ -198,7 +198,13 @@ export default function PersonModal({ open, onClose, person }: PersonModalProps)
         <Button id='saveNewPerson' label={strings.SAVE} onClick={() => void saveUser()} key='button-2' />,
       ]}
     >
-      <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          textAlign: 'left',
+          padding: 0
+        }}>
         {!person && (
           <Grid size={12}>
             <Typography>{strings.ADD_PERSON_DESC}</Typography>

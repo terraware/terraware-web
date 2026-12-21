@@ -55,27 +55,41 @@ const AttachmentRow = ({ attachment, file, onChange, onRemove }: AttachmentRowPr
     <Grid
       container
       columnSpacing={theme.spacing(2)}
-      marginTop={theme.spacing(2)}
-      alignItems={'center'}
-      justifyContent={'flex-start'}
-      flexWrap={'nowrap'}
-    >
-      <Grid flexGrow={0}>
+      sx={{
+        marginTop: theme.spacing(2),
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        flexWrap: 'nowrap'
+      }}>
+      <Grid sx={{
+        flexGrow: 0
+      }}>
         <AttachmentStatusBadge status={attachment.status ?? 'pending'} />
       </Grid>
-      <Grid flexBasis={'content'} flexGrow={0} overflow={'hidden'} textOverflow={'ellipsis'}>
+      <Grid
+        sx={{
+          flexBasis: 'content',
+          flexGrow: 0,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis'
+        }}>
         <Typography
-          display={'inline'}
-          fontSize={'16px'}
-          fontWeight={600}
-          lineHeight={'24px'}
-          paddingInlineEnd={theme.spacing(2)}
-          whiteSpace={'nowrap'}
-        >
+          sx={{
+            display: 'inline',
+            fontSize: '16px',
+            fontWeight: 600,
+            lineHeight: '24px',
+            paddingInlineEnd: theme.spacing(2),
+            whiteSpace: 'nowrap'
+          }}>
           {attachment.filename}
         </Typography>
       </Grid>
-      <Grid flexGrow={0} marginLeft={'auto'}>
+      <Grid
+        sx={{
+          flexGrow: 0,
+          marginLeft: 'auto'
+        }}>
         <Button
           priority={'secondary'}
           icon={'iconTrashCan'}

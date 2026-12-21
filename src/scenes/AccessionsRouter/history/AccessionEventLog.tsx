@@ -131,15 +131,29 @@ const AccessionEventLog = ({ accessionId }: AccessionEventLogProps): JSX.Element
 
   if (!events && !isError) {
     return (
-      <Box display='flex' justifyContent='center' padding={theme.spacing(5)}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          padding: theme.spacing(5)
+        }}>
         <CircularProgress />
       </Box>
     );
   }
 
   return (
-    <Box display='flex' flexDirection='column'>
-      <Typography fontSize='16px' fontWeight={600} marginBottom={theme.spacing(3.5)}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column'
+      }}>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          fontWeight: 600,
+          marginBottom: theme.spacing(3.5)
+        }}>
         {strings.HISTORY}
       </Typography>
 

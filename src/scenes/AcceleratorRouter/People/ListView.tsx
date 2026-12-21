@@ -103,7 +103,14 @@ const PeopleView = () => {
   const rightComponent = useMemo(
     () =>
       activeLocale && (
-        <Box display='flex' flexDirection='row' flexGrow={0} marginRight={theme.spacing(3)} justifyContent='right'>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            flexGrow: 0,
+            marginRight: theme.spacing(3),
+            justifyContent: 'right'
+          }}>
           <Button
             id='addPerson'
             icon='plus'

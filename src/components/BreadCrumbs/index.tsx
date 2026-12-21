@@ -35,19 +35,30 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
         }, [] as Crumb[]);
 
   return (
-    <Box display='inline-flex' alignItems='center' flexWrap='wrap'>
+    <Box
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        flexWrap: 'wrap'
+      }}>
       {breadCrumbs.map((crumb: Crumb, index: number) => (
-        <Box key={index} display='inline-flex' alignItems='center'>
+        <Box
+          key={index}
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center'
+          }}>
           {disabled ? (
             <Typography
-              alignItems='center'
               color={theme.palette.TwClrTxtBrand}
-              display='flex'
-              fontSize='14px'
-              fontWeight={500}
               id={`crumb_${index}`}
-              lineHeight='21px'
-            >
+              sx={{
+                alignItems: 'center',
+                display: 'flex',
+                fontSize: '14px',
+                fontWeight: 500,
+                lineHeight: '21px'
+              }}>
               {index === 0 && (
                 <Icon
                   name='caretLeft'
@@ -71,7 +82,13 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
             </Link>
           )}
           {index + 1 !== breadCrumbs.length && (
-            <Typography fontSize='16px' fontWeight={500} lineHeight='24px' color={theme.palette.TwClrTxtTertiary}>
+            <Typography
+              color={theme.palette.TwClrTxtTertiary}
+              sx={{
+                fontSize: '16px',
+                fontWeight: 500,
+                lineHeight: '24px'
+              }}>
               &nbsp;/&nbsp;
             </Typography>
           )}

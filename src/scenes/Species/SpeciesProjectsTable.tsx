@@ -181,14 +181,19 @@ export default function SpeciesProjectsTable({
       <Grid size={12}>
         <Grid size={12}>
           <Box
-            alignItems='center'
-            display='flex'
-            flexDirection='row'
-            justifyContent='space-between'
-            marginBottom={2}
-            width='100%'
-          >
-            <Typography fontSize='20px' fontWeight={600}>
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginBottom: 2,
+              width: '100%'
+            }}>
+            <Typography
+              sx={{
+                fontSize: '20px',
+                fontWeight: 600
+              }}>
               {strings.ACCELERATOR_PROJECTS}
             </Typography>
             {editMode && (

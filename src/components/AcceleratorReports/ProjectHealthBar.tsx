@@ -61,45 +61,70 @@ export const ProjectHealthBarContent = ({ indicators }: ProjectHealthBarContentP
 
   return (
     <Box
-      border={`1px solid ${theme.palette.TwClrBaseGray100}`}
-      borderRadius={theme.spacing(1)}
-      marginBottom={theme.spacing(3)}
-      padding={theme.spacing(2)}
-      sx={reportExportUncheckedContentSx}
-      width='100%'
-    >
-      <Box display='flex' alignItems='center'>
+      sx={[{
+        border: `1px solid ${theme.palette.TwClrBaseGray100}`,
+        borderRadius: theme.spacing(1),
+        marginBottom: theme.spacing(3),
+        padding: theme.spacing(2),
+        width: '100%'
+      }, ...(Array.isArray(reportExportUncheckedContentSx) ? reportExportUncheckedContentSx : [reportExportUncheckedContentSx])]}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center'
+        }}>
         <ReportExportCheckbox section='projectHealth'>
           <strong>{strings.PROJECT_HEALTH}</strong>
         </ReportExportCheckbox>
       </Box>
 
       <Box
-        borderRadius={theme.spacing(0.5)}
-        display='flex'
-        height={theme.spacing(1)}
-        marginTop={theme.spacing(2)}
-        overflow='hidden'
-      >
+        sx={{
+          borderRadius: theme.spacing(0.5),
+          display: 'flex',
+          height: theme.spacing(1),
+          marginTop: theme.spacing(2),
+          overflow: 'hidden'
+        }}>
         {barSegments
           .filter((segment) => segment.count > 0)
           .map((segment) => (
-            <Box bgcolor={segment.color} flexGrow={segment.count} key={segment.key} />
+            <Box
+              key={segment.key}
+              sx={{
+                bgcolor: segment.color,
+                flexGrow: segment.count
+              }} />
           ))}
       </Box>
 
       <Box
-        columnGap={theme.spacing(3)}
-        display='flex'
-        flexWrap='wrap'
-        marginTop={theme.spacing(1.5)}
-        rowGap={theme.spacing(1)}
-      >
+        sx={{
+          columnGap: theme.spacing(3),
+          display: 'flex',
+          flexWrap: 'wrap',
+          marginTop: theme.spacing(1.5),
+          rowGap: theme.spacing(1)
+        }}>
         {legendEntries.map((entry) => (
-          <Box alignItems='center' columnGap={theme.spacing(1)} display='flex' key={entry.label}>
-            <Box bgcolor={entry.color} borderRadius='50%' height={theme.spacing(1)} width={theme.spacing(1)} />
+          <Box
+            key={entry.label}
+            sx={{
+              alignItems: 'center',
+              columnGap: theme.spacing(1),
+              display: 'flex'
+            }}>
+            <Box
+              sx={{
+                bgcolor: entry.color,
+                borderRadius: '50%',
+                height: theme.spacing(1),
+                width: theme.spacing(1)
+              }} />
 
-            <Typography fontSize='14px'>{`${entry.count} ${entry.label}`}</Typography>
+            <Typography sx={{
+              fontSize: '14px'
+            }}>{`${entry.count} ${entry.label}`}</Typography>
           </Box>
         ))}
       </Box>

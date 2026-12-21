@@ -90,27 +90,49 @@ export default function ListMapView({
       flushMobile
     >
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        justifyContent='space-between'
-        alignItems={isMobile ? 'start' : 'center'}
-      >
-        <Box display='flex' flexDirection={isMobile ? 'column' : 'row'} justifyContent='start' alignItems='center'>
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          justifyContent: 'space-between',
+          alignItems: isMobile ? 'start' : 'center'
+        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            justifyContent: 'start',
+            alignItems: 'center'
+          }}>
           <Box sx={{ position: 'relative', zIndex: MAP_VIEW_STYLE_CONTROL_Z_INDEX + 1 }}>{search}</Box>
           {data && siteAreaHa > 0 && view === 'map' && (
             <Box
-              marginLeft={theme.spacing(2)}
-              marginTop={isMobile ? theme.spacing(1) : '0px'}
-              display='flex'
-              flexDirection='row'
-              justifyContent='start'
-              alignItems='stretch'
-            >
-              <Box display='flex' flexDirection='column' alignItems='flex-start' marginRight={theme.spacing(3)}>
-                <Typography fontSize={'16px'} fontWeight={'600'}>
+              sx={{
+                marginLeft: theme.spacing(2),
+                marginTop: isMobile ? theme.spacing(1) : '0px',
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'start',
+                alignItems: 'stretch'
+              }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  marginRight: theme.spacing(3)
+                }}>
+                <Typography
+                  sx={{
+                    fontSize: '16px',
+                    fontWeight: '600'
+                  }}>
                   {strings.PLANTING_SITE_AREA}
                 </Typography>
-                <Typography fontSize={'24px'} fontWeight={'600'}>
+                <Typography
+                  sx={{
+                    fontSize: '24px',
+                    fontWeight: '600'
+                  }}>
                   {plantingSiteAreaHaDisplayValue}
                 </Typography>
               </Box>
@@ -121,11 +143,24 @@ export default function ListMapView({
                   marginRight: theme.spacing(3),
                 }}
               />
-              <Box display='flex' flexDirection='column' alignItems='flex-start'>
-                <Typography fontSize={'16px'} fontWeight={'600'}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start'
+                }}>
+                <Typography
+                  sx={{
+                    fontSize: '16px',
+                    fontWeight: '600'
+                  }}>
                   {strings.PLANTING_COMPLETE_AREA}
                 </Typography>
-                <Typography fontSize={'24px'} fontWeight={'600'}>
+                <Typography
+                  sx={{
+                    fontSize: '24px',
+                    fontWeight: '600'
+                  }}>
                   {plantingCompleteAreaDisplayValue}
                 </Typography>
               </Box>
@@ -135,13 +170,23 @@ export default function ListMapView({
         <ListMapSelector defaultView={initialView} view={view} onView={updateView} />
       </Box>
       <Box
-        marginTop={theme.spacing(2)}
-        sx={view === 'map' ? { display: 'flex', flexDirection: 'column', flexGrow: 1 } : undefined}
-      >
-        <Box flexGrow={1} flexDirection='column' display={view === 'list' ? 'flex' : 'none'}>
+        sx={[{
+          marginTop: theme.spacing(2)
+        }, view === 'map' ? { display: 'flex', flexDirection: 'column', flexGrow: 1 } : undefined]}>
+        <Box
+          sx={{
+            flexGrow: 1,
+            flexDirection: 'column',
+            display: view === 'list' ? 'flex' : 'none'
+          }}>
           {list}
         </Box>
-        <Box flexGrow={1} flexDirection='column' display={view === 'map' ? 'flex' : 'none'}>
+        <Box
+          sx={{
+            flexGrow: 1,
+            flexDirection: 'column',
+            display: view === 'map' ? 'flex' : 'none'
+          }}>
           {map}
         </Box>
       </Box>

@@ -31,10 +31,22 @@ const PlantingPlanStats = ({ initialGoal, targetGoal, species }: PlantingPlanSta
         padding: theme.spacing(1.5, 2),
       }}
     >
-      <Typography fontSize='24px' fontWeight={600} lineHeight='32px' color={theme.palette.TwClrBaseBlack}>
+      <Typography
+        color={theme.palette.TwClrBaseBlack}
+        sx={{
+          fontSize: '24px',
+          fontWeight: 600,
+          lineHeight: '32px'
+        }}>
         {value}
       </Typography>
-      <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary} lineHeight='20px'>
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '14px',
+          fontWeight: 400,
+          lineHeight: '20px'
+        }}>
         {subtitle}
       </Typography>
     </Box>
@@ -42,12 +54,13 @@ const PlantingPlanStats = ({ initialGoal, targetGoal, species }: PlantingPlanSta
 
   return (
     <Box
-      display='flex'
-      flexDirection={isDesktop ? 'row' : 'column'}
-      alignItems='stretch'
-      gap={theme.spacing(2)}
-      width='100%'
-    >
+      sx={{
+        display: 'flex',
+        flexDirection: isDesktop ? 'row' : 'column',
+        alignItems: 'stretch',
+        gap: theme.spacing(2),
+        width: '100%'
+      }}>
       {tile({
         value: initialGoal,
         subtitle: strings.BY_INITIAL_PLANTING_DENSITY,

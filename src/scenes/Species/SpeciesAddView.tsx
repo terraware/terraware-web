@@ -130,13 +130,20 @@ export default function SpeciesAddView({ reloadData }: SpeciesAddViewProps): JSX
 
   const title = (
     <Box
-      alignItems='center'
-      display='flex'
-      flexWrap='wrap'
-      gap={theme.spacing(1.5)}
-      sx={{ paddingLeft: theme.spacing(3) }}
-    >
-      <Typography component='h2' fontSize='24px' fontWeight={600} margin={0}>
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: theme.spacing(1.5),
+        paddingLeft: theme.spacing(3)
+      }}>
+      <Typography
+        component='h2'
+        sx={{
+          fontSize: '24px',
+          fontWeight: 600,
+          margin: 0
+        }}>
         {strings.ADD_SPECIES}
       </Typography>
       {isDirty && <UnsavedChangesBadge />}
@@ -144,7 +151,13 @@ export default function SpeciesAddView({ reloadData }: SpeciesAddViewProps): JSX
   );
 
   const rightComponent = (
-    <Box alignItems='center' display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
+    <Box
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        gap: theme.spacing(1),
+        justifyContent: 'flex-end'
+      }}>
       <Button
         disabled={saving}
         id='cancelAddSpecies'
@@ -185,7 +198,11 @@ export default function SpeciesAddView({ reloadData }: SpeciesAddViewProps): JSX
           setNameFormatError={setNameFormatError}
         />
         {hasMultipleProjects && (
-          <Box marginTop={theme.spacing(4)} width='100%'>
+          <Box
+            sx={{
+              marginTop: theme.spacing(4),
+              width: '100%'
+            }}>
             <SpeciesProjectsSection
               speciesId={record.id}
               speciesName={record.scientificName}

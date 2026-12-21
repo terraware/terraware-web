@@ -91,14 +91,13 @@ export default function ProjectsList(): JSX.Element {
       <Card flushMobile radius={theme.spacing(1)} style={{ padding: theme.spacing(3, 4) }}>
         <Grid container ref={contentRef}>
           <Grid
-            marginBottom='16px'
+            size={12}
             sx={{
+              marginBottom: '16px',
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-            size={12}
-          >
+              alignItems: 'center'
+            }}>
             <Box sx={{ display: 'flex' }}>
               <TextField
                 placeholder={strings.SEARCH}

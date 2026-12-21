@@ -23,11 +23,23 @@ export default function ApproveReportDialog({ onClose, onSubmit }: ApproveDialog
       confirmButtonText={strings.APPROVE}
       message={
         <>
-          <Typography fontSize='16px' fontWeight={400} lineHeight='24px' marginBottom={theme.spacing(2)}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+              lineHeight: '24px',
+              marginBottom: theme.spacing(2)
+            }}>
             {strings.YOU_ARE_ABOUT_TO_APPROVE_THIS_REPORT}
           </Typography>
 
-          <Typography fontSize='16px' fontWeight={400} lineHeight='24px' marginBottom={theme.spacing(2)}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+              lineHeight: '24px',
+              marginBottom: theme.spacing(2)
+            }}>
             {strings.ARE_YOU_SURE}
           </Typography>
         </>

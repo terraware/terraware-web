@@ -67,12 +67,16 @@ const SpeciesAccessionsView = (): JSX.Element => {
       titleStyle={{ fontSize: '20px', fontStyle: 'italic', marginTop: 3, paddingLeft: 0 }}
     >
       {summary?.timeInState && (
-        <Box marginBottom={3}>
+        <Box sx={{
+          marginBottom: 3
+        }}>
           <SpeciesTimeInStatus timeInState={summary.timeInState} />
         </Box>
       )}
       {accessions && (
-        <Box marginBottom={3}>
+        <Box sx={{
+          marginBottom: 3
+        }}>
           <SpeciesAccessionSummary accessions={accessions} />
         </Box>
       )}

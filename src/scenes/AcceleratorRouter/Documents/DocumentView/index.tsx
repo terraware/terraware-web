@@ -128,16 +128,27 @@ export default function DocumentView(): JSX.Element {
         ]}
       />
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        justifyContent='space-between'
-        alignItems='flex-start'
-      >
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start'
+        }}>
         <DocumentMetadata document={document} documentTemplate={documentTemplate} />
         <DocumentActions document={document} onDocumentUpdate={reload} />
       </Box>
-      <Box marginTop={3} display='flex' flexDirection='row' flexGrow={1}>
-        <Box display='flex' flexGrow={1}>
+      <Box
+        sx={{
+          marginTop: 3,
+          display: 'flex',
+          flexDirection: 'row',
+          flexGrow: 1
+        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexGrow: 1
+          }}>
           <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
         </Box>
         <Box>

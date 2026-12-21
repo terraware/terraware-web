@@ -67,7 +67,13 @@ const ReplacePlotAffectedObservationsModal = ({
       ]}
     >
       {affectedObservations.length > 0 && (
-        <Box component='ul' textAlign='left' marginBottom={0} marginTop={2}>
+        <Box
+          component='ul'
+          sx={{
+            textAlign: 'left',
+            marginBottom: 0,
+            marginTop: 2
+          }}>
           {affectedObservations.map((observation) => (
             <Typography component='li' key={observation.observationId}>
               {affectedObservationText(observation)}
@@ -75,7 +81,9 @@ const ReplacePlotAffectedObservationsModal = ({
           ))}
         </Box>
       )}
-      {mayDeleteObservation && <Typography marginTop={2}>{strings.REPLACE_PLOT_ONLY_PLOT_WARNING}</Typography>}
+      {mayDeleteObservation && <Typography sx={{
+        marginTop: 2
+      }}>{strings.REPLACE_PLOT_ONLY_PLOT_WARNING}</Typography>}
     </DialogBox>
   );
 };

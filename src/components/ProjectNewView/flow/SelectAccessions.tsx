@@ -296,7 +296,9 @@ export default function SelectAccessions(props: SelectAccessionsProps): JSX.Elem
               </Grid>
 
               <Grid size={12}>
-                <Box marginTop={theme.spacing(0)}>
+                <Box sx={{
+                  marginTop: theme.spacing(0)
+                }}>
                   <Table
                     columns={columns}
                     rows={entities}

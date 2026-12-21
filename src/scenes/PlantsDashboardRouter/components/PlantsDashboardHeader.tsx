@@ -229,7 +229,12 @@ export default function PlantsDashboardHeader({
   return (
     <Wrapper>
       {title && (
-        <Grid paddingLeft={theme.spacing(3)} marginBottom={theme.spacing(2)} size={12}>
+        <Grid
+          size={12}
+          sx={{
+            paddingLeft: theme.spacing(3),
+            marginBottom: theme.spacing(2)
+          }}>
           <Typography sx={{ fontSize: '24px', fontWeight: 600, alignItems: 'center' }}>{title}</Typography>
         </Grid>
       )}
@@ -237,7 +242,9 @@ export default function PlantsDashboardHeader({
         <PageSnackbar />
       </Grid>
       {showGeometryNote && isSiteSelected && latestObservationId && (
-        <Box marginBottom={theme.spacing(4)}>
+        <Box sx={{
+          marginBottom: theme.spacing(4)
+        }}>
           <Message
             body={
               <span>
@@ -254,7 +261,11 @@ export default function PlantsDashboardHeader({
                       {latestObservationDate ?? ''}
                     </Link>
                   ) : (
-                    <Typography fontSize={'16px'} display={'inline'}>
+                    <Typography
+                      sx={{
+                        fontSize: '16px',
+                        display: 'inline'
+                      }}>
                       {latestObservationDate ?? ''}
                     </Typography>
                   )
@@ -271,10 +282,14 @@ export default function PlantsDashboardHeader({
       )}
       {showSelectorCard && (
         <Card radius={'8px'} style={{ 'margin-bottom': '32px' }}>
-          <Grid container alignItems={'center'} spacing={4}>
+          <Grid container spacing={4} sx={{
+            alignItems: 'center'
+          }}>
             <Grid size={isDesktop ? 3 : 12}>
               {showProjectSelector && (
-                <Box marginBottom={1}>
+                <Box sx={{
+                  marginBottom: 1
+                }}>
                   <Dropdown
                     placeholder={strings.NO_PROJECT_SELECTED}
                     id='project-selector'
@@ -288,7 +303,11 @@ export default function PlantsDashboardHeader({
                 </Box>
               )}
               {singleSiteMode ? (
-                <Typography fontSize={'20px'} fontWeight={600}>
+                <Typography
+                  sx={{
+                    fontSize: '20px',
+                    fontWeight: 600
+                  }}>
                   {plantingSiteOptions[0].label}
                 </Typography>
               ) : (
@@ -322,8 +341,14 @@ export default function PlantsDashboardHeader({
             </Grid>
             <Grid size={isDesktop ? 3 : 12}>
               <Box>
-                <Typography fontWeight={600}>{strings.TOTAL_PLANTING_AREA}</Typography>
-                <Typography fontSize='28px' fontWeight={600}>
+                <Typography sx={{
+                  fontWeight: 600
+                }}>{strings.TOTAL_PLANTING_AREA}</Typography>
+                <Typography
+                  sx={{
+                    fontSize: '28px',
+                    fontWeight: 600
+                  }}>
                   {strings.formatString(strings.X_HA, <FormattedNumber decimals={1} value={displayAreaHa} />)}
                 </Typography>
               </Box>
@@ -332,7 +357,11 @@ export default function PlantsDashboardHeader({
               <CircularProgress sx={{ margin: 'auto' }} />
             ) : (
               <Grid size={isDesktop ? 6 : 12}>
-                <Typography fontSize='16px' marginTop={theme.spacing(1)}>
+                <Typography
+                  sx={{
+                    fontSize: '16px',
+                    marginTop: theme.spacing(1)
+                  }}>
                   {headerText}
                 </Typography>
               </Grid>

@@ -160,7 +160,9 @@ export default function Database(props: DatabaseProps): JSX.Element {
     return emptyState;
   };
 
-  const emptyStateSpacer = () => <Grid padding={theme.spacing(3)} size={12} />;
+  const emptyStateSpacer = () => <Grid size={12} sx={{
+    padding: theme.spacing(3)
+  }} />;
 
   const messageStyles = {
     margin: '0 auto',
@@ -253,7 +255,9 @@ export default function Database(props: DatabaseProps): JSX.Element {
         }
       >
         {hasNewPendingAccessions && (
-          <Grid size={12} marginBottom={theme.spacing(2)}>
+          <Grid size={12} sx={{
+            marginBottom: theme.spacing(2)
+          }}>
             <Message
               onClose={dismissCheckInBanner}
               showCloseButton

@@ -78,17 +78,20 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
         <Grid size={12}>
           <PageSnackbar />
         </Grid>
-        <Box marginTop={theme.spacing(3)}>
+        <Box sx={{
+          marginTop: theme.spacing(3)
+        }}>
           <PlantingSiteDetailsCard key={plantingSite.id} plantingSite={plantingSite} />
         </Box>
         {(plantingSite.boundary || selectedVersion) && (
           <Box
             ref={boundaryCardRef}
-            display='flex'
-            flexDirection='column'
-            flexGrow={1}
-            sx={{ scrollMarginTop: '96px' }}
-          >
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              flexGrow: 1,
+              scrollMarginTop: '96px'
+            }}>
             <Card
               flushMobile
               radius={theme.spacing(1)}
@@ -96,7 +99,12 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
                 selectedVersion ? (
                   <Button label={strings.BACK_TO_CURRENT} onClick={viewCurrent} priority='secondary' />
                 ) : (
-                  <Box display='flex' flexWrap='wrap' gap={1}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: 1
+                    }}>
                     <PlantingSiteMapDownload plantingSiteId={plantingSite.id} map={plantingSite} />
                     {isAdmin(selectedOrganization) && !!plantingSite.strata?.length && (
                       <Button
@@ -140,7 +148,11 @@ const PlantingSiteDetails = ({ plantingSiteId }: { plantingSiteId: number }): JS
               ) : plantingSite.strata ? (
                 <PlantingSiteMapV2 plantingSiteId={plantingSite.id} />
               ) : (
-                <Box display='flex' flexGrow={1}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexGrow: 1
+                  }}>
                   <SimplePlantingSiteMap plantingSiteId={plantingSite.id} />
                 </Box>
               )}

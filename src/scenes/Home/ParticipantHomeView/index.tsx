@@ -21,36 +21,51 @@ const ParticipantHomeView = () => {
 
   return (
     <ParticipantPage>
-      <Grid display={'flex'} flexDirection={'column'} width={'100%'}>
+      <Grid
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%'
+        }}>
         <Grid>
           <Header />
         </Grid>
 
         {virtualWalkthroughEnabled && (
-          <Grid marginTop={theme.spacing(2)}>
+          <Grid sx={{
+            marginTop: theme.spacing(2)
+          }}>
             <VirtualWalkthroughMessages organizationId={selectedOrganization!.id} />
           </Grid>
         )}
 
         <DismissibleWrapper dontShowAgainPreferenceName={'dont-show-accelerator-welcome-banner'}>
           {(onClose) => (
-            <Grid marginTop={theme.spacing(2)}>
+            <Grid sx={{
+              marginTop: theme.spacing(2)
+            }}>
               <WelcomeBanner onClose={onClose} />
             </Grid>
           )}
         </DismissibleWrapper>
 
-        <Grid marginTop={theme.spacing(2)}>
+        <Grid sx={{
+          marginTop: theme.spacing(2)
+        }}>
           <ToDo />
         </Grid>
 
         {virtualWalkthroughEnabled && (
-          <Grid marginTop={theme.spacing(2)}>
+          <Grid sx={{
+            marginTop: theme.spacing(2)
+          }}>
             <VirtualWalkthroughCard />
           </Grid>
         )}
 
-        <Grid marginTop={theme.spacing(2)}>
+        <Grid sx={{
+          marginTop: theme.spacing(2)
+        }}>
           <CurrentModule />
         </Grid>
       </Grid>

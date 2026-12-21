@@ -145,17 +145,26 @@ const PurposeStep = ({
   const isEqualUsers = useCallback((a: OrganizationUser, b: OrganizationUser) => a.id === b.id, []);
   const toTUser = useCallback(
     (firstName: string) =>
-      ({
-        firstName,
-      }) as OrganizationUser,
+      (({
+        firstName
+      }) as OrganizationUser),
     []
   );
 
   const labelWithTooltip = (text: string, tooltip: string) => (
-    <Box display='flex' alignItems='center' gap={0.5}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0.5
+      }}>
       {text}
       <Tooltip title={tooltip}>
-        <Box display='flex' alignItems='center'>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center'
+          }}>
           <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
         </Box>
       </Tooltip>
@@ -163,13 +172,22 @@ const PurposeStep = ({
   );
 
   return (
-    <Grid container textAlign='left' spacing={2}>
+    <Grid container spacing={2} sx={{
+      textAlign: 'left'
+    }}>
       <Grid size={12}>
-        <Typography color={theme.palette.TwClrTxtSecondary} fontSize={14}>
+        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+          fontSize: 14
+        }}>
           {`${strings.PURPOSE} *`}
         </Typography>
         <RadioGroup name='withdraw-purpose' value={draft.purpose} onChange={onChangePurpose}>
-          <Box display='flex' alignItems='center' flexWrap='wrap'>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap'
+            }}>
             {withdrawalPurposes(strings)
               .filter((option) => option.value !== 'Other')
               .map((option) => {
@@ -192,7 +210,13 @@ const PurposeStep = ({
               })}
           </Box>
           {/* Other carries a name, so it gets a line of its own rather than squeezing the field. */}
-          <Box display='flex' alignItems='center' gap={theme.spacing(1)} flexWrap='wrap'>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: theme.spacing(1),
+              flexWrap: 'wrap'
+            }}>
             <FormControlLabel value='Other' control={<Radio />} label={strings.OTHER_COLON} sx={{ marginRight: 0 }} />
             <WithdrawalCustomPurposeSelector
               type='SeedBank'

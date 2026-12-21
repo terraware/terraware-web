@@ -58,24 +58,30 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
 
   const namesList = (names: string[], twoColumn: boolean) => {
     if (names.length === 0) {
-      return <Typography fontSize='14px'>{PLACEHOLDER}</Typography>;
+      return (
+        <Typography sx={{
+          fontSize: '14px'
+        }}>{PLACEHOLDER}</Typography>
+      );
     }
 
     return (
       <Box
-        display={twoColumn ? 'grid' : 'flex'}
-        flexDirection={twoColumn ? undefined : 'column'}
-        gridTemplateColumns={twoColumn ? 'repeat(2, max-content)' : undefined}
-        gap='4px 16px'
-      >
+        sx={{
+          display: twoColumn ? 'grid' : 'flex',
+          flexDirection: twoColumn ? undefined : 'column',
+          gridTemplateColumns: twoColumn ? 'repeat(2, max-content)' : undefined,
+          gap: '4px 16px'
+        }}>
         {names.map((name, index) => (
           <Typography
             key={`${name}-${index}`}
-            fontSize='14px'
-            fontWeight={600}
-            lineHeight='20px'
             color={theme.palette.TwClrTxtSecondary}
-          >
+            sx={{
+              fontSize: '14px',
+              fontWeight: 600,
+              lineHeight: '20px'
+            }}>
             {name}
           </Typography>
         ))}
@@ -84,11 +90,24 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
   };
 
   const namesColumn = (label: string, names: string[], twoColumn = false) => (
-    <Box display='flex' gap={theme.spacing(2)} minWidth={0}>
-      <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary} whiteSpace='nowrap'>
+    <Box
+      sx={{
+        display: 'flex',
+        gap: theme.spacing(2),
+        minWidth: 0
+      }}>
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '14px',
+          fontWeight: 400,
+          whiteSpace: 'nowrap'
+        }}>
         {label}
       </Typography>
-      <Box minWidth={0}>{namesList(names, twoColumn)}</Box>
+      <Box sx={{
+        minWidth: 0
+      }}>{namesList(names, twoColumn)}</Box>
     </Box>
   );
 
@@ -106,14 +125,34 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
         justifyContent: 'center',
       }}
     >
-      <Typography fontSize='16px' fontWeight={400} color={theme.palette.TwClrBaseBlack}>
+      <Typography
+        color={theme.palette.TwClrBaseBlack}
+        sx={{
+          fontSize: '16px',
+          fontWeight: 400
+        }}>
         {`${strings.PLANTING_GOAL}:`}
       </Typography>
-      <Box display='flex' flexDirection='column' gap={theme.spacing(1)}>
-        <Typography fontSize='16px' fontWeight={600} color={theme.palette.TwClrBaseBlack}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: theme.spacing(1)
+        }}>
+        <Typography
+          color={theme.palette.TwClrBaseBlack}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600
+          }}>
           {plantingGoalLabel}
         </Typography>
-        <Typography fontSize='16px' fontWeight={600} color={theme.palette.TwClrBaseBlack}>
+        <Typography
+          color={theme.palette.TwClrBaseBlack}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600
+          }}>
           {speciesLabel}
         </Typography>
       </Box>
@@ -121,17 +160,28 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
   );
 
   const titleAndStrata = (
-    <Box flex={1} minWidth={0}>
+    <Box
+      sx={{
+        flex: 1,
+        minWidth: 0
+      }}>
       <Typography
-        fontSize={isCompact ? '20px' : '28px'}
-        fontWeight={600}
         color={theme.palette.TwClrTxt}
-        lineHeight={'36px'}
-      >
+        sx={{
+          fontSize: isCompact ? '20px' : '28px',
+          fontWeight: 600,
+          lineHeight: '36px'
+        }}>
         {plantingSite.name}
       </Typography>
       <Divider sx={{ marginY: theme.spacing(1), borderColor: theme.palette.TwClrBrdrTertiary }} />
-      <Box display='flex' flexDirection='row' flexWrap='wrap' gap={theme.spacing(4)}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: theme.spacing(4)
+        }}>
         {namesColumn(strings.STRATA, strataNames)}
         {namesColumn(strings.SUBSTRATA, substrataNames, !isMobile)}
       </Box>
@@ -139,7 +189,12 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
   );
 
   const metrics = (
-    <Box display='flex' alignItems='flex-start' marginTop={isCompact ? theme.spacing(2) : 0}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        marginTop: isCompact ? theme.spacing(2) : 0
+      }}>
       {plantingGoal}
     </Box>
   );
@@ -170,12 +225,20 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
     >
       <Card style={{ width: '100%', padding: theme.spacing(2) }} radius={theme.spacing(1)}>
         <Box
-          display='flex'
-          flexDirection={isCompact ? 'column' : 'row'}
-          gap={theme.spacing(3)}
-          alignItems={isCompact ? 'stretch' : 'flex-start'}
-        >
-          <Box display='flex' alignItems='flex-start' gap={theme.spacing(3)} flex={1} minWidth={0}>
+          sx={{
+            display: 'flex',
+            flexDirection: isCompact ? 'column' : 'row',
+            gap: theme.spacing(3),
+            alignItems: isCompact ? 'stretch' : 'flex-start'
+          }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: theme.spacing(3),
+              flex: 1,
+              minWidth: 0
+            }}>
             <PlantingPlanMapThumbnail plantingSiteId={plantingSite.id} />
             {titleAndStrata}
           </Box>

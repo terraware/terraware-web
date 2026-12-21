@@ -23,7 +23,9 @@ const ClosePlantingSeasonModal = ({
 }: ClosePlantingSeasonModalProps): JSX.Element => {
   const message = strings.formatString(
     strings.CLOSE_PLANTING_SEASON_CONFIRM,
-    <Typography component='span' fontWeight={600} key='season-name'>
+    <Typography component='span' key='season-name' sx={{
+      fontWeight: 600
+    }}>
       {seasonName}
     </Typography>
   );
@@ -57,7 +59,13 @@ const ClosePlantingSeasonModal = ({
         />,
       ]}
     >
-      <Typography component='div' fontSize='16px' textAlign='center' sx={{ whiteSpace: 'pre-line' }}>
+      <Typography
+        component='div'
+        sx={{
+          fontSize: '16px',
+          textAlign: 'center',
+          whiteSpace: 'pre-line'
+        }}>
         {message}
       </Typography>
     </DialogBox>

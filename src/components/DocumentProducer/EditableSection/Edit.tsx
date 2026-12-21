@@ -183,7 +183,12 @@ const SectionEdit = ({
             onSelect={onInsertOptionSelection}
           />
           <Box sx={{ display: 'flex', alignItems: 'flex-start', paddingTop: theme.spacing(2) }}>
-            <Typography fontSize='14px' fontWeight={400} paddingRight='3px'>
+            <Typography
+              sx={{
+                fontSize: '14px',
+                fontWeight: 400,
+                paddingRight: '3px'
+              }}>
               {strings.RECOMMENDED}:
             </Typography>
             <Box sx={{ display: 'flex', gap: theme.spacing(1), flexWrap: 'wrap' }}>
@@ -222,10 +227,17 @@ const SectionEdit = ({
       <Box
         sx={{ display: 'flex', alignItems: 'center', width: isMobile ? '100%' : '50%', marginTop: theme.spacing(2) }}
       >
-        <Typography fontSize='14px' fontWeight={400} marginRight={theme.spacing(0.5)}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 400,
+            marginRight: theme.spacing(0.5)
+          }}>
           {strings.ALL_VARIABLES}:
         </Typography>
-        <Box ref={variableDropdownRef} flexGrow={1}>
+        <Box ref={variableDropdownRef} sx={{
+          flexGrow: 1
+        }}>
           <Autocomplete
             onChange={(value) => {
               if (!value || !(value as DropdownItem).value) {
@@ -247,7 +259,9 @@ const SectionEdit = ({
         </Box>
       </Box>
 
-      <Box marginTop={theme.spacing(2)}>
+      <Box sx={{
+        marginTop: theme.spacing(2)
+      }}>
         <Slate editor={editor} initialValue={initialValue} onChange={onChange}>
           <Editable
             renderElement={renderElement}

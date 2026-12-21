@@ -90,28 +90,45 @@ const LifetimeProgressBar = ({
   return (
     // the tick labels hang below the bar so they do not pull the row's centre off the bar itself
     <Box
-      alignItems='center'
-      columnGap={theme.spacing(1)}
-      display='flex'
-      marginTop={theme.spacing(2)}
-      paddingBottom={ticks.length > 0 ? TICK_LABEL_HEIGHT : 0}
-    >
-      <Typography color={theme.palette.TwClrTxtSecondary} fontSize='12px' whiteSpace='nowrap'>
+      sx={{
+        alignItems: 'center',
+        columnGap: theme.spacing(1),
+        display: 'flex',
+        marginTop: theme.spacing(2),
+        paddingBottom: ticks.length > 0 ? TICK_LABEL_HEIGHT : 0
+      }}>
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '12px',
+          whiteSpace: 'nowrap'
+        }}>
         {strings.LIFETIME}
       </Typography>
 
-      <Typography fontSize='12px' fontWeight={600} whiteSpace='nowrap'>
+      <Typography
+        sx={{
+          fontSize: '12px',
+          fontWeight: 600,
+          whiteSpace: 'nowrap'
+        }}>
         {`${percentComplete}%`}
       </Typography>
 
-      <Box flexGrow={1} minWidth={0} position='relative'>
+      <Box
+        sx={{
+          flexGrow: 1,
+          minWidth: 0,
+          position: 'relative'
+        }}>
         <Box
-          borderRadius='4px'
-          height={`${BAR_HEIGHT}px`}
-          overflow='hidden'
-          position='relative'
-          sx={{ backgroundColor: theme.palette.TwClrBaseGray100 }}
-        >
+          sx={{
+            borderRadius: '4px',
+            height: `${BAR_HEIGHT}px`,
+            overflow: 'hidden',
+            position: 'relative',
+            backgroundColor: theme.palette.TwClrBaseGray100
+          }}>
           <Box
             sx={{
               backgroundColor: theme.palette.TwClrBaseGray300,
@@ -139,12 +156,15 @@ const LifetimeProgressBar = ({
         {ticks.map((tick) => (
           <Typography
             color={theme.palette.TwClrTxtSecondary}
-            fontSize='10px'
             key={`label-${tick.key}`}
-            position='absolute'
-            sx={{ left: `${tick.percent}%`, top: '100%', transform: 'translateX(-50%)' }}
-            whiteSpace='nowrap'
-          >
+            sx={{
+              fontSize: '10px',
+              position: 'absolute',
+              whiteSpace: 'nowrap',
+              left: `${tick.percent}%`,
+              top: '100%',
+              transform: 'translateX(-50%)'
+            }}>
             {tick.label}
           </Typography>
         ))}

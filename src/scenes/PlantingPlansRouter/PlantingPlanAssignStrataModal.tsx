@@ -83,7 +83,12 @@ const PlantingPlanAssignStrataModal = ({
       ]}
       skrim
     >
-      <Box display='flex' flexDirection='column' gap={1}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1
+        }}>
         {strata.map((stratum) => (
           <Checkbox
             key={stratum.id}

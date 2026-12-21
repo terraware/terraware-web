@@ -23,7 +23,14 @@ const ScoreView = () => {
     () =>
       activeLocale &&
       project && (
-        <Box display='flex' flexDirection='row' flexGrow={0} marginRight={theme.spacing(3)} justifyContent='right'>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            flexGrow: 0,
+            marginRight: theme.spacing(3),
+            justifyContent: 'right'
+          }}>
           <Button
             id='editScores'
             icon='iconEdit'
@@ -40,7 +47,14 @@ const ScoreView = () => {
 
   return (
     <ScoringWrapper isLoading={isLoading} rightComponent={rightComponent}>
-      <Box display='flex' flexDirection='row' flexGrow={0} margin={theme.spacing(3)} justifyContent='right'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexGrow: 0,
+          margin: theme.spacing(3),
+          justifyContent: 'right'
+        }}>
         <Button
           id='goToVotes'
           label={strings.SEE_IC_VOTES}

@@ -74,19 +74,39 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
   return (
     <Card flushMobile style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
       <Box
-        sx={{ display: 'flex', alignItems: 'center', borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
-        marginBottom={theme.spacing(3)}
-        paddingBottom={theme.spacing(3)}
-      >
-        <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt} sx={{ flexGrow: 1 }}>
+        sx={{
+          marginBottom: theme.spacing(3),
+          paddingBottom: theme.spacing(3),
+          display: 'flex',
+          alignItems: 'center',
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+        }}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            flexGrow: 1
+          }}>
           {strings.EVENTS}
         </Typography>
       </Box>
       <Grid container spacing={4}>
         {module && module.eventDescriptions['Live Session'] !== undefined && (
           <Grid size={12}>
-            <Box display='flex' justifyContent='space-between' alignItems='center' paddingBottom={1}>
-              <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingBottom: 1
+              }}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600
+                }}>
                 {strings.LIVE_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -108,7 +128,9 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
               )}
             </Box>
             <Box dangerouslySetInnerHTML={{ __html: module.eventDescriptions['Live Session'] }} />
-            <Box marginTop={2}>
+            <Box sx={{
+              marginTop: 2
+            }}>
               <Table
                 rows={liveSessions || []}
                 columns={columns}
@@ -121,8 +143,19 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
         )}
         {module && module.eventDescriptions['One-on-One Session'] !== undefined && (
           <Grid size={12}>
-            <Box display='flex' justifyContent='space-between' alignItems='center' paddingBottom={1}>
-              <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingBottom: 1
+              }}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600
+                }}>
                 {strings.ONE_ON_ONE_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -144,7 +177,9 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
               )}
             </Box>
             <Box dangerouslySetInnerHTML={{ __html: module.eventDescriptions['One-on-One Session'] }} />
-            <Box marginTop={2}>
+            <Box sx={{
+              marginTop: 2
+            }}>
               <Table
                 rows={oneOnOneSessions || []}
                 columns={columns}
@@ -157,8 +192,19 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
         )}
         {module && module.eventDescriptions['Recorded Session'] !== undefined && (
           <Grid size={12}>
-            <Box display='flex' justifyContent='space-between' alignItems='center' paddingBottom={1}>
-              <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingBottom: 1
+              }}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600
+                }}>
                 {strings.RECORDED_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -180,7 +226,9 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
               )}
             </Box>
             <Box dangerouslySetInnerHTML={{ __html: module.eventDescriptions['Recorded Session'] }} />
-            <Box marginTop={2}>
+            <Box sx={{
+              marginTop: 2
+            }}>
               <Table
                 rows={recordedSessions || []}
                 columns={columns}
@@ -193,8 +241,19 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
         )}
         {module && module.eventDescriptions.Workshop !== undefined && (
           <Grid size={12}>
-            <Box display='flex' justifyContent='space-between' alignItems='center' paddingBottom={1}>
-              <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingBottom: 1
+              }}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600
+                }}>
                 {strings.WORKSHOPS}
               </Typography>
               {module && canEdit && (
@@ -216,7 +275,9 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
               )}
             </Box>
             <Box dangerouslySetInnerHTML={{ __html: module.eventDescriptions.Workshop }} />
-            <Box marginTop={2}>
+            <Box sx={{
+              marginTop: 2
+            }}>
               <Table
                 rows={workshops || []}
                 columns={columns}

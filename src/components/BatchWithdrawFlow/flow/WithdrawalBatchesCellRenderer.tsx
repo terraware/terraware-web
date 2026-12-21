@@ -54,7 +54,12 @@ export default function WithdrawalBatchesCellRenderer(props: RendererProps<Table
   const createQuantityInput = (id: string, valueProperty: string) => {
     if (onRowClick) {
       return (
-        <Box display='flex' alignItems={row.error[id] ? 'start' : 'center'} justifyContent='end'>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: row.error[id] ? 'start' : 'center',
+            justifyContent: 'end'
+          }}>
           <Textfield
             id={id}
             type='number'
@@ -65,7 +70,11 @@ export default function WithdrawalBatchesCellRenderer(props: RendererProps<Table
             sx={inputStyles}
             min={0}
           />
-          <Typography paddingLeft={1} paddingTop={row.error[id] ? '10px' : 0}>
+          <Typography
+            sx={{
+              paddingLeft: 1,
+              paddingTop: row.error[id] ? '10px' : 0
+            }}>
             / {row[valueProperty]}
           </Typography>
         </Box>
@@ -77,7 +86,12 @@ export default function WithdrawalBatchesCellRenderer(props: RendererProps<Table
   const createReadyOutplantInput = (iValue: React.ReactNode | unknown[]) => {
     if (onRowClick) {
       return (
-        <Box display='flex' alignItems={row.error.readyQuantityWithdrawn ? 'start' : 'center'} justifyContent='end'>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: row.error.readyQuantityWithdrawn ? 'start' : 'center',
+            justifyContent: 'end'
+          }}>
           <Textfield
             id='readyQuantityWithdrawn'
             type='number'

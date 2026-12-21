@@ -68,19 +68,25 @@ export default function ViewPhotos({ reportId, onPhotoRemove, editable }: Photos
         initialSelectedSlide={selectedSlide}
         title={strings.PHOTOS}
       />
-      <Box display='flex' flexWrap='wrap' flexDirection='row'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          flexDirection: 'row'
+        }}>
         {photos.map((photo, index) => (
           <Box
             key={index}
-            display='flex'
-            position='relative'
-            height={122}
-            width={122}
-            marginRight={isMobile ? 2 : 3}
-            marginTop={1}
-            border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-            sx={{ cursor: 'pointer' }}
-          >
+            sx={{
+              display: 'flex',
+              position: 'relative',
+              height: 122,
+              width: 122,
+              marginRight: isMobile ? 2 : 3,
+              marginTop: 1,
+              border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+              cursor: 'pointer'
+            }}>
             {editable && (
               <Button
                 icon='iconTrashCan'

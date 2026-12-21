@@ -33,16 +33,38 @@ export default function PlantingSiteDetailsHeader({
   }, [navigate, plantingSite.id]);
 
   return (
-    <Box padding={theme.spacing(0, 3)}>
-      <Box marginBottom={theme.spacing(1.5)}>
+    <Box sx={{
+      padding: theme.spacing(0, 3)
+    }}>
+      <Box sx={{
+        marginBottom: theme.spacing(1.5)
+      }}>
         <BackToLink id='back' to={APP_PATHS.PLANTING_SITES} name={strings.PLANTING_SITES} />
       </Box>
-      <Box display='flex' alignItems='center' flexWrap='wrap' gap={theme.spacing(1.5)} minHeight='50px'>
-        <Typography fontSize='24px' fontWeight={600} lineHeight='32px'>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: theme.spacing(1.5),
+          minHeight: '50px'
+        }}>
+        <Typography
+          sx={{
+            fontSize: '24px',
+            fontWeight: 600,
+            lineHeight: '32px'
+          }}>
           {plantingSite.name}
         </Typography>
         {(canViewPlotSettings || canDelete) && (
-          <Box display='flex' alignItems='center' gap={1} marginLeft='auto'>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              marginLeft: 'auto'
+            }}>
             {canViewPlotSettings && (
               <Button label={strings.ASSIGNED_PLOT_SETTINGS} onClick={openPlotSettings} priority='secondary' />
             )}

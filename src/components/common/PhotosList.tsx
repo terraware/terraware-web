@@ -28,19 +28,27 @@ export default function PhotosList({ photoUrls, initialSlide, fillSpace }: Photo
         initialSelectedSlide={selectedSlide}
         title={strings.PHOTOS}
       />
-      <Box display='flex' flexDirection='row' flexWrap='wrap' marginBottom={2} minHeight={fillSpace ? 122 : 'auto'}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          marginBottom: 2,
+          minHeight: fillSpace ? 122 : 'auto'
+        }}>
         {photoUrls.map((photoUrl, index) => (
           <Box
             key={index}
-            display='flex'
-            position='relative'
-            height={122}
-            width={122}
-            marginRight={isMobile ? 2 : 3}
-            marginTop={1}
-            border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-            sx={{ cursor: 'pointer' }}
-          >
+            sx={{
+              display: 'flex',
+              position: 'relative',
+              height: 122,
+              width: 122,
+              marginRight: isMobile ? 2 : 3,
+              marginTop: 1,
+              border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+              cursor: 'pointer'
+            }}>
             <ThumbnailImage
               src={`${photoUrl}?maxHeight=120`}
               alt={`${index}`}

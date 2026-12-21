@@ -56,7 +56,9 @@ const TableDisplay = ({ variable }: TableDisplayProps) => {
                     sx={{ fontSize: '14px', padding: '8px' }}
                     key={index}
                   >
-                    <Typography variant={'body1'} fontWeight={600}>
+                    <Typography variant={'body1'} sx={{
+                      fontWeight: 600
+                    }}>
                       {column.variable.name}
                     </Typography>
                   </TableCell>
@@ -82,11 +84,12 @@ const TableDisplay = ({ variable }: TableDisplayProps) => {
         cellValues.map((row, index) => (
           <Box
             key={`table-${index}`}
-            borderTop={`2px solid ${theme.palette.TwClrBrdrSecondary}`}
-            marginTop={theme.spacing(1)}
-            padding={theme.spacing(1, 0)}
-            width='100%'
-          >
+            sx={{
+              borderTop: `2px solid ${theme.palette.TwClrBrdrSecondary}`,
+              marginTop: theme.spacing(1),
+              padding: theme.spacing(1, 0),
+              width: '100%'
+            }}>
             <TableContainer sx={{ overflowX: 'visible' }}>
               <Table aria-labelledby='tableTitle' size='medium' aria-label='variable-table'>
                 <TableBody>
@@ -103,7 +106,9 @@ const TableDisplay = ({ variable }: TableDisplayProps) => {
                               borderRight: `2px solid ${theme.palette.TwClrBrdrSecondary}`,
                             }}
                           >
-                            <Typography variant={'body1'} fontWeight={600}>
+                            <Typography variant={'body1'} sx={{
+                              fontWeight: 600
+                            }}>
                               {correspondingColumn.variable.name}
                             </Typography>
                           </TableCell>

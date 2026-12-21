@@ -168,7 +168,9 @@ const StageSegment = ({ stage, stageTime }: StageSegmentProps): JSX.Element => {
             <Box component='span'>{strings.NOT_ENOUGH_DATA}</Box>
           ) : (
             <>
-              <Box component='span' fontWeight={600}>
+              <Box component='span' sx={{
+                fontWeight: 600
+              }}>
                 {daysLabel(days)}
               </Box>
               {typicalRange && <Box component='span'>{`\u00b7 ${typicalRange}`}</Box>}

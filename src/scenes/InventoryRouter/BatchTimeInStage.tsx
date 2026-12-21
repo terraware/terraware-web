@@ -189,14 +189,18 @@ const StageSegment = ({ stage, stageTime, fillEvenly, inStage }: StageSegmentPro
         >
           {hasDays ? (
             <>
-              <Box component='span' fontWeight={600}>
+              <Box component='span' sx={{
+                fontWeight: 600
+              }}>
                 {daysLabel(days)}
               </Box>
               {stageTime?.inProgress && <Box component='span'>{`${strings.SO_FAR}*`}</Box>}
             </>
           ) : (
             <>
-              <Box component='span' fontWeight={600}>
+              <Box component='span' sx={{
+                fontWeight: 600
+              }}>
                 {stageTime?.cleared ? strings.NOT_AVAILABLE : '—'}
               </Box>
               <IconTooltip

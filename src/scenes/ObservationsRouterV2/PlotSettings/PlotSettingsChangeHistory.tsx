@@ -34,13 +34,41 @@ const HistoryDetails = ({
   widths: number[];
   gap?: number | string;
 }) => (
-  <Box component='dl' display='flex' flexWrap='wrap' gap={gap} margin={0}>
+  <Box
+    component='dl'
+    sx={{
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: gap,
+      margin: 0
+    }}>
     {Object.entries(fields).map(([label, value], index) => (
-      <Box key={label} display='flex' flexDirection='column' gap={0.5} sx={{ maxWidth: '100%', width: widths[index] }}>
-        <Typography component='dt' color='TwClrTxtSecondary' fontSize={14} lineHeight='20px'>
+      <Box
+        key={label}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 0.5,
+          maxWidth: '100%',
+          width: widths[index]
+        }}>
+        <Typography
+          component='dt'
+          color='TwClrTxtSecondary'
+          sx={{
+            fontSize: 14,
+            lineHeight: '20px'
+          }}>
           {label}
         </Typography>
-        <Typography component='dd' color='TwClrTxt' fontSize={16} lineHeight='24px' margin={0}>
+        <Typography
+          component='dd'
+          color='TwClrTxt'
+          sx={{
+            fontSize: 16,
+            lineHeight: '24px',
+            margin: 0
+          }}>
           {value ?? '—'}
         </Typography>
       </Box>
@@ -95,7 +123,14 @@ const RecommendationDetails = ({
 type Props = { organizationId: number; plantingSiteId: number; refreshVersion: number; timeZone?: string };
 
 const HistoryHeading = ({ children }: { children: ReactNode }) => (
-  <Typography component='h3' color='black' fontSize={16} lineHeight='24px' sx={{ overflowWrap: 'anywhere' }}>
+  <Typography
+    component='h3'
+    color='black'
+    sx={{
+      fontSize: 16,
+      lineHeight: '24px',
+      overflowWrap: 'anywhere'
+    }}>
     {children}
   </Typography>
 );
@@ -111,15 +146,25 @@ const HistoryHeader = ({
   by: string;
   children: ReactNode;
 }) => (
-  <Box display='grid' gap={{ xs: 0.5, sm: 2 }} gridTemplateColumns={{ xs: '1fr', sm: '280px minmax(0, 1fr)' }}>
+  <Box
+    sx={{
+      display: 'grid',
+      gap: { xs: 0.5, sm: 2 },
+      gridTemplateColumns: { xs: '1fr', sm: '280px minmax(0, 1fr)' }
+    }}>
     <Typography
       component='div'
       color='TwClrTxtSecondary'
-      fontSize={16}
-      lineHeight='24px'
-      sx={{ display: 'flex', gap: 1, minWidth: 0 }}
-    >
-      <Box component='span' whiteSpace='nowrap'>
+      sx={{
+        fontSize: 16,
+        lineHeight: '24px',
+        display: 'flex',
+        gap: 1,
+        minWidth: 0
+      }}>
+      <Box component='span' sx={{
+        whiteSpace: 'nowrap'
+      }}>
         {getDateDisplayValue(timestamp)}
       </Box>
       <Typography component='span' noWrap title={userName} variant='inherit'>
@@ -166,7 +211,13 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
 
   return (
     <Box>
-      <Box alignItems='center' display='flex' flexWrap='wrap' gap={2}>
+      <Box
+        sx={{
+          alignItems: 'center',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 2
+        }}>
         <Typography color='TwClrTxtSecondary' variant='body2'>
           {strings.formatString(strings.LAST_MODIFIED_ON_BY, getDateDisplayValue(latest.timestamp), author(latest))}
         </Typography>
@@ -179,7 +230,9 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
         />
       </Box>
       {expanded && (
-        <Box mt={3}>
+        <Box sx={{
+          mt: 3
+        }}>
           {saves.map((save, index) => {
             const first = save[0];
             const strata = save.filter(isStratumHistoryEntry);
@@ -197,13 +250,14 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
             return (
               <Box
                 key={first.eventId}
-                borderBottom={index < saves.length - 1 ? 1 : 0}
-                borderColor='TwClrBrdrTertiary'
-                display='flex'
-                flexDirection='column'
-                gap={2}
-                py={2}
-              >
+                sx={{
+                  borderBottom: index < saves.length - 1 ? 1 : 0,
+                  borderColor: 'TwClrBrdrTertiary',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 2,
+                  py: 2
+                }}>
                 {grouped && (
                   <HistoryHeader timestamp={first.timestamp} userName={author(first)} by={by}>
                     {strings.formatString(strings.X_STRATA_WERE_UPDATED, strata.length.toLocaleString(locale))}
@@ -227,7 +281,12 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                     ? formatExpectedPrecision(entry.expectedPrecision, locale)
                     : undefined;
                   const precisionTo = (
-                    <Box component='span' color='TwClrBaseLightGreen500' fontWeight={600}>
+                    <Box
+                      component='span'
+                      sx={{
+                        color: 'TwClrBaseLightGreen500',
+                        fontWeight: 600
+                      }}>
                       {precision}
                     </Box>
                   );
@@ -236,7 +295,12 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                       ? strings.formatString<string | React.JSX.Element>(
                           strings.X_PRECISION_CHANGED_FROM_TO,
                           stratumName,
-                          <Box component='span' color='#a36a2d' fontWeight={600}>
+                          <Box
+                            component='span'
+                            sx={{
+                              color: '#a36a2d',
+                              fontWeight: 600
+                            }}>
                             {previousPrecision}
                           </Box>,
                           precisionTo
@@ -250,7 +314,13 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                         : strings.formatString(strings.X_PLOT_SETTINGS_CHANGED, stratumName);
 
                   return (
-                    <Box key={eventId} display='flex' flexDirection='column' gap={2}>
+                    <Box
+                      key={eventId}
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2
+                      }}>
                       {grouped || defaultChange ? (
                         <HistoryHeading>{summary}</HistoryHeading>
                       ) : (

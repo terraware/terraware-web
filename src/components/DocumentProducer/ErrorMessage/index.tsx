@@ -15,7 +15,12 @@ const ErrorMessage = ({ error, fontSize }: ErrorMessageProps): JSX.Element | nul
   }
 
   return (
-    <Typography color={theme.palette.TwClrTxtDanger} fontSize={fontSize ? `${fontSize}px` : '20px'} fontWeight={600}>
+    <Typography
+      color={theme.palette.TwClrTxtDanger}
+      sx={{
+        fontSize: fontSize ? `${fontSize}px` : '20px',
+        fontWeight: 600
+      }}>
       {error}
     </Typography>
   );

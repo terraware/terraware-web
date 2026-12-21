@@ -26,7 +26,9 @@ export default function EditState(props: EditStateProps): JSX.Element {
 
   return (
     <>
-      <Grid textAlign='left' size={12}>
+      <Grid size={12} sx={{
+        textAlign: 'left'
+      }}>
         <Grid size={12}>
           <Dropdown
             id={'accession-status'}

@@ -247,31 +247,41 @@ const ActivityPhotoPreview = ({
 
   return (
     <Box
-      bgcolor={focused ? theme.palette.TwClrBgSecondary : undefined}
-      borderBottom={isLast ? 'none' : `1px solid ${theme.palette.TwClrBgSecondary}`}
       id={
         mediaItem.type === 'existing'
           ? `activity-media-item-${mediaItem.data.fileId}`
           : `activity-media-item-new-${itemIndex}`
       }
-      marginBottom='24px'
       onClick={onClick}
-      paddingBottom='24px'
-      width='100%'
-    >
+      sx={{
+        bgcolor: focused ? theme.palette.TwClrBgSecondary : undefined,
+        borderBottom: isLast ? 'none' : `1px solid ${theme.palette.TwClrBgSecondary}`,
+        marginBottom: '24px',
+        paddingBottom: '24px',
+        width: '100%'
+      }}>
       {obsPhotoTypeLabel && (
-        <Typography fontSize='16px' fontWeight={500} marginBottom={theme.spacing(2)}>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 500,
+            marginBottom: theme.spacing(2)
+          }}>
           {obsPhotoTypeLabel}
         </Typography>
       )}
-      <Grid container spacing={2} textAlign='left'>
+      <Grid container spacing={2} sx={{
+        textAlign: 'left'
+      }}>
         <Grid
           size={{
             sm: 'auto',
             xs: 12,
           }}
         >
-          <Box position='relative'>
+          <Box sx={{
+            position: 'relative'
+          }}>
             <PhotoPreview imgUrl={url} includeTrashIcon={false} onTrashClick={onDelete} />
             {isVideo && (
               <Box
@@ -317,16 +327,36 @@ const ActivityPhotoPreview = ({
             xs: 12,
           }}
         >
-          <Box display='flex' flexDirection='column'>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
             {isUndeletable && undeletableMessage && (
-              <Box display='flex' alignItems='center' gap={1} marginBottom={theme.spacing(2)} width='100%'>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  marginBottom: theme.spacing(2),
+                  width: '100%'
+                }}>
                 <Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+                <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                  fontSize: '14px'
+                }}>
                   {undeletableMessage}
                 </Typography>
               </Box>
             )}
-            <Box alignItems='center' display='flex' flexDirection='row' gap={1} marginBottom={theme.spacing(2)}>
+            <Box
+              sx={{
+                alignItems: 'center',
+                display: 'flex',
+                flexDirection: 'row',
+                gap: 1,
+                marginBottom: theme.spacing(2)
+              }}>
               <Button
                 disabled={currentPosition <= 1}
                 icon='caretUp'
@@ -364,26 +394,28 @@ const ActivityPhotoPreview = ({
             </Box>
 
             <Box
-              display='flex'
-              flexDirection='row'
-              flexWrap='wrap'
               sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+
                 '& .MuiButtonBase-root': {
                   marginBottom: 0,
                 },
+
                 '& .MuiFormControlLabel-root': {
                   marginBottom: theme.spacing(1),
                   marginTop: 0,
-                },
-              }}
-            >
+                }
+              }}>
               <Typography
-                fontSize='14px'
-                lineHeight='24px'
-                marginBottom={theme.spacing(2)}
-                marginRight={theme.spacing(1)}
-                sx={{ opacity: mediaItem.data.isHiddenOnMap ? 0.5 : 1 }}
-              >
+                sx={{
+                  fontSize: '14px',
+                  lineHeight: '24px',
+                  marginBottom: theme.spacing(2),
+                  marginRight: theme.spacing(1),
+                  opacity: mediaItem.data.isHiddenOnMap ? 0.5 : 1
+                }}>
                 {coordinatesLabel}
               </Typography>
 
@@ -401,7 +433,12 @@ const ActivityPhotoPreview = ({
 
             {isUndeletable ? (
               isObsActivity ? null : (
-                <Box alignItems='center' display='flex' gap={1}>
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 1
+                  }}>
                   <Button
                     disabled
                     icon='iconTrashCan'
@@ -442,8 +479,15 @@ const ActivityPhotoPreview = ({
         </Grid>
 
         <Grid size={12}>
-          <Box alignItems='flex-start' display='flex' gap={1}>
-            <Box flex={1}>
+          <Box
+            sx={{
+              alignItems: 'flex-start',
+              display: 'flex',
+              gap: 1
+            }}>
+            <Box sx={{
+              flex: 1
+            }}>
               <Textfield
                 id={`caption-${mediaItem.type === 'new' ? mediaItem.data.file.name : mediaItem.data.fileId}`}
                 label={strings.CAPTION}
@@ -454,7 +498,11 @@ const ActivityPhotoPreview = ({
               />
             </Box>
             {isObsActivity && !isUndeletable && !isAdHoc && mediaItem.type === 'new' && (
-              <Box flexShrink={0} width='120px'>
+              <Box
+                sx={{
+                  flexShrink: 0,
+                  width: '120px'
+                }}>
                 <Dropdown
                   errorText={validateFields && selectedPlotId === undefined ? strings.REQUIRED_FIELD : ''}
                   fullWidth

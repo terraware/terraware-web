@@ -169,7 +169,12 @@ export default function MapSplitView({
   }, [fitBounds, siteFeatures]);
 
   return (
-    <Box display='flex' flexDirection='column' flexGrow={1}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1
+      }}>
       {topComponent}
 
       <MapComponent

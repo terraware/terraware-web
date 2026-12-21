@@ -23,7 +23,12 @@ const SpeciesDeliverableCard = (props: EditProps): JSX.Element => {
   }, [projectSpecies, setSubmitButtonDisabled]);
 
   return (
-    <Box display='flex' flexDirection='column' flexGrow={1}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1
+      }}>
       <SpeciesDeliverableStatusMessage deliverable={deliverable} species={projectSpecies} />
       <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
         <Metadata deliverable={deliverable} />

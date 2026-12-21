@@ -110,25 +110,32 @@ const PlantingDatesTab = ({ plantingSeason, plantingSite }: PlantingDatesTabProp
     : undefined;
 
   return (
-    <Box display='flex' flexDirection='column' gap={theme.spacing(3)}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(3)
+      }}>
       <Card flushMobile style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }} radius='8px'>
         {scheduledDates.length === 0 && !editing ? (
           <EmptyState onAdd={() => setEditing({ mode: 'add' })} readOnly={readOnly} />
         ) : (
           <>
             <Box
-              display='flex'
-              flexDirection={isMobile ? 'column' : 'row'}
-              alignItems={isMobile ? 'stretch' : 'center'}
-              justifyContent='space-between'
-              gap={isMobile ? theme.spacing(3) : theme.spacing(2)}
-              marginBottom={theme.spacing(2)}
-            >
+              sx={{
+                display: 'flex',
+                flexDirection: isMobile ? 'column' : 'row',
+                alignItems: isMobile ? 'stretch' : 'center',
+                justifyContent: 'space-between',
+                gap: isMobile ? theme.spacing(3) : theme.spacing(2),
+                marginBottom: theme.spacing(2)
+              }}>
               <Typography
-                fontSize={isMobile ? '16px' : '14px'}
-                lineHeight={isMobile ? '24px' : undefined}
                 color={theme.palette.TwClrTxtSecondary}
-              >
+                sx={{
+                  fontSize: isMobile ? '16px' : '14px',
+                  lineHeight: isMobile ? '24px' : undefined
+                }}>
                 {strings.PLANTING_DATES_TAB_DESCRIPTION}
               </Typography>
               {!editing && !readOnly && (
@@ -201,11 +208,24 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean 
 
   if (isMobile) {
     return (
-      <Box display='flex' flexDirection='column' alignItems='stretch' gap={theme.spacing(3)}>
-        <Typography fontSize='16px' lineHeight='24px' color={theme.palette.TwClrTxtSecondary}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          gap: theme.spacing(3)
+        }}>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '16px',
+            lineHeight: '24px'
+          }}>
           {localizedStrings.PLANTING_DATES_TAB_DESCRIPTION}
         </Typography>
-        <Typography fontSize='16px' color={theme.palette.TwClrBaseBlack}>
+        <Typography color={theme.palette.TwClrBaseBlack} sx={{
+          fontSize: '16px'
+        }}>
           {localizedStrings.NO_PLANTING_DATES_SCHEDULED}
         </Typography>
         {!readOnly && (
@@ -225,15 +245,18 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean 
 
   return (
     <Box
-      display='flex'
-      flexDirection='column'
-      alignItems='center'
-      justifyContent='center'
-      padding={theme.spacing(6)}
-      gap={theme.spacing(2)}
-    >
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: theme.spacing(6),
+        gap: theme.spacing(2)
+      }}>
       <Box component='img' src='/assets/calendar.svg' alt='' sx={{ width: 64, height: 64 }} />
-      <Typography fontSize='16px' color={theme.palette.TwClrBaseBlack}>
+      <Typography color={theme.palette.TwClrBaseBlack} sx={{
+        fontSize: '16px'
+      }}>
         {localizedStrings.NO_PLANTING_DATES_SCHEDULED}
       </Typography>
       {!readOnly && <Button icon='plus' label={localizedStrings.ADD_PLANTING_DATE} onClick={onAdd} size='medium' />}
@@ -320,25 +343,51 @@ const PlantingDateListItem = ({
 
   const locationNamesList = (names: string[], twoColumn = false) => {
     if (names.length === 0) {
-      return <Typography fontSize='14px'>{'-'}</Typography>;
+      return (
+        <Typography sx={{
+          fontSize: '14px'
+        }}>{'-'}</Typography>
+      );
     }
 
     if (!twoColumn) {
       return names.map((name) => (
-        <Typography key={name} fontSize='14px' fontWeight={600} color={theme.palette.TwClrTxtSecondary}>
+        <Typography
+          key={name}
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600
+          }}>
           {name}
         </Typography>
       ));
     }
 
     return (
-      <Box display='flex' flexDirection='column'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column'
+        }}>
         {Array.from({ length: Math.ceil(names.length / 2) }, (_, i) => {
           const pair = names.slice(i * 2, i * 2 + 2);
           return (
-            <Box key={i} display='flex' gap='8px' flexWrap='wrap'>
+            <Box
+              key={i}
+              sx={{
+                display: 'flex',
+                gap: '8px',
+                flexWrap: 'wrap'
+              }}>
               {pair.map((name) => (
-                <Typography key={name} fontSize='14px' fontWeight={600} color={theme.palette.TwClrTxtSecondary}>
+                <Typography
+                  key={name}
+                  color={theme.palette.TwClrTxtSecondary}
+                  sx={{
+                    fontSize: '14px',
+                    fontWeight: 600
+                  }}>
                   {name}
                 </Typography>
               ))}
@@ -351,48 +400,71 @@ const PlantingDateListItem = ({
 
   return (
     <Box
-      display='flex'
-      flexDirection={isMobile ? 'column' : 'row'}
-      alignItems={isMobile ? 'flex-start' : 'center'}
-      gap={theme.spacing(2)}
-      padding={theme.spacing(2)}
-      sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
-    >
-      <Box flex={1}>
-        <Box display='flex' alignItems='center' gap={theme.spacing(1)} flexWrap='wrap'>
-          <Typography fontSize='20px' fontWeight={600}>
+      sx={{
+        display: 'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        alignItems: isMobile ? 'flex-start' : 'center',
+        gap: theme.spacing(2),
+        padding: theme.spacing(2),
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+      }}>
+      <Box sx={{
+        flex: 1
+      }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: theme.spacing(1),
+            flexWrap: 'wrap'
+          }}>
+          <Typography
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600
+            }}>
             {getMediumDate(scheduledDate.date, activeLocale)}
           </Typography>
           {requestStatusKnown && (
-            <Box paddingLeft={2}>
+            <Box sx={{
+              paddingLeft: 2
+            }}>
               <PlantingDateRequestStatusBadge status={requestStatus} />
             </Box>
           )}
         </Box>
-        <Typography fontSize='16px' color={theme.palette.TwClrTxtSecondary}>
+        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+          fontSize: '16px'
+        }}>
           {strings.formatString(strings.X_SPECIES_Y_PLANTS, distinctSpecies, totalPlants).toString()}
         </Typography>
       </Box>
       <Box
-        flex={1}
-        width={isMobile ? '100%' : undefined}
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        gap={isMobile ? theme.spacing(0.75) : theme.spacing(2)}
-      >
-        <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+        sx={{
+          flex: 1,
+          width: isMobile ? '100%' : undefined,
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          gap: isMobile ? theme.spacing(0.75) : theme.spacing(2)
+        }}>
+        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+          fontSize: '14px'
+        }}>
           {strings.STRATA_LABEL}
         </Typography>
         <Box>{locationNamesList(strataNames)}</Box>
       </Box>
       <Box
-        flex={1}
-        width={isMobile ? '100%' : undefined}
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        gap={isMobile ? theme.spacing(0.75) : theme.spacing(2)}
-      >
-        <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+        sx={{
+          flex: 1,
+          width: isMobile ? '100%' : undefined,
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          gap: isMobile ? theme.spacing(0.75) : theme.spacing(2)
+        }}>
+        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+          fontSize: '14px'
+        }}>
           {strings.SUBSTRATA_LABEL}
         </Typography>
         <Box>{locationNamesList(substrataNames, !isMobile)}</Box>
@@ -400,14 +472,15 @@ const PlantingDateListItem = ({
       {/* Sharing the row evenly with the other columns keeps the strata and substrata aligned
           down the list whether or not a row offers the Mark Fulfilled button. */}
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        alignItems='flex-start'
-        flex={isMobile ? undefined : 1}
-        justifyContent={isMobile ? undefined : 'flex-end'}
-        width={isMobile ? '100%' : undefined}
-        gap={theme.spacing(isMobile ? 1.5 : 1)}
-      >
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          alignItems: 'flex-start',
+          flex: isMobile ? undefined : 1,
+          justifyContent: isMobile ? undefined : 'flex-end',
+          width: isMobile ? '100%' : undefined,
+          gap: theme.spacing(isMobile ? 1.5 : 1)
+        }}>
         {canMarkFulfilled && (
           <Button
             label={strings.MARK_FULFILLED}
@@ -795,7 +868,11 @@ const PlantingDateForm = ({
         padding: theme.spacing(2),
       }}
     >
-      <Box maxWidth='240px' marginBottom={theme.spacing(2)}>
+      <Box
+        sx={{
+          maxWidth: '240px',
+          marginBottom: theme.spacing(2)
+        }}>
         <DatePicker
           id='plantingDate'
           aria-label='planting-date'
@@ -840,23 +917,27 @@ const PlantingDateForm = ({
       </HasUnsavedPlantingDateChanges.Provider>
 
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        alignItems={isMobile ? 'stretch' : 'center'}
-        justifyContent='space-between'
-        gap={isMobile ? theme.spacing(1.5) : theme.spacing(2)}
-        marginTop={theme.spacing(2)}
-      >
-        <Typography fontSize='16px' color={theme.palette.TwClrTxt}>
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          alignItems: isMobile ? 'stretch' : 'center',
+          justifyContent: 'space-between',
+          gap: isMobile ? theme.spacing(1.5) : theme.spacing(2),
+          marginTop: theme.spacing(2)
+        }}>
+        <Typography color={theme.palette.TwClrTxt} sx={{
+          fontSize: '16px'
+        }}>
           {strings.formatString(strings.X_SPECIES_Y_PLANTS, draftSpeciesCount, draftTotalPlants).toString()}
         </Typography>
         <Box
-          display='flex'
-          flexDirection={isMobile ? 'column' : 'row'}
-          alignItems={isMobile ? 'stretch' : 'center'}
-          justifyContent='flex-end'
-          gap={isMobile ? theme.spacing(1.5) : theme.spacing(1)}
-        >
+          sx={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            alignItems: isMobile ? 'stretch' : 'center',
+            justifyContent: 'flex-end',
+            gap: isMobile ? theme.spacing(1.5) : theme.spacing(1)
+          }}>
           {isEditing && (
             <Button
               label={strings.DELETE}
@@ -977,8 +1058,16 @@ const StratumDraftSection = ({
 }: StratumDraftSectionProps): JSX.Element => {
   const theme = useTheme();
   return (
-    <Box marginBottom={theme.spacing(2)}>
-      <Typography fontSize='16px' fontWeight={600} marginBottom={theme.spacing(1)} color={theme.palette.TwClrTxt}>
+    <Box sx={{
+      marginBottom: theme.spacing(2)
+    }}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '16px',
+          fontWeight: 600,
+          marginBottom: theme.spacing(1)
+        }}>
         {stratum.name}
       </Typography>
       {stratum.substrata.map((substratum) => (
@@ -1103,19 +1192,36 @@ const SubstratumDraftSection = ({
   }, [scheduledDates, excludeScheduledDateId, substratum.id]);
 
   return (
-    <Box marginBottom={theme.spacing(1)}>
-      <Box display='flex' alignItems='center' gap={theme.spacing(1)}>
+    <Box sx={{
+      marginBottom: theme.spacing(1)
+    }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: theme.spacing(1)
+        }}>
         <Checkbox
           checked={selected}
           onChange={(e) => onToggleSubstratum(substratum.id, e.target.checked)}
           sx={{ padding: 0 }}
         />
-        <Typography fontSize='16px' fontWeight={500} color={theme.palette.TwClrTxt}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 500
+          }}>
           {substratum.name}
         </Typography>
       </Box>
       {selected && (
-        <Box marginTop={theme.spacing(1)} sx={{ backgroundColor: theme.palette.TwClrBg, borderRadius: '4px' }}>
+        <Box
+          sx={{
+            marginTop: theme.spacing(1),
+            backgroundColor: theme.palette.TwClrBg,
+            borderRadius: '4px'
+          }}>
           <SpeciesTable
             substratumId={substratum.id}
             substratumSpecies={substratumSpecies}
@@ -1191,16 +1297,17 @@ const SpeciesTable = ({
 
   return (
     <Box sx={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-      <Box minWidth='max-content'>
+      <Box sx={{
+        minWidth: 'max-content'
+      }}>
         <Box
-          display='grid'
-          gridTemplateColumns={getSpeciesTableGridColumns(isMobile)}
           sx={{
+            display: 'grid',
+            gridTemplateColumns: getSpeciesTableGridColumns(isMobile),
             columnGap: theme.spacing(2),
             padding: theme.spacing(1, 2),
-            borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-          }}
-        >
+            borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+          }}>
           <HeaderCell label={strings.SPECIES} />
           <HeaderCell label={strings.QUANTITY_TO_PLANT} tooltip={strings.QUANTITY_TO_PLANT_TOOLTIP} />
           <HeaderCell label={strings.AVAILABLE_TO_SCHEDULE} tooltip={strings.AVAILABLE_TO_SCHEDULE_TOOLTIP} />
@@ -1246,7 +1353,9 @@ const SpeciesTable = ({
             }
           />
         ))}
-        <Box padding={theme.spacing(0, 2, 1, 0)}>
+        <Box sx={{
+          padding: theme.spacing(0, 2, 1, 0)
+        }}>
           <Button
             icon='iconAdd'
             label={strings.ADD_SPECIES}
@@ -1345,15 +1454,18 @@ const AddSpeciesRow = ({
 
   return (
     <Box
-      display='grid'
-      gridTemplateColumns={getSpeciesTableGridColumns(isMobile)}
-      alignItems='flex-start'
       sx={{
+        display: 'grid',
+        gridTemplateColumns: getSpeciesTableGridColumns(isMobile),
+        alignItems: 'flex-start',
         columnGap: theme.spacing(2),
-        padding: theme.spacing(1, 2),
-      }}
-    >
-      <Box maxWidth='100%' width='260px'>
+        padding: theme.spacing(1, 2)
+      }}>
+      <Box
+        sx={{
+          maxWidth: '100%',
+          width: '260px'
+        }}>
         <Dropdown
           id={`add-species-${substratumId}`}
           placeholder={strings.SELECT_SPECIES}
@@ -1388,10 +1500,18 @@ const AddSpeciesRow = ({
         />
         {allocated === 0 && exceedsGoal && <NoAllocationWarning />}
       </Box>
-      <Typography fontSize='14px' sx={{ marginTop: theme.spacing(1) }}>
+      <Typography
+        sx={{
+          fontSize: '14px',
+          marginTop: theme.spacing(1)
+        }}>
         {selectedSpeciesId === undefined ? '' : availableToSchedule.toLocaleString()}
       </Typography>
-      <Typography fontSize='14px' sx={{ marginTop: theme.spacing(1) }}>
+      <Typography
+        sx={{
+          fontSize: '14px',
+          marginTop: theme.spacing(1)
+        }}>
         {selectedSpeciesId === undefined ? '' : targetQuantityRemaining.toLocaleString()}
       </Typography>
       <IconButton aria-label={strings.REMOVE} size='small' onClick={onRemove} sx={{ flexShrink: 0, marginTop: 0 }}>
@@ -1409,7 +1529,13 @@ const HeaderCell = ({ label, tooltip }: { label: string; tooltip?: string }): JS
 
   return (
     <Box>
-      <Typography component='span' fontSize='14px' fontWeight={600} lineHeight='20px'>
+      <Typography
+        component='span'
+        sx={{
+          fontSize: '14px',
+          fontWeight: 600,
+          lineHeight: '20px'
+        }}>
         {tooltip && lastLabelPart ? (
           <>
             {leadingLabel ? `${leadingLabel} ` : ''}
@@ -1418,11 +1544,12 @@ const HeaderCell = ({ label, tooltip }: { label: string; tooltip?: string }): JS
               <Tooltip title={tooltip}>
                 <Box
                   component='span'
-                  display='inline-flex'
-                  alignItems='center'
-                  marginLeft={theme.spacing(0.5)}
-                  sx={{ verticalAlign: 'text-bottom' }}
-                >
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    marginLeft: theme.spacing(0.5),
+                    verticalAlign: 'text-bottom'
+                  }}>
                   <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
                 </Box>
               </Tooltip>
@@ -1497,26 +1624,37 @@ const SpeciesRow = ({
 
   return (
     <Box
-      display='grid'
-      gridTemplateColumns={getSpeciesTableGridColumns(isMobile)}
-      alignItems='center'
       sx={{
+        display: 'grid',
+        gridTemplateColumns: getSpeciesTableGridColumns(isMobile),
+        alignItems: 'center',
         columnGap: theme.spacing(2),
         padding: theme.spacing(1, 2),
-        backgroundColor: index % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
-      }}
-    >
+        backgroundColor: index % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent'
+      }}>
       <Box>
-        <Typography fontSize='16px' fontWeight={400}>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400
+          }}>
           {speciesInfo?.scientificName ?? `#${draft.speciesId}`}
         </Typography>
         {speciesInfo?.commonName && (
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+            fontSize: '14px'
+          }}>
             {speciesInfo.commonName}
           </Typography>
         )}
       </Box>
-      <Box display='flex' alignItems='center' flexWrap={allocated === 0 ? 'wrap' : undefined} gap={theme.spacing(1)}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: allocated === 0 ? 'wrap' : undefined,
+          gap: theme.spacing(1)
+        }}>
         {editing ? (
           <TextField
             id={`quantity-${substratumId}-${draft.speciesId}`}
@@ -1541,7 +1679,11 @@ const SpeciesRow = ({
           />
         ) : (
           <>
-            <Typography fontSize='16px' fontWeight={400}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400
+              }}>
               {draft.quantity > 0 ? draft.quantity.toLocaleString() : ''}
             </Typography>
             <Button
@@ -1558,8 +1700,12 @@ const SpeciesRow = ({
         )}
         {allocated === 0 && liveQuantity > 0 && <NoAllocationWarning />}
       </Box>
-      <Typography fontSize='14px'>{availableToSchedule.toLocaleString()}</Typography>
-      <Typography fontSize='14px'>{targetQuantityRemaining.toLocaleString()}</Typography>
+      <Typography sx={{
+        fontSize: '14px'
+      }}>{availableToSchedule.toLocaleString()}</Typography>
+      <Typography sx={{
+        fontSize: '14px'
+      }}>{targetQuantityRemaining.toLocaleString()}</Typography>
       <Button icon='iconTrashCan' onClick={removeRow} priority='ghost' size='small' type='passive' />
     </Box>
   );
@@ -1574,9 +1720,17 @@ const NoAllocationWarning = (): JSX.Element => {
 
   return (
     <>
-      <Box display='flex' gap={theme.spacing(0.5)} width='100%' alignItems='flex-start'>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: theme.spacing(0.5),
+          width: '100%',
+          alignItems: 'flex-start'
+        }}>
         <Icon name='warning' size='small' fillColor={theme.palette.TwClrIcnWarning} />
-        <Typography fontSize='14px' color={theme.palette.TwClrTxtWarning}>
+        <Typography color={theme.palette.TwClrTxtWarning} sx={{
+          fontSize: '14px'
+        }}>
           {localizedStrings.formatString(
             localizedStrings.NO_PLANTS_ALLOCATED_TO_SEASON,
             <Link

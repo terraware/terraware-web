@@ -36,9 +36,10 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
   const statusText = (status: 'Incomplete' | 'Complete') => (
     <Typography
       color={status === 'Incomplete' ? theme.palette.TwClrTxtDanger : theme.palette.TwClrTxtSuccess}
-      display={'inline'}
-      fontWeight={'bold'}
-    >
+      sx={{
+        display: 'inline',
+        fontWeight: 'bold'
+      }}>
       {status}
     </Typography>
   );
@@ -75,20 +76,22 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
       {sections.map(({ name, status }, index: number) => (
         <Box
           key={index}
-          borderRadius={theme.spacing(1)}
-          borderColor={theme.palette.TwClrBaseGreen300}
-          border={1}
-          paddingY={theme.spacing(1)}
-          marginBottom={theme.spacing(2)}
-          width={'600px'}
-        >
+          sx={{
+            borderRadius: theme.spacing(1),
+            borderColor: theme.palette.TwClrBaseGreen300,
+            border: 1,
+            paddingY: theme.spacing(1),
+            marginBottom: theme.spacing(2),
+            width: '600px'
+          }}>
           <Typography
             align={'center'}
             color={theme.palette.TwClrTxt}
-            fontSize='16px'
-            fontWeight={400}
-            lineHeight='24px'
-          >
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+              lineHeight: '24px'
+            }}>
             {strings.formatString(
               strings.REVIEW_APPLICATION_STATUS_TEXT,
               <b>{name}</b>,
@@ -100,12 +103,13 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
       <Typography
         align={'center'}
         color={theme.palette.TwClrTxt}
-        fontSize='16px'
-        fontWeight={400}
-        lineHeight='24px'
-        marginTop={theme.spacing(2)}
-        marginBottom={theme.spacing(2)}
-      >
+        sx={{
+          fontSize: '16px',
+          fontWeight: 400,
+          lineHeight: '24px',
+          marginTop: theme.spacing(2),
+          marginBottom: theme.spacing(2)
+        }}>
         {allSectionsCompleted ? strings.REVIEW_APPLICATION_COMPLETE : strings.REVIEW_APPLICATION_INCOMPLETE}
       </Typography>
 

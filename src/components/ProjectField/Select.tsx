@@ -29,7 +29,9 @@ const ProjectFieldSelect = ({ id, label, onChange, value, options, md, height }:
 
   return (
     <GridEntryWrapper height={height || '64px'} md={md}>
-      <Box paddingX={theme.spacing(2)}>
+      <Box sx={{
+        paddingX: theme.spacing(2)
+      }}>
         <Dropdown
           id={id}
           label={label}

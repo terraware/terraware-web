@@ -49,20 +49,31 @@ const RemoveSpeciesConfirmationModal = ({
       ]}
       skrim={true}
     >
-      <Typography fontSize='16px' textAlign='left'>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          textAlign: 'left'
+        }}>
         {strings.REMOVE_SPECIES_CONFIRMATION_MESSAGE}
       </Typography>
       <Box
-        borderRadius={theme.spacing(1)}
-        marginTop={2}
-        padding={2}
-        sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}
-        textAlign='left'
-      >
-        <Typography fontSize='16px' fontWeight={600}>
+        sx={{
+          borderRadius: theme.spacing(1),
+          marginTop: 2,
+          padding: 2,
+          textAlign: 'left',
+          backgroundColor: theme.palette.TwClrBgSecondary
+        }}>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600
+          }}>
           {speciesName}
         </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+        <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+          fontSize: '14px'
+        }}>
           {countsSummary}
         </Typography>
       </Box>

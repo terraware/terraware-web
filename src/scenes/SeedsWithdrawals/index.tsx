@@ -10,7 +10,13 @@ import strings from 'src/strings';
 const SeedsWithdrawalsView = (): JSX.Element => {
   return (
     <Page title={strings.SEEDS_WITHDRAWALS} contentStyle={{ display: 'contents' }}>
-      <Box display='flex' flexDirection='column' flexGrow={1} maxWidth='100%'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          maxWidth: '100%'
+        }}>
         <Card flushMobile radius={'8px'}>
           <SeedsWithdrawalsTable />
         </Card>

@@ -66,7 +66,9 @@ const DeleteViewModal = ({ onClose, onDeleted, view }: DeleteViewModalProps) => 
           />,
         ]}
       >
-        <Typography textAlign='left'>{strings.formatString(strings.DELETE_VIEW_CONFIRMATION, view.name)}</Typography>
+        <Typography sx={{
+          textAlign: 'left'
+        }}>{strings.formatString(strings.DELETE_VIEW_CONFIRMATION, view.name)}</Typography>
       </DialogBox>
       {isLoading && <BusySpinner withSkrim />}
     </Portal>

@@ -10,7 +10,12 @@ const EmptyFieldPlaceholder = ({ text }: EmptyFieldPlaceholderProps): JSX.Elemen
   const theme = useTheme();
 
   return (
-    <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' fontStyle='italic'>
+    <Typography
+      color={theme.palette.TwClrTxtSecondary}
+      sx={{
+        fontSize: '14px',
+        fontStyle: 'italic'
+      }}>
       {text}
     </Typography>
   );

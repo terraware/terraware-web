@@ -110,12 +110,12 @@ export default function Page({
         </>
         <Grid
           container
-          justifyContent='space-between'
-          alignItems='center'
-          marginBottom={theme.spacing(2)}
-          paddingX={headerPaddingX}
-          sx={titleContainerStyle}
-        >
+          sx={[{
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: theme.spacing(2),
+            paddingX: headerPaddingX
+          }, ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle])]}>
           {title && typeof title !== 'string' && (
             <Grid
               size={{
@@ -195,18 +195,30 @@ export default function Page({
           )}
         </Grid>
         {subHeader && (
-          <Grid marginBottom={theme.spacing(2)} paddingX={headerPaddingX} sx={titleContainerStyle} size={12}>
+          <Grid
+            size={12}
+            sx={[{
+              marginBottom: theme.spacing(2),
+              paddingX: headerPaddingX
+            }, ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle])]}>
             <Box sx={{ paddingLeft: headerInset }}>{subHeader}</Box>
           </Grid>
         )}
         {description ? (
-          <Grid marginBottom={theme.spacing(2)} paddingX={headerPaddingX} sx={titleContainerStyle} size={12}>
+          <Grid
+            size={12}
+            sx={[{
+              marginBottom: theme.spacing(2),
+              paddingX: headerPaddingX
+            }, ...(Array.isArray(titleContainerStyle) ? titleContainerStyle : [titleContainerStyle])]}>
             <Typography
-              margin={0}
-              fontSize='14px'
-              fontWeight={400}
-              sx={{ paddingLeft: headerInset, ...descriptionStyle }}
-            >
+              sx={{
+                margin: 0,
+                fontSize: '14px',
+                fontWeight: 400,
+                paddingLeft: headerInset,
+                ...descriptionStyle
+              }}>
               {description}
             </Typography>
           </Grid>

@@ -103,22 +103,32 @@ const ModuleEventSessionView = () => {
         {event && (
           <Grid container spacing={theme.spacing(1)}>
             <Grid style={{ flexGrow: 1, padding: `${theme.spacing(1)} ${theme.spacing(3)}` }} size={6}>
-              <Typography fontSize={'24px'} lineHeight={'32px'} fontWeight={600}>
+              <Typography
+                sx={{
+                  fontSize: '24px',
+                  lineHeight: '32px',
+                  fontWeight: 600
+                }}>
                 {eventType}
               </Typography>
 
-              <Typography marginBottom={theme.spacing(1)}>
+              <Typography sx={{
+                marginBottom: theme.spacing(1)
+              }}>
                 {event.startTime ? startTimeRenderer(event.startTime, activeLocale) : ''}
               </Typography>
 
-              <Box marginBottom={theme.spacing(2)}>
+              <Box sx={{
+                marginBottom: theme.spacing(2)
+              }}>
                 {!isRecordedSession && (
                   <Typography
-                    fontSize={'16px'}
-                    fontWeight={600}
-                    lineHeight={'32px'}
-                    sx={{ color: theme.palette.TwClrTxtWarning }}
-                  >
+                    sx={{
+                      fontSize: '16px',
+                      fontWeight: 600,
+                      lineHeight: '32px',
+                      color: theme.palette.TwClrTxtWarning
+                    }}>
                     {getEventStatus(event.status)}
                   </Typography>
                 )}
@@ -134,7 +144,9 @@ const ModuleEventSessionView = () => {
               </Box>
 
               {event?.slidesUrl && (
-                <Box marginBottom={theme.spacing(2)}>
+                <Box sx={{
+                  marginBottom: theme.spacing(2)
+                }}>
                   <Link
                     fontSize='16px'
                     onClick={() => {
@@ -147,7 +159,9 @@ const ModuleEventSessionView = () => {
               )}
 
               {event?.recordingUrl && !isRecordedSession && (
-                <Box marginBottom={theme.spacing(2)}>
+                <Box sx={{
+                  marginBottom: theme.spacing(2)
+                }}>
                   <Link
                     fontSize='16px'
                     onClick={() => {

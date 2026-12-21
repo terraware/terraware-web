@@ -15,17 +15,16 @@ const GridEntryWrapper = ({ children, height, md, rightBorder, sx }: GridEntryWr
 
   return (
     <Grid
-      height={height}
-      margin={`${theme.spacing(2)} 0`}
-      sx={{
-        borderRight: rightBorder ? `1px solid ${theme.palette.TwClrBaseGray100}` : 0,
-        ...sx,
-      }}
       size={{
         xs: 12,
         md: md || 3,
       }}
-    >
+      sx={{
+        height: height,
+        margin: `${theme.spacing(2)} 0`,
+        borderRight: rightBorder ? `1px solid ${theme.palette.TwClrBaseGray100}` : 0,
+        ...sx
+      }}>
       {children}
     </Grid>
   );

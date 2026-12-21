@@ -323,7 +323,13 @@ export default function ChangeQuantityModal({
       <Grid container>
         {saving && <BusySpinner withSkrim />}
 
-        <Grid display='flex' marginBottom='16px' textAlign='left' size={11}>
+        <Grid
+          size={11}
+          sx={{
+            display: 'flex',
+            marginBottom: '16px',
+            textAlign: 'left'
+          }}>
           <Dropdown
             errorText={undefined}
             fullWidth
@@ -336,10 +342,19 @@ export default function ChangeQuantityModal({
           />
         </Grid>
 
-        <Grid textAlign='left' display='flex' size={11}>
+        <Grid
+          size={11}
+          sx={{
+            textAlign: 'left',
+            display: 'flex'
+          }}>
           <Textfield display id='previousValue' label={fromLabel} type='number' value={fromValueFormatted} />
 
-          <Box maxWidth='120px' marginLeft={2}>
+          <Box
+            sx={{
+              maxWidth: '120px',
+              marginLeft: 2
+            }}>
             <Textfield
               value={movedValue ?? ''}
               label={strings.MOVE}
@@ -349,7 +364,12 @@ export default function ChangeQuantityModal({
               errorText={errorText}
             />
           </Box>
-          <Box paddingLeft={1} paddingRight={3} paddingTop={4}>
+          <Box
+            sx={{
+              paddingLeft: 1,
+              paddingRight: 3,
+              paddingTop: 4
+            }}>
             <Icon name='iconArrowRight' />
           </Box>
           <Textfield display id='changedValue' label={toLabel} type='number' value={toValueFormatted} />

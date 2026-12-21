@@ -127,12 +127,31 @@ const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, analyti
         priority='info'
         body={
           <>
-            <Box alignItems='flex-start' display='flex' flexWrap='wrap' gap={1} marginBottom={1}>
-              <Typography component='h4' fontSize='16px' fontWeight={600} lineHeight='24px'>
+            <Box
+              sx={{
+                alignItems: 'flex-start',
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 1,
+                marginBottom: 1
+              }}>
+              <Typography
+                component='h4'
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  lineHeight: '24px'
+                }}>
                 {strings.PLOT_COUNT_RECOMMENDATION}
               </Typography>
               {canEdit && recommendedVariability !== undefined && (
-                <Box alignItems='center' display='flex' gap={1} marginInlineStart='auto'>
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 1,
+                    marginInlineStart: 'auto'
+                  }}>
                   <Button label={strings.ACCEPT} onClick={onAccept} disabled={isLoading} size='small' />
                   <Tooltip title={strings.DISMISS}>
                     <span>
@@ -144,7 +163,9 @@ const PlotRecommendationBanner = ({ siteId, stratum, snapshot, settings, analyti
                 </Box>
               )}
             </Box>
-            <Typography marginBottom={1}>
+            <Typography sx={{
+              marginBottom: 1
+            }}>
               {strings.formatString(
                 strings.BASED_ON_YOUR_LAST_OBSERVATION_WE_RECOMMEND_CHANGING_THE_PLOT_COUNT,
                 currentPlotCount.toLocaleString(locale),
@@ -259,7 +280,14 @@ const PlotRecommendationBanners = ({
   });
   const showSummary = stratumId === undefined && recommendationCount > 0;
   return showSummary || banners.length ? (
-    <Box display='flex' flexDirection='column' gap={1} marginBottom={1} width='100%'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 1,
+        marginBottom: 1,
+        width: '100%'
+      }}>
       {showSummary ? (
         <Message
           type='page'

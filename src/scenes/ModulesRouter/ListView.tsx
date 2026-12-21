@@ -80,7 +80,11 @@ export default function ListView(): JSX.Element {
       <Card style={{ width: '100%' }}>
         <CurrentTimeline steps={phases} currentIndex={currentPhaseIndex} />
 
-        <Box paddingY={theme.spacing(3)} borderBottom={`1px solid ${theme.palette.TwClrBgTertiary}`}>
+        <Box
+          sx={{
+            paddingY: theme.spacing(3),
+            borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`
+          }}>
           <Typography>{currentPhaseIndex === 0 ? dueDiligencePhaseDescription : phaseDescription}</Typography>
         </Box>
 

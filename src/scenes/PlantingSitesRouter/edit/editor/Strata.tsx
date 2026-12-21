@@ -226,7 +226,12 @@ export default function Strata({ onValidate, onDirtyChange, site }: StrataProps)
         text: strings.formatString(
           strings.SITE_STRATUM_BOUNDARIES_DRAWING_INSTRUCTIONS,
           <MapIcon centerAligned={true} icon='slice' />,
-          <Typography component='span' fontSize='inherit' fontWeight={600}>
+          <Typography
+            component='span'
+            sx={{
+              fontSize: 'inherit',
+              fontWeight: 600
+            }}>
             {strings.SITE_STRATUM_BOUNDARIES_SIZE}
           </Typography>
         ) as JSX.Element[],
@@ -404,7 +409,12 @@ export default function Strata({ onValidate, onDirtyChange, site }: StrataProps)
   );
 
   return (
-    <Box display='flex' flexDirection='column' flexGrow={1}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1
+      }}>
       <EditableMap
         {...drawerProps}
         editableBoundary={strataData?.editableBoundary}
@@ -499,7 +509,12 @@ const TooltipContents = ({
       saveButton={{ title: strings.SAVE, onClick: save }}
       title={strings.STRATUM}
     >
-      <Box display='flex' flexDirection='column' padding={theme.spacing(2)}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          padding: theme.spacing(2)
+        }}>
         <Typography>{strings.PLANTING_SITE_STRATUM_NAME_HELP}</Typography>
         <Textfield
           autoFocus

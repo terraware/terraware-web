@@ -119,13 +119,12 @@ export default function ReportsView(props: ReportsViewProps): JSX.Element {
             children: (
               <Grid
                 container
-                width={'100%'}
                 sx={{
+                  width: '100%',
                   backgroundColor: theme.palette.TwClrBg,
                   borderRadius: isMobile ? '0 0 16px 16px' : '32px',
-                  paddingTop: theme.spacing(4),
-                }}
-              >
+                  paddingTop: theme.spacing(4)
+                }}>
                 <Grid sx={{ paddingLeft: 4 }} size={12}>
                   <Typography variant={'h5'} sx={{ fontWeight: 600 }}>
                     {strings.REPORTS}
@@ -151,13 +150,12 @@ export default function ReportsView(props: ReportsViewProps): JSX.Element {
             children: (
               <Grid
                 container
-                width={'100%'}
                 sx={{
+                  width: '100%',
                   backgroundColor: theme.palette.TwClrBg,
                   borderRadius: isMobile ? '0 0 16px 16px' : '32px',
-                  padding: theme.spacing(4),
-                }}
-              >
+                  padding: theme.spacing(4)
+                }}>
                 {reportsSettings && (
                   <ReportSettingsEditFormFields reportsSettings={reportsSettings} isEditing={false} />
                 )}

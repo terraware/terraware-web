@@ -27,7 +27,12 @@ const SuggestionsAppliedCallout = ({ applied, total }: SuggestionsAppliedCallout
       }}
     >
       <Icon name='success' size='medium' fillColor={theme.palette.TwClrIcnSuccess} />
-      <Typography fontSize='16px' fontWeight={500} color={theme.palette.TwClrTxt}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '16px',
+          fontWeight: 500
+        }}>
         {strings.formatString(strings.SPECIES_CHECK_SUGGESTIONS_APPLIED, applied, total)}
       </Typography>
     </Box>

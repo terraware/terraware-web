@@ -21,7 +21,11 @@ const EditableSectionDisplay = ({
   sectionValues,
 }: EditableSectionDisplayProps): React.ReactElement<any> | null => {
   return sectionValues ? (
-    <Typography fontSize='14px' fontWeight={400}>
+    <Typography
+      sx={{
+        fontSize: '14px',
+        fontWeight: 400
+      }}>
       {sectionValues.map((v, index) => (
         <SectionValue
           allVariables={allVariables}

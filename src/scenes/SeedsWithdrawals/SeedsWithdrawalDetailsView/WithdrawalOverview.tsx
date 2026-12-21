@@ -31,7 +31,12 @@ const WithdrawalOverview = ({ withdrawal, batches, seedBankNames }: WithdrawalOv
 
   const batchLinks =
     batches.length > 0 ? (
-      <Box display='flex' flexWrap='wrap' gap={1}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 1
+        }}>
         {batches.map((batch) => (
           <Link key={batch.id} fontSize='16px' to={APP_PATHS.INVENTORY_BATCH.replace(':batchId', String(batch.id))}>
             {batch.batchNumber ?? `#${batch.id}`}

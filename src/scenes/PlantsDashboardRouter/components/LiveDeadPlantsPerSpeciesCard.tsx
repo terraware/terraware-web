@@ -94,7 +94,11 @@ export default function LiveDeadPlantsPerSpeciesCard({
   }, [latestObservationResult]);
 
   return (
-    <Box display='flex' flexDirection='column'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column'
+      }}>
       <Dropdown
         onChange={(newValue) => setSelectedSpecies(newValue)}
         label=''

@@ -113,36 +113,54 @@ const QuantitiesStep = ({
   }, [draft.destinationFacilityId, isNurseryTransfer, selectedOrganization]);
 
   return (
-    <Box display='flex' flexDirection='column' gap={theme.spacing(2)}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(2)
+      }}>
       {plantingDestination?.siteName && (
         <Box
-          display='flex'
-          flexWrap='wrap'
-          columnGap={theme.spacing(4)}
-          rowGap={theme.spacing(2)}
-          textAlign='left'
-          paddingLeft={theme.spacing(2)}
-        >
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            columnGap: theme.spacing(4),
+            rowGap: theme.spacing(2),
+            textAlign: 'left',
+            paddingLeft: theme.spacing(2)
+          }}>
           <Box>
-            <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+              fontSize: '14px'
+            }}>
               {strings.PLANTING_SITE}
             </Typography>
-            <Typography fontSize='14px'>{plantingDestination.siteName}</Typography>
+            <Typography sx={{
+              fontSize: '14px'
+            }}>{plantingDestination.siteName}</Typography>
           </Box>
           {plantingDestination.stratumName && (
             <Box>
-              <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+              <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                fontSize: '14px'
+              }}>
                 {strings.STRATUM}
               </Typography>
-              <Typography fontSize='14px'>{plantingDestination.stratumName}</Typography>
+              <Typography sx={{
+                fontSize: '14px'
+              }}>{plantingDestination.stratumName}</Typography>
             </Box>
           )}
           {plantingDestination.substratumName && (
             <Box>
-              <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+              <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                fontSize: '14px'
+              }}>
                 {strings.SUBSTRATUM}
               </Typography>
-              <Typography fontSize='14px'>{plantingDestination.substratumName}</Typography>
+              <Typography sx={{
+                fontSize: '14px'
+              }}>{plantingDestination.substratumName}</Typography>
             </Box>
           )}
         </Box>
@@ -150,27 +168,36 @@ const QuantitiesStep = ({
 
       {(plantingSeasonName || selectedPlantingDate) && (
         <Box
-          display='flex'
-          flexWrap='wrap'
-          columnGap={theme.spacing(4)}
-          rowGap={theme.spacing(2)}
-          textAlign='left'
-          paddingLeft={theme.spacing(2)}
-        >
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            columnGap: theme.spacing(4),
+            rowGap: theme.spacing(2),
+            textAlign: 'left',
+            paddingLeft: theme.spacing(2)
+          }}>
           {plantingSeasonName && (
             <Box>
-              <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+              <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                fontSize: '14px'
+              }}>
                 {strings.PLANTING_SEASON}
               </Typography>
-              <Typography fontSize='14px'>{plantingSeasonName}</Typography>
+              <Typography sx={{
+                fontSize: '14px'
+              }}>{plantingSeasonName}</Typography>
             </Box>
           )}
           {selectedPlantingDate && (
             <Box>
-              <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+              <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                fontSize: '14px'
+              }}>
                 {strings.PLANTING_DATE}
               </Typography>
-              <Typography fontSize='14px'>{getMediumDate(selectedPlantingDate.date, activeLocale)}</Typography>
+              <Typography sx={{
+                fontSize: '14px'
+              }}>{getMediumDate(selectedPlantingDate.date, activeLocale)}</Typography>
             </Box>
           )}
         </Box>
@@ -178,17 +205,22 @@ const QuantitiesStep = ({
 
       {destinationNurseryName && (
         <Box
-          display='grid'
-          gridTemplateColumns='110px 1fr'
-          gap={theme.spacing(2)}
-          alignItems='center'
-          textAlign='left'
-          paddingLeft={theme.spacing(2)}
-        >
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '110px 1fr',
+            gap: theme.spacing(2),
+            alignItems: 'center',
+            textAlign: 'left',
+            paddingLeft: theme.spacing(2)
+          }}>
+          <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+            fontSize: '14px'
+          }}>
             {strings.NURSERY}
           </Typography>
-          <Typography fontSize='14px'>{destinationNurseryName}</Typography>
+          <Typography sx={{
+            fontSize: '14px'
+          }}>{destinationNurseryName}</Typography>
         </Box>
       )}
 

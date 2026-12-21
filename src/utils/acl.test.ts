@@ -114,7 +114,11 @@ describe('isAllowed', () => {
     };
     const org = (id: number): Organization =>
       buildOrganization({ id, name: `Org ${id}`, role: undefined, facilities: undefined });
-    const project = (organizationId: number) => ({ id: 1, name: 'Project', organizationId }) as ProjectPayload;
+    const project = (organizationId: number) => (({
+      id: 1,
+      name: 'Project',
+      organizationId
+    }) as ProjectPayload);
 
     // Non-accelerator route: always allowed regardless of org membership
     expect(
@@ -203,7 +207,10 @@ describe('isAllowed', () => {
     };
 
     const org = (role: OrganizationRole): Organization => buildOrganization({ name: 'Org 1', role });
-    const accession = (state: AccessionState, estimatedCount?: number) => ({ state, estimatedCount }) as Accession;
+    const accession = (state: AccessionState, estimatedCount?: number) => (({
+      state,
+      estimatedCount
+    }) as Accession);
 
     /** Every organization role that is not Contributor. */
     const EDITING_ROLES: OrganizationRole[] = ['Owner', 'Admin', 'Manager', 'Terraformation Contact'];

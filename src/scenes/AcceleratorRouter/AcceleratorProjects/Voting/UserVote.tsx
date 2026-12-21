@@ -138,7 +138,13 @@ const UserLabel = ({ user }: UserLabelProps): JSX.Element => {
   const theme = useTheme();
 
   return (
-    <Typography color={theme.palette.TwClrBaseBlack} fontSize='16px' fontWeight={400} lineHeight='24px'>
+    <Typography
+      color={theme.palette.TwClrBaseBlack}
+      sx={{
+        fontSize: '16px',
+        fontWeight: 400,
+        lineHeight: '24px'
+      }}>
       {strings.formatString(strings.VOTER, getUserDisplayName(user))}
     </Typography>
   );

@@ -488,15 +488,21 @@ function SpeciesTable({
                 enableRowSelection: canSelectRow,
                 onRowSelectionChange: setRowSelection,
                 renderToolbarAlertBannerContent: ({ selectedAlert }: { selectedAlert: React.ReactNode }) => (
-                  <Box display='flex' flexDirection='column' width='100%'>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      width: '100%'
+                    }}>
                     <Box
-                      display='flex'
-                      gap={1}
-                      alignItems='center'
-                      justifyContent='space-between'
-                      width='100%'
-                      padding={theme.spacing(1, 3)}
-                    >
+                      sx={{
+                        display: 'flex',
+                        gap: 1,
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        padding: theme.spacing(1, 3)
+                      }}>
                       {selectedAlert}
                       <Tooltip title={withdrawTooltip || ''}>
                         <span>
@@ -512,13 +518,17 @@ function SpeciesTable({
                     </Box>
                     {isSelectionBulkWithdrawable && (
                       <Box
-                        display='flex'
-                        alignItems='center'
-                        gap={1}
-                        sx={{ backgroundColor: theme.palette.TwClrBgSuccessTertiary, padding: theme.spacing(1.5, 3) }}
-                      >
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1,
+                          backgroundColor: theme.palette.TwClrBgSuccessTertiary,
+                          padding: theme.spacing(1.5, 3)
+                        }}>
                         <Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnSuccess} />
-                        <Typography fontSize='14px' color={theme.palette.TwClrTxtSuccess}>
+                        <Typography color={theme.palette.TwClrTxtSuccess} sx={{
+                          fontSize: '14px'
+                        }}>
                           {strings
                             .formatString(strings.BULK_WITHDRAW_SPECIES_BANNER, selectedSpeciesRows[0].speciesName)
                             .toString()}

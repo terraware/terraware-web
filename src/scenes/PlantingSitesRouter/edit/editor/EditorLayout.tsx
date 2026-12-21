@@ -94,28 +94,40 @@ export default function EditorLayout({
         nextElement={contentElement}
       >
         <Box
-          padding={theme.spacing(0, 0, 2, 3)}
-          display='flex'
-          alignItems='center'
-          justifyContent='space-between'
-          flexWrap='wrap'
-          gap={theme.spacing(1.5)}
-        >
-          <Box display='flex' alignItems='center' flexWrap='wrap' gap={theme.spacing(1.5)}>
-            <Typography fontSize='24px' fontWeight={600}>
+          sx={{
+            padding: theme.spacing(0, 0, 2, 3),
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: theme.spacing(1.5)
+          }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: theme.spacing(1.5)
+            }}>
+            <Typography
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600
+              }}>
               {title}
             </Typography>
             {isDirty && <UnsavedChangesBadge />}
           </Box>
           {isEditorAvailable && (
             <Box
-              display='flex'
-              alignItems='center'
-              flexWrap='wrap'
-              justifyContent='flex-end'
-              gap={theme.spacing(1)}
               onClickCapture={onHeaderButtonClick}
-            >
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                justifyContent: 'flex-end',
+                gap: theme.spacing(1)
+              }}>
               {actions}
             </Box>
           )}

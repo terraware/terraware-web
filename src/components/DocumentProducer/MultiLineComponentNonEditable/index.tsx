@@ -133,20 +133,28 @@ export default function MultiLineComponentNonEditable({
           },
         }}
       >
-        <Box display='flex' justifyContent='space-between' alignItems='center'>
-          <Typography fontWeight={600}>{titleNumber ? `${titleNumber} ${title}` : title}</Typography>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}>
+          <Typography sx={{
+            fontWeight: 600
+          }}>{titleNumber ? `${titleNumber} ${title}` : title}</Typography>
           <Box className='actions'>
             <CompleteIncompleteBadge status={status} />
           </Box>
           <Box className='actions-hover' sx={{ 'align-items': 'center' }}>
             {ownedByName && (
               <Typography
-                fontSize={'14px'}
-                fontWeight={400}
                 color={theme.palette.TwClrTxtSecondary}
-                fontStyle={'italic'}
-                lineHeight={'20px'}
-              >{`${strings.OWNER}: ${ownedByName}`}</Typography>
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 400,
+                  fontStyle: 'italic',
+                  lineHeight: '20px'
+                }}>{`${strings.OWNER}: ${ownedByName}`}</Typography>
             )}
             <Box sx={{ padding: '0 8px' }}>
               <CompleteIncompleteBadge status={status} />
@@ -160,7 +168,12 @@ export default function MultiLineComponentNonEditable({
           </Box>
         </Box>
         <Box sx={{ paddingTop: theme.spacing(1) }}>
-          <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400
+            }}>
             {description}
           </Typography>
         </Box>

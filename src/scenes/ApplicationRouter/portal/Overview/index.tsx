@@ -77,7 +77,11 @@ const OverviewView = () => {
         <CurrentTimeline steps={applicationSteps(activeLocale)} currentIndex={timelineIndex} />
       )}
 
-      <Box paddingY={theme.spacing(3)} borderBottom={`1px solid ${theme.palette.TwClrBgTertiary}`}>
+      <Box
+        sx={{
+          paddingY: theme.spacing(3),
+          borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`
+        }}>
         <Typography>{strings.APPLICATION_INSTRUCTIONS}</Typography>
       </Box>
       <ListApplicationModulesContent />

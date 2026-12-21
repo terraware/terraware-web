@@ -340,8 +340,18 @@ export default function SiteBoundary({
   );
 
   return (
-    <Box display='flex' flexDirection='column' flexGrow={1}>
-      <Box display='flex' flexDirection='column' flexGrow={1}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1
+      }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1
+        }}>
         <EditableMap
           key={mapKey}
           {...drawerProps}

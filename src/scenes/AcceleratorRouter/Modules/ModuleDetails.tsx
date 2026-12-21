@@ -54,33 +54,61 @@ export default function ModuleDetails({ moduleId, module }: ModuleDetailsProps):
   return (
     <Card flushMobile style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
       <Box
-        sx={{ display: 'flex', alignItems: 'center', borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
-        marginBottom={theme.spacing(3)}
-        paddingBottom={theme.spacing(3)}
-      >
-        <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt} sx={{ flexGrow: 1 }}>
+        sx={{
+          marginBottom: theme.spacing(3),
+          paddingBottom: theme.spacing(3),
+          display: 'flex',
+          alignItems: 'center',
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+        }}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            flexGrow: 1
+          }}>
           {strings.DETAILS}
         </Typography>
       </Box>
       <Grid container>
         <Grid
-          sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
-          marginBottom={theme.spacing(3)}
-          paddingBottom={theme.spacing(3)}
-        >
-          <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}>
+          sx={{
+            marginBottom: theme.spacing(3),
+            paddingBottom: theme.spacing(3),
+            borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+          }}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600
+            }}>
             {strings.OVERVIEW}
           </Typography>
           <Box dangerouslySetInnerHTML={{ __html: module?.overview || '' }} />
         </Grid>
         <Grid size={12}>
-          <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt} paddingBottom={1}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+              paddingBottom: 1
+            }}>
             {strings.PROJECTS}
           </Typography>
-          <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxt}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400
+            }}>
             {strings.MODULE_PROJECTS_DESCRIPTION}
           </Typography>
-          <Box paddingTop={4}>
+          <Box sx={{
+            paddingTop: 4
+          }}>
             <Table
               rows={tableRows}
               columns={columns}

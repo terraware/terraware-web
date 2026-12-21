@@ -30,17 +30,29 @@ export default function AccessionByStatus({ label, status, quantity }: Props): J
         margin: '12px',
       }}
     >
-      <Box textAlign='center'>
+      <Box sx={{
+        textAlign: 'center'
+      }}>
         <TwLink
           onClick={() => {
             return;
           }}
         >
-          <Typography color={theme.palette.TwClrTxtBrand} fontSize='36px' fontWeight={600}>
+          <Typography
+            color={theme.palette.TwClrTxtBrand}
+            sx={{
+              fontSize: '36px',
+              fontWeight: 600
+            }}>
             {numberFormatter.format(quantity ?? 0)}
           </Typography>
         </TwLink>
-        <Typography color={theme.palette.TwClrTxt} fontSize='16px' fontWeight={500}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 500
+          }}>
           {label}
         </Typography>
       </Box>

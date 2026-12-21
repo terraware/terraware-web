@@ -224,14 +224,21 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
       const url = APP_PATHS.OBSERVATION_DETAILS_V2.replace(':observationId', row.observationId.toString());
       return (
         <Box>
-          <Box alignItems='center' display='flex' gap={1}>
+          <Box
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              gap: 1
+            }}>
             <Link fontSize='16px' to={url}>
               {row.observationDate ? getShortDate(row.observationDate, activeLocale) : null}
             </Link>
             {showSelectObservation && <SelectObservationButton observationId={row.observationId} />}
           </Box>
           {showSiteName && (
-            <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+              fontSize: '14px'
+            }}>
               {row.plantingSiteName}
             </Typography>
           )}
@@ -388,7 +395,11 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
         positionGlobalFilter='right'
         renderEmptyRowsFallback={() =>
           emptyMessage ? (
-            <Typography padding={theme.spacing(4)} textAlign='center'>
+            <Typography
+              sx={{
+                padding: theme.spacing(4),
+                textAlign: 'center'
+              }}>
               {emptyMessage}
             </Typography>
           ) : null

@@ -80,7 +80,9 @@ export default function AddSpeciesToProjectModal({
         <Button id='save' onClick={save} label={strings.ADD} key='button-2' />,
       ]}
     >
-      <Grid container textAlign={'left'}>
+      <Grid container sx={{
+        textAlign: 'left'
+      }}>
         {selectedProjects.map((selectedProject, index) => (
           <Grid key={`project-${index}`} sx={{ marginTop: theme.spacing(2) }} size={12}>
             <SelectT<Project>
@@ -95,9 +97,9 @@ export default function AddSpeciesToProjectModal({
               renderOption={(project: Project) => project?.name || ''}
               displayLabel={(project: Project) => project?.name || ''}
               toT={(name: string) =>
-                ({
-                  name,
-                }) as Project
+                (({
+                  name
+                }) as Project)
               }
               required
               errorText={error && !selectedProject ? error : ''}

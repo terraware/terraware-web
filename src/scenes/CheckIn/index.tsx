@@ -185,9 +185,15 @@ export default function CheckIn(): JSX.Element {
                       },
                     }}
                   >
-                    <Grid marginBottom={isMobile ? theme.spacing(3) : 0} size={isMobile ? 16 : 2}>
+                    <Grid size={isMobile ? 16 : 2} sx={{
+                      marginBottom: isMobile ? theme.spacing(3) : 0
+                    }}>
                       {isMobile ? (
-                        <Box display='flex' justifyContent='space-between'>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'space-between'
+                          }}>
                           <TextField
                             label={strings.ACCESSION}
                             id='accession'
@@ -222,7 +228,9 @@ export default function CheckIn(): JSX.Element {
                         />
                       )}
                     </Grid>
-                    <Grid marginBottom={isMobile ? theme.spacing(3) : 0} size={isMobile ? 16 : 3}>
+                    <Grid size={isMobile ? 16 : 3} sx={{
+                      marginBottom: isMobile ? theme.spacing(3) : 0
+                    }}>
                       <TextField
                         label={strings.SPECIES}
                         id='species'
@@ -233,7 +241,9 @@ export default function CheckIn(): JSX.Element {
                         display={true}
                       />
                     </Grid>
-                    <Grid marginBottom={isMobile ? theme.spacing(3) : 0} size={isMobile ? 16 : 3}>
+                    <Grid size={isMobile ? 16 : 3} sx={{
+                      marginBottom: isMobile ? theme.spacing(3) : 0
+                    }}>
                       <TextField
                         label={strings.SITE_LOCATION}
                         id='location'
@@ -242,7 +252,9 @@ export default function CheckIn(): JSX.Element {
                         display={true}
                       />
                     </Grid>
-                    <Grid marginBottom={isMobile ? theme.spacing(3) : 0} size={isMobile ? 16 : 2}>
+                    <Grid size={isMobile ? 16 : 2} sx={{
+                      marginBottom: isMobile ? theme.spacing(3) : 0
+                    }}>
                       <TextField
                         label={strings.COLLECTION_TIME}
                         id='collected'
@@ -266,7 +278,13 @@ export default function CheckIn(): JSX.Element {
                     </Grid>
                     {!isMobile && (
                       <Grid size={4}>
-                        <Box height='100%' display='flex' alignItems='center' justifyContent='flex-end'>
+                        <Box
+                          sx={{
+                            height: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end'
+                          }}>
                           <Button
                             onClick={() => goToAccession(result.id! as string)}
                             id='viewCollections'

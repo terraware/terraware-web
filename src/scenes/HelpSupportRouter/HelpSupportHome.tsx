@@ -70,18 +70,37 @@ export default function HelpSupportHome(): JSX.Element {
           }}
         >
           <Grid
-            paddingBottom={theme.spacing(2)}
-            borderBottom={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
             size={12}
-          >
-            <Grid sx={{ display: 'flex', alignItems: 'center' }} marginBottom={theme.spacing(1)} size={12}>
-              <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt} sx={{ flexGrow: 1 }}>
+            sx={{
+              paddingBottom: theme.spacing(2),
+              borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+            }}>
+            <Grid
+              size={12}
+              sx={{
+                marginBottom: theme.spacing(1),
+                display: 'flex',
+                alignItems: 'center'
+              }}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                  flexGrow: 1
+                }}>
                 {strings.THANK_YOU_FOR_USING_TERRAWARE}
               </Typography>
             </Grid>
 
-            <Grid flexDirection={'column'} size={12}>
-              <Typography fontSize='16px' display={'inline'}>
+            <Grid size={12} sx={{
+              flexDirection: 'column'
+            }}>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  display: 'inline'
+                }}>
                 <TextWithLink
                   href={docLinks.terraformation}
                   isExternal={true}
@@ -104,34 +123,52 @@ export default function HelpSupportHome(): JSX.Element {
             return (
               <Grid key={item.title} size={12}>
                 <Box
-                  sx={{ display: 'flex', alignItems: 'center' }}
-                  marginTop={theme.spacing(3)}
-                  marginBottom={theme.spacing(2)}
-                >
+                  sx={{
+                    marginTop: theme.spacing(3),
+                    marginBottom: theme.spacing(2),
+                    display: 'flex',
+                    alignItems: 'center'
+                  }}>
                   {item.icon && <Icon size='medium' name={item.icon} />}
-                  <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}>
+                  <Typography
+                    color={theme.palette.TwClrTxt}
+                    sx={{
+                      fontSize: '20px',
+                      fontWeight: 600
+                    }}>
                     &nbsp;{item.title}
                   </Typography>
                 </Box>
 
                 <Grid
-                  flexDirection={isMobile ? 'column' : 'row'}
-                  display='flex'
-                  alignItems='center'
-                  justifyContent='space-between'
                   size={isDesktop ? 9 : 12}
-                >
-                  <Box display='flex' alignItems='center' flexShrink='1' flexGrow='0' marginRight={theme.spacing(3)}>
-                    <Typography fontSize='16px'>{item.description}</Typography>
+                  sx={{
+                    flexDirection: isMobile ? 'column' : 'row',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between'
+                  }}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      flexShrink: '1',
+                      flexGrow: '0',
+                      marginRight: theme.spacing(3)
+                    }}>
+                    <Typography sx={{
+                      fontSize: '16px'
+                    }}>{item.description}</Typography>
                   </Box>
                   <Box
-                    display='flex'
-                    alignItems='center'
-                    justifyContent='right'
-                    flexShrink='0'
-                    flexGrow='1'
-                    marginTop={isMobile ? theme.spacing(1) : 0}
-                  >
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'right',
+                      flexShrink: '0',
+                      flexGrow: '1',
+                      marginTop: isMobile ? theme.spacing(1) : 0
+                    }}>
                     <Button
                       label={item.buttonText}
                       size='medium'

@@ -18,12 +18,12 @@ interface FeaturedFiltersProps {
 type MultiSelectFilters = Record<string, (string | number | null)[]>;
 
 export const defaultSearchNodeCreator = (field: string, values: (number | string | null)[]) =>
-  ({
+  (({
     field,
     operation: 'field',
     type: 'Exact',
-    values: values.map((value: number | string | null): string | null => (value === null ? value : `${value}`)),
-  }) as SearchNodePayload;
+    values: values.map((value: number | string | null): string | null => (value === null ? value : `${value}`))
+  }) as SearchNodePayload);
 
 const defaultRenderOption = (status: string | number) => `${status}`;
 
@@ -45,7 +45,9 @@ const FeaturedFilters = ({ filters, setCurrentFilters, currentFilters, onFilterA
     <>
       {filters.map((filter: FilterConfig, index: number) => {
         return (
-          <Box marginLeft={theme.spacing(2)} key={index}>
+          <Box key={index} sx={{
+            marginLeft: theme.spacing(2)
+          }}>
             <FilterMultiSelectContainer
               disabled={filter.options.length === 0}
               filterKey={filter.field}

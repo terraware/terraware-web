@@ -414,7 +414,12 @@ const ObservationStatsDrawer = ({
 
   if (isLoading) {
     return (
-      <Box display={'flex'} width={'100%'} justifyContent={'center'}>
+      <Box
+        sx={{
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'center'
+        }}>
         <CircularProgress />
       </Box>
     );
@@ -423,10 +428,23 @@ const ObservationStatsDrawer = ({
   return (
     <>
       {properties && (
-        <Box display={'flex'} width={'100%'} flexDirection={'column'} alignItems={'center'}>
+        <Box
+          sx={{
+            display: 'flex',
+            width: '100%',
+            flexDirection: 'column',
+            alignItems: 'center'
+          }}>
           <MapDrawerTable header={properties.name} rows={rows} subheader={subheader} subheaderUrl={subheaderUrl} />
           {(onViewOnMap || actionButton) && (
-            <Box display='flex' flexWrap='wrap' gap={1} justifyContent='center' padding={theme.spacing(2)}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 1,
+                justifyContent: 'center',
+                padding: theme.spacing(2)
+              }}>
               {onViewOnMap && (
                 <Button
                   id='viewPlotOnMap'

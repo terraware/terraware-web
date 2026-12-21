@@ -198,7 +198,9 @@ function Accession2EditModalForm({ accession, open, onClose }: Accession2EditMod
       )}
 
       {!loading && (
-        <Grid container spacing={2} textAlign='left' size={12}>
+        <Grid container spacing={2} size={12} sx={{
+          textAlign: 'left'
+        }}>
           <Grid size={12}>
             <Textfield
               id='accessionNumber'
@@ -265,23 +267,33 @@ function Accession2EditModalForm({ accession, open, onClose }: Accession2EditMod
           </Grid>
           <Accession2PlantSiteDetails record={record} onChange={onChange} opened={true} />
 
-          <Grid padding={theme.spacing(2, 0, 0, 2)} size={12}>
-            <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+          <Grid size={12} sx={{
+            padding: theme.spacing(2, 0, 0, 2)
+          }}>
+            <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+              fontSize: '14px'
+            }}>
               {strings.PHOTOS}
             </Typography>
-            <Box display='flex' flexDirection='row' flexWrap='wrap'>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap'
+              }}>
               {photoFilenames?.map((photoFilename, index) => (
                 <Box
-                  border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-                  display='flex'
-                  height={122}
                   key={index}
-                  marginRight={isMobile ? 2 : 3}
-                  marginTop={1}
-                  position='relative'
-                  sx={{ cursor: 'pointer' }}
-                  width={122}
-                >
+                  sx={{
+                    border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+                    display: 'flex',
+                    height: 122,
+                    marginRight: isMobile ? 2 : 3,
+                    marginTop: 1,
+                    position: 'relative',
+                    width: 122,
+                    cursor: 'pointer'
+                  }}>
                   <Button
                     icon='iconTrashCan'
                     onClick={() => removePhoto(photoFilename, index)}

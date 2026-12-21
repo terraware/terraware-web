@@ -125,29 +125,56 @@ export default function PlantingProgressMapDrawer({
   }
 
   return (
-    <Box display='flex' flexDirection='column'>
-      <Box bgcolor={theme.palette.TwClrBgSecondary} padding={theme.spacing(1, 1, 1, 1)} marginBottom={theme.spacing(1)}>
-        <Typography fontSize='20px' fontWeight={600}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column'
+      }}>
+      <Box
+        sx={{
+          bgcolor: theme.palette.TwClrBgSecondary,
+          padding: theme.spacing(1, 1, 1, 1),
+          marginBottom: theme.spacing(1)
+        }}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600
+          }}>
           {view.name}
         </Typography>
       </Box>
       <Box
-        bgcolor={
-          view.showMarkComplete && substratum?.plantingCompleted ? theme.palette.TwClrBgSuccessTertiary : undefined
-        }
-        padding={theme.spacing(1, 1)}
-      >
-        <Box display='flex' justifyContent='space-between' alignItems='baseline'>
-          <Typography fontSize='16px' fontWeight={400}>
+        sx={{
+          bgcolor: view.showMarkComplete && substratum?.plantingCompleted ? theme.palette.TwClrBgSuccessTertiary : undefined,
+          padding: theme.spacing(1, 1)
+        }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'baseline'
+          }}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400
+            }}>
             {strings.AREA_HA}
           </Typography>
-          <Typography fontSize='16px' fontWeight={400}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400
+            }}>
             <FormattedNumber decimals={1} value={view.areaHa ?? 0} />
           </Typography>
         </Box>
       </Box>
       {view.showMarkComplete && substratum && (
-        <Box padding={theme.spacing(1, 1)}>
+        <Box sx={{
+          padding: theme.spacing(1, 1)
+        }}>
           <Checkbox
             id='planting-complete-checkbox'
             name='plantingComplete'
@@ -155,12 +182,25 @@ export default function PlantingProgressMapDrawer({
             onChange={() => completeUpdate()}
             disabled={updateSubstratumResponse.isLoading}
             label={
-              <Box display='flex' alignItems='center' gap={1}>
-                <Typography fontSize='16px' fontWeight={400}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1
+                }}>
+                <Typography
+                  sx={{
+                    fontSize: '16px',
+                    fontWeight: 400
+                  }}>
                   {strings.SET_PLANTING_COMPLETE}
                 </Typography>
                 <Tooltip title={strings.PLANTING_COMPLETE_CHECKBOX_TOOLTIP}>
-                  <Box display='flex' alignItems='center'>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center'
+                    }}>
                     <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                   </Box>
                 </Tooltip>
@@ -170,34 +210,56 @@ export default function PlantingProgressMapDrawer({
         </Box>
       )}
       <Box
-        bgcolor={theme.palette.TwClrBgSecondary}
-        display='flex'
-        justifyContent='space-between'
-        alignItems='baseline'
-        marginTop={theme.spacing(1)}
-        padding={theme.spacing(1, 1)}
-      >
-        <Typography fontSize='14px' fontWeight={600}>
+        sx={{
+          bgcolor: theme.palette.TwClrBgSecondary,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          marginTop: theme.spacing(1),
+          padding: theme.spacing(1, 1)
+        }}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600
+          }}>
           {strings.SEEDLINGS_WITHDRAWN_FOR_PLANTING}
         </Typography>
-        <Typography fontSize='16px' fontWeight={600}>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600
+          }}>
           <FormattedNumber value={view.totalPlants} />
         </Typography>
       </Box>
       {view.speciesList.length > 0 && (
-        <Box marginTop={theme.spacing(1)} padding={theme.spacing(0, 1)}>
+        <Box
+          sx={{
+            marginTop: theme.spacing(1),
+            padding: theme.spacing(0, 1)
+          }}>
           {view.speciesList.map((reportedSpecies) => (
             <Box
               key={reportedSpecies.id}
-              display='flex'
-              justifyContent='space-between'
-              alignItems='baseline'
-              padding={theme.spacing(1, 0)}
-            >
-              <Typography fontSize='16px' fontWeight={400}>
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                padding: theme.spacing(1, 0)
+              }}>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400
+                }}>
                 {getSpeciesName(reportedSpecies.id)}
               </Typography>
-              <Typography fontSize='16px' fontWeight={400}>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400
+                }}>
                 <FormattedNumber value={reportedSpecies.totalPlants} />
               </Typography>
             </Box>

@@ -21,7 +21,9 @@ const DeleteSpeciesGoalModal = ({
 }: DeleteSpeciesGoalModalProps): JSX.Element => {
   const message = strings.formatString(
     strings.DELETE_SPECIES_TARGET_CONFIRM,
-    <Typography component='span' fontWeight={600} key='species-name'>
+    <Typography component='span' key='species-name' sx={{
+      fontWeight: 600
+    }}>
       {speciesName}
     </Typography>
   );
@@ -53,10 +55,21 @@ const DeleteSpeciesGoalModal = ({
         />,
       ]}
     >
-      <Typography component='div' fontSize='16px' textAlign='center'>
+      <Typography
+        component='div'
+        sx={{
+          fontSize: '16px',
+          textAlign: 'center'
+        }}>
         {message}
       </Typography>
-      <Typography component='div' fontSize='16px' textAlign='center' marginTop={2}>
+      <Typography
+        component='div'
+        sx={{
+          fontSize: '16px',
+          textAlign: 'center',
+          marginTop: 2
+        }}>
         {strings.ARE_YOU_SURE_DELETE_TARGET}
       </Typography>
     </DialogBox>

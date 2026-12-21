@@ -162,13 +162,18 @@ const EditSurvivalRateSettings = () => {
 
   const title = (
     <Box
-      alignItems='center'
-      display='flex'
-      flexWrap='wrap'
-      gap={theme.spacing(1.5)}
-      sx={{ paddingLeft: theme.spacing(3) }}
-    >
-      <Typography fontSize='24px' fontWeight={600}>
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: theme.spacing(1.5),
+        paddingLeft: theme.spacing(3)
+      }}>
+      <Typography
+        sx={{
+          fontSize: '24px',
+          fontWeight: 600
+        }}>
         {strings.formatString(strings.EDIT_SURVIVAL_RATE_SETTINGS_FOR, plantingSite?.name || '')}
       </Typography>
       {formState.isDirty && <UnsavedChangesBadge />}
@@ -176,7 +181,13 @@ const EditSurvivalRateSettings = () => {
   );
 
   const rightComponent = (
-    <Box alignItems='center' display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
+    <Box
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        gap: theme.spacing(1),
+        justifyContent: 'flex-end'
+      }}>
       <Button
         disabled={formState.saving}
         id='cancelSettings'
@@ -207,7 +218,9 @@ const EditSurvivalRateSettings = () => {
         />
       )}
       <Card radius='8px' flushMobile>
-        <Box marginBottom={theme.spacing(4)}>
+        <Box sx={{
+          marginBottom: theme.spacing(4)
+        }}>
           <SurvivalRateInstructions />
         </Box>
         <Tabs

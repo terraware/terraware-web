@@ -27,7 +27,12 @@ const MultiProjectView = ({ projects, selectProject }: MultiProjectViewProps) =>
           gap: theme.spacing(3),
         }}
       >
-        <Typography fontWeight={600} lineHeight={'40px'} fontSize={'24px'}>
+        <Typography
+          sx={{
+            fontWeight: 600,
+            lineHeight: '40px',
+            fontSize: '24px'
+          }}>
           {strings.ALL_PROJECTS}
         </Typography>
         {projects
@@ -47,7 +52,13 @@ const MultiProjectView = ({ projects, selectProject }: MultiProjectViewProps) =>
                   cursor: 'pointer',
                 }}
               >
-                <Typography color={theme.palette.TwClrTxt} fontSize='20px' fontWeight={600} lineHeight='28px'>
+                <Typography
+                  color={theme.palette.TwClrTxt}
+                  sx={{
+                    fontSize: '20px',
+                    fontWeight: 600,
+                    lineHeight: '28px'
+                  }}>
                   {project.dealName?.replace(DEAL_NAME_COUNTRY_CODE_REGEX, '')}
                 </Typography>
               </Card>

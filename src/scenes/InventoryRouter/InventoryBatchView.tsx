@@ -176,11 +176,12 @@ export default function InventoryBatchView({ origin, species }: InventoryBatchPr
           // Page right-aligns its action slot with text-align, which does not move a flex child, so
           // the button keeps itself at the end of the row as the old space-between layout did.
           <Box
-            margin={isMobile ? theme.spacing(2, 2, 0, 2) : 0}
-            display='flex'
-            justifyContent='flex-end'
-            flexGrow={isMobile ? 1 : 0}
-          >
+            sx={{
+              margin: isMobile ? theme.spacing(2, 2, 0, 2) : 0,
+              display: 'flex',
+              justifyContent: 'flex-end',
+              flexGrow: isMobile ? 1 : 0
+            }}>
             <Button label={strings.WITHDRAW} onClick={openWithdraw} style={isMobile ? { width: '100%' } : {}} />
           </Box>
         ) : undefined
@@ -197,25 +198,27 @@ export default function InventoryBatchView({ origin, species }: InventoryBatchPr
         <Grid sx={{ display: 'flex', flexDirection: 'column' }} size={12}>
           <BatchSummary batch={batch} />
           <Box
-            display='flex'
-            flexDirection='column'
-            flexGrow={1}
             sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              flexGrow: 1,
+
               '& .MuiTabPanel-root[hidden]': {
                 flexGrow: 0,
               },
+
               '& .MuiTabPanel-root': {
                 display: 'flex',
                 flexDirection: 'column',
                 flexGrow: 1,
               },
+
               '& >.MuiBox-root': {
                 display: 'flex',
                 flexDirection: 'column',
                 flexGrow: 1,
-              },
-            }}
-          >
+              }
+            }}>
             <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
           </Box>
         </Grid>

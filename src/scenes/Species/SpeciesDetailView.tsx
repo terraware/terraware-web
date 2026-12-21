@@ -300,11 +300,11 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
       if (addedProjectsSpecies?.length && speciesId) {
         const createRequests = addedProjectsSpecies.map(
           (aPS) =>
-            ({
+            (({
               projectId: aPS.project.id,
               speciesId: Number(speciesId),
-              speciesNativeCategory: aPS.nativeCategory,
-            }) as CreateParticipantProjectSpeciesPayload
+              speciesNativeCategory: aPS.nativeCategory
+            }) as CreateParticipantProjectSpeciesPayload)
         );
         await Promise.all(createRequests.map((request) => createParticipantProjectSpecies(request).unwrap()));
       }
@@ -343,7 +343,13 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
 
   const GridItemWrapper = useCallback(
     ({ children, props }: { children: JSX.Element; props?: GridProps }) => (
-      <Grid size={gridSize} {...props} minHeight={'64px'} paddingBottom={theme.spacing(2)}>
+      <Grid
+        size={gridSize}
+        {...props}
+        sx={[{
+          minHeight: '64px',
+          paddingBottom: theme.spacing(2)
+        }, ...(Array.isArray(props.sx) ? props.sx : [props.sx])]}>
         {children}
       </Grid>
     ),
@@ -366,13 +372,18 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
 
   const title = (
     <Box
-      alignItems='center'
-      display='flex'
-      flexWrap='wrap'
-      gap={theme.spacing(1.5)}
-      sx={{ paddingLeft: theme.spacing(3) }}
-    >
-      <Typography fontSize='24px' fontWeight={600}>
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: theme.spacing(1.5),
+        paddingLeft: theme.spacing(3)
+      }}>
+      <Typography
+        sx={{
+          fontSize: '24px',
+          fontWeight: 600
+        }}>
         {species?.scientificName}
       </Typography>
       {editing && isDirty && <UnsavedChangesBadge />}
@@ -380,7 +391,13 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
   );
 
   const rightComponent = editing ? (
-    <Box alignItems='center' display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
+    <Box
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        gap: theme.spacing(1),
+        justifyContent: 'flex-end'
+      }}>
       <Button
         disabled={saving}
         id='cancelEditSpecies'
@@ -399,7 +416,12 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
       />
     </Box>
   ) : userCanEdit ? (
-    <Box alignItems='center' display='inline-flex' justifyContent='flex-end'>
+    <Box
+      sx={{
+        alignItems: 'center',
+        display: 'inline-flex',
+        justifyContent: 'flex-end'
+      }}>
       <Button
         icon='iconEdit'
         label={isMobile ? undefined : strings.EDIT_SPECIES}
@@ -449,7 +471,9 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
               removedProjectsIds={removedProjectsIds}
             />
             {hasMultipleProjects && species && (
-              <Box marginTop={theme.spacing(4)}>
+              <Box sx={{
+                marginTop: theme.spacing(4)
+              }}>
                 <SpeciesProjectsSection
                   speciesId={species.id}
                   speciesName={species.scientificName}
@@ -618,16 +642,22 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
             {showOrgNativity && (
               <GridItemWrapper>
                 <Box>
-                  <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' fontWeight={400}>
+                  <Typography
+                    color={theme.palette.TwClrTxtSecondary}
+                    sx={{
+                      fontSize: '14px',
+                      fontWeight: 400
+                    }}>
                     {strings.STATUS}
                   </Typography>
                   <Box
-                    display='flex'
-                    alignItems='center'
-                    flexWrap='wrap'
-                    gap={theme.spacing(1)}
-                    marginTop={theme.spacing(1)}
-                  >
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: theme.spacing(1),
+                      marginTop: theme.spacing(1)
+                    }}>
                     {orgNativity ? (
                       <SpeciesNativityBadge nativity={orgNativity} />
                     ) : (
@@ -657,7 +687,9 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
                     )}
                   </Box>
                   {orgIsOverridden && (
-                    <Box marginTop={theme.spacing(1)}>
+                    <Box sx={{
+                      marginTop: theme.spacing(1)
+                    }}>
                       <Link onClick={() => setStatusDetailsOpen(true)}>{strings.SEE_DETAILS}</Link>
                     </Box>
                   )}
@@ -666,7 +698,9 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
             )}
             {species && orgHasParticipants && <SpeciesProjectsTable speciesId={species.id} editMode={false} />}
             {hasMultipleProjects && species && (
-              <Grid marginTop={theme.spacing(4)} size={12}>
+              <Grid size={12} sx={{
+                marginTop: theme.spacing(4)
+              }}>
                 <SpeciesProjectsSection
                   speciesId={species.id}
                   speciesName={species.scientificName}

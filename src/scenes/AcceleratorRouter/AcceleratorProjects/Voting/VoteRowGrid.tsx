@@ -16,14 +16,16 @@ const VoteRowGrid = ({ leftChild, rightChild, style }: Props): JSX.Element => {
 
   return (
     <Grid
-      alignItems={isMobile ? 'flex-start' : 'center'}
-      display='flex'
-      flexDirection={isMobile ? 'column' : 'row'}
-      flexGrow={1}
-      sx={style}
-    >
+      sx={[{
+        alignItems: isMobile ? 'flex-start' : 'center',
+        display: 'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        flexGrow: 1
+      }, ...(Array.isArray(style) ? style : [style])]}>
       <Grid size={4}>{leftChild}</Grid>
-      <Grid marginTop={isMobile ? theme.spacing(1) : 0} size={8}>
+      <Grid size={8} sx={{
+        marginTop: isMobile ? theme.spacing(1) : 0
+      }}>
         {rightChild}
       </Grid>
     </Grid>

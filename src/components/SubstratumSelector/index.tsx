@@ -68,13 +68,14 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
 
   const horizontalLabel = (text: string) => (
     <Typography
-      fontSize='16px'
-      fontWeight={500}
       color={theme.palette.TwClrTxt}
-      marginRight={theme.spacing(1)}
-      minWidth='80px'
-      textAlign='right'
-    >
+      sx={{
+        fontSize: '16px',
+        fontWeight: 500,
+        marginRight: theme.spacing(1),
+        minWidth: '80px',
+        textAlign: 'right'
+      }}>
       {text}
     </Typography>
   );
@@ -103,22 +104,20 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
 
   return (
     <Box
-      display='flex'
-      flexWrap='wrap'
-      flexDirection={isMobile ? 'column' : 'row'}
-      sx={
-        horizontalLayout
-          ? {
-              '& .MuiAutocomplete-root': { width: '100%' },
-            }
-          : {}
-      }
-    >
+      sx={[{
+        display: 'flex',
+        flexWrap: 'wrap',
+        flexDirection: isMobile ? 'column' : 'row'
+      }, horizontalLayout
+        ? {
+            '& .MuiAutocomplete-root': { width: '100%' },
+          }
+        : {}]}>
       <Box
-        flex={1}
-        margin={theme.spacing(2, isMobile || horizontalLayout ? 0 : 2, 0, 0)}
-        sx={horizontalLayout ? horizontalStyle : {}}
-      >
+        sx={[{
+          flex: 1,
+          margin: theme.spacing(2, isMobile || horizontalLayout ? 0 : 2, 0, 0)
+        }, horizontalLayout ? horizontalStyle : {}]}>
         {horizontalLayout && horizontalLabel(strings.STRATUM)}
         <Autocomplete
           id='stratum'
@@ -134,7 +133,11 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
           hideClearIcon={true}
         />
       </Box>
-      <Box flex={1} margin={theme.spacing(2, 0, 0)} sx={horizontalLayout ? horizontalStyle : {}}>
+      <Box
+        sx={[{
+          flex: 1,
+          margin: theme.spacing(2, 0, 0)
+        }, horizontalLayout ? horizontalStyle : {}]}>
         {horizontalLayout && horizontalLabel(strings.SUBSTRATUM)}
         <Autocomplete
           id='substratum'

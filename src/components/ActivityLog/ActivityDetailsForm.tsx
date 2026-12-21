@@ -694,21 +694,40 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 
   const header = (
     <Box
-      alignItems={isMobile ? 'flex-start' : 'center'}
-      display='flex'
-      flexWrap='wrap'
-      gap={theme.spacing(1.5)}
-      justifyContent='space-between'
-      marginTop='2px'
-      paddingLeft={theme.spacing(2)}
-    >
-      <Box alignItems='center' display='flex' flexWrap='wrap' gap={theme.spacing(1.5)}>
-        <Typography fontSize='24px' fontWeight={600} lineHeight='32px' variant='h1'>
+      sx={{
+        alignItems: isMobile ? 'flex-start' : 'center',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: theme.spacing(1.5),
+        justifyContent: 'space-between',
+        marginTop: '2px',
+        paddingLeft: theme.spacing(2)
+      }}>
+      <Box
+        sx={{
+          alignItems: 'center',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: theme.spacing(1.5)
+        }}>
+        <Typography
+          variant='h1'
+          sx={{
+            fontSize: '24px',
+            fontWeight: 600,
+            lineHeight: '32px'
+          }}>
           {primaryHeader}
         </Typography>
         {isDirty && <UnsavedChangesBadge />}
       </Box>
-      <Box alignItems='center' display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
+      <Box
+        sx={{
+          alignItems: 'center',
+          display: 'flex',
+          gap: theme.spacing(1),
+          justifyContent: 'flex-end'
+        }}>
         <Button
           disabled={busy}
           id='cancelSaveActivity'
@@ -774,7 +793,9 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
               projectId={projectId}
               onActivityMarkerClick={onActivityMarkerClick}
             >
-              <Grid container spacing={2} textAlign='left'>
+              <Grid container spacing={2} sx={{
+                textAlign: 'left'
+              }}>
                 <Grid sx={{ textAlign: { xs: 'left', md: 'right' } }} size={12}>
                   {isEditing && activity && !isObsActivity && isAllowedDeleteActivitiesNonPublished && (
                     <Button
@@ -793,16 +814,31 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 
                 <Grid size={12}>
                   <Box
-                    display='flex'
-                    alignItems={isMobile ? 'start' : 'center'}
-                    flexDirection={isMobile ? 'column' : 'row'}
-                  >
-                    <Typography fontSize='20px' fontWeight='bold' variant='h2'>
+                    sx={{
+                      display: 'flex',
+                      alignItems: isMobile ? 'start' : 'center',
+                      flexDirection: isMobile ? 'column' : 'row'
+                    }}>
+                    <Typography
+                      variant='h2'
+                      sx={{
+                        fontSize: '20px',
+                        fontWeight: 'bold'
+                      }}>
                       {secondaryHeader}
                     </Typography>
                     {isAcceleratorRoute && isEditing && activity && (
-                      <Box display='flex' alignItems={'center'} paddingTop={isMobile ? theme.spacing(3) : 0}>
-                        <Box paddingLeft={isMobile ? 0 : theme.spacing(3)} paddingRight={theme.spacing(3)}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          paddingTop: isMobile ? theme.spacing(3) : 0
+                        }}>
+                        <Box
+                          sx={{
+                            paddingLeft: isMobile ? 0 : theme.spacing(3),
+                            paddingRight: theme.spacing(3)
+                          }}>
                           <ActivityStatusBadges activity={activity} />
                         </Box>
                         {activity.payload.isHighlight && (
@@ -815,9 +851,16 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 
                 {isObsActivity && obsMonthYear && (
                   <Grid size={12}>
-                    <Box display='flex' alignItems='flex-start' gap={1}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 1
+                      }}>
                       <Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                      <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+                      <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                        fontSize: '14px'
+                      }}>
                         {strings.formatString(strings.OBSERVATION_ACTIVITY_AUTO_CREATED_INFO, obsMonthYear)}
                       </Typography>
                     </Box>
@@ -826,7 +869,11 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 
                 {isObsActivity && obsTitle && (
                   <Grid size={12}>
-                    <Typography fontSize='16px' fontWeight={500}>
+                    <Typography
+                      sx={{
+                        fontSize: '16px',
+                        fontWeight: 500
+                      }}>
                       {obsTitle}
                     </Typography>
                   </Grid>
@@ -845,8 +892,15 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
                       isEditing
                     />
                   ) : (
-                    <Box display='flex' alignItems='center' gap={1}>
-                      <Box flex={1} id='activity-type-field'>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1
+                      }}>
+                      <Box id='activity-type-field' sx={{
+                        flex: 1
+                      }}>
                         <Dropdown
                           errorText={validateFields && !record?.type && !isObsActivity ? strings.REQUIRED_FIELD : ''}
                           fullWidth
@@ -870,8 +924,15 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
                   {isObsActivity ? (
                     <ActivityStatField title={strings.DATE} contents={record.date ?? ''} isEditing />
                   ) : (
-                    <Box display='flex' alignItems='center' gap={1}>
-                      <Box flex={1}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1
+                      }}>
+                      <Box sx={{
+                        flex: 1
+                      }}>
                         <DatePicker
                           aria-label={strings.DATE}
                           defaultTimeZone={userTimeZone?.id}

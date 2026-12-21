@@ -16,8 +16,12 @@ type ConvertedValueProps = {
 export default function ConvertedValue(props: ConvertedValueProps): JSX.Element {
   const { quantity, unit, isEstimated, showTooltip } = props;
   return (
-    <Box display='flex'>
-      <Typography fontWeight={500}>
+    <Box sx={{
+      display: 'flex'
+    }}>
+      <Typography sx={{
+        fontWeight: 500
+      }}>
         ({isEstimated && '~'}
         {convertValue(quantity, unit)})
       </Typography>

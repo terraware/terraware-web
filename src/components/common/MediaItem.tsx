@@ -240,13 +240,21 @@ const MediaItem = ({
   if (mediaFile.type === 'Video' && isPreconditionFailedError) {
     return (
       <Box sx={processingFallbackStyles}>
-        <Typography fontSize='14px' fontWeight={600}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600
+          }}>
           {strings.VIDEO_PROCESSING}
         </Typography>
 
         <img alt={strings.LOADING} height='24px' src='/assets/loading.gif' style={{ margin: '24px 0' }} width='24px' />
 
-        <Typography fontSize='12px' fontWeight={400}>
+        <Typography
+          sx={{
+            fontSize: '12px',
+            fontWeight: 400
+          }}>
           {strings.YOUR_VIDEO_IS_PROCESSING}
         </Typography>
       </Box>
@@ -256,12 +264,13 @@ const MediaItem = ({
   return (
     <>
       <Box
-        display='inline-block'
-        position='relative'
         id={`media-item-${mediaFile.fileId}`}
-        sx={{ '&:hover .info-panel': { opacity: 1 } }}
-        width='100%'
-      >
+        sx={{
+          display: 'inline-block',
+          position: 'relative',
+          width: '100%',
+          '&:hover .info-panel': { opacity: 1 }
+        }}>
         <ThumbnailImage
           alt={mediaFile?.caption}
           onClick={onClickExpand}

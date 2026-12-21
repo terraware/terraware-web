@@ -35,24 +35,47 @@ export default function SeedlingsByStage({ summary, loading, error }: Props): JS
       aria-labelledby='seedlings-by-stage'
       sx={{ backgroundColor: theme.palette.TwClrBg, borderRadius: '24px', padding: theme.spacing(3) }}
     >
-      <Box display='flex' alignItems='center' gap={1}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1
+        }}>
         <Icon fillColor={theme.palette.TwClrIcnSecondary} name='futures' size='medium' />
         <PanelTitle id='seedlings-by-stage' title={strings.SEEDLINGS_BY_STAGE} />
       </Box>
-      <Grid container spacing={3} marginBottom={theme.spacing(3.5)}>
+      <Grid container spacing={3} sx={{
+        marginBottom: theme.spacing(3.5)
+      }}>
         {stages.map((stage) => (
           <Grid key={stage.label} size={isMobile ? 12 : 3}>
-            <Box component='section' aria-label={stage.label} textAlign='center' padding='22px 10px 40px'>
+            <Box
+              component='section'
+              aria-label={stage.label}
+              sx={{
+                textAlign: 'center',
+                padding: '22px 10px 40px'
+              }}>
               {error ? (
                 strings.GENERIC_ERROR
               ) : loading ? (
                 <CircularProgress aria-label={stage.label} />
               ) : (
-                <Typography fontSize='36px' fontWeight={600} color={theme.palette.TwClrTxt}>
+                <Typography
+                  color={theme.palette.TwClrTxt}
+                  sx={{
+                    fontSize: '36px',
+                    fontWeight: 600
+                  }}>
                   {numberFormatter.format(stage.quantity)}
                 </Typography>
               )}
-              <Typography fontSize='16px' fontWeight={500} color={theme.palette.TwClrTxt}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 500
+                }}>
                 {stage.label}
               </Typography>
             </Box>

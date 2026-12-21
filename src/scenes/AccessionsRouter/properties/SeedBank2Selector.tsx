@@ -35,7 +35,13 @@ export default function SeedBank2Selector(props: SeedBank2SelectorProps): JSX.El
   });
 
   return (
-    <Grid display='flex' flexDirection={isMobile ? 'column' : 'row'} justifyContent='space-between' size={12}>
+    <Grid
+      size={12}
+      sx={{
+        display: 'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        justifyContent: 'space-between'
+      }}>
       <Grid sx={{ marginTop: theme.spacing(2), marginRight: isMobile ? 0 : theme.spacing(2) }} size={gridSize()}>
         <FacilitySelector
           id='location'

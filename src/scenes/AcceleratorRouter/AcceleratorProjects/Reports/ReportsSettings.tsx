@@ -553,19 +553,22 @@ export default function ReportsSettings({
       <Card style={{ display: 'flex', flexDirection: 'column' }}>
         {header && (
           <Box
-            alignItems='center'
-            display='flex'
-            justifyContent='space-between'
-            marginBottom={theme.spacing(2)}
-            minHeight='42px'
-          >
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: theme.spacing(2),
+              minHeight: '42px'
+            }}>
             {header}
           </Box>
         )}
         {!isParticipant || !listProjectReportConfigResponse.isError ? (
           <Grid container spacing={2} sx={gridStyle}>
             {data.map((datum, index) => (
-              <Grid key={index} marginTop={2} size={gridSize}>
+              <Grid key={index} size={gridSize} sx={{
+                marginTop: 2
+              }}>
                 <Textfield
                   id={`plot-observation-${index}`}
                   label={datum.label}
@@ -577,14 +580,17 @@ export default function ReportsSettings({
               </Grid>
             ))}
             {!dateOnly && (
-              <Grid marginTop={2} size={gridSize}>
+              <Grid size={gridSize} sx={{
+                marginTop: 2
+              }}>
                 <Box sx={{ overflowWrap: 'anywhere' }}>
                   <Typography
-                    fontSize={'14px'}
                     color={theme.palette.TwClrTxtSecondary}
-                    paddingBottom={'12px'}
-                    lineHeight={'20px'}
-                  >
+                    sx={{
+                      fontSize: '14px',
+                      paddingBottom: '12px',
+                      lineHeight: '20px'
+                    }}>
                     {strings.LOG_FRAME_AND_ME_PLAN_URL}
                   </Typography>
                   <Link to={projectReportConfig?.logframeUrl} target='_blank' fontSize={'16px'}>
@@ -594,14 +600,30 @@ export default function ReportsSettings({
               </Grid>
             )}
             {editSettingsButton && (
-              <Grid marginTop={2} offset={!isMobile && dateOnly ? gridSize : 0} size={gridSize} textAlign='right'>
+              <Grid
+                offset={!isMobile && dateOnly ? gridSize : 0}
+                size={gridSize}
+                sx={{
+                  marginTop: 2,
+                  textAlign: 'right'
+                }}>
                 {editSettingsButton}
               </Grid>
             )}
             {targetPlanningEnabled && projectReportConfig && (
-              <Grid marginTop={2} size={12}>
-                <Box alignItems='center' display='flex' gap={0.5} paddingBottom={1.5}>
-                  <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+              <Grid size={12} sx={{
+                marginTop: 2
+              }}>
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 0.5,
+                    paddingBottom: 1.5
+                  }}>
+                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                    fontSize: '14px'
+                  }}>
                     {strings.TARGET_PLANNING_METHOD}
                   </Typography>
                   <IconTooltip title={strings.TARGET_PLANNING_METHOD_TOOLTIP} />
@@ -626,12 +648,19 @@ export default function ReportsSettings({
           </Typography>
         )}
         {canEdit && (
-          <Box display='flex' justifyContent='flex-end' marginBottom={theme.spacing(2)}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              marginBottom: theme.spacing(2)
+            }}>
             <Button icon='plus' label={strings.ADD_INDICATOR} onClick={openAddIndicatorModal} priority='secondary' />
           </Box>
         )}
         {canHideInactiveIndicators && hasInactiveIndicators && (
-          <Box marginBottom={theme.spacing(2)}>
+          <Box sx={{
+            marginBottom: theme.spacing(2)
+          }}>
             <Checkbox
               id='showInactiveIndicators'
               label={strings.SHOW_INACTIVE_INDICATORS}
@@ -683,7 +712,12 @@ export default function ReportsSettings({
         />
         {/* whoever has just looked for an indicator and not found it is the one who can ask for it */}
         {canAskForIndicators && (
-          <Box display='flex' justifyContent='flex-end' marginTop={theme.spacing(2)}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              marginTop: theme.spacing(2)
+            }}>
             <Link
               target='_blank'
               onClick={() =>

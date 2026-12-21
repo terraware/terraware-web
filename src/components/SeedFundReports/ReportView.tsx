@@ -90,12 +90,13 @@ export default function ReportView(): JSX.Element {
       contentStyle={{ display: 'contents' }}
       rightComponent={
         <Box
-          display='flex'
-          justifyContent='flex-end'
-          gap={isMobile ? 0 : theme.spacing(1)}
-          flexDirection={isMobile ? 'column' : 'row'}
-          marginTop={isMobile ? theme.spacing(1) : theme.spacing(0)}
-        >
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            gap: isMobile ? 0 : theme.spacing(1),
+            flexDirection: isMobile ? 'column' : 'row',
+            marginTop: isMobile ? theme.spacing(1) : theme.spacing(0)
+          }}>
           {report?.isAnnual &&
             (showAnnual ? (
               <Button
@@ -135,11 +136,12 @@ export default function ReportView(): JSX.Element {
           />
         ))}
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        justifyContent='flex-end'
-        padding={theme.spacing(3)}
-      >
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          justifyContent: 'flex-end',
+          padding: theme.spacing(3)
+        }}>
         {report?.isAnnual &&
           (showAnnual ? (
             <Button

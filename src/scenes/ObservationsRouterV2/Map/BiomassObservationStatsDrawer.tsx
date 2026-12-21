@@ -81,30 +81,41 @@ const BiomassObservationStatsDrawer = ({
 
   if (isLoading) {
     return (
-      <Box display={'flex'} width={'100%'} justifyContent={'center'}>
+      <Box
+        sx={{
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'center'
+        }}>
         <CircularProgress />
       </Box>
     );
   }
 
-  return (
-    properties && (
-      <Box alignItems={'center'} display={'flex'} flexDirection={'column'} width={'100%'}>
-        <MapDrawerTable header={properties.monitoringPlotName} rows={rows} />
-        {onViewOnMap && (
-          <Box display='flex' padding={2}>
-            <Button
-              id='viewBiomassPlotOnMap'
-              label={strings.VIEW_ON_MAP}
-              onClick={onViewOnMap}
-              priority='secondary'
-              type='passive'
-            />
-          </Box>
-        )}
+  return (properties && (<Box
+    sx={{
+      alignItems: 'center',
+      display: 'flex',
+      flexDirection: 'column',
+      width: '100%'
+    }}>
+    <MapDrawerTable header={properties.monitoringPlotName} rows={rows} />
+    {onViewOnMap && (
+      <Box
+        sx={{
+          display: 'flex',
+          padding: 2
+        }}>
+        <Button
+          id='viewBiomassPlotOnMap'
+          label={strings.VIEW_ON_MAP}
+          onClick={onViewOnMap}
+          priority='secondary'
+          type='passive'
+        />
       </Box>
-    )
-  );
+    )}
+  </Box>));
 };
 
 export default BiomassObservationStatsDrawer;

@@ -76,8 +76,14 @@ export default function Accession2Address(props: Accession2AddressProps): JSX.El
 
   if (!isOpen) {
     return (
-      <Grid marginTop={theme.spacing(2)} size={12}>
-        <Box display='flex' justifyContent='flex-start'>
+      <Grid size={12} sx={{
+        marginTop: theme.spacing(2)
+      }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-start'
+          }}>
           <AddLink id='addAddress' onClick={() => setIsOpen(true)} large={true} text={strings.ADD_ADDRESS} />
         </Box>
       </Grid>
@@ -85,7 +91,13 @@ export default function Accession2Address(props: Accession2AddressProps): JSX.El
   }
 
   return (
-    <Grid display='flex' flexDirection={'column'} marginTop={theme.spacing(2)} size={12}>
+    <Grid
+      size={12}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        marginTop: theme.spacing(2)
+      }}>
       <Grid size={12}>
         <Textfield
           id='collectionSiteCity'
@@ -96,7 +108,13 @@ export default function Accession2Address(props: Accession2AddressProps): JSX.El
         />
       </Grid>
       {countries !== undefined && (
-        <Grid display='flex' flexDirection={isMobile ? 'column' : 'row'} marginTop={theme.spacing(2)} size={12}>
+        <Grid
+          size={12}
+          sx={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            marginTop: theme.spacing(2)
+          }}>
           <Grid sx={{ marginRight: isMobile ? 0 : theme.spacing(2) }} size={gridSize()}>
             <Autocomplete
               id='collectionSiteCountryCode'

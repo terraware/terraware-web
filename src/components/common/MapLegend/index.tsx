@@ -50,25 +50,36 @@ export default function MapLegend({
 
   return (
     <Box
-      display='flex'
-      justifyItems='flex-start'
-      border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-      borderRadius='8px'
-      padding={selectedLayer ? theme.spacing(2, 1) : theme.spacing(2)}
-      flexDirection={'column'}
-      maxWidth={isDesktop ? '184px' : '100%'}
-      width={isDesktop ? 'auto' : '100%'}
-      marginRight={2}
-      marginTop={isDesktop ? 0 : 2}
-    >
+      sx={{
+        display: 'flex',
+        justifyItems: 'flex-start',
+        border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        borderRadius: '8px',
+        padding: selectedLayer ? theme.spacing(2, 1) : theme.spacing(2),
+        flexDirection: 'column',
+        maxWidth: isDesktop ? '184px' : '100%',
+        width: isDesktop ? 'auto' : '100%',
+        marginRight: 2,
+        marginTop: isDesktop ? 0 : 2
+      }}>
       {legends.map((legend, index) => (
         <Box
           key={legend.title}
-          sx={{ opacity: legend.disabled ? 0.7 : 1 }}
-          borderBottom={index === legends.length - 1 ? 'none' : `1px solid ${theme.palette.TwClrBrdrTertiary}`}
-        >
-          <Box paddingBottom={2} paddingTop={index === 0 ? 0 : 2} flexDirection={isDesktop ? 'row' : 'column'}>
-            <Box display='flex' alignItems={'center'}>
+          sx={{
+            borderBottom: index === legends.length - 1 ? 'none' : `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+            opacity: legend.disabled ? 0.7 : 1
+          }}>
+          <Box
+            sx={{
+              paddingBottom: 2,
+              paddingTop: index === 0 ? 0 : 2,
+              flexDirection: isDesktop ? 'row' : 'column'
+            }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center'
+              }}>
               {legend.switch && (
                 <AntSwitch
                   disabled={legend.disabled}
@@ -88,19 +99,22 @@ export default function MapLegend({
                 />
               )}
               <Typography
-                fontSize='16px'
-                fontWeight={600}
-                width={isMobile ? '100%' : undefined}
-                marginRight={isMobile ? 0 : theme.spacing(4)}
-                paddingLeft={legend.switch ? theme.spacing(1) : theme.spacing(0)}
-              >
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 600,
+                  width: isMobile ? '100%' : undefined,
+                  marginRight: isMobile ? 0 : theme.spacing(4),
+                  paddingLeft: legend.switch ? theme.spacing(1) : theme.spacing(0)
+                }}>
                 {legend.title}
                 {legend.tooltip && (
                   <Tooltip
                     title={legend.tooltip}
                     sx={{ display: 'inline-block', verticalAlign: 'text-top', marginLeft: theme.spacing(1) }}
                   >
-                    <Box display='flex'>
+                    <Box sx={{
+                      display: 'flex'
+                    }}>
                       <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                     </Box>
                   </Tooltip>
@@ -110,7 +124,12 @@ export default function MapLegend({
 
             <Box>
               {legend.items.map((item) => (
-                <Box key={`${legend.title}-${item.label}`} paddingRight={1} paddingTop={1}>
+                <Box
+                  key={`${legend.title}-${item.label}`}
+                  sx={{
+                    paddingRight: 1,
+                    paddingTop: 1
+                  }}>
                   <LabeledSwatch
                     {...item}
                     onChangeLayer={onChangeLayer}
@@ -167,19 +186,25 @@ function LabeledSwatch({
   return (
     <Box
       onClick={onLegendClickHandler}
-      display='flex'
-      alignItems='center'
       sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
         cursor: onChangeLayer ? 'pointer' : 'default',
+
         background:
           selectedLayer && selectedLayer === getLayerFromLabel(label) ? theme.palette.TwClrBgSecondary : 'none',
+
         borderRadius: selectedLayer && selectedLayer === getLayerFromLabel(label) ? '4px' : 'none',
         padding: selectedLayer ? '4px 8px' : 0,
-        opacity: disableLegends ? '0.5' : 1,
-      }}
-      justifyContent={'space-between'}
-    >
-      <Box display='flex' alignItems='center' paddingRight={onChangeLayer ? theme.spacing(1) : 0}>
+        opacity: disableLegends ? '0.5' : 1
+      }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          paddingRight: onChangeLayer ? theme.spacing(1) : 0
+        }}>
         <Box
           sx={{
             border: `2px solid ${borderColor}`,
@@ -192,17 +217,20 @@ function LabeledSwatch({
             marginRight: theme.spacing(1),
           }}
         />
-        <Typography fontSize='14px' fontWeight={400}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 400
+          }}>
           {label}
         </Typography>
       </Box>
       {onChangeLayer && (
         <Box
-          display='flex'
           sx={{
-            visibility: selectedLayer && selectedLayer === getLayerFromLabel(label) ? 'visible' : 'hidden',
-          }}
-        >
+            display: 'flex',
+            visibility: selectedLayer && selectedLayer === getLayerFromLabel(label) ? 'visible' : 'hidden'
+          }}>
           <Icon name='checkmark' />
         </Box>
       )}

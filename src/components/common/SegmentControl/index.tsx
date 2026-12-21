@@ -92,7 +92,13 @@ const SegmentControl = <T extends string>({
                 fillColor={isSelected ? theme.palette.TwClrIcnBrand : theme.palette.TwClrIcnSecondary}
               />
             )}
-            <Typography fontSize='16px' fontWeight={400} color={theme.palette.TwClrTxt} whiteSpace='nowrap'>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400,
+                whiteSpace: 'nowrap'
+              }}>
               {segment.label}
             </Typography>
           </Box>

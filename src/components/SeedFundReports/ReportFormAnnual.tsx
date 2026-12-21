@@ -189,30 +189,40 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
     <Grid
       container
       spacing={theme.spacing(3)}
-      borderRadius={theme.spacing(3)}
-      padding={theme.spacing(3)}
-      margin={0}
-      width='100%'
       sx={{
-        backgroundColor: theme.palette.TwClrBg,
-      }}
-    >
+        borderRadius: theme.spacing(3),
+        padding: theme.spacing(3),
+        margin: 0,
+        width: '100%',
+        backgroundColor: theme.palette.TwClrBg
+      }}>
       <Grid size={12}>
-        <Typography fontSize='20px' fontWeight={600}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600
+          }}>
           {strings.REPORT_ANNUAL_DETAILS_TITLE}
         </Typography>
       </Grid>
       <Grid size={12}>
-        <Typography id='observation-months' fontSize='20px' fontWeight={600} marginBottom={theme.spacing(1)}>
+        <Typography
+          id='observation-months'
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            marginBottom: theme.spacing(1)
+          }}>
           {strings.BEST_MONTHS_FOR_OBSERVATIONS}
         </Typography>
         <Typography
           color={theme.palette.TwClrTxtSecondary}
-          fontSize='14px'
-          fontWeight={400}
-          marginTop={theme.spacing(0.5)}
-          maxWidth='800px'
-        >
+          sx={{
+            fontSize: '14px',
+            fontWeight: 400,
+            marginTop: theme.spacing(0.5),
+            maxWidth: '800px'
+          }}>
           {strings.BEST_MONTHS_FOR_OBSERVATIONS_INSTRUCTIONS}
         </Typography>
       </Grid>
@@ -228,7 +238,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
           />
         </Grid>
       ))}
-      <Grid marginTop={theme.spacing(-3)} paddingTop={0} size={12}>
+      <Grid
+        size={12}
+        sx={{
+          marginTop: theme.spacing(-3),
+          paddingTop: 0
+        }}>
         <Textfield
           label=''
           id='observations-months-validation'
@@ -274,10 +289,11 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
         {editable && (
           <Typography
             color={theme.palette.TwClrTxtSecondary}
-            fontSize='14px'
-            fontWeight={400}
-            marginTop={theme.spacing(0.5)}
-          >
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400,
+              marginTop: theme.spacing(0.5)
+            }}>
             {`${strings.WORDS}: ${numWords(projectSummary)}`}
           </Typography>
         )}
@@ -318,7 +334,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
       </Grid>
       <Grid ref={divRef} size={12}>
         <input type='file' ref={inputRef} value='' onChange={onFileChosen} style={{ display: 'none' }} />
-        <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary}>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+            fontWeight: 400
+          }}>
           {strings.BUDGET_DOCUMENT_XLS}
         </Typography>
         <Button
@@ -329,7 +350,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
           label={strings.CHOOSE_FILE}
         />
         {newFiles.map((f) => (
-          <Box key={f.name} display='flex' alignItems='center'>
+          <Box
+            key={f.name}
+            sx={{
+              display: 'flex',
+              alignItems: 'center'
+            }}>
             <Button
               disabled={!editable}
               priority='ghost'
@@ -341,7 +367,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
           </Box>
         ))}
         {existingFiles.map((f) => (
-          <Box key={f.id} display='flex' alignItems='center'>
+          <Box
+            key={f.id}
+            sx={{
+              display: 'flex',
+              alignItems: 'center'
+            }}>
             {editable ? (
               <Button priority='ghost' type='passive' icon='iconTrashCan' onClick={() => onRemoveExistingFile(f.id)} />
             ) : (
@@ -371,7 +402,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
         />
       </Grid>
       <Grid size={12}>
-        <Typography id='sdg' fontSize='20px' fontWeight={600}>
+        <Typography
+          id='sdg'
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600
+          }}>
           {strings.SUSTAINABLE_DEVELOPMENT_GOALS}
         </Typography>
       </Grid>
@@ -416,11 +452,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
                 />
                 {editable && (
                   <Typography
-                    fontSize='14px'
-                    fontWeight={400}
                     color={theme.palette.TwClrTxtSecondary}
-                    margin={theme.spacing(0.5, 0, 0, 0.5)}
-                  >
+                    sx={{
+                      fontSize: '14px',
+                      fontWeight: 400,
+                      margin: theme.spacing(0.5, 0, 0, 0.5)
+                    }}>
                     {strings.REQUIRED}
                   </Typography>
                 )}
@@ -482,7 +519,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
         />
       </Grid>
       <Grid size={12}>
-        <Typography fontSize='20px' fontWeight={600} marginBottom={theme.spacing(1)}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            marginBottom: theme.spacing(1)
+          }}>
           {strings.CATALYTIC_DETAIL}
         </Typography>
         <Checkbox
@@ -573,7 +615,13 @@ function ReportField(props: ReportFieldProps): JSX.Element {
 
   return (
     <>
-      <Typography id={id} fontSize='20px' fontWeight={600} marginBottom={theme.spacing(1)}>
+      <Typography
+        id={id}
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+          marginBottom: theme.spacing(1)
+        }}>
         {title}
       </Typography>
       <Textfield

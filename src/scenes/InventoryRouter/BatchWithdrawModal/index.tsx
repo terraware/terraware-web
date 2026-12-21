@@ -651,44 +651,58 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
           </Stepper>
 
           <Box
-            sx={{ backgroundColor: theme.palette.TwClrBgSecondary, padding: theme.spacing(2) }}
-            marginBottom={showsDestinationSummary ? theme.spacing(1) : theme.spacing(3)}
-          >
+            sx={{
+              marginBottom: showsDestinationSummary ? theme.spacing(1) : theme.spacing(3),
+              backgroundColor: theme.palette.TwClrBgSecondary,
+              padding: theme.spacing(2)
+            }}>
             {selectedNurseryName && (
               <Box
-                display='grid'
-                gridTemplateColumns='110px 1fr'
-                gap={theme.spacing(2)}
-                paddingBottom={theme.spacing(1)}
-                marginBottom={theme.spacing(1)}
-                textAlign={'left'}
-                sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
-              >
-                <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '110px 1fr',
+                  gap: theme.spacing(2),
+                  paddingBottom: theme.spacing(1),
+                  marginBottom: theme.spacing(1),
+                  textAlign: 'left',
+                  borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`
+                }}>
+                <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                  fontSize: '14px'
+                }}>
                   {strings.NURSERY}
                 </Typography>
-                <Typography fontSize='14px'>{selectedNurseryName}</Typography>
+                <Typography sx={{
+                  fontSize: '14px'
+                }}>{selectedNurseryName}</Typography>
               </Box>
             )}
             {speciesSummary.map((s, i) => (
               <Box
                 key={i}
-                display='grid'
-                gridTemplateColumns='110px 1fr'
-                gap={theme.spacing(2)}
-                paddingBottom={i === speciesSummary.length - 1 ? 0 : theme.spacing(1)}
-                marginBottom={i === speciesSummary.length - 1 ? 0 : theme.spacing(1)}
-                textAlign={'left'}
                 sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '110px 1fr',
+                  gap: theme.spacing(2),
+                  paddingBottom: i === speciesSummary.length - 1 ? 0 : theme.spacing(1),
+                  marginBottom: i === speciesSummary.length - 1 ? 0 : theme.spacing(1),
+                  textAlign: 'left',
+
                   borderBottom:
-                    i === speciesSummary.length - 1 ? undefined : `1px solid ${theme.palette.TwClrBrdrTertiary}`,
-                }}
-              >
+                    i === speciesSummary.length - 1 ? undefined : `1px solid ${theme.palette.TwClrBrdrTertiary}`
+                }}>
                 <Box>
-                  <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary} paddingBottom={1}>
+                  <Typography
+                    color={theme.palette.TwClrTxtSecondary}
+                    sx={{
+                      fontSize: '14px',
+                      paddingBottom: 1
+                    }}>
                     {strings.SPECIES}
                   </Typography>
-                  <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{
+                    fontSize: '14px'
+                  }}>
                     {strings
                       .formatString(
                         s.batchNumbers.length === 1 ? strings.X_BATCH : strings.X_BATCHES,
@@ -698,12 +712,24 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
                   </Typography>
                 </Box>
                 <Box>
-                  <Typography fontSize='14px' paddingBottom={1}>
+                  <Typography
+                    sx={{
+                      fontSize: '14px',
+                      paddingBottom: 1
+                    }}>
                     {s.name}
                   </Typography>
-                  <Box display='flex' flexWrap='wrap' columnGap={theme.spacing(2)} rowGap={theme.spacing(1)}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      columnGap: theme.spacing(2),
+                      rowGap: theme.spacing(1)
+                    }}>
                     {s.batchNumbers.map((batchNumber, batchIndex) => (
-                      <Typography key={`${batchNumber}-${batchIndex}`} component='span' fontSize='14px'>
+                      <Typography key={`${batchNumber}-${batchIndex}`} component='span' sx={{
+                        fontSize: '14px'
+                      }}>
                         {batchNumber}
                       </Typography>
                     ))}

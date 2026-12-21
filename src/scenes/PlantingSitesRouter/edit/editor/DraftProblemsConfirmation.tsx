@@ -50,7 +50,13 @@ export default function DraftProblemsConfirmation({
           : []),
       ]}
     >
-      <Box component='ul' textAlign='left' marginBottom={0} marginTop={2}>
+      <Box
+        component='ul'
+        sx={{
+          textAlign: 'left',
+          marginBottom: 0,
+          marginTop: 2
+        }}>
         {problems.map((problem, index) => (
           <Typography component='li' key={index}>
             {problemText(problem)}
