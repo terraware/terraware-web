@@ -5,11 +5,10 @@ import { Box, Divider, Grid, Typography, useTheme } from '@mui/material';
 import { Button, DialogBox, Dropdown, DropdownItem } from '@terraware/web-components';
 import { DateTime } from 'luxon';
 
-import PageSnackbar from 'src/components/PageSnackbar';
+import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import DatePicker from 'src/components/common/DatePicker';
 import PageForm from 'src/components/common/PageForm';
-import TfMain from 'src/components/common/TfMain';
 import usePlantingSite from 'src/hooks/usePlantingSite';
 import { useLocalization, useTimeZones } from 'src/providers';
 import { ScheduleObservationRequestPayload } from 'src/queries/generated/observations';
@@ -233,7 +232,12 @@ export default function ScheduleObservationForm({
   );
 
   return (
-    <TfMain>
+    <Page
+      title={title}
+      titleContainerStyle={{ paddingX: 3 }}
+      titleStyle={{ paddingLeft: 0 }}
+      contentStyle={{ display: 'contents' }}
+    >
       <PageForm
         cancelID={'cancelScheduleObservation'}
         saveID={'scheduleObservation'}
@@ -241,13 +245,6 @@ export default function ScheduleObservationForm({
         onSave={onSubmit}
         saveDisabled={selectedMonitoringTypeUnavailable}
       >
-        <Box marginBottom={theme.spacing(4)} paddingLeft={theme.spacing(3)}>
-          <Typography fontSize='24px' fontWeight={600}>
-            {title}
-          </Typography>
-          <PageSnackbar />
-        </Box>
-
         <Card style={{ maxWidth: '568px', margin: 'auto' }}>
           <Grid container spacing={3}>
             <Grid size={12}>
@@ -385,6 +382,6 @@ export default function ScheduleObservationForm({
           <Typography textAlign='left'>{strings.DO_YOU_WANT_TO_SCHEDULE_ANOTHER_BASELINE_FOR_THEM}</Typography>
         </DialogBox>
       )}
-    </TfMain>
+    </Page>
   );
 }
