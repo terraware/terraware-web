@@ -1,3 +1,7 @@
+2492cfd3 SW-9345 Convert Funder Home All Projects page to Page component (#7656)
+b35dccbc SW-9344 Convert Funder Home Project view page to Page component (#7655)
+d287d209 SW-9343 Convert Virtual Walkthroughs page to Page component (#7654)
+78df07b7 SW-9341 Convert Project Modules Edit page to Page component (#7652)
 be064425 Require regenerating API types instead of hand-editing them (#7659)
 53784055 Upgrade the Prettier import sorter to v7 (#7658)
 3fba5df3 Update dependency wrap-ansi to v11 (#7648)
