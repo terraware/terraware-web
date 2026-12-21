@@ -3,10 +3,9 @@ import { useSearchParams } from 'react-router';
 
 import { Box, useTheme } from '@mui/material';
 
-import PageHeader from 'src/components/PageHeader';
+import Page from 'src/components/Page';
 import Card from 'src/components/common/Card';
 import ScrollToTop from 'src/components/common/ScrollToTop';
-import TfMain from 'src/components/common/TfMain';
 import Button from 'src/components/common/button/Button';
 import { APP_PATHS } from 'src/constants';
 import { useGetOneObservationResults } from 'src/hooks/observations';
@@ -82,7 +81,22 @@ export default function VirtualWalkthroughsView(): JSX.Element {
   }, []);
 
   return (
-    <TfMain>
+    <Page
+      crumbs={[{ name: strings.HOME, to: APP_PATHS.HOME, replace: true }]}
+      title={strings.VIRTUAL_WALKTHROUGHS}
+      titleComponent='h4'
+      contentStyle={{ display: 'block' }}
+      rightComponent={
+        <Button
+          id='create-virtual-walkthrough'
+          label={strings.CREATE_VIRTUAL_WALKTHROUGH}
+          icon='plus'
+          onClick={() => setCreateModalOpen(true)}
+          priority='primary'
+          size='medium'
+        />
+      }
+    >
       <ScrollToTop />
       <CreateVirtualWalkthroughStep1Modal open={createModalOpen} onClose={() => setCreateModalOpen(false)} />
       {virtualWalkthroughModalFile && (
@@ -95,23 +109,6 @@ export default function VirtualWalkthroughsView(): JSX.Element {
           belowComponent={virtualPlotBelowComponent}
         />
       )}
-      <PageHeader
-        back={true}
-        backUrl={APP_PATHS.HOME}
-        backName={strings.HOME}
-        title={strings.VIRTUAL_WALKTHROUGHS}
-        subtitle=''
-        rightComponent={
-          <Button
-            id='create-virtual-walkthrough'
-            label={strings.CREATE_VIRTUAL_WALKTHROUGH}
-            icon='plus'
-            onClick={() => setCreateModalOpen(true)}
-            priority='primary'
-            size='medium'
-          />
-        }
-      />
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(3) }}>
         {selectedOrganization && <VirtualWalkthroughMessages organizationId={selectedOrganization.id} />}
         <Box
@@ -137,6 +134,6 @@ export default function VirtualWalkthroughsView(): JSX.Element {
           </Card>
         )}
       </Box>
-    </TfMain>
+    </Page>
   );
 }
