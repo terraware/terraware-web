@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/18</span>
+                <span class='fraction'>12/18</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">41.17% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/17</span>
+                <span class='fraction'>7/17</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/4</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/18</span>
+                <span class='fraction'>12/18</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -135,43 +135,43 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { useEffect, useState } from 'react';
 &nbsp;
@@ -189,24 +189,24 @@ export type UserFundingEntityProviderProps = {
   children?: React.ReactNode;
 };
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >UserFundingEntityProvider(</span>{ children }: UserFundingEntityProviderProps) {
-  const { user, bootstrapped: userBootstrapped } = <span class="cstat-no" title="statement not covered" >useUser();</span>
-  const navigate = <span class="cstat-no" title="statement not covered" >useSyncNavigate();</span>
-  const { isDev, isStaging } = <span class="cstat-no" title="statement not covered" >useEnvironment();</span>
-  const [getUserFundingEntity, result] = <span class="cstat-no" title="statement not covered" >useLazyGetFundingEntity1Query();</span>
-  const [fundingEntityData, setFundingEntityData] = <span class="cstat-no" title="statement not covered" >useState&lt;ProvidedUserFundingEntityData&gt;({</span>
+export default function UserFundingEntityProvider({ children }: UserFundingEntityProviderProps) {
+  const { user, bootstrapped: userBootstrapped } = useUser();
+  const navigate = useSyncNavigate();
+  const { isDev, isStaging } = useEnvironment();
+  const [getUserFundingEntity, result] = useLazyGetFundingEntity1Query();
+  const [fundingEntityData, setFundingEntityData] = useState&lt;ProvidedUserFundingEntityData&gt;({
     userFundingEntity: undefined,
     bootstrapped: false,
   });
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  useEffect(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    if (userBootstrapped &amp;&amp; user &amp;&amp; user.userType === 'Funder') {</span>
+  useEffect(() =&gt; {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (userBootstrapped &amp;&amp; user &amp;&amp; user.userType === 'Funder') {
 <span class="cstat-no" title="statement not covered" >      void getUserFundingEntity(user.id);</span>
     }
   }, [userBootstrapped, user, getUserFundingEntity]);
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  useEffect(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    if (result.isSuccess &amp;&amp; result.data) {</span>
+  useEffect(() =&gt; {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (result.isSuccess &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >result.data)</span> {
 <span class="cstat-no" title="statement not covered" >      setFundingEntityData({</span>
         userFundingEntity: result.data.fundingEntity,
         bootstrapped: true,
@@ -214,8 +214,8 @@ export default function <span class="fstat-no" title="function not covered" >Use
     }
   }, [result]);
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  useEffect(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-<span class="cstat-no" title="statement not covered" >    if (result.isError) {</span>
+  useEffect(() =&gt; {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (result.isError) {
 <span class="cstat-no" title="statement not covered" >      if (isDev || isStaging) {</span>
 <span class="cstat-no" title="statement not covered" >        if (confirm(strings.DEV_SERVER_ERROR)) {</span>
 <span class="cstat-no" title="statement not covered" >          window.location.reload();</span>
@@ -226,7 +226,7 @@ export default function <span class="fstat-no" title="function not covered" >Use
     }
   }, [result, isDev, isStaging, navigate]);
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return &lt;UserFundingEntityContext.Provider value={fundingEntityData}&gt;{children}&lt;/UserFundingEntityContext.Provider&gt;;</span>
+  return &lt;UserFundingEntityContext.Provider value={fundingEntityData}&gt;{children}&lt;/UserFundingEntityContext.Provider&gt;;
 }
 &nbsp;</pre></td></tr></table></pre>
 
@@ -235,7 +235,7 @@ export default function <span class="fstat-no" title="function not covered" >Use
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T19:35:34.357Z
+                at 2026-12-21T20:51:58.572Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

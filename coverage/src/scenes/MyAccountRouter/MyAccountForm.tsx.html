@@ -23,16 +23,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">62.34% </span>
+                <span class="strong">60.36% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>101/162</span>
+                <span class='fraction'>99/164</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">62.26% </span>
+                <span class="strong">60.73% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>99/159</span>
+                <span class='fraction'>99/163</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">62.89% </span>
+                <span class="strong">60.86% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>100/159</span>
+                <span class='fraction'>98/161</span>
             </div>
         
             
@@ -699,7 +699,11 @@
 <a name='L634'></a><a href='#L634'>634</a>
 <a name='L635'></a><a href='#L635'>635</a>
 <a name='L636'></a><a href='#L636'>636</a>
-<a name='L637'></a><a href='#L637'>637</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L637'></a><a href='#L637'>637</a>
+<a name='L638'></a><a href='#L638'>638</a>
+<a name='L639'></a><a href='#L639'>639</a>
+<a name='L640'></a><a href='#L640'>640</a>
+<a name='L641'></a><a href='#L641'>641</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -959,11 +963,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">7x</span>
@@ -1017,6 +1019,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1033,6 +1038,9 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1593,13 +1601,11 @@ const MyAccountForm = ({
       } else {
         await updateUserPreferences({ preferredWeightSystem: preferredWeightSystemSelected });
 &nbsp;
-        const lastLocale = selectedLocale;
-        setSelectedLocale(localeSelected);
         const succeeded = await saveProfileChanges();
         if (succeeded) {
+          setSelectedLocale(localeSelected);
           snackbar.toastSuccess(strings.CHANGES_SAVED);
         } else {
-          setSelectedLocale(lastLocale);
           snackbar.toastError();
         }
         <span class="missing-if-branch" title="else path not taken" >E</span>if (backToView) {
@@ -1651,6 +1657,9 @@ const MyAccountForm = ({
 <span class="cstat-no" title="statement not covered" >        leftOrg = !('error' in result);</span>
       }
     }
+<span class="cstat-no" title="statement not covered" >    if (succeeded) {</span>
+<span class="cstat-no" title="statement not covered" >      setSelectedLocale(localeSelected);</span>
+    }
 <span class="cstat-no" title="statement not covered" >    if (succeeded &amp;&amp; leftOrg) {</span>
 <span class="cstat-no" title="statement not covered" >      reloadUser();</span>
 <span class="cstat-no" title="statement not covered" >      snackbar.toastSuccess(strings.CHANGES_SAVED);</span>
@@ -1669,6 +1678,9 @@ const MyAccountForm = ({
 <span class="cstat-no" title="statement not covered" >    if (removedOrg) {</span>
       const deleteOrgResponse = <span class="cstat-no" title="statement not covered" >await deleteOrganization(removedOrg.id);</span>
       const succeeded = <span class="cstat-no" title="statement not covered" >await saveProfileChanges();</span>
+<span class="cstat-no" title="statement not covered" >      if (succeeded) {</span>
+<span class="cstat-no" title="statement not covered" >        setSelectedLocale(localeSelected);</span>
+      }
 <span class="cstat-no" title="statement not covered" >      if (succeeded &amp;&amp; !('error' in deleteOrgResponse)) {</span>
 <span class="cstat-no" title="statement not covered" >        reloadUser();</span>
 <span class="cstat-no" title="statement not covered" >        snackbar.toastSuccess(strings.CHANGES_SAVED);</span>
@@ -1978,7 +1990,7 @@ export default MyAccountForm;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-21T19:35:34.357Z
+                at 2026-12-21T20:51:58.572Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
