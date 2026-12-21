@@ -63,21 +63,15 @@ export default function LocalizationProvider({
     return [...timeZonesData.timeZones].sort((a, b) => a.longName.localeCompare(b.longName, selectedLocale ?? 'en'));
   }, [selectedLocale, timeZonesData]);
 
-  // Follow the user's saved locale only when it changes. After a language switch, the user is
-  // refetched and can still carry the previous locale until the profile update lands; reapplying it
-  // would flip the app back to the old language.
-  const userLocale = user ? user.locale || 'en' : undefined;
-  const lastUserLocaleRef = useRef<string | undefined>(undefined);
-
+  // Use the saved preference on startup. Later user refetches can finish before the rest of a
+  // profile save, so the save handlers explicitly switch languages once their writes finish.
   useEffect(() => {
-    if (userLocale && userLocale !== lastUserLocaleRef.current) {
-      lastUserLocaleRef.current = userLocale;
-      setSelectedLocale(userLocale);
+    if (selectedLocale === null && user) {
+      setSelectedLocale(user.locale || 'en');
     }
-  }, [userLocale, setSelectedLocale]);
+  }, [selectedLocale, setSelectedLocale, user]);
 
   useEffect(() => {
-    let cancelled = false;
     if (selectedLocale) {
       HttpService.setDefaultHeaders({ 'Accept-Language': selectedLocale });
 
@@ -86,24 +80,10 @@ export default function LocalizationProvider({
       // changes, so this is how locale-dependent data is refreshed without threading the locale
       // into each endpoint's arguments.
       if (previousLocaleRef.current !== null && previousLocaleRef.current !== selectedLocale) {
-        // Resetting also aborts mutations, including the profile save that changes the locale.
-        const resetAfterMutations = async () => {
-          while (!cancelled) {
-            const mutations = dispatch(baseApi.util.getRunningMutationsThunk());
-            if (!mutations.length) {
-              dispatch(baseApi.util.resetApiState());
-              return;
-            }
-            await Promise.all(mutations);
-          }
-        };
-        void resetAfterMutations();
+        dispatch(baseApi.util.resetApiState());
       }
       previousLocaleRef.current = selectedLocale;
     }
-    return () => {
-      cancelled = true;
-    };
   }, [dispatch, selectedLocale]);
 
   useEffect(() => {

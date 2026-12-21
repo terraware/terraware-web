@@ -5,9 +5,11 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import LocaleSelector from 'src/components/LocaleSelector';
+import { api as usersApi } from 'src/queries/generated/users';
 import { buildUser, mockGet, mockPost, renderWithProviders, server } from 'src/test-utils';
 
 import LocalizationProvider from './LocalizationProvider';
+import UserProvider from './UserProvider';
 import { useTimeZones } from './hooks';
 
 const TimeZoneName = () => <p>{useTimeZones().find(({ id }) => id === 'America/Los_Angeles')?.longName}</p>;
@@ -51,23 +53,35 @@ it('loads time zone names in the saved language on a fresh page load', async () 
   await waitFor(() => expect(document.documentElement.lang).toBe('fr'));
 });
 
-it('switches languages without aborting the in-progress profile save', async () => {
+it('saves the language and acknowledges the time zone before switching languages', async () => {
   mockPost('/api/v1/search', { results: [] });
   mockGet('/api/v1/i18n/timeZones', { timeZones: [] });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
+  const profile = buildUser();
   const releaseSave = Promise.withResolvers<void>();
-  const requests: Request[] = [];
+  const releaseAcknowledgement = Promise.withResolvers<void>();
+  const profileRequests: Request[] = [];
+  const acknowledgementRequests: Request[] = [];
   server.use(
+    http.get('/api/v1/users/me', () => HttpResponse.json({ status: 'ok', user: profile })),
     http.put('/api/v1/users/me', async ({ request }) => {
-      requests.push(request);
+      profileRequests.push(request);
       await releaseSave.promise;
+      profile.locale = 'fr';
+      return HttpResponse.json({ status: 'ok' });
+    }),
+    http.put('/api/v1/users/me/preferences', async ({ request }) => {
+      acknowledgementRequests.push(request);
+      await releaseAcknowledgement.promise;
       return HttpResponse.json({ status: 'ok' });
     })
   );
-  const { user } = renderWithProviders(
-    <FreshLocalization>
-      <LocaleSelector transparent />
-    </FreshLocalization>,
-    { currentUser: { user: buildUser({ timeZone: undefined }) } }
+  const { store, user } = renderWithProviders(
+    <UserProvider>
+      <FreshLocalization>
+        <LocaleSelector transparent />
+      </FreshLocalization>
+    </UserProvider>
   );
 
   try {
@@ -77,11 +91,24 @@ it('switches languages without aborting the in-progress profile save', async () 
     await user.click(selector);
     await user.click(screen.getByRole('menuitem', { name: 'Français' }));
 
+    await waitFor(() => expect(profileRequests).toHaveLength(1));
+    expect(await profileRequests[0].json()).toMatchObject({ locale: 'fr' });
+    expect(document.documentElement.lang).toBe('en');
+    releaseSave.resolve();
+
+    await waitFor(() => expect(acknowledgementRequests).toHaveLength(1));
+    expect(await acknowledgementRequests[0].json()).toMatchObject({
+      preferences: { timeZoneAcknowledgedOnMs: expect.any(Number) },
+    });
+    await waitFor(() => expect(usersApi.endpoints.getMyself.select()(store.getState()).data?.user.locale).toBe('fr'));
+    expect(document.documentElement.lang).toBe('en');
+    releaseAcknowledgement.resolve();
+
     await waitFor(() => expect(document.documentElement.lang).toBe('fr'));
-    expect(requests).toHaveLength(1);
-    expect(await requests[0].json()).toMatchObject({ locale: 'fr' });
-    expect(requests[0].signal.aborted).toBe(false);
+    expect(profileRequests[0].signal.aborted).toBe(false);
+    expect(acknowledgementRequests[0].signal.aborted).toBe(false);
   } finally {
     releaseSave.resolve();
+    releaseAcknowledgement.resolve();
   }
 });
