@@ -76,7 +76,11 @@ export default function AddEditSubLocationModal(props: AddEditSubLocationProps):
         />,
       ]}
     >
-      <Box textAlign='left'>
+      <Box
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <TextField
           id='sub-location-name'
           label={strings.NAME}

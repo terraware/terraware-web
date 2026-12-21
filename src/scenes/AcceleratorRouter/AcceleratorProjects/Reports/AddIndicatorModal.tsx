@@ -137,12 +137,18 @@ export default function AddIndicatorModal({
         size='x-large'
         title={strings.ADD_INDICATOR}
       >
-        <Box textAlign='left'>
+        <Box
+          sx={{
+            textAlign: 'left',
+          }}
+        >
           <Typography
             color={theme.palette.TwClrTxtSecondary}
-            fontSize='14px'
             id='indicatorKindLabel'
-            display={isParticipant ? 'none' : undefined}
+            sx={{
+              fontSize: '14px',
+              display: isParticipant ? 'none' : undefined,
+            }}
           >
             {`${strings.INDICATOR_TYPE} *`}
           </Typography>
@@ -153,14 +159,26 @@ export default function AddIndicatorModal({
             value={isCommon ? 'common' : 'project'}
             sx={isParticipant ? { display: 'none' } : undefined}
           >
-            <Grid container paddingBottom={theme.spacing(2)} paddingTop={theme.spacing(1)} spacing={2}>
+            <Grid
+              container
+              spacing={2}
+              sx={{
+                paddingBottom: theme.spacing(2),
+                paddingTop: theme.spacing(1),
+              }}
+            >
               <Grid size={6}>
                 <FormControlLabel
                   control={<Radio id='projectSpecific' />}
                   label={
                     <>
                       <Typography>{strings.PROJECT_SPECIFIC}</Typography>
-                      <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+                      <Typography
+                        color={theme.palette.TwClrTxtSecondary}
+                        sx={{
+                          fontSize: '14px',
+                        }}
+                      >
                         {strings.formatString(strings.ONLY_FOR_X, projectName)}
                       </Typography>
                     </>
@@ -174,7 +192,12 @@ export default function AddIndicatorModal({
                   label={
                     <>
                       <Typography>{strings.COMMON}</Typography>
-                      <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+                      <Typography
+                        color={theme.palette.TwClrTxtSecondary}
+                        sx={{
+                          fontSize: '14px',
+                        }}
+                      >
                         {strings.ADDED_TO_ALL_PROJECTS}
                       </Typography>
                     </>
@@ -186,12 +209,20 @@ export default function AddIndicatorModal({
           </RadioGroup>
 
           <Box
-            border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-            borderRadius={theme.spacing(1)}
-            padding={theme.spacing(3)}
+            sx={{
+              border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+              borderRadius: theme.spacing(1),
+              padding: theme.spacing(3),
+            }}
           >
             {isCommon && (
-              <Typography fontSize='20px' fontWeight={600} paddingBottom={theme.spacing(2)}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                  paddingBottom: theme.spacing(2),
+                }}
+              >
                 {strings.SHARED_FIELDS_ACROSS_ALL_PROJECTS}
               </Typography>
             )}
@@ -250,7 +281,12 @@ export default function AddIndicatorModal({
                   tooltipTitle={fieldTooltip(strings.IS_CUMULATIVE_TOOLTIP)}
                 />
               </Grid>
-              <Grid size={4} alignContent='center'>
+              <Grid
+                size={4}
+                sx={{
+                  alignContent: 'center',
+                }}
+              >
                 <IndicatorCheckbox
                   id='isDecimal'
                   label={strings.IS_DECIMAL}
@@ -363,7 +399,13 @@ export default function AddIndicatorModal({
           </Box>
 
           {isCommon && (
-            <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' paddingTop={theme.spacing(2)}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+                paddingTop: theme.spacing(2),
+              }}
+            >
               {strings.COMMON_INDICATOR_PROJECT_DEFAULTS_MESSAGE}
             </Typography>
           )}

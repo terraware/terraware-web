@@ -47,10 +47,6 @@ const CustomPurposeRowContent = ({
   if (editingName !== undefined) {
     return (
       <Box
-        display='flex'
-        alignItems='center'
-        gap={theme.spacing(1)}
-        width='100%'
         onBlur={onBlur}
         onMouseDown={(event: React.MouseEvent) => event.stopPropagation()}
         onKeyDown={(event: React.KeyboardEvent) => {
@@ -62,6 +58,12 @@ const CustomPurposeRowContent = ({
           } else if (event.key === 'Escape') {
             onCancelRename();
           }
+        }}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: theme.spacing(1),
+          width: '100%',
         }}
       >
         <Textfield
@@ -89,10 +91,23 @@ const CustomPurposeRowContent = ({
   }
 
   return (
-    <Box display='flex' alignItems='center' justifyContent='space-between' gap={theme.spacing(1)} width='100%'>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: theme.spacing(1),
+        width: '100%',
+      }}
+    >
       <span>{customPurpose.name}</span>
       {canManage && (
-        <Box display='flex' gap={theme.spacing(0.5)}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: theme.spacing(0.5),
+          }}
+        >
           <Tooltip title={strings.RENAME}>
             <IconButton
               aria-label={strings.formatString(strings.RENAME_X, customPurpose.name) as string}

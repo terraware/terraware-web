@@ -47,18 +47,30 @@ const RequestedSpeciesDrawer = ({
       }}
     >
       <Box
-        display='flex'
-        alignItems='flex-start'
-        justifyContent='space-between'
-        gap={theme.spacing(1)}
-        padding={theme.spacing(2, 3)}
-        sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: theme.spacing(1),
+          padding: theme.spacing(2, 3),
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
       >
         <Box>
-          <Typography fontSize='20px' fontWeight={600}>
+          <Typography
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+            }}
+          >
             {strings.VIEW_SPECIES_QUANTITIES}
           </Typography>
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {subtitle}
           </Typography>
         </Box>
@@ -68,12 +80,14 @@ const RequestedSpeciesDrawer = ({
       </Box>
 
       <Box
-        flex={1}
-        minHeight={0}
-        display='flex'
-        flexDirection='column'
-        padding={theme.spacing(0, 3)}
-        sx={{ overflowY: 'auto' }}
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          padding: theme.spacing(0, 3),
+          overflowY: 'auto',
+        }}
       >
         <RequestedSpeciesTable
           species={species}
@@ -83,7 +97,15 @@ const RequestedSpeciesDrawer = ({
         />
       </Box>
 
-      <Box display='flex' alignItems='center' justifyContent='center' gap={theme.spacing(1)} padding={theme.spacing(3)}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: theme.spacing(1),
+          padding: theme.spacing(3),
+        }}
+      >
         <Button
           id='closeRequestedSpecies'
           label={strings.CLOSE}

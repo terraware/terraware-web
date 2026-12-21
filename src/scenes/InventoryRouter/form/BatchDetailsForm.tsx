@@ -310,31 +310,72 @@ export default function BatchDetailsForm({
     <>
       {record && (
         <>
-          <Grid container spacing={1} textAlign='left' size={12}>
+          <Grid
+            container
+            spacing={1}
+            size={12}
+            sx={{
+              textAlign: 'left',
+            }}
+          >
             {['InventoryAdd', 'Nursery'].includes(origin) && (
-              <Grid padding={dropdownPadding} size={12}>
+              <Grid
+                size={12}
+                sx={{
+                  padding: dropdownPadding,
+                }}
+              >
                 <SpeciesDropdown<FormRecord> record={record} setRecord={setRecord} validateFields={validateFields} />
               </Grid>
             )}
 
-            <Grid padding={dropdownPadding} size={12}>
+            <Grid
+              size={12}
+              sx={{
+                padding: dropdownPadding,
+              }}
+            >
               <AccessionsDropdown<FormRecord>
                 availableAccessions={availableAccessions}
                 record={record}
                 setRecord={setRecord}
               />
               {selectedAccession && (
-                <Box display='flex' justifyContent='space-between' flexDirection={isMobile ? 'column' : 'row'}>
-                  <Typography fontSize='14px' fontWeight={400} marginTop={1}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    flexDirection: isMobile ? 'column' : 'row',
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontSize: '14px',
+                      fontWeight: 400,
+                      marginTop: 1,
+                    }}
+                  >
                     {strings.STATE}: {stateName(selectedAccession.state)}
                   </Typography>
                   {accessionQuantity === undefined && (
-                    <Typography fontSize='14px' fontWeight={400} marginTop={1}>
+                    <Typography
+                      sx={{
+                        fontSize: '14px',
+                        fontWeight: 400,
+                        marginTop: 1,
+                      }}
+                    >
                       {strings.NO_QUANTITY_SET}
                     </Typography>
                   )}
                   {accessionQuantity !== undefined && (
-                    <Typography fontSize='14px' fontWeight={400} marginTop={1}>
+                    <Typography
+                      sx={{
+                        fontSize: '14px',
+                        fontWeight: 400,
+                        marginTop: 1,
+                      }}
+                    >
                       {strings.REMAINING_SEEDS}: {accessionQuantity.display}
                     </Typography>
                   )}
@@ -343,7 +384,12 @@ export default function BatchDetailsForm({
             </Grid>
 
             {['InventoryAdd', 'Species'].includes(origin) && (
-              <Grid padding={dropdownPadding} size={12}>
+              <Grid
+                size={12}
+                sx={{
+                  padding: dropdownPadding,
+                }}
+              >
                 <NurseryDropdownV2
                   availableNurseries={availableNurseries}
                   record={record}
@@ -354,7 +400,12 @@ export default function BatchDetailsForm({
             )}
 
             {availableSubLocations && availableSubLocations.length > 0 && (
-              <Grid padding={dropdownPadding} size={12}>
+              <Grid
+                size={12}
+                sx={{
+                  padding: dropdownPadding,
+                }}
+              >
                 <SubLocationsDropdown<FormRecord>
                   availableSubLocations={availableSubLocations}
                   record={record}
@@ -364,7 +415,12 @@ export default function BatchDetailsForm({
             )}
 
             {availableProjects && availableProjects.length > 0 && (
-              <Grid padding={dropdownPadding} size={12}>
+              <Grid
+                size={12}
+                sx={{
+                  padding: dropdownPadding,
+                }}
+              >
                 <ProjectsDropdown<FormRecord>
                   availableProjects={availableProjects}
                   record={record}
@@ -373,7 +429,12 @@ export default function BatchDetailsForm({
               </Grid>
             )}
 
-            <Grid paddingLeft={paddingSeparator} size={gridSize}>
+            <Grid
+              size={gridSize}
+              sx={{
+                paddingLeft: paddingSeparator,
+              }}
+            >
               <DatePicker
                 id='addedDate'
                 label={strings.DATE_ADDED_REQUIRED}
@@ -390,9 +451,12 @@ export default function BatchDetailsForm({
             </Grid>
 
             <Grid
-              sx={{ ...marginTop, marginRight: isMobile ? 0 : theme.spacing(2) }}
-              paddingLeft={paddingSeparator}
               size={gridSize}
+              sx={{
+                paddingLeft: paddingSeparator,
+                ...marginTop,
+                marginRight: isMobile ? 0 : theme.spacing(2),
+              }}
             >
               <DatePicker
                 id='seedsSownDate'
@@ -404,7 +468,15 @@ export default function BatchDetailsForm({
               />
             </Grid>
 
-            <Grid paddingRight={paddingSeparator} sx={marginTop} size={gridSize}>
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingRight: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            >
               <Textfield
                 id='germinatingQuantity'
                 value={record.germinatingQuantity}
@@ -424,7 +496,15 @@ export default function BatchDetailsForm({
               />
             </Grid>
 
-            <Grid sx={marginTop} paddingLeft={paddingSeparator} size={gridSize}>
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingLeft: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            >
               <DatePicker
                 id='germinationStartedDate'
                 label={strings.GERMINATION_ESTABLISHMENT_STARTED_DATE}
@@ -435,7 +515,15 @@ export default function BatchDetailsForm({
               />
             </Grid>
 
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize}>
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingRight: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            >
               <Textfield
                 id='activeGrowthQuantity'
                 value={record.activeGrowthQuantity}
@@ -455,7 +543,15 @@ export default function BatchDetailsForm({
               />
             </Grid>
 
-            <Grid sx={marginTop} paddingLeft={paddingSeparator} size={gridSize}>
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingLeft: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            >
               <DatePicker
                 id='readyByDate'
                 label={strings.ESTIMATED_READY_DATE}
@@ -466,7 +562,15 @@ export default function BatchDetailsForm({
               />
             </Grid>
 
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize}>
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingRight: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            >
               <Textfield
                 errorText={
                   validateFields
@@ -486,9 +590,25 @@ export default function BatchDetailsForm({
               />
             </Grid>
 
-            <Grid sx={marginTop} paddingLeft={paddingSeparator} size={gridSize} />
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingLeft: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            />
 
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize}>
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingRight: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            >
               <Textfield
                 id='readyQuantity'
                 value={record.readyQuantity}
@@ -508,9 +628,25 @@ export default function BatchDetailsForm({
               />
             </Grid>
 
-            <Grid sx={marginTop} paddingLeft={paddingSeparator} size={gridSize} />
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingLeft: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            />
 
-            <Grid sx={marginTop} paddingRight={paddingSeparator} size={gridSize}>
+            <Grid
+              size={gridSize}
+              sx={[
+                {
+                  paddingRight: paddingSeparator,
+                },
+                ...(Array.isArray(marginTop) ? marginTop : [marginTop]),
+              ]}
+            >
               <Textfield
                 id='totalQuantity'
                 value={numberFormatter.format(totalQuantity)}
@@ -525,7 +661,12 @@ export default function BatchDetailsForm({
               <Divider />
             </Grid>
 
-            <Grid padding={theme.spacing(3, 0, 1, 2)} size={12}>
+            <Grid
+              size={12}
+              sx={{
+                padding: theme.spacing(3, 0, 1, 2),
+              }}
+            >
               <Textfield
                 id='notes'
                 value={record?.notes}

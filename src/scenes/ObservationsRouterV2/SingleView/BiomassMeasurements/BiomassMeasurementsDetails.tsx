@@ -82,8 +82,20 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
       const swCoordinatesLong = monitoringPlot?.boundary?.coordinates?.[0]?.[0]?.[0];
       const hasLocation = swCoordinatesLat !== undefined && swCoordinatesLong !== undefined;
       return (
-        <Box display='flex' alignItems={'end'}>
-          <Typography fontSize='20px' lineHeight='28px' fontWeight={600} color={theme.palette.TwClrTxt}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'end',
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '20px',
+              lineHeight: '28px',
+              fontWeight: 600,
+            }}
+          >
             {stratumName === undefined
               ? `${observationDate} (${plantingSite?.name ?? ''})`
               : monitoringPlot?.monitoringPlotNumber}
@@ -94,7 +106,11 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
               slotProps={{ tooltip: { sx: { maxWidth: 'none' } } }}
               title={
                 <Box>
-                  <Typography whiteSpace='nowrap'>
+                  <Typography
+                    sx={{
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     {strings.LOCATION}: {swCoordinatesLat}, {swCoordinatesLong}
                   </Typography>
                   <Typography>
@@ -104,10 +120,12 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
               }
             >
               <Typography
-                fontSize='16px'
                 color={theme.palette.TwClrTxtBrand}
-                fontWeight={400}
-                paddingLeft={theme.spacing(1)}
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400,
+                  paddingLeft: theme.spacing(1),
+                }}
               >
                 {strings.PLOT_INFO}
               </Typography>
@@ -170,7 +188,11 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
       titleContainerStyle={{ paddingTop: 3, paddingBottom: 1 }}
       hierarchicalCrumbs={false}
     >
-      <Box width='100%'>
+      <Box
+        sx={{
+          width: '100%',
+        }}
+      >
         <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
       </Box>
     </Page>

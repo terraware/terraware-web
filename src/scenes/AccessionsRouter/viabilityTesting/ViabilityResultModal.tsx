@@ -80,12 +80,28 @@ export default function ViabilityResultModal(props: ViabilityResultModalProps): 
       ]}
       scrolled={true}
     >
-      <Box padding={3}>
+      <Box
+        sx={{
+          padding: 3,
+        }}
+      >
         <Typography color={theme.palette.TwClrTxtSecondary}>{strings.VIABILITY_RESULT}</Typography>
-        <Typography fontSize='24px'>{getViabilityPercent()}%</Typography>
+        <Typography
+          sx={{
+            fontSize: '24px',
+          }}
+        >
+          {getViabilityPercent()}%
+        </Typography>
       </Box>
 
-      <Typography marginBottom={3}>{strings.APPLY_RESULT_QUESTION}</Typography>
+      <Typography
+        sx={{
+          marginBottom: 3,
+        }}
+      >
+        {strings.APPLY_RESULT_QUESTION}
+      </Typography>
     </DialogBox>
   );
 }

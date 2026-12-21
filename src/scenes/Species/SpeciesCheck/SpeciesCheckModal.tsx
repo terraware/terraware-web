@@ -717,11 +717,13 @@ const SpeciesCheckModal = ({
         {!showComplete && currentKey === 'name' && (
           <>
             <Typography
-              fontSize='16px'
               color={theme.palette.TwClrTxt}
-              textAlign='left'
-              marginTop={theme.spacing(2)}
-              marginBottom={theme.spacing(2)}
+              sx={{
+                fontSize: '16px',
+                textAlign: 'left',
+                marginTop: theme.spacing(2),
+                marginBottom: theme.spacing(2),
+              }}
             >
               {strings.SPECIES_CHECK_UPDATE_HINT}
             </Typography>
@@ -734,11 +736,13 @@ const SpeciesCheckModal = ({
         {!showComplete && currentKey === 'native' && nativeSuggestionsTotal > 0 && (
           <>
             <Typography
-              fontSize='16px'
               color={theme.palette.TwClrTxt}
-              textAlign='left'
-              marginTop={theme.spacing(2)}
-              marginBottom={theme.spacing(2)}
+              sx={{
+                fontSize: '16px',
+                textAlign: 'left',
+                marginTop: theme.spacing(2),
+                marginBottom: theme.spacing(2),
+              }}
             >
               {strings.NATIVE_CHECK_UPDATE_HINT}
             </Typography>
@@ -749,11 +753,13 @@ const SpeciesCheckModal = ({
         {!showComplete && currentKey === 'setLocation' && (
           <>
             <Typography
-              fontSize='16px'
               color={theme.palette.TwClrTxt}
-              textAlign='left'
-              marginTop={theme.spacing(2)}
-              marginBottom={theme.spacing(2)}
+              sx={{
+                fontSize: '16px',
+                textAlign: 'left',
+                marginTop: theme.spacing(2),
+                marginBottom: theme.spacing(2),
+              }}
             >
               {targets.length > 1
                 ? strings.SPECIES_CHECK_SET_LOCATION_HINT_PROJECTS

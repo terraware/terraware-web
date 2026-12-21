@@ -33,29 +33,33 @@ export default function ListMapSelector({ defaultView, view, onView }: ListMapSe
     const isSelected = view === selectorView;
     return (
       <Box
-        width={isMobile ? '32px' : 'auto'}
-        minWidth={isMobile ? '32px' : '67px'}
-        borderRadius={theme.spacing(0.75)}
-        padding={theme.spacing(0.5)}
-        gap={theme.spacing(0.75)}
+        onClick={() => onView(selectorView)}
         sx={{
+          width: isMobile ? '32px' : 'auto',
+          minWidth: isMobile ? '32px' : '67px',
+          borderRadius: theme.spacing(0.75),
+          padding: theme.spacing(0.5),
+          gap: theme.spacing(0.75),
           ...boxStyles,
           background: isSelected ? theme.palette.TwClrBaseWhite : 'transparent',
+
           boxShadow: isSelected
             ? `0.0px 2.0px 4.0px 0px ${getRgbaFromHex(theme.palette.TwClrBaseGray800 as string, 0.2)}`
             : 'none',
+
           cursor: 'pointer',
         }}
-        onClick={() => onView(selectorView)}
       >
         <Icon name={iconName} size='medium' fillColor={theme.palette.TwClrBaseGray500} />
         {!isMobile && (
           <Typography
-            fontSize='16px'
-            fontWeight={400}
-            lineHeight='24px'
-            textAlign='center'
             color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+              lineHeight: '24px',
+              textAlign: 'center',
+            }}
           >
             {title}
           </Typography>
@@ -66,14 +70,18 @@ export default function ListMapSelector({ defaultView, view, onView }: ListMapSe
 
   return (
     <Box
-      justifyContent='space-between'
-      minWidth={isMobile ? '76px' : '152px'}
-      borderRadius={theme.spacing(1)}
-      padding={theme.spacing(0.5)}
-      marginTop={isMobile ? 1 : 0}
-      gap={theme.spacing(0.5)}
       style={{ backgroundColor: theme.palette.TwClrBgSecondary }}
-      sx={boxStyles}
+      sx={[
+        {
+          justifyContent: 'space-between',
+          minWidth: isMobile ? '76px' : '152px',
+          borderRadius: theme.spacing(1),
+          padding: theme.spacing(0.5),
+          marginTop: isMobile ? 1 : 0,
+          gap: theme.spacing(0.5),
+        },
+        ...(Array.isArray(boxStyles) ? boxStyles : [boxStyles]),
+      ]}
     >
       {renderSelector(defaultView === 'list' ? 'list' : 'map')}
       {renderSelector(defaultView !== 'list' ? 'list' : 'map')}

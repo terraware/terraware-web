@@ -110,15 +110,20 @@ const ActivityListItem = ({ activity, focused, onClick, onMouseEnter, onMouseLea
       onMouseLeave={onMouseLeave}
       id={`activity-log-item-${activity.payload.id}`}
       onClick={onClick}
-      paddingY={theme.spacing(2)}
       sx={{
+        paddingY: theme.spacing(2),
         backgroundColor: focused ? theme.palette.TwClrBgSecondary : undefined,
         borderBottom: '1px solid',
         borderColor: theme.palette.TwClrBrdrTertiary,
         cursor: 'pointer',
       }}
     >
-      <Grid paddingRight={theme.spacing(2)} size='auto'>
+      <Grid
+        size='auto'
+        sx={{
+          paddingRight: theme.spacing(2),
+        }}
+      >
         <ThumbnailImage
           alt={coverPhoto?.caption}
           height='100'
@@ -132,8 +137,21 @@ const ActivityListItem = ({ activity, focused, onClick, onMouseEnter, onMouseLea
       </Grid>
 
       <Grid size='grow'>
-        <Box display='flex' justifyContent={'space-between'} alignItems={'center'}>
-          <Typography color={theme.palette.TwClrTxtBrand} fontSize='20px' fontWeight='600' lineHeight='28px'>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxtBrand}
+            sx={{
+              fontSize: '20px',
+              fontWeight: '600',
+              lineHeight: '28px',
+            }}
+          >
             {obsListTitle ?? activityType}
           </Typography>
           {isDesktop && (
@@ -142,11 +160,21 @@ const ActivityListItem = ({ activity, focused, onClick, onMouseEnter, onMouseLea
             </Grid>
           )}
         </Box>
-        <Box display='flex' justifyContent={'space-between'} alignItems={'center'}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           <Box>{isAcceleratorRoute && <ActivityStatusBadges activity={activity} />}</Box>
           {activity.payload.isHighlight && (isAcceleratorRoute || isFunderRoute) && (
             <Tooltip title={strings.HIGHLIGHTED_ACTIVITY}>
-              <Box display='inline-flex'>
+              <Box
+                sx={{
+                  display: 'inline-flex',
+                }}
+              >
                 <Icon name='star' size='medium' fillColor={theme.palette.TwClrBaseYellow200} />
               </Box>
             </Tooltip>
@@ -701,9 +729,11 @@ const ActivitiesListView = ({
               {(!groupedActivities || groupedActivities.length === 0) && initialized && !busy ? (
                 <Typography
                   color={theme.palette.TwClrTxt}
-                  fontSize='20px'
-                  fontWeight={400}
-                  marginTop={theme.spacing(2)}
+                  sx={{
+                    fontSize: '20px',
+                    fontWeight: 400,
+                    marginTop: theme.spacing(2),
+                  }}
                 >
                   {strings.NO_ACTIVITIES_TO_SHOW}
                 </Typography>
@@ -713,10 +743,12 @@ const ActivitiesListView = ({
                     <Fragment key={quarter}>
                       <Typography
                         color={theme.palette.TwClrTxt}
-                        fontSize='20px'
-                        fontWeight={600}
-                        lineHeight='28px'
-                        marginY={theme.spacing(1)}
+                        sx={{
+                          fontSize: '20px',
+                          fontWeight: 600,
+                          lineHeight: '28px',
+                          marginY: theme.spacing(1),
+                        }}
                       >
                         {quarter}
                       </Typography>
@@ -736,8 +768,20 @@ const ActivitiesListView = ({
                     </Fragment>
                   ))}
                   {totalPages > 1 && (
-                    <Box display='flex' justifyContent='center' marginTop={theme.spacing(3)} alignItems='center'>
-                      <Typography fontSize={'14px'} paddingRight={'8px'}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        marginTop: theme.spacing(3),
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: '14px',
+                          paddingRight: '8px',
+                        }}
+                      >
                         {strings.formatString(
                           strings.PAGINATION_FOOTER_RANGE,
                           (currentPage - 1) * itemsPerPage + 1,

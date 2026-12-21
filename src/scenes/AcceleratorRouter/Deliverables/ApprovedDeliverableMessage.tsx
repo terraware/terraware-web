@@ -23,7 +23,11 @@ const ApprovedDeliverableMessage = ({ deliverable }: ViewProps): JSX.Element | n
 
   return (
     <>
-      <Box marginBottom={theme.spacing(4)}>
+      <Box
+        sx={{
+          marginBottom: theme.spacing(4),
+        }}
+      >
         <Message body={messageBody} priority='success' title={strings.DELIVERABLE_APPROVED} type='page' />
       </Box>
     </>

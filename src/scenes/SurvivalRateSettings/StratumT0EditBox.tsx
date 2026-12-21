@@ -229,7 +229,13 @@ const StratumT0EditBox = ({
     return option?.scientificName;
   }, []);
 
-  const toTSpecies = useCallback((scientificName: string) => ({ scientificName }) as Species, []);
+  const toTSpecies = useCallback(
+    (scientificName: string) =>
+      ({
+        scientificName,
+      }) as Species,
+    []
+  );
 
   const onDeleteInput = useCallback(
     (rowId: string) => {
@@ -293,48 +299,89 @@ const StratumT0EditBox = ({
   return (
     <>
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        paddingY={theme.spacing(2)}
-        gap={theme.spacing(2)}
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          paddingY: theme.spacing(2),
+          gap: theme.spacing(2),
+        }}
       >
         <Box
-          minHeight='100px'
-          minWidth='80px'
-          sx={{ background: theme.palette.TwClrBaseGray050, justifyContent: 'center' }}
-          display='flex'
-          alignItems='center'
-          flexDirection={'column'}
+          sx={{
+            minHeight: '100px',
+            minWidth: '80px',
+            display: 'flex',
+            alignItems: 'center',
+            flexDirection: 'column',
+            background: theme.palette.TwClrBaseGray050,
+            justifyContent: 'center',
+          }}
         >
-          <Box textAlign={'center'}>
-            <Typography fontWeight={600}>{strings.STRATUM}</Typography>
+          <Box
+            sx={{
+              textAlign: 'center',
+            }}
+          >
+            <Typography
+              sx={{
+                fontWeight: 600,
+              }}
+            >
+              {strings.STRATUM}
+            </Typography>
             <Typography>{plotsWithObservations?.[0].substratum_stratum_name}</Typography>
           </Box>
         </Box>
-        <Box width={'100%'}>
+        <Box
+          sx={{
+            width: '100%',
+          }}
+        >
           <table>
             <thead>
               <tr>
                 <th style={{ textAlign: 'left', width: '40%' }}>
-                  <Box display='flex'>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                    }}
+                  >
                     {strings.SPECIES}
                     <IconTooltip title={strings.SPECIES_MANUAL_STRATUM_SURVIVAL_RATE_TOOLTIP} />
                   </Box>
                 </th>
                 <th style={{ textAlign: 'left', width: '10%' }}>
-                  <Box display={'flex'}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                    }}
+                  >
                     {strings.PLANT_DENSITY} <IconTooltip title={strings.PLANT_DENSITY_TITLE_TOOLTIP} />
                   </Box>
-                  <Typography fontSize={'14px'} fontWeight={600}>
+                  <Typography
+                    sx={{
+                      fontSize: '14px',
+                      fontWeight: 600,
+                    }}
+                  >
                     ({strings.PLANTS_PER_HA_LC})
                   </Typography>
                 </th>
                 <th style={{ textAlign: 'left', width: '20%' }}>
-                  <Box display={'flex'}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                    }}
+                  >
                     {strings.CALCULATED_PLANT_DENSITY_FROM_WITHDRAWALS}
                     <IconTooltip title={strings.CALCULATED_PLANT_DENSITY_FROM_WITHDRAWALS_TOOLTIP} />
                   </Box>
-                  <Typography fontSize={'14px'} fontWeight={600}>
+                  <Typography
+                    sx={{
+                      fontSize: '14px',
+                      fontWeight: 600,
+                    }}
+                  >
                     ({strings.PLANTS_PER_HA_LC})
                   </Typography>
                 </th>
@@ -372,8 +419,18 @@ const StratumT0EditBox = ({
               {newSpeciesRows.length > 0 && (
                 <tr>
                   <td colSpan={3}>
-                    <Box display='flex'>
-                      <Typography fontWeight={600}>{strings.ADDED_SPECIES}</Typography>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontWeight: 600,
+                        }}
+                      >
+                        {strings.ADDED_SPECIES}
+                      </Typography>
                       <IconTooltip title={strings.ADDED_SPECIES_TOOLTIP} />
                     </Box>
                   </td>
@@ -446,13 +503,29 @@ const StratumT0EditBox = ({
               </tr>
               <tr>
                 <td>
-                  <Box display={'flex'}>
-                    <Typography fontWeight={600}>{strings.ALL_SPECIES}</Typography>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontWeight: 600,
+                      }}
+                    >
+                      {strings.ALL_SPECIES}
+                    </Typography>
                     <IconTooltip title={strings.TOTAL_DENSITY_TOOLTIP} />
                   </Box>
                 </td>
                 <td>
-                  <Typography fontWeight={600}>{stratumTotalDensity}</Typography>
+                  <Typography
+                    sx={{
+                      fontWeight: 600,
+                    }}
+                  >
+                    {stratumTotalDensity}
+                  </Typography>
                 </td>
               </tr>
             </tbody>

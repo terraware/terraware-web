@@ -22,7 +22,12 @@ const ResetIndicatorModal = ({ onClose, onSubmit }: ResetIndicatorModalProps): J
       confirmButtonText={strings.RESET}
       confirmButtonType='destructive'
       message={
-        <Typography fontSize='16px' fontWeight={400}>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+          }}
+        >
           {strings.RESET_INDICATOR_CONFIRM}
         </Typography>
       }

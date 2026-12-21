@@ -113,7 +113,12 @@ export default function ProjectView(): JSX.Element {
         />
       )}
       <Card flushMobile style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, borderRadius: '24px' }}>
-        <Grid container padding={theme.spacing(0, 0, 2, 0)}>
+        <Grid
+          container
+          sx={{
+            padding: theme.spacing(0, 0, 2, 0),
+          }}
+        >
           <Grid size={12}>
             <BackToLink
               id='back'
@@ -123,21 +128,21 @@ export default function ProjectView(): JSX.Element {
             />
           </Grid>
           <Grid
-            paddingLeft={theme.spacing(3)}
+            size={12}
             sx={{
+              paddingLeft: theme.spacing(3),
               display: 'flex',
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
             }}
-            size={12}
           >
             <Grid>
               <Typography
-                fontSize='24px'
-                fontWeight={600}
-                margin={0}
                 sx={{
+                  fontSize: '24px',
+                  fontWeight: 600,
+                  margin: 0,
                   wordBreak: 'break-all',
                 }}
               >
@@ -170,7 +175,12 @@ export default function ProjectView(): JSX.Element {
           </Grid>
           {showProjectLocation && (
             <>
-              <Grid paddingTop={theme.spacing(3)} size={4}>
+              <Grid
+                size={4}
+                sx={{
+                  paddingTop: theme.spacing(3),
+                }}
+              >
                 <TextField
                   label={strings.COUNTRY}
                   id='country'
@@ -179,7 +189,12 @@ export default function ProjectView(): JSX.Element {
                   display={true}
                 />
               </Grid>
-              <Grid paddingTop={theme.spacing(3)} size={4}>
+              <Grid
+                size={4}
+                sx={{
+                  paddingTop: theme.spacing(3),
+                }}
+              >
                 <TextField
                   label={strings.BOTANICAL_COUNTRY}
                   id='botanicalCountry'

@@ -26,7 +26,12 @@ export default function PlantingSiteDensityCard({ plantingSiteId }: PlantingDens
 
   if (isLoading) {
     return (
-      <Box display='flex' justifyContent='center'>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+        }}
+      >
         <CircularProgress />
       </Box>
     );
@@ -34,18 +39,46 @@ export default function PlantingSiteDensityCard({ plantingSiteId }: PlantingDens
 
   return (
     <Box>
-      <Typography fontSize='48px' fontWeight={600} lineHeight={1} marginBottom={theme.spacing(2)}>
+      <Typography
+        sx={{
+          fontSize: '48px',
+          fontWeight: 600,
+          lineHeight: 1,
+          marginBottom: theme.spacing(2),
+        }}
+      >
         <FormattedNumber value={stats?.plantingDensity ?? 0} />
       </Typography>
-      <Typography fontSize='16px' fontWeight={600} lineHeight={1} marginBottom={theme.spacing(2)}>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          fontWeight: 600,
+          lineHeight: 1,
+          marginBottom: theme.spacing(2),
+        }}
+      >
         {`${strings.PLANTS_PER_HECTARE.charAt(0).toUpperCase()}${strings.PLANTS_PER_HECTARE.slice(1)}`}
       </Typography>
       {!everySubstratumHasObservation && (
-        <Box display={'flex'}>
-          <Box paddingRight={0.5}>
+        <Box
+          sx={{
+            display: 'flex',
+          }}
+        >
+          <Box
+            sx={{
+              paddingRight: 0.5,
+            }}
+          >
             <Icon name='warning' fillColor={theme.palette.TwClrIcnWarning} size='medium' />
           </Box>
-          <Typography color={theme.palette.TwClrTxtWarning} fontSize='14px' fontWeight={400}>
+          <Typography
+            color={theme.palette.TwClrTxtWarning}
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400,
+            }}
+          >
             {strings.SAMPLE_OBSERVED_DENSITY_WARNING}
           </Typography>
         </Box>

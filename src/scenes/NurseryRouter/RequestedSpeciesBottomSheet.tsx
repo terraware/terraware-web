@@ -45,24 +45,50 @@ const RequestedSpeciesBottomSheet = ({
         },
       }}
     >
-      <Box display='flex' justifyContent='center' paddingTop={theme.spacing(1)} flexShrink={0}>
-        <Box width='40px' height='4px' borderRadius='2px' sx={{ backgroundColor: theme.palette.TwClrBrdrSecondary }} />
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          paddingTop: theme.spacing(1),
+          flexShrink: 0,
+        }}
+      >
+        <Box
+          sx={{
+            width: '40px',
+            height: '4px',
+            borderRadius: '2px',
+            backgroundColor: theme.palette.TwClrBrdrSecondary,
+          }}
+        />
       </Box>
 
       <Box
-        display='flex'
-        alignItems='flex-start'
-        justifyContent='space-between'
-        gap={theme.spacing(1)}
-        padding={theme.spacing(1, 2, 2)}
-        flexShrink={0}
-        sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: theme.spacing(1),
+          padding: theme.spacing(1, 2, 2),
+          flexShrink: 0,
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
       >
         <Box>
-          <Typography fontSize='20px' fontWeight={600}>
+          <Typography
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+            }}
+          >
             {strings.VIEW_SPECIES_QUANTITIES}
           </Typography>
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {subtitle}
           </Typography>
         </Box>
@@ -71,30 +97,46 @@ const RequestedSpeciesBottomSheet = ({
         </IconButton>
       </Box>
 
-      <Box flex={1} minHeight={0} sx={{ overflowY: 'auto' }}>
+      <Box
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+        }}
+      >
         {species.map((speciesDetail) => (
           <SpeciesEntry key={speciesDetail.speciesId} species={speciesDetail} />
         ))}
       </Box>
 
       <Box
-        display='flex'
-        alignItems='center'
-        justifyContent='space-between'
-        gap={theme.spacing(2)}
-        padding={theme.spacing(2)}
-        flexShrink={0}
         sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: theme.spacing(2),
+          padding: theme.spacing(2),
+          flexShrink: 0,
           backgroundColor: theme.palette.TwClrBgSecondary,
           borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
         }}
       >
-        <Typography fontSize='14px'>
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {strings.formatString(strings.X_REQUESTED, <b>{format(request.requestedPlants)}</b>)}
           {' · '}
           {strings.formatString(strings.X_WITHDRAWN, <b>{format(request.withdrawnPlants)}</b>)}
           {remainingPlants > 0 && (
-            <Typography component='span' fontSize='14px' color={theme.palette.TwClrTxtWarning}>
+            <Typography
+              component='span'
+              color={theme.palette.TwClrTxtWarning}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {' \u00b7 '}
               {strings.formatString(strings.X_LEFT, <b>{format(remainingPlants)}</b>)}
             </Typography>
@@ -114,24 +156,63 @@ const SpeciesEntry = ({ species }: { species: PlantingDateRequestSpeciesDetail }
   const remaining = Math.max(0, species.requestedQuantity - species.withdrawnQuantity);
 
   return (
-    <Box padding={theme.spacing(2)} sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}>
-      <Box display='flex' alignItems='center' justifyContent='space-between' gap={theme.spacing(1)}>
-        <Typography fontSize='16px' fontStyle='italic'>
+    <Box
+      sx={{
+        padding: theme.spacing(2),
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: theme.spacing(1),
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontStyle: 'italic',
+          }}
+        >
           {species.scientificName}
         </Typography>
         <PlantingDateRequestFulfillmentBadge
           status={speciesStatus(species.requestedQuantity, species.withdrawnQuantity)}
         />
       </Box>
-      <Box display='flex' gap={theme.spacing(2)} marginTop={theme.spacing(0.5)} flexWrap='wrap'>
-        <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: theme.spacing(2),
+          marginTop: theme.spacing(0.5),
+          flexWrap: 'wrap',
+        }}
+      >
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {strings.formatString(strings.REQUESTED_X, <b>{format(species.requestedQuantity)}</b>)}
         </Typography>
-        <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {strings.formatString(strings.WITHDRAWN_X, <b>{format(species.withdrawnQuantity)}</b>)}
         </Typography>
         {remaining > 0 && species.withdrawnQuantity > 0 && (
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtWarning}>
+          <Typography
+            color={theme.palette.TwClrTxtWarning}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.formatString(strings.X_LEFT, format(remaining))}
           </Typography>
         )}

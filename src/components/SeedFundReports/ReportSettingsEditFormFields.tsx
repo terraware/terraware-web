@@ -64,7 +64,12 @@ const ReportSettingsEditFormFields = ({ isEditing, onChange, reportsSettings }: 
   return (
     <>
       <Grid sx={{ marginTop: theme.spacing(2) }} size={12}>
-        <Grid container justifyContent={'space-between'}>
+        <Grid
+          container
+          sx={{
+            justifyContent: 'space-between',
+          }}
+        >
           <Grid size={7}>
             <Typography variant={'h5'} sx={{ fontWeight: 600 }}>
               {strings.SETTINGS}
@@ -72,7 +77,12 @@ const ReportSettingsEditFormFields = ({ isEditing, onChange, reportsSettings }: 
           </Grid>
 
           {!isEditing && (
-            <Grid textAlign={'right'} size={5}>
+            <Grid
+              size={5}
+              sx={{
+                textAlign: 'right',
+              }}
+            >
               <Button
                 icon={'iconEdit'}
                 label={strings.EDIT}

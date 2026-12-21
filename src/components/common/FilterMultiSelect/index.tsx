@@ -68,38 +68,45 @@ export default function FilterMultiSelect<T>(props: FilterMultiSelectProps<T>): 
 
   return (
     <Box
-      display='flex'
-      flexDirection='column'
-      alignItems='center'
-      padding={0}
-      width='100%'
-      height='100%'
-      border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-      borderRadius={theme.spacing(1)}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        padding: 0,
+        width: '100%',
+        height: '100%',
+        border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        borderRadius: theme.spacing(1),
+      }}
     >
       {isMobile && (
         <Box
-          display='flex'
-          alignItems='center'
-          justifyContent='left'
-          width='100%'
-          borderBottom={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-          borderRadius={theme.spacing(1, 1, 0, 0)}
-          padding={theme.spacing(2, 3)}
           sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'left',
+            width: '100%',
+            borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+            borderRadius: theme.spacing(1, 1, 0, 0),
+            padding: theme.spacing(2, 3),
             background: theme.palette.TwClrBgSecondary,
           }}
         >
-          <Typography fontSize='20px' fontWeight={600}>
+          <Typography
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+            }}
+          >
             {label}
           </Typography>
         </Box>
       )}
       <Box
-        padding={theme.spacing(3)}
-        width='100%'
-        borderRadius={isMobile ? undefined : theme.spacing(1, 1, 0, 0)}
         sx={{
+          padding: theme.spacing(3),
+          width: '100%',
+          borderRadius: isMobile ? undefined : theme.spacing(1, 1, 0, 0),
           background: theme.palette.TwClrBg,
         }}
       >
@@ -122,7 +129,12 @@ export default function FilterMultiSelect<T>(props: FilterMultiSelectProps<T>): 
         />
 
         {notPresentFilterShown && (
-          <Box width='100%' sx={{ marginTop: theme.spacing(2) }}>
+          <Box
+            sx={{
+              width: '100%',
+              marginTop: theme.spacing(2),
+            }}
+          >
             <Checkbox
               id={`not-preset-${String(filterKey)}`}
               name={`not-preset-${String(filterKey)}`}
@@ -142,14 +154,14 @@ export default function FilterMultiSelect<T>(props: FilterMultiSelectProps<T>): 
         )}
       </Box>
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column-reverse' : 'row'}
-        justifyContent='flex-end'
-        width='100%'
-        borderTop={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-        borderRadius={theme.spacing(0, 0, 1, 1)}
-        padding={theme.spacing(2, 3)}
         sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column-reverse' : 'row',
+          justifyContent: 'flex-end',
+          width: '100%',
+          borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          borderRadius: theme.spacing(0, 0, 1, 1),
+          padding: theme.spacing(2, 3),
           background: theme.palette.TwClrBgSecondary,
         }}
       >

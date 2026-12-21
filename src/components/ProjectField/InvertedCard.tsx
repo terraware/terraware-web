@@ -13,26 +13,49 @@ const InvertedCard = ({ label, md, value, backgroundColor, units, rightLabel }: 
   return (
     <GridEntryWrapper md={md || 4} sx={{ marginBottom: 0 }}>
       <Box
-        borderRadius={theme.spacing(1)}
-        textAlign={'left'}
-        margin={`0 ${theme.spacing(1)}`}
-        padding={`${theme.spacing(2, 2)}`}
-        sx={{ backgroundColor }}
+        sx={{
+          borderRadius: theme.spacing(1),
+          textAlign: 'left',
+          margin: `0 ${theme.spacing(1)}`,
+          padding: `${theme.spacing(2, 2)}`,
+          backgroundColor,
+        }}
       >
-        <Grid container alignContent={'left'}>
+        <Grid
+          container
+          sx={{
+            alignContent: 'left',
+          }}
+        >
           <Grid size={rightLabel ? 6 : 12}>
             <ProjectFieldValue value={value} units={units} />
-            <Typography fontSize={'16px'} lineHeight={'24px'} fontWeight={600} marginTop={theme.spacing(1)}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                lineHeight: '24px',
+                fontWeight: 600,
+                marginTop: theme.spacing(1),
+              }}
+            >
               {label}
             </Typography>
           </Grid>
           {rightLabel && (
-            <Grid display={'flex'} alignItems={'flex-end'} justifyContent={'flex-end'} size={6}>
+            <Grid
+              size={6}
+              sx={{
+                display: 'flex',
+                alignItems: 'flex-end',
+                justifyContent: 'flex-end',
+              }}
+            >
               <Typography
-                fontSize={'16px'}
-                lineHeight={'24px'}
-                fontWeight={400}
                 color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '16px',
+                  lineHeight: '24px',
+                  fontWeight: 400,
+                }}
               >
                 {rightLabel}
               </Typography>

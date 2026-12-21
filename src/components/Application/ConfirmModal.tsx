@@ -32,12 +32,14 @@ const ConfirmModal = ({ open, title, body, onClose, onConfirm }: NewApplicationM
       ]}
     >
       <Typography
-        justifyContent={'center'}
-        fontSize={'14px'}
-        lineHeight={'20px'}
-        fontWeight={400}
-        whiteSpace='pre-wrap'
-        sx={{ wordBreak: 'break-word' }}
+        sx={{
+          justifyContent: 'center',
+          fontSize: '14px',
+          lineHeight: '20px',
+          fontWeight: 400,
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-word',
+        }}
       >
         {body}
       </Typography>

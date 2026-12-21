@@ -23,7 +23,12 @@ export default function SubmitConfirmationDialog({
       confirmButtonId='confirmEdit'
       confirmButtonText={strings.REPORT_SUBMIT}
       message={
-        <Typography fontSize='16px' fontWeight={400}>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+          }}
+        >
           {strings.REPORT_CONFIRM_SUBMIT}
         </Typography>
       }

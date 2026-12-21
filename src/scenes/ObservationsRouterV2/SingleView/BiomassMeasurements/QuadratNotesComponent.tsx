@@ -73,11 +73,13 @@ const QuadratNotesComponent = ({ quadrat, record, setRecord }: QuadratNotesCompo
   return (
     <Box>
       <Typography
-        fontSize='20px'
-        fontWeight={600}
         color={theme.palette.TwClrTxt}
-        marginBottom={2}
-        paddingTop={quadrat !== 'Northwest' ? 2 : 0}
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+          marginBottom: 2,
+          paddingTop: quadrat !== 'Northwest' ? 2 : 0,
+        }}
       >
         {title}
       </Typography>

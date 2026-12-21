@@ -58,7 +58,12 @@ const DocumentsUploader = ({
   }, []);
 
   return (
-    <Box display='flex' flexDirection='column'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       {files.length > 0 &&
         (showStatusChangeDialog ? (
           <StatusChangeConfirmationDialog onClose={onCloseDialog} onConfirm={onConfirmStatusChangeDialog} />

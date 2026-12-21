@@ -31,10 +31,10 @@ export default function Card({
 
   return (
     <Box
-      borderRadius={flush ? 0 : radius || theme.spacing(3)}
-      padding={3}
-      margin={flush ? theme.spacing(0, -3) : 0}
       sx={{
+        borderRadius: flush ? 0 : radius || theme.spacing(3),
+        padding: 3,
+        margin: flush ? theme.spacing(0, -3) : 0,
         ...(style || {}),
         backgroundColor: theme.palette.TwClrBg,
       }}
@@ -51,7 +51,14 @@ export default function Card({
             marginBottom: theme.spacing(2),
           }}
         >
-          <Typography color={theme.palette.TwClrTxt} fontSize='20px' fontWeight={600} lineHeight='28px'>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+              lineHeight: '28px',
+            }}
+          >
             {title || ''}
           </Typography>
           {rightComponent}

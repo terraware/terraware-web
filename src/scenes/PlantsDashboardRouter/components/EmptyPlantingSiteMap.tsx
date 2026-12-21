@@ -20,7 +20,12 @@ export default function EmptyPlantingSiteMap(): JSX.Element {
         gap: theme.spacing(3),
       }}
     >
-      <Typography fontSize='20px' fontWeight={600}>
+      <Typography
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+        }}
+      >
         {strings.formatString(strings.X_HA_IN_TOTAL_PLANTING_AREA, <FormattedNumber value={0} />)}
       </Typography>
       <PlantDashboardMap />

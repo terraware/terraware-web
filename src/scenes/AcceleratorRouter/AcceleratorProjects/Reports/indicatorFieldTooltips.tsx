@@ -29,11 +29,22 @@ export const IndicatorCheckbox = ({ tooltipTitle, ...checkboxProps }: IndicatorC
   const theme = useTheme();
 
   return (
-    <Box alignItems='center' display='flex'>
+    <Box
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+      }}
+    >
       <Checkbox {...checkboxProps} />
       {!!tooltipTitle && (
         // the checkbox's label sits a step down from the top of its row, so the icon follows it
-        <Box alignItems='center' display='flex' marginTop={theme.spacing(1)}>
+        <Box
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            marginTop: theme.spacing(1),
+          }}
+        >
           <IconTooltip title={tooltipTitle} />
         </Box>
       )}

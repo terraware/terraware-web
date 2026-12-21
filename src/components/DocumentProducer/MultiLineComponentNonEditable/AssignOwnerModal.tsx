@@ -57,7 +57,12 @@ export default function AssignOwnerModal(props: AssignOwnerModalProps): JSX.Elem
         <Button id='save' onClick={save} label={strings.SAVE} key='button-2' />,
       ]}
     >
-      <Grid container textAlign={'left'}>
+      <Grid
+        container
+        sx={{
+          textAlign: 'left',
+        }}
+      >
         <Grid sx={{ marginTop: theme.spacing(2) }} size={12}>
           <Dropdown
             id='document-owner'

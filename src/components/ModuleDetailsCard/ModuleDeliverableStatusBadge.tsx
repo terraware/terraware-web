@@ -104,7 +104,14 @@ const DeliverableStatusBadge = ({ status, showSimplifiedStatus = false }: Delive
         padding: `${theme.spacing(0.5)} ${theme.spacing(1)}`,
       }}
     >
-      <Typography fontSize={'14px'} fontWeight={500} lineHeight={'20px'} whiteSpace={'nowrap'}>
+      <Typography
+        sx={{
+          fontSize: '14px',
+          fontWeight: 500,
+          lineHeight: '20px',
+          whiteSpace: 'nowrap',
+        }}
+      >
         {getStatusText(status, showSimplifiedStatus)}
       </Typography>
     </Box>

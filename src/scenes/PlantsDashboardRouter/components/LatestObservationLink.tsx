@@ -29,7 +29,12 @@ const LatestObservationLink = ({ plantingSite }: LatestObservationLinkProps): JS
   );
 
   return isAcceleratorRoute ? (
-    <Typography fontSize={'16px'} display={'inline'}>
+    <Typography
+      sx={{
+        fontSize: '16px',
+        display: 'inline',
+      }}
+    >
       {dateLabel}
     </Typography>
   ) : (

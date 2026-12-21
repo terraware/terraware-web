@@ -241,7 +241,14 @@ const AddPlantingSeasonModal = ({
         />,
       ]}
     >
-      <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          textAlign: 'left',
+          padding: 0,
+        }}
+      >
         {!hidePlantingSiteSelector && (
           <Grid size={12}>
             <Dropdown
@@ -258,7 +265,13 @@ const AddPlantingSeasonModal = ({
           </Grid>
         )}
         {seasonsForSelectedSite.length > 0 && (
-          <Grid display={'flex'} alignItems='end' size={12}>
+          <Grid
+            size={12}
+            sx={{
+              display: 'flex',
+              alignItems: 'end',
+            }}
+          >
             <Checkbox
               id='copyPreviousSeason'
               name='copyPreviousSeason'
@@ -272,7 +285,11 @@ const AddPlantingSeasonModal = ({
                 }))
               }
             />
-            <Box paddingLeft={1}>
+            <Box
+              sx={{
+                paddingLeft: 1,
+              }}
+            >
               <Tooltip title={strings.COPY_PREVIOUS_SEASON_TOOLTIP}>
                 <Icon name='info' size='small' fillColor={theme.palette.TwClrTxtSecondary} />
               </Tooltip>

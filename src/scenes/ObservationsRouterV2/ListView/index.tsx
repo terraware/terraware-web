@@ -272,7 +272,12 @@ const ObservationListViewContent = (): JSX.Element => {
 
   const mobileAppCard = useMemo(
     () => (
-      <Box marginTop={'24px'} width={'100%'}>
+      <Box
+        sx={{
+          marginTop: '24px',
+          width: '100%',
+        }}
+      >
         <MobileAppCard
           description={strings.OBSERVATIONS_TERRAWARE_MOBILE_APP_DESCRIPTION}
           imageAlt={strings.TERRAWARE_MOBILE_APP_IMAGE_ALT}

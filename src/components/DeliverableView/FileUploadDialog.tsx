@@ -93,7 +93,12 @@ export default function FileUploadDialog({ deliverable, files, onClose }: FileUp
       size='large'
       title={strings.SUBMIT_DOCUMENT}
     >
-      <Box display='flex' flexDirection='column'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         {uploading && (
           <CircularProgress
             size='100'
@@ -115,7 +120,15 @@ export default function FileUploadDialog({ deliverable, files, onClose }: FileUp
           />
         )}
         {files.map((file, index) => (
-          <Box key={`${file.name}_${index}`} textAlign='left' sx={index < files.length - 1 ? blockStyle : {}}>
+          <Box
+            key={`${file.name}_${index}`}
+            sx={[
+              {
+                textAlign: 'left',
+              },
+              index < files.length - 1 ? blockStyle : {},
+            ]}
+          >
             <Textfield display id={`name_${index}`} label={strings.FILE_NAME} type='text' value={file.name} />
             <Textfield
               errorText={validate && !description[index] ? strings.REQUIRED_FIELD : ''}

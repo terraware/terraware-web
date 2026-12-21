@@ -252,22 +252,49 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
               (isSpeciesSubject(event.subject)
                 ? strings.formatString(
                     strings.SPECIES_VALUE_CHANGED_FROM_TO,
-                    <Typography display='inline' textTransform='capitalize'>
+                    <Typography
+                      sx={{
+                        display: 'inline',
+                        textTransform: 'capitalize',
+                      }}
+                    >
                       {event.subject.scientificName || getSpeciesName(event.subject.speciesId)}
                     </Typography>,
-                    <Typography display='inline' textTransform='capitalize'>
+                    <Typography
+                      sx={{
+                        display: 'inline',
+                        textTransform: 'capitalize',
+                      }}
+                    >
                       {event.action.fieldName}
                     </Typography>,
-                    <Typography display='inline' color={theme.palette.TwClrTxtWarning} fontWeight={600}>
+                    <Typography
+                      color={theme.palette.TwClrTxtWarning}
+                      sx={{
+                        display: 'inline',
+                        fontWeight: 600,
+                      }}
+                    >
                       {event.action.changedFrom?.toString() || strings.NONE}
                     </Typography>,
-                    <Typography display='inline' color={theme.palette.TwClrTxtSuccess} fontWeight={600}>
+                    <Typography
+                      color={theme.palette.TwClrTxtSuccess}
+                      sx={{
+                        display: 'inline',
+                        fontWeight: 600,
+                      }}
+                    >
                       {event.action.changedTo?.toString() || strings.NONE}
                     </Typography>
                   )
                 : strings.formatString(
                     strings.VALUE_CHANGED_FROM_TO,
-                    <Typography display='inline' textTransform='capitalize'>
+                    <Typography
+                      sx={{
+                        display: 'inline',
+                        textTransform: 'capitalize',
+                      }}
+                    >
                       {event.subject.type === 'ObservationPlotMedia'
                         ? `${event.subject.fileId} ${event.subject.mediaKind} ${event.action.fieldName}`
                         : event.subject.type === 'RecordedTree'
@@ -280,10 +307,22 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
                             }`
                           : event.action.fieldName}
                     </Typography>,
-                    <Typography display='inline' color={theme.palette.TwClrTxtWarning} fontWeight={600}>
+                    <Typography
+                      color={theme.palette.TwClrTxtWarning}
+                      sx={{
+                        display: 'inline',
+                        fontWeight: 600,
+                      }}
+                    >
                       {event.action.changedFrom?.toString() || strings.NONE}
                     </Typography>,
-                    <Typography display='inline' color={theme.palette.TwClrTxtSuccess} fontWeight={600}>
+                    <Typography
+                      color={theme.palette.TwClrTxtSuccess}
+                      sx={{
+                        display: 'inline',
+                        fontWeight: 600,
+                      }}
+                    >
                       {event.action.changedTo?.toString() || strings.NONE}
                     </Typography>
                   ))}
@@ -333,7 +372,14 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
       )}
       {openedMedia?.mediaKind === 'Video' && (
         <DialogBox open onClose={closeViewer} title={openedMedia.fullText} size='large' scrolled>
-          <Box display='flex' alignItems='center' justifyContent='center' sx={{ aspectRatio: '16 / 9' }}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              aspectRatio: '16 / 9',
+            }}
+          >
             {isOpenedVideoDeleted ? (
               <Typography>{strings.VIDEO_HAS_BEEN_DELETED}</Typography>
             ) : isStreamLoading ? (

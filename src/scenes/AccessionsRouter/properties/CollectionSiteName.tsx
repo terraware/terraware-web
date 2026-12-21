@@ -30,7 +30,13 @@ export default function CollectionSiteName({
   const options = collectionSiteNamesResult.data;
 
   return !activeLocale ? null : (
-    <Box mb={2} display='flex' alignItems='center' sx={{ display: 'block', position: 'relative' }}>
+    <Box
+      sx={{
+        mb: 2,
+        display: 'block',
+        position: 'relative',
+      }}
+    >
       <RecentValuesAutocomplete
         id='collectionSiteName'
         label={label}

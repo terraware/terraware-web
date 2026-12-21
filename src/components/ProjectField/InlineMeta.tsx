@@ -35,36 +35,48 @@ const ProjectFieldInlineMeta = ({
 
   return (
     <FluidEntryWrapper>
-      <Grid container alignContent={'center'} paddingX={theme.spacing(2)}>
+      <Grid
+        container
+        sx={{
+          alignContent: 'center',
+          paddingX: theme.spacing(2),
+        }}
+      >
         <Grid size={12}>
           <Box>
             {dateLabel && (
               <Typography
-                fontSize={fontSize || '14px'}
-                lineHeight={lineHeight || '20px'}
-                marginBottom={theme.spacing(1)}
                 component={'span'}
-                marginRight={theme.spacing(0.5)}
+                sx={{
+                  fontSize: fontSize || '14px',
+                  lineHeight: lineHeight || '20px',
+                  marginBottom: theme.spacing(1),
+                  marginRight: theme.spacing(0.5),
+                }}
               >
                 {dateLabel}
               </Typography>
             )}
             <Typography
-              fontSize={fontSize || '14px'}
-              lineHeight={lineHeight || '20px'}
-              marginBottom={theme.spacing(1)}
               component={'span'}
+              sx={{
+                fontSize: fontSize || '14px',
+                lineHeight: lineHeight || '20px',
+                marginBottom: theme.spacing(1),
+              }}
             >
               {date ? getDateDisplayValue(date) : ''}
             </Typography>
             &nbsp;
             <Typography
-              fontSize={fontSize || '14px'}
-              lineHeight={lineHeight || '20px'}
-              fontWeight={fontWeight || 400}
-              marginBottom={theme.spacing(1)}
               component={'span'}
-              marginRight={theme.spacing(0.5)}
+              sx={{
+                fontSize: fontSize || '14px',
+                lineHeight: lineHeight || '20px',
+                fontWeight: fontWeight || 400,
+                marginBottom: theme.spacing(1),
+                marginRight: theme.spacing(0.5),
+              }}
             >
               {userLabel}
             </Typography>
@@ -88,10 +100,12 @@ const ProjectFieldInlineMeta = ({
               >
                 <Typography
                   component='span'
-                  fontSize={fontSize || '14px'}
-                  lineHeight={lineHeight || '20px'}
-                  marginBottom={theme.spacing(1)}
-                  marginRight={theme.spacing(0.5)}
+                  sx={{
+                    fontSize: fontSize || '14px',
+                    lineHeight: lineHeight || '20px',
+                    marginBottom: theme.spacing(1),
+                    marginRight: theme.spacing(0.5),
+                  }}
                 >
                   {' | '}
                   {strings.OTHER_CONTACTS}

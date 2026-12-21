@@ -108,18 +108,41 @@ export default function HighestAndLowestSurvivalRateStrataCard({
               marginBottom: 1,
             }}
           >
-            <Typography fontSize='16px' fontWeight={400}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400,
+              }}
+            >
               {strings.HIGHEST}
             </Typography>
-            <Typography fontSize='24px' fontWeight={600} paddingY={theme.spacing(1)}>
+            <Typography
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600,
+                paddingY: theme.spacing(1),
+              }}
+            >
               {highestStratumLabel}
             </Typography>
-            <Typography fontSize='24px' fontWeight={600}>
+            <Typography
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600,
+              }}
+            >
               <FormattedNumber value={highestSurvivalRate} />%
             </Typography>
           </Box>
           {(!lowest || isSameStratum) && (
-            <Typography fontWeight={400} fontSize='14px' color={theme.palette.TwClrTxtSecondary} marginTop={1}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontWeight: 400,
+                fontSize: '14px',
+                marginTop: 1,
+              }}
+            >
               {strings.SINGLE_STRATUM_SURVIVAL_RATE_MESSAGE}
             </Typography>
           )}
@@ -133,13 +156,29 @@ export default function HighestAndLowestSurvivalRateStrataCard({
             borderRadius: 1,
           }}
         >
-          <Typography fontSize='16px' fontWeight={400}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+            }}
+          >
             {strings.LOWEST}
           </Typography>
-          <Typography fontSize='24px' fontWeight={600} paddingY={theme.spacing(1)}>
+          <Typography
+            sx={{
+              fontSize: '24px',
+              fontWeight: 600,
+              paddingY: theme.spacing(1),
+            }}
+          >
             {lowestStratumLabel}
           </Typography>
-          <Typography fontSize='24px' fontWeight={600}>
+          <Typography
+            sx={{
+              fontSize: '24px',
+              fontWeight: 600,
+            }}
+          >
             <FormattedNumber value={lowestSurvivalRate || 0} />%
           </Typography>
         </Box>
@@ -154,13 +193,28 @@ export default function HighestAndLowestSurvivalRateStrataCard({
               marginBottom: 1,
             }}
           >
-            <Typography fontSize='16px' fontWeight={400}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400,
+              }}
+            >
               {strings.HIGHEST}
             </Typography>
-            <Typography fontSize='24px' fontWeight={600} paddingY={theme.spacing(1)}>
+            <Typography
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600,
+                paddingY: theme.spacing(1),
+              }}
+            >
               {strings.CANNOT_BE_CALCULATED}
             </Typography>
-            <Box height={'36px'} />
+            <Box
+              sx={{
+                height: '36px',
+              }}
+            />
           </Box>
           <Box
             sx={{
@@ -169,13 +223,28 @@ export default function HighestAndLowestSurvivalRateStrataCard({
               borderRadius: 1,
             }}
           >
-            <Typography fontSize='16px' fontWeight={400}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400,
+              }}
+            >
               {strings.LOWEST}
             </Typography>
-            <Typography fontSize='24px' fontWeight={600} paddingY={theme.spacing(1)}>
+            <Typography
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600,
+                paddingY: theme.spacing(1),
+              }}
+            >
               {strings.CANNOT_BE_CALCULATED}
             </Typography>
-            <Box height={'36px'} />
+            <Box
+              sx={{
+                height: '36px',
+              }}
+            />
           </Box>
         </>
       )}

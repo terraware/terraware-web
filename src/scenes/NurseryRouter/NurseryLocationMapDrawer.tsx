@@ -34,9 +34,24 @@ export default function NurseryLocationMapDrawer({
   );
 
   return (
-    <Box display='flex' flexDirection='column'>
-      <Box bgcolor={theme.palette.TwClrBgSecondary} padding={theme.spacing(1)}>
-        <Typography fontSize='20px' fontWeight={600}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <Box
+        sx={{
+          bgcolor: theme.palette.TwClrBgSecondary,
+          padding: theme.spacing(1),
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+          }}
+        >
           {nurseryName}
         </Typography>
       </Box>
@@ -45,20 +60,33 @@ export default function NurseryLocationMapDrawer({
         return (
           <Box
             key={row.label}
-            display='flex'
-            justifyContent='space-between'
-            alignItems='baseline'
-            padding={theme.spacing(1)}
-            bgcolor={index % 2 === 1 ? theme.palette.TwClrBgSecondary : undefined}
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'baseline',
+              padding: theme.spacing(1),
+              bgcolor: index % 2 === 1 ? theme.palette.TwClrBgSecondary : undefined,
+            }}
           >
             <Typography
-              fontSize='16px'
-              fontWeight={fontWeight}
-              sx={{ flex: 1, minWidth: 0, marginRight: theme.spacing(1) }}
+              sx={{
+                fontSize: '16px',
+                fontWeight,
+                flex: 1,
+                minWidth: 0,
+                marginRight: theme.spacing(1),
+              }}
             >
               {withSlashBreaks(row.label)}
             </Typography>
-            <Typography fontSize='16px' fontWeight={fontWeight} sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight,
+                flexShrink: 0,
+                whiteSpace: 'nowrap',
+              }}
+            >
               <FormattedNumber value={row.value} />
             </Typography>
           </Box>

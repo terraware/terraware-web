@@ -75,10 +75,27 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
           <img alt={strings.TERRAWARE_MOBILE_APP_IMAGE_ALT} src={'/assets/onboarding.png'} />
         </Box>
       )}
-      <Box flexBasis={'100%'} alignSelf={'stretch'}>
-        <Box display={'flex'} flexDirection={'column'} height={'100%'}>
+      <Box
+        sx={{
+          flexBasis: '100%',
+          alignSelf: 'stretch',
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%',
+          }}
+        >
           {isOwner(selectedOrganization) && (
-            <Box paddingBottom={'24px'} sx={{ background: theme.palette.TwClrBg }} padding={2}>
+            <Box
+              sx={{
+                paddingBottom: '24px',
+                padding: 2,
+                background: theme.palette.TwClrBg,
+              }}
+            >
               <Typography
                 component='p'
                 variant='h6'
@@ -184,7 +201,13 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                     }}
                   >
                     {row.buttonProps && row.enabled ? (
-                      <Box display='flex' flexDirection='column' alignItems='center'>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                        }}
+                      >
                         <Button
                           priority='primary'
                           style={{
@@ -227,9 +250,9 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
             ) : isMobile ? (
               <Box
                 key={row.icon}
-                display={'flex'}
-                flexDirection={'column'}
                 sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
                   background: theme.palette.TwClrBgSecondary,
                   borderRadius: '8px',
                   opacity: row.enabled ? 1 : 0.5,
@@ -284,9 +307,19 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                     {row.subtitle}
                   </Typography>
                 </Box>
-                <Box width={'100%'}>
+                <Box
+                  sx={{
+                    width: '100%',
+                  }}
+                >
                   {row.buttonProps && row.enabled ? (
-                    <Box display='flex' flexDirection='column' alignItems='center'>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                      }}
+                    >
                       <Button
                         priority='primary'
                         style={{
@@ -329,9 +362,9 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
             ) : (
               <Box
                 key={row.icon}
-                display={'flex'}
-                flexDirection={'column'}
                 sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
                   background: theme.palette.TwClrBgSecondary,
                   borderRadius: '8px',
                   opacity: row.enabled ? 1 : 0.5,
@@ -409,7 +442,14 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                 </Box>
                 <Box>
                   {row.buttonProps && row.enabled ? (
-                    <Box display='flex' flexDirection='column' alignItems='center' paddingBottom={'24px'}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        paddingBottom: '24px',
+                      }}
+                    >
                       <Button
                         priority='primary'
                         style={{
@@ -433,7 +473,14 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
                       )}
                     </Box>
                   ) : (
-                    <Box display='flex' flexDirection='column' alignItems='center' paddingBottom={'24px'}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        paddingBottom: '24px',
+                      }}
+                    >
                       <Typography
                         component='p'
                         variant='h6'
@@ -454,30 +501,53 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
           )}
           {!isOwner(selectedOrganization) && (
             <Box
-              color={theme.palette.TwClrTxt}
-              height='100%'
-              display='flex'
-              justifyContent='center'
-              flexDirection='column'
-              sx={{ background: isDesktop ? 'transparent' : theme.palette.TwClrBg }}
-              marginTop={isDesktop ? 0 : 2}
-              padding={isDesktop ? 0 : 2}
+              sx={{
+                color: theme.palette.TwClrTxt,
+                height: '100%',
+                display: 'flex',
+                justifyContent: 'center',
+                flexDirection: 'column',
+                marginTop: isDesktop ? 0 : 2,
+                padding: isDesktop ? 0 : 2,
+                background: isDesktop ? 'transparent' : theme.palette.TwClrBg,
+              }}
             >
-              <Typography textAlign='center'>{strings.ONBOARDING_NON_ADMINS_MESSAGE}</Typography>
+              <Typography
+                sx={{
+                  textAlign: 'center',
+                }}
+              >
+                {strings.ONBOARDING_NON_ADMINS_MESSAGE}
+              </Typography>
             </Box>
           )}
           {!isOwner(selectedOrganization) && (
             <Box
-              border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-              borderRadius={2}
-              padding={2}
-              marginTop={isDesktop ? 'auto' : 2}
-              marginBottom={2}
-              sx={{ background: isDesktop ? 'transparent' : theme.palette.TwClrBg }}
+              sx={{
+                border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+                borderRadius: 2,
+                padding: 2,
+                marginTop: isDesktop ? 'auto' : 2,
+                marginBottom: 2,
+                background: isDesktop ? 'transparent' : theme.palette.TwClrBg,
+              }}
             >
-              <Box display={'flex'} paddingBottom={2} alignItems='center'>
+              <Box
+                sx={{
+                  display: 'flex',
+                  paddingBottom: 2,
+                  alignItems: 'center',
+                }}
+              >
                 <Icon name='iconHelp' size='medium' fillColor={theme.palette.TwClrIcn} />
-                <Typography color={theme.palette.TwClrBaseGray800} fontWeight={600} fontSize={'20px'} paddingLeft={1}>
+                <Typography
+                  color={theme.palette.TwClrBaseGray800}
+                  sx={{
+                    fontWeight: 600,
+                    fontSize: '20px',
+                    paddingLeft: 1,
+                  }}
+                >
                   {strings.KNOWLEDGE_BASE}
                 </Typography>
               </Box>

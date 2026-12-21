@@ -132,8 +132,20 @@ const FunderReportPageV2 = ({
         />
       )}
 
-      <Box display='flex' flexDirection='column' flexGrow={1} width={'100%'}>
-        <Box marginTop={theme.spacing(3)} width={'100%'}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          width: '100%',
+        }}
+      >
+        <Box
+          sx={{
+            marginTop: theme.spacing(3),
+            width: '100%',
+          }}
+        >
           <Message body={banner} priority='info' type='page' />
         </Box>
 
@@ -145,12 +157,22 @@ const FunderReportPageV2 = ({
                   <Typography sx={REPORT_TITLE_STYLE}>{reportName}</Typography>
 
                   {note && (
-                    <Typography color={theme.palette.TwClrTxt} fontSize='14px' lineHeight='20px'>
+                    <Typography
+                      color={theme.palette.TwClrTxt}
+                      sx={{
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                      }}
+                    >
                       {note}
                     </Typography>
                   )}
                   {selection && (
-                    <Box marginTop={3}>
+                    <Box
+                      sx={{
+                        marginTop: 3,
+                      }}
+                    >
                       <ReportExportBanner onSelectAll={exporting.selectAll} onClearAll={exporting.clearAll} />
                     </Box>
                   )}

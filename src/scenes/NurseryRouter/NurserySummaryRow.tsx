@@ -51,28 +51,63 @@ const NurserySummaryRow = ({ species, ready }: NurserySummaryRowProps): JSX.Elem
           : strings.NOT_COVERED;
 
   return (
-    <Box display='grid' gridTemplateColumns='2fr 1fr 1fr 1fr' gap={theme.spacing(1)} padding={theme.spacing(1, 2)}>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: '2fr 1fr 1fr 1fr',
+        gap: theme.spacing(1),
+        padding: theme.spacing(1, 2),
+      }}
+    >
       <Box>
-        <Typography fontSize='16px' color={theme.palette.TwClrBaseBlack} textAlign='left' fontWeight={400}>
+        <Typography
+          color={theme.palette.TwClrBaseBlack}
+          sx={{
+            fontSize: '16px',
+            textAlign: 'left',
+            fontWeight: 400,
+          }}
+        >
           {species.scientificName}
         </Typography>
         {species.commonName && (
-          <Typography fontSize='16px' color={theme.palette.TwClrTxt} textAlign='left' fontWeight={400}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+              textAlign: 'left',
+              fontWeight: 400,
+            }}
+          >
             ({species.commonName})
           </Typography>
         )}
       </Box>
-      <Typography fontSize='16px' textAlign='right' color={theme.palette.TwClrTxt}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '16px',
+          textAlign: 'right',
+        }}
+      >
         {ready.toLocaleString()}
       </Typography>
-      <Typography fontSize='16px' textAlign='right' color={theme.palette.TwClrTxt}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '16px',
+          textAlign: 'right',
+        }}
+      >
         {remaining.toLocaleString()}
       </Typography>
       <Typography
-        fontSize='16px'
-        textAlign='right'
         color={coverageColor}
-        fontWeight={coverage === 'NOT_NEEDED' ? 400 : 600}
+        sx={{
+          fontSize: '16px',
+          textAlign: 'right',
+          fontWeight: coverage === 'NOT_NEEDED' ? 400 : 600,
+        }}
       >
         {coverageLabel}
       </Typography>

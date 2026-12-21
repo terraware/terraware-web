@@ -91,10 +91,24 @@ export default function EmptyMessage(props: EmptyMessageProps): JSX.Element {
             >
               <Box sx={rowItemGroupStyles}>
                 <Box sx={rowItemInfoStyles}>
-                  <Typography fontSize='16px' fontWeight={600} color={theme.palette.TwClrTxt} lineHeight='20px'>
+                  <Typography
+                    color={theme.palette.TwClrTxt}
+                    sx={{
+                      fontSize: '16px',
+                      fontWeight: 600,
+                      lineHeight: '20px',
+                    }}
+                  >
                     {rowItem.title}
                   </Typography>
-                  <Typography fontSize='14px' fontWeight={500} color={theme.palette.TwClrTxt} lineHeight='20px'>
+                  <Typography
+                    color={theme.palette.TwClrTxt}
+                    sx={{
+                      fontSize: '14px',
+                      fontWeight: 500,
+                      lineHeight: '20px',
+                    }}
+                  >
                     {rowItem.text}
                   </Typography>
                 </Box>
@@ -107,10 +121,24 @@ export default function EmptyMessage(props: EmptyMessageProps): JSX.Element {
                   </Typography>
                   <Box sx={rowItemGroupStyles}>
                     <Box sx={rowItemInfoStyles}>
-                      <Typography fontSize='16px' fontWeight={600} color={theme.palette.TwClrTxt} lineHeight='20px'>
+                      <Typography
+                        color={theme.palette.TwClrTxt}
+                        sx={{
+                          fontSize: '16px',
+                          fontWeight: 600,
+                          lineHeight: '20px',
+                        }}
+                      >
                         {rowItem.altItem.title}
                       </Typography>
-                      <Typography fontSize='14px' fontWeight={500} color={theme.palette.TwClrTxt} lineHeight='20px'>
+                      <Typography
+                        color={theme.palette.TwClrTxt}
+                        sx={{
+                          fontSize: '14px',
+                          fontWeight: 500,
+                          lineHeight: '20px',
+                        }}
+                      >
                         {rowItem.altItem.text}
                       </Typography>
                       <Link onClick={rowItem.altItem.onLinkClick}>{rowItem.altItem.linkText}</Link>

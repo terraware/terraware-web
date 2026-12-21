@@ -683,11 +683,13 @@ const MapBox = (props: MapBoxProps): JSX.Element | null => {
             }}
           >
             <Typography
-              fontSize={isName ? '16px' : '12px'}
-              fontWeight={isName ? 400 : 600}
-              lineHeight={isName ? '24px' : '16px'}
               color={theme.palette.TwClrBaseBlack}
-              whiteSpace={'nowrap'}
+              sx={{
+                fontSize: isName ? '16px' : '12px',
+                fontWeight: isName ? 400 : 600,
+                lineHeight: isName ? '24px' : '16px',
+                whiteSpace: 'nowrap',
+              }}
             >
               {mapLabel.label}
             </Typography>

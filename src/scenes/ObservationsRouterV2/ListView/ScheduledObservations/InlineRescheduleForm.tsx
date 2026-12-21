@@ -84,7 +84,11 @@ const InlineRescheduleForm = ({ observation, onClose, plantingSite }: InlineResc
   }, [endDate, observation.id, reschedule, startDate, timeZone]);
 
   return (
-    <Box marginTop={theme.spacing(1)}>
+    <Box
+      sx={{
+        marginTop: theme.spacing(1),
+      }}
+    >
       <Grid container spacing={2}>
         <Grid size={6}>
           <DatePicker
@@ -113,7 +117,13 @@ const InlineRescheduleForm = ({ observation, onClose, plantingSite }: InlineResc
           />
         </Grid>
       </Grid>
-      <Typography color={theme.palette.TwClrTxtSecondary} marginTop={1} variant='body2'>
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        variant='body2'
+        sx={{
+          marginTop: 1,
+        }}
+      >
         {strings.formatString(strings.TIME_ZONE_SELECTED, timeZoneName)}
       </Typography>
       <Box

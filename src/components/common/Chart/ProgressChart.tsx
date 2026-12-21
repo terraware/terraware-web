@@ -71,31 +71,73 @@ export default function ProgressChart({
 
     return (
       <Box>
-        <Box position='relative' height='18px'>
+        <Box
+          sx={{
+            position: 'relative',
+            height: '18px',
+          }}
+        >
           {previousYearLabel && (
-            <Box position='absolute' sx={{ left: 0 }}>
-              <Typography fontSize='10px' color={theme.palette.TwClrTxtSecondary}>
+            <Box
+              sx={{
+                position: 'absolute',
+                left: 0,
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '10px',
+                }}
+              >
                 {previousYearLabel}
               </Typography>
             </Box>
           )}
           {segments.map(({ quarter, endPct }) => (
-            <Box key={quarter} position='absolute' sx={{ left: `${endPct}%`, transform: 'translateX(-50%)' }}>
-              <Typography fontSize='10px' color={theme.palette.TwClrTxtSecondary}>
+            <Box
+              key={quarter}
+              sx={{
+                position: 'absolute',
+                left: `${endPct}%`,
+                transform: 'translateX(-50%)',
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '10px',
+                }}
+              >
                 {quarter}
               </Typography>
             </Box>
           ))}
           {yearLabel && target > 0 && (
-            <Box position='absolute' sx={{ left: `${targetPct}%`, transform: 'translateX(-50%)' }}>
-              <Typography fontSize='10px' color={theme.palette.TwClrTxtSecondary}>
+            <Box
+              sx={{
+                position: 'absolute',
+                left: `${targetPct}%`,
+                transform: 'translateX(-50%)',
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '10px',
+                }}
+              >
                 {yearLabel}
               </Typography>
             </Box>
           )}
         </Box>
 
-        <Box position='relative'>
+        <Box
+          sx={{
+            position: 'relative',
+          }}
+        >
           <Box
             sx={{
               position: 'relative',
@@ -150,9 +192,25 @@ export default function ProgressChart({
         </Box>
 
         {targetLabel && target > 0 && (
-          <Box position='relative' height='18px'>
-            <Box position='absolute' sx={{ left: `${targetPct}%`, transform: 'translateX(-50%)' }}>
-              <Typography fontSize='10px' color={theme.palette.TwClrTxtSecondary}>
+          <Box
+            sx={{
+              position: 'relative',
+              height: '18px',
+            }}
+          >
+            <Box
+              sx={{
+                position: 'absolute',
+                left: `${targetPct}%`,
+                transform: 'translateX(-50%)',
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '10px',
+                }}
+              >
                 {targetLabel}
               </Typography>
             </Box>
@@ -168,10 +226,26 @@ export default function ProgressChart({
   return (
     <Box>
       {hasLabels && (
-        <Box position='relative' height='18px'>
+        <Box
+          sx={{
+            position: 'relative',
+            height: '18px',
+          }}
+        >
           {reportLabel && (
-            <Box position='absolute' sx={{ left: `${clampedPct}%`, transform: 'translateX(-50%)' }}>
-              <Typography fontSize='10px' color={theme.palette.TwClrTxtSecondary}>
+            <Box
+              sx={{
+                position: 'absolute',
+                left: `${clampedPct}%`,
+                transform: 'translateX(-50%)',
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '10px',
+                }}
+              >
                 {reportLabel}
               </Typography>
             </Box>

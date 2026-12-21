@@ -415,20 +415,33 @@ const WithdrawFromBatchesModal = ({
       </Stepper>
 
       <Box
-        display='grid'
-        gridTemplateColumns='repeat(3, minmax(0, 1fr))'
-        columnGap={theme.spacing(3)}
-        rowGap={theme.spacing(2)}
-        marginBottom={theme.spacing(3)}
-        paddingLeft={theme.spacing(2)}
-        textAlign='left'
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          columnGap: theme.spacing(3),
+          rowGap: theme.spacing(2),
+          marginBottom: theme.spacing(3),
+          paddingLeft: theme.spacing(2),
+          textAlign: 'left',
+        }}
       >
         {plantingDetails.map(({ label, value }) => (
           <Box key={label}>
-            <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {label}
             </Typography>
-            <Typography fontSize='14px'>{value}</Typography>
+            <Typography
+              sx={{
+                fontSize: '14px',
+              }}
+            >
+              {value}
+            </Typography>
           </Box>
         ))}
       </Box>
@@ -509,8 +522,18 @@ const Step1Content = ({
   );
 
   return (
-    <Box display='flex' flexDirection='column' gap={theme.spacing(2)}>
-      <Box maxWidth='320px'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(2),
+      }}
+    >
+      <Box
+        sx={{
+          maxWidth: '320px',
+        }}
+      >
         <DatePicker
           id='withdraw-date'
           label={strings.WITHDRAW_DATE_REQUIRED}
@@ -520,14 +543,39 @@ const Step1Content = ({
           sx={{ textAlign: 'left' }}
         />
       </Box>
-      <Box display='flex' gap={theme.spacing(2)} flexWrap='wrap'>
-        <Box flex={1} minWidth='240px' maxWidth='320px'>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: theme.spacing(2),
+          flexWrap: 'wrap',
+        }}
+      >
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: '240px',
+            maxWidth: '320px',
+          }}
+        >
           {!isFetchingNurseryOptions && nurseryOptions.length === 0 ? (
             <>
-              <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary} textAlign='left'>
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '14px',
+                  textAlign: 'left',
+                }}
+              >
                 {strings.FROM_NURSERY_REQUIRED}
               </Typography>
-              <Typography fontSize='16px' fontWeight={500} color={theme.palette.TwClrTxt} textAlign='left'>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 500,
+                  textAlign: 'left',
+                }}
+              >
                 {strings.NO_NURSERIES_WITH_REQUESTED_SPECIES}
               </Typography>
             </>
@@ -547,7 +595,14 @@ const Step1Content = ({
         </Box>
 
         {facilityId !== undefined && (projectOptions?.length ?? 0) > 0 && (
-          <Box flex={1} minWidth='240px' maxWidth='320px' textAlign='left'>
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: '240px',
+              maxWidth: '320px',
+              textAlign: 'left',
+            }}
+          >
             <ProjectsDropdown<{ projectId?: number }>
               availableProjects={projectOptions}
               label={strings.PROJECT}
@@ -562,51 +617,114 @@ const Step1Content = ({
       </Box>
 
       {facilityId !== undefined && (
-        <Box marginTop={theme.spacing(2)} sx={{ border: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}>
+        <Box
+          sx={{
+            marginTop: theme.spacing(2),
+            border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          }}
+        >
           <Box
-            padding={theme.spacing(1.5, 2)}
             sx={{
+              padding: theme.spacing(1.5, 2),
               borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
               backgroundColor: theme.palette.TwClrBgSecondary,
             }}
           >
-            <Box display='flex' alignItems='center' gap={theme.spacing(0.5)}>
-              <Typography fontSize='16px' fontWeight={400} textAlign={'left'} color={theme.palette.TwClrTxt}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: theme.spacing(0.5),
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400,
+                  textAlign: 'left',
+                }}
+              >
                 {strings.NURSERY_SUMMARY}
               </Typography>
               <Tooltip title={strings.NURSERY_SUMMARY_TOOLTIP}>
-                <Box display='flex' alignItems='center'>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
                   <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
                 </Box>
               </Tooltip>
             </Box>
           </Box>
           <Box
-            display='grid'
-            gridTemplateColumns='2fr 1fr 1fr 1fr'
-            gap={theme.spacing(1)}
-            padding={theme.spacing(1, 2)}
             sx={{
+              display: 'grid',
+              gridTemplateColumns: '2fr 1fr 1fr 1fr',
+              gap: theme.spacing(1),
+              padding: theme.spacing(1, 2),
               backgroundColor: theme.palette.TwClrBgSecondary,
             }}
           >
-            <Typography fontSize='14px' fontWeight={600} textAlign='left' color={theme.palette.TwClrTxt}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '14px',
+                fontWeight: 600,
+                textAlign: 'left',
+              }}
+            >
               {strings.SPECIES}
             </Typography>
-            <Typography fontSize='14px' fontWeight={600} textAlign='right' color={theme.palette.TwClrTxt}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '14px',
+                fontWeight: 600,
+                textAlign: 'right',
+              }}
+            >
               {strings.READY_TO_PLANT}
             </Typography>
-            <Box display='flex' alignItems='center' justifyContent='flex-end' gap={theme.spacing(0.5)}>
-              <Typography fontSize='14px' fontWeight={600} textAlign='right' color={theme.palette.TwClrTxt}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: theme.spacing(0.5),
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  textAlign: 'right',
+                }}
+              >
                 {strings.REMAINING_TO_WITHDRAW}
               </Typography>
               <Tooltip title={strings.REMAINING_TO_WITHDRAW_TOOLTIP}>
-                <Box display='flex' alignItems='center'>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
                   <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
                 </Box>
               </Tooltip>
             </Box>
-            <Typography fontSize='14px' fontWeight={600} textAlign='right' color={theme.palette.TwClrTxt}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '14px',
+                fontWeight: 600,
+                textAlign: 'right',
+              }}
+            >
               {strings.COVERAGE}
             </Typography>
           </Box>
@@ -658,8 +776,17 @@ const Step2Content = ({
 
   if (withdrawableSubstrata.length === 0) {
     return (
-      <Box padding={theme.spacing(2)}>
-        <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+      <Box
+        sx={{
+          padding: theme.spacing(2),
+        }}
+      >
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {'-'}
         </Typography>
       </Box>
@@ -667,23 +794,73 @@ const Step2Content = ({
   }
 
   return (
-    <Box display='flex' flexDirection='column' gap={theme.spacing(3)}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(3),
+      }}
+    >
       {withdrawableSubstrata.map((substratum) => (
-        <Box key={substratum.substratumId} display='flex' flexDirection='column' gap={theme.spacing(2)}>
-          <Box display='flex' gap={theme.spacing(6)}>
-            <Box flexGrow={1}>
-              <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary} textAlign='left'>
+        <Box
+          key={substratum.substratumId}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: theme.spacing(2),
+          }}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              gap: theme.spacing(6),
+            }}
+          >
+            <Box
+              sx={{
+                flexGrow: 1,
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '14px',
+                  textAlign: 'left',
+                }}
+              >
                 {`${strings.STRATUM} *`}
               </Typography>
-              <Typography fontSize='16px' fontWeight={500} textAlign='left'>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 500,
+                  textAlign: 'left',
+                }}
+              >
                 {substratum.stratumName}
               </Typography>
             </Box>
-            <Box flexGrow={1}>
-              <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary} textAlign='left'>
+            <Box
+              sx={{
+                flexGrow: 1,
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '14px',
+                  textAlign: 'left',
+                }}
+              >
                 {`${strings.SUBSTRATUM} *`}
               </Typography>
-              <Typography fontSize='16px' fontWeight={500} textAlign='left'>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 500,
+                  textAlign: 'left',
+                }}
+              >
                 {substratum.substratumName}
               </Typography>
             </Box>

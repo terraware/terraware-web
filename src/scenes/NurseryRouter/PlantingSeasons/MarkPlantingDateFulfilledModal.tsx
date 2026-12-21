@@ -46,10 +46,23 @@ const MarkPlantingDateFulfilledModal = ({
       />,
     ]}
   >
-    <Typography component='div' fontSize='16px' textAlign='center'>
+    <Typography
+      component='div'
+      sx={{
+        fontSize: '16px',
+        textAlign: 'center',
+      }}
+    >
       {strings.MARK_PLANTING_DATE_FULFILLED_CONFIRM}
     </Typography>
-    <Typography component='div' fontSize='16px' textAlign='center' marginTop={2}>
+    <Typography
+      component='div'
+      sx={{
+        fontSize: '16px',
+        textAlign: 'center',
+        marginTop: 2,
+      }}
+    >
       {strings.ARE_YOU_SURE_MARK_PLANTING_DATE_FULFILLED}
     </Typography>
   </DialogBox>

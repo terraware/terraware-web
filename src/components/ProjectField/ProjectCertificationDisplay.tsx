@@ -23,14 +23,27 @@ const ProjectCertificationDisplay = ({ certifications }: { certifications?: Carb
       {certifications.map((certification) => (
         <Grid
           key={certification}
-          paddingX={theme.spacing(2)}
-          marginY={theme.spacing(1)}
           size={{
             md: 4,
           }}
+          sx={{
+            paddingX: theme.spacing(2),
+            marginY: theme.spacing(1),
+          }}
         >
-          <Box marginBottom={theme.spacing(1)}>
-            <Typography fontSize='16px' fontWeight={400} lineHeight='24px' component={'span'}>
+          <Box
+            sx={{
+              marginBottom: theme.spacing(1),
+            }}
+          >
+            <Typography
+              component={'span'}
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400,
+                lineHeight: '24px',
+              }}
+            >
               {strings.CERTIFICATION}
             </Typography>
           </Box>

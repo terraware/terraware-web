@@ -115,7 +115,13 @@ const VirtualWalkthroughMessages = ({
         <Message
           title={strings.VIDEO_UPLOAD_FAILED}
           body={
-            <Typography fontSize='16px' component='span' sx={{ display: 'inline' }}>
+            <Typography
+              component='span'
+              sx={{
+                fontSize: '16px',
+                display: 'inline',
+              }}
+            >
               {strings.formatString(
                 strings.VIDEO_UPLOAD_FAILED_DESCRIPTION,
                 onRetry ? (
@@ -151,7 +157,13 @@ const VirtualWalkthroughMessages = ({
         <Message
           title={strings.VIDEO_UNABLE_TO_PROCESS}
           body={
-            <Typography fontSize='16px' component='span' sx={{ display: 'inline' }}>
+            <Typography
+              component='span'
+              sx={{
+                fontSize: '16px',
+                display: 'inline',
+              }}
+            >
               {strings.formatString(
                 strings.VIDEO_UNABLE_TO_PROCESS_DESCRIPTION,
                 knowledgeBaseLink,

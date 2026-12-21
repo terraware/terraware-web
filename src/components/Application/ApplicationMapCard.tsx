@@ -48,7 +48,13 @@ const ApplicationMapCard = ({ application }: ApplicationMapCardProps) => {
   return (
     <Card style={{ width: '100%', padding: theme.spacing(3), borderRadius: theme.spacing(3) }}>
       {mapLayers && (
-        <Box display='flex' flexDirection='column' minHeight='640px'>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: '640px',
+          }}
+        >
           <MapComponent
             containerStyle={{
               borderRadius: '24px',

@@ -41,19 +41,42 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
   const displayPhases = sliceTimeline(steps, currentIndex);
 
   return (
-    <Box borderRadius={theme.spacing(1)} padding={theme.spacing(3)} bgcolor={theme.palette.TwClrBgSecondary}>
-      <Grid display={'flex'} flexDirection={'column'}>
-        <Grid marginBottom={theme.spacing(2)}>
-          <Typography fontWeight={600}>{strings.CURRENT_TIMELINE}</Typography>
+    <Box
+      sx={{
+        borderRadius: theme.spacing(1),
+        padding: theme.spacing(3),
+        bgcolor: theme.palette.TwClrBgSecondary,
+      }}
+    >
+      <Grid
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <Grid
+          sx={{
+            marginBottom: theme.spacing(2),
+          }}
+        >
+          <Typography
+            sx={{
+              fontWeight: 600,
+            }}
+          >
+            {strings.CURRENT_TIMELINE}
+          </Typography>
         </Grid>
         <Grid>
           <Grid
             container
-            display={'flex'}
-            flexDirection={isDesktop ? 'row' : 'column'}
-            justifyContent={'space-between'}
-            alignItems={'center'}
             wrap='nowrap'
+            sx={{
+              display: 'flex',
+              flexDirection: isDesktop ? 'row' : 'column',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
           >
             {displayPhases.map((step, index) => {
               const isActivePhase = index === currentIndex;
@@ -63,37 +86,45 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                   {index > 0 ? (
                     <Grid key={index + 0.5} size='auto'>
                       <Box
-                        borderBottom={`1px solid ${theme.palette.TwClrBgTertiary}`}
-                        borderLeft={`1px solid ${theme.palette.TwClrBgTertiary}`}
-                        height={isDesktop ? undefined : '40px'}
-                        width={isDesktop ? '40px' : undefined}
-                        marginX={theme.spacing(2)}
-                        marginY={isDesktop ? undefined : theme.spacing(3)}
+                        sx={{
+                          borderBottom: `1px solid ${theme.palette.TwClrBgTertiary}`,
+                          borderLeft: `1px solid ${theme.palette.TwClrBgTertiary}`,
+                          height: isDesktop ? undefined : '40px',
+                          width: isDesktop ? '40px' : undefined,
+                          marginX: theme.spacing(2),
+                          marginY: isDesktop ? undefined : theme.spacing(3),
+                        }}
                       />
                     </Grid>
                   ) : null}
                   <Grid
                     key={index}
-                    color={theme.palette.TwClrBaseBlack}
-                    alignSelf={'start'}
                     size={isDesktop ? undefined : 12}
+                    sx={{
+                      color: theme.palette.TwClrBaseBlack,
+                      alignSelf: 'start',
+                    }}
                   >
                     {(isDesktop || isActivePhase) && (
                       <Box
-                        bgcolor={isActivePhase ? theme.palette.TwClrBgBrand : ''}
-                        width={'100%'}
-                        marginBottom={theme.spacing(1)}
-                        borderRadius={theme.spacing(0.5)}
-                        padding={theme.spacing(0.5)}
-                        minHeight={theme.spacing(3)}
+                        sx={{
+                          bgcolor: isActivePhase ? theme.palette.TwClrBgBrand : '',
+                          width: '100%',
+                          marginBottom: theme.spacing(1),
+                          borderRadius: theme.spacing(0.5),
+                          padding: theme.spacing(0.5),
+                          minHeight: theme.spacing(3),
+                        }}
                       >
                         {isActivePhase && (
                           <Typography
                             color={theme.palette.TwClrBaseWhite}
-                            fontWeight={600}
-                            fontSize={'12px'}
-                            lineHeight={'16px'}
-                            textAlign={'center'}
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: '12px',
+                              lineHeight: '16px',
+                              textAlign: 'center',
+                            }}
                           >
                             {strings.YOU_ARE_HERE}
                           </Typography>
@@ -101,7 +132,12 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                       </Box>
                     )}
 
-                    <Typography fontWeight={600} marginBottom={theme.spacing(1)}>
+                    <Typography
+                      sx={{
+                        fontWeight: 600,
+                        marginBottom: theme.spacing(1),
+                      }}
+                    >
                       {step.name}
                     </Typography>
                     <Typography>{step.description}</Typography>

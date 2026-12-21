@@ -50,7 +50,12 @@ function InternalComment<T extends { internalComment?: string; status: string }>
 
   return (
     <>
-      <Box display='flex' alignItems='center'>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
         <strong>{strings.INTERNAL_COMMENTS}</strong>
         {!disabled && (
           <Button
@@ -92,7 +97,14 @@ function InternalComment<T extends { internalComment?: string; status: string }>
           <Button id='updateInternalComment' label={strings.SAVE} onClick={handleUpdate} key='button-2' />,
         ]}
       >
-        <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+        <Grid
+          container
+          spacing={3}
+          sx={{
+            textAlign: 'left',
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               label={strings.INTERNAL_COMMENTS}

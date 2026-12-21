@@ -109,7 +109,14 @@ const ApplicationReviewModal = ({ open, onClose, application }: ApplicationRevie
         />,
       ]}
     >
-      <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          textAlign: 'left',
+          padding: 0,
+        }}
+      >
         {canUpdateStatus && (
           <>
             <Grid size={12}>

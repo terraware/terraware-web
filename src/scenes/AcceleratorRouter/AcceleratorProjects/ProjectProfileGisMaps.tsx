@@ -302,7 +302,13 @@ const ProjectProfileGisMaps = () => {
   );
 
   const strataAndSitesDropdown = (
-    <Box display='flex' alignItems='center' gap={1}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1,
+      }}
+    >
       <SelectT
         id='stratumOrSite'
         label=''
@@ -321,8 +327,17 @@ const ProjectProfileGisMaps = () => {
   );
 
   const projectViewTitle = (
-    <Box paddingLeft={1}>
-      <Typography fontSize={'24px'} fontWeight={600}>
+    <Box
+      sx={{
+        paddingLeft: 1,
+      }}
+    >
+      <Typography
+        sx={{
+          fontSize: '24px',
+          fontWeight: 600,
+        }}
+      >
         {strings.MAPS_FOR} {projectData.acceleratorProject?.dealName}
       </Typography>
     </Box>
@@ -405,26 +420,61 @@ const ProjectProfileGisMaps = () => {
         }}
       >
         {stratumOrSite?.name && (
-          <Box display='flex' alignItems='center' paddingBottom={2}>
-            <Typography fontSize={'20px'} fontWeight={600} paddingRight={1}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              paddingBottom: 2,
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: '20px',
+                fontWeight: 600,
+                paddingRight: 1,
+              }}
+            >
               {stratumOrSite.name}
             </Typography>
-            <Typography fontSize={'16px'} fontWeight={400} paddingRight={1}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400,
+                paddingRight: 1,
+              }}
+            >
               {strings.FROM_GIS_DATABASE}
             </Typography>
             {lastUpdatedDate && (
-              <Typography fontSize={'16px'} fontWeight={400} paddingRight={1}>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400,
+                  paddingRight: 1,
+                }}
+              >
                 {strings.LAST_UPDATED} {getDateDisplayValue(lastUpdatedDate)}
               </Typography>
             )}
             {selectedArea && (
-              <Typography fontSize={'20px'} fontWeight={600}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                }}
+              >
                 {strings.formatString(strings.X_HA, selectedArea)}
               </Typography>
             )}
           </Box>
         )}
-        <Box display='flex' flexDirection={isDesktop ? 'row' : 'column-reverse'} flexGrow={1}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: isDesktop ? 'row' : 'column-reverse',
+            flexGrow: 1,
+          }}
+        >
           <PlantingSiteMapLegend
             options={['site', 'stratum', 'substratum']}
             onChangeLayer={showSiteMap ? onChangeLayerHandler : undefined}
@@ -460,7 +510,13 @@ const ProjectProfileGisMaps = () => {
             />
           )}
           {mapsNotUploaded && (
-            <Box position='relative' width={'100%'} height={'100%'}>
+            <Box
+              sx={{
+                position: 'relative',
+                width: '100%',
+                height: '100%',
+              }}
+            >
               <PlantingSiteMap
                 mapData={{
                   site: undefined,

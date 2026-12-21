@@ -72,8 +72,18 @@ export default function PageHeader({
         {page && parentPage && title && <Grid size={12}>{getPageHeading()}</Grid>}
         <Grid sx={{ display: 'flex' }} size={12}>
           <Box sx={{ width: '100%' }}>
-            <Box padding={theme.spacing(0, 3, children?.some((el) => !!el) ? 3 : 0, 3)}>
-              <Box display='flex' justifyContent='space-between' alignItems='center'>
+            <Box
+              sx={{
+                padding: theme.spacing(0, 3, children?.some((el) => !!el) ? 3 : 0, 3),
+              }}
+            >
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
                 <Typography
                   id='title'
                   variant='h4'

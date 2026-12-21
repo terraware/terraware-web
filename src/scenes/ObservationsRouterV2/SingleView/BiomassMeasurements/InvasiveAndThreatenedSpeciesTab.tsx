@@ -34,10 +34,28 @@ const InvasiveAndThreatenedSpeciesTab = () => {
   return (
     <Card radius='24px'>
       {editNotesModalOpen && <EditNotesModal onClose={onCloseEditNotesModal} />}
-      <Box display='flex' alignItems={'center'} justifyContent={'space-between'} marginBottom={3}>
-        <Box display='flex' alignItems={'center'}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 3,
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
           <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} size='medium' />
-          <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' paddingLeft={1}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+              paddingLeft: 1,
+            }}
+          >
             {strings.INVASIVE_AND_THREATENED_SPECIES_INSTRUCTIONS}
           </Typography>
         </Box>
@@ -57,7 +75,15 @@ const InvasiveAndThreatenedSpeciesTab = () => {
       <QuadratComponent position='NortheastCorner' />
       <QuadratComponent position='SoutheastCorner' />
       <Box>
-        <Typography fontSize='20px' lineHeight='28px' fontWeight={600} color={theme.palette.TwClrTxt} paddingBottom={2}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '20px',
+            lineHeight: '28px',
+            fontWeight: 600,
+            paddingBottom: 2,
+          }}
+        >
           {strings.ADDITIONAL_INVASIVE_THREATENED_SPECIES}
         </Typography>
         <QuadratSpeciesEditableTable editable={isObserved} species={additionalSpecies} />

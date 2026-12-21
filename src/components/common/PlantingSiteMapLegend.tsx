@@ -89,7 +89,11 @@ export default function PlantingSiteMapLegend({
   }, [hasSite, hasStratum, hasSubstratum, hasPermanentPlot, hasTemporaryPlot, theme, hasAdHocPlot]);
 
   return (
-    <Box display='flex'>
+    <Box
+      sx={{
+        display: 'flex',
+      }}
+    >
       <MapLegend
         legends={legends}
         onChangeLayer={onChangeLayer}

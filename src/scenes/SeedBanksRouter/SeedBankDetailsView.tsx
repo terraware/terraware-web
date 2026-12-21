@@ -81,7 +81,12 @@ export default function SeedBankDetailsView(): JSX.Element {
           margin: 0,
         }}
       >
-        <Grid paddingBottom={theme.spacing(2)} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(2),
+          }}
+        >
           <TextField label={strings.NAME_REQUIRED} id='name' type='text' value={seedBank?.name} display={true} />
         </Grid>
         <Grid size={gridSize()}>
@@ -93,7 +98,12 @@ export default function SeedBankDetailsView(): JSX.Element {
             display={true}
           />
         </Grid>
-        <Grid marginTop={isMobile ? 3 : 0} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            marginTop: isMobile ? 3 : 0,
+          }}
+        >
           <TextField
             label={strings.TIME_ZONE}
             id='timezone'

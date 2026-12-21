@@ -150,12 +150,20 @@ const ProjectView = ({ projectDetails, includeCrumbs, goToAllProjects, published
       >
         <Box>
           <Box
-            margin={theme.spacing(3)}
-            display={isMobile ? 'block' : 'flex'}
-            alignItems='center'
-            justifyContent='space-between'
+            sx={{
+              margin: theme.spacing(3),
+              display: isMobile ? 'block' : 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
           >
-            <Typography fontWeight={600} lineHeight={'40px'} fontSize={'24px'}>
+            <Typography
+              sx={{
+                fontWeight: 600,
+                lineHeight: '40px',
+                fontSize: '24px',
+              }}
+            >
               {strippedDealName}
             </Typography>
             {activeTab === 'quarterlyHighlights' &&

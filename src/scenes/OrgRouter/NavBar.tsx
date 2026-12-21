@@ -343,20 +343,32 @@ export default function NavBar({
         <NavItem
           label={
             <Box
-              display='flex'
-              alignItems={'center'}
-              padding={'11px 0px'}
               sx={{
+                display: 'flex',
+                alignItems: 'center',
+                padding: '11px 0px',
+
                 '&:hover': {
                   cursor: 'pointer',
                 },
               }}
             >
               <Icon name='iconFile' className='nav-item--icon' fillColor={theme.palette.TwClrIcnSecondary} />
-              <Typography fontSize={'14px'} fontWeight={500} color={theme.palette.TwClrTxt} lineHeight={'normal'}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 500,
+                  lineHeight: 'normal',
+                }}
+              >
                 {strings.APPLICATION}
               </Typography>
-              <Box marginLeft={'8px'}>
+              <Box
+                sx={{
+                  marginLeft: '8px',
+                }}
+              >
                 <NewBadge />
               </Box>
             </Box>

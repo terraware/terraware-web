@@ -446,13 +446,26 @@ export default function Substrata({ onValidate, onDirtyChange, site }: Substrata
       tutorialDocLinkKey='planting_site_create_substratum_boundary_instructions_video'
       tutorialTitle={strings.ADDING_SUBSTRATUM_BOUNDARIES}
     />,
-    <Typography fontSize='14px' fontWeight={600} lineHeight='20px' color={theme.palette.TwClrTxt}>
+    <Typography
+      color={theme.palette.TwClrTxt}
+      sx={{
+        fontSize: '14px',
+        fontWeight: 600,
+        lineHeight: '20px',
+      }}
+    >
       {selectedStratumText}
     </Typography>
   );
 
   return (
-    <Box display='flex' flexDirection='column' flexGrow={1}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1,
+      }}
+    >
       <EditableMap
         {...drawerProps}
         editableBoundary={substrataData?.editableBoundary}
@@ -522,7 +535,13 @@ const TooltipContents = ({ name, onClose, onUpdate, substratumNamesInUse }: Tool
       saveButton={{ title: strings.SAVE, onClick: save }}
       title={strings.SUBSTRATUM}
     >
-      <Box display='flex' flexDirection='column' padding={theme.spacing(2)}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          padding: theme.spacing(2),
+        }}
+      >
         <Typography>{strings.PLANTING_SITE_STRATUM_NAME_HELP}</Typography>
         <Textfield
           autoFocus={true}

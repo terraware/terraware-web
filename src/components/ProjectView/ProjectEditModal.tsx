@@ -155,7 +155,14 @@ export default function ProjectEditModal({ open, onClose, project, reload }: Pro
           <Button id='saveEditProject' label={strings.SAVE} onClick={() => saveProject()} key='button-2' />,
         ]}
       >
-        <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+        <Grid
+          container
+          spacing={3}
+          sx={{
+            textAlign: 'left',
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               id='name'

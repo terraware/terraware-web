@@ -28,12 +28,28 @@ export default function NonOutplantWithdrawalContent({
   const { strings } = useLocalization();
 
   return (
-    <Box display='flex' flexDirection='column'>
-      <Typography fontSize='20px' fontWeight={600}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <Typography
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+        }}
+      >
         {strings.DETAILS}
       </Typography>
       <WithdrawalOverview withdrawal={withdrawal} withdrawalSummary={withdrawalSummary} />
-      <Box marginTop={theme.spacing(3)} sx={{ minWidth: 0, overflowX: 'auto' }}>
+      <Box
+        sx={{
+          marginTop: theme.spacing(3),
+          minWidth: 0,
+          overflowX: 'auto',
+        }}
+      >
         <NonOutplantWithdrawalTable species={species} withdrawal={withdrawal} batches={batches} />
       </Box>
       <Photos withdrawalId={withdrawal?.id} />

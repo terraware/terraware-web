@@ -350,7 +350,14 @@ const DeliverableVariableDetailsInput = ({
           {(values.length ? (values as VariableValueTextValue[]) : [{ textValue: '' }])
             ?.map((tv) => tv.textValue)
             .map((iValue, index) => (
-              <Box key={index} display='flex' alignItems='center' sx={{ position: 'relative' }}>
+              <Box
+                key={index}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  position: 'relative',
+                }}
+              >
                 <Textfield
                   id='value'
                   key={`input-${index}`}

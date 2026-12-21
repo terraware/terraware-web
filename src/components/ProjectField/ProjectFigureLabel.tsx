@@ -11,11 +11,13 @@ const ProjectFigureLabel = ({ labelText }: { labelText: string }) => {
       sx={{ background: `${getRgbaFromHex(theme.palette.TwClrBg as string, 0.5)}`, borderRadius: theme.spacing(0.5) }}
     >
       <Typography
-        padding={theme.spacing(0.5, 1)}
-        fontWeight={400}
-        lineHeight={'24px'}
-        fontSize={'14px'}
         color={theme.palette.TwClrBaseBlack}
+        sx={{
+          padding: theme.spacing(0.5, 1),
+          fontWeight: 400,
+          lineHeight: '24px',
+          fontSize: '14px',
+        }}
       >
         {strings.VIEWING}: {labelText}
       </Typography>

@@ -245,7 +245,11 @@ const EditMonitoringPlotQualitativeDataModal = ({ initialFormData, open, setOpen
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, paddingBottom: '8px' }}>
                   <Box>{strings.OPTIONAL_GPS_COORDINATES_OF_PLOT}</Box>
                   <Tooltip title={strings.OPTIONAL_GPS_COORDINATES_OF_PLOT_TOOLTIP}>
-                    <Box display='flex'>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                      }}
+                    >
                       <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                     </Box>
                   </Tooltip>

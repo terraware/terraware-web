@@ -52,13 +52,20 @@ const Metadata = (props: ViewProps): JSX.Element => {
   }, [activeLocale, deliverable]);
 
   return (
-    <Box display='flex' flexDirection='column'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       {isAcceleratorRoute && (
         <Box
-          border={`1px solid ${theme.palette.TwClrBaseGray100}`}
-          borderRadius='8px'
-          marginBottom='16px'
-          padding='16px'
+          sx={{
+            border: `1px solid ${theme.palette.TwClrBaseGray100}`,
+            borderRadius: '8px',
+            marginBottom: '16px',
+            padding: '16px',
+          }}
         >
           {deliverable.status !== 'Rejected' && (
             <div style={{ float: 'right', marginBottom: '0px', marginLeft: '16px' }}>
@@ -69,14 +76,25 @@ const Metadata = (props: ViewProps): JSX.Element => {
         </Box>
       )}
 
-      <Box marginBottom='16px'>
+      <Box
+        sx={{
+          marginBottom: '16px',
+        }}
+      >
         {deliverable.status !== 'Rejected' && !isAcceleratorRoute && hideStatusBadge !== true && (
           <div style={{ float: 'right', marginBottom: '8px', marginLeft: '16px' }}>
             <DeliverableStatusBadge status={deliverable.status} />
           </div>
         )}
 
-        <Typography fontWeight={400} fontSize={'16px'} lineHeight={'24px'} fontStyle={'italic'}>
+        <Typography
+          sx={{
+            fontWeight: 400,
+            fontSize: '16px',
+            lineHeight: '24px',
+            fontStyle: 'italic',
+          }}
+        >
           {dueDateText}
         </Typography>
 

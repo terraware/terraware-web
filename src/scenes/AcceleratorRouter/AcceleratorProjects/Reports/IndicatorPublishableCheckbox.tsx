@@ -19,7 +19,14 @@ export default function IndicatorPublishableCheckbox({ onChange, readOnly, value
         readOnly ? (
           <>
             {strings.PUBLISH_TO_FUNDER_PORTAL}
-            <Typography component='span' color='text.secondary' marginLeft={1} variant='body2'>
+            <Typography
+              component='span'
+              variant='body2'
+              sx={{
+                color: 'text.secondary',
+                marginLeft: 1,
+              }}
+            >
               {strings.SET_BY_TERRAFORMATION}
             </Typography>
           </>

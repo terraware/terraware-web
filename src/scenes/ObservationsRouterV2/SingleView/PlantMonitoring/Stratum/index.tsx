@@ -115,7 +115,14 @@ const StratumDetails = (): JSX.Element => {
   }, [activeLocale, observationId, plantingSite, plantingSiteIdParam, results, strings.OBSERVATIONS]);
 
   const title = (
-    <Typography fontSize='20px' lineHeight='28px' fontWeight={600} color={theme.palette.TwClrTxt}>
+    <Typography
+      color={theme.palette.TwClrTxt}
+      sx={{
+        fontSize: '20px',
+        lineHeight: '28px',
+        fontWeight: 600,
+      }}
+    >
       {stratumResult?.name ?? ''}
     </Typography>
   );
@@ -174,31 +181,71 @@ const StratumDetails = (): JSX.Element => {
       <Card radius='24px' style={{ width: '100%' }}>
         <ObservationDataNumbers items={items} isCompleted={!!stratumResult?.completedTime} />
         <Box
-          display='flex'
-          gap={3}
-          flexDirection={isDesktop ? 'row' : 'column'}
-          flexWrap={isDesktop ? 'wrap' : 'nowrap'}
-          marginBottom={3}
+          sx={{
+            display: 'flex',
+            gap: 3,
+            flexDirection: isDesktop ? 'row' : 'column',
+            flexWrap: isDesktop ? 'wrap' : 'nowrap',
+            marginBottom: 3,
+          }}
         >
-          <Box flex={1} minWidth={isDesktop ? '500px' : 0}>
-            <Box display='flex' alignItems='center'>
-              <Typography fontSize='20px' fontWeight={600}>
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: isDesktop ? '500px' : 0,
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                }}
+              >
                 {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
               </Typography>
               <IconTooltip title={strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP} />
             </Box>
-            <Box height='245px'>
+            <Box
+              sx={{
+                height: '245px',
+              }}
+            >
               <SpeciesTotalPlantsChart chartId='observationSpeciesTotalChart' minHeight='245px' species={species} />
             </Box>
           </Box>
-          <Box flex={1} minWidth={isDesktop ? '500px' : 0}>
-            <Box display='flex' alignItems='center'>
-              <Typography fontSize='20px' fontWeight={600}>
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: isDesktop ? '500px' : 0,
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                }}
+              >
                 {strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION}
               </Typography>
               <IconTooltip title={strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION_TOOLTIP} />
             </Box>
-            <Box height='245px'>
+            <Box
+              sx={{
+                height: '245px',
+              }}
+            >
               <SpeciesSurvivalRateChart
                 chartId='observationSurvivalRateChart'
                 species={hasObservedPermanentPlots ? species : []}

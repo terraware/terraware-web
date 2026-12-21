@@ -21,7 +21,15 @@ const PermanentPlotsTab = ({
   const theme = useTheme();
 
   if (!plotsWithObservations || plotsWithObservations.length === 0) {
-    return <Box padding={theme.spacing(2)}>{strings.NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION}</Box>;
+    return (
+      <Box
+        sx={{
+          padding: theme.spacing(2),
+        }}
+      >
+        {strings.NO_PERMANENT_PLOTS_FOR_SURVIVAL_RATE_CALCULATION}
+      </Box>
+    );
   }
   return (
     plantingSiteId &&

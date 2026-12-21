@@ -29,14 +29,25 @@ const RejectedBox = ({ acceleratorProjectSpecies, onSubmit }: RejectedBoxProps) 
 
   return (
     <>
-      <Box display='flex' alignItems='center' width='100%' marginBottom={4}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          width: '100%',
+          marginBottom: 4,
+        }}
+      >
         <Message
           title={strings.SPECIES_NOT_ACCEPTED}
           priority='critical'
           body={
             <Box>
               <Typography>{acceleratorProjectSpecies.feedback}</Typography>
-              <Box textAlign='right'>
+              <Box
+                sx={{
+                  textAlign: 'right',
+                }}
+              >
                 <Button
                   icon='iconEdit'
                   onClick={toggleDialog}
@@ -72,7 +83,14 @@ const RejectedBox = ({ acceleratorProjectSpecies, onSubmit }: RejectedBoxProps) 
           <Button id='updateFeedback' label={strings.SAVE} onClick={handleUpdate} key='button-2' />,
         ]}
       >
-        <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+        <Grid
+          container
+          spacing={3}
+          sx={{
+            textAlign: 'left',
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               label={''}

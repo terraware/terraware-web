@@ -638,7 +638,11 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
   );
 
   return (
-    <Box position={'relative'}>
+    <Box
+      sx={{
+        position: 'relative',
+      }}
+    >
       <DeleteBatchesModal
         open={openDeleteModal}
         onClose={onCloseDeleteBatchesModal}
@@ -681,7 +685,13 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
       </Box>
       <Grid size={12}>
         <div>
-          <Grid container spacing={0} marginTop={0}>
+          <Grid
+            container
+            spacing={0}
+            sx={{
+              marginTop: 0,
+            }}
+          >
             <Grid size={12}>
               <EditableTable
                 clearAllFiltersLabel={strings.CLEAR_ALL_FILTERS}
@@ -724,12 +734,15 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                 )}
                 renderTopToolbarCustomActions={({ table }) => (
                   <Box
-                    display='flex'
-                    alignItems='center'
-                    flexWrap={isMobile ? 'wrap' : undefined}
-                    gap={2}
-                    rowGap={1}
-                    sx={{ flex: 1, minWidth: 0 }}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      flexWrap: isMobile ? 'wrap' : undefined,
+                      gap: 2,
+                      rowGap: 1,
+                      flex: 1,
+                      minWidth: 0,
+                    }}
                   >
                     <CurrentView
                       defaultSettings={defaultViewSettings}
@@ -741,9 +754,9 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                     />
                     <Box
                       ref={setPillListPortalEl}
-                      display='flex'
-                      alignItems='center'
                       sx={{
+                        display: 'flex',
+                        alignItems: 'center',
                         flex: isMobile ? '1 0 100%' : 1,
                         overflow: 'hidden',
                         '&:has(> div:empty)': { display: isMobile ? 'none' : undefined },
@@ -789,9 +802,23 @@ export default function InventoryTable(props: InventoryTableProps): JSX.Element 
                   positionToolbarAlertBanner: selectedRows.length > 0 ? 'top' : 'none',
                   getRowId: (row, index) => String(index),
                   renderToolbarAlertBannerContent: ({ selectedAlert }) => (
-                    <Box display='flex' gap={1} alignItems='center' justifyContent='space-between' width='100%'>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        gap: 1,
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                      }}
+                    >
                       {selectedAlert}
-                      <Box display='flex' gap={1} alignItems='center'>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          gap: 1,
+                          alignItems: 'center',
+                        }}
+                      >
                         <Button
                           type='destructive'
                           onClick={() => setOpenDeleteModal(true)}

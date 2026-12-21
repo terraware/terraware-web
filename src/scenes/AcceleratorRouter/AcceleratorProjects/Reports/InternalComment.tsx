@@ -80,7 +80,12 @@ function InternalComment({ entity, update, disabled, onEditedChange, hidden, bus
 
   return (
     <>
-      <Box display='flex' alignItems='center'>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
         <strong>{strings.INTERNAL_COMMENTS}</strong>
         {!disabled && (
           <IconButton aria-label={`${strings.EDIT}: ${strings.INTERNAL_COMMENTS}`} onClick={openDialog} size='small'>
@@ -99,7 +104,13 @@ function InternalComment({ entity, update, disabled, onEditedChange, hidden, bus
           value={entity.internalComment}
         />
       ) : (
-        <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' fontStyle='italic'>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+            fontStyle: 'italic',
+          }}
+        >
           {strings.NO_COMMENTS_ADDED}
         </Typography>
       )}
@@ -126,7 +137,14 @@ function InternalComment({ entity, update, disabled, onEditedChange, hidden, bus
           />,
         ]}
       >
-        <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+        <Grid
+          container
+          spacing={3}
+          sx={{
+            textAlign: 'left',
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               label={strings.INTERNAL_COMMENTS}

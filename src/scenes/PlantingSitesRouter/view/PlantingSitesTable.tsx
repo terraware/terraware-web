@@ -103,8 +103,19 @@ export default function PlantingSitesTable(props: PlantingSitesTableProps): JSX.
 
   return (
     <Card flushMobile radius={theme.spacing(1)}>
-      <Box display='flex' flexDirection='row' alignItems='center' gap={theme.spacing(1)}>
-        <Box width='300px'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.spacing(1),
+        }}
+      >
+        <Box
+          sx={{
+            width: '300px',
+          }}
+        >
           <Textfield
             placeholder={strings.SEARCH}
             iconLeft='search'
@@ -130,11 +141,23 @@ export default function PlantingSitesTable(props: PlantingSitesTableProps): JSX.
         <TableSettingsButton />
       </Box>
 
-      <Grid display='flex' flexDirection='row' alignItems='center' sx={{ marginTop: theme.spacing(2) }}>
+      <Grid
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          marginTop: theme.spacing(2),
+        }}
+      >
         <PillList data={filterPillData} onRemove={onRemovePillList} />
       </Grid>
 
-      <Grid marginTop={2} size={12}>
+      <Grid
+        size={12}
+        sx={{
+          marginTop: 2,
+        }}
+      >
         <div>
           <Grid container spacing={4}>
             <Grid size={12}>

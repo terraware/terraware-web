@@ -15,7 +15,11 @@ const DocumentDeliverableStatusMessage = ({ deliverable }: ViewProps): JSX.Eleme
   return (
     <>
       {deliverable?.status === 'Approved' && (
-        <Box marginBottom={theme.spacing(4)}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(4),
+          }}
+        >
           <Message
             body={isAcceleratorRoute ? '' : strings.THIS_DELIVERABLE_HAS_BEEN_APPROVED_DOCUMENT}
             priority='success'
@@ -26,7 +30,11 @@ const DocumentDeliverableStatusMessage = ({ deliverable }: ViewProps): JSX.Eleme
       )}
 
       {deliverable?.status === 'Rejected' && (
-        <Box marginBottom={theme.spacing(4)}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(4),
+          }}
+        >
           <Message
             body={deliverable?.feedback || ''}
             priority='critical'

@@ -158,7 +158,12 @@ export default function PlantsDashboardView({
 
   const sectionHeader = (title: string) => (
     <Grid size={12}>
-      <Typography fontSize='20px' fontWeight={600}>
+      <Typography
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+        }}
+      >
         {title}
       </Typography>
     </Grid>
@@ -176,7 +181,14 @@ export default function PlantsDashboardView({
                 flexDirection: isMobile ? 'column' : 'row',
               }}
             >
-              <Typography fontWeight={600} fontSize={'20px'} paddingRight={1} paddingLeft={3}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '20px',
+                  paddingRight: 1,
+                  paddingLeft: 3,
+                }}
+              >
                 {strings.SURVIVAL_RATE}
               </Typography>
               {hasObservationResults && (
@@ -209,7 +221,13 @@ export default function PlantsDashboardView({
             paddingLeft: theme.spacing(3),
           }}
         >
-          <Typography fontWeight={600} fontSize={'20px'} paddingRight={1}>
+          <Typography
+            sx={{
+              fontWeight: 600,
+              fontSize: '20px',
+              paddingRight: 1,
+            }}
+          >
             {selectedPlantingSiteId === ALL_PLANTING_SITES && showAllSitesOption
               ? strings.PROJECT_AREA_TOTALS
               : strings.PLANTED_TOTALS}
@@ -249,7 +267,13 @@ export default function PlantsDashboardView({
                 paddingLeft: theme.spacing(3),
               }}
             >
-              <Typography fontWeight={600} fontSize={'20px'} paddingRight={1}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '20px',
+                  paddingRight: 1,
+                }}
+              >
                 {strings.PLANT_DENSITY}
               </Typography>
               {hasObservationResults && (
@@ -273,7 +297,13 @@ export default function PlantsDashboardView({
         <>
           <Grid size={12}>
             <Box sx={{ display: 'flex', alignItems: 'center', paddingLeft: theme.spacing(3) }}>
-              <Typography fontWeight={600} fontSize={'20px'} paddingRight={1}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '20px',
+                  paddingRight: 1,
+                }}
+              >
                 {strings.STRATUM_TRENDS}
               </Typography>
 
@@ -300,7 +330,14 @@ export default function PlantsDashboardView({
                 flexDirection: isMobile ? 'column' : 'row',
               }}
             >
-              <Typography fontWeight={600} fontSize={'20px'} paddingRight={1} paddingLeft={3}>
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  fontSize: '20px',
+                  paddingRight: 1,
+                  paddingLeft: 3,
+                }}
+              >
                 {strings.SITE_MAP}
               </Typography>
               {hasObservationResults && (
@@ -321,7 +358,12 @@ export default function PlantsDashboardView({
                 gap: theme.spacing(3),
               }}
             >
-              <Typography fontSize='20px' fontWeight={600}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                }}
+              >
                 {plantingSite?.areaHa !== undefined &&
                   strings.formatString(
                     strings.X_HA_IN_TOTAL_PLANTING_AREA,
@@ -377,7 +419,14 @@ export default function PlantsDashboardView({
       onSelectProject={setProjectId}
       organizationId={dashboardOrganizationId}
     >
-      <Grid container spacing={3} alignItems='flex-start' height='fit-content'>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          alignItems: 'flex-start',
+          height: 'fit-content',
+        }}
+      >
         {survivalRateRecalculationInProgress && (
           <Grid size={12}>
             <SurvivalRateRecalculationMessage inProgress={survivalRateRecalculationInProgress} />

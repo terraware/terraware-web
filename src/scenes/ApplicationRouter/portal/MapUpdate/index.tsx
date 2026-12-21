@@ -161,7 +161,14 @@ const MapUpdateView = () => {
       }}
     >
       {isSaving && <BusySpinner withSkrim={true} />}
-      <Grid container flexDirection={'row'} spacing={3} sx={{ padding: 0 }}>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          flexDirection: 'row',
+          padding: 0,
+        }}
+      >
         <Grid size={4}>
           <StepTitleDescription
             description={description}
@@ -186,7 +193,14 @@ const MapUpdateView = () => {
           />
         </Grid>
       </Grid>
-      <Box marginTop={theme.spacing(2)} display='flex' justifyContent='flex-end' width='100%'>
+      <Box
+        sx={{
+          marginTop: theme.spacing(2),
+          display: 'flex',
+          justifyContent: 'flex-end',
+          width: '100%',
+        }}
+      >
         <Button label={strings.SAVE_PROJECT_BOUNDARIES} onClick={onSave} size='medium' />
       </Box>
     </Card>

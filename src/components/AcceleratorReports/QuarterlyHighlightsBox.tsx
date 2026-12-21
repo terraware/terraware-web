@@ -53,19 +53,32 @@ const QuarterlyHighlightsBox = ({
   const onClick = useCallback(() => onViewHighlights(quarterLabel), [onViewHighlights, quarterLabel]);
 
   return (
-    <Box padding={2} {...{ [SCROLL_ANCHOR]: 'quarterlyHighlights' }}>
-      <Typography fontSize='20px' fontWeight={600} marginBottom={theme.spacing(2)}>
+    <Box
+      {...{ [SCROLL_ANCHOR]: 'quarterlyHighlights' }}
+      sx={{
+        padding: 2,
+      }}
+    >
+      <Typography
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+          marginBottom: theme.spacing(2),
+        }}
+      >
         {strings.QUARTERLY_HIGHLIGHTS}
       </Typography>
 
       <Box
-        alignItems='center'
-        border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-        borderRadius={theme.spacing(1)}
-        display='flex'
-        flexWrap='wrap'
-        gap={theme.spacing(2)}
-        padding={theme.spacing(2)}
+        sx={{
+          alignItems: 'center',
+          border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          borderRadius: theme.spacing(1),
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: theme.spacing(2),
+          padding: theme.spacing(2),
+        }}
       >
         <Box
           sx={{
@@ -80,7 +93,12 @@ const QuarterlyHighlightsBox = ({
         />
 
         {quarterLabel && (
-          <Typography color={theme.palette.TwClrTxtSecondary} flexGrow={1}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              flexGrow: 1,
+            }}
+          >
             {strings.formatString(strings.QUARTERLY_HIGHLIGHTS_SUMMARY, quarterLabel)}
           </Typography>
         )}

@@ -203,7 +203,14 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
         <Button id='saveCreateOrg' label={strings.SAVE} onClick={() => void saveOrganization()} key='button-2' />,
       ]}
     >
-      <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          textAlign: 'left',
+          padding: 0,
+        }}
+      >
         <Grid size={12}>
           <TextField
             label={strings.ORGANIZATION_NAME_REQUIRED}
@@ -246,7 +253,12 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
           countrySubdivisionError={stateError}
           paddingBottom={theme.spacing(4)}
         />
-        <Grid marginTop={theme.spacing(-3)} size={12}>
+        <Grid
+          size={12}
+          sx={{
+            marginTop: theme.spacing(-3),
+          }}
+        >
           <TimeZoneSelector
             label={strings.TIME_ZONE_REQUIRED}
             onTimeZoneSelected={onTimeZoneChange}
@@ -264,7 +276,12 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
               id='create-org-question-location-types'
               display={true}
             />
-            <Box display='flex' flexDirection='column'>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
               {managedLocationTypeOptions.map((option) => (
                 <Checkbox
                   key={option.value}
@@ -321,7 +338,14 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
         )}
       </Grid>
       <Grid size={12}>
-        <Typography fontSize={'14px'} fontWeight={400} lineHeight={'20px'} marginTop={'16px'}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 400,
+            lineHeight: '20px',
+            marginTop: '16px',
+          }}
+        >
           {strings.ADD_NEW_ORGANIZATION_FOOTNOTE}
         </Typography>
       </Grid>

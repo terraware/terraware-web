@@ -79,7 +79,12 @@ export default function NurseryDetailsView(): JSX.Element {
           margin: 0,
         }}
       >
-        <Grid paddingBottom={theme.spacing(2)} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(2),
+          }}
+        >
           <TextField label={strings.NAME} id='name' type='text' value={nursery?.name} display={true} />
         </Grid>
         <Grid size={gridSize()}>
@@ -91,7 +96,12 @@ export default function NurseryDetailsView(): JSX.Element {
             display={true}
           />
         </Grid>
-        <Grid marginTop={isMobile ? 3 : 0} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            marginTop: isMobile ? 3 : 0,
+          }}
+        >
           <TextField
             label={strings.TIME_ZONE}
             id='timezone'
@@ -101,7 +111,12 @@ export default function NurseryDetailsView(): JSX.Element {
             display={true}
           />
         </Grid>
-        <Grid paddingBottom={theme.spacing(2)} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(2),
+          }}
+        >
           <TextField
             id={'buildStartedDate'}
             label={strings.FACILITY_BUILD_START_DATE}
@@ -111,7 +126,12 @@ export default function NurseryDetailsView(): JSX.Element {
             display={true}
           />
         </Grid>
-        <Grid paddingBottom={theme.spacing(2)} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(2),
+          }}
+        >
           <TextField
             id={'buildCompletedDate'}
             label={strings.FACILITY_BUILD_COMPLETION_DATE}
@@ -121,7 +141,12 @@ export default function NurseryDetailsView(): JSX.Element {
             display={true}
           />
         </Grid>
-        <Grid paddingBottom={theme.spacing(2)} size={gridSize()}>
+        <Grid
+          size={gridSize()}
+          sx={{
+            paddingBottom: theme.spacing(2),
+          }}
+        >
           <TextField
             id={'operationStartedDate'}
             label={strings.FACILITY_OPERATION_START_DATE}

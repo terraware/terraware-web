@@ -95,16 +95,22 @@ const PlantingSeasonBox = ({
 
     return (
       <Box
-        textAlign={isCompact ? align : 'right'}
-        sx={isCompact ? { minWidth: 0 } : { minWidth: '120px' }}
-        minWidth={isCompact ? undefined : '120px'}
+        sx={[
+          {
+            textAlign: isCompact ? align : 'right',
+            minWidth: isCompact ? undefined : '120px',
+          },
+          isCompact ? { minWidth: 0 } : { minWidth: '120px' },
+        ]}
       >
         <Typography
-          fontSize='14px'
-          fontWeight={500}
           color={theme.palette.TwClrTxt}
-          lineHeight='20px'
-          sx={
+          sx={[
+            {
+              fontSize: '14px',
+              fontWeight: 500,
+              lineHeight: '20px',
+            },
             isCompact
               ? {
                   alignItems: 'flex-end',
@@ -112,8 +118,8 @@ const PlantingSeasonBox = ({
                   justifyContent,
                   minHeight: '40px',
                 }
-              : undefined
-          }
+              : false,
+          ]}
         >
           {label}
         </Typography>
@@ -131,11 +137,15 @@ const PlantingSeasonBox = ({
           </Box>
         ) : (
           <Typography
-            fontSize='24px'
-            fontWeight={600}
-            lineHeight='32px'
             color={highlight && value !== undefined ? theme.palette.TwClrTxtBrand : theme.palette.TwClrTxt}
-            sx={highlight && value !== undefined ? { textDecoration: 'underline' } : undefined}
+            sx={[
+              {
+                fontSize: '24px',
+                fontWeight: 600,
+                lineHeight: '32px',
+              },
+              highlight && value !== undefined && { textDecoration: 'underline' },
+            ]}
           >
             {value === undefined ? '-' : value.toLocaleString(activeLocale || undefined)}
           </Typography>
@@ -152,26 +162,36 @@ const PlantingSeasonBox = ({
       names.map((name) => (
         <Typography
           key={name}
-          fontSize='14px'
-          fontWeight={600}
-          lineHeight='20px'
           color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600,
+            lineHeight: '20px',
+          }}
         >
           {name}
         </Typography>
       ))
     ) : (
-      <Typography fontSize='14px'>{'-'}</Typography>
+      <Typography
+        sx={{
+          fontSize: '14px',
+        }}
+      >
+        {'-'}
+      </Typography>
     );
 
   const mobileNamesSection = (label: string, names: string[]) => (
     <Box>
       <Typography
-        fontSize='14px'
-        fontWeight={400}
-        lineHeight='20px'
         color={theme.palette.TwClrTxtSecondary}
-        marginBottom={theme.spacing(0.75)}
+        sx={{
+          fontSize: '14px',
+          fontWeight: 400,
+          lineHeight: '20px',
+          marginBottom: theme.spacing(0.75),
+        }}
       >
         {label}
       </Typography>
@@ -181,7 +201,15 @@ const PlantingSeasonBox = ({
 
   const desktopNamesList = (names: string[], twoColumn = false) => {
     if (names.length === 0) {
-      return <Typography fontSize='14px'>{'-'}</Typography>;
+      return (
+        <Typography
+          sx={{
+            fontSize: '14px',
+          }}
+        >
+          {'-'}
+        </Typography>
+      );
     }
 
     if (!twoColumn) {
@@ -189,13 +217,32 @@ const PlantingSeasonBox = ({
     }
 
     return (
-      <Box display='flex' flexDirection='column'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         {Array.from({ length: Math.ceil(names.length / 2) }, (_, i) => {
           const pair = names.slice(i * 2, i * 2 + 2);
           return (
-            <Box key={i} display='flex' gap='8px' flexWrap='wrap'>
+            <Box
+              key={i}
+              sx={{
+                display: 'flex',
+                gap: '8px',
+                flexWrap: 'wrap',
+              }}
+            >
               {pair.map((name) => (
-                <Typography key={name} fontSize='14px' fontWeight={600} color={theme.palette.TwClrTxtSecondary}>
+                <Typography
+                  key={name}
+                  color={theme.palette.TwClrTxtSecondary}
+                  sx={{
+                    fontSize: '14px',
+                    fontWeight: 600,
+                  }}
+                >
                   {name}
                 </Typography>
               ))}
@@ -230,40 +277,88 @@ const PlantingSeasonBox = ({
     >
       <Card style={{ width: '100%' }} radius={theme.spacing(1)}>
         {isCompact ? (
-          <Box display='flex' flexDirection='column'>
-            <Box display='flex' alignItems='flex-start' gap={theme.spacing(1)}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: theme.spacing(1),
+              }}
+            >
               <Icon name='iconCalendar' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
-              <Box display='flex' alignItems='center' gap={theme.spacing(1)} flexWrap='wrap' minWidth={0}>
-                <Typography fontSize='20px' lineHeight='28px' fontWeight={600} color={theme.palette.TwClrTxt}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: theme.spacing(1),
+                  flexWrap: 'wrap',
+                  minWidth: 0,
+                }}
+              >
+                <Typography
+                  color={theme.palette.TwClrTxt}
+                  sx={{
+                    fontSize: '20px',
+                    lineHeight: '28px',
+                    fontWeight: 600,
+                  }}
+                >
                   {season.name}
                 </Typography>
                 {isTablet && <PlantingSeasonStatusBadge status={season.status} />}
               </Box>
             </Box>
             {showPlantingSiteName && (
-              <Typography color={theme.palette.TwClrTxtSecondary} marginTop={theme.spacing(1)}>
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  marginTop: theme.spacing(1),
+                }}
+              >
                 {plantingSiteName}
               </Typography>
             )}
-            <Typography color={theme.palette.TwClrTxt} marginTop={theme.spacing(0.5)}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                marginTop: theme.spacing(0.5),
+              }}
+            >
               {dateRange}
             </Typography>
             {isMobile && (
-              <Box marginTop={theme.spacing(1)}>
+              <Box
+                sx={{
+                  marginTop: theme.spacing(1),
+                }}
+              >
                 <PlantingSeasonStatusBadge status={season.status} />
               </Box>
             )}
             <Divider sx={{ marginY: theme.spacing(2) }} />
-            <Box display='flex' flexDirection='column' gap={theme.spacing(2)}>
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: theme.spacing(2),
+              }}
+            >
               {mobileNamesSection(strings.STRATA, strataNames)}
               {mobileNamesSection(strings.SUBSTRATA, substrataNames)}
             </Box>
             <Box
-              display='grid'
-              gridTemplateColumns='repeat(3, minmax(0, 1fr))'
-              gap={theme.spacing(1)}
-              marginTop={theme.spacing(3)}
-              alignItems='end'
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: theme.spacing(1),
+                marginTop: theme.spacing(3),
+                alignItems: 'end',
+              }}
             >
               {numberColumn(strings.TOTAL_GOAL, plantingGoal, 'left')}
               {numberColumn(
@@ -277,18 +372,50 @@ const PlantingSeasonBox = ({
             </Box>
           </Box>
         ) : (
-          <Box display='flex' flexDirection='row' gap={theme.spacing(2)}>
-            <Box flex={1}>
-              <Box display='flex' alignItems='center' gap={theme.spacing(1)}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'row',
+              gap: theme.spacing(2),
+            }}
+          >
+            <Box
+              sx={{
+                flex: 1,
+              }}
+            >
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: theme.spacing(1),
+                }}
+              >
                 <Icon name='iconCalendar' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
-                <Typography fontSize='18px' fontWeight={600}>
+                <Typography
+                  sx={{
+                    fontSize: '18px',
+                    fontWeight: 600,
+                  }}
+                >
                   {season.name}
                 </Typography>
-                <Box paddingLeft={2}>
+                <Box
+                  sx={{
+                    paddingLeft: 2,
+                  }}
+                >
                   <PlantingSeasonStatusBadge status={season.status} />
                 </Box>
               </Box>
-              <Box display='flex' alignItems='center' gap={theme.spacing(2)} marginTop={theme.spacing(1)}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: theme.spacing(2),
+                  marginTop: theme.spacing(1),
+                }}
+              >
                 {showPlantingSiteName && (
                   <Typography color={theme.palette.TwClrTxtSecondary}>{plantingSiteName}</Typography>
                 )}
@@ -296,23 +423,55 @@ const PlantingSeasonBox = ({
               </Box>
               <Divider sx={{ marginY: theme.spacing(2) }} />
               <Box
-                display='grid'
-                gridTemplateColumns='max-content minmax(160px, 180px) max-content minmax(0, 1fr)'
-                columnGap={theme.spacing(2)}
-                rowGap={theme.spacing(1)}
-                alignItems='start'
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'max-content minmax(160px, 180px) max-content minmax(0, 1fr)',
+                  columnGap: theme.spacing(2),
+                  rowGap: theme.spacing(1),
+                  alignItems: 'start',
+                }}
               >
-                <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary}>
+                <Typography
+                  color={theme.palette.TwClrTxtSecondary}
+                  sx={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                  }}
+                >
                   {strings.STRATA}
                 </Typography>
-                <Box minWidth={0}>{desktopNamesList(strataNames)}</Box>
-                <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary}>
+                <Box
+                  sx={{
+                    minWidth: 0,
+                  }}
+                >
+                  {desktopNamesList(strataNames)}
+                </Box>
+                <Typography
+                  color={theme.palette.TwClrTxtSecondary}
+                  sx={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                  }}
+                >
                   {strings.SUBSTRATA}
                 </Typography>
-                <Box minWidth={0}>{desktopNamesList(substrataNames, true)}</Box>
+                <Box
+                  sx={{
+                    minWidth: 0,
+                  }}
+                >
+                  {desktopNamesList(substrataNames, true)}
+                </Box>
               </Box>
             </Box>
-            <Box display='flex' gap={theme.spacing(3)} alignItems='flex-start'>
+            <Box
+              sx={{
+                display: 'flex',
+                gap: theme.spacing(3),
+                alignItems: 'flex-start',
+              }}
+            >
               {numberColumn(strings.PLANTING_TARGET, plantingGoal)}
               {numberColumn(
                 strings.WITHDRAWN_FOR_PLANTING,

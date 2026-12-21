@@ -25,15 +25,36 @@ export default function PublishModal({ disabled, onClose, onSubmit }: PublishMod
       confirmButtonText={strings.PUBLISH}
       message={
         <>
-          <Typography fontSize='16px' fontWeight={400} lineHeight='24px' marginBottom={theme.spacing(2)}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+              lineHeight: '24px',
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.YOU_ARE_ABOUT_TO_PUBLISH}
           </Typography>
 
-          <Typography fontSize='16px' fontWeight={600} lineHeight='24px' marginBottom={theme.spacing(2)}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+              lineHeight: '24px',
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.THIS_ACTION_IS_NON_REVERSIBLE}
           </Typography>
 
-          <Typography fontSize='16px' fontWeight={400} lineHeight='24px' marginBottom={theme.spacing(2)}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+              lineHeight: '24px',
+              marginBottom: theme.spacing(2),
+            }}
+          >
             {strings.ARE_YOU_SURE}
           </Typography>
         </>

@@ -43,7 +43,16 @@ const ActivityStatusBadges = ({ activity }: ActivityStatusBadgesProps): JSX.Elem
   }, [activity]);
 
   return (
-    <Box alignItems='center' display='flex' flexDirection='row' flexWrap='wrap' gap={1} marginY={theme.spacing(1)}>
+    <Box
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 1,
+        marginY: theme.spacing(1),
+      }}
+    >
       {isChangedAfterPublished && <ActivityStatusBadge status='Unpublished Changes' />}
       {status && <ActivityStatusBadge status={status} />}
       {/* TODO: render badge for 'Do Not Use' when applicable */}

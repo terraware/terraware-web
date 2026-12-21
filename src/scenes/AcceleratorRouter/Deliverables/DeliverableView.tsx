@@ -203,7 +203,15 @@ const DeliverableView = () => {
 
   const rightComponent = useMemo(
     () => (
-      <Box display='flex' flexDirection='row' flexGrow={0} marginRight={theme.spacing(3)} justifyContent='right'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexGrow: 0,
+          marginRight: theme.spacing(3),
+          justifyContent: 'right',
+        }}
+      >
         {callToAction}
         {optionsMenu}
       </Box>
@@ -257,7 +265,14 @@ const DeliverableView = () => {
 
         <Page title={<TitleBar deliverable={deliverable} />} rightComponent={rightComponent} crumbs={crumbs}>
           {requestStatus === 'pending' && <BusySpinner />}
-          <Box display='flex' flexDirection='column' flexGrow={1} overflow={'auto'}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              flexGrow: 1,
+              overflow: 'auto',
+            }}
+          >
             <ApprovedDeliverableMessage deliverable={deliverable} />
             <RejectedDeliverableMessage deliverable={deliverable} showRejectDialog={onShowRejectDialog} />
             <AcceleratorDeliverableCard deliverable={deliverable} />

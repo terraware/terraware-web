@@ -51,8 +51,19 @@ export default function UpdateOrUploadBoundaryModal(props: UpdateOrUploadBoundar
         <Button onClick={handleNext} id='next' label={strings.NEXT} key='button-2' disabled={type === undefined} />,
       ]}
     >
-      <Box display='flex' flexDirection='column'>
-        <Box display='flex' flexDirection={isMobile ? 'column' : 'row'} gap={3}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            gap: 3,
+          }}
+        >
           <BoundaryTypeSelector
             imageName='upload-cloud@2x.png'
             description={strings.UPLOAD_SPATIAL_FILES}
@@ -89,28 +100,28 @@ const BoundaryTypeButton = ({ imageName, isSelected, onClick }: BoundaryTypeButt
 
   return (
     <Box
-      width='192px'
-      height='192px'
-      padding='10px'
-      borderRadius={theme.spacing(3)}
-      border={`2px solid ${theme.palette.TwClrBrdrTertiary}`}
-      margin='0 auto'
-      display='flex'
-      justifyContent='center'
+      onClick={onClick}
       sx={{
+        width: '192px',
+        height: '192px',
+        padding: '10px',
+        borderRadius: theme.spacing(3),
+        border: `2px solid ${theme.palette.TwClrBrdrTertiary}`,
+        margin: '0 auto',
+        display: 'flex',
+        justifyContent: 'center',
         cursor: 'pointer',
         backgroundColor: rgb(isSelected ? 100 : 0),
         '&:hover': { backgroundColor: rgb(isSelected ? 100 : 10) },
         '&:active': { backgroundColor: rgb(isSelected ? 100 : 20) },
       }}
-      onClick={onClick}
     >
       <Box
-        width='160px'
-        height='160px'
-        margin='auto'
-        borderRadius='8px'
         sx={{
+          width: '160px',
+          height: '160px',
+          margin: 'auto',
+          borderRadius: '8px',
           backgroundImage: `url(/assets/${imageName})`,
           backgroundPosition: 'center center',
           backgroundRepeat: 'no-repeat',
@@ -134,12 +145,34 @@ const BoundaryTypeSelector = (props: BoundaryTypeSelectorProps): JSX.Element => 
   const { ...buttonProps }: BoundaryTypeButtonProps = props;
 
   return (
-    <Box minWidth={isMobile ? 'auto' : '350px'} display='flex' flexDirection='column'>
+    <Box
+      sx={{
+        minWidth: isMobile ? 'auto' : '350px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <BoundaryTypeButton {...buttonProps} />
-      <Typography fontSize='20px' lineHeight='28px' fontWeight={600} textAlign='center' margin={theme.spacing(2, 0, 3)}>
+      <Typography
+        sx={{
+          fontSize: '20px',
+          lineHeight: '28px',
+          fontWeight: 600,
+          textAlign: 'center',
+          margin: theme.spacing(2, 0, 3),
+        }}
+      >
         {title}
       </Typography>
-      <Typography fontSize='16px' lineHeight='24px' fontWeight={400} textAlign='center' whiteSpace='pre-wrap'>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          lineHeight: '24px',
+          fontWeight: 400,
+          textAlign: 'center',
+          whiteSpace: 'pre-wrap',
+        }}
+      >
         {description}
       </Typography>
     </Box>

@@ -34,32 +34,44 @@ const DocumentMetadata = ({ document, documentTemplate }: DocumentMetadataProps)
   const project = acceleratorProjects?.find((proj) => proj.projectId === projectId);
 
   return (
-    <Box display='flex' flexDirection='column' marginTop={3}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        marginTop: 3,
+      }}
+    >
       <Typography
-        fontWeight={400}
-        fontSize='14px'
-        lineHeight='20px'
         color={theme.palette.TwClrTxt}
-        margin={theme.spacing(1, 0)}
+        sx={{
+          fontWeight: 400,
+          fontSize: '14px',
+          lineHeight: '20px',
+          margin: theme.spacing(1, 0),
+        }}
       >
         {project?.dealName}
       </Typography>
       <Typography
-        fontWeight={600}
-        fontSize='24px'
-        lineHeight='32px'
         color={theme.palette.TwClrTxt}
-        margin={theme.spacing(1, 0)}
+        sx={{
+          fontWeight: 600,
+          fontSize: '24px',
+          lineHeight: '32px',
+          margin: theme.spacing(1, 0),
+        }}
       >
         {name} - {documentTemplate.name}
       </Typography>
       <Typography
-        fontWeight={400}
-        fontSize='14px'
-        lineHeight='20px'
         color={theme.palette.TwClrTxt}
         component='pre'
-        whiteSpace='pre-wrap'
+        sx={{
+          fontWeight: 400,
+          fontSize: '14px',
+          lineHeight: '20px',
+          whiteSpace: 'pre-wrap',
+        }}
       >
         {strings.TEMPLATE}: {documentTemplate.name}
         <br />

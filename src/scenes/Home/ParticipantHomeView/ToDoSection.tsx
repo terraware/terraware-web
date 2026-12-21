@@ -17,13 +17,25 @@ const ToDoSection = ({ toDos, section }: ToDoSectionProps) => {
   }
 
   return (
-    <Box display={'flex'} flexDirection={'column'} marginTop={theme.spacing(2)}>
-      <Typography fontSize={'20px'} fontWeight={600} lineHeight={'28px'}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        marginTop: theme.spacing(2),
+      }}
+    >
+      <Typography
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+          lineHeight: '28px',
+        }}
+      >
         {section}
       </Typography>
       <Box
-        flexGrow={1}
         sx={{
+          flexGrow: 1,
           borderBottom: `1px solid ${theme.palette.TwClrBaseGray100}`,
           height: '1px',
           padding: theme.spacing(1),

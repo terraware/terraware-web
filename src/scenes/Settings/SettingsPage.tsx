@@ -111,28 +111,36 @@ const SettingsPage = () => {
   return (
     <Page title={strings.SETTINGS} contentStyle={{ display: 'block' }}>
       <Box
-        display='flex'
-        flexDirection='column'
-        flexGrow={1}
         sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          marginTop: theme.spacing(4),
+
           '& .MuiTabPanel-root[hidden]': {
             flexGrow: 0,
           },
+
           '& .MuiTabPanel-root': {
             display: 'flex',
             flexDirection: 'column',
             flexGrow: 1,
           },
+
           '& >.MuiBox-root': {
             display: 'flex',
             flexDirection: 'column',
             flexGrow: 1,
           },
         }}
-        marginTop={theme.spacing(4)}
       >
         <PageHeaderWrapper nextElement={contentRef.current} hasNav={false}>
-          <Box display='flex' justifyContent='space-between'>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
+          >
             <TitleDescription
               title={strings.SETTINGS}
               style={{
@@ -142,7 +150,12 @@ const SettingsPage = () => {
               }}
             />
             {!isEditingAccount && (activeTab === 'my-account' || activeTab === 'security') && (
-              <Box display='flex' height='fit-content'>
+              <Box
+                sx={{
+                  display: 'flex',
+                  height: 'fit-content',
+                }}
+              >
                 {activeTab === 'my-account' && (
                   <Button
                     id='edit-account'

@@ -94,7 +94,12 @@ const DeliverableView = (): JSX.Element => {
     }
 
     return (
-      <Box display='flex' justifyContent='right'>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'right',
+        }}
+      >
         {deliverable.type === 'Questions' && (
           <Button
             disabled={!deliverable || questionsAreLoading}

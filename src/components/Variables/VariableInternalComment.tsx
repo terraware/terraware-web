@@ -54,11 +54,13 @@ function VariableInternalComment({ variable, update, editing, sx }: VariableInte
     (editing || internalComment || isDialogOpen) && (
       <Box sx={[...(Array.isArray(sx) ? sx : [sx])]}>
         <Box
-          display='flex'
-          alignItems='center'
-          border={`1px solid ${theme.palette.TwClrBaseGray100}`}
-          sx={{ borderRadius: '8px' }}
-          padding={2}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            border: `1px solid ${theme.palette.TwClrBaseGray100}`,
+            padding: 2,
+            borderRadius: '8px',
+          }}
         >
           <strong>{strings.INTERNAL_COMMENTS}</strong>
           <TextField
@@ -102,7 +104,14 @@ function VariableInternalComment({ variable, update, editing, sx }: VariableInte
             <Button id='updateInternalComment' label={strings.SAVE} onClick={handleUpdate} key='button-2' />,
           ]}
         >
-          <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+          <Grid
+            container
+            spacing={3}
+            sx={{
+              textAlign: 'left',
+              padding: 0,
+            }}
+          >
             <Grid size={12}>
               <TextField
                 label={''}

@@ -166,7 +166,11 @@ const DocumentOutlinePanel = ({ open, setOpen }: Props): JSX.Element => {
   }, [selectedSectionId, documentVariables]);
 
   return (
-    <Box width={open ? '200px' : '60px'}>
+    <Box
+      sx={{
+        width: open ? '200px' : '60px',
+      }}
+    >
       <Box ref={visibilityBoxRef} sx={{ height: '1px', marginBottom: '56px' }} />
 
       <Box

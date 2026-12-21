@@ -55,7 +55,14 @@ const DocumentDeliverableCard = (props: EditProps): JSX.Element => {
   return (
     <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
       <Metadata {...viewProps} />
-      <Typography marginBottom={theme.spacing(2)} fontSize='20px' lineHeight='28px' fontWeight={600}>
+      <Typography
+        sx={{
+          marginBottom: theme.spacing(2),
+          fontSize: '20px',
+          lineHeight: '28px',
+          fontWeight: 600,
+        }}
+      >
         {strings.DOCUMENTS}
       </Typography>
       {canCreateSubmission && (

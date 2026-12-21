@@ -60,7 +60,11 @@ const ModuleTimeline = ({ projectPhase, modules }: ModuleTimelineProps) => {
   };
 
   return (
-    <Box maxWidth={'206px'}>
+    <Box
+      sx={{
+        maxWidth: '206px',
+      }}
+    >
       <Box sx={{ marginBottom: '24px', paddingRight: '16px' }}>{projectPhase && <Badge label={projectPhase} />}</Box>
 
       <Box sx={{ width: 180 }}>

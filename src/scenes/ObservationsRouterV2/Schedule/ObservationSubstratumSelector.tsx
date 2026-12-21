@@ -30,10 +30,12 @@ const StatusPill = ({ id, label, value, wrap }: StatusPillProps) => {
 
   return (
     <Box
-      flexShrink={wrap ? 1 : 0}
-      maxWidth='100%'
-      whiteSpace={wrap ? 'normal' : 'nowrap'}
-      sx={{ '& .pill': { background: theme.palette.TwClrBgSecondary } }}
+      sx={{
+        flexShrink: wrap ? 1 : 0,
+        maxWidth: '100%',
+        whiteSpace: wrap ? 'normal' : 'nowrap',
+        '& .pill': { background: theme.palette.TwClrBgSecondary },
+      }}
     >
       <Pill id={id} label={label} value={value} />
     </Box>
@@ -221,25 +223,48 @@ const ObservationSubstratumSelector = ({
     plantingSite.strata?.length && (
       <Grid container spacing={3}>
         <Grid size={12}>
-          <Typography fontSize='14px'>{strings.SCHEDULE_OBSERVATION_MESSAGE}</Typography>
+          <Typography
+            sx={{
+              fontSize: '14px',
+            }}
+          >
+            {strings.SCHEDULE_OBSERVATION_MESSAGE}
+          </Typography>
           <Typography
             component='ul'
-            fontSize='14px'
             color={theme.palette.TwClrTxtSecondary}
-            sx={{ margin: 0, paddingLeft: theme.spacing(3) }}
+            sx={{
+              fontSize: '14px',
+              margin: 0,
+              paddingLeft: theme.spacing(3),
+            }}
           >
             <li>{strings.SCHEDULE_OBSERVATION_STRATUM_COUNTS_MESSAGE}</li>
             <li>{strings.SCHEDULE_OBSERVATION_SUBSTRATUM_COUNTS_MESSAGE}</li>
           </Typography>
           {errorText && (
-            <Typography fontSize='14px' color={theme.palette.TwClrBaseOrange700}>
+            <Typography
+              color={theme.palette.TwClrBaseOrange700}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {errorText}
             </Typography>
           )}
         </Grid>
         <Grid size={12}>
-          <Box display='flex' alignItems='center'>
-            <Box flex={1}>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <Box
+              sx={{
+                flex: 1,
+              }}
+            >
               <Checkbox
                 id='selectAll'
                 name='SelectAll'
@@ -249,21 +274,25 @@ const ObservationSubstratumSelector = ({
               />
             </Box>
             <Typography
-              fontSize='12px'
               color={theme.palette.TwClrTxtSecondary}
-              textAlign='right'
-              width={PLOT_COUNT_COLUMN_WIDTH}
-              flexShrink={0}
+              sx={{
+                fontSize: '12px',
+                textAlign: 'right',
+                width: PLOT_COUNT_COLUMN_WIDTH,
+                flexShrink: 0,
+              }}
             >
               {isBaseline ? strings.PLOTS : strings.PERMANENT_PLOTS}
             </Typography>
             {!isBaseline && (
               <Typography
-                fontSize='12px'
                 color={theme.palette.TwClrTxtSecondary}
-                textAlign='right'
-                width={PLOT_COUNT_COLUMN_WIDTH}
-                flexShrink={0}
+                sx={{
+                  fontSize: '12px',
+                  textAlign: 'right',
+                  width: PLOT_COUNT_COLUMN_WIDTH,
+                  flexShrink: 0,
+                }}
               >
                 {strings.TEMPORARY_PLOTS}
               </Typography>
@@ -275,8 +304,21 @@ const ObservationSubstratumSelector = ({
 
           return (
             <Grid key={index} size={12}>
-              <Box display='flex' alignItems='center'>
-                <Box flex={1} display='flex' alignItems='center' flexWrap='wrap' gap={1}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <Box
+                  sx={{
+                    flex: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 1,
+                  }}
+                >
                   <Checkbox
                     id={`observation-stratum-${stratum.id}`}
                     indeterminate={isStratumPartiallySelected(stratum)}
@@ -296,11 +338,25 @@ const ObservationSubstratumSelector = ({
                       <StatusPill id={stratum.id} value={strings.NO_OBSERVATIONS_HAVE_BEEN_SCHEDULED} wrap />
                     ))}
                 </Box>
-                <Typography textAlign='right' fontWeight={500} width={PLOT_COUNT_COLUMN_WIDTH} flexShrink={0}>
+                <Typography
+                  sx={{
+                    textAlign: 'right',
+                    fontWeight: 500,
+                    width: PLOT_COUNT_COLUMN_WIDTH,
+                    flexShrink: 0,
+                  }}
+                >
                   {isBaseline ? numPermanentPlots + numTemporaryPlots : numPermanentPlots}
                 </Typography>
                 {!isBaseline && (
-                  <Typography textAlign='right' fontWeight={500} width={PLOT_COUNT_COLUMN_WIDTH} flexShrink={0}>
+                  <Typography
+                    sx={{
+                      textAlign: 'right',
+                      fontWeight: 500,
+                      width: PLOT_COUNT_COLUMN_WIDTH,
+                      flexShrink: 0,
+                    }}
+                  >
                     {numTemporaryPlots}
                   </Typography>
                 )}
@@ -308,9 +364,21 @@ const ObservationSubstratumSelector = ({
               {!isBaseline &&
                 stratum.latestObservationCompletedTime &&
                 isAfter(stratum.boundaryModifiedTime, stratum.latestObservationCompletedTime) && (
-                  <Box display='flex' alignItems='center' marginTop={2} marginBottom={1}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      marginTop: 2,
+                      marginBottom: 1,
+                    }}
+                  >
                     <Icon name='warning' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                    <Typography color={theme.palette.TwClrTxtSecondary} paddingLeft={1}>
+                    <Typography
+                      color={theme.palette.TwClrTxtSecondary}
+                      sx={{
+                        paddingLeft: 1,
+                      }}
+                    >
                       {strings.formatString(
                         strings.STRATUM_GEOMETRY_CHANGED,
                         stratum.name,
@@ -332,8 +400,22 @@ const ObservationSubstratumSelector = ({
                   const estimate = substratumEstimates.get(substratum.id);
 
                   return (
-                    <Box display='flex' alignItems='center' key={_index}>
-                      <Box flex={1} display='flex' alignItems='center' flexWrap='wrap' gap={1}>
+                    <Box
+                      key={_index}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          flex: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 1,
+                        }}
+                      >
                         <Checkbox
                           id={`observation-substratum-${stratum.id}`}
                           label={substratum.name}
@@ -344,12 +426,14 @@ const ObservationSubstratumSelector = ({
                         {isBaseline && (
                           <Box
                             component='span'
-                            display='inline-flex'
-                            gap={1}
-                            flexWrap='wrap'
-                            alignItems='center'
-                            marginTop={1}
-                            sx={{ '& > span': { padding: theme.spacing(0, 0.5) } }}
+                            sx={{
+                              display: 'inline-flex',
+                              gap: 1,
+                              flexWrap: 'wrap',
+                              alignItems: 'center',
+                              marginTop: 1,
+                              '& > span': { padding: theme.spacing(0, 0.5) },
+                            }}
                           >
                             {substratum.latestBaselineSurveyDate && substratum.latestBaselineSurveyStatus && (
                               <Badge
@@ -398,13 +482,25 @@ const ObservationSubstratumSelector = ({
                           />
                         )}
                       </Box>
-                      <Typography textAlign='right' width={PLOT_COUNT_COLUMN_WIDTH} flexShrink={0}>
+                      <Typography
+                        sx={{
+                          textAlign: 'right',
+                          width: PLOT_COUNT_COLUMN_WIDTH,
+                          flexShrink: 0,
+                        }}
+                      >
                         {approximate(
                           (estimate?.numPermanentPlots ?? 0) + (isBaseline ? (estimate?.numTemporaryPlots ?? 0) : 0)
                         )}
                       </Typography>
                       {!isBaseline && (
-                        <Typography textAlign='right' width={PLOT_COUNT_COLUMN_WIDTH} flexShrink={0}>
+                        <Typography
+                          sx={{
+                            textAlign: 'right',
+                            width: PLOT_COUNT_COLUMN_WIDTH,
+                            flexShrink: 0,
+                          }}
+                        >
                           {approximate(estimate?.numTemporaryPlots ?? 0)}
                         </Typography>
                       )}
@@ -418,7 +514,11 @@ const ObservationSubstratumSelector = ({
         {selectedSubstrata.length > 0 && (
           <Grid size={12}>
             <Divider sx={{ marginBottom: theme.spacing(3) }} />
-            <Typography fontSize='14px'>
+            <Typography
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {strings.formatString(
                 isBaseline
                   ? strings.X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS

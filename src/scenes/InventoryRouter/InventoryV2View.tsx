@@ -273,7 +273,12 @@ export default function InventoryV2View(props: InventoryProps): JSX.Element {
       title={
         <Grid container>
           <Grid size={6}>
-            <Typography fontSize='24px' fontWeight={600}>
+            <Typography
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600,
+              }}
+            >
               {strings.INVENTORY}
             </Typography>
           </Grid>
@@ -291,18 +296,21 @@ export default function InventoryV2View(props: InventoryProps): JSX.Element {
     >
       <ImportInventoryModal open={importInventoryModalOpen} onClose={onCloseImportInventoryModal} />
       <Box
-        display='flex'
-        flexDirection='column'
-        flexGrow={1}
         sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+
           '& .MuiTabPanel-root[hidden]': {
             flexGrow: 0,
           },
+
           '& .MuiTabPanel-root': {
             display: 'flex',
             flexDirection: 'column',
             flexGrow: 1,
           },
+
           '& >.MuiBox-root': {
             display: 'flex',
             flexDirection: 'column',
@@ -314,7 +322,14 @@ export default function InventoryV2View(props: InventoryProps): JSX.Element {
           <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
         ) : (
           <Container maxWidth={false} sx={{ padding: '32px 0' }}>
-            {!isMobile && <Grid padding={theme.spacing(3)} size={12} />}
+            {!isMobile && (
+              <Grid
+                size={12}
+                sx={{
+                  padding: theme.spacing(3),
+                }}
+              />
+            )}
             {isAdmin(selectedOrganization) ? (
               <EmptyMessage title={strings.ONBOARDING_ADMIN_TITLE} rowItems={getEmptyState()} sx={messageStyles} />
             ) : (

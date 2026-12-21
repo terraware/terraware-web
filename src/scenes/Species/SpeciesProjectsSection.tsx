@@ -180,9 +180,11 @@ export default function SpeciesProjectsSection({
                     {projectRow.dataSourceDate && (
                       <Typography
                         component='span'
-                        fontSize='14px'
                         color={theme.palette.TwClrTxtSecondary}
-                        whiteSpace='nowrap'
+                        sx={{
+                          fontSize: '14px',
+                          whiteSpace: 'nowrap',
+                        }}
                       >
                         {strings.formatString(strings.SPECIES_PROJECT_DATA_SOURCE_SYNC, projectRow.dataSourceDate)}
                       </Typography>
@@ -294,14 +296,21 @@ export default function SpeciesProjectsSection({
 
       {editMode ? (
         <Box
-          alignItems='center'
-          display='flex'
-          flexDirection='row'
-          justifyContent='space-between'
-          marginBottom={theme.spacing(2)}
-          width='100%'
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            marginBottom: theme.spacing(2),
+            width: '100%',
+          }}
         >
-          <Typography fontSize='20px' fontWeight={600}>
+          <Typography
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+            }}
+          >
             {strings.PROJECT_NATIVE_STATUS}
           </Typography>
           <TooltipButton
@@ -316,7 +325,13 @@ export default function SpeciesProjectsSection({
           />
         </Box>
       ) : (
-        <Typography fontSize='20px' fontWeight={600} marginBottom={theme.spacing(2)}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            marginBottom: theme.spacing(2),
+          }}
+        >
           {strings.PROJECT_NATIVE_STATUS}
         </Typography>
       )}

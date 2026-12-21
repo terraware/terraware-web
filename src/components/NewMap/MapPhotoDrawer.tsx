@@ -14,7 +14,14 @@ type MapPhotoDrawerProps = {
 
 const MapPhotoDrawer = ({ children, imageUrl, rows, tableHeader }: MapPhotoDrawerProps): JSX.Element => {
   return (
-    <Box display={'flex'} flexDirection={'column'} width={'100%'} gap={children ? 2 : 0}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        gap: children ? 2 : 0,
+      }}
+    >
       {imageUrl && <ThumbnailImage src={`${imageUrl}?maxWidth=377`} />}
       <MapDrawerTable header={tableHeader} rows={rows} />
       {children}

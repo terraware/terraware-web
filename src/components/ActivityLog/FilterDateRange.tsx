@@ -77,8 +77,22 @@ export default function DateRange({
   );
 
   return (
-    <Box alignItems='center' display='flex' flexDirection='row' flexWrap='wrap'>
-      <Box display='flex' flexDirection='row' justifyContent='center' marginBottom={theme.spacing(2)}>
+    <Box
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'center',
+          marginBottom: theme.spacing(2),
+        }}
+      >
         <DatePicker
           aria-label={strings.START_DATE}
           defaultTimeZone={userTimeZone?.id}
@@ -88,12 +102,24 @@ export default function DateRange({
           sx={datePickerStyles}
           value={startDate}
         />
-        <Typography lineHeight='40px' paddingX='14px'>
+        <Typography
+          sx={{
+            lineHeight: '40px',
+            paddingX: '14px',
+          }}
+        >
           {strings.TO.toLowerCase()}
         </Typography>
       </Box>
 
-      <Box display='flex' flexDirection='row' justifyContent='center' marginBottom={theme.spacing(2)}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'center',
+          marginBottom: theme.spacing(2),
+        }}
+      >
         <DatePicker
           aria-label={strings.END_DATE}
           defaultTimeZone={userTimeZone?.id}
@@ -108,7 +134,14 @@ export default function DateRange({
       </Box>
 
       {rightComponent && (
-        <Box display='flex' flexDirection='row' justifyContent='center' marginBottom={theme.spacing(2)}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'center',
+            marginBottom: theme.spacing(2),
+          }}
+        >
           {rightComponent}
         </Box>
       )}

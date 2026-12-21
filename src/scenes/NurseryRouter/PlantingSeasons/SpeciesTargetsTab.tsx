@@ -83,13 +83,18 @@ const SpeciesTargetsTab = ({ plantingSeason, plantingSite }: SpeciesTargetsTabPr
       {!readOnly && (
         <Box
           sx={{
+            padding: theme.spacing(3, 3, 0, 3),
             backgroundColor: theme.palette.TwClrBaseWhite,
             borderTopLeftRadius: '8px',
             borderTopRightRadius: '8px',
           }}
-          padding={theme.spacing(3, 3, 0, 3)}
         >
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.SET_SPECIES_TARGETS_DESCRIPTION}
           </Typography>
         </Box>
@@ -185,16 +190,34 @@ const StratumSection = ({
           gap: theme.spacing(1),
         }}
       >
-        <Typography fontSize='16px' fontWeight={600} color={theme.palette.TwClrBaseBlack}>
+        <Typography
+          color={theme.palette.TwClrBaseBlack}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600,
+          }}
+        >
           {stratum.name}
         </Typography>
         {(stratumTotal || 0) > 0 && (
-          <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrBaseBlack}>
+          <Typography
+            color={theme.palette.TwClrBaseBlack}
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400,
+            }}
+          >
             {`${stratumTotal.toLocaleString()} ${strings.TARGET_PLANTS}`}
           </Typography>
         )}
         {saveStatusText && (
-          <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrBaseBlack}>
+          <Typography
+            color={theme.palette.TwClrBaseBlack}
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400,
+            }}
+          >
             {saveStatusText}
           </Typography>
         )}
@@ -262,7 +285,11 @@ const SubstratumSection = ({
   const mobileSpeciesTargetColumnGap = isMobile ? theme.spacing(3) : undefined;
 
   return (
-    <Box marginBottom={theme.spacing(3)}>
+    <Box
+      sx={{
+        marginBottom: theme.spacing(3),
+      }}
+    >
       <Box
         sx={{
           backgroundColor: theme.palette.TwClrBaseGray025,
@@ -272,34 +299,69 @@ const SubstratumSection = ({
           gap: theme.spacing(1),
         }}
       >
-        <Typography fontSize='16px' fontWeight={500} color={theme.palette.TwClrTxtSecondary}>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 500,
+          }}
+        >
           {substratum.name}
         </Typography>
         {substratumTotal > 0 && (
-          <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400,
+            }}
+          >
             {`${substratumTotal.toLocaleString()} ${strings.TARGET_PLANTS}`}
           </Typography>
         )}
       </Box>
       {!hasSpeciesTargetRows ? (
-        <Box padding={theme.spacing(2)} textAlign='center'>
-          <Typography fontSize='14px'>{strings.NO_SPECIES_TARGETS_FOR_SUBSTRATUM}</Typography>
+        <Box
+          sx={{
+            padding: theme.spacing(2),
+            textAlign: 'center',
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: '14px',
+            }}
+          >
+            {strings.NO_SPECIES_TARGETS_FOR_SUBSTRATUM}
+          </Typography>
         </Box>
       ) : (
         <Box>
           <Box
-            display='grid'
-            gridTemplateColumns={speciesTargetGridColumns}
             sx={{
+              display: 'grid',
+              gridTemplateColumns: speciesTargetGridColumns,
               columnGap: mobileSpeciesTargetColumnGap,
               padding: theme.spacing(2, 2),
               borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`,
             }}
           >
-            <Typography fontSize='14px' fontWeight={600} color={theme.palette.TwClrTxt}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
               {strings.SPECIES}
             </Typography>
-            <Typography fontSize='14px' fontWeight={600} color={theme.palette.TwClrTxt}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
               {strings.TARGET_QUANTITY}
             </Typography>
             {!readOnly && <Box />}
@@ -435,28 +497,55 @@ const SpeciesTargetRow = ({
 
   return (
     <Box
-      display='grid'
-      gridTemplateColumns={getSpeciesTargetGridColumns(readOnly, isMobile)}
-      alignItems='center'
       sx={{
+        display: 'grid',
+        gridTemplateColumns: getSpeciesTargetGridColumns(readOnly, isMobile),
+        alignItems: 'center',
         columnGap: isMobile ? theme.spacing(3) : undefined,
         padding: theme.spacing(1, 2),
         backgroundColor: index % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
       }}
     >
-      <Box minWidth={0}>
-        <Typography fontSize='16px' fontWeight={400} color={theme.palette.TwClrBaseBlack}>
+      <Box
+        sx={{
+          minWidth: 0,
+        }}
+      >
+        <Typography
+          color={theme.palette.TwClrBaseBlack}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+          }}
+        >
           {speciesInfo?.scientificName ?? `#${target.speciesId}`}
         </Typography>
         {speciesInfo?.commonName && (
-          <Typography fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+              fontWeight: 400,
+            }}
+          >
             {speciesInfo.commonName}
           </Typography>
         )}
       </Box>
-      <Box display='flex' alignItems='center' gap={theme.spacing(0.5)}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: theme.spacing(0.5),
+        }}
+      >
         {readOnly ? (
-          <Typography fontSize='16px' fontWeight={400}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 400,
+            }}
+          >
             {target.quantity.toLocaleString()}
           </Typography>
         ) : editing ? (
@@ -474,7 +563,12 @@ const SpeciesTargetRow = ({
           />
         ) : (
           <>
-            <Typography fontSize='16px' fontWeight={400}>
+            <Typography
+              sx={{
+                fontSize: '16px',
+                fontWeight: 400,
+              }}
+            >
               {target.quantity.toLocaleString()}
             </Typography>
             <Button
@@ -612,24 +706,26 @@ const AddSpeciesRow = ({
   return (
     <Box
       ref={rowRef}
-      display={isMobile ? 'flex' : 'grid'}
-      gridTemplateColumns={isMobile ? undefined : '1fr 1fr 40px'}
-      alignItems='center'
-      flexWrap={isMobile ? 'wrap' : undefined}
-      gap={isMobile ? theme.spacing(1) : undefined}
       onFocusCapture={scrollRowIntoView}
       onMouseDownCapture={scrollRowIntoView}
       onTouchStartCapture={scrollRowIntoView}
       sx={{
+        display: isMobile ? 'flex' : 'grid',
+        gridTemplateColumns: isMobile ? undefined : '1fr 1fr 40px',
+        alignItems: 'center',
+        flexWrap: isMobile ? 'wrap' : undefined,
+        gap: isMobile ? theme.spacing(1) : undefined,
         padding: theme.spacing(1, 2),
         backgroundColor: index % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
       }}
     >
       <Box
-        maxWidth='100%'
-        width={isMobile ? (showQuantityInput ? '100%' : undefined) : '300px'}
-        flex={isMobile && !showQuantityInput ? '1 1 0' : undefined}
-        flexBasis={isMobile && showQuantityInput ? '100%' : undefined}
+        sx={{
+          maxWidth: '100%',
+          width: isMobile ? (showQuantityInput ? '100%' : undefined) : '300px',
+          flex: isMobile && !showQuantityInput ? '1 1 0' : undefined,
+          flexBasis: isMobile && showQuantityInput ? '100%' : undefined,
+        }}
       >
         <Dropdown
           id={`add-species-${substratumId}`}
@@ -648,7 +744,12 @@ const AddSpeciesRow = ({
         />
       </Box>
       {showQuantitySlot && (
-        <Box width='100px' flexShrink={0}>
+        <Box
+          sx={{
+            width: '100px',
+            flexShrink: 0,
+          }}
+        >
           {showQuantityInput && (
             <TextField
               id={`add-quantity-${substratumId}`}
@@ -667,7 +768,6 @@ const AddSpeciesRow = ({
         </Box>
       )}
       <Box
-        display={isMobile ? 'flex' : 'contents'}
         onMouseDown={(event) => {
           event.preventDefault();
           skipQuantityBlurSaveRef.current = true;
@@ -676,6 +776,9 @@ const AddSpeciesRow = ({
           if (event.key === 'Enter' || event.key === ' ') {
             skipQuantityBlurSaveRef.current = true;
           }
+        }}
+        sx={{
+          display: isMobile ? 'flex' : 'contents',
         }}
       >
         <Button

@@ -81,9 +81,19 @@ const MultiProjectsEdit = (props: ProjectsEditProps): JSX.Element => {
               autoComplete
             />
           </Grid>
-          <Grid display={'flex'} flexDirection={'column-reverse'} size={1}>
+          <Grid
+            size={1}
+            sx={{
+              display: 'flex',
+              flexDirection: 'column-reverse',
+            }}
+          >
             <Link onClick={() => onDeleteProject(index)}>
-              <Box paddingTop='8px'>
+              <Box
+                sx={{
+                  paddingTop: '8px',
+                }}
+              >
                 <Icon name='iconSubtract' size='medium' />
               </Box>
             </Link>

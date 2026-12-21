@@ -56,20 +56,37 @@ const BiomassEditConfirmationModal = ({
       ]}
       skrim={true}
     >
-      <Typography fontSize='16px' textAlign='left'>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          textAlign: 'left',
+        }}
+      >
         {message}
       </Typography>
       <Box
-        borderRadius={theme.spacing(1)}
-        marginTop={2}
-        padding={2}
-        sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}
-        textAlign='left'
+        sx={{
+          borderRadius: theme.spacing(1),
+          marginTop: 2,
+          padding: 2,
+          textAlign: 'left',
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
       >
-        <Typography fontSize='16px' fontWeight={600}>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600,
+          }}
+        >
           {detailsHeading}
         </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {details}
         </Typography>
       </Box>

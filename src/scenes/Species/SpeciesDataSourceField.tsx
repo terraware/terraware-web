@@ -41,7 +41,12 @@ const SpeciesDataSourceField = ({
         <p id={id} className='textfield-value--display' style={{ margin: 0 }}>
           {value}
         </p>
-        <Box flexShrink={0} paddingBottom={theme.spacing(0.5)}>
+        <Box
+          sx={{
+            flexShrink: 0,
+            paddingBottom: theme.spacing(0.5),
+          }}
+        >
           <SpeciesDataSourceBadge source={source} speciesId={speciesId} fieldName={id} />
         </Box>
       </Box>

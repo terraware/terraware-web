@@ -193,12 +193,29 @@ const PlantingDateRequestsTabContent = (): JSX.Element => {
 
   return (
     <Card flushMobile radius='8px'>
-      <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary} marginBottom={theme.spacing(2)}>
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '14px',
+          marginBottom: theme.spacing(2),
+        }}
+      >
         {strings.REVIEW_PENDING_REQUESTS_DESCRIPTION}
       </Typography>
 
-      <Box display='flex' gap={theme.spacing(2)} flexWrap='wrap' marginBottom={theme.spacing(2)}>
-        <Box minWidth='220px'>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: theme.spacing(2),
+          flexWrap: 'wrap',
+          marginBottom: theme.spacing(2),
+        }}
+      >
+        <Box
+          sx={{
+            minWidth: '220px',
+          }}
+        >
           <Dropdown
             id='filter-status'
             label=''
@@ -208,7 +225,11 @@ const PlantingDateRequestsTabContent = (): JSX.Element => {
             fullWidth
           />
         </Box>
-        <Box minWidth='220px'>
+        <Box
+          sx={{
+            minWidth: '220px',
+          }}
+        >
           <Dropdown
             id='filter-planting-site'
             label=''
@@ -222,7 +243,11 @@ const PlantingDateRequestsTabContent = (): JSX.Element => {
             fullWidth
           />
         </Box>
-        <Box minWidth='220px'>
+        <Box
+          sx={{
+            minWidth: '220px',
+          }}
+        >
           <Dropdown
             id='filter-planting-season'
             label=''
@@ -232,7 +257,11 @@ const PlantingDateRequestsTabContent = (): JSX.Element => {
             fullWidth
           />
         </Box>
-        <Box minWidth='220px'>
+        <Box
+          sx={{
+            minWidth: '220px',
+          }}
+        >
           <Dropdown
             id='filter-species'
             label=''
@@ -246,8 +275,18 @@ const PlantingDateRequestsTabContent = (): JSX.Element => {
 
       <Divider />
       {emptyStateMessage ? (
-        <Box padding={theme.spacing(4, 2)} textAlign='center'>
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+        <Box
+          sx={{
+            padding: theme.spacing(4, 2),
+            textAlign: 'center',
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {emptyStateMessage}
           </Typography>
         </Box>
@@ -321,7 +360,13 @@ const PlantingDateRequestListItem = ({
 
   const dateAndSeason = (
     <>
-      <Typography fontSize='16px' fontWeight={600} color={theme.palette.TwClrTxt}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '16px',
+          fontWeight: 600,
+        }}
+      >
         {getMediumDate(row.date, activeLocale)}
       </Typography>
       <Link
@@ -334,7 +379,12 @@ const PlantingDateRequestListItem = ({
   );
 
   const siteName = (
-    <Typography fontSize='16px' color={theme.palette.TwClrTxtSecondary}>
+    <Typography
+      color={theme.palette.TwClrTxtSecondary}
+      sx={{
+        fontSize: '16px',
+      }}
+    >
       {row.plantingSiteName}
     </Typography>
   );
@@ -343,11 +393,13 @@ const PlantingDateRequestListItem = ({
 
   const statsRow = (
     <Box
-      display='flex'
-      gap={theme.spacing(isMobile ? 1 : 3)}
-      alignItems='stretch'
-      width={isMobile ? '100%' : undefined}
-      justifyContent={isMobile ? 'space-between' : undefined}
+      sx={{
+        display: 'flex',
+        gap: theme.spacing(isMobile ? 1 : 3),
+        alignItems: 'stretch',
+        width: isMobile ? '100%' : undefined,
+        justifyContent: isMobile ? 'space-between' : undefined,
+      }}
     >
       <NumberColumn label={strings.SPECIES} value={row.speciesCount} activeLocale={activeLocale} />
       <NumberColumn label={strings.REQUESTED_PLANTS} value={row.requestedPlants} activeLocale={activeLocale} />
@@ -366,47 +418,108 @@ const PlantingDateRequestListItem = ({
 
   return (
     <Box
-      display='flex'
-      flexDirection={isMobile ? 'column' : 'row'}
-      gap={theme.spacing(3)}
-      padding={theme.spacing(2)}
-      sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
+      sx={{
+        display: 'flex',
+        flexDirection: isMobile ? 'column' : 'row',
+        gap: theme.spacing(3),
+        padding: theme.spacing(2),
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
     >
-      <Box flex={1}>
+      <Box
+        sx={{
+          flex: 1,
+        }}
+      >
         {isMobile ? (
           // The narrow layout breaks the heading up, with the status between the season and the site.
           <>
-            <Box display='flex' alignItems='center' gap={theme.spacing(1)} flexWrap='wrap'>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: theme.spacing(1),
+                flexWrap: 'wrap',
+              }}
+            >
               {dateAndSeason}
             </Box>
-            <Box marginTop={theme.spacing(1)}>{statusBadge}</Box>
-            <Box marginTop={theme.spacing(1)}>{siteName}</Box>
+            <Box
+              sx={{
+                marginTop: theme.spacing(1),
+              }}
+            >
+              {statusBadge}
+            </Box>
+            <Box
+              sx={{
+                marginTop: theme.spacing(1),
+              }}
+            >
+              {siteName}
+            </Box>
           </>
         ) : (
-          <Box display='flex' alignItems='center' gap={theme.spacing(1)} flexWrap='wrap'>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: theme.spacing(1),
+              flexWrap: 'wrap',
+            }}
+          >
             {dateAndSeason}
             {siteName}
             {statusBadge}
           </Box>
         )}
         {row.notes && (
-          <Box marginTop={theme.spacing(1)} display='flex' gap={theme.spacing(1)}>
-            <Typography fontSize='14px' fontWeight={600}>
+          <Box
+            sx={{
+              marginTop: theme.spacing(1),
+              display: 'flex',
+              gap: theme.spacing(1),
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
               {strings.NOTE_COLON}
             </Typography>
-            <Typography fontSize='14px' fontWeight={400}>
+            <Typography
+              sx={{
+                fontSize: '14px',
+                fontWeight: 400,
+              }}
+            >
               {row.notes}
             </Typography>
           </Box>
         )}
-        <Box marginTop={theme.spacing(1)}>
-          <Typography fontSize='16px' fontStyle='italic' color={theme.palette.TwClrTxtSecondary} component='span'>
+        <Box
+          sx={{
+            marginTop: theme.spacing(1),
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            component='span'
+            sx={{
+              fontSize: '16px',
+              fontStyle: 'italic',
+            }}
+          >
             {speciesText}
           </Typography>
           <Box
             component={isMobile ? 'div' : 'span'}
-            marginLeft={isMobile ? 0 : theme.spacing(1)}
-            display={isMobile ? 'flex' : 'inline'}
+            sx={{
+              marginLeft: isMobile ? 0 : theme.spacing(1),
+              display: isMobile ? 'flex' : 'inline',
+            }}
           >
             <Link
               fontSize='14px'
@@ -421,17 +534,34 @@ const PlantingDateRequestListItem = ({
             </Link>
           </Box>
         </Box>
-        {isTablet && <Box marginTop={theme.spacing(2)}>{statsRow}</Box>}
+        {isTablet && (
+          <Box
+            sx={{
+              marginTop: theme.spacing(2),
+            }}
+          >
+            {statsRow}
+          </Box>
+        )}
       </Box>
 
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column-reverse' : 'column'}
-        alignItems={isMobile ? 'flex-start' : 'flex-end'}
-        gap={theme.spacing(2)}
-        width={isMobile ? '100%' : undefined}
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column-reverse' : 'column',
+          alignItems: isMobile ? 'flex-start' : 'flex-end',
+          gap: theme.spacing(2),
+          width: isMobile ? '100%' : undefined,
+        }}
       >
-        <Box display='flex' alignItems='center' gap={theme.spacing(1)} width={isMobile ? '100%' : undefined}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: theme.spacing(1),
+            width: isMobile ? '100%' : undefined,
+          }}
+        >
           <Button
             label={strings.WITHDRAW}
             onClick={onWithdrawClick}
@@ -464,14 +594,21 @@ const NumberColumn = ({
   const formattedValue = value.toLocaleString(activeLocale || undefined);
   return (
     <Box
-      textAlign='right'
-      width={isMobile ? 'min-content' : undefined}
-      minWidth={isMobile ? undefined : '110px'}
-      display='flex'
-      flexDirection='column'
-      justifyContent='space-between'
+      sx={{
+        textAlign: 'right',
+        width: isMobile ? 'min-content' : undefined,
+        minWidth: isMobile ? undefined : '110px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+      }}
     >
-      <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '14px',
+        }}
+      >
         {label}
       </Typography>
       {to ? (
@@ -485,7 +622,13 @@ const NumberColumn = ({
           {formattedValue}
         </Link>
       ) : (
-        <Typography fontSize='20px' fontWeight={600} lineHeight={VALUE_LINE_HEIGHT}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            lineHeight: VALUE_LINE_HEIGHT,
+          }}
+        >
           {formattedValue}
         </Typography>
       )}

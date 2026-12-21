@@ -114,11 +114,23 @@ const ModuleContentView = ({ contentType }: ModuleContentViewProps) => {
           <Grid container spacing={theme.spacing(1)}>
             <Grid style={{ flexGrow: 1, padding: `${theme.spacing(1)} ${theme.spacing(3)}` }} size='grow'>
               <ModuleContentSection>
-                <Typography fontSize={'16px'} lineHeight={'24px'} fontWeight={500}>
+                <Typography
+                  sx={{
+                    fontSize: '16px',
+                    lineHeight: '24px',
+                    fontWeight: 500,
+                  }}
+                >
                   {projectModule.title}
                 </Typography>
 
-                <Typography fontSize={'24px'} lineHeight={'32px'} fontWeight={600}>
+                <Typography
+                  sx={{
+                    fontSize: '24px',
+                    lineHeight: '32px',
+                    fontWeight: 600,
+                  }}
+                >
                   {projectModule.name}
                 </Typography>
               </ModuleContentSection>

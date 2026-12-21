@@ -277,17 +277,38 @@ const ChartData = ({
 
   return newVersion ? (
     <Box>
-      <Box display={'flex'} alignItems={'center'}>
-        <Typography fontSize={'20px'} fontWeight={600} marginRight={1}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            marginRight: 1,
+          }}
+        >
           {strings.PLANTED_SPECIES}
         </Typography>
         <Tooltip title={strings.PLANTED_SPECIES_TOOLTIP}>
-          <Box display='flex'>
+          <Box
+            sx={{
+              display: 'flex',
+            }}
+          >
             <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
           </Box>
         </Tooltip>
       </Box>
-      <Box height={'250px'} marginTop={3} marginBottom={6}>
+      <Box
+        sx={{
+          height: '250px',
+          marginTop: 3,
+          marginBottom: 6,
+        }}
+      >
         <PieChart
           key={`${plantingSiteId ?? 'project'}_${values?.length}`}
           chartId='plantsBySpecies'
@@ -308,8 +329,19 @@ const ChartData = ({
     <OverviewItemCard
       isEditable={false}
       contents={
-        <Box display='flex' flexDirection='column'>
-          <Typography fontSize='16px' fontWeight={600} marginBottom={theme.spacing(5)}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+              marginBottom: theme.spacing(5),
+            }}
+          >
             {strings.REPORTED_PLANTS_PER_SPECIES_CARD_TITLE}
           </Typography>
           <Box>

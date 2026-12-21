@@ -6,7 +6,14 @@ type ExtraDataProps = {
 };
 const ExtraData = ({ items }: ExtraDataProps) => {
   return (
-    <Box display='grid' gap={2} gridTemplateColumns='repeat(3, 1fr)' justifyItems='start'>
+    <Box
+      sx={{
+        display: 'grid',
+        gap: 2,
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        justifyItems: 'start',
+      }}
+    >
       {items.map((item, index) => (
         <Box key={index}>
           <Textfield

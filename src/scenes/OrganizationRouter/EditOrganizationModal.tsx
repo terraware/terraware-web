@@ -189,7 +189,14 @@ export default function EditOrganizationModal({
           <Button id='saveEditOrg' label={strings.SAVE} onClick={() => void saveOrganization()} key='button-2' />,
         ]}
       >
-        <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+        <Grid
+          container
+          spacing={3}
+          sx={{
+            textAlign: 'left',
+            padding: 0,
+          }}
+        >
           <Grid size={12}>
             <TextField
               id='name'
@@ -249,7 +256,12 @@ export default function EditOrganizationModal({
               />
             </Grid>
           )}
-          <Grid marginTop={theme.spacing(-3)} size={12}>
+          <Grid
+            size={12}
+            sx={{
+              marginTop: theme.spacing(-3),
+            }}
+          >
             <TimeZoneSelector
               selectedTimeZone={organizationRecord.timeZone || defaultTimeZone}
               countryCode={organizationRecord.countryCode}

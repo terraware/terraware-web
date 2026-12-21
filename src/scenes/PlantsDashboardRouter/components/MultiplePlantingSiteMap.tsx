@@ -32,7 +32,12 @@ export default function MultiplePlantingSiteMap({ projectId }: MultiplePlantingS
           gap: theme.spacing(3),
         }}
       >
-        <Typography fontSize='20px' fontWeight={600}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+          }}
+        >
           {strings.formatString(
             strings.X_HA_IN_TOTAL_PLANTING_AREA,
             <FormattedNumber decimals={1} value={totalArea} />

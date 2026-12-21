@@ -44,7 +44,14 @@ const NameCheckStep = ({
   };
 
   return (
-    <Box display='flex' flexDirection='column' gap={theme.spacing(2)} textAlign='left'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(2),
+        textAlign: 'left',
+      }}
+    >
       <Box
         sx={{
           backgroundColor: theme.palette.TwClrBgSecondary,
@@ -69,22 +76,39 @@ const NameCheckStep = ({
       </Box>
 
       {speciesWithProblems.length === 0 ? (
-        <Box padding={theme.spacing(4)} textAlign='center'>
-          <Typography fontSize='16px' color={theme.palette.TwClrTxt}>
+        <Box
+          sx={{
+            padding: theme.spacing(4),
+            textAlign: 'center',
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {strings.NAME_CHECK_NO_SUGGESTIONS}
           </Typography>
-          <Typography fontSize='16px' color={theme.palette.TwClrTxt}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {strings.NAME_CHECK_NO_SUGGESTIONS_HINT}
           </Typography>
         </Box>
       ) : (
         <Box sx={{ border: `1px solid ${theme.palette.TwClrBrdrTertiary}`, overflow: 'hidden' }}>
           <Box
-            display='grid'
-            gridTemplateColumns='48px 1.5fr 1.5fr 2fr'
-            alignItems='center'
-            padding={theme.spacing(1.5, 2)}
-            sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: '48px 1.5fr 1.5fr 2fr',
+              alignItems: 'center',
+              padding: theme.spacing(1.5, 2),
+              backgroundColor: theme.palette.TwClrBgSecondary,
+            }}
           >
             <span />
             <Typography sx={headerCell}>{strings.SPECIES}</Typography>
@@ -114,10 +138,12 @@ const NameCheckStep = ({
             return (
               <Box
                 key={species.id}
-                display='grid'
-                gridTemplateColumns='48px 1.5fr 1.5fr 2fr'
-                alignItems='center'
-                padding={theme.spacing(1, 2, 1, 0)}
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '48px 1.5fr 1.5fr 2fr',
+                  alignItems: 'center',
+                  padding: theme.spacing(1, 2, 1, 0),
+                }}
               >
                 <Checkbox
                   checked={isChecked}

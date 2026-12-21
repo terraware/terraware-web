@@ -66,7 +66,13 @@ export default function SpeciesSearchSelect({
             {option.scientificName}
           </Typography>
           {caption && (
-            <Typography component='p' fontSize='14px' sx={{ color: 'TwClrTxtSecondary' }}>
+            <Typography
+              component='p'
+              sx={{
+                fontSize: '14px',
+                color: 'TwClrTxtSecondary',
+              }}
+            >
               {caption}
             </Typography>
           )}
@@ -90,7 +96,11 @@ export default function SpeciesSearchSelect({
       renderOption={renderOption}
       selectedValue={selectedValue}
       selectStyles={{ optionsContainer: { minWidth: '300px' } }}
-      toT={(input: string) => ({ scientificName: input }) as Species}
+      toT={(input: string) =>
+        ({
+          scientificName: input,
+        }) as Species
+      }
     />
   );
 }

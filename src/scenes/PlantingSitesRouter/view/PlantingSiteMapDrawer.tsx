@@ -87,7 +87,13 @@ const PlantingSiteMapDrawer = ({ plantingSiteId, layerFeatureId }: PlantingSiteM
   }
 
   return (
-    <Box display={'flex'} flexDirection={'column'} width={'100%'}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+      }}
+    >
       <MapDrawerTable
         header={data.name}
         overline={data.type === 'substratum' ? data.stratumName : undefined}
@@ -111,21 +117,42 @@ const SpeciesToPlant = ({ names, showEmptyState }: SpeciesToPlantProps): JSX.Ele
   return (
     <Box>
       <Box sx={{ backgroundColor: theme.palette.TwClrBaseGray050, padding: '4px' }}>
-        <Typography fontSize={'16px'} fontWeight={600} lineHeight={'24px'} color={theme.palette.TwClrTxt}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600,
+            lineHeight: '24px',
+          }}
+        >
           {strings.SPECIES_TO_PLANT}
         </Typography>
       </Box>
       {names.length > 0
         ? names.map((name) => (
             <Box key={name} sx={{ padding: '4px' }}>
-              <Typography fontSize={'16px'} fontWeight={400} lineHeight={'24px'} color={theme.palette.TwClrTxt}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400,
+                  lineHeight: '24px',
+                }}
+              >
                 {name}
               </Typography>
             </Box>
           ))
         : showEmptyState && (
             <Box sx={{ padding: '4px' }}>
-              <Typography fontSize={'16px'} fontWeight={400} lineHeight={'24px'} color={theme.palette.TwClrTxt}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400,
+                  lineHeight: '24px',
+                }}
+              >
                 {strings.NO_SPECIES_ASSIGNED_TO_STRATUM}
               </Typography>
             </Box>

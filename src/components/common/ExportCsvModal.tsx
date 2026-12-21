@@ -52,8 +52,19 @@ export default function ExportCsvModal(props: ExportCsvModalProps): JSX.Element 
       ]}
       message={strings.DOWNLOAD_REPORT_DESCRIPTION}
     >
-      <Grid container spacing={4} paddingTop='20px'>
-        <Grid textAlign='left' size={12}>
+      <Grid
+        container
+        spacing={4}
+        sx={{
+          paddingTop: '20px',
+        }}
+      >
+        <Grid
+          size={12}
+          sx={{
+            textAlign: 'left',
+          }}
+        >
           <TextField
             type='text'
             id='reportName'

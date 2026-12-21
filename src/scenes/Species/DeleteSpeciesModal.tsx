@@ -73,7 +73,15 @@ export default function DeleteSpeciesDialog(props: DeleteSpeciesDialogProps): JS
     >
       <>
         {getMessage()}
-        {!cannotDelete && <Typography marginTop={2}>{strings.DELETE_CONFIRMATION_MODAL_MAIN_TEXT}</Typography>}
+        {!cannotDelete && (
+          <Typography
+            sx={{
+              marginTop: 2,
+            }}
+          >
+            {strings.DELETE_CONFIRMATION_MODAL_MAIN_TEXT}
+          </Typography>
+        )}
       </>
     </DialogBox>
   );

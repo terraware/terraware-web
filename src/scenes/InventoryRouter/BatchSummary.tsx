@@ -32,17 +32,34 @@ export default function BatchSummary(props: BatchSummaryProps): JSX.Element {
   const accessionLinkContents = useMemo(
     () =>
       accessionLinks.length ? (
-        <Box component='span' display='flex' flexWrap='wrap'>
+        <Box
+          component='span'
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+          }}
+        >
           {accessionLinks.map(({ accessionId, accessionNumber }, index) => {
             const hasFollowingAccession = index < accessionLinks.length - 1;
 
             return (
-              <Box key={accessionId} component='span' display='inline-flex'>
+              <Box
+                key={accessionId}
+                component='span'
+                sx={{
+                  display: 'inline-flex',
+                }}
+              >
                 <Link to={APP_PATHS.ACCESSIONS2_ITEM.replace(':accessionId', `${accessionId}`)}>
                   {accessionNumber || accessionId}
                 </Link>
                 {hasFollowingAccession ? (
-                  <Box component='span' whiteSpace='pre'>
+                  <Box
+                    component='span'
+                    sx={{
+                      whiteSpace: 'pre',
+                    }}
+                  >
                     {strings.LIST_SEPARATOR}
                   </Box>
                 ) : null}
@@ -73,41 +90,82 @@ export default function BatchSummary(props: BatchSummaryProps): JSX.Element {
 
   return (
     <>
-      <Grid container spacing={3} marginBottom={theme.spacing(4)}>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          marginBottom: theme.spacing(4),
+        }}
+      >
         <BatchTimeInStage batch={batch} />
-        <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
+        <Grid
+          sx={{
+            flexBasis: overviewGridFlexBasis,
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCardSubLocations batch={batch} />
         </Grid>
-        <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
+        <Grid
+          sx={{
+            flexBasis: overviewGridFlexBasis,
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.GERMINATION_ESTABLISHMENT_RATE}
             contents={batch.germinationRate ? numberFormatter.format(batch.germinationRate) : '%'}
           />
         </Grid>
-        <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
+        <Grid
+          sx={{
+            flexBasis: overviewGridFlexBasis,
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.LOSS_RATE}
             contents={batch.lossRate ? numberFormatter.format(batch.lossRate) : '%'}
           />
         </Grid>
-        <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
+        <Grid
+          sx={{
+            flexBasis: overviewGridFlexBasis,
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.TOTAL_WITHDRAWN}
             contents={numberFormatter.format(batch.totalWithdrawn)}
           />
         </Grid>
-        <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
+        <Grid
+          sx={{
+            flexBasis: overviewGridFlexBasis,
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCard isEditable={false} title={strings.ACCESSION_ID} contents={accessionLinkContents} />
         </Grid>
-        <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
+        <Grid
+          sx={{
+            flexBasis: overviewGridFlexBasis,
+            flexGrow: 1,
+          }}
+        >
           <OverviewItemCard isEditable={false} title={strings.BATCH_CREATED} contents={batch.addedDate} />
         </Grid>
 
         {batch && (
-          <Grid flexBasis={overviewGridFlexBasis} flexGrow={1}>
+          <Grid
+            sx={{
+              flexBasis: overviewGridFlexBasis,
+              flexGrow: 1,
+            }}
+          >
             <ProjectOverviewItemCard<Batch>
               entity={batch}
               projectAssignPayloadCreator={() => ({ batchIds: [batch.id] })}

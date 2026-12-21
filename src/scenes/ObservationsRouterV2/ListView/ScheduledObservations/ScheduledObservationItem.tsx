@@ -104,7 +104,13 @@ const ScheduledObservationItem = ({
   return (
     <Box>
       <Box sx={{ alignItems: 'flex-start', display: 'flex', gap: theme.spacing(1), justifyContent: 'space-between' }}>
-        <Typography fontSize='16px' fontWeight={600} lineHeight='24px'>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 600,
+            lineHeight: '24px',
+          }}
+        >
           {showSiteName ? observation.plantingSiteName : dateRange}
         </Typography>
         {tag && (
@@ -124,14 +130,25 @@ const ScheduledObservationItem = ({
           </Typography>
         )}
       </Box>
-      <Typography fontSize='14px' lineHeight='20px'>
+      <Typography
+        sx={{
+          fontSize: '14px',
+          lineHeight: '20px',
+        }}
+      >
         {monitoringType}
       </Typography>
       {showRescheduleForm && (
         <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} plantingSite={plantingSite} />
       )}
       {showSiteName && !showRescheduleForm && (
-        <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' lineHeight='20px'>
+        <Typography
+          color={theme.palette.TwClrTxtSecondary}
+          sx={{
+            fontSize: '14px',
+            lineHeight: '20px',
+          }}
+        >
           {dateRange}
         </Typography>
       )}

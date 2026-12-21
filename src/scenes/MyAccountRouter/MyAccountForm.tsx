@@ -403,15 +403,43 @@ const MyAccountForm = ({
       <AccountContentBox hasNav={hasNav}>
         <Box sx={isMobile ? { width: 'calc(100vw - 72px)' } : {}}>
           <Grid container spacing={3}>
-            <Grid size={12} display='flex' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={1}>
-              <Box alignItems='center' display='flex' flexWrap='wrap' gap={1.5}>
-                <Typography fontSize='20px' fontWeight={600}>
+            <Grid
+              size={12}
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 1,
+              }}
+            >
+              <Box
+                sx={{
+                  alignItems: 'center',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 1.5,
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontSize: '20px',
+                    fontWeight: 600,
+                  }}
+                >
                   {userIsFunder ? strings.FUNDER : strings.GENERAL}
                 </Typography>
                 {inlineActions && edit && isDirty && <UnsavedChangesBadge />}
               </Box>
               {inlineActions && edit && (
-                <Box alignItems='center' display='flex' gap={1} justifyContent='flex-end'>
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    gap: 1,
+                    justifyContent: 'flex-end',
+                  }}
+                >
                   <Button
                     disabled={saving}
                     id='cancelAccountChange'
@@ -472,7 +500,12 @@ const MyAccountForm = ({
               />
             </Grid>
             <Grid size={12}>
-              <Typography fontSize='20px' fontWeight={600}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                }}
+              >
                 {userIsFunder ? strings.REGION : strings.LANGUAGE_AND_REGION}
               </Typography>
             </Grid>
@@ -559,10 +592,21 @@ const MyAccountForm = ({
             </Grid>
             {userIsFunder && disclaimer && (
               <Grid size={12}>
-                <Typography fontSize='20px' fontWeight={600} marginBottom={theme.spacing(1.5)}>
+                <Typography
+                  sx={{
+                    fontSize: '20px',
+                    fontWeight: 600,
+                    marginBottom: theme.spacing(1.5),
+                  }}
+                >
                   {strings.FUNDER_DISCLAIMER_TITLE}
                 </Typography>
-                <Typography fontSize='14px' whiteSpace={'pre-line'}>
+                <Typography
+                  sx={{
+                    fontSize: '14px',
+                    whiteSpace: 'pre-line',
+                  }}
+                >
                   {disclaimer.acceptedOn
                     ? strings.formatString(
                         strings.YOU_ACCEPTED_THE_TERMS_ON,
@@ -574,7 +618,13 @@ const MyAccountForm = ({
               </Grid>
             )}
             <Grid size={12}>
-              <Typography fontSize='20px' fontWeight={600} marginBottom={theme.spacing(1.5)}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                  marginBottom: theme.spacing(1.5),
+                }}
+              >
                 {strings.COOKIES}
               </Typography>
               <RadioGroup
@@ -582,7 +632,14 @@ const MyAccountForm = ({
                 onChange={(_event, value) => onChange('cookiesConsented', value === 'true')}
                 value={record.cookiesConsented}
               >
-                <Grid textAlign='left' display='flex' flexDirection='row' size={12}>
+                <Grid
+                  size={12}
+                  sx={{
+                    textAlign: 'left',
+                    display: 'flex',
+                    flexDirection: 'row',
+                  }}
+                >
                   <FormControlLabel control={<Radio />} disabled={!edit} label={strings.COOKIES_ACCEPT} value={true} />
                   <FormControlLabel
                     control={<Radio />}
@@ -601,7 +658,12 @@ const MyAccountForm = ({
           <Grid container spacing={4}>
             <Grid size={12} />
             <Grid size={12}>
-              <Typography fontSize='20px' fontWeight={600}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                }}
+              >
                 {strings.ORGANIZATIONS}
               </Typography>
             </Grid>

@@ -50,12 +50,27 @@ export default function SummaryPaper({
       {statistic !== undefined &&
         (statisticLink ? (
           <Link to={statisticLink} style={{ display: 'block' }}>
-            <Typography id={`${id}-current`} component='p' fontSize='32px' fontWeight={600} color='inherit'>
+            <Typography
+              id={`${id}-current`}
+              component='p'
+              sx={{
+                fontSize: '32px',
+                fontWeight: 600,
+                color: 'inherit',
+              }}
+            >
               {statistic}
             </Typography>
           </Link>
         ) : (
-          <Typography id={`${id}-current`} component='p' fontSize='32px' fontWeight={600}>
+          <Typography
+            id={`${id}-current`}
+            component='p'
+            sx={{
+              fontSize: '32px',
+              fontWeight: 600,
+            }}
+          >
             {statistic}
           </Typography>
         ))}

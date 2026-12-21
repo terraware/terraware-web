@@ -76,23 +76,36 @@ export function MapTooltip({ title, properties, subtitle, subtitleColor }: MapTo
         }}
       >
         {title && (
-          <Typography fontSize={'20px'} fontWeight={600} marginBottom={0} textAlign='left'>
+          <Typography
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+              marginBottom: 0,
+              textAlign: 'left',
+            }}
+          >
             {title}
           </Typography>
         )}
         {subtitle && (
           <Typography
-            fontSize='16px'
-            fontWeight={500}
-            marginBottom={0}
-            textAlign='left'
             color={subtitleColor || theme.palette.TwClrBasePink500}
+            sx={{
+              fontSize: '16px',
+              fontWeight: 500,
+              marginBottom: 0,
+              textAlign: 'left',
+            }}
           >
             {subtitle}
           </Typography>
         )}
       </Box>
-      <Box padding={2}>
+      <Box
+        sx={{
+          padding: 2,
+        }}
+      >
         <table>
           <tbody>
             {properties.map((prop: TooltipProperty, index: number) => (
@@ -137,15 +150,29 @@ export const MapTooltipDialog = (props: MapTooltipDialogProps): JSX.Element => {
   };
 
   return (
-    <Box borderRadius={theme.spacing(1)} display='flex' flexDirection='column'>
+    <Box
+      sx={{
+        borderRadius: theme.spacing(1),
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <Box
-        borderRadius={theme.spacing(1, 1, 0, 0)}
-        display='flex'
-        justifyContent='space-between'
-        padding={theme.spacing(2)}
-        sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}
+        sx={{
+          borderRadius: theme.spacing(1, 1, 0, 0),
+          display: 'flex',
+          justifyContent: 'space-between',
+          padding: theme.spacing(2),
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
       >
-        <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+          }}
+        >
           {title}
         </Typography>
         <IconButton onClick={onClose} size='small'>
@@ -154,11 +181,13 @@ export const MapTooltipDialog = (props: MapTooltipDialogProps): JSX.Element => {
       </Box>
       {children}
       <Box
-        borderRadius={theme.spacing(0, 0, 1, 1)}
-        display='flex'
-        justifyContent='flex-end'
-        padding={theme.spacing(2)}
-        sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}
+        sx={{
+          borderRadius: theme.spacing(0, 0, 1, 1),
+          display: 'flex',
+          justifyContent: 'flex-end',
+          padding: theme.spacing(2),
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
       >
         {cancelButton && (
           <Button

@@ -10,7 +10,11 @@ export default function ListModulesContent(): JSX.Element {
   const { currentAcceleratorProject, modules } = useParticipantData();
   const theme = useTheme();
   return (
-    <Box paddingX={theme.spacing(2)}>
+    <Box
+      sx={{
+        paddingX: theme.spacing(2),
+      }}
+    >
       {currentAcceleratorProject &&
         modules?.map((module, index) => (
           <ModuleEntry index={index} key={index} module={module} projectId={currentAcceleratorProject?.id} />

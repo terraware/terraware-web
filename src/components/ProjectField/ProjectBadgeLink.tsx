@@ -15,7 +15,12 @@ const ProjectBadgeLink = ({ linkTo, label, borderLeft, children }: ProjectBadgeL
   const theme = useTheme();
 
   return (
-    <Box paddingLeft={theme.spacing(1)} borderLeft={borderLeft}>
+    <Box
+      sx={{
+        paddingLeft: theme.spacing(1),
+        borderLeft,
+      }}
+    >
       {label && (
         <Link fontSize={'16px'} to={linkTo}>
           {label}:&nbsp;

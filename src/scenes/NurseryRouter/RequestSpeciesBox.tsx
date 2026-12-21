@@ -38,8 +38,8 @@ const RequestSpeciesBox = ({
   return (
     <Box sx={{ border: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}>
       <Box
-        padding={theme.spacing(1.5, 2)}
         sx={{
+          padding: theme.spacing(1.5, 2),
           backgroundColor: theme.palette.TwClrBgSecondary,
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           display: 'flex',
@@ -47,49 +47,97 @@ const RequestSpeciesBox = ({
           alignItems: 'center',
         }}
       >
-        <Typography fontSize='16px' fontWeight={400} textAlign='left'>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+            textAlign: 'left',
+          }}
+        >
           {species.scientificName}
           {species.commonName ? ` (${species.commonName})` : ''}
         </Typography>
         <Box
-          display={'flex'}
-          alignItems={'center'}
           sx={{
+            display: 'flex',
+            alignItems: 'center',
             backgroundColor: theme.palette.TwClrBaseWhite,
             borderRadius: theme.spacing(1),
             padding: theme.spacing(0, 1),
           }}
         >
-          <Typography fontSize='14px' fontWeight={600} noWrap paddingRight={1}>
+          <Typography
+            noWrap
+            sx={{
+              fontSize: '14px',
+              fontWeight: 600,
+              paddingRight: 1,
+            }}
+          >
             {strings.REMAINING_TO_WITHDRAW}:
           </Typography>
-          <Typography fontSize='16px' fontWeight={600}>
+          <Typography
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+            }}
+          >
             {format(Math.max(0, species.quantity - species.withdrawnQuantity))}
           </Typography>
         </Box>
       </Box>
       <Box
-        display='grid'
-        gridTemplateColumns={batchGridTemplateColumns}
-        gap={theme.spacing(1)}
-        padding={theme.spacing(1, 2)}
         sx={{
+          display: 'grid',
+          gridTemplateColumns: batchGridTemplateColumns,
+          gap: theme.spacing(1),
+          padding: theme.spacing(1, 2),
           backgroundColor: theme.palette.TwClrBgSecondary,
         }}
       >
-        <Typography fontSize='14px' fontWeight={600} textAlign='left'>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600,
+            textAlign: 'left',
+          }}
+        >
           {strings.SEEDLING_BATCH}
         </Typography>
-        <Typography fontSize='14px' fontWeight={600} textAlign='right'>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 600,
+            textAlign: 'right',
+          }}
+        >
           {strings.READY_TO_PLANT}
         </Typography>
-        <Typography fontSize='14px' fontWeight={600} textAlign='right' sx={withdrawColumnSx}>
+        <Typography
+          sx={[
+            {
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right',
+            },
+            ...(Array.isArray(withdrawColumnSx) ? withdrawColumnSx : [withdrawColumnSx]),
+          ]}
+        >
           {strings.WITHDRAW}
         </Typography>
       </Box>
       {batches.length === 0 ? (
-        <Box padding={theme.spacing(2)}>
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+        <Box
+          sx={{
+            padding: theme.spacing(2),
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             -
           </Typography>
         </Box>
@@ -102,16 +150,28 @@ const RequestSpeciesBox = ({
           return (
             <Box
               key={batch.batchId}
-              display='grid'
-              gridTemplateColumns={batchGridTemplateColumns}
-              gap={theme.spacing(1)}
-              alignItems='center'
-              padding={theme.spacing(1, 2)}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: batchGridTemplateColumns,
+                gap: theme.spacing(1),
+                alignItems: 'center',
+                padding: theme.spacing(1, 2),
+              }}
             >
-              <Typography fontSize='16px' textAlign='left'>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  textAlign: 'left',
+                }}
+              >
                 {batch.batchNumber}
               </Typography>
-              <Typography fontSize='16px' textAlign='right'>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  textAlign: 'right',
+                }}
+              >
                 {format(batch.readyQuantity)}
               </Typography>
               <Box sx={withdrawInputSx}>

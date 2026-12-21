@@ -71,7 +71,16 @@ const MyAccountContent = (props: MyAccountContentProps): JSX.Element => {
 
   return (
     <TfMain style={props.hasNav === false ? { ...props.style, paddingTop: '96px' } : props.style}>
-      <Box display='flex' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={1.5} mb={2}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 1.5,
+          mb: 2,
+        }}
+      >
         <TitleDescription title={strings.MY_ACCOUNT} style={{ padding: 0 }} />
         <OptionsMenu
           key={props.edit ? 'edit' : 'view'}

@@ -96,10 +96,24 @@ const ApplicationView = () => {
           padding: theme.spacing(3),
         }}
       >
-        <Box display={'flex'} flexDirection={'column'} justifyContent={'left'} width={'100%'}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'left',
+            width: '100%',
+          }}
+        >
           <ApplicationReview application={selectedApplication} />
 
-          <Typography fontSize={'24px'} fontWeight={600} lineHeight={'32px'} marginTop={theme.spacing(3)}>
+          <Typography
+            sx={{
+              fontSize: '24px',
+              fontWeight: 600,
+              lineHeight: '32px',
+              marginTop: theme.spacing(3),
+            }}
+          >
             {strings.PRESCREEN}
           </Typography>
 
@@ -125,13 +139,27 @@ const ApplicationView = () => {
             />
           ))}
 
-          <Typography fontSize={'24px'} fontWeight={600} lineHeight={'32px'} marginTop={theme.spacing(3)}>
+          <Typography
+            sx={{
+              fontSize: '24px',
+              fontWeight: 600,
+              lineHeight: '32px',
+              marginTop: theme.spacing(3),
+            }}
+          >
             {strings.APPLICATION}
           </Typography>
 
           {nonPrescreenSections.map((section) => (
             <Fragment key={section.moduleId}>
-              <Typography fontSize={'20px'} fontWeight={600} lineHeight={'28px'} marginTop={theme.spacing(3)}>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                  lineHeight: '28px',
+                  marginTop: theme.spacing(3),
+                }}
+              >
                 {section.name}
               </Typography>
 

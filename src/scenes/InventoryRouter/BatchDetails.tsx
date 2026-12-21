@@ -84,8 +84,21 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
     <Card flushMobile style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
       {openEditBatchModal && <BatchDetailsModal batch={batch} onClose={closeEditModal} />}
 
-      <Box sx={{ display: 'flex', alignItems: 'center' }} marginBottom={theme.spacing(1)}>
-        <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt} sx={{ flexGrow: 1 }}>
+      <Box
+        sx={{
+          marginBottom: theme.spacing(1),
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            flexGrow: 1,
+          }}
+        >
           {strings.DETAILS}
         </Typography>
         <Button
@@ -99,7 +112,12 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
         <ChangeQuantityModal modalValues={modalValues} onClose={onCloseChangeQuantityModal} row={batchWithRawQtys} />
       )}
       <Grid container>
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.SEEDS_SOWN_DATE}
@@ -107,8 +125,20 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           />
         </Grid>
-        {!isMobile && <Grid paddingRight={theme.spacing(3)} size={6} />}
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        {!isMobile && (
+          <Grid
+            size={6}
+            sx={{
+              paddingRight: theme.spacing(3),
+            }}
+          />
+        )}
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             isEditable={true}
             title={strings.GERMINATION_ESTABLISHMENT_QUANTITY}
@@ -117,7 +147,12 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             handleEdit={handleEditGerminatingQuantity}
           />
         </Grid>
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.GERMINATION_ESTABLISHMENT_STARTED_DATE}
@@ -125,7 +160,12 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           />
         </Grid>
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             isEditable={true}
             title={strings.ACTIVE_GROWTH_QUANTITY}
@@ -134,7 +174,12 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             handleEdit={handleEditActiveGrowthQuantity}
           />
         </Grid>
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.EST_READY_DATE}
@@ -142,7 +187,12 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           />
         </Grid>
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             contents={numberFormatter.format(batch.hardeningOffQuantity)}
             grid
@@ -151,8 +201,20 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             title={strings.HARDENING_OFF_QUANTITY}
           />
         </Grid>
-        {!isMobile && <Grid paddingRight={theme.spacing(3)} size={6} />}
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        {!isMobile && (
+          <Grid
+            size={6}
+            sx={{
+              paddingRight: theme.spacing(3),
+            }}
+          />
+        )}
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.READY_TO_PLANT_QUANTITY}
@@ -160,7 +222,12 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           />
         </Grid>
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.TOTAL_QUANTITY}
@@ -170,7 +237,12 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           />
         </Grid>
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard
             isEditable={false}
             title={strings.SUBSTRATE}
@@ -179,7 +251,12 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
           />
         </Grid>
         {batch.substrate === 'Other' && (
-          <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+          <Grid
+            size={isMobile ? 12 : 6}
+            sx={{
+              paddingRight: theme.spacing(3),
+            }}
+          >
             <OverviewItemCard
               isEditable={false}
               title={strings.SUBSTRATE_NOTES}
@@ -188,18 +265,38 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             />
           </Grid>
         )}
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard isEditable={false} title={strings.TREATMENT} contents={batch.treatment || ''} grid={true} />
         </Grid>
-        <Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}>
+        <Grid
+          size={isMobile ? 12 : 6}
+          sx={{
+            paddingRight: theme.spacing(3),
+          }}
+        >
           <OverviewItemCard isEditable={false} title={strings.NOTES} contents={batch.notes || ''} grid={true} />
         </Grid>
       </Grid>
       <Grid>
-        <Typography fontSize='20px' fontWeight={600}>
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+          }}
+        >
           {strings.PHOTOS}
         </Typography>
-        <Box display='flex' flexWrap='wrap'>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+          }}
+        >
           <PhotosList photoUrls={photoUrls} />
         </Box>
       </Grid>

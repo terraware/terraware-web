@@ -41,14 +41,20 @@ const ProjectDataDisplay = ({ label, value, md, tooltip, units }: ProjectDataDis
 
   return (
     <Grid
-      height={'64px'}
-      margin={`${theme.spacing(1)} 0`}
       size={{
         xs: 12,
         md: md || 3,
       }}
+      sx={{
+        height: '64px',
+        margin: `${theme.spacing(1)} 0`,
+      }}
     >
-      <Box paddingX={theme.spacing(2)}>
+      <Box
+        sx={{
+          paddingX: theme.spacing(2),
+        }}
+      >
         <Typography
           sx={{
             fontSize: '16px',

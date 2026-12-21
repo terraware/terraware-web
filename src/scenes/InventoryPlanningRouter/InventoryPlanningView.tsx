@@ -160,8 +160,19 @@ const InventoryPlanningView = (): JSX.Element => {
         />
 
         <Card style={{ marginTop: theme.spacing(3) }} radius={theme.spacing(1)}>
-          <Box display='flex' gap={theme.spacing(2)} flexWrap='wrap' marginBottom={theme.spacing(2)}>
-            <Box minWidth='240px'>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: theme.spacing(2),
+              flexWrap: 'wrap',
+              marginBottom: theme.spacing(2),
+            }}
+          >
+            <Box
+              sx={{
+                minWidth: '240px',
+              }}
+            >
               <Dropdown
                 id='filter-planting-site'
                 label=''
@@ -171,7 +182,11 @@ const InventoryPlanningView = (): JSX.Element => {
                 fullWidth
               />
             </Box>
-            <Box minWidth='240px'>
+            <Box
+              sx={{
+                minWidth: '240px',
+              }}
+            >
               <Dropdown
                 id='filter-planting-season'
                 label=''
@@ -181,7 +196,11 @@ const InventoryPlanningView = (): JSX.Element => {
                 fullWidth
               />
             </Box>
-            <Box minWidth='240px'>
+            <Box
+              sx={{
+                minWidth: '240px',
+              }}
+            >
               <Dropdown
                 id='filter-species'
                 label=''
@@ -232,12 +251,16 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
 
   return (
     <Box sx={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-      <Box minWidth={inventoryPlanningTableMinWidth}>
+      <Box
+        sx={{
+          minWidth: inventoryPlanningTableMinWidth,
+        }}
+      >
         <Box
-          display='grid'
-          gridTemplateColumns={inventoryPlanningTableGridTemplateColumns}
-          gap={theme.spacing(1)}
           sx={{
+            display: 'grid',
+            gridTemplateColumns: inventoryPlanningTableGridTemplateColumns,
+            gap: theme.spacing(1),
             padding: theme.spacing(1, 2),
             borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`,
           }}
@@ -273,8 +296,18 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
           </Box>
         </Box>
         {rows.length === 0 && (
-          <Box padding={theme.spacing(4, 2)} textAlign='center'>
-            <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Box
+            sx={{
+              padding: theme.spacing(4, 2),
+              textAlign: 'center',
+            }}
+          >
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {localizedStrings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS}
             </Typography>
           </Box>
@@ -306,17 +339,30 @@ const HeaderCell = ({
   const theme = useTheme();
   return (
     <Box
-      display='flex'
-      alignItems='center'
-      gap={theme.spacing(0.5)}
-      justifyContent={alignEnd ? 'flex-end' : 'flex-start'}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: theme.spacing(0.5),
+        justifyContent: alignEnd ? 'flex-end' : 'flex-start',
+      }}
     >
-      <Typography fontSize='14px' fontWeight={600} color={theme.palette.TwClrTxt}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '14px',
+          fontWeight: 600,
+        }}
+      >
         {label}
       </Typography>
       {tooltip && (
         <Tooltip title={tooltip}>
-          <Box display='flex' alignItems='center'>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
             <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
           </Box>
         </Tooltip>
@@ -378,49 +424,91 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
   return (
     <>
       <Box
-        display='grid'
-        gridTemplateColumns={inventoryPlanningTableGridTemplateColumns}
-        gap={theme.spacing(1)}
-        alignItems='center'
         onClick={onToggle}
         sx={{
+          display: 'grid',
+          gridTemplateColumns: inventoryPlanningTableGridTemplateColumns,
+          gap: theme.spacing(1),
+          alignItems: 'center',
           padding: theme.spacing(0.5, 2),
           backgroundColor: index % 2 === 0 ? theme.palette.TwClrBgSecondary : 'transparent',
           cursor: 'pointer',
           '&:hover': { backgroundColor: theme.palette.TwClrBgHover },
         }}
       >
-        <Box display='flex' alignItems='center'>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
           <Icon name={expanded ? 'caretDown' : 'caretRight'} size='small' fillColor={theme.palette.TwClrIcn} />
         </Box>
         <Box>
-          <Typography fontSize='16px' fontWeight={500} color={theme.palette.TwClrBaseBlack}>
+          <Typography
+            color={theme.palette.TwClrBaseBlack}
+            sx={{
+              fontSize: '16px',
+              fontWeight: 500,
+            }}
+          >
             {row.scientificName}
           </Typography>
           {row.commonName && (
-            <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {row.commonName}
             </Typography>
           )}
         </Box>
-        <Typography fontSize='16px' textAlign='right' color={availableColor} fontWeight={600}>
+        <Typography
+          color={availableColor}
+          sx={{
+            fontSize: '16px',
+            textAlign: 'right',
+            fontWeight: 600,
+          }}
+        >
           {row.available.toLocaleString(activeLocale || undefined)}
         </Typography>
-        <Typography fontSize='16px' textAlign='right'>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            textAlign: 'right',
+          }}
+        >
           {row.target.toLocaleString(activeLocale || undefined)}
         </Typography>
-        <Typography fontSize='16px' textAlign='right'>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            textAlign: 'right',
+          }}
+        >
           {row.allocated > 0 ? row.allocated.toLocaleString(activeLocale || undefined) : '-'}
         </Typography>
-        <Typography fontSize='16px' textAlign='right'>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            textAlign: 'right',
+          }}
+        >
           {row.availableToSchedule.toLocaleString(activeLocale || undefined)}
         </Typography>
         <Box
-          display='flex'
-          alignItems='center'
-          justifyContent='flex-end'
-          gap={theme.spacing(1)}
-          sx={allocatedForTargetCellSx}
+          sx={[
+            {
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: theme.spacing(1),
+            },
+            ...(Array.isArray(allocatedForTargetCellSx) ? allocatedForTargetCellSx : [allocatedForTargetCellSx]),
+          ]}
         >
           <Box
             sx={{
@@ -437,7 +525,13 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
               }}
             />
           </Box>
-          <Typography fontSize='14px' minWidth='40px' textAlign='right'>
+          <Typography
+            sx={{
+              fontSize: '14px',
+              minWidth: '40px',
+              textAlign: 'right',
+            }}
+          >
             {`${displayedPercent}%`}
           </Typography>
         </Box>
@@ -521,24 +615,38 @@ const SeasonDetailRow = ({
 
   return (
     <Box
-      display='grid'
-      gridTemplateColumns={inventoryPlanningTableGridTemplateColumns}
-      gap={theme.spacing(1)}
-      alignItems='center'
+      onClick={(e) => e.stopPropagation()}
       sx={{
+        display: 'grid',
+        gridTemplateColumns: inventoryPlanningTableGridTemplateColumns,
+        gap: theme.spacing(1),
+        alignItems: 'center',
         paddingTop: theme.spacing(isFirst ? 0.5 : 1),
         paddingBottom: theme.spacing(1),
         paddingX: theme.spacing(2),
         backgroundColor,
       }}
-      onClick={(e) => e.stopPropagation()}
     >
       <Box />
-      <Box paddingLeft={theme.spacing(4)}>
-        <Typography fontSize='16px' fontWeight={400}>
+      <Box
+        sx={{
+          paddingLeft: theme.spacing(4),
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+          }}
+        >
           {season.plantingSeasonName}
         </Typography>
-        <Typography fontSize='14px' color={theme.palette.TwClrTxt}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '14px',
+          }}
+        >
           {`${season.plantingSiteName}  -  ${getMediumDate(season.startDate, activeLocale)} - ${getMediumDate(
             season.endDate,
             activeLocale
@@ -546,12 +654,28 @@ const SeasonDetailRow = ({
         </Typography>
       </Box>
       <Box />
-      <Typography fontSize='16px' textAlign='right'>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          textAlign: 'right',
+        }}
+      >
         {season.target.toLocaleString(activeLocale || undefined)}
       </Typography>
-      <Box display='flex' justifyContent='flex-end' alignItems='center' gap={theme.spacing(1)}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          gap: theme.spacing(1),
+        }}
+      >
         {editing || isSaving ? (
-          <Box width='100px'>
+          <Box
+            sx={{
+              width: '100px',
+            }}
+          >
             <TextField
               id={`alloc-${season.plantingSeasonId}-${speciesId}`}
               type='number'
@@ -578,7 +702,13 @@ const SeasonDetailRow = ({
           </Box>
         ) : (
           <>
-            <Typography fontSize='16px' color={allocatedColor} fontWeight={600}>
+            <Typography
+              color={allocatedColor}
+              sx={{
+                fontSize: '16px',
+                fontWeight: 600,
+              }}
+            >
               {season.allocated.toLocaleString(activeLocale || undefined)}
             </Typography>
             {season.status !== 'Closed' && isManagerOrHigher(selectedOrganization) && (
@@ -596,7 +726,12 @@ const SeasonDetailRow = ({
           </>
         )}
       </Box>
-      <Typography fontSize='16px' textAlign='right'>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          textAlign: 'right',
+        }}
+      >
         {season.availableToSchedule.toLocaleString(activeLocale || undefined)}
       </Typography>
       <Box />

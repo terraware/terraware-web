@@ -142,7 +142,12 @@ export default function AddToProjectModal(props: AddToProjectModalProps): JSX.El
           <Button id='save' onClick={() => void save()} label={strings.ADD} key='button-2' />,
         ]}
       >
-        <Grid container textAlign={'left'}>
+        <Grid
+          container
+          sx={{
+            textAlign: 'left',
+          }}
+        >
           {projectsSpeciesAdded.map((ps, index) => {
             return (
               <Box

@@ -367,15 +367,32 @@ export default function BatchHistory({ batchId, nurseryName, accessions }: Batch
 
   return (
     <Card flushMobile style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-      <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt} marginBottom={theme.spacing(1)}>
+      <Typography
+        color={theme.palette.TwClrTxt}
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+          marginBottom: theme.spacing(1),
+        }}
+      >
         {strings.HISTORY}
       </Typography>
       <Grid sx={{ display: 'flex', alignItems: 'center' }} size={12}>
         <Search {...searchProps} />
       </Grid>
-      <Box marginTop={theme.spacing(2)}>
+      <Box
+        sx={{
+          marginTop: theme.spacing(2),
+        }}
+      >
         {isFetching && !batchHistory && (
-          <Box display='flex' justifyContent='center' padding={theme.spacing(5)}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              padding: theme.spacing(5),
+            }}
+          >
             <CircularProgress />
           </Box>
         )}

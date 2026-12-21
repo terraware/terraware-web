@@ -193,7 +193,14 @@ const PrintWindow = ({ children, onClose, ready, title }: PrintWindowProps): JSX
   return createPortal(
     <CacheProvider value={target.cache}>
       <Box className='print-root'>
-        <Box className='print-toolbar' display='flex' justifyContent='flex-end' padding={2}>
+        <Box
+          className='print-toolbar'
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            padding: 2,
+          }}
+        >
           <Button label={strings.PRINT} onClick={onPrint} size='medium' />
         </Box>
 

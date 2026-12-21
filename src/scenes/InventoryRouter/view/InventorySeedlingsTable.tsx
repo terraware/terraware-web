@@ -478,7 +478,12 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
             }}
           >
             <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.SEEDLING_BATCHES}</Typography>
-            <Box display='flex' alignItems='center'>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
               <Button
                 id='new-batch'
                 icon='plus'
@@ -563,9 +568,23 @@ export default function InventorySeedlingsTable(props: InventorySeedlingsTablePr
               enableColumnPinning: true,
               getRowId: (row) => String(row.id),
               renderToolbarAlertBannerContent: ({ selectedAlert }) => (
-                <Box display='flex' gap={1} alignItems='center' justifyContent='space-between' width='100%'>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    gap: 1,
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                  }}
+                >
                   {selectedAlert}
-                  <Box display='flex' gap={1} alignItems='center'>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      gap: 1,
+                      alignItems: 'center',
+                    }}
+                  >
                     <Button
                       type='destructive'
                       onClick={() => setOpenDeleteModal(true)}

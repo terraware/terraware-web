@@ -314,19 +314,43 @@ const ChartData = ({ labels, values, rareSpecies }: ChartDataProps): JSX.Element
   }
 
   return (
-    <Box marginRight={2}>
-      <Box display={'flex'} alignItems={'center'}>
-        <Typography fontSize={'20px'} fontWeight={600} marginRight={1}>
+    <Box
+      sx={{
+        marginRight: 2,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '20px',
+            fontWeight: 600,
+            marginRight: 1,
+          }}
+        >
           {strings.SPECIES_CATEGORIES}
         </Typography>
         <Tooltip title={strings.SPECIES_CATEGORIES_TOOLTIP}>
-          <Box display='flex'>
+          <Box
+            sx={{
+              display: 'flex',
+            }}
+          >
             <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
           </Box>
         </Tooltip>
       </Box>
 
-      <Box height={'220px'} marginTop={3}>
+      <Box
+        sx={{
+          height: '220px',
+          marginTop: 3,
+        }}
+      >
         <PieChart
           chartId='speciesByCategory'
           chartData={chartData}
@@ -345,7 +369,13 @@ const ChartData = ({ labels, values, rareSpecies }: ChartDataProps): JSX.Element
         />
       </Box>
 
-      <Typography fontSize={'16px'} fontWeight={600} marginRight={1}>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          fontWeight: 600,
+          marginRight: 1,
+        }}
+      >
         {strings.RARE}: {numberFormatter.format(rareSpecies)}%
       </Typography>
     </Box>

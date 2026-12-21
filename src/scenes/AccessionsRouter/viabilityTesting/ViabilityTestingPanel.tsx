@@ -43,9 +43,12 @@ export default function ViabilityTestingPanel(props: ViabilityTestingPanelProps)
         </Box>
       ) : (
         <Box
-          width={isMobile ? '100%' : '700px'}
-          textAlign='center'
-          sx={{ margin: '0 auto', padding: theme.spacing(9, 0) }}
+          sx={{
+            width: isMobile ? '100%' : '700px',
+            textAlign: 'center',
+            margin: '0 auto',
+            padding: theme.spacing(9, 0),
+          }}
         >
           <Typography>{strings.VIABILITY_TESTING_EMPTY_MESSAGE}</Typography>
           <Icon

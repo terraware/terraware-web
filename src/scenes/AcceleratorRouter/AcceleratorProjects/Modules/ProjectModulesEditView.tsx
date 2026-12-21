@@ -125,8 +125,17 @@ export default function ProjectModulesEditView(): JSX.Element {
 
   return (
     <TfMain>
-      <Box padding={theme.spacing(3)}>
-        <Typography fontSize='24px' fontWeight={600}>
+      <Box
+        sx={{
+          padding: theme.spacing(3),
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '24px',
+            fontWeight: 600,
+          }}
+        >
           {strings.formatString(strings.MODULES_FOR_PROJECT, project.name)}
         </Typography>
       </Box>
@@ -141,10 +150,12 @@ export default function ProjectModulesEditView(): JSX.Element {
         <Grid
           container
           spacing={theme.spacing(3)}
-          borderRadius={theme.spacing(3)}
-          padding={theme.spacing(0, 0, 3, 0)}
-          margin={0}
-          width='100%'
+          sx={{
+            borderRadius: theme.spacing(3),
+            padding: theme.spacing(0, 0, 3, 0),
+            margin: 0,
+            width: '100%',
+          }}
         >
           {projectIdString && (
             <ProjectModulesList

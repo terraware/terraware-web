@@ -39,8 +39,19 @@ const Header = () => {
 
   return (
     <Grid container>
-      <Grid marginTop={theme.spacing(1)} marginLeft={theme.spacing(1)}>
-        <Grid container alignItems={'center'} columnSpacing={theme.spacing(2)}>
+      <Grid
+        sx={{
+          marginTop: theme.spacing(1),
+          marginLeft: theme.spacing(1),
+        }}
+      >
+        <Grid
+          container
+          columnSpacing={theme.spacing(2)}
+          sx={{
+            alignItems: 'center',
+          }}
+        >
           <Grid>
             {options?.length > 1 ? (
               <Dropdown
@@ -55,14 +66,28 @@ const Header = () => {
           </Grid>
 
           <Grid>
-            <Typography fontSize={'20px'} fontWeight={600} lineHeight={'28px'} component={'span'}>
+            <Typography
+              component={'span'}
+              sx={{
+                fontSize: '20px',
+                fontWeight: 600,
+                lineHeight: '28px',
+              }}
+            >
               {currentModule && currentModule?.name}
             </Typography>
           </Grid>
 
           <Grid>
             {currentModule && currentModule?.startDate && currentModule?.endDate && (
-              <Typography fontSize={'16px'} fontWeight={400} lineHeight={'24px'} component={'span'}>
+              <Typography
+                component={'span'}
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 400,
+                  lineHeight: '24px',
+                }}
+              >
                 {getDateRangeString(currentModule?.startDate, currentModule?.endDate)}
               </Typography>
             )}

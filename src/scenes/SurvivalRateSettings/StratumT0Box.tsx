@@ -60,30 +60,62 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
   return (
     <>
       <Box
-        display='flex'
-        flexDirection={isMobile ? 'column' : 'row'}
-        paddingY={theme.spacing(2)}
-        gap={theme.spacing(2)}
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          paddingY: theme.spacing(2),
+          gap: theme.spacing(2),
+        }}
       >
         <Box
-          minHeight='100px'
-          minWidth='80px'
-          sx={{ background: theme.palette.TwClrBaseGray050, justifyContent: 'center' }}
-          display='flex'
-          alignItems='center'
-          flexDirection={'column'}
-          padding={2}
+          sx={{
+            minHeight: '100px',
+            minWidth: '80px',
+            display: 'flex',
+            alignItems: 'center',
+            flexDirection: 'column',
+            padding: 2,
+            background: theme.palette.TwClrBaseGray050,
+            justifyContent: 'center',
+          }}
         >
-          <Box textAlign={'center'}>
-            <Typography fontWeight={600}>{strings.STRATUM}</Typography>
+          <Box
+            sx={{
+              textAlign: 'center',
+            }}
+          >
+            <Typography
+              sx={{
+                fontWeight: 600,
+              }}
+            >
+              {strings.STRATUM}
+            </Typography>
             <Typography>{plotsWithObservations?.[0].substratum_stratum_name}</Typography>
           </Box>
         </Box>
-        <Box flexGrow={1} display={'flex'} alignItems={'center'}>
+        <Box
+          sx={{
+            flexGrow: 1,
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
           {t0Stratum && !someWithdrawnSpeciesMissing ? (
             <Box>
-              <Box display='flex' paddingBottom={3}>
-                <Typography color={theme.palette.TwClrTxtSuccess} fontWeight={500} paddingRight={2}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  paddingBottom: 3,
+                }}
+              >
+                <Typography
+                  color={theme.palette.TwClrTxtSuccess}
+                  sx={{
+                    fontWeight: 500,
+                    paddingRight: 2,
+                  }}
+                >
                   {strings.T0_DATA_IS_SET}
                 </Typography>
               </Box>
@@ -93,16 +125,29 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
                     <thead style={{ textAlign: 'left' }}>
                       <tr>
                         <th style={{ paddingRight: '64px' }}>
-                          <Box display='flex'>
+                          <Box
+                            sx={{
+                              display: 'flex',
+                            }}
+                          >
                             {strings.SPECIES} <IconTooltip title={strings.SPECIES_TOOLTIP} />
                           </Box>
                         </th>
                         <th>
-                          <Box display='flex'>
+                          <Box
+                            sx={{
+                              display: 'flex',
+                            }}
+                          >
                             {strings.PLANT_DENSITY}
                             <IconTooltip title={strings.PLANT_DENSITY_TOOLTIP} />
                           </Box>
-                          <Typography fontSize={'14px'} fontWeight={600}>
+                          <Typography
+                            sx={{
+                              fontSize: '14px',
+                              fontWeight: 600,
+                            }}
+                          >
                             ({strings.PLANTS_PER_HA_LC})
                           </Typography>
                         </th>
@@ -117,13 +162,29 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
                       ))}
                       <tr>
                         <td style={{ paddingRight: '64px' }}>
-                          <Box display={'flex'}>
-                            <Typography fontWeight={600}>{strings.ALL_SPECIES}</Typography>
+                          <Box
+                            sx={{
+                              display: 'flex',
+                            }}
+                          >
+                            <Typography
+                              sx={{
+                                fontWeight: 600,
+                              }}
+                            >
+                              {strings.ALL_SPECIES}
+                            </Typography>
                             <IconTooltip title={strings.TOTAL_DENSITY_VIEW_TOOLTIP} />
                           </Box>
                         </td>
                         <td>
-                          <Typography fontWeight={600}>{stratumTotalDensity}</Typography>
+                          <Typography
+                            sx={{
+                              fontWeight: 600,
+                            }}
+                          >
+                            {stratumTotalDensity}
+                          </Typography>
                         </td>
                       </tr>
                     </tbody>
@@ -132,7 +193,13 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
               )}
             </Box>
           ) : (
-            <Typography color={theme.palette.TwClrTxtWarning} padding={1} fontWeight={500}>
+            <Typography
+              color={theme.palette.TwClrTxtWarning}
+              sx={{
+                padding: 1,
+                fontWeight: 500,
+              }}
+            >
               {strings.NOT_SET}
             </Typography>
           )}

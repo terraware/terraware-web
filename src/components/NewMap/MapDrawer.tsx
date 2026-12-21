@@ -44,13 +44,23 @@ const MapDrawer = (props: MapDrawerProp) => {
   return open ? (
     <Box
       className={`map-drawer map-drawer${isDesktop ? `--${size}` : '--mobile'}`}
-      borderLeft={isDesktop && !hideBorder ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined}
-      borderRight={isDesktop && !hideBorder ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined}
-      position={ear ? 'relative' : undefined}
       style={style}
+      sx={{
+        borderLeft: isDesktop && !hideBorder ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined,
+        borderRight: isDesktop && !hideBorder ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined,
+        position: ear ? 'relative' : undefined,
+      }}
     >
       {ear && (
-        <Box position='absolute' left={0} top='50%' zIndex={1} sx={{ transform: 'translate(-100%, -50%)' }}>
+        <Box
+          sx={{
+            position: 'absolute',
+            left: 0,
+            top: '50%',
+            zIndex: 1,
+            transform: 'translate(-100%, -50%)',
+          }}
+        >
           {ear}
         </Box>
       )}
@@ -61,10 +71,22 @@ const MapDrawer = (props: MapDrawerProp) => {
               <Icon name='close' className='icon-close' />
             </IconButton>
           )}
-          <Box flexGrow={1}>{headerComponent}</Box>
+          <Box
+            sx={{
+              flexGrow: 1,
+            }}
+          >
+            {headerComponent}
+          </Box>
         </Box>
       )}
-      <Box className={'map-drawer--body'} height='100%' ref={drawerRef}>
+      <Box
+        className={'map-drawer--body'}
+        ref={drawerRef}
+        sx={{
+          height: '100%',
+        }}
+      >
         {children}
       </Box>
     </Box>

@@ -122,7 +122,12 @@ const Search = ({ searchValue, onSearch, filterProps, tableId }: SearchProps): J
           </>
         )}
       </Grid>
-      <Grid display='flex' size={12}>
+      <Grid
+        size={12}
+        sx={{
+          display: 'flex',
+        }}
+      >
         <PillList data={filterPillData} />
       </Grid>
     </Grid>

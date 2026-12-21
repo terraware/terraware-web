@@ -41,18 +41,21 @@ const ApplicationListView = () => {
   return (
     <Page title={strings.APPLICATIONS} contentStyle={{ display: 'block' }}>
       <Box
-        display='flex'
-        flexDirection='column'
-        flexGrow={1}
         sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+
           '& .MuiTabPanel-root[hidden]': {
             flexGrow: 0,
           },
+
           '& .MuiTabPanel-root': {
             display: 'flex',
             flexDirection: 'column',
             flexGrow: 1,
           },
+
           '& >.MuiBox-root': {
             display: 'flex',
             flexDirection: 'column',

@@ -78,7 +78,14 @@ const StatusDetailsModal = ({
         ...(onEdit ? [<Button id='edit-status' key='edit' label={strings.EDIT} onClick={onEdit} />] : []),
       ]}
     >
-      <Box display='flex' flexDirection='column' gap={theme.spacing(3)} textAlign='left'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: theme.spacing(3),
+          textAlign: 'left',
+        }}
+      >
         <Box
           sx={{
             backgroundColor: theme.palette.TwClrBgSecondary,
@@ -92,20 +99,40 @@ const StatusDetailsModal = ({
           />
         </Box>
         {speciesName && (
-          <Typography fontSize='16px' color={theme.palette.TwClrTxt}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {speciesName}
           </Typography>
         )}
-        <Box display='flex' alignItems='center'>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
           <SpeciesNativityBadge nativity={nativity} />
         </Box>
         {justification && (
-          <Typography fontSize='16px' color={theme.palette.TwClrTxt}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {strings.formatString(strings.SPECIES_OVERRIDE_JUSTIFICATION, justification)}
           </Typography>
         )}
         {overriddenBy && overriddenOn && (
-          <Typography fontSize='16px' color={theme.palette.TwClrTxt}>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+            }}
+          >
             {strings.formatString(strings.SPECIES_OVERRIDE_BY, overriddenBy, overriddenOn)}
           </Typography>
         )}

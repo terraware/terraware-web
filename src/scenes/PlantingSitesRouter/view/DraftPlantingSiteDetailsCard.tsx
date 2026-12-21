@@ -45,11 +45,13 @@ export default function DraftPlantingSiteDetailsCard({
       }
     >
       <Box
-        display='grid'
-        gridTemplateColumns={isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))'}
-        columnGap={theme.spacing(4)}
-        rowGap={theme.spacing(3)}
-        marginTop={theme.spacing(2)}
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))',
+          columnGap: theme.spacing(4),
+          rowGap: theme.spacing(3),
+          marginTop: theme.spacing(2),
+        }}
       >
         <DetailField label={strings.NAME} value={plantingSite.name} />
         <DetailField label={strings.DESCRIPTION} value={plantingSite.description} />

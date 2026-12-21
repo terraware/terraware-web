@@ -311,13 +311,28 @@ const PurposeAndDestinationStep = ({
   } as const;
 
   return (
-    <Box display='flex' flexDirection='column' gap={theme.spacing(2)}>
-      <Box display='flex' alignItems='flex-start' gap={theme.spacing(2)} flexWrap='wrap'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing(2),
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: theme.spacing(2),
+          flexWrap: 'wrap',
+        }}
+      >
         <Typography
-          fontSize='14px'
-          fontWeight={500}
           color={theme.palette.TwClrTxtSecondary}
-          paddingTop={theme.spacing(1.25)}
+          sx={{
+            fontSize: '14px',
+            fontWeight: 500,
+            paddingTop: theme.spacing(1.25),
+          }}
         >
           {strings.PURPOSE_REQUIRED}
         </Typography>
@@ -325,7 +340,13 @@ const PurposeAndDestinationStep = ({
           value={purpose}
           onChange={(_event, value) => onChange({ purpose: value as NurseryWithdrawalPurpose })}
         >
-          <Box display='flex' alignItems='center' flexWrap='wrap'>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+            }}
+          >
             <FormControlLabel value={NurseryWithdrawalRequestPurposes.DEAD} control={<Radio />} label={strings.DEAD} />
             {!contributor && (
               <FormControlLabel
@@ -343,7 +364,14 @@ const PurposeAndDestinationStep = ({
             />
           </Box>
           {/* Other carries a name, so it gets a line of its own rather than squeezing the field. */}
-          <Box display='flex' alignItems='center' gap={theme.spacing(1)} flexWrap='wrap'>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: theme.spacing(1),
+              flexWrap: 'wrap',
+            }}
+          >
             <FormControlLabel
               value={NurseryWithdrawalRequestPurposes.OTHER}
               control={<Radio />}
@@ -379,7 +407,14 @@ const PurposeAndDestinationStep = ({
         )}
 
         {batches.length > 1 && (availableProjectsForBatches?.length ?? 0) > 0 && (
-          <Box sx={fieldCellSx} textAlign='left'>
+          <Box
+            sx={[
+              {
+                textAlign: 'left',
+              },
+              ...(Array.isArray(fieldCellSx) ? fieldCellSx : [fieldCellSx]),
+            ]}
+          >
             <ProjectsDropdown<{ projectId?: number }>
               availableProjects={availableProjectsForBatches}
               label={strings.PROJECT}
@@ -420,18 +455,41 @@ const PurposeAndDestinationStep = ({
       {isPlanting && showPlantingSeasonSelector && (
         <Box sx={fieldRowSx}>
           <Box sx={fieldCellSx}>
-            <Box display='flex' alignItems='center' gap={theme.spacing(0.5)} marginBottom={theme.spacing(0.5)}>
-              <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: theme.spacing(0.5),
+                marginBottom: theme.spacing(0.5),
+              }}
+            >
+              <Typography
+                color={theme.palette.TwClrTxtSecondary}
+                sx={{
+                  fontSize: '14px',
+                }}
+              >
                 {strings.PLANTING_SEASON_OPTIONAL}
               </Typography>
               <Tooltip title={strings.PLANTING_SEASON_OPTIONAL_TOOLTIP}>
-                <Box display='flex' alignItems='center'>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
                   <Icon name='info' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
                 </Box>
               </Tooltip>
             </Box>
             {draft.plantingSiteId !== undefined && selectableSeasonsForSite.length === 0 ? (
-              <Typography fontSize='16px' fontWeight={500} textAlign={'left'}>
+              <Typography
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 500,
+                  textAlign: 'left',
+                }}
+              >
                 {strings.NO_ACTIVE_SEASONS_FOR_SITE}
               </Typography>
             ) : (

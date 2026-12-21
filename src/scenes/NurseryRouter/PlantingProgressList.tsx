@@ -413,9 +413,23 @@ export default function PlantingProgressList(): JSX.Element {
           enableColumnPinning: true,
           getRowId: (row, index) => String(index),
           renderToolbarAlertBannerContent: ({ selectedAlert }) => (
-            <Box display='flex' gap={1} alignItems='center' justifyContent='space-between' width='100%'>
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 1,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '100%',
+              }}
+            >
               {selectedAlert}
-              <Box display='flex' gap={1} alignItems='center'>
+              <Box
+                sx={{
+                  display: 'flex',
+                  gap: 1,
+                  alignItems: 'center',
+                }}
+              >
                 <Button
                   type='passive'
                   onClick={() => void setPlantingCompleted(false)}

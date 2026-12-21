@@ -185,23 +185,33 @@ const ActivityHighlightsContent = ({
     <>
       {(title || showDropdownInline || showCloseButton) && (
         <Box
-          alignItems='flex-start'
-          display='flex'
-          flexDirection='row'
-          justifyContent='space-between'
-          marginBottom='24px'
-          width='100%'
+          sx={{
+            alignItems: 'flex-start',
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            marginBottom: '24px',
+            width: '100%',
+          }}
         >
           <Box
-            display='flex'
             sx={{
+              display: 'flex',
               flexDirection: { xs: 'column', md: 'row' },
+
               // z-index is necessary to ensure dropdown options appear above map components
               '& .select .options-container': { zIndex: 1000 },
             }}
           >
             {title && (
-              <Typography fontSize='24px' fontWeight={600} paddingRight='24px' sx={{ whiteSpace: 'nowrap' }}>
+              <Typography
+                sx={{
+                  fontSize: '24px',
+                  fontWeight: 600,
+                  paddingRight: '24px',
+                  whiteSpace: 'nowrap',
+                }}
+              >
                 {title}
               </Typography>
             )}

@@ -74,7 +74,12 @@ export default function PlantingSitesListTab({ isDraft }: PlantingSitesListTabPr
   }, [draftPlantingSites, isDraft, plantingSites]);
 
   return !isLoading ? (
-    <Box display='flex' flexDirection='column'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <PlantingSitesTable
         isDraft={isDraft}
         results={combinedSites}

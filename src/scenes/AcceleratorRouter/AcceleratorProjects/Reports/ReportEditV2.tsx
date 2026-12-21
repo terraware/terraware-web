@@ -119,7 +119,13 @@ const ReportEditV2 = (): JSX.Element => {
 
   const rightComponent = useMemo(
     () => (
-      <Box display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: theme.spacing(1),
+          justifyContent: 'flex-end',
+        }}
+      >
         <Button
           disabled={saving}
           id='cancelEditAcceleratorReport'
@@ -152,14 +158,23 @@ const ReportEditV2 = (): JSX.Element => {
       title={strings.REPORTS}
       titleStyle={{ paddingTop: '16px' }}
     >
-      <Box display='flex' flexDirection='column' flexGrow={1} width={'100%'}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          width: '100%',
+        }}
+      >
         <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, marginTop: theme.spacing(3) }}>
           <Box
-            alignItems='center'
-            display='flex'
-            justifyContent='space-between'
-            marginBottom={theme.spacing(3)}
             {...{ [SCROLL_ANCHOR]: 'reportTitle' }}
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: theme.spacing(3),
+            }}
           >
             <Typography sx={REPORT_TITLE_STYLE}>{report ? getReportName(report) : ''}</Typography>
 

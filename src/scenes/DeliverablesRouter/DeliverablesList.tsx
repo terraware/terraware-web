@@ -132,7 +132,11 @@ const DeliverablesList = ({ projectId, maxItemsPerPage }: DeliverablesListProps)
             {moduleProjects?.length > 0 && (
               <Grid>
                 {moduleProjects?.length > 1 ? (
-                  <Box display='flex'>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                    }}
+                  >
                     <Typography sx={{ lineHeight: '40px', marginRight: theme.spacing(1.5) }} component={'span'}>
                       {strings.PROJECT}
                     </Typography>

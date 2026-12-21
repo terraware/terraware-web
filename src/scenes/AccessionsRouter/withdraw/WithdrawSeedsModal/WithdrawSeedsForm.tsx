@@ -527,18 +527,37 @@ const WithdrawSeedsForm = ({
         <Stepper activeStep={step} steps={stepLabels} sx={{ margin: theme.spacing(1, 0, 3) }} />
 
         <Box
-          sx={{ backgroundColor: theme.palette.TwClrBgSecondary, padding: theme.spacing(2) }}
-          marginBottom={theme.spacing(3)}
-          display='grid'
-          gridTemplateColumns='110px 1fr'
-          gap={theme.spacing(2)}
-          textAlign='left'
+          sx={{
+            marginBottom: theme.spacing(3),
+            display: 'grid',
+            gridTemplateColumns: '110px 1fr',
+            gap: theme.spacing(2),
+            textAlign: 'left',
+            backgroundColor: theme.palette.TwClrBgSecondary,
+            padding: theme.spacing(2),
+          }}
         >
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings.SPECIES}
           </Typography>
-          <Typography fontSize='14px'>{speciesName}</Typography>
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Typography
+            sx={{
+              fontSize: '14px',
+            }}
+          >
+            {speciesName}
+          </Typography>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+            }}
+          >
             {strings
               .formatString(
                 activeAccessions.length === 1 ? strings.X_ACCESSION : strings.X_ACCESSIONS,
@@ -546,9 +565,22 @@ const WithdrawSeedsForm = ({
               )
               .toString()}
           </Typography>
-          <Box display='flex' flexWrap='wrap' columnGap={theme.spacing(2)} rowGap={theme.spacing(1)}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              columnGap: theme.spacing(2),
+              rowGap: theme.spacing(1),
+            }}
+          >
             {activeAccessions.map((accession) => (
-              <Typography key={accession.id} component='span' fontSize='14px'>
+              <Typography
+                key={accession.id}
+                component='span'
+                sx={{
+                  fontSize: '14px',
+                }}
+              >
                 {accession.accessionNumber}
               </Typography>
             ))}

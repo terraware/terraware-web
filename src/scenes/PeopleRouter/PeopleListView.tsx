@@ -331,13 +331,13 @@ export default function PeopleListView(): JSX.Element {
       <Card flushMobile radius={theme.spacing(1)} style={{ padding: theme.spacing(3, 4) }}>
         <Grid container ref={contentRef}>
           <Grid
-            marginBottom='16px'
+            size={12}
             sx={{
+              marginBottom: '16px',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
             }}
-            size={12}
           >
             <Box sx={{ display: 'flex' }}>
               <TextField

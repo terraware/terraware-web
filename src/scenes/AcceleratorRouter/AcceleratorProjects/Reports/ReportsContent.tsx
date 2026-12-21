@@ -65,14 +65,27 @@ const ReportsContent = ({
   const header = <SegmentControl segments={segments} selected={segment} onChange={onChangeSegment} />;
 
   return (
-    <Box display='flex' flexDirection='column' flexGrow={1} width='100%'>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1,
+        width: '100%',
+      }}
+    >
       {segment === 'reports' && (
         <ReportTabV2 active header={header} onSelectReport={onSelectReport} selectedReportId={selectedReportId} />
       )}
 
       {segment === 'targets' && (
         <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-          <Box marginBottom={theme.spacing(3)}>{header}</Box>
+          <Box
+            sx={{
+              marginBottom: theme.spacing(3),
+            }}
+          >
+            {header}
+          </Box>
           <AcceleratorReportTargetsTable />
         </Card>
       )}

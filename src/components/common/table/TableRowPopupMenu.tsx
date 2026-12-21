@@ -53,7 +53,12 @@ const TableRowPopupMenu = ({ menuItems }: TableRowPopupMenuProps): JSX.Element =
                 sx={{ padding: theme.spacing(1, 2) }}
                 disabled={menuItem.disabled}
               >
-                <Typography color={theme.palette.TwClrBaseGray800} paddingLeft={1}>
+                <Typography
+                  color={theme.palette.TwClrBaseGray800}
+                  sx={{
+                    paddingLeft: 1,
+                  }}
+                >
                   {menuItem.label}
                 </Typography>
               </MenuItem>

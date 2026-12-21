@@ -52,11 +52,30 @@ const ArchiveCustomPurposeModal = ({
       skrim
     >
       {/* Two paragraphs rather than the message prop, which runs an array of lines together. */}
-      <Box display='flex' flexDirection='column' gap={theme.spacing(3)} textAlign='center'>
-        <Typography fontSize='16px' fontWeight={400} lineHeight='24px'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: theme.spacing(3),
+          textAlign: 'center',
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+            lineHeight: '24px',
+          }}
+        >
           {strings.formatString(strings.ARCHIVE_CUSTOM_PURPOSE_MESSAGE, customPurpose.name)}
         </Typography>
-        <Typography fontSize='16px' fontWeight={400} lineHeight='24px'>
+        <Typography
+          sx={{
+            fontSize: '16px',
+            fontWeight: 400,
+            lineHeight: '24px',
+          }}
+        >
           {strings.ARE_YOU_SURE}
         </Typography>
       </Box>

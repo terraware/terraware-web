@@ -96,14 +96,22 @@ const SpeciesDeliverableTable = ({ deliverable }: SpeciesDeliverableTableProps):
           )}
 
           <Box
-            alignItems='center'
-            display='flex'
-            flexDirection='row'
-            justifyContent='space-between'
-            marginBottom={theme.spacing(2)}
-            width='100%'
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginBottom: theme.spacing(2),
+              width: '100%',
+            }}
           >
-            <Typography fontSize='20px' fontWeight={600} lineHeight='28px'>
+            <Typography
+              sx={{
+                fontSize: '20px',
+                fontWeight: 600,
+                lineHeight: '28px',
+              }}
+            >
               {strings.SPECIES}
             </Typography>
 

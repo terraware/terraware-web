@@ -268,11 +268,13 @@ const EditableMap = ({
 
   return (
     <Box
-      display='flex'
-      flexDirection='column'
-      flexGrow={1}
-      position='relative'
-      sx={
+      sx={[
+        {
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          position: 'relative',
+        },
         isSliceTool
           ? {
               '& .mapbox-gl-draw_polygon': {
@@ -289,11 +291,15 @@ const EditableMap = ({
                 backgroundColor: getRgbaFromHex(theme.palette.TwClrBaseGray100 as string, 0.5),
               },
             }
-          : undefined
-      }
+          : false,
+      ]}
     >
       {showSearchBox && (
-        <Box paddingBottom={theme.spacing(2)}>
+        <Box
+          sx={{
+            paddingBottom: theme.spacing(2),
+          }}
+        >
           <MapSearchBox onSelect={onSearchSelect} />
         </Box>
       )}

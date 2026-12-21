@@ -10,7 +10,14 @@ import PlantingProgressTabContent from './PlantingProgressTabContent';
 export default function PlantingProgressView(): JSX.Element {
   return (
     <Page title={strings.PLANTING_PROGRESS} contentStyle={{ display: 'contents' }}>
-      <Box display='flex' flexDirection='column' flexGrow={1} maxWidth='100%'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          maxWidth: '100%',
+        }}
+      >
         <PlantingProgressTabContent />
       </Box>
     </Page>

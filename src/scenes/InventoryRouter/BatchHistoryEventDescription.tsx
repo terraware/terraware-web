@@ -79,7 +79,12 @@ const EventDetailsDescription = ({ batchId, event }: BatchHistoryEventDescriptio
         {getEventType(event)}
       </Link>
       {event.type === 'QuantityEdited' && event.notes && (
-        <Typography fontSize='14px' fontWeight={300}>
+        <Typography
+          sx={{
+            fontSize: '14px',
+            fontWeight: 300,
+          }}
+        >
           {event.notes}
         </Typography>
       )}
@@ -154,7 +159,12 @@ const BatchHistoryEventDescription = ({ batchId, event }: BatchHistoryEventDescr
       >
         {getEventType(event)}
         {event.version === undefined && (
-          <Typography fontSize='14px' fontWeight={300}>
+          <Typography
+            sx={{
+              fontSize: '14px',
+              fontWeight: 300,
+            }}
+          >
             {strings.BATCH_QUANTITY_NOT_UPDATED_EXPLANATION}
           </Typography>
         )}

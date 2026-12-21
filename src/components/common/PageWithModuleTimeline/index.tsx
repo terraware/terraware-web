@@ -17,7 +17,13 @@ const PageWithModuleTimeline = (props: PageProps & ModuleTimelineProps) => {
   };
 
   return (
-    <Grid container spacing={theme.spacing(0)} paddingRight={'24px'}>
+    <Grid
+      container
+      spacing={theme.spacing(0)}
+      sx={{
+        paddingRight: '24px',
+      }}
+    >
       <Grid
         sx={{
           maxWidth: { xs: '100%', sm: '100%', md: '100%', lg: 'calc(100% - 206px)', xl: 'calc(100% - 206px)' },
@@ -32,7 +38,12 @@ const PageWithModuleTimeline = (props: PageProps & ModuleTimelineProps) => {
           titleContainerStyle={titleContainerStyle}
         />
       </Grid>
-      <Grid sx={{ display: { xs: 'none', sm: 'none', md: 'none', lg: 'block', xl: 'block' } }} minWidth={'206px'}>
+      <Grid
+        sx={{
+          minWidth: '206px',
+          display: { xs: 'none', sm: 'none', md: 'none', lg: 'block', xl: 'block' },
+        }}
+      >
         <ModuleTimeline {...props} />
       </Grid>
     </Grid>

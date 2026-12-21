@@ -21,7 +21,14 @@ const PageContent = ({ title, secondaryButton, children, styles }: PageContentPr
 
   if (!children) {
     return (
-      <Box marginTop='32px' display='flex' flexDirection='row' flexGrow={1}>
+      <Box
+        sx={{
+          marginTop: '32px',
+          display: 'flex',
+          flexDirection: 'row',
+          flexGrow: 1,
+        }}
+      >
         <CircularProgress
           sx={{
             height: '40px',
@@ -41,10 +48,10 @@ const PageContent = ({ title, secondaryButton, children, styles }: PageContentPr
 
   return (
     <Box
-      display='flex'
-      flexDirection='column'
-      flexGrow={1}
       sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flexGrow: 1,
         backgroundColor: theme.palette.TwClrBg,
         borderRadius: '16px',
         marginTop: '16px',
@@ -54,8 +61,22 @@ const PageContent = ({ title, secondaryButton, children, styles }: PageContentPr
       }}
     >
       {(title || secondaryButton) && (
-        <Box display='flex' flexDirection='row' justifyContent='space-between' alignItems='center' marginBottom={2}>
-          <Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 2,
+          }}
+        >
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '20px',
+              fontWeight: 600,
+            }}
+          >
             {title ?? ''}
           </Typography>
           {secondaryButton && (

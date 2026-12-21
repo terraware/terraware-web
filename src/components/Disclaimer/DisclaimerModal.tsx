@@ -82,17 +82,26 @@ const DisclaimerModal = ({ content, open, setOpen, onCancel, onConfirm }: Discla
       size={dialogSize}
       middleButtons={[...cancelButton, ...confirmButton]}
     >
-      <Typography fontSize={'16px'} fontWeight={400} textAlign={'start'} whiteSpace='pre-wrap'>
+      <Typography
+        sx={{
+          fontSize: '16px',
+          fontWeight: 400,
+          textAlign: 'start',
+          whiteSpace: 'pre-wrap',
+        }}
+      >
         {content}
       </Typography>
 
       {onConfirm && (
         <Box
-          marginY={theme.spacing(4)}
-          alignItems={'start'}
-          justifyContent={'start'}
-          alignSelf={'start'}
-          textAlign={'start'}
+          sx={{
+            marginY: theme.spacing(4),
+            alignItems: 'start',
+            justifyContent: 'start',
+            alignSelf: 'start',
+            textAlign: 'start',
+          }}
         >
           <Checkbox
             id='disclaimer-agree'

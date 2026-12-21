@@ -6,11 +6,23 @@ import strings from 'src/strings';
 const SurvivalRateInstructions = () => {
   const theme = useTheme();
   return (
-    <Box display='flex'>
-      <Box paddingRight={theme.spacing(2)}>
+    <Box
+      sx={{
+        display: 'flex',
+      }}
+    >
+      <Box
+        sx={{
+          paddingRight: theme.spacing(2),
+        }}
+      >
         <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} size='medium' />
       </Box>
-      <Typography fontSize={'14px'}>
+      <Typography
+        sx={{
+          fontSize: '14px',
+        }}
+      >
         {strings.formatString(strings.WEIGHTED_SURVIVAL_RATE_SETTINGS_INFO, <b>{strings.INSTRUCTIONS}</b>)}
       </Typography>
     </Box>

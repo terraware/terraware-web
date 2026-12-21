@@ -45,7 +45,12 @@ const FeaturedFilters = ({ filters, setCurrentFilters, currentFilters, onFilterA
     <>
       {filters.map((filter: FilterConfig, index: number) => {
         return (
-          <Box marginLeft={theme.spacing(2)} key={index}>
+          <Box
+            key={index}
+            sx={{
+              marginLeft: theme.spacing(2),
+            }}
+          >
             <FilterMultiSelectContainer
               disabled={filter.options.length === 0}
               filterKey={filter.field}

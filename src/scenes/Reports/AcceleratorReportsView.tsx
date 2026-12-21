@@ -235,7 +235,13 @@ const AcceleratorReportsView = ({
   const rightComponent = useMemo(
     () =>
       !selection && activeTab === 'reports' && report && selectedReportId !== undefined ? (
-        <Box display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: theme.spacing(1),
+            justifyContent: 'flex-end',
+          }}
+        >
           <Button
             disabled={!canEdit || isLoading}
             icon='iconEdit'
@@ -318,7 +324,14 @@ const AcceleratorReportsView = ({
         />
       )}
 
-      <Box display='flex' flexDirection='column' flexGrow={1} width={'100%'}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+          width: '100%',
+        }}
+      >
         {needsSetup && selectedProject && (
           <ReportsSetupEmptyState
             key={selectedProject.id}

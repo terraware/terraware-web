@@ -121,7 +121,14 @@ export default function OverrideSpeciesModal({
           />,
         ]}
       >
-        <Box display='flex' flexDirection='column' gap={theme.spacing(2)} textAlign='left'>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: theme.spacing(2),
+            textAlign: 'left',
+          }}
+        >
           <Box
             sx={{
               backgroundColor: theme.palette.TwClrBgSecondary,
@@ -144,9 +151,21 @@ export default function OverrideSpeciesModal({
               gap: theme.spacing(1.5),
             }}
           >
-            <Box display='flex' alignItems='center' gap={theme.spacing(1)}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: theme.spacing(1),
+              }}
+            >
               <Icon name='warning' size='medium' fillColor={theme.palette.TwClrIcnWarning} />
-              <Typography fontSize='16px' fontWeight={500} color={theme.palette.TwClrTxt}>
+              <Typography
+                color={theme.palette.TwClrTxt}
+                sx={{
+                  fontSize: '16px',
+                  fontWeight: 500,
+                }}
+              >
                 {speciesName}
               </Typography>
             </Box>

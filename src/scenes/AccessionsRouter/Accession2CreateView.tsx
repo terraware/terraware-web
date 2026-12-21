@@ -269,11 +269,23 @@ export default function CreateAccession(): JSX.Element | null {
           }}
         >
           <Grid container>
-            <Grid display='flex' flexDirection='column' size={12}>
+            <Grid
+              size={12}
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
               <Typography variant='h2' sx={SubTitleStyle}>
                 {strings.SEED_COLLECTION_DETAIL}
               </Typography>
-              <Typography padding={theme.spacing(1, 0)} fontSize='14px' fontWeight={400}>
+              <Typography
+                sx={{
+                  padding: theme.spacing(1, 0),
+                  fontSize: '14px',
+                  fontWeight: 400,
+                }}
+              >
                 {strings.SEED_COLLECTION_DETAIL_DESC}
               </Typography>
             </Grid>
@@ -295,7 +307,14 @@ export default function CreateAccession(): JSX.Element | null {
             <Grid sx={marginTop} size={12}>
               <Collectors2 collectors={record.collectors} onChange={onChange} />
             </Grid>
-            <Grid display='flex' flexDirection={isMobile ? 'column' : 'row'} justifyContent='space-between' size={12}>
+            <Grid
+              size={12}
+              sx={{
+                display: 'flex',
+                flexDirection: isMobile ? 'column' : 'row',
+                justifyContent: 'space-between',
+              }}
+            >
               <Grid sx={{ ...marginTop, marginRight: isMobile ? 0 : theme.spacing(2) }} size={gridSize()}>
                 <CollectionSiteName onChange={onChange} collectionSiteName={record?.collectionSiteName} />
               </Grid>
@@ -348,7 +367,12 @@ export default function CreateAccession(): JSX.Element | null {
           </Grid>
 
           <Box sx={marginTop}>
-            <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'>
+            <Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{
+                fontSize: '14px',
+              }}
+            >
               {strings.PHOTOS}
             </Typography>
 

@@ -70,7 +70,15 @@ const QuestionBox = ({
 
   return (
     <Box key={index} data-variable-id={variable.id}>
-      <Grid container spacing={2} sx={{ marginBottom: '32px', padding: 0 }} textAlign='left'>
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          textAlign: 'left',
+          marginBottom: '32px',
+          padding: 0,
+        }}
+      >
         <Grid size={12}>
           <Box
             sx={{
@@ -90,7 +98,13 @@ const QuestionBox = ({
               }}
             >
               {hideId !== true && (
-                <Typography fontSize={'14px'} fontWeight={'400'} lineHeight={'20px'}>
+                <Typography
+                  sx={{
+                    fontSize: '14px',
+                    fontWeight: '400',
+                    lineHeight: '20px',
+                  }}
+                >
                   {`${strings.ID}#: ${variable.stableId}`}
                 </Typography>
               )}
@@ -116,7 +130,11 @@ const QuestionBox = ({
 
         <Grid size={12}>
           {!!firstVariableValue?.feedback && firstVariableValue?.status === 'Rejected' && (
-            <Box marginBottom={2}>
+            <Box
+              sx={{
+                marginBottom: 2,
+              }}
+            >
               <Message body={firstVariableValue.feedback} priority='critical' type='page' />
             </Box>
           )}
@@ -237,7 +255,13 @@ const QuestionsDeliverableEditForm = (props: QuestionsDeliverableEditViewProps):
       saveID={'saveEditQuestionsDeliverable'}
       saveDisabled={hasVariableError}
     >
-      <Box display='flex' flexDirection='column' flexGrow={1}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+        }}
+      >
         <Card style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
           <Metadata {...props} />
           <Box

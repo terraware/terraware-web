@@ -25,8 +25,22 @@ export default function DrawingBoundaryStatus({ onUploadInstead }: DrawingBounda
       }}
     >
       <Icon name='iconEdit' style={{ fill: theme.palette.TwClrIcnSecondary, flex: 'none' }} />
-      <Box display='flex' flexDirection='column' alignItems='flex-start' gap={theme.spacing(1)}>
-        <Typography fontSize='14px' fontWeight={400} lineHeight='20px' color={theme.palette.TwClrTxt}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          gap: theme.spacing(1),
+        }}
+      >
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '14px',
+            fontWeight: 400,
+            lineHeight: '20px',
+          }}
+        >
           {strings.SITE_BOUNDARY_DRAWING_ON_MAP}
         </Typography>
         <Button

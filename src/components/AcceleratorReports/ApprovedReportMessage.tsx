@@ -21,7 +21,11 @@ const ApprovedReportMessage = ({ report }: ApprovedReportMessageProps): JSX.Elem
 
   return (
     <>
-      <Box marginBottom={theme.spacing(2)}>
+      <Box
+        sx={{
+          marginBottom: theme.spacing(2),
+        }}
+      >
         <Message
           body={strings.THIS_REPORT_HAS_BEEN_APPROVED}
           priority='success'

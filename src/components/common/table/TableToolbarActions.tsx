@@ -20,7 +20,12 @@ const TableToolbarActions = ({ children }: TableToolbarActionsProps) => {
 
   if (!isMobile) {
     return (
-      <Box display='flex' gap={0.5}>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 0.5,
+        }}
+      >
         {children}
       </Box>
     );
@@ -41,7 +46,14 @@ const TableToolbarActions = ({ children }: TableToolbarActionsProps) => {
         open={!!anchorEl}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
       >
-        <Box display='flex' flexWrap='wrap' gap={0.5} padding={0.5}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 0.5,
+            padding: 0.5,
+          }}
+        >
           {children}
         </Box>
       </Popover>

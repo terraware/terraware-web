@@ -100,7 +100,13 @@ const FunderInviteView = () => {
         >
           <Card style={{ width: '800px', margin: 'auto' }}>
             <Grid size={12}>
-              <Typography fontSize='20px' fontWeight={600} lineHeight='20px'>
+              <Typography
+                sx={{
+                  fontSize: '20px',
+                  fontWeight: 600,
+                  lineHeight: '20px',
+                }}
+              >
                 {fundingEntity?.name}
               </Typography>
             </Grid>

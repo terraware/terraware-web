@@ -13,30 +13,57 @@ const TitleBar = (props: {
 
   return (
     <Box
-      margin={theme.spacing(2, 2, 0, 2)}
-      alignItems='center'
-      justifyContent='space-between'
-      display='flex'
-      flexDirection='row'
+      sx={{
+        margin: theme.spacing(2, 2, 0, 2),
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        display: 'flex',
+        flexDirection: 'row',
+      }}
     >
-      <Box display='flex' flexDirection='column'>
-        <Typography fontSize='14px' lineHeight='20px' fontWeight={400} color={theme.palette.TwClrTxt}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '14px',
+            lineHeight: '20px',
+            fontWeight: 400,
+          }}
+        >
           {header}
         </Typography>
-        <Box display='flex'>
+        <Box
+          sx={{
+            display: 'flex',
+          }}
+        >
           <Typography
-            fontSize='24px'
-            lineHeight='32px'
-            fontWeight={600}
             color={theme.palette.TwClrTxt}
-            margin={theme.spacing(1, 0)}
-            paddingRight={1}
+            sx={{
+              fontSize: '24px',
+              lineHeight: '32px',
+              fontWeight: 600,
+              margin: theme.spacing(1, 0),
+              paddingRight: 1,
+            }}
           >
             {title}
           </Typography>
           {titleExtraComponent}
         </Box>
-        <Typography fontSize='14px' lineHeight='20px' fontWeight={400} color={theme.palette.TwClrTxt}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '14px',
+            lineHeight: '20px',
+            fontWeight: 400,
+          }}
+        >
           {subtitle}
         </Typography>
       </Box>

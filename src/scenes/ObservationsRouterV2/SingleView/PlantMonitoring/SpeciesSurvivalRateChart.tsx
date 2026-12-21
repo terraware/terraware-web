@@ -57,7 +57,12 @@ export default function SpeciesSurvivalRateChart({
   const hasData = chartData.datasets[0].values.length > 0;
 
   return (
-    <Box position='relative' height='100%'>
+    <Box
+      sx={{
+        position: 'relative',
+        height: '100%',
+      }}
+    >
       {(isTemporary || isAdHoc || !hasData) && (
         <ChartMessage
           message={

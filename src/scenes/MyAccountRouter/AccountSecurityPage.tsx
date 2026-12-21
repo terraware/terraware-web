@@ -42,7 +42,9 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
               action='/api/oauth2/authorization/keycloak'
               method='get'
               spacing={2}
-              alignItems='flex-start'
+              sx={{
+                alignItems: 'flex-start',
+              }}
             >
               <div role='alert'>
                 <Message body={strings.SIGN_IN_AGAIN_TO_MANAGE_SECURITY_SETTINGS} priority='info' type='page' />

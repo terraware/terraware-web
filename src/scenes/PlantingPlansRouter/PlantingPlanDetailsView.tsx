@@ -96,16 +96,34 @@ const PlantingPlanDetailsView = (): JSX.Element => {
     () =>
       plantingSite ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(1), width: '100%' }}>
-          <Typography fontSize='14px' color={theme.palette.TwClrTxt} lineHeight='20px'>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '14px',
+              lineHeight: '20px',
+            }}
+          >
             {strings.PLANTING_PLAN}
           </Typography>
           <Box sx={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: theme.spacing(2) }}>
-            <Typography fontSize='24px' fontWeight={600} color={theme.palette.TwClrTxt}>
+            <Typography
+              color={theme.palette.TwClrTxt}
+              sx={{
+                fontSize: '24px',
+                fontWeight: 600,
+              }}
+            >
               {plantingSite.name}
             </Typography>
             <SegmentControl segments={segments} selected={segment} onChange={selectSegment} />
           </Box>
-          <Typography fontSize='14px' color={theme.palette.TwClrTxt} lineHeight='20px'>
+          <Typography
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '14px',
+              lineHeight: '20px',
+            }}
+          >
             {description}
           </Typography>
         </Box>

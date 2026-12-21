@@ -289,7 +289,13 @@ const MapStatsDrawer = ({
 
   if (delayedLoading) {
     return (
-      <Box display={'flex'} width={'100%'} justifyContent={'center'}>
+      <Box
+        sx={{
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'center',
+        }}
+      >
         <CircularProgress />
       </Box>
     );
@@ -297,7 +303,12 @@ const MapStatsDrawer = ({
 
   return (
     properties && (
-      <Box display={'flex'} width={'100%'}>
+      <Box
+        sx={{
+          display: 'flex',
+          width: '100%',
+        }}
+      >
         <MapDrawerTable header={properties.name} rows={rows} />
       </Box>
     )

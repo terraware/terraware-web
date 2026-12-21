@@ -60,9 +60,23 @@ const SaveVersion = ({ docId, onFinish }: SaveVersionProps): JSX.Element => {
         <Button id='save-version' label={strings.SAVE} onClick={save} key='button-2' />,
       ]}
     >
-      <Grid container spacing={3} sx={{ padding: 0 }} textAlign='left'>
+      <Grid
+        container
+        spacing={3}
+        sx={{
+          textAlign: 'left',
+          padding: 0,
+        }}
+      >
         <Grid size={12}>
-          <Typography fontSize='16px' fontWeight='400' textAlign='center' color={theme.palette.TwClrBaseGray800}>
+          <Typography
+            color={theme.palette.TwClrBaseGray800}
+            sx={{
+              fontSize: '16px',
+              fontWeight: '400',
+              textAlign: 'center',
+            }}
+          >
             {strings.SAVE_VERSION_MESSAGE}
           </Typography>
         </Grid>

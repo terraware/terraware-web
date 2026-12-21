@@ -253,7 +253,13 @@ const QuestionBox = ({
               flexDirection: 'column',
             }}
           >
-            <Typography fontSize={'14px'} fontWeight={'400'} lineHeight={'20px'}>
+            <Typography
+              sx={{
+                fontSize: '14px',
+                fontWeight: '400',
+                lineHeight: '20px',
+              }}
+            >
               {`ID#: ${variable.stableId}`}
             </Typography>
             <Typography
@@ -332,7 +338,15 @@ const QuestionBox = ({
         )}
 
         {editing && (
-          <Grid container spacing={3} sx={{ marginBottom: '24px', padding: 0 }} textAlign='left'>
+          <Grid
+            container
+            spacing={3}
+            sx={{
+              textAlign: 'left',
+              marginBottom: '24px',
+              padding: 0,
+            }}
+          >
             <Grid size={12}>
               <DeliverableVariableDetailsInput
                 hideDescription
@@ -383,7 +397,13 @@ const QuestionBox = ({
           />
         )}
         {currentWorkflowDetails.status === 'Rejected' && currentWorkflowDetails.feedback && !editing && (
-          <Box marginY={theme.spacing(2)} display='flex' alignItems='center'>
+          <Box
+            sx={{
+              marginY: theme.spacing(2),
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
             <Message
               body={
                 <Typography>

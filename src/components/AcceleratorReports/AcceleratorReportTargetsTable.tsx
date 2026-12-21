@@ -570,7 +570,11 @@ const ProjectTargetsTable = ({ projectId }: { projectId?: number }): JSX.Element
   return (
     <>
       {canHideInactiveIndicators && hasInactiveIndicators && (
-        <Box marginBottom={theme.spacing(2)}>
+        <Box
+          sx={{
+            marginBottom: theme.spacing(2),
+          }}
+        >
           <Checkbox
             id='showInactiveIndicators'
             label={strings.SHOW_INACTIVE_INDICATORS}

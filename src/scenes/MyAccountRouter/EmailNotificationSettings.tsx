@@ -60,8 +60,20 @@ const SettingRow = ({ checked, description, disabled, example, id, labelledBy, o
   const titleId = labelledBy ?? `${id}-title`;
 
   return (
-    <Box display='flex' alignItems='flex-start' gap={theme.spacing(1.5)} paddingY={theme.spacing(1.5)}>
-      <Box marginTop={0.5} flexShrink={0}>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: theme.spacing(1.5),
+        paddingY: theme.spacing(1.5),
+      }}
+    >
+      <Box
+        sx={{
+          marginTop: 0.5,
+          flexShrink: 0,
+        }}
+      >
         <AntSwitch
           id={id}
           checked={checked}
@@ -75,17 +87,41 @@ const SettingRow = ({ checked, description, disabled, example, id, labelledBy, o
           }}
         />
       </Box>
-      <Box flex={1} minWidth={0}>
+      <Box
+        sx={{
+          flex: 1,
+          minWidth: 0,
+        }}
+      >
         {title && (
-          <Typography id={titleId} fontSize='16px' fontWeight={600} color={theme.palette.TwClrTxt}>
+          <Typography
+            id={titleId}
+            color={theme.palette.TwClrTxt}
+            sx={{
+              fontSize: '16px',
+              fontWeight: 600,
+            }}
+          >
             {title}
           </Typography>
         )}
-        <Typography fontSize='16px' color={theme.palette.TwClrTxt}>
+        <Typography
+          color={theme.palette.TwClrTxt}
+          sx={{
+            fontSize: '16px',
+          }}
+        >
           {description}
         </Typography>
         {example && (
-          <Typography fontSize='14px' fontStyle='italic' color={theme.palette.TwClrTxtSecondary} marginTop={0.5}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{
+              fontSize: '14px',
+              fontStyle: 'italic',
+              marginTop: 0.5,
+            }}
+          >
             {example}
           </Typography>
         )}
@@ -115,7 +151,13 @@ const EmailNotificationSettings = ({ edit, onChange, value }: EmailNotificationS
 
   return (
     <Box>
-      <Typography id='emailNotifications-title' fontSize='20px' fontWeight={600}>
+      <Typography
+        id='emailNotifications-title'
+        sx={{
+          fontSize: '20px',
+          fontWeight: 600,
+        }}
+      >
         {strings.EMAIL_NOTIFICATIONS}
       </Typography>
       <SettingRow

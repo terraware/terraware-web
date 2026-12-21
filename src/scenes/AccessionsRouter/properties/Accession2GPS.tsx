@@ -64,8 +64,18 @@ export default function Accession2GPS(props: Accession2GPSProps): JSX.Element {
 
   if (!isOpen) {
     return (
-      <Grid marginTop={theme.spacing(2)} size={12}>
-        <Box display='flex' justifyContent='flex-start'>
+      <Grid
+        size={12}
+        sx={{
+          marginTop: theme.spacing(2),
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-start',
+          }}
+        >
           <AddLink id='addGPS' onClick={() => setIsOpen(true)} large={true} text={strings.ADD_GPS_COORDINATES} />
         </Box>
       </Grid>
@@ -73,14 +83,22 @@ export default function Accession2GPS(props: Accession2GPSProps): JSX.Element {
   }
 
   return (
-    <Box display='flex' flexDirection='column' width='100%' marginTop={theme.spacing(2)}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        marginTop: theme.spacing(2),
+      }}
+    >
       {gpsCoordsList.map((gpsCoords, index) => (
         <Box
           key={index}
-          mb={2}
-          display='flex'
-          alignItems='center'
-          sx={{ display: 'block', position: 'relative', marginBottom: theme.spacing(1) }}
+          sx={{
+            display: 'block',
+            position: 'relative',
+            marginBottom: theme.spacing(1),
+          }}
         >
           <Textfield
             id={`gpsCoords${index}`}
@@ -102,7 +120,12 @@ export default function Accession2GPS(props: Accession2GPSProps): JSX.Element {
           )}
         </Box>
       ))}
-      <Box display='flex' justifyContent='flex-end'>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+        }}
+      >
         <AddLink
           id='addGpsCoordsButton'
           onClick={(event?: React.SyntheticEvent) => {

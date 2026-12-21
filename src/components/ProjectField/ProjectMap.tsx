@@ -109,11 +109,13 @@ const ProjectMap = ({ application, countryCode, md, includeLabel, projectId }: P
 
   return (
     <Grid
-      paddingX={theme.spacing(1)}
-      position={'relative'}
       size={{
         md: md || 12,
         xs: 12,
+      }}
+      sx={{
+        paddingX: theme.spacing(1),
+        position: 'relative',
       }}
     >
       <Box

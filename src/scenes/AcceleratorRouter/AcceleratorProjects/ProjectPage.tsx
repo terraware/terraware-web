@@ -267,13 +267,22 @@ const ProjectPage = () => {
 
   const rightComponent = useMemo(
     () => (
-      <Box display='flex' flexDirection='column' justifyContent='center' minHeight={80}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          minHeight: 80,
+        }}
+      >
         <Box
-          display='flex'
-          flexDirection='row'
-          flexGrow={0}
-          marginRight={theme.spacing(3)}
-          justifyContent={isDesktop ? 'flex-end' : 'flex-start'}
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            flexGrow: 0,
+            marginRight: theme.spacing(3),
+            justifyContent: isDesktop ? 'flex-end' : 'flex-start',
+          }}
         >
           {activeTab === 'projectProfile' && isAllowedEdit && (
             <>
@@ -299,11 +308,13 @@ const ProjectPage = () => {
 
           {activeTab === 'activityLog' && !activityId && (
             <Box
-              alignItems='center'
-              display='flex'
-              flexDirection='row'
-              flexWrap={isMobile ? 'wrap' : 'nowrap'}
-              justifyContent={isDesktop ? 'flex-end' : 'flex-start'}
+              sx={{
+                alignItems: 'center',
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: isMobile ? 'wrap' : 'nowrap',
+                justifyContent: isDesktop ? 'flex-end' : 'flex-start',
+              }}
             >
               {isAllowedCreateActivities && (
                 <Button
@@ -368,11 +379,25 @@ const ProjectPage = () => {
   );
 
   const projectViewTitle = (
-    <Box paddingLeft={1}>
-      <Typography fontSize={'14px'} color={theme.palette.TwClrTxtSecondary}>
+    <Box
+      sx={{
+        paddingLeft: 1,
+      }}
+    >
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '14px',
+        }}
+      >
         {projectData.organization?.name?.toUpperCase()}
       </Typography>
-      <Typography fontSize={'24px'} fontWeight={600}>
+      <Typography
+        sx={{
+          fontSize: '24px',
+          fontWeight: 600,
+        }}
+      >
         {projectData.acceleratorProject?.dealName}
       </Typography>
     </Box>
@@ -395,7 +420,13 @@ const ProjectPage = () => {
         {projectData.isLoading && <BusySpinner />}
 
         {!isDataReady && (
-          <Box display='flex' justifyContent='center' padding={4}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              padding: 4,
+            }}
+          >
             <CircularProgress />
           </Box>
         )}

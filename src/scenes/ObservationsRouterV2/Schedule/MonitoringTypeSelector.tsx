@@ -49,7 +49,14 @@ const MonitoringTypeSelector = ({
 
   return (
     <>
-      <Typography fontSize='14px' fontWeight={400} lineHeight='20px' color={theme.palette.TwClrTxtSecondary}>
+      <Typography
+        color={theme.palette.TwClrTxtSecondary}
+        sx={{
+          fontSize: '14px',
+          fontWeight: 400,
+          lineHeight: '20px',
+        }}
+      >
         {strings.SCHEDULE_OBSERVATION_MONITORING_TYPE_LABEL}
       </Typography>
       <RadioGroup
@@ -96,16 +103,29 @@ const MonitoringTypeSelector = ({
                 disabled={disabled}
                 sx={{ alignItems: 'flex-start', margin: 0 }}
                 label={
-                  <Box paddingTop={theme.spacing(1)}>
-                    <Typography fontSize='16px' fontWeight={600} lineHeight='24px' color={theme.palette.TwClrTxt}>
+                  <Box
+                    sx={{
+                      paddingTop: theme.spacing(1),
+                    }}
+                  >
+                    <Typography
+                      color={theme.palette.TwClrTxt}
+                      sx={{
+                        fontSize: '16px',
+                        fontWeight: 600,
+                        lineHeight: '24px',
+                      }}
+                    >
                       {title}
                     </Typography>
                     <Typography
-                      fontSize='14px'
-                      fontWeight={400}
-                      lineHeight='20px'
                       color={theme.palette.TwClrTxtSecondary}
-                      paddingBottom={theme.spacing(1)}
+                      sx={{
+                        fontSize: '14px',
+                        fontWeight: 400,
+                        lineHeight: '20px',
+                        paddingBottom: theme.spacing(1),
+                      }}
                     >
                       {description}
                     </Typography>
@@ -119,21 +139,25 @@ const MonitoringTypeSelector = ({
                       }}
                     >
                       <Typography
-                        fontSize='12px'
-                        fontWeight={500}
                         color={disabled ? theme.palette.TwClrTxtSecondary : theme.palette.TwClrTxt}
-                        whiteSpace='nowrap'
+                        sx={{
+                          fontSize: '12px',
+                          fontWeight: 500,
+                          whiteSpace: 'nowrap',
+                        }}
                       >
                         {badge}
                       </Typography>
                     </Box>
                     {unavailableMessage !== undefined && (
                       <Typography
-                        fontSize='14px'
-                        fontWeight={400}
-                        lineHeight='20px'
                         color={theme.palette.TwClrTxtDanger}
-                        paddingTop={theme.spacing(1)}
+                        sx={{
+                          fontSize: '14px',
+                          fontWeight: 400,
+                          lineHeight: '20px',
+                          paddingTop: theme.spacing(1),
+                        }}
                       >
                         {unavailableMessage}
                       </Typography>
