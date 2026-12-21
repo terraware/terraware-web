@@ -39,6 +39,7 @@ export default function LocalizationProvider({
   const supportedLocales = useSupportedLocales();
   const dispatch = useAppDispatch();
   const previousLocaleRef = useRef<string | null>(null);
+  const cacheResetRef = useRef<Promise<void> | undefined>(undefined);
   const activeLocaleRef = useRef(activeLocale);
   activeLocaleRef.current = activeLocale;
 
@@ -73,6 +74,7 @@ export default function LocalizationProvider({
 
   useEffect(() => {
     let cancelled = false;
+    cacheResetRef.current = undefined;
     if (selectedLocale) {
       HttpService.setDefaultHeaders({ 'Accept-Language': selectedLocale });
 
@@ -92,7 +94,7 @@ export default function LocalizationProvider({
             await Promise.all(mutations);
           }
         };
-        void resetAfterMutations();
+        cacheResetRef.current = resetAfterMutations();
       }
       previousLocaleRef.current = selectedLocale;
     }
@@ -114,6 +116,12 @@ export default function LocalizationProvider({
           supportedLocales.find((details) => details.id === language) ||
           supportedLocales[0];
 
+        // Keep bootstrap blocked until the reset so the app doesn't remount on the old cache.
+        const [localeModule] = await Promise.all([localeDetails.loadModule(), cacheResetRef.current]);
+        if (cancelled) {
+          return;
+        }
+
         // The component library keeps its own string tables, and owning the locale is the
         // application's job. Switch it here so the components change language at the same moment
         // the app does, and before reading the table below.
@@ -123,11 +131,8 @@ export default function LocalizationProvider({
         // it so a single lookup reaches either. The type check rejects keys defined in both, so
         // nothing is being shadowed here.
         const localeMap: ILocalizedStringsMap = {
-          [selectedLocale]: { ...getComponentStrings(), ...(await localeDetails.loadModule()).strings },
+          [selectedLocale]: { ...getComponentStrings(), ...localeModule.strings },
         };
-        if (cancelled) {
-          return;
-        }
         defaultStrings.setContent(localeMap);
         defaultStrings.setLanguage(selectedLocale);
         const localizedStrings = new LocalizedStrings(localeMap);

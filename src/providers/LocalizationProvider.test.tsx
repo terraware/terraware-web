@@ -1,12 +1,14 @@
 import { type ReactNode, useState } from 'react';
 
 import { rstest } from '@rstest/core';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import AppBootstrap from 'src/AppBootstrap';
 import LocaleSelector from 'src/components/LocaleSelector';
 import { api as acceleratorReportsApi } from 'src/queries/generated/acceleratorReports';
 import { api as usersApi } from 'src/queries/generated/users';
+import { supportedLocales } from 'src/strings/locales';
 import { buildUser, mockGet, mockPost, mockPut, renderWithProviders, server } from 'src/test-utils';
 
 import LocalizationProvider from './LocalizationProvider';
@@ -116,6 +118,9 @@ it('saves the language and acknowledges the time zone before switching languages
 
 it('lets a pending report save finish before refreshing cached data for the new language', async () => {
   mockGet('/api/v1/i18n/timeZones', { timeZones: [] });
+  mockGet('/api/v1/organizations', { organizations: [] });
+  mockGet('/api/v1/users/me', { user: buildUser({ timeZone: undefined }) });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockPut('/api/v1/users/me');
   const countryQueryLocales: (string | null)[] = [];
   const releaseReportSave = Promise.withResolvers<void>();
@@ -131,16 +136,24 @@ it('lets a pending report save finish before refreshing cached data for the new 
       return HttpResponse.json({ status: 'ok' });
     })
   );
+  const french = supportedLocales.find(({ id }) => id === 'fr')!;
+  const frenchModule = await french.loadModule();
+  const releaseFrenchStrings = Promise.withResolvers<typeof frenchModule>();
+  const loadFrenchStrings = rstest.spyOn(french, 'loadModule').mockReturnValue(releaseFrenchStrings.promise);
   const { store, user } = renderWithProviders(
-    <FreshLocalization>
+    <AppBootstrap>
       <LocaleSelector transparent />
-    </FreshLocalization>,
-    { currentUser: { user: buildUser({ timeZone: undefined }) } }
+      <label>
+        Report draft
+        <input />
+      </label>
+    </AppBootstrap>
   );
 
   try {
     await waitFor(() => expect(document.documentElement.lang).toBe('en'));
     await waitFor(() => expect(countryQueryLocales).toHaveLength(1));
+    expect(await screen.findByRole('textbox', { name: 'Report draft' })).toBeVisible();
     const save = store.dispatch(
       acceleratorReportsApi.endpoints.updateOneAcceleratorReportValues.initiate({
         reportId: 1,
@@ -153,14 +166,25 @@ it('lets a pending report save finish before refreshing cached data for the new 
     await user.click(selector);
     await user.click(screen.getByRole('menuitem', { name: 'Français' }));
 
-    await waitFor(() => expect(document.documentElement.lang).toBe('fr'));
+    await waitFor(() => expect(loadFrenchStrings).toHaveBeenCalled());
+    await act(() => {
+      releaseFrenchStrings.resolve(frenchModule);
+      return releaseFrenchStrings.promise.then(() => undefined);
+    });
+    expect(screen.getByRole('progressbar')).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: 'Report draft' })).not.toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
     expect(countryQueryLocales).toHaveLength(1);
     expect(request.signal.aborted).toBe(false);
     releaseReportSave.resolve();
 
     await expect(save.unwrap()).resolves.toEqual({ status: 'ok' });
     await waitFor(() => expect(countryQueryLocales).toContain('fr'));
+    expect(await screen.findByRole('textbox', { name: 'Report draft' })).toBeVisible();
+    expect(document.documentElement.lang).toBe('fr');
   } finally {
+    loadFrenchStrings.mockRestore();
+    releaseFrenchStrings.resolve(frenchModule);
     releaseReportSave.resolve();
   }
 });
