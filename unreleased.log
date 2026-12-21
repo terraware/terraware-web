@@ -1,3 +1,5 @@
+be064425 Require regenerating API types instead of hand-editing them (#7659)
+53784055 Upgrade the Prettier import sorter to v7 (#7658)
 3fba5df3 Update dependency wrap-ansi to v11 (#7648)
 d982d98b Update dependency @rsbuild/plugin-type-check to v2 (#7645)
 68d56305 Update dependency @playcanvas/react to ^0.12.0 (#7643)
