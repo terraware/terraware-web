@@ -37,12 +37,14 @@ const RequestedSpeciesDrawer = ({
       anchor='right'
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          width: '500px',
-          maxWidth: '100vw',
-          display: 'flex',
-          flexDirection: 'column',
+      slotProps={{
+        paper: {
+          sx: {
+            width: '500px',
+            maxWidth: '100vw',
+            display: 'flex',
+            flexDirection: 'column',
+          },
         },
       }}
     >

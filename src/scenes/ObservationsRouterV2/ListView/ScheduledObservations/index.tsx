@@ -239,8 +239,8 @@ const ScheduledObservationsMenu = ({
         disableEnforceFocus
         onClose={closePanel}
         open={panelOpen}
-        PaperProps={{ sx: { maxWidth: '100vw', overflow: 'hidden', width: { sm: '480px', xs: '100%' } } }}
         slotProps={{
+          paper: { sx: { maxWidth: '100vw', overflow: 'hidden', width: { sm: '480px', xs: '100%' } } },
           transition: { onEntered: scrollToPanelSection },
         }}
       >

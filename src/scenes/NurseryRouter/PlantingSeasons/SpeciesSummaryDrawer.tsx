@@ -73,12 +73,14 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
       anchor='right'
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          width: { xs: '100%', sm: '640px' },
-          maxWidth: '100vw',
-          display: 'flex',
-          flexDirection: 'column',
+      slotProps={{
+        paper: {
+          sx: {
+            width: { xs: '100%', sm: '640px' },
+            maxWidth: '100vw',
+            display: 'flex',
+            flexDirection: 'column',
+          },
         },
       }}
     >
