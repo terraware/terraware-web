@@ -16,16 +16,15 @@ const reducers = {
 };
 const combinedReducers = combineReducers(reducers);
 
-// used for building the typed root state
-type CombinedState = ReturnType<typeof combinedReducers>;
+type PreloadedState = Parameters<typeof combinedReducers>[0];
 
-export const rootReducer = (state: CombinedState | undefined, action: Action) => {
+export const rootReducer = (state: PreloadedState, action: Action) => {
   if (action.type === 'RESET_APP' && state) {
     // Reset every feature slice, but leave the RTK Query cache slice alone. That slice is owned by
     // RTK and is reset separately via baseApi.util.resetApiState(), which also re-triggers active
     // subscriptions so always-mounted queries refetch. Nuking it here (state = undefined) would
     // blank the cache behind RTK's back, leaving those queries stale until they remount.
-    state = { [baseApi.reducerPath]: state[baseApi.reducerPath] } as CombinedState;
+    state = { [baseApi.reducerPath]: state[baseApi.reducerPath] };
   }
 
   return combinedReducers(state, action);

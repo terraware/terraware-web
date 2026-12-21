@@ -192,7 +192,7 @@ const PlotPrecisionReview = ({ change, siteWideLevel, settings, levelsPreviewed,
   }, [refetch]);
   const confirm = useCallback(() => {
     void updateSettings(change).then((result) => {
-      if ('data' in result) {
+      if (result.data !== undefined) {
         markSubmitted();
         trackSaved(
           settings,

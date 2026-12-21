@@ -108,8 +108,8 @@ export default function EditSettings({
           createAcceleratorReportConfigRequestPayload: { config: payload },
         });
     setConfirmDateChange(false);
-    if ('error' in result) {
-      const error = result.error;
+    const { error } = result;
+    if (error !== undefined) {
       if ('status' in error && error.status === 400) {
         const message = (error.data as { error?: { message?: string } } | undefined)?.error?.message;
         if (message) {

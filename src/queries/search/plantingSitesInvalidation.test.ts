@@ -1,4 +1,4 @@
-import type { AnyAction, ThunkAction } from '@reduxjs/toolkit';
+import type { ThunkAction, UnknownAction } from '@reduxjs/toolkit';
 import { describe, expect, it } from '@rstest/core';
 import { HttpResponse, http } from 'msw/http';
 
@@ -48,7 +48,7 @@ type QuerySubscription = PromiseLike<unknown> & { unsubscribe: () => void };
  */
 const searchAndLeave = async (
   store: AppStore,
-  thunk: ThunkAction<QuerySubscription, RootState, unknown, AnyAction>
+  thunk: ThunkAction<QuerySubscription, RootState, unknown, UnknownAction>
 ) => {
   const subscription = store.dispatch(thunk);
   await subscription;

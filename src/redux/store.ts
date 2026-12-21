@@ -22,6 +22,7 @@ export const makeStore = (preloadedState?: Partial<RootState>) =>
         serializableCheck: false,
       }).concat(rtkMiddleware);
     },
+    enhancers: (getDefaultEnhancers) => getDefaultEnhancers({ autoBatch: false }),
   });
 
 // configure the root store
