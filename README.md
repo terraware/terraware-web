@@ -104,11 +104,14 @@ The file `./rtk-codegen.config.ts` configures the endpoints to be generated, and
 update this file to generate new sets of API.
 
 1. Update `./rtk-codegen.config.ts`
-2. Generate new queries
+2. Generate the client and types from an instance serving `/v3/api-docs`. Run one of these commands:
 
    ```shell
-   yarn generate-queries
+   PUBLIC_TERRAWARE_API=https://staging.terraware.io yarn generate-queries
+   PUBLIC_TERRAWARE_API=http://localhost:8080 yarn generate-queries
    ```
+
+   Do not hand-edit files under `src/queries/generated/`. Fix the generator configuration or the schema and regenerate.
 
 3. Add tags/invalidations. This step is necessary for RTK Query to function correctly. This configures data invalidation
    behaviors. Add `providedTags`/`invalidateTags` behaviors to endpoints under `src/queries/extensions`.

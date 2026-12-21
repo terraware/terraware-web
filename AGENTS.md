@@ -75,6 +75,10 @@ internal shared code, not a fixed third-party library.
 Check whether the current repo is using Jujutsu (jj) rather than plain git; if so, prefer jj commands for examining history and checkpointing your work.
 
 - Install dependencies using `yarn` instead of `npm`
+- Never hand-edit generated types or clients. Regenerate `src/queries/generated/` with `yarn generate-queries`.
+  Set `PUBLIC_TERRAWARE_API` to staging or a local terraware-server that serves `/v3/api-docs`, for example
+  `PUBLIC_TERRAWARE_API=http://localhost:8080 yarn generate-queries`. If the output needs a correction, update the
+  generator configuration or the OpenAPI schema and regenerate.
 - Don't put ticket numbers (e.g. `SW-1234`) in branch names; link the ticket in the PR description instead.
 - After completing changes:
   - Run `yarn format`
