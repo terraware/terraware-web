@@ -77,6 +77,7 @@ export default function LocalizationProvider({
   }, [userLocale, setSelectedLocale]);
 
   useEffect(() => {
+    let cancelled = false;
     if (selectedLocale) {
       HttpService.setDefaultHeaders({ 'Accept-Language': selectedLocale });
 
@@ -85,10 +86,24 @@ export default function LocalizationProvider({
       // changes, so this is how locale-dependent data is refreshed without threading the locale
       // into each endpoint's arguments.
       if (previousLocaleRef.current !== null && previousLocaleRef.current !== selectedLocale) {
-        dispatch(baseApi.util.resetApiState());
+        // Resetting also aborts mutations, including the profile save that changes the locale.
+        const resetAfterMutations = async () => {
+          while (!cancelled) {
+            const mutations = dispatch(baseApi.util.getRunningMutationsThunk());
+            if (!mutations.length) {
+              dispatch(baseApi.util.resetApiState());
+              return;
+            }
+            await Promise.all(mutations);
+          }
+        };
+        void resetAfterMutations();
       }
       previousLocaleRef.current = selectedLocale;
     }
+    return () => {
+      cancelled = true;
+    };
   }, [dispatch, selectedLocale]);
 
   useEffect(() => {
