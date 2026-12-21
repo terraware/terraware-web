@@ -1,3 +1,4 @@
+44460170 SW-9342 Convert Schedule Observation page to Page component (#7653)
 bcabeeec Update compatible frontend dependencies (#7650)
 de5ea8df SW-9338 Convert Accelerator Species Edit page to Page component (#7639)
 2af55e0b SW-9340 Convert Accelerator Event Edit page to Page component (#7641)
