@@ -501,6 +501,8 @@ export type NewTreeWithStemsPayload = {
   growthForm: 'tree';
 } & NewTreePayloadBase & {
     stems: NewStemPayload[];
+    /** Defaults to PreExisting for baseline surveys and Planted for other observations. */
+    treeOrigin?: 'Planted' | 'PreExisting' | 'NaturallyRegenerated' | 'Unknown';
   };
 export type NewBiomassMeasurementPayload = {
   description?: string;
@@ -634,6 +636,8 @@ export type ExistingTreePayload = {
   treeCrownDiameter?: number;
   treeGrowthForm: 'Tree' | 'Shrub' | 'Stem';
   treeNumber: number;
+  /** Null for shrubs and for trees recorded before tree origin was tracked. */
+  treeOrigin?: 'Planted' | 'PreExisting' | 'NaturallyRegenerated' | 'Unknown';
   /** Use stemNumber instead. */
   trunkNumber: number;
 };
@@ -1185,6 +1189,8 @@ export type CreateRecordedTreeOperationPayload = {
     treeCrownDiameter?: number;
     /** Only Tree and Shrub growth forms are allowed. */
     treeGrowthForm: 'Tree' | 'Shrub';
+    /** Not allowed for Shrubs. Defaults based on observation type if absent. */
+    treeOrigin?: 'Planted' | 'PreExisting' | 'NaturallyRegenerated' | 'Unknown';
   };
 export type DeleteBiomassSpeciesOperationPayload = {
   type: 'DeleteBiomassSpecies';
@@ -1285,6 +1291,8 @@ export type RecordedTreeUpdateOperationPayload = {
     speciesId?: number;
     /** Only valid for Tree and Stem growth forms. */
     treeCrownDiameter?: number;
+    /** Optional. If set, changes the origin of every stem of this tree. Not allowed for shrubs. */
+    treeOrigin?: 'Planted' | 'PreExisting' | 'NaturallyRegenerated' | 'Unknown';
   };
 export type UpdateObservationRequestPayload = {
   /** List of changes to make to different parts of the observation. Changes are all-or-nothing; if any of them fails, none of them is applied. */

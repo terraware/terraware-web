@@ -755,14 +755,13 @@ export type GetCommonIndicatorTargetsResponsePayload = {
   status: SuccessOrError;
   targets: CommonIndicatorTargetsPayload[];
 };
-export type ReportTargetPlanningMethod = 'End Date' | 'Year by Year';
 export type ExistingAcceleratorReportConfigPayload = {
   configId: number;
   logframeUrl?: string;
   projectId: number;
-  reportingEndDate?: string | null;
+  reportingEndDate?: string;
   reportingStartDate: string;
-  targetPlanningMethod: ReportTargetPlanningMethod;
+  targetPlanningMethod: 'End Date' | 'Year by Year';
 };
 export type ListAcceleratorReportConfigResponsePayload = {
   configs: ExistingAcceleratorReportConfigPayload[];
@@ -770,18 +769,18 @@ export type ListAcceleratorReportConfigResponsePayload = {
 };
 export type UpdateAcceleratorReportConfigPayload = {
   logframeUrl?: string;
-  reportingEndDate?: string | null;
+  reportingEndDate?: string;
   reportingStartDate: string;
-  targetPlanningMethod: ReportTargetPlanningMethod;
+  targetPlanningMethod: 'End Date' | 'Year by Year';
 };
 export type UpdateProjectAcceleratorReportConfigRequestPayload = {
   config: UpdateAcceleratorReportConfigPayload;
 };
 export type NewAcceleratorReportConfigPayload = {
   logframeUrl?: string;
-  reportingEndDate?: string | null;
+  reportingEndDate?: string;
   reportingStartDate: string;
-  targetPlanningMethod: ReportTargetPlanningMethod;
+  targetPlanningMethod: 'End Date' | 'Year by Year';
 };
 export type CreateAcceleratorReportConfigRequestPayload = {
   config: NewAcceleratorReportConfigPayload;
