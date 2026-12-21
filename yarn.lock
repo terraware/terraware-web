@@ -4729,7 +4729,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playcanvas/react@npm:0.11.7, @playcanvas/react@npm:^0.11.7":
+"@playcanvas/react@npm:0.12.0":
+  version: 0.12.0
+  resolution: "@playcanvas/react@npm:0.12.0"
+  dependencies:
+    dedent: "npm:^1.6.0"
+  peerDependencies:
+    playcanvas: ^2.11.8
+    react: ^18.3.1 || ^19.1.0
+    react-dom: ^18.3.1 || ^19.1.0
+    sync-ammo: ^0.1.2
+  peerDependenciesMeta:
+    sync-ammo:
+      optional: true
+  checksum: 10c0/3a46a7d21200c80b14a6d0271525c596560c50f3fdfd333af55c37f811dae7abf2e2f16d829098b3bf4f3507dbf58f722dbfb86f1b0125a5d8c87e28e78b31d1
+  languageName: node
+  linkType: hard
+
+"@playcanvas/react@npm:^0.11.7":
   version: 0.11.7
   resolution: "@playcanvas/react@npm:0.11.7"
   dependencies:
@@ -5713,14 +5730,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@terraware/web-components@npm:5.5.15":
-  version: 5.5.15
-  resolution: "@terraware/web-components@npm:5.5.15"
+"@terraware/web-components@npm:5.5.16":
+  version: 5.5.16
+  resolution: "@terraware/web-components@npm:5.5.16"
   dependencies:
     "@dnd-kit/core": "npm:^6.0.7"
     "@dnd-kit/sortable": "npm:^10.0.0"
     "@dnd-kit/utilities": "npm:^3.2.2"
-    "@playcanvas/react": "npm:0.11.7"
+    "@playcanvas/react": "npm:0.12.0"
     "@tanstack/match-sorter-utils": "npm:^9.2.6"
     "@tanstack/react-table": "npm:^9.3.1"
     classnames: "npm:^2.3.2"
@@ -5731,16 +5748,16 @@ __metadata:
     is-hotkey: "npm:^0.2.0"
     lodash: "npm:^4.17.21"
     luxon: "npm:^3.3.0"
-    marked: "npm:^18.4.1"
-    playcanvas: "npm:2.24.4"
+    marked: "npm:^18.4.2"
+    playcanvas: "npm:2.25.0"
     prettier: "npm:^3.10.3"
     react-intersection-observer: "npm:^11.0.0"
     react-responsive: "npm:^10.0.0"
-    sass: "npm:^1.109.0"
-    slate: "npm:^0.147.8"
-    slate-dom: "npm:^0.147.10"
-    slate-history: "npm:^0.144.0"
-    slate-react: "npm:^0.147.7"
+    sass: "npm:^2.2.0"
+    slate: "npm:^0.148.0"
+    slate-dom: "npm:^0.148.0"
+    slate-history: "npm:^0.148.0"
+    slate-react: "npm:^0.148.0"
     tinycolor2: "npm:^1.6.0"
   peerDependencies:
     "@emotion/react": ^11.11.3
@@ -5748,16 +5765,16 @@ __metadata:
     "@mui/icons-material": ^7.3.11
     "@mui/material": ^7.3.11
     "@mui/x-date-pickers": ^8.29.5
-    "@playcanvas/react": 0.11.7
+    "@playcanvas/react": 0.12.0
     mapbox-gl: ^3.13.0
-    playcanvas: 2.24.4
+    playcanvas: 2.25.0
     react: ^19.0.0
     react-dom: ^19.0.0
     react-map-gl: ^8.0.4
   dependenciesMeta:
     swc-plugin-coverage-instrument:
       unplugged: true
-  checksum: 10c0/de937e9179c5bc5f5fb352696a1eb47b366ad64e3e54fa7347d5035d5e589e9a3b8b578bb32ba3bd8dfb037fa71cfe4d03c5ee1f66c4b6f14b4c63648b692fb7
+  checksum: 10c0/16bbf6ea812dda60e9b2ab5d7574ec88634aae3be05ef2cfcd744ab89cfdf5215cbec003e3c37d479857b8f7f1a7280a9a7b5746c28a499b997b43396db28759
   languageName: node
   linkType: hard
 
@@ -7046,13 +7063,6 @@ __metadata:
     maplibre-gl:
       optional: true
   checksum: 10c0/d1bee5b3d8b2251709565f71d6ea1d216b65d141a2dbd999ced6dd12e34a55cbedd76d7883ce9a7f976de83b0bd99336cfb61f5a048dffd1f75b645a138e63ba
-  languageName: node
-  linkType: hard
-
-"@webgpu/types@npm:^0.1.70":
-  version: 0.1.74
-  resolution: "@webgpu/types@npm:0.1.74"
-  checksum: 10c0/590d475d81f8468e207d1cc8230aa6444d5b2d96dff81279e2a864f3b9197b94bf9572043f9726ca7108ad305e3f5c6b3c86e8ee9b2b652bc83e050dc6bf69fe
   languageName: node
   linkType: hard
 
@@ -11780,12 +11790,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"marked@npm:^18.4.1":
-  version: 18.4.1
-  resolution: "marked@npm:18.4.1"
+"marked@npm:^18.4.2":
+  version: 18.4.2
+  resolution: "marked@npm:18.4.2"
   bin:
     marked: bin/marked.js
-  checksum: 10c0/83952c7edf1c3673e314cecdada4f63953053afcc50fee1f55cddb1afabb03f73b8d4b5ae61dbbc19c40fd80023abdb78d6a22a1565fc87432356c0928d19c1a
+  checksum: 10c0/e1ac4f2f9b5db5a3bed6ab63fc18d92ecf36af6e879f5d6caeb5828b07cc822c30bc4f4e9a92e533374c8345f681cd78ef89c314ce7af513ad5c66feb444124b
   languageName: node
   linkType: hard
 
@@ -13037,13 +13047,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playcanvas@npm:2.24.4":
-  version: 2.24.4
-  resolution: "playcanvas@npm:2.24.4"
+"playcanvas@npm:2.25.0":
+  version: 2.25.0
+  resolution: "playcanvas@npm:2.25.0"
   dependencies:
     "@types/webxr": "npm:^0.5.24"
-    "@webgpu/types": "npm:^0.1.70"
-  checksum: 10c0/18f6da9555dd3d3232d1b975645d21415551079ea7de933d264eb709f6ab19ae156f54c434d5285f22c0b89bed5d31992b9b04428358f0bf561e87936b626dc3
+  checksum: 10c0/f03936a7d8187798b5fa28115f283a29a1e0cf725b384b931e25ca18692e0a92d52545b76a6179f562af3a4d1f32f63865357f342e72bbf36a0a0153df52b670
   languageName: node
   linkType: hard
 
@@ -14144,6 +14153,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"sass@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "sass@npm:2.2.0"
+  dependencies:
+    "@parcel/watcher": "npm:^2.4.1"
+    chokidar: "npm:^5.0.0"
+    immutable: "npm:^5.1.5"
+    source-map-js: "npm:>=0.6.2 <2.0.0"
+  dependenciesMeta:
+    "@parcel/watcher":
+      optional: true
+  bin:
+    sass: sass.js
+  checksum: 10c0/9dadb5584bf253da46ef358ead1ca9bdf7504dc01bb84d310c1091796a126908a44bf6e13a4fb0dc35a9cd520b786d30371a5b58c0a61ca4b53ef76a3bdd8403
+  languageName: node
+  linkType: hard
+
 "sax@npm:^1.5.0":
   version: 1.6.1
   resolution: "sax@npm:1.6.1"
@@ -14474,16 +14500,33 @@ __metadata:
   languageName: node
   linkType: hard
 
-"slate-history@npm:^0.144.0":
-  version: 0.144.0
-  resolution: "slate-history@npm:0.144.0"
+"slate-dom@npm:^0.148.0":
+  version: 0.148.0
+  resolution: "slate-dom@npm:0.148.0"
+  dependencies:
+    "@juggle/resize-observer": "npm:^3.4.0"
+    direction: "npm:^1.0.4"
+    is-hotkey: "npm:^0.2.0"
+    is-plain-object: "npm:^5.0.0"
+    lodash: "npm:^4.17.21"
+    scroll-into-view-if-needed: "npm:^3.1.0"
+    tiny-invariant: "npm:1.3.1"
   peerDependencies:
-    slate: ">=0.114.3"
-  checksum: 10c0/dd802b93357a0736ac0c61a5c5eb7e1ccd29323435029cb4320162cd43a326427705b39a81e1b35743eb6fecf295578171b448f013038bca3ca9453543969020
+    slate: ">=0.121.0"
+  checksum: 10c0/507feb214c0f9a9e607ae062294a014956a16b64b0365314a1b4b900a667a2ea77be43b7f342a41871cad75b9be7d46f3716bd9923fd4d1fb39f3623a9e0f434
   languageName: node
   linkType: hard
 
-"slate-react@npm:^0.147.11, slate-react@npm:^0.147.7":
+"slate-history@npm:^0.148.0":
+  version: 0.148.0
+  resolution: "slate-history@npm:0.148.0"
+  peerDependencies:
+    slate: ">=0.114.3"
+  checksum: 10c0/df5486c8d6d1aad11a578a2337039161f90430cf046767eec4b2649016475f32b265067decc1bb55ba9ad3f4d5aa476d1ea1cef0acf962d8ebfefc5cad7ca5ed
+  languageName: node
+  linkType: hard
+
+"slate-react@npm:^0.147.11":
   version: 0.147.11
   resolution: "slate-react@npm:0.147.11"
   dependencies:
@@ -14509,10 +14552,43 @@ __metadata:
   languageName: node
   linkType: hard
 
-"slate@npm:^0.147.11, slate@npm:^0.147.8":
+"slate-react@npm:^0.148.0":
+  version: 0.148.0
+  resolution: "slate-react@npm:0.148.0"
+  dependencies:
+    "@juggle/resize-observer": "npm:^3.4.0"
+    direction: "npm:^1.0.4"
+    is-hotkey: "npm:^0.2.0"
+    lodash: "npm:^4.17.21"
+    scroll-into-view-if-needed: "npm:^3.1.0"
+    tiny-invariant: "npm:1.3.1"
+  peerDependencies:
+    "@types/lodash": ^4.14.0
+    "@types/react": ">=18.0.0"
+    react: ">=18.2.0"
+    react-dom: ">=18.2.0"
+    slate: ">=0.121.0"
+    slate-dom: ">=0.141.0"
+  peerDependenciesMeta:
+    "@types/lodash":
+      optional: true
+    "@types/react":
+      optional: true
+  checksum: 10c0/db21ac30bb5a145a1160e0059cdf4514e9a7a96e1850595796c79eadc652b2261938a770dee6898091a9133f2121b89ffe616992311f46402b67684c510ded22
+  languageName: node
+  linkType: hard
+
+"slate@npm:^0.147.11":
   version: 0.147.11
   resolution: "slate@npm:0.147.11"
   checksum: 10c0/bd7d1e108a057346d7c1f8474d0d8d4c5c9ef7ded5d3d42d5727211e69396e5958b6787f1350b93049d910e16baa3138b75eeac6f3a8e913598b43f0997ba952
+  languageName: node
+  linkType: hard
+
+"slate@npm:^0.148.0":
+  version: 0.148.0
+  resolution: "slate@npm:0.148.0"
+  checksum: 10c0/77b8e4a70bfaa88d1eee5d514c618c5e3feb5f3c11d1b0acc3bb9dd68164d0958859f11ef64dcefff759c90ee507d38cd98d269c00175b7d9c375c3641ecf27c
   languageName: node
   linkType: hard
 
@@ -15061,7 +15137,7 @@ __metadata:
     "@storybook/react": "npm:^11.0.7"
     "@stylistic/eslint-plugin": "npm:^6.1.0"
     "@tanstack/match-sorter-utils": "npm:^9.2.6"
-    "@terraware/web-components": "npm:5.5.15"
+    "@terraware/web-components": "npm:5.5.16"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
@@ -15131,7 +15207,7 @@ __metadata:
     mapbox-gl: "npm:^3.37.1"
     msw: "npm:^3.0.12"
     msw-storybook-addon: "npm:^3.0.3"
-    playcanvas: "npm:2.24.4"
+    playcanvas: "npm:2.25.0"
     playwright: "npm:^1.66.1"
     playwright-core: "npm:^1.66.1"
     prettier: "npm:^3.10.3"
