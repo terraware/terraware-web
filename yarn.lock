@@ -4729,7 +4729,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playcanvas/react@npm:0.12.0":
+"@playcanvas/react@npm:0.12.0, @playcanvas/react@npm:^0.12.0":
   version: 0.12.0
   resolution: "@playcanvas/react@npm:0.12.0"
   dependencies:
@@ -4743,23 +4743,6 @@ __metadata:
     sync-ammo:
       optional: true
   checksum: 10c0/3a46a7d21200c80b14a6d0271525c596560c50f3fdfd333af55c37f811dae7abf2e2f16d829098b3bf4f3507dbf58f722dbfb86f1b0125a5d8c87e28e78b31d1
-  languageName: node
-  linkType: hard
-
-"@playcanvas/react@npm:^0.11.7":
-  version: 0.11.7
-  resolution: "@playcanvas/react@npm:0.11.7"
-  dependencies:
-    dedent: "npm:^1.6.0"
-  peerDependencies:
-    playcanvas: ^2.11.8
-    react: ^18.3.1 || ^19.1.0
-    react-dom: ^18.3.1 || ^19.1.0
-    sync-ammo: ^0.1.2
-  peerDependenciesMeta:
-    sync-ammo:
-      optional: true
-  checksum: 10c0/94d79ff75eb61dd60c1495b124992193f3bda2dbdfb9f5ae9def18633d29f724e41ceb449b2686221416ec5d782c3f634c1e6f2d77a86ab94d5426c062f90403
   languageName: node
   linkType: hard
 
@@ -15121,7 +15104,7 @@ __metadata:
     "@mui/system": "npm:^7.3.11"
     "@mui/x-date-pickers": "npm:^8.29.7"
     "@mux/mux-player-react": "npm:^3.14.1"
-    "@playcanvas/react": "npm:^0.11.7"
+    "@playcanvas/react": "npm:^0.12.0"
     "@playwright/test": "npm:^1.66.1"
     "@reduxjs/toolkit": "npm:^1.9.7"
     "@rsbuild/core": "npm:^2.3.10"

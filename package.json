@@ -65,7 +65,7 @@
     "@mui/system": "^7.3.11",
     "@mui/x-date-pickers": "^8.29.7",
     "@mux/mux-player-react": "^3.14.1",
-    "@playcanvas/react": "^0.11.7",
+    "@playcanvas/react": "^0.12.0",
     "@reduxjs/toolkit": "^1.9.7",
     "@rsbuild/core": "^2.3.10",
     "@rsbuild/plugin-react": "^2.1.1",
