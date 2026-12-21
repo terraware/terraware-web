@@ -29,6 +29,9 @@ Task Progress:
 
 See [rtk-codegen.config.ts](../../../rtk-codegen.config.ts) for the configuration used around RTK Query.
 
+Generate the client and types; never hand-edit the output. Set `PUBLIC_TERRAWARE_API` to staging or a local server
+serving `/v3/api-docs`, for example `PUBLIC_TERRAWARE_API=http://localhost:8080 yarn generate-queries`.
+
 ## Additional guidelines
 
 For lazy fetches, generally prefer a cached value by passing `true` as the second argument.
@@ -96,8 +99,5 @@ export type GeometryCollection = {
 export type Geometry = GeometryCollection | LineString | MultiLineString | MultiPoint | MultiPolygon | Point | Polygon;
 ```
 
-So reverting is more than a one-line edit — you must both restore the `geometries` union **and** move
-the block back to its correct position. If the migration did not otherwise intend to change this
-generated file, the simplest fix is `git checkout -- src/queries/generated/observations.ts`. If the
-file has other intended changes, check `git diff` and manually revert only the two spurious
-`GeometryCollection` hunks (the relocation and the `object[]` line).
+If the migration does not need changes in the affected file, discard that file's regeneration. If it does, correct
+the generator configuration or OpenAPI schema and regenerate; do not patch the generated output.
