@@ -1,3 +1,6 @@
+3fba5df3 Update dependency wrap-ansi to v11 (#7648)
+d982d98b Update dependency @rsbuild/plugin-type-check to v2 (#7645)
+68d56305 Update dependency @playcanvas/react to ^0.12.0 (#7643)
 ea06afc1 Update PlayCanvas to 2.25.0 and web-components to 5.5.16 (#7649)
 a92c84fc SW-9346 Convert Seeds Withdrawals page to Page component (#7657)
 44460170 SW-9342 Convert Schedule Observation page to Page component (#7653)
