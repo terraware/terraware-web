@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { findObservablePlantingSite, scheduleObservation } from '../../utils/observationUtils';
 import { changeToSuperAdmin } from '../../utils/userUtils';
-import { openNavItem, selectOrg, waitFor } from '../../utils/utils';
+import { fillDateField, openNavItem, selectOrg, waitFor } from '../../utils/utils';
 
 test.describe('ObservationsTests', () => {
   test.beforeEach(async ({ page, context, baseURL }, testInfo) => {
@@ -26,13 +26,16 @@ test.describe('ObservationsTests', () => {
     await expect(page.getByLabel('Select All')).toBeChecked();
 
     // enter observation start date (today)
-    await page.getByLabel('Observation Start Date').fill(new Date().toISOString().split('T')[0]);
+    await fillDateField(
+      page.getByRole('group', { name: 'Observation Start Date', exact: true }),
+      new Date().toISOString().split('T')[0]
+    );
 
     // enter observation end date (today + 30 days)
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 30);
     const futureDateFormatted = futureDate.toISOString().split('T')[0];
-    await page.getByLabel('Observation End Date').fill(futureDateFormatted);
+    await fillDateField(page.getByRole('group', { name: 'Observation End Date', exact: true }), futureDateFormatted);
 
     // save
     await page.getByRole('button', { name: 'Save' }).click();
@@ -59,11 +62,17 @@ test.describe('ObservationsTests', () => {
 
     // Move the observation one week later.
     startDate.setDate(startDate.getDate() + 7);
-    await page.getByLabel('Start Date', { exact: true }).fill(startDate.toISOString().split('T')[0]);
+    await fillDateField(
+      page.getByRole('group', { name: 'Start Date', exact: true }),
+      startDate.toISOString().split('T')[0]
+    );
 
     const endDate = new Date(startDate);
     endDate.setDate(endDate.getDate() + 30);
-    await page.getByLabel('End Date', { exact: true }).fill(endDate.toISOString().split('T')[0]);
+    await fillDateField(
+      page.getByRole('group', { name: 'End Date', exact: true }),
+      endDate.toISOString().split('T')[0]
+    );
 
     // save
     await page.getByRole('button', { name: 'Save' }).click();

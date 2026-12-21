@@ -2,6 +2,7 @@ import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { DateTime } from 'luxon';
 
+import { pasteDate } from 'src/components/common/dateFieldTestUtils';
 import MonitoringTypeSelector from 'src/scenes/ObservationsRouterV2/Schedule/MonitoringTypeSelector';
 import ScheduleObservationForm from 'src/scenes/ObservationsRouterV2/Schedule/ScheduleObservationForm';
 import { MonitoringType } from 'src/scenes/ObservationsRouterV2/Schedule/monitoringTypes';
@@ -195,9 +196,7 @@ describe('baseline scheduling form', () => {
         [strings.OBSERVATION_START_DATE, startDate],
         [strings.OBSERVATION_END_DATE, endDate],
       ]) {
-        await user.click(screen.getByLabelText(label));
-        await user.keyboard('{Control>}a{/Control}');
-        await user.paste(date);
+        await pasteDate(user, screen.getByRole('group', { name: label }), date);
       }
       await user.click(screen.getByLabelText(strings.SELECT_ALL));
       await user.click(screen.getByRole('button', { name: strings.SAVE }));
@@ -258,9 +257,7 @@ describe('baseline scheduling form', () => {
       [strings.OBSERVATION_START_DATE, startDate],
       [strings.OBSERVATION_END_DATE, endDate],
     ]) {
-      await user.click(screen.getByLabelText(dateLabel));
-      await user.keyboard('{Control>}a{/Control}');
-      await user.paste(date);
+      await pasteDate(user, screen.getByRole('group', { name: dateLabel }), date);
     }
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     expect(await screen.findByText(strings.SOME_SUBSTRATA_ALREADY_HAVE_A_BASELINE)).toBeVisible();
@@ -306,9 +303,7 @@ describe('baseline scheduling form', () => {
       [strings.OBSERVATION_START_DATE, startDate],
       [strings.OBSERVATION_END_DATE, endDate],
     ]) {
-      await user.click(screen.getByLabelText(label));
-      await user.keyboard('{Control>}a{/Control}');
-      await user.paste(date);
+      await pasteDate(user, screen.getByRole('group', { name: label }), date);
     }
 
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
@@ -348,9 +343,7 @@ describe('baseline scheduling form', () => {
       [strings.OBSERVATION_START_DATE, startDate],
       [strings.OBSERVATION_END_DATE, endDate],
     ]) {
-      await user.click(screen.getByLabelText(label));
-      await user.keyboard('{Control>}a{/Control}');
-      await user.paste(date);
+      await pasteDate(user, screen.getByRole('group', { name: label }), date);
     }
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     expect(await screen.findByText(strings.OBSERVATION_SMALL_SITE_WARNING)).toBeVisible();

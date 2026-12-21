@@ -1,4 +1,15 @@
-import { Page } from 'playwright-core';
+import { Locator, Page } from 'playwright-core';
+
+export const fillDateField = async (field: Locator, value: string) => {
+  const year = field.getByRole('spinbutton', { name: 'Year' });
+  await year.click();
+  await year.press('ControlOrMeta+a');
+  await field.locator('[contenteditable="true"]:not([role="spinbutton"])').evaluate((editor, text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    editor.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+  }, value);
+};
 
 export const waitFor = async (page: Page, selector: string, timeout = 3000) => {
   // Seems weird to await in here with nothing else going on, but I am doing that explicitly so I can

@@ -2,6 +2,7 @@ import { rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 
+import { dateFieldText, selectDateField } from 'src/components/common/dateFieldTestUtils';
 import strings from 'src/strings';
 import {
   buildAccession,
@@ -35,9 +36,8 @@ const renderModal = () => {
 };
 
 const enterDate = async (user: UserEvent, value: string) => {
-  const input = await screen.findByRole('textbox', { name: strings.END_DRYING_REMINDER });
-  await user.click(input);
-  await user.keyboard('{Control>}a{/Control}');
+  const field = await screen.findByRole('group', { name: strings.END_DRYING_REMINDER });
+  await selectDateField(user, field);
   if (value) {
     await user.paste(value);
   } else {
@@ -96,7 +96,7 @@ describe('EndDryingReminderModal', () => {
     await user.click(screen.getByRole('button', { name: strings.SET_REMINDER }));
     await waitFor(() => expect(store.getState().snackbar.snackbars.toast).toMatchObject({ priority: 'critical' }));
     expect(state.closed).toBe(false);
-    expect(screen.getByRole('textbox', { name: strings.END_DRYING_REMINDER })).toHaveValue('2099-02-20');
+    expect(dateFieldText(screen.getByRole('group', { name: strings.END_DRYING_REMINDER }))).toBe('2099-02-20');
   });
 
   it('discards changes without saving on cancel', async () => {

@@ -4,6 +4,7 @@ import { rstest } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 
+import { pasteDate } from 'src/components/common/dateFieldTestUtils';
 import { PlantingSeasonPayload } from 'src/queries/generated/plantingSeasons';
 import { PlantingSitePayload } from 'src/queries/generated/plantingSites';
 import AddPlantingSeasonModal from 'src/scenes/NurseryRouter/PlantingSeasons/AddPlantingSeasonModal';
@@ -62,10 +63,7 @@ const LocationProbe = () => {
 const seasonNameField = () => document.querySelector('#seasonName input') as HTMLInputElement;
 
 const enterDate = async (user: UserEvent, label: string, isoDate: string) => {
-  const field = screen.getByRole('textbox', { name: label });
-  await user.click(field);
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste(isoDate);
+  await pasteDate(user, screen.getByRole('group', { name: label }), isoDate);
 };
 
 const createButton = () => screen.getByRole('button', { name: strings.CREATE_SEASON });
