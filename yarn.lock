@@ -7451,10 +7451,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ansi-styles@npm:^6.2.3":
-  version: 6.2.3
-  resolution: "ansi-styles@npm:6.2.3"
-  checksum: 10c0/23b8a4ce14e18fb854693b95351e286b771d23d8844057ed2e7d083cd3e708376c3323707ec6a24365f7d7eda3ca00327fe04092e29e551499ec4c8b7bfac868
+"ansi-styles@npm:^7.0.0":
+  version: 7.0.0
+  resolution: "ansi-styles@npm:7.0.0"
+  checksum: 10c0/406cf8984c682d632738964db918d895d84ec4ff39bffd0dddc81c4a4669a77b57adb0b58b26a1cc6ebcff0e30581d5946fc9b6f0394f6d9ac0b42f5ea97d216
   languageName: node
   linkType: hard
 
@@ -16294,13 +16294,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"wrap-ansi@npm:10.0.2":
-  version: 10.0.2
-  resolution: "wrap-ansi@npm:10.0.2"
+"wrap-ansi@npm:11.0.0":
+  version: 11.0.0
+  resolution: "wrap-ansi@npm:11.0.0"
   dependencies:
-    ansi-styles: "npm:^6.2.3"
-    string-width: "npm:^8.2.0"
-  checksum: 10c0/b9f7be64b91cf4b4e5bc74df6e280cb4e1fed438ce38ac8cc433705cf3371fe9cdcd2e4bb7f508d73f1f4cf302dbc6c7b5e8bed5ce47cb82d22bef256a79fc0b
+    ansi-styles: "npm:^7.0.0"
+    string-width: "npm:^9.0.0"
+  checksum: 10c0/e763f76cd52ee8c2366367a397b2bebb9264a9fbeb2f3bdb9c9cb02e0cc18e825a38f324fda9892f8bc92df5db06fa98b5453dac15e6576f532b33e147539c23
   languageName: node
   linkType: hard
 
