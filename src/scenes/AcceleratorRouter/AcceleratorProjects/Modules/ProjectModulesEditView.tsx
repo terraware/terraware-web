@@ -1,10 +1,10 @@
 import { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { Box, Grid, Typography, useTheme } from '@mui/material';
+import { Grid, useTheme } from '@mui/material';
 
+import Page from 'src/components/Page';
 import PageForm from 'src/components/common/PageForm';
-import TfMain from 'src/components/common/TfMain';
 import useBoolean from 'src/hooks/useBoolean';
 import useNavigateTo from 'src/hooks/useNavigateTo';
 import { useLocalization } from 'src/providers';
@@ -124,12 +124,12 @@ export default function ProjectModulesEditView(): JSX.Element {
   ]);
 
   return (
-    <TfMain>
-      <Box padding={theme.spacing(3)}>
-        <Typography fontSize='24px' fontWeight={600}>
-          {strings.formatString(strings.MODULES_FOR_PROJECT, project.name)}
-        </Typography>
-      </Box>
+    <Page
+      title={strings.formatString(strings.MODULES_FOR_PROJECT, project.name).toString()}
+      titleContainerStyle={{ paddingX: 3 }}
+      titleStyle={{ paddingLeft: 0 }}
+      contentStyle={{ display: 'contents' }}
+    >
       <PageForm
         cancelID={'cancelEditModules'}
         saveID={'saveEditModules'}
@@ -158,6 +158,6 @@ export default function ProjectModulesEditView(): JSX.Element {
           )}
         </Grid>
       </PageForm>
-    </TfMain>
+    </Page>
   );
 }
