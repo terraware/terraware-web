@@ -122,17 +122,12 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
           >
             {legend.title}
             {legend.tooltip && (
-              <Tooltip
-                title={legend.tooltip}
-                sx={{
-                  display: 'inline-block',
-                  verticalAlign: 'text-top',
-                  marginLeft: theme.spacing(1),
-                }}
-              >
+              <Tooltip title={legend.tooltip}>
                 <Box
                   sx={{
-                    display: 'flex',
+                    display: 'inline-block',
+                    verticalAlign: 'text-top',
+                    marginLeft: theme.spacing(1),
                   }}
                 >
                   <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
