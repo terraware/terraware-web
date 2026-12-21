@@ -27,7 +27,7 @@ export default function ToastSnackbar(): JSX.Element {
 
   const persistent = snackbar?.autoHideDuration === null;
 
-  const handleClose = (_event?: SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
+  const handleClose = (_event?: SyntheticEvent | Event | null, reason?: SnackbarCloseReason) => {
     if (persistent && reason === 'clickaway') {
       return;
     }

@@ -527,8 +527,10 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           onChange={(event) => updateDraft({ treeGrowthForm: event.target.value as DraftGrowthForm })}
           select
           size='small'
-          SelectProps={{ displayEmpty: true }}
           value={draft?.treeGrowthForm ?? ''}
+          slotProps={{
+            select: { displayEmpty: true },
+          }}
         >
           <MenuItem disabled value=''>
             {strings.SELECT}
@@ -558,13 +560,15 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
           disabled={!enabled}
           fullWidth
           id={`addTree-${fieldId}`}
-          inputProps={{ min: 0 }}
           onChange={(event) => updateDraft({ [fieldId]: event.target.value })}
           placeholder={required ? strings.REQUIRED : ''}
           size='small'
           sx={{ '& .MuiInputBase-root.Mui-disabled': { backgroundColor: theme.palette.TwClrBgSecondary } }}
           type='number'
           value={draft?.[fieldId] ?? ''}
+          slotProps={{
+            htmlInput: { min: 0 },
+          }}
         />
       );
     },

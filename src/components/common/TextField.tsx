@@ -41,20 +41,20 @@ export default function TextField(props: Props): JSX.Element {
       disabled={props.disabled}
       onKeyPress={props.onKeyPress}
       onKeyDown={props.onKeyDown}
-      InputProps={{
-        endAdornment: props.endAdornment,
-        inputProps: {
-          min: props.min,
-        },
-        sx: {
-          paddingRight: 0,
-        },
-      }}
       error={props.error}
       helperText={props.helperText}
       required={props.required}
       autoComplete={props.autocomplete}
       sx={props.sx}
+      slotProps={{
+        input: {
+          endAdornment: props.endAdornment,
+          sx: {
+            paddingRight: 0,
+          },
+        },
+        htmlInput: { min: props.min },
+      }}
     />
   );
 }
