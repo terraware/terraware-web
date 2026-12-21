@@ -303,12 +303,14 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
       <TextField
         fullWidth
         id={`add-${fieldId}`}
-        inputProps={{ min: 0 }}
         onChange={(event) => setDraft((previous) => ({ ...previous, [fieldId]: event.target.value }))}
         placeholder={strings.REQUIRED}
         size='small'
         type='number'
         value={draft?.[fieldId] ?? ''}
+        slotProps={{
+          htmlInput: { min: 0 },
+        }}
       />
     ),
     [draft, strings]
@@ -325,7 +327,6 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
             defaultValue={cell.getValue() as number | undefined}
             disabled={isSaving}
             fullWidth
-            inputProps={{ min: 0 }}
             onBlur={(event) => {
               const value = event.target.value;
               if (value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0) {
@@ -343,6 +344,9 @@ export default function MonitoringPlotSpeciesEditableTable(): JSX.Element {
             }}
             size='small'
             type='number'
+            slotProps={{
+              htmlInput: { min: 0 },
+            }}
           />
         );
       return CountCellEditor;

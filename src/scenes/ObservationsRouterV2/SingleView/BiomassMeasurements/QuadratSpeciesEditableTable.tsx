@@ -462,9 +462,11 @@ export default function QuadratSpeciesEditableTable({
               }
             }}
             select
-            SelectProps={{ displayEmpty: true }}
             size='small'
             value={(isCreating ? draft?.[fieldId] : row.original[fieldId] ? 'true' : 'false') ?? ''}
+            slotProps={{
+              select: { displayEmpty: true },
+            }}
           >
             <MenuItem disabled value=''>
               {strings.SELECT}
@@ -515,7 +517,6 @@ export default function QuadratSpeciesEditableTable({
                       type='number'
                       defaultValue={row.original.abundanceCount ?? ''}
                       id={isCreating ? 'addQuadratSpeciesAbundance' : undefined}
-                      inputProps={{ min: MIN_ABUNDANCE, max: MAX_ABUNDANCE }}
                       placeholder={isCreating ? '1–25' : undefined}
                       onChange={(event) => {
                         const val = event.target.value;
@@ -547,6 +548,9 @@ export default function QuadratSpeciesEditableTable({
                       }}
                       size='small'
                       fullWidth
+                      slotProps={{
+                        htmlInput: { min: MIN_ABUNDANCE, max: MAX_ABUNDANCE },
+                      }}
                     />
                   );
                 };
