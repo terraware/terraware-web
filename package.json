@@ -114,7 +114,7 @@
     "react-mixpanel-browser": "^4.1.0",
     "react-redux": "^9.3.2",
     "react-router": "^8.5.5",
-    "redux": "^4.2.1",
+    "redux": "^5.0.0",
     "sanitize-filename": "^1.6.5",
     "slate": "^0.147.11",
     "slate-dom": "^0.147.10",
