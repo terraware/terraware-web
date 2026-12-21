@@ -35,21 +35,16 @@ export default function LocaleSelector({
   return (
     <LocalizationContext.Consumer>
       {({ selectedLocale, setSelectedLocale }) => {
-        const onChange = (selectedItem: DropdownItem) => {
+        const onChange = async (selectedItem: DropdownItem) => {
           const newValue = selectedItem.value;
+          if (user && user.locale !== newValue) {
+            const succeeded = await updateCurrentUser({ ...user, locale: newValue });
+            if (!succeeded) {
+              return;
+            }
+          }
           if (selectedLocale !== newValue) {
             setSelectedLocale(newValue);
-          }
-
-          if (user && user.locale !== newValue) {
-            const updateUserLocale = async () => {
-              const succeeded = await updateCurrentUser({ ...user, locale: newValue });
-              if (!succeeded) {
-                setSelectedLocale(selectedLocale);
-              }
-            };
-
-            void updateUserLocale();
           }
         };
 
@@ -71,7 +66,7 @@ export default function LocaleSelector({
                   </span>
                 }
                 menuSections={[localeItems]}
-                onClick={onChange}
+                onClick={(item) => void onChange(item)}
               />
             ) : (
               onChangeLocale && (

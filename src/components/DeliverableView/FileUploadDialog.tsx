@@ -39,7 +39,7 @@ export default function FileUploadDialog({ deliverable, files, onClose }: FileUp
     );
     setUploading(false);
 
-    const errors = results.flatMap((result) => ('error' in result ? [result.error] : []));
+    const errors = results.flatMap(({ error }) => (error === undefined ? [] : [error]));
     if (errors.some((error) => 'status' in error && error.status === 507)) {
       snackbar.toastError(strings.ERROR_SUPPORT_NOTIFIED);
     } else if (errors.length > 0) {

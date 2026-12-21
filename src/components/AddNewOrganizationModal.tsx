@@ -157,7 +157,7 @@ export default function AddNewOrganizationModal(props: AddNewOrganizationModalPr
       timeZone: newOrganization.timeZone,
       website: newOrganization.website,
     });
-    const organization = 'data' in response ? response.data.organization : undefined;
+    const organization = response.data?.organization;
     if (organization) {
       trackEvent(MIXPANEL_EVENTS.ORGANIZATION_CREATED, {
         organization_type: newOrganization.organizationType,

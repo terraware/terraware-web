@@ -256,13 +256,11 @@ const MyAccountForm = ({
       } else {
         await updateUserPreferences({ preferredWeightSystem: preferredWeightSystemSelected });
 
-        const lastLocale = selectedLocale;
-        setSelectedLocale(localeSelected);
         const succeeded = await saveProfileChanges();
         if (succeeded) {
+          setSelectedLocale(localeSelected);
           snackbar.toastSuccess(strings.CHANGES_SAVED);
         } else {
-          setSelectedLocale(lastLocale);
           snackbar.toastError();
         }
         if (backToView) {
@@ -314,6 +312,9 @@ const MyAccountForm = ({
         leftOrg = !('error' in result);
       }
     }
+    if (succeeded) {
+      setSelectedLocale(localeSelected);
+    }
     if (succeeded && leftOrg) {
       reloadUser();
       snackbar.toastSuccess(strings.CHANGES_SAVED);
@@ -332,6 +333,9 @@ const MyAccountForm = ({
     if (removedOrg) {
       const deleteOrgResponse = await deleteOrganization(removedOrg.id);
       const succeeded = await saveProfileChanges();
+      if (succeeded) {
+        setSelectedLocale(localeSelected);
+      }
       if (succeeded && !('error' in deleteOrgResponse)) {
         reloadUser();
         snackbar.toastSuccess(strings.CHANGES_SAVED);

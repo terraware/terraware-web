@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Box, Grid, Typography, useTheme } from '@mui/material';
-import { RequestStatusFlags } from '@reduxjs/toolkit/dist/query/core/apiState';
 import { skipToken } from '@reduxjs/toolkit/query';
 import { Button, Dropdown, DropdownItem, IconTooltip } from '@terraware/web-components';
 
@@ -161,8 +160,8 @@ const ProjectProfileEdit = () => {
 
     const isComplete = (status: string | undefined, wasInitiated: boolean) =>
       !wasInitiated || status === 'success' || status === 'error';
-    const isCompleteRtk = (_response: RequestStatusFlags, wasInitiated: boolean) =>
-      !wasInitiated || _response.isSuccess || _response.isError;
+    const isCompleteRtk = (response: { isSuccess: boolean; isError: boolean }, wasInitiated: boolean) =>
+      !wasInitiated || response.isSuccess || response.isError;
 
     if (
       isComplete(uploadImagesStatus, initiatedRequests.uploadImages) &&
