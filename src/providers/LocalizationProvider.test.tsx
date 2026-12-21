@@ -5,8 +5,9 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import LocaleSelector from 'src/components/LocaleSelector';
+import { api as acceleratorReportsApi } from 'src/queries/generated/acceleratorReports';
 import { api as usersApi } from 'src/queries/generated/users';
-import { buildUser, mockGet, mockPost, renderWithProviders, server } from 'src/test-utils';
+import { buildUser, mockGet, mockPost, mockPut, renderWithProviders, server } from 'src/test-utils';
 
 import LocalizationProvider from './LocalizationProvider';
 import UserProvider from './UserProvider';
@@ -110,5 +111,56 @@ it('saves the language and acknowledges the time zone before switching languages
   } finally {
     releaseSave.resolve();
     releaseAcknowledgement.resolve();
+  }
+});
+
+it('lets a pending report save finish before refreshing cached data for the new language', async () => {
+  mockGet('/api/v1/i18n/timeZones', { timeZones: [] });
+  mockPut('/api/v1/users/me');
+  const countryQueryLocales: (string | null)[] = [];
+  const releaseReportSave = Promise.withResolvers<void>();
+  const reportRequest = Promise.withResolvers<Request>();
+  server.use(
+    http.post('/api/v1/search', ({ request }) => {
+      countryQueryLocales.push(request.headers.get('Accept-Language'));
+      return HttpResponse.json({ results: [] });
+    }),
+    http.post('/api/v1/accelerator/reports/1', async ({ request }) => {
+      reportRequest.resolve(request);
+      await releaseReportSave.promise;
+      return HttpResponse.json({ status: 'ok' });
+    })
+  );
+  const { store, user } = renderWithProviders(
+    <FreshLocalization>
+      <LocaleSelector transparent />
+    </FreshLocalization>,
+    { currentUser: { user: buildUser({ timeZone: undefined }) } }
+  );
+
+  try {
+    await waitFor(() => expect(document.documentElement.lang).toBe('en'));
+    await waitFor(() => expect(countryQueryLocales).toHaveLength(1));
+    const save = store.dispatch(
+      acceleratorReportsApi.endpoints.updateOneAcceleratorReportValues.initiate({
+        reportId: 1,
+        updateAcceleratorReportValuesRequestPayload: { achievements: [], challenges: [] },
+      })
+    );
+    const request = await reportRequest.promise;
+    const selector = screen.getByRole('button', { name: 'English' });
+    rstest.spyOn(selector, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 10, 100, 20));
+    await user.click(selector);
+    await user.click(screen.getByRole('menuitem', { name: 'Français' }));
+
+    await waitFor(() => expect(document.documentElement.lang).toBe('fr'));
+    expect(countryQueryLocales).toHaveLength(1);
+    expect(request.signal.aborted).toBe(false);
+    releaseReportSave.resolve();
+
+    await expect(save.unwrap()).resolves.toEqual({ status: 'ok' });
+    await waitFor(() => expect(countryQueryLocales).toContain('fr'));
+  } finally {
+    releaseReportSave.resolve();
   }
 });
