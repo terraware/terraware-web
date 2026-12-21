@@ -1,14 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { Box, Typography, useTheme } from '@mui/material';
 import { BusySpinner, Dropdown, Tabs } from '@terraware/web-components';
-import { useDeviceInfo } from '@terraware/web-components/utils';
 
 import ActivitiesListView from 'src/components/ActivityLog/ActivitiesListView';
 import ActivityHighlightsContent, { QuarterDropdownData } from 'src/components/ActivityLog/ActivityHighlightsContent';
 import { TypedActivity } from 'src/components/ActivityLog/types';
-import BreadCrumbs, { Crumb } from 'src/components/BreadCrumbs';
-import TfMain from 'src/components/common/TfMain';
+import { Crumb } from 'src/components/BreadCrumbs';
+import Page from 'src/components/Page';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization } from 'src/providers';
 import { useFunderListActivitiesQuery } from 'src/queries/generated/funderActivities';
@@ -30,8 +28,6 @@ type ProjectViewProps = {
 };
 
 const ProjectView = ({ projectDetails, includeCrumbs, goToAllProjects, publishedReports }: ProjectViewProps) => {
-  const theme = useTheme();
-  const { isMobile } = useDeviceInfo();
   const { strings } = useLocalization();
   const location = useStateLocation();
   const navigate = useSyncNavigate();
@@ -138,41 +134,26 @@ const ProjectView = ({ projectDetails, includeCrumbs, goToAllProjects, published
   );
 
   return (
-    <TfMain>
-      {crumbs && <BreadCrumbs crumbs={crumbs} />}
+    <Page
+      crumbs={crumbs}
+      hierarchicalCrumbs={false}
+      title={strippedDealName}
+      titleStyle={{ lineHeight: '40px' }}
+      contentStyle={{ display: 'block' }}
+      rightComponent={
+        activeTab === 'quarterlyHighlights' && quarterDropdownData && quarterDropdownData.dropdownOptions.length > 0 ? (
+          <Dropdown
+            label=''
+            onChange={quarterDropdownData.onChangeQuarter}
+            options={quarterDropdownData.dropdownOptions}
+            selectedValue={quarterDropdownData.selectedQuarter}
+          />
+        ) : undefined
+      }
+    >
       {isFetching && <BusySpinner />}
-      <Box
-        component='main'
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <Box>
-          <Box
-            margin={theme.spacing(3)}
-            display={isMobile ? 'block' : 'flex'}
-            alignItems='center'
-            justifyContent='space-between'
-          >
-            <Typography fontWeight={600} lineHeight={'40px'} fontSize={'24px'}>
-              {strippedDealName}
-            </Typography>
-            {activeTab === 'quarterlyHighlights' &&
-              quarterDropdownData &&
-              quarterDropdownData.dropdownOptions.length > 0 && (
-                <Dropdown
-                  label=''
-                  onChange={quarterDropdownData.onChangeQuarter}
-                  options={quarterDropdownData.dropdownOptions}
-                  selectedValue={quarterDropdownData.selectedQuarter}
-                />
-              )}
-          </Box>
-          <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
-        </Box>
-      </Box>
-    </TfMain>
+      <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
+    </Page>
   );
 };
 
