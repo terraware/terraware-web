@@ -1,3 +1,4 @@
+ea06afc1 Update PlayCanvas to 2.25.0 and web-components to 5.5.16 (#7649)
 a92c84fc SW-9346 Convert Seeds Withdrawals page to Page component (#7657)
 44460170 SW-9342 Convert Schedule Observation page to Page component (#7653)
 bcabeeec Update compatible frontend dependencies (#7650)
