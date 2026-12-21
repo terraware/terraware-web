@@ -36,12 +36,14 @@ const RequestedSpeciesBottomSheet = ({
       anchor='bottom'
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          borderRadius: theme.spacing(1.5, 1.5, 0, 0),
-          maxHeight: ['82vh', '82dvh'],
-          display: 'flex',
-          flexDirection: 'column',
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: theme.spacing(1.5, 1.5, 0, 0),
+            maxHeight: ['82vh', '82dvh'],
+            display: 'flex',
+            flexDirection: 'column',
+          },
         },
       }}
     >
