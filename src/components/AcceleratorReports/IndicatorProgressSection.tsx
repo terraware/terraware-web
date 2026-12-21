@@ -11,7 +11,7 @@ import { ProgressIndicator, getProgressIndicators } from 'src/components/Acceler
 import useOneAcceleratorReport from 'src/hooks/useOneAcceleratorReport';
 import useReportTargetPlanning from 'src/hooks/useReportTargetPlanning';
 import { useLocalization } from 'src/providers';
-import { ReportTargetPlanningMethod } from 'src/queries/generated/acceleratorReports';
+import { ReportTargetPlanningMethod } from 'src/types/AcceleratorReport';
 
 export type IndicatorProgressSectionContentProps = {
   allowAutoCalculatedOverrides?: boolean;
