@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">56.25% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/16</span>
+                <span class='fraction'>9/16</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">20% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/10</span>
+                <span class='fraction'>2/10</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">50% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/6</span>
+                <span class='fraction'>3/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">60% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/15</span>
+                <span class='fraction'>9/15</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -134,25 +134,25 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -166,9 +166,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -189,13 +189,13 @@ export type LiveTreesPerSpeciesProps = {
   treeSpecies?: BiomassTreeSpeciesResultsPayload[];
 };
 &nbsp;
-export default function <span class="fstat-no" title="function not covered" >LiveTreesPerSpecies(</span>{ treeSpecies }: LiveTreesPerSpeciesProps): JSX.Element {
-  const { species: availableSpecies } = <span class="cstat-no" title="statement not covered" >useOrganizationSpecies();</span>
-  const { strings } = <span class="cstat-no" title="statement not covered" >useLocalization();</span>
+export default function LiveTreesPerSpecies({ treeSpecies }: LiveTreesPerSpeciesProps): JSX.Element {
+  const { species: availableSpecies } = useOrganizationSpecies();
+  const { strings } = useLocalization();
 &nbsp;
-  const liveTreesBySpecies = <span class="cstat-no" title="statement not covered" >useMemo(<span class="fstat-no" title="function not covered" >() =&gt; {</span></span>
-    const counts: Record&lt;string | number, number&gt; = <span class="cstat-no" title="statement not covered" >{};</span>
-<span class="cstat-no" title="statement not covered" >    treeSpecies?.forEach(<span class="fstat-no" title="function not covered" >(species) =&gt; {</span></span>
+  const liveTreesBySpecies = useMemo(() =&gt; {
+    const counts: Record&lt;string | number, number&gt; = {};
+    treeSpecies?.forEach(<span class="fstat-no" title="function not covered" >(species) =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >      if (species.totalLive &gt; 0) {</span>
 <span class="cstat-no" title="statement not covered" >        if (species.speciesId) {</span>
 <span class="cstat-no" title="statement not covered" >          counts[species.speciesId] = species.totalLive;</span>
@@ -204,11 +204,11 @@ export default function <span class="fstat-no" title="function not covered" >Liv
         }
       }
     });
-<span class="cstat-no" title="statement not covered" >    return counts;</span>
+    return counts;
   }, [treeSpecies]);
 &nbsp;
   const chartData = useMemo(
-<span class="fstat-no" title="function not covered" >    () =&gt; <span class="cstat-no" title="statement not covered" >({</span></span>
+    () =&gt; ({
       labels: Object.keys(liveTreesBySpecies).map(
 <span class="fstat-no" title="function not covered" >        (speciesId) =&gt;</span>
 <span class="cstat-no" title="statement not covered" >          availableSpecies?.find(<span class="fstat-no" title="function not covered" >(sp) =&gt; <span class="cstat-no" title="statement not covered" >sp.id.toString() === speciesId.toString())</span></span>?.scientificName || speciesId</span>
@@ -222,9 +222,9 @@ export default function <span class="fstat-no" title="function not covered" >Liv
     [availableSpecies, liveTreesBySpecies]
   );
 &nbsp;
-  const hasData = <span class="cstat-no" title="statement not covered" >chartData.datasets[0].values.length &gt; 0;</span>
+  const hasData = chartData.datasets[0].values.length &gt; 0;
 &nbsp;
-<span class="cstat-no" title="statement not covered" >  return (</span>
+  return (
     &lt;Box position='relative' height='100%'&gt;
       {!hasData &amp;&amp; &lt;ChartMessage message={strings.DATA_IS_NOT_YET_AVAILABLE} /&gt;}
       &lt;BarChart chartId='liveTreeSpecies' chartData={chartData} barWidth={0} minHeight='300px' /&gt;
@@ -238,7 +238,7 @@ export default function <span class="fstat-no" title="function not covered" >Liv
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-22T01:24:05.677Z
+                at 2026-12-22T17:41:11.211Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>
