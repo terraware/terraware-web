@@ -11,6 +11,7 @@ describe('MonitoringSetup', () => {
     const next = screen.getByRole('button', { name: strings.NEXT });
 
     expect(screen.getByRole('heading', { name: strings.YOUR_SITE_DIVIDED_UP })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: strings.EXAMPLE_MAP_STRATA_AND_SUBSTRATA })).toBeInTheDocument();
     expect(screen.getByText(strings.EXAMPLE_ONLY)).toBeInTheDocument();
     expect(screen.getByText(strings.EXAMPLE_PLOT_ASSIGNMENTS)).toBeInTheDocument();
     expect(screen.getByText(strings.SUBSTRATA, { selector: 'b' }).parentElement).toHaveTextContent(
@@ -22,6 +23,7 @@ describe('MonitoringSetup', () => {
 
     await user.click(next);
     expect(screen.getByRole('heading', { name: strings.HOW_PLOTS_WORK })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: strings.EXAMPLE_MAP_HIGHLIGHTED_PLOTS })).toBeInTheDocument();
     expect(screen.getByText(strings.PLANTING_COMPLETE_LABEL).parentElement).toHaveTextContent(
       strings.formatString(strings.PLOTS_ASSIGNED_AFTER_PLANTING_COMPLETE, strings.PLANTING_COMPLETE_LABEL) as string
     );
@@ -32,6 +34,7 @@ describe('MonitoringSetup', () => {
 
     await user.click(next);
     expect(screen.getByRole('heading', { name: strings.SOME_PLOTS_STAY_SOME_MOVE })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: strings.EXAMPLE_MAP_PERMANENT_AND_ROTATING_PLOTS })).toBeInTheDocument();
     expect(screen.getByText(strings.PERMANENT_PLOTS_ABOUT_THREE_IN_FOUR).parentElement).toHaveTextContent(
       strings.formatString(strings.PERMANENT_PLOTS_EXPLANATION, strings.PERMANENT_PLOTS_ABOUT_THREE_IN_FOUR) as string
     );
@@ -45,6 +48,7 @@ describe('MonitoringSetup', () => {
 
     await user.click(previous);
     expect(screen.getByRole('heading', { name: strings.HOW_PLOTS_WORK })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: strings.EXAMPLE_MAP_HIGHLIGHTED_PLOTS })).toBeInTheDocument();
     expect(next).toBeEnabled();
   });
 

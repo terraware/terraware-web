@@ -826,6 +826,9 @@ EVENT_SPECIES_CHANGED,Se cambió {0} a {1} ({2}),f716fc50
 EVENT_SPECIES_COUNT,{0} {1},42918d30
 EVENT_SPECIES_REMOVED,Se eliminó {0} ({1}),230fb90f
 EVENTS,Eventos,a18b73bc
+EXAMPLE_MAP_HIGHLIGHTED_PLOTS,Mapa de ejemplo: Se destacan dos parcelas de 30 × 30 m dentro del subestrato A1. Las demás parcelas aparecen atenuadas.,5871f1fa
+EXAMPLE_MAP_PERMANENT_AND_ROTATING_PLOTS,Mapa de ejemplo: Nueve parcelas permanentes y tres parcelas rotativas se distribuyen entre los seis subestratos. Las parcelas permanentes se representan con cuadrados sólidos; las parcelas rotativas tienen contornos discontinuos.,a81df3ca
+EXAMPLE_MAP_STRATA_AND_SUBSTRATA,"Mapa de ejemplo: El sitio está dividido en dos estratos. El estrato A contiene los subestratos A1, A2 y A3. El estrato B contiene los subestratos B1, B2 y B3.",73acd343
 EXAMPLE_ONLY,Solo un ejemplo,9ecdf6ab
 EXAMPLE_PLOT_ASSIGNMENTS,Estas no son las parcelas que se le han asignado. Asignaremos las parcelas reales cuando programe el monitoreo.,be092ff7
 EXAMPLE_SITE_DETAILS,Sitio de ejemplo · 58 ha · 2 estratos · 6 subestratos,359d1b9c

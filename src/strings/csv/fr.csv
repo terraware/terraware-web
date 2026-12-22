@@ -825,6 +825,9 @@ EVENT_SPECIES_CHANGED,Modifié {0} en {1} ({2}),f716fc50
 EVENT_SPECIES_COUNT,{0} {1},42918d30
 EVENT_SPECIES_REMOVED,Supprimé {0} ({1}),230fb90f
 EVENTS,Evénements,a18b73bc
+EXAMPLE_MAP_HIGHLIGHTED_PLOTS,Exemple de carte : deux placettes de 30 × 30 m sont mises en évidence dans la sous-strate A1. Les autres placettes sont estompées.,5871f1fa
+EXAMPLE_MAP_PERMANENT_AND_ROTATING_PLOTS,Exemple de carte : neuf placettes permanentes et trois placettes tournantes sont réparties dans les six sous-strates. Les placettes permanentes sont représentées par des carrés pleins ; les placettes tournantes ont un contour en pointillés.,a81df3ca
+EXAMPLE_MAP_STRATA_AND_SUBSTRATA,"Exemple de carte : le site est divisé en deux strates. La strate A comprend les sous-strates A1, A2 et A3. La strate B comprend les sous-strates B1, B2 et B3.",73acd343
 EXAMPLE_ONLY,À titre d’exemple uniquement,9ecdf6ab
 EXAMPLE_PLOT_ASSIGNMENTS,Il ne s’agit pas des placettes qui vous sont réellement attribuées. Nous les attribuerons lorsque vous planifierez le suivi.,be092ff7
 EXAMPLE_SITE_DETAILS,Exemple de site · 58 ha · 2 strates · 6 sous-strates,359d1b9c

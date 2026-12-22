@@ -14,6 +14,11 @@ const MonitoringSetup = () => {
   const docLinks = useDocLinks();
   const [step, setStep] = useState(0);
   const cards = [strings.YOUR_SITE_DIVIDED_UP, strings.HOW_PLOTS_WORK, strings.SOME_PLOTS_STAY_SOME_MOVE];
+  const mapDescriptions = [
+    strings.EXAMPLE_MAP_STRATA_AND_SUBSTRATA,
+    strings.EXAMPLE_MAP_HIGHLIGHTED_PLOTS,
+    strings.EXAMPLE_MAP_PERMANENT_AND_ROTATING_PLOTS,
+  ];
   const plots = [
     [117, 75, false],
     [80, 110, true],
@@ -75,7 +80,13 @@ const MonitoringSetup = () => {
                 >
                   {strings.EXAMPLE_ONLY}
                 </Typography>
-                <svg viewBox='0 0 400 420' width='100%' aria-hidden='true' style={{ display: 'block' }}>
+                <svg
+                  viewBox='0 0 400 420'
+                  width='100%'
+                  role='img'
+                  aria-label={mapDescriptions[step]}
+                  style={{ display: 'block' }}
+                >
                   <path d='M36 0 C60 90 14 140 48 220 S35 330 50 420' fill='none' stroke='#d7e8c8' strokeWidth='38' />
                   <path d='M36 0 C60 90 14 140 48 220 S35 330 50 420' fill='none' stroke='#b6dbe7' strokeWidth='20' />
                   <path d='M395 30 Q380 230 340 420' fill='none' stroke='#dfcda7' strokeWidth='8' />
