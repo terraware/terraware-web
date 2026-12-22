@@ -1576,6 +1576,7 @@ NURSERY_WITHDRAWAL_REQUIRES_NURSERY,Los retiros a un vivero están disponibles c
 NW_CORNER,Esquina NO,dfd0b15b
 OBSERVATION,Observación,ac4f24f0
 OBSERVATION_ACTIVITY_AUTO_CREATED_INFO,Esta actividad fue creada automáticamente a partir de la observación {0}. Los datos extraídos de la observación no se pueden editar aquí.,785c7f71
+OBSERVATION_CALCULATIONS_ARE_IN_PROGRESS,Los cálculos de la observación están en curso.,e83f64dc
 OBSERVATION_DATA,Datos de observación,7e9f4079
 OBSERVATION_DATE,Fecha de observación,62a4f110
 OBSERVATION_DATE_RANGE_TYPE_SITE,{0} · {1} · {2},ec127d24
