@@ -1353,6 +1353,7 @@ MONITORING_PLOT,Parcela de vigilancia,97de3243
 MONITORING_PLOT_NUMBER,Número de parcela de monitoreo,adc14d07
 MONITORING_PLOT_TYPE,Tipo de parcela de vigilancia,5269e047
 MONITORING_PLOTS,Control de parcelas,42428fbb
+MONITORING_SETUP,Configuración del monitoreo,37ad499f
 MONITORING_TYPE,Tipo de monitoreo,c6fa7c35
 MONOCULTURE,Monocultivo,7499be9c
 MONTH_01,Enero,735450e1

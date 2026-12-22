@@ -123,6 +123,7 @@ export enum APP_PATHS {
   OBSERVATION_MONITORING_PLOT_EDIT_PHOTOS_V2 = '/observations/:observationId/stratum/:stratumName/plot/:monitoringPlotId/photos',
   OBSERVATION_STRATUM_DETAILS_V2 = '/observations/:observationId/stratum/:stratumName',
   OBSERVATIONS = '/observations',
+  MONITORING_SETUP = '/monitoring-setup',
   OPT_IN = '/opt-in',
   ORGANIZATION = '/organization',
   PEOPLE = '/people',

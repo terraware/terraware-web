@@ -8,6 +8,7 @@ import ProjectsRouter from 'src/components/Projects/Router';
 import SeedFundReportsRouter from 'src/components/SeedFundReports/Router';
 import BlockingSpinner from 'src/components/common/BlockingSpinner';
 import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import useOrganizationFeatures from 'src/hooks/useOrganizationFeatures';
 import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useProjects } from 'src/hooks/useProjects';
@@ -25,6 +26,7 @@ import Home from 'src/scenes/Home';
 import InventoryPlanningRouter from 'src/scenes/InventoryPlanningRouter';
 import InventoryRouter from 'src/scenes/InventoryRouter';
 import ModulesRouter from 'src/scenes/ModulesRouter';
+import MonitoringSetup from 'src/scenes/MonitoringSetup';
 import MyAccountRouter from 'src/scenes/MyAccountRouter';
 import NurseriesRouter from 'src/scenes/NurseriesRouter';
 import NurseryRouter from 'src/scenes/NurseryRouter';
@@ -49,7 +51,7 @@ import SettingsRedirect from 'src/scenes/Settings/SettingsRedirect';
 import SpeciesRouter from 'src/scenes/Species';
 import VirtualWalkthroughsView from 'src/scenes/VirtualWalkthrough/VirtualWalkthroughsView';
 import { getRgbaFromHex } from 'src/utils/color';
-import { isPlaceholderOrg, selectedOrgHasFacilityType } from 'src/utils/organization';
+import { isAdmin, isPlaceholderOrg, selectedOrgHasFacilityType } from 'src/utils/organization';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 import useEnvironment from 'src/utils/useEnvironment';
 import useStateLocation from 'src/utils/useStateLocation';
@@ -66,6 +68,7 @@ const OrgRouter = ({ showNavBar, setShowNavBar }: OrgRouterProps) => {
   const { isProduction } = useEnvironment();
   const location = useStateLocation();
   const { selectedOrganization } = useOrganization();
+  const monitoringSetupEnabled = useFeatureEnabled('Monitoring Setup');
   const theme = useTheme();
   const { species, isInitialLoading: speciesInitialLoading } = useOrganizationSpecies();
   const { availableProjects: projects } = useProjects();
@@ -227,6 +230,9 @@ const OrgRouter = ({ showNavBar, setShowNavBar }: OrgRouterProps) => {
             <Route path={APP_PATHS.SETTINGS} element={<SettingsRedirect />} />
             <Route path={APP_PATHS.REPORTS + '/*'} element={<AcceleratorReportsRouter />} />
             <Route path={APP_PATHS.SEED_FUND_REPORTS + '/*'} element={<SeedFundReportsRouter />} />
+            {monitoringSetupEnabled && isAdmin(selectedOrganization) && (
+              <Route path={APP_PATHS.MONITORING_SETUP} element={<MonitoringSetup />} />
+            )}
             <Route path={APP_PATHS.OBSERVATIONS + '/*'} element={<ObservationRouterV2 />} />
             <Route path={APP_PATHS.DELIVERABLES + '/*'} element={<DeliverablesRouter />} />
             <Route path={APP_PATHS.APPLICATIONS + '/*'} element={<ApplicationRouter />} />
