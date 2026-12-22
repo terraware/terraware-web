@@ -14,6 +14,7 @@ export type DocType =
   | 'terraformation_software_solutions'
   | 'knowledge_base'
   | 'knowledge_base_add_species'
+  | 'knowledge_base_monitoring'
   | 'knowledge_base_stratification'
   | 'virtual_walkthroughs_videos_tips';
 
@@ -39,6 +40,7 @@ const DOC_LINKS: Record<SupportedLocaleId, DocLink> = {
     terraformation: 'https://www.terraformation.com',
     terraformation_software_solutions: 'https://www.terraformation.com/solutions/software',
     knowledge_base: 'https://knowledge.terraformation.com/',
+    knowledge_base_monitoring: 'https://knowledge.terraformation.com/hc/en-us/categories/19696828903700-Terraware',
     knowledge_base_add_species:
       'https://knowledge.terraformation.com/hc/en-us/articles/19699832923796-Adding-Species-To-Your-List',
     knowledge_base_stratification:
@@ -61,6 +63,7 @@ const DOC_LINKS: Record<SupportedLocaleId, DocLink> = {
     terraformation: 'https://www.terraformation.com',
     terraformation_software_solutions: 'https://www.terraformation.com/solutions/software',
     knowledge_base: 'https://knowledge.terraformation.com/',
+    knowledge_base_monitoring: 'https://knowledge.terraformation.com/hc/en-us/categories/19696828903700-Terraware',
     knowledge_base_add_species:
       'https://knowledge.terraformation.com/hc/en-us/articles/19699832923796-Adding-Species-To-Your-List',
     knowledge_base_stratification:
@@ -83,6 +86,7 @@ const DOC_LINKS: Record<SupportedLocaleId, DocLink> = {
     terraformation: 'https://www.terraformation.com',
     terraformation_software_solutions: 'https://www.terraformation.com/solutions/software',
     knowledge_base: 'https://knowledge.terraformation.com/',
+    knowledge_base_monitoring: 'https://knowledge.terraformation.com/hc/en-us/categories/19696828903700-Terraware',
     knowledge_base_add_species:
       'https://knowledge.terraformation.com/hc/en-us/articles/19699832923796-Adding-Species-To-Your-List',
     knowledge_base_stratification:

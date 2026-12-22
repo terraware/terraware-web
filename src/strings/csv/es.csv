@@ -429,6 +429,7 @@ COLLECTION_TIME_REQUIRED,Hora de recolección *,5c57b5c3
 COLLECTORS,Recolectores,55432568
 COLLECTORS_COLUMN,Recolector(es),0b8e6f94
 COLOR,Color,e96df902
+COLORED_AREAS,áreas coloreadas,ce8c31f6
 COMMENTS,Comentarios,5a6f1269
 COMMON,Común,69695656
 COMMON_INDICATOR_PROJECT_DEFAULTS_MESSAGE,"Cada proyecto comienza con los campos predeterminados a nivel de proyecto: Activo = Sí, Publicar en el Portal de Financiadores = No, ID de referencia = ""-"", y sin Fuente de datos principal ni Notas. Configure estos campos para cada proyecto después de agregarlo.",451260df
@@ -825,6 +826,11 @@ EVENT_SPECIES_CHANGED,Se cambió {0} a {1} ({2}),f716fc50
 EVENT_SPECIES_COUNT,{0} {1},42918d30
 EVENT_SPECIES_REMOVED,Se eliminó {0} ({1}),230fb90f
 EVENTS,Eventos,a18b73bc
+EXAMPLE_ONLY,Solo un ejemplo,9ecdf6ab
+EXAMPLE_PLOT_ASSIGNMENTS,Estas no son las parcelas que se le han asignado. Asignaremos las parcelas reales cuando programe el monitoreo.,be092ff7
+EXAMPLE_SITE_DETAILS,Sitio de ejemplo · 58 ha · 2 estratos · 6 subestratos,359d1b9c
+EXAMPLE_STRATUM_A,A · Ribera,fb4916e8
+EXAMPLE_STRATUM_B,B · Tierras altas,34d1c8dd
 EXCEEDS_AVAILABLE_X,Supera lo disponible ({0}),4391f9df
 EXCEEDS_READY_TO_PLANT,El total retirado ({0}) en todos los sustratos supera la cantidad Lista para Transplantar ({1}) en este lote,3e3cd4a4
 EXCLUSION_AREAS,Zonas de exclusión,08c7d391
@@ -1012,6 +1018,8 @@ HISTORY,Historial,fe7205b3
 HOME,Inicio,8e2553bd
 HOW_ARE_YOU_ADDRESSING_IT,¿Cómo lo está abordando?,78931ba5
 HOW_IS_THIS_CALCULATED,¿Cómo se calcula esto?,f171d3fd
+HOW_MONITORING_WORKS,Cómo funciona el monitoreo,161fee1a
+HOW_PLOTS_WORK,Cómo funcionan las parcelas,74df3e98
 HOW_TO_RECORD_A_GREAT_VIDEO,Cómo grabar un excelente video:,1602c046
 HUBSPOT,HubSpot,94ba94f4
 HUBSPOT_LINK,Enlace HubSpot,93adbf60
@@ -1156,6 +1164,7 @@ LATITUDE_LONGITUDE,"Latitud, longitud",fb596189
 LB,lb,7ca2fa65
 LB_POUNDS,lb (libras),9e3b82a5
 LEARN_MORE,Más información,e2073ae7
+LEARN_MORE_ABOUT_HOW_MONITORING_WORKS,Obtenga más información sobre cómo funciona el monitoreo,9f977de2
 LEARN_MORE_AMERICAN_FORESTS_ALT,Logotipo de American Forests,6b364d3e
 LEARN_MORE_CTA_DEMO,¿Quiere una demostración gratuita? Póngase en contacto con nuestro {0},9111b6e1
 LEARN_MORE_CTA_OPEN_SOURCE,Terraware es el software gratuito y de código abierto desarrollado por {0}.,25c8adc5
@@ -1353,6 +1362,7 @@ MONITORING_PLOT,Parcela de vigilancia,97de3243
 MONITORING_PLOT_NUMBER,Número de parcela de monitoreo,adc14d07
 MONITORING_PLOT_TYPE,Tipo de parcela de vigilancia,5269e047
 MONITORING_PLOTS,Control de parcelas,42428fbb
+MONITORING_SAMPLE_EXPLANATION,"No es necesario contar todas las plantas. Su equipo mide una muestra representativa de parcelas pequeñas que, en conjunto, muestran cómo evoluciona todo el sitio.",f5d520a1
 MONITORING_SETUP,Configuración del monitoreo,37ad499f
 MONITORING_TYPE,Tipo de monitoreo,c6fa7c35
 MONOCULTURE,Monocultivo,7499be9c
@@ -1687,6 +1697,8 @@ PERCENTAGE_VALUE,{0}%,a3614c0d
 PERLITE_VERMICULITE,Perlita/vermiculita,9fb0ed30
 PERMANENT,Permanente,6c7426f2
 PERMANENT_PLOTS,Parcelas Permanentes,d06e9f3a
+PERMANENT_PLOTS_ABOUT_THREE_IN_FOUR,Parcelas permanentes (aproximadamente 3 de cada 4),2f649df1
+PERMANENT_PLOTS_EXPLANATION,"{0} se vuelven a visitar en cada ronda, para que pueda observar cómo cambia la misma zona del bosque con los años.",3472629e
 PERSON,Persona,3c8a3d43
 PERSON_ADDED,Se ha añadido una persona,5bea0d6f
 PESTS,Plagas,16b7eeed
@@ -1755,6 +1767,7 @@ PLANTING_COMPLETE_AREA,Área total de plantación,25dc3dab
 PLANTING_COMPLETE_CHART,Plantación completada,3bea077e
 PLANTING_COMPLETE_CHECKBOX_TOOLTIP,"Marque o desmarque la casilla para establecer el estado de ""plantación completada"" del sustrato. Marcada indica que la plantación ha sido completada.",a58e34ad
 PLANTING_COMPLETE_DASHBOARD_TOOLTIP,"La plantación completada incluye el área y el porcentaje totales del sitio que se marcó como ""Plantación completada"".",b9bda0fe
+PLANTING_COMPLETE_LABEL,Plantación completada,3bea077e
 PLANTING_COMPLETE_ROLLED_UP_DASHBOARD_TOOLTIP,"Porcentaje de ""Plantación completada"" de todos los lugares de plantación relacionados con el proyecto",969947fc
 PLANTING_COMPLETE_TOOLTIP,¿Se ha completado la plantación en este sustrato?,a6bfac66
 PLANTING_DATE,Fecha de plantación,544c699c
@@ -1870,7 +1883,9 @@ PLOT_TYPE,Tipo de parcela,4b579233
 PLOTS,Parcelas,1137d7eb
 PLOTS_AD_HOC,Parcelas ad hoc,104e30b2
 PLOTS_AFTER,Parcelas posteriores,d0bfb6b4
+PLOTS_ASSIGNED_AFTER_PLANTING_COMPLETE,"Una vez que un área se marca como {0}, Terraware asigna parcelas dentro de ella. Cada parcela es un cuadrado de 30 m × 30 m, aproximadamente del tamaño de tres canchas de tenis. Su equipo visita cada una y registra lo que crece en ella. Las parcelas se distribuyen de modo que todos los estratos estén representados de forma equitativa, ya sean grandes, pequeños o variados.",41bbce4d
 PLOTS_BEFORE,Parcelas anteriores,6cddae1e
+PLOTS_IN_A1,Parcelas de 30 × 30 m en A1,31581db4
 PLOTS_OBSERVED,Parcelas observadas,33106898
 PLOTS_PERMANENT,Parcelas fijas,d06e9f3a
 PLOTS_SIZE_NOTE,*Datos recopilados con parcelas de 25x25 m,1c6249f4
@@ -1896,6 +1911,7 @@ PREVIEW,Vista previa,a2aefa10
 PREVIEW_FUNDER_REPORT,Previsualizar informe para financiadores,17fa74c8
 PREVIEW_HIGHLIGHTS,Vista previa de aspectos destacados,248bb9ae
 PREVIEW_WILL_DISPLAY_AFTER_SAVING,La vista previa se mostrará después de guardar,475b4844
+PREVIOUS,Anterior,156ee39e
 PREVIOUS_YEAR_CUMULATIVE_TOTAL,Total acumulado del año anterior,e29d1c3c
 PRIMARY_DATA_SOURCE,Fuente principal de datos,4ad95dc9
 PRIMARY_DATA_SOURCE_TOOLTIP,"De dónde provienen los valores de este indicador, como Terraware, encuestas de campo o registros de socios.",34b2d05c
@@ -2205,6 +2221,9 @@ RISK_TRACKER_LINK,Enlace del rastreador de riesgos,2e269fd1
 ROLE,Rol,6016ee0a
 ROLE_REQUIRED,Tarea *,5038b606
 ROLES_INFO,Seleccione un rol para esta persona,6ca3fb03
+ROTATING,Rotativas,daafe8bd
+ROTATING_PLOTS_ABOUT_ONE_IN_FOUR,Parcelas rotativas (aproximadamente 1 de cada 4),96f34e64
+ROTATING_PLOTS_EXPLANATION,"{0} se trasladan a nuevos lugares en cada ronda, para que también pueda observar partes del sitio que las parcelas permanentes no abarcan.",34c60270
 ROWS_SELECTED,{0} seleccionados,66ca608f
 RUN_SPECIES_CHECK,Ejecutar verificación de especies,b762ef0e
 SALINITY_PPT,Salinidad (ppt),7d26cb5a
@@ -2489,6 +2508,7 @@ SOIL_TYPE_SILT_LOAM,Franco limoso,b540d046
 SOIL_TYPE_SILTY_CLAY,Arcilla limosa,99ec02c4
 SOIL_TYPE_SILTY_CLAY_LOAM,Franco arcillo-limoso,e8c051d9
 SOIL_TYPE_UNKNOWN,Desconocido,97ccc176
+SOME_PLOTS_STAY_SOME_MOVE,"Algunas parcelas permanecen, otras se trasladan",54185633
 SOME_SUBSTRATA_ALREADY_HAVE_A_BASELINE,Algunos sustratos ya tienen una línea base,60922f40
 SOMETHING_WENT_WRONG,Algo no salió como se esperaba.,53066e12
 SOMETHING_WENT_WRONG_MESSAGE,"Si usted está teniendo problemas con Terraware, infórmenos sobre los mismos y los corregiremos.",c506e77d
@@ -2588,6 +2608,7 @@ SPECIES_USAGE,Uso de la especie,0669cb85
 SPECIES_VALUE_CHANGED_FROM_TO,El valor de {1} de la especie {0} cambió de {2} a {3},e3330648
 SPECIES_WITH_TARGETS_IN_SEASON_DESCRIPTION,Especies con objetivos en la temporada y estrato/subestrato seleccionados,466cff52
 SPLIT,Dividir,9184c603
+SPLIT_BY_DASHED_LINES,"divididas por líneas discontinuas, cada una de ≤ 10 ha",2780389f
 STAFF,Personal,6b242686
 STAKEHOLDERS_AND_COMMUNITY_IMPACT,Grupos de interés e impacto en la comunidad,a0af66ae
 STANDARD,Estándar,88d7d08c
@@ -2614,6 +2635,7 @@ STEEP_SLOPE,Pendiente pronunciada,5bde8271
 STORED,Almacenada,f74eae19
 STRATA,Estratos,3149f6f8
 STRATA_LABEL,Estratos,3149f6f8
+STRATA_SIMILAR_LAND,"{0} son áreas donde el terreno es similar, por ejemplo, por tener el mismo tipo de suelo, humedad o tipo de bosque.",6404800e
 STRATIFICATION,Estratificación,f19a442c
 STRATUM,Estrato,79b6bcfe
 STRATUM_BOUNDARIES,Límites del estrato,418d687a
@@ -2650,11 +2672,13 @@ SUBSET_WEIGHT_POSITIVE,El peso del subconjunto tiene que ser un número positivo
 SUBSHRUB,Subarbusto,f13ec462
 SUBSTRATA,Subestratos,6dda38f7
 SUBSTRATA_LABEL,Subestratos,6dda38f7
+SUBSTRATA_SPLIT_STRATA,{0} divide cada estrato en partes de no más de 10 hectáreas (aproximadamente 14 campos de fútbol). Aquí es donde registra lo que planta.,6361e636
 SUBSTRATE,Sustrato,74ff28de
 SUBSTRATE_AFTER,Sustrato (después),4f743cf7
 SUBSTRATE_BEFORE,Sustrato (antes),34fc5273
 SUBSTRATE_NOTES,Notas de sustrato,c0562901
 SUBSTRATUM,Subestrato,2b98a6d5
+SUBSTRATUM_A1,Subestrato A1,4e48b5f3
 SUBSTRATUM_BOUNDARIES,Límites del subestrato,71b65a41
 SUBSTRATUM_CURRENT,Subestrato (actual),f7635ca6
 SUBSTRATUM_NAME_IN_USE,El nombre del subestrato ya está en uso.,831365cd
@@ -3242,4 +3266,5 @@ YOU_HAVE_NOT_UPLOADED_ANY_PLOT_CORNER_PHOTOS,No ha subido ninguna foto de las es
 YOU_HAVE_UNPUBLISHED_CHANGES,Tiene cambios no publicados,1825c403
 YOU_HAVE_X_VIRTUAL_WALKTHROUGHS,Tiene {0} Recorridos Virtuales,566e4d75
 YOUR_APPLICATIONS,Tus solicitudes,7da0f423
+YOUR_SITE_DIVIDED_UP,"Su sitio, dividido en secciones",f1c12798
 YOUR_VIDEO_IS_PROCESSING,Su video se está procesando y aparecerá en breve.,fb65d59c
