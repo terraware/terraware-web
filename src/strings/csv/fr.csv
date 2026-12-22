@@ -428,6 +428,7 @@ COLLECTION_TIME_REQUIRED,Heure de collecte *,5c57b5c3
 COLLECTORS,Collecteurs,55432568
 COLLECTORS_COLUMN,Collecteur(s),0b8e6f94
 COLOR,Couleur,e96df902
+COLORED_AREAS,zones colorées,ce8c31f6
 COMMENTS,Commentaires,5a6f1269
 COMMON,Commun,69695656
 COMMON_INDICATOR_PROJECT_DEFAULTS_MESSAGE,"Chaque projet commence avec les champs par défaut au niveau du projet : Actif = Oui, Publier sur le Portail des financeurs = Non, Réf. ID = « - », et aucune source de données principale ni note. Définissez-les pour chaque projet après l’ajout.",451260df
@@ -824,6 +825,14 @@ EVENT_SPECIES_CHANGED,Modifié {0} en {1} ({2}),f716fc50
 EVENT_SPECIES_COUNT,{0} {1},42918d30
 EVENT_SPECIES_REMOVED,Supprimé {0} ({1}),230fb90f
 EVENTS,Evénements,a18b73bc
+EXAMPLE_MAP_HIGHLIGHTED_PLOTS,Exemple de carte : deux placettes de 30 × 30 m sont mises en évidence dans la sous-strate A1. Les autres placettes sont estompées.,5871f1fa
+EXAMPLE_MAP_PERMANENT_AND_ROTATING_PLOTS,Exemple de carte : neuf placettes permanentes et trois placettes tournantes sont réparties dans les six sous-strates. Les placettes permanentes sont représentées par des carrés pleins ; les placettes tournantes ont un contour en pointillés.,a81df3ca
+EXAMPLE_MAP_STRATA_AND_SUBSTRATA,"Exemple de carte : le site est divisé en deux strates. La strate A comprend les sous-strates A1, A2 et A3. La strate B comprend les sous-strates B1, B2 et B3.",73acd343
+EXAMPLE_ONLY,À titre d’exemple uniquement,9ecdf6ab
+EXAMPLE_PLOT_ASSIGNMENTS,Il ne s’agit pas des placettes qui vous sont réellement attribuées. Nous les attribuerons lorsque vous planifierez le suivi.,be092ff7
+EXAMPLE_SITE_DETAILS,Exemple de site · 58 ha · 2 strates · 6 sous-strates,359d1b9c
+EXAMPLE_STRATUM_A,A · Bord de rivière,fb4916e8
+EXAMPLE_STRATUM_B,B · Terrain en hauteur,34d1c8dd
 EXCEEDS_AVAILABLE_X,Dépasse le disponible ({0}),4391f9df
 EXCEEDS_READY_TO_PLANT,Le total retiré ({0}) pour tous les substrats dépasse le nombre Prêt à planter ({1}) dans ce lot,3e3cd4a4
 EXCLUSION_AREAS,Zones d'exclusion,08c7d391
@@ -1011,6 +1020,8 @@ HISTORY,Historique,fe7205b3
 HOME,Accueil,8e2553bd
 HOW_ARE_YOU_ADDRESSING_IT,Comment y faites-vous face ?,78931ba5
 HOW_IS_THIS_CALCULATED,Comment cela est-il calculé ?,f171d3fd
+HOW_MONITORING_WORKS,Fonctionnement du suivi,161fee1a
+HOW_PLOTS_WORK,Fonctionnement des parcelles,74df3e98
 HOW_TO_RECORD_A_GREAT_VIDEO,Comment enregistrer une excellente vidéo :,1602c046
 HUBSPOT,HubSpot,94ba94f4
 HUBSPOT_LINK,Lien HubSpot,93adbf60
@@ -1155,6 +1166,7 @@ LATITUDE_LONGITUDE,"Latitude, longitude",fb596189
 LB,livres,7ca2fa65
 LB_POUNDS,livres,9e3b82a5
 LEARN_MORE,En savoir plus,e2073ae7
+LEARN_MORE_ABOUT_HOW_MONITORING_WORKS,En savoir plus sur le fonctionnement du suivi,9f977de2
 LEARN_MORE_AMERICAN_FORESTS_ALT,Logo American Forests,6b364d3e
 LEARN_MORE_CTA_DEMO,Vous souhaitez une démonstration gratuite ? Contactez notre {0},9111b6e1
 LEARN_MORE_CTA_OPEN_SOURCE,Terraware est le logiciel libre et open source développé par {0}.,25c8adc5
@@ -1352,6 +1364,7 @@ MONITORING_PLOT,Placette de suivi,97de3243
 MONITORING_PLOT_NUMBER,Numéro de parcelle de suivi,adc14d07
 MONITORING_PLOT_TYPE,Type de placette de suivi,5269e047
 MONITORING_PLOTS,Placettes de suivi,42428fbb
+MONITORING_SAMPLE_EXPLANATION,"Vous n’avez pas besoin de compter chaque plant. Votre équipe effectue des mesures sur un échantillon représentatif de petites parcelles, qui donnent ensemble une vue d’ensemble de l’état du site.",f5d520a1
 MONITORING_SETUP,Configuration du suivi,37ad499f
 MONITORING_TYPE,Type de suivi,c6fa7c35
 MONOCULTURE,Monoculture,7499be9c
@@ -1687,6 +1700,8 @@ PERCENTAGE_VALUE,{0} %,a3614c0d
 PERLITE_VERMICULITE,Perlite/Vermiculite,9fb0ed30
 PERMANENT,Permanente,6c7426f2
 PERMANENT_PLOTS,Parcelles permanentes,d06e9f3a
+PERMANENT_PLOTS_ABOUT_THREE_IN_FOUR,Placettes permanentes (environ 3 sur 4),2f649df1
+PERMANENT_PLOTS_EXPLANATION,"Les {0} sont revisitées à chaque campagne, ce qui vous permet de suivre l’évolution d’une même parcelle de forêt au fil des ans.",3472629e
 PERSON,Personne,3c8a3d43
 PERSON_ADDED,Personne ajoutée,5bea0d6f
 PESTS,Insectes,16b7eeed
@@ -1755,6 +1770,7 @@ PLANTING_COMPLETE_AREA,Zone de plantation complète,25dc3dab
 PLANTING_COMPLETE_CHART,Plantation terminée,3bea077e
 PLANTING_COMPLETE_CHECKBOX_TOOLTIP,Cochez ou décochez la case pour définir le statut « plantation terminée » du substrat. Une case cochée indique que la plantation a été réalisée.,a58e34ad
 PLANTING_COMPLETE_DASHBOARD_TOOLTIP,Plantation terminée comprend la surface totale et le pourcentage du site qui ont été marqués comme « Plantation terminée ».,b9bda0fe
+PLANTING_COMPLETE_LABEL,Plantation terminée,3bea077e
 PLANTING_COMPLETE_ROLLED_UP_DASHBOARD_TOOLTIP,Pourcentage de « plantation terminée » de tous les sites de plantation associés au projet,969947fc
 PLANTING_COMPLETE_TOOLTIP,La plantation a-t-elle été achevée dans ce substrat ?,a6bfac66
 PLANTING_DATE,Date de plantation,544c699c
@@ -1870,7 +1886,9 @@ PLOT_TYPE,Type de parcelle,4b579233
 PLOTS,Parcelles,1137d7eb
 PLOTS_AD_HOC,Parcelles ad hoc,104e30b2
 PLOTS_AFTER,Parcelles après,d0bfb6b4
+PLOTS_ASSIGNED_AFTER_PLANTING_COMPLETE,"Lorsqu’une zone est marquée comme « {0} », Terraware y attribue des placettes. Chaque placette est un carré de 30 m × 30 m, soit environ la superficie de trois courts de tennis. Votre équipe visite chacune d’elles et consigne ce qui y pousse. Les placettes sont réparties de manière à représenter équitablement chaque strate, qu’elle soit grande, petite ou variée.",41bbce4d
 PLOTS_BEFORE,Parcelles avant,6cddae1e
+PLOTS_IN_A1,Placettes de 30 × 30 m dans A1,31581db4
 PLOTS_OBSERVED,Parcelles observées,33106898
 PLOTS_PERMANENT,Placettes permanentes,d06e9f3a
 PLOTS_SIZE_NOTE,*Données collectées avec des parcelles de 25x25 m,1c6249f4
@@ -1896,6 +1914,7 @@ PREVIEW,Aperçu,a2aefa10
 PREVIEW_FUNDER_REPORT,Prévisualiser le rapport du bailleur,17fa74c8
 PREVIEW_HIGHLIGHTS,Aperçu des points forts,248bb9ae
 PREVIEW_WILL_DISPLAY_AFTER_SAVING,L’aperçu s’affichera après l’enregistrement,475b4844
+PREVIOUS,Précédent,156ee39e
 PREVIOUS_YEAR_CUMULATIVE_TOTAL,Total cumulatif de l’année précédente,e29d1c3c
 PRIMARY_DATA_SOURCE,Source de données principale,4ad95dc9
 PRIMARY_DATA_SOURCE_TOOLTIP,"Source des valeurs pour cet indicateur, comme Terraware, des enquêtes de terrain ou des dossiers de partenaires.",34b2d05c
@@ -2205,6 +2224,9 @@ RISK_TRACKER_LINK,Lien vers le traceur de risques,2e269fd1
 ROLE,Rôle,6016ee0a
 ROLE_REQUIRED,Rôle *,5038b606
 ROLES_INFO,Sélectionner un rôle pour cette personne.,6ca3fb03
+ROTATING,Tournantes,daafe8bd
+ROTATING_PLOTS_ABOUT_ONE_IN_FOUR,Placettes tournantes (environ 1 sur 4),96f34e64
+ROTATING_PLOTS_EXPLANATION,"Les {0} changent d’emplacement à chaque campagne, ce qui vous permet également d’observer des parties du site que les placettes permanentes ne couvrent pas.",34c60270
 ROWS_SELECTED,{0} sélectionné,66ca608f
 RUN_SPECIES_CHECK,Lancer la vérification des espèces,b762ef0e
 SALINITY_PPT,Salinité (ppt),7d26cb5a
@@ -2489,6 +2511,7 @@ SOIL_TYPE_SILT_LOAM,Terre limoneuse,b540d046
 SOIL_TYPE_SILTY_CLAY,Argile limoneuse,99ec02c4
 SOIL_TYPE_SILTY_CLAY_LOAM,Terre argilo-limoneuse,e8c051d9
 SOIL_TYPE_UNKNOWN,Inconnu,97ccc176
+SOME_PLOTS_STAY_SOME_MOVE,"Certaines parcelles restent en place, d’autres changent d’emplacement",54185633
 SOME_SUBSTRATA_ALREADY_HAVE_A_BASELINE,Certains substrats ont déjà une ligne de base,60922f40
 SOMETHING_WENT_WRONG,Une erreur s'est produite.,53066e12
 SOMETHING_WENT_WRONG_MESSAGE,"Si vous avez des difficultés à utiliser Terraware, veuillez nous signaler tout problème que vous rencontrez et nous ferons le nécessaire pour y remédier.",c506e77d
@@ -2588,6 +2611,7 @@ SPECIES_USAGE,Utilisation des espèces,0669cb85
 SPECIES_VALUE_CHANGED_FROM_TO,La valeur {1} de l'espèce {0} a été modifiée de {2} à {3},e3330648
 SPECIES_WITH_TARGETS_IN_SEASON_DESCRIPTION,Espèces avec des objectifs dans la saison et le stratum/substratum sélectionnés,466cff52
 SPLIT,Diviser,9184c603
+SPLIT_BY_DASHED_LINES,"délimitées par des lignes pointillées, chacune de 10 ha maximum",2780389f
 STAFF,Personnel,6b242686
 STAKEHOLDERS_AND_COMMUNITY_IMPACT,Parties prenantes et impact communautaire,a0af66ae
 STANDARD,Norme,88d7d08c
@@ -2614,6 +2638,7 @@ STEEP_SLOPE,Pente raide,5bde8271
 STORED,Stocké,f74eae19
 STRATA,Strates,3149f6f8
 STRATA_LABEL,Strate,3149f6f8
+STRATA_SIMILAR_LAND,"Les {0} sont des zones où le terrain présente des caractéristiques similaires, comme le type de sol, le degré d’humidité ou le type de forêt.",6404800e
 STRATIFICATION,Stratification,f19a442c
 STRATUM,Strate,79b6bcfe
 STRATUM_BOUNDARIES,Limites de la strate,418d687a
@@ -2650,11 +2675,13 @@ SUBSET_WEIGHT_POSITIVE,Le poids du sous-ensemble doit être un nombre positif,8f
 SUBSHRUB,Sous-arbrisseau,f13ec462
 SUBSTRATA,Sous-strates,6dda38f7
 SUBSTRATA_LABEL,Sous-strate,6dda38f7
+SUBSTRATA_SPLIT_STRATA,{0} divisez chaque strate en parcelles de 10 hectares maximum (environ 14 terrains de football). C’est ici que vous consignez ce que vous plantez.,6361e636
 SUBSTRATE,Substrat,74ff28de
 SUBSTRATE_AFTER,Substrat (après),4f743cf7
 SUBSTRATE_BEFORE,Substrat (avant),34fc5273
 SUBSTRATE_NOTES,Notes sur le substrat,c0562901
 SUBSTRATUM,Sous-strate,2b98a6d5
+SUBSTRATUM_A1,Sous-strate A1,4e48b5f3
 SUBSTRATUM_BOUNDARIES,Limites de la sous-strate,71b65a41
 SUBSTRATUM_CURRENT,Sous-strate (actuelle),f7635ca6
 SUBSTRATUM_NAME_IN_USE,Ce nom de sous-strate est déjà utilisé.,831365cd
@@ -3242,4 +3269,5 @@ YOU_HAVE_NOT_UPLOADED_ANY_PLOT_CORNER_PHOTOS,Vous n'avez téléchargé aucune ph
 YOU_HAVE_UNPUBLISHED_CHANGES,Vous avez des modifications non publiées,1825c403
 YOU_HAVE_X_VIRTUAL_WALKTHROUGHS,Vous avez {0} visites virtuelles,566e4d75
 YOUR_APPLICATIONS,Vos candidatures,7da0f423
+YOUR_SITE_DIVIDED_UP,"Votre site, divisé en sections",f1c12798
 YOUR_VIDEO_IS_PROCESSING,Votre vidéo est en cours de traitement et apparaîtra sous peu.,fb65d59c
