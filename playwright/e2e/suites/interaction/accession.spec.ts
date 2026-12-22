@@ -1,7 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
 import { changeToSuperAdmin } from '../../utils/userUtils';
-import { exactOptions, openNavItem, selectOrg, waitFor } from '../../utils/utils';
+import { exactOptions, fillDateField, openNavItem, selectOrg, waitFor } from '../../utils/utils';
 
 const yearId = new Date().getFullYear().toString().slice(-2);
 
@@ -23,7 +23,9 @@ test.describe('AccessionTests', () => {
     await page.getByPlaceholder('Search or Select...').click();
     await page.locator('li').filter({ hasText: 'Coconut' }).locator('div').click();
 
-    await page.getByLabel('Collection Time').fill('12/31/2023 01:05 AM');
+    const collectionTime = page.getByRole('group', { name: 'Collection Time *', exact: true });
+    await fillDateField(collectionTime, '12/31/2023 01:05 AM');
+    await expect(collectionTime).toContainText('12/31/2023 01:05 AM');
 
     await page.getByPlaceholder('Collectors').click();
     await page.getByLabel('Close').click();
@@ -77,7 +79,7 @@ test.describe('AccessionTests', () => {
       .locator('../..')
       .locator('.tw-icon') // edit icon
       .click();
-    await page.getByRole('textbox', { name: 'End-Drying Reminder' }).fill('2034-01-31');
+    await fillDateField(page.getByRole('group', { name: 'End-Drying Reminder', exact: true }), '2034-01-31');
     await page.getByRole('button', { name: 'Set Reminder' }).click();
     await page.getByRole('button', { name: 'Set Reminder' }).waitFor({ state: 'hidden', timeout: 10000 });
     await expect(page.getByRole('main')).toContainText('2034-01-31');

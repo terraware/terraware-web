@@ -5,6 +5,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { DateTime } from 'luxon';
 
+import { dateFieldText, pasteDate } from 'src/components/common/dateFieldTestUtils';
 import { ALL_PLANTING_SITES } from 'src/hooks/useStickyPlantingSiteId';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import AbandonObservationModalProvider from 'src/scenes/ObservationsRouterV2/Abandon';
@@ -132,9 +133,7 @@ const startRescheduling = async (user: UserEvent, index = 0) => {
 };
 
 const enterDate = async (user: UserEvent, label: string, date: string) => {
-  await user.click(screen.getByLabelText(label));
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste(date);
+  await pasteDate(user, screen.getByRole('group', { name: label }), date);
 };
 
 const section = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
@@ -160,8 +159,8 @@ describe('ScheduledObservationsMenu rescheduling', () => {
     await openFlyout(user);
     await startRescheduling(user);
 
-    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(FIRST.startDate);
-    expect(screen.getByLabelText(strings.END_DATE)).toHaveValue(FIRST.endDate);
+    expect(dateFieldText(screen.getByRole('group', { name: strings.START_DATE }))).toBe(FIRST.startDate);
+    expect(dateFieldText(screen.getByRole('group', { name: strings.END_DATE }))).toBe(FIRST.endDate);
   });
 
   it('only lets users pick an end date from the next day through two calendar months after the start', async () => {
@@ -195,7 +194,7 @@ describe('ScheduledObservationsMenu rescheduling', () => {
 
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(await requests[0].json()).toEqual({ endDate: isoDaysFromNow(45), startDate: FIRST.startDate });
-    await waitFor(() => expect(screen.queryByLabelText(strings.START_DATE)).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('group', { name: strings.START_DATE })).not.toBeInTheDocument());
     expect(store.getState().snackbar.snackbars.toast).toMatchObject({
       msg: strings.OBSERVATION_RESCHEDULED,
       priority: 'success',
@@ -274,7 +273,7 @@ describe('ScheduledObservationsMenu rescheduling', () => {
     await save(user);
 
     await waitFor(() => expect(store.getState().snackbar.snackbars.toast).toMatchObject({ priority: 'critical' }));
-    expect(screen.getByLabelText(strings.END_DATE)).toHaveValue(isoDaysFromNow(45));
+    expect(dateFieldText(screen.getByRole('group', { name: strings.END_DATE }))).toBe(isoDaysFromNow(45));
     expect(screen.getByRole('button', { name: strings.SAVE })).toBeEnabled();
   });
 
@@ -286,7 +285,7 @@ describe('ScheduledObservationsMenu rescheduling', () => {
     await startRescheduling(user);
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 
-    expect(screen.queryByLabelText(strings.START_DATE)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: strings.START_DATE })).not.toBeInTheDocument();
     expect(screen.getAllByText(strings.RESCHEDULE)).toHaveLength(2);
     expect(requests).toHaveLength(0);
   });
@@ -300,8 +299,8 @@ describe('ScheduledObservationsMenu rescheduling', () => {
     await startRescheduling(user, 0);
 
     // The first observation's form closed when the second's opened.
-    expect(screen.getAllByLabelText(strings.START_DATE)).toHaveLength(1);
-    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(SECOND.startDate);
+    expect(screen.getAllByRole('group', { name: strings.START_DATE })).toHaveLength(1);
+    expect(dateFieldText(screen.getByRole('group', { name: strings.START_DATE }))).toBe(SECOND.startDate);
 
     await save(user);
 
@@ -320,7 +319,7 @@ describe('ScheduledObservationsMenu rescheduling', () => {
 
     await openFlyout(user);
 
-    expect(screen.queryByLabelText(strings.START_DATE)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: strings.START_DATE })).not.toBeInTheDocument();
   });
 });
 
@@ -436,7 +435,7 @@ describe('ScheduledObservationsMenu sections', () => {
     const reschedule = screen.getAllByRole('button', { name: strings.RESCHEDULE })[0];
     expect(reschedule).toBeEnabled();
     await user.click(reschedule);
-    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(OVERDUE_MONTHS.startDate);
+    expect(dateFieldText(screen.getByRole('group', { name: strings.START_DATE }))).toBe(OVERDUE_MONTHS.startDate);
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 
     await user.click(screen.getAllByRole('button', { name: strings.END_OBSERVATION })[0]);
@@ -514,7 +513,7 @@ describe('ScheduledObservationsMenu sections', () => {
     await user.click(section(strings.UPCOMING));
     await user.click(section(strings.UPCOMING));
 
-    expect(screen.queryByLabelText(strings.START_DATE)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: strings.START_DATE })).not.toBeInTheDocument();
   });
 
   it('keeps rescheduling when another section is toggled', async () => {
@@ -524,7 +523,7 @@ describe('ScheduledObservationsMenu sections', () => {
     await startRescheduling(user);
     await user.click(section(strings.OVERDUE));
 
-    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(FIRST.startDate);
+    expect(dateFieldText(screen.getByRole('group', { name: strings.START_DATE }))).toBe(FIRST.startDate);
   });
 
   it('allows rescheduling in-progress observations until a plot has been completed', async () => {
@@ -558,7 +557,7 @@ describe('ScheduledObservationsMenu sections', () => {
     ).toBeVisible();
 
     await user.click(reschedule);
-    expect(screen.getByLabelText(strings.START_DATE)).toHaveValue(IN_PROGRESS.startDate);
+    expect(dateFieldText(screen.getByRole('group', { name: strings.START_DATE }))).toBe(IN_PROGRESS.startDate);
   });
 });
 

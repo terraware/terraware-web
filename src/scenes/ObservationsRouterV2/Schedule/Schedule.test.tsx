@@ -5,6 +5,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { DateTime } from 'luxon';
 
+import { pasteDate } from 'src/components/common/dateFieldTestUtils';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { PlantingSitePayload } from 'src/queries/generated/plantingSites';
 import ObservationScheduleRouter from 'src/scenes/ObservationsRouterV2/Schedule';
@@ -84,9 +85,7 @@ const renderSchedulePage = ({ route = '/observations/schedule' } = {}) => {
 };
 
 const enterDate = async (user: UserEvent, label: string, date: string) => {
-  await user.click(screen.getByLabelText(label));
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste(date);
+  await pasteDate(user, screen.getByRole('group', { name: label }), date);
 };
 
 const enterDates = async (user: UserEvent, startDate: string, endDate: string) => {

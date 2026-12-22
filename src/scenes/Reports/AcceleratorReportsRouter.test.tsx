@@ -4,6 +4,7 @@ import { rs } from '@rstest/core';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 
+import { pasteDate } from 'src/components/common/dateFieldTestUtils';
 import { APP_PATHS } from 'src/constants';
 import { useFeatureEnabled } from 'src/features';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
@@ -506,9 +507,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
   const { user } = renderReports('/reports/indicators');
   await user.click(await screen.findByRole('button', { name: strings.EDIT_SETTINGS }));
   const dialog = within(screen.getByRole('dialog', { name: strings.EDIT_SETTINGS }));
-  await user.click(dialog.getByRole('textbox', { name: strings.END_DATE_REQUIRED }));
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste('2025-12-31');
+  await pasteDate(user, dialog.getByRole('group', { name: strings.END_DATE_REQUIRED }), '2025-12-31');
   await user.tab();
   const error = dialog.getByText(strings.END_DATE_ERROR);
   expect(error).toBeVisible();
@@ -527,9 +526,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
     [strings.START_DATE_REQUIRED, config.reportingStartDate],
     [strings.END_DATE_REQUIRED, config.reportingEndDate],
   ]) {
-    await user.click(dialog.getByRole('textbox', { name: (name) => name.startsWith(label) }));
-    await user.keyboard('{Control>}a{/Control}');
-    await user.paste(date);
+    await pasteDate(user, dialog.getByRole('group', { name: (name) => name.startsWith(label) }), date);
   }
   await user.click(dialog.getByRole('button', { name: /Choose date, selected date is Feb 3/ }));
   const endDateCalendar = within(screen.getByRole('grid'));
@@ -574,8 +571,7 @@ it('creates report settings when the project has no configuration', async () => 
     [strings.START_DATE_REQUIRED, config.reportingStartDate],
     [strings.END_DATE_REQUIRED, config.reportingEndDate],
   ]) {
-    await user.click(dialog.getByRole('textbox', { name: label }));
-    await user.paste(date);
+    await pasteDate(user, dialog.getByRole('group', { name: label }), date);
   }
   mockGet(`${reportsPath}/configs`, { configs: [config] });
   await user.click(dialog.getByRole('button', { name: strings.SAVE }));
@@ -684,10 +680,7 @@ it('shows date-only settings for an Application project and preserves its saved 
   await user.click(await screen.findByRole('button', { name: strings.EDIT_SETTINGS }));
   const dialog = within(screen.getByRole('dialog'));
   expect(screen.queryByText(strings.LOG_FRAME_AND_ME_PLAN_URL)).not.toBeInTheDocument();
-  const endDate = dialog.getByRole('textbox', { name: strings.END_DATE_REQUIRED });
-  await user.click(endDate);
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste('2027-02-01');
+  await pasteDate(user, dialog.getByRole('group', { name: strings.END_DATE_REQUIRED }), '2027-02-01');
   await user.click(dialog.getByRole('button', { name: strings.SAVE }));
   expect(dialog.getByText(strings.CHANGE_NON_PARTNER_REPORT_DATES_WARNING)).toBeVisible();
   await user.click(dialog.getByRole('button', { name: strings.CONTINUE }));

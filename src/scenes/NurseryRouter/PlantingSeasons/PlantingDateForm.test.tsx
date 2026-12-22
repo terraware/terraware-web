@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
+import { dateFieldText, pasteDate } from 'src/components/common/dateFieldTestUtils';
 import {
   PlantingSeasonPayload,
   ScheduledDatePayload,
@@ -41,9 +42,6 @@ const OHIA = 'Metrosideros polymorpha';
 
 const SUBSTRATUM_A1_ID = 1;
 const SUBSTRATUM_A2_ID = 2;
-
-/** The date picker has no label or accessible name; its format placeholder is the only handle. */
-const DATE_PLACEHOLDER = 'YYYY-MM-DD';
 
 const plantingSite = buildPlantingSite({
   strata: [
@@ -154,7 +152,7 @@ const renderTab = (plantingSeason: PlantingSeasonPayload = buildPlantingSeason()
     </>
   );
 
-const plantingDateField = () => screen.getByPlaceholderText(DATE_PLACEHOLDER);
+const plantingDateField = () => screen.getByRole('group', { name: 'planting-date' });
 
 /**
  * The substratum's block of the form, named by the visible substratum name. Scoping matters once
@@ -209,7 +207,7 @@ const addSpecies = async (user: UserEvent, substratumName: string, scientificNam
 
 /** On an open blank form: picks a date and schedules `quantity` plants of one species in A-1. */
 const fillNewDate = async (user: UserEvent, quantity: string): Promise<void> => {
-  await user.type(plantingDateField(), NEW_DATE);
+  await pasteDate(user, plantingDateField(), NEW_DATE);
   await user.click(substratumCheckbox('A-1'));
   await addSpecies(user, 'A-1', KOA);
   await user.type(newSpeciesQuantityField(SUBSTRATUM_A1_ID), quantity);
@@ -221,7 +219,7 @@ describe('PlantingDateForm opening the form', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.ADD_PLANTING_DATE }));
 
-    expect(plantingDateField()).toHaveValue('');
+    expect(dateFieldText(plantingDateField())).toBe('YYYY-MM-DD');
     expect(screen.getByText('A-1')).toBeInTheDocument();
     expect(screen.queryByText(strings.NO_PLANTING_DATES_SCHEDULED)).not.toBeInTheDocument();
     await user.hover(screen.getByLabelText(strings.SAVES_DATE_AS_PLAN_ONLY));
@@ -235,7 +233,7 @@ describe('PlantingDateForm opening the form', () => {
 
     await user.click(await screen.findByRole('button', { name: strings.EDIT }));
 
-    expect(plantingDateField()).toHaveValue(SCHEDULED_DATE);
+    expect(dateFieldText(plantingDateField())).toBe(SCHEDULED_DATE);
     expect(substratumCheckbox('A-1')).toBeChecked();
     expect(substratumCheckbox('A-2')).not.toBeChecked();
     expect(screen.getByText(KOA)).toBeInTheDocument();
@@ -444,7 +442,7 @@ describe('PlantingDateForm saving a new date', () => {
     const { user } = renderTab();
 
     await user.click(await screen.findByRole('button', { name: strings.ADD_DATE }));
-    await user.type(plantingDateField(), SCHEDULED_DATE);
+    await pasteDate(user, plantingDateField(), SCHEDULED_DATE);
 
     expect(await screen.findByText(strings.PLANTING_DATE_ALREADY_SCHEDULED)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: strings.SAVE })).toBeDisabled();
@@ -458,7 +456,7 @@ describe('PlantingDateForm saving a new date', () => {
     const { user } = renderTab();
 
     await user.click(await screen.findByRole('button', { name: strings.ADD_PLANTING_DATE }));
-    await user.type(plantingDateField(), NEW_DATE);
+    await pasteDate(user, plantingDateField(), NEW_DATE);
     await user.click(substratumCheckbox('A-1'));
     await screen.findByText(KOA);
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
@@ -511,7 +509,7 @@ describe('PlantingDateForm requesting the plants from the nursery', () => {
     const { user } = renderTab();
 
     await user.click(await screen.findByRole('button', { name: strings.ADD_PLANTING_DATE }));
-    await user.type(plantingDateField(), NEW_DATE);
+    await pasteDate(user, plantingDateField(), NEW_DATE);
 
     expect(screen.getByRole('button', { name: strings.SAVE_AND_REQUEST })).toBeDisabled();
     await user.hover(screen.getByLabelText(strings.SAVE_AND_REQUEST_TOOLTIP));
@@ -686,7 +684,7 @@ describe('PlantingDateForm when the server refuses the save', () => {
       })
     );
     // Closing on failure would leave the user thinking the date had been scheduled.
-    expect(plantingDateField()).toHaveValue(NEW_DATE);
+    expect(dateFieldText(plantingDateField())).toBe(NEW_DATE);
   });
 
   it('keeps the form open when the save fails outright', async () => {
@@ -704,7 +702,7 @@ describe('PlantingDateForm when the server refuses the save', () => {
         priority: 'critical',
       })
     );
-    expect(plantingDateField()).toHaveValue(NEW_DATE);
+    expect(dateFieldText(plantingDateField())).toBe(NEW_DATE);
   });
 
   it('keeps the nursery request open when the save fails', async () => {

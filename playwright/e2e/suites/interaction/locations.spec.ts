@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { changeToSuperAdmin } from '../../utils/userUtils';
-import { openNavItem, selectOrg, waitFor } from '../../utils/utils';
+import { fillDateField, openNavItem, selectOrg, waitFor } from '../../utils/utils';
 
 test.describe('LocationTests', () => {
   test.beforeEach(async ({ page, context, baseURL }, testInfo) => {
@@ -21,9 +21,9 @@ test.describe('LocationTests', () => {
     await page.locator('#name').getByRole('textbox').fill(newSeedBankName);
     await page.locator('textarea').click();
     await page.locator('textarea').fill('My Brand New Seed Bank!');
-    await page.getByLabel('Build Start Date').fill('2023-12-31');
-    await page.getByLabel('Build Completion Date').fill('2024-01-31');
-    await page.getByLabel('Operation Start Date').fill('2024-01-31');
+    await fillDateField(page.getByRole('group', { name: 'Build Start Date', exact: true }), '2023-12-31');
+    await fillDateField(page.getByRole('group', { name: 'Build Completion Date', exact: true }), '2024-01-31');
+    await fillDateField(page.getByRole('group', { name: 'Operation Start Date', exact: true }), '2024-01-31');
     await page.getByRole('row', { name: 'Freezer 1' }).getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('button', { name: 'Add Sub-Location' }).click();
@@ -59,12 +59,9 @@ test.describe('LocationTests', () => {
     await page.locator('#name').getByRole('textbox').fill(newNurseryName);
     await page.locator('textarea').click();
     await page.locator('textarea').fill('My Super Special Test Nursery!!!');
-    await page.getByLabel('Build Start Date').click();
-    await page.getByLabel('Build Start Date').fill('2024-01-31');
-    await page.getByLabel('Build Completion Date').click();
-    await page.getByLabel('Build Completion Date').fill('2024-02-01');
-    await page.getByLabel('Operation Start Date').click();
-    await page.getByLabel('Operation Start Date').fill('2024-02-03');
+    await fillDateField(page.getByRole('group', { name: 'Build Start Date', exact: true }), '2024-01-31');
+    await fillDateField(page.getByRole('group', { name: 'Build Completion Date', exact: true }), '2024-02-01');
+    await fillDateField(page.getByRole('group', { name: 'Operation Start Date', exact: true }), '2024-02-03');
     await page.locator('#capacity').getByRole('spinbutton').click();
     await page.locator('#capacity').getByRole('spinbutton').fill('500');
     await page.getByRole('button', { name: 'Add Sub-Location' }).click();

@@ -2,7 +2,7 @@ import { Locator, expect, test } from '@playwright/test';
 import { Page } from 'playwright-core';
 
 import { changeToSuperAdmin } from '../../utils/userUtils';
-import { exactOptions, openNavItem, selectOrg, waitFor } from '../../utils/utils';
+import { exactOptions, fillDateField, openNavItem, selectOrg, waitFor } from '../../utils/utils';
 
 const withdrawalEvent = (purpose: string) => new RegExp(`Withdrawal on \\d{4}-\\d{2}-\\d{2} - ${purpose}`);
 
@@ -26,12 +26,12 @@ test.describe('InventoryTests', () => {
     await page.locator('#subLocationId path').click();
     await page.getByText('Nursery Garage').click();
 
-    await page.getByLabel('Date Added *').click();
-    await page.getByLabel('Date Added *').fill('2024-02-01');
-    await page.getByLabel('Seeds Sown Date').fill('2024-02-02');
-    await page.getByLabel('Seeds Sown Date').click();
-    await page.getByLabel('Germination/Establishment Started Date').click();
-    await page.getByLabel('Germination/Establishment Started Date').fill('2024-02-03');
+    await fillDateField(page.getByRole('group', { name: 'Date Added *', exact: true }), '2024-02-01');
+    await fillDateField(page.getByRole('group', { name: 'Seeds Sown Date', exact: true }), '2024-02-02');
+    await fillDateField(
+      page.getByRole('group', { name: 'Germination/Establishment Started Date', exact: true }),
+      '2024-02-03'
+    );
     await page.locator('#germinatingQuantity').getByRole('spinbutton').click();
     await page.locator('#germinatingQuantity').getByRole('spinbutton').fill('0500');
     await page.locator('#activeGrowthQuantity').getByRole('spinbutton').click();
@@ -76,8 +76,7 @@ test.describe('InventoryTests', () => {
     await page.locator('#subLocationId path').click();
     await page.getByText('Nursery Garage').click();
 
-    await page.getByLabel('Date Added *').click();
-    await page.getByLabel('Date Added *').fill('2024-02-01');
+    await fillDateField(page.getByRole('group', { name: 'Date Added *', exact: true }), '2024-02-01');
     await page.locator('#germinatingQuantity').getByRole('spinbutton').click();
     await page.locator('#germinatingQuantity').getByRole('spinbutton').fill('25');
     await page.locator('#activeGrowthQuantity').getByRole('spinbutton').click();

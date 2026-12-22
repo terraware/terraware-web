@@ -1,9 +1,10 @@
 import React from 'react';
 
 import { rs } from '@rstest/core';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 
+import { pasteDate } from 'src/components/common/dateFieldTestUtils';
 import strings from 'src/strings';
 import {
   buildAccession,
@@ -52,10 +53,7 @@ const enter = async (user: UserEvent, id: string, value: string) => {
   await user.type(input(id), value);
 };
 const enterDate = async (user: UserEvent, label: string, value: string) => {
-  const field = screen.getByRole('textbox', { name: label });
-  await user.click(field);
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste(value);
+  await pasteDate(user, screen.getByRole('group', { name: label }), value);
 };
 
 describe('NewViabilityTestModal cut tests and completion', () => {
@@ -154,7 +152,9 @@ describe('NewViabilityTestModal observations', () => {
     const { user, onClose } = renderModal(buildViabilityTest());
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
     expect(input('seedsTested')).toBeDisabled();
-    expect(screen.getByRole('textbox', { name: strings.START_DATE_REQUIRED })).toBeDisabled();
+    expect(
+      within(screen.getByRole('group', { name: strings.START_DATE_REQUIRED })).getByRole('spinbutton', { name: 'Year' })
+    ).toHaveAttribute('aria-disabled', 'true');
     await user.click(screen.getByRole('button', { name: strings.ADD_OBSERVATION }));
     await enterDate(user, strings.CHECK_DATE_REQUIRED, '2024-02-02');
     await enter(user, 'seedsGerminated', '8');
@@ -227,7 +227,9 @@ describe('NewViabilityTestModal observations', () => {
     );
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
     expect(input('seedsGerminated')).toBeDisabled();
-    expect(screen.getByRole('textbox', { name: strings.CHECK_DATE_REQUIRED })).toBeDisabled();
+    expect(
+      within(screen.getByRole('group', { name: strings.CHECK_DATE_REQUIRED })).getByRole('spinbutton', { name: 'Year' })
+    ).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('button', { name: 'delete' })).toBeDisabled();
     expect(screen.getByRole('button', { name: strings.ADD_OBSERVATION })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: strings.MARK_AS_COMPLETE })).toBeDisabled();

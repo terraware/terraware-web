@@ -35,7 +35,7 @@ import {
   verifyHomepageDeliverableStatus,
 } from '../../utils/participantDeliverable';
 import { changeToSuperAdmin } from '../../utils/userUtils';
-import { exactOptions, selectOrg, waitFor } from '../../utils/utils';
+import { exactOptions, fillDateField, selectOrg, waitFor } from '../../utils/utils';
 
 test.describe('DeliverableTests', () => {
   test.beforeEach(async ({ page, context, baseURL }) => {
@@ -121,7 +121,8 @@ test.describe('DeliverableTests', () => {
       'TestOtherFacts',
       page
     );
-    await fillQuestionnaireInputField('What is the start date of the Project?', todayString, page);
+    const startDateQuestion = page.getByText('What is the start date of the Project?').locator('../../../..');
+    await fillDateField(startDateQuestion.getByRole('group', { name: 'select date' }), todayString);
     await page.getByRole('button', { name: 'Save' }).click();
 
     await validateQuestionnaireField('What number of native species will you plant in this project?', '1000', page);

@@ -4,6 +4,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import ToastSnackbar from 'src/components/ToastSnackbar';
+import { pasteDate } from 'src/components/common/dateFieldTestUtils';
 import { FacilityPayload } from 'src/queries/generated/organizations';
 import strings from 'src/strings';
 import {
@@ -106,12 +107,6 @@ const renderCreateView = ({
 const selectSeedBank = async (user: ReturnType<typeof renderWithProviders>['user'], name: string) => {
   await user.click(document.querySelector('#location') as Element);
   await user.click(await screen.findByText(name));
-};
-
-/** Types `yyyy-MM-dd` into one of the form's date pickers, section by section. */
-const enterDate = async (user: ReturnType<typeof renderWithProviders>['user'], id: string, date: string) => {
-  await user.click(document.querySelector(`#${id}`) as Element);
-  await user.keyboard(date.replace(/-/g, ''));
 };
 
 describe('Accession2CreateView', () => {
@@ -284,7 +279,7 @@ describe('Accession2CreateView', () => {
     });
 
     await selectSpecies(user);
-    await enterDate(user, 'receivedDate', '2024-03-15');
+    await pasteDate(user, screen.getByRole('group', { name: strings.RECEIVING_DATE_REQUIRED }), '2024-03-15');
     await selectSeedBank(user, 'Tokyo Seed Bank');
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
 

@@ -2,6 +2,7 @@ import { rs } from '@rstest/core';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import { dateFieldText, pasteDate } from 'src/components/common/dateFieldTestUtils';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { ScheduledDatePayload } from 'src/queries/generated/plantingSeasons';
 import { PlantingDateRequestRow } from 'src/queries/search/plantingDateRequests';
@@ -238,11 +239,9 @@ describe('WithdrawFromBatchesModal', () => {
 
     const { user } = renderModal(twoSubstratumRequest);
 
-    const dateInput = screen.getByLabelText(strings.WITHDRAW_DATE_REQUIRED);
-    await user.click(dateInput);
-    await user.keyboard('{Control>}a{/Control}');
-    await user.paste('2026-06-05');
-    expect(dateInput).toHaveValue('2026-06-05');
+    const dateField = screen.getByRole('group', { name: strings.WITHDRAW_DATE_REQUIRED });
+    await pasteDate(user, dateField, '2026-06-05');
+    expect(dateFieldText(dateField)).toBe('2026-06-05');
 
     await goToQuantities(user);
     // Batch A is split across both substrata; batch B goes only to the second.

@@ -7,6 +7,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
+import { pasteDate } from 'src/components/common/dateFieldTestUtils';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { baseApi } from 'src/queries/baseApi';
 import { PlantingSeasonPayload } from 'src/queries/generated/plantingSeasons';
@@ -120,10 +121,7 @@ const MIXED_BATCH = buildBatchSearchRow(
  * default.
  */
 const enterWithdrawDate = async (user: UserEvent, date: string) => {
-  const dateInput = screen.getByLabelText(strings.WITHDRAW_DATE_REQUIRED);
-  await user.click(dateInput);
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste(date);
+  await pasteDate(user, screen.getByRole('group', { name: strings.WITHDRAW_DATE_REQUIRED }), date);
 };
 
 /** "Today" as the modal decides whether a withdrawal emptied a batch today. */

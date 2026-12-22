@@ -2,6 +2,7 @@ import { beforeEach, rs } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import { dateFieldText, pasteDate } from 'src/components/common/dateFieldTestUtils';
 import { MIXPANEL_EVENTS, ReportEventContext } from 'src/mixpanelEvents';
 import strings from 'src/strings';
 import { buildAcceleratorReport, captureRequests, mockGet, renderWithProviders, server } from 'src/test-utils';
@@ -35,9 +36,7 @@ it('allows exactly 100 reporting years and blocks later end dates', async () => 
   expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
   await user.keyboard('{Escape}');
 
-  await user.click(screen.getByRole('textbox', { name: strings.END_DATE_REQUIRED }));
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste('2100-03-01');
+  await pasteDate(user, screen.getByRole('group', { name: strings.END_DATE_REQUIRED }), '2100-03-01');
   await user.tab();
 
   expect(screen.getByText(strings.REPORTING_END_DATE_TOO_LATE)).toBeVisible();
@@ -65,9 +64,7 @@ it.each(['Submitted', 'Needs Update'] as const)(
     };
     const { user } = renderWithProviders(<EditSettings projectId={7} config={config} onClose={rs.fn()} />);
     const save = screen.getByRole('button', { name: strings.SAVE });
-    await user.click(screen.getByRole('textbox', { name: strings.END_DATE_REQUIRED }));
-    await user.keyboard('{Control>}a{/Control}');
-    await user.paste('2026-09-29');
+    await pasteDate(user, screen.getByRole('group', { name: strings.END_DATE_REQUIRED }), '2026-09-29');
     await user.tab();
 
     expect(
@@ -132,8 +129,7 @@ it.each(['create', 'update', 'error'])('blocks duplicate report settings saves (
       [strings.START_DATE_REQUIRED, config.reportingStartDate],
       [strings.END_DATE_REQUIRED, config.reportingEndDate],
     ]) {
-      await user.click(screen.getByRole('textbox', { name: label }));
-      await user.paste(date);
+      await pasteDate(user, screen.getByRole('group', { name: label }), date);
     }
   }
   expect(save).toBeEnabled();
@@ -215,8 +211,7 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
   expect(screen.getByText(strings.PLAN_TO_AN_END_DATE_DESCRIPTION)).toBeVisible();
   expect(screen.getByText(strings.PLAN_YEAR_BY_YEAR_DESCRIPTION)).toBeVisible();
   if (mode === 'create') {
-    await user.click(screen.getByRole('textbox', { name: strings.START_DATE_REQUIRED }));
-    await user.paste(config.reportingStartDate);
+    await pasteDate(user, screen.getByRole('group', { name: strings.START_DATE_REQUIRED }), config.reportingStartDate);
   }
   const save = screen.getByRole('button', { name: strings.SAVE });
   if (mode === 'create') {
@@ -225,14 +220,12 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
 
   await user.click(yearByYear);
   expect(yearByYear).toBeChecked();
-  const endDateInput = screen.getByRole<HTMLInputElement>('textbox', { name: strings.END_DATE });
-  expect(endDateInput).toBeVisible();
-  await user.click(endDateInput);
-  await user.keyboard('{Control>}a{/Control}');
-  const valueBeforePaste = endDateInput.value;
-  await user.paste('2026-02-30');
+  const endDateField = screen.getByRole('group', { name: strings.END_DATE });
+  expect(endDateField).toBeVisible();
+  const valueBeforePaste = dateFieldText(endDateField);
+  await pasteDate(user, endDateField, '2026-02-30');
   expect(store.getState().snackbar.snackbars.toast).toMatchObject({ msg: strings.INVALID_DATE });
-  expect(endDateInput).toHaveValue(valueBeforePaste);
+  expect(dateFieldText(endDateField)).toBe(valueBeforePaste);
   expect(save).toBeEnabled();
 
   await user.keyboard('{Control>}a{/Control}{Delete}');

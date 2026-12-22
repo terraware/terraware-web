@@ -5,6 +5,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { UserEvent } from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw/http';
 
+import { pasteDate } from 'src/components/common/dateFieldTestUtils';
 import strings from 'src/strings';
 import {
   buildOrganization,
@@ -68,10 +69,7 @@ const renderForm = (
 };
 
 const enterDate = async (user: UserEvent, value: string) => {
-  const input = screen.getByRole('textbox', { name: strings.WITHDRAW_DATE });
-  await user.click(input);
-  await user.keyboard('{Control>}a{/Control}');
-  await user.paste(value);
+  await pasteDate(user, screen.getByRole('group', { name: strings.WITHDRAW_DATE }), value);
 };
 
 const chooseNursery = async (user: UserEvent) => {
