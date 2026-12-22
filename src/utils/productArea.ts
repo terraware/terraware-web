@@ -38,6 +38,7 @@ const AREA_BY_FIRST_SEGMENT: Record<string, ProductArea> = {
   plants: 'Planting',
 
   observations: 'Observations',
+  'monitoring-setup': 'Observations',
 
   species: 'Species',
 

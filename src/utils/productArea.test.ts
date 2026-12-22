@@ -8,6 +8,7 @@ describe('getProductArea', () => {
     ['/batch/withdraw', 'Nursery'],
     ['/plants/planting-seasons/3', 'Planting'],
     ['/observations/70/stratum/x', 'Observations'],
+    ['/monitoring-setup', 'Observations'],
     ['/species/new', 'Species'],
     ['/projects/12', 'Projects'],
     ['/projects/12/modules/3/sessions/4', 'Accelerator Participant'],

@@ -12,6 +12,7 @@ import NavSection from 'src/components/common/Navbar/NavSection';
 import Navbar from 'src/components/common/Navbar/Navbar';
 import NewBadge from 'src/components/common/NewBadge';
 import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import useAcceleratorConsole from 'src/hooks/useAcceleratorConsole';
 import useOrganizationFeatures from 'src/hooks/useOrganizationFeatures';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
@@ -45,6 +46,7 @@ export default function NavBar({
   const { isDesktop, isMobile } = useDeviceInfo();
   const navigate = useSyncNavigate();
   const trackEvent = useTrackEvent();
+  const monitoringSetupEnabled = useFeatureEnabled('Monitoring Setup');
 
   const orgFeatures = useOrganizationFeatures();
   const {
@@ -86,6 +88,7 @@ export default function NavBar({
   const isReportsRoute = useMatch({ path: APP_PATHS.REPORTS + '/', end: false });
   const isSeedFundReportsRoute = useMatch({ path: APP_PATHS.SEED_FUND_REPORTS + '/', end: false });
   const isObservationsRoute = useMatch({ path: APP_PATHS.OBSERVATIONS + '/', end: false });
+  const isMonitoringSetupRoute = useMatch({ path: APP_PATHS.MONITORING_SETUP + '/', end: false });
   const isProjectModulesRoute = useMatch({ path: APP_PATHS.PROJECT_MODULES + '/', end: false });
   const isActivityLogRoute = useMatch({ path: APP_PATHS.ACTIVITY_LOG + '/', end: false });
 
@@ -527,6 +530,16 @@ export default function NavBar({
               </>
             ) : (
               <></>
+            )}
+            {monitoringSetupEnabled && isAdmin(selectedOrganization) && (
+              <NavItem
+                label={strings.MONITORING_SETUP}
+                selected={!!isMonitoringSetupRoute}
+                onClick={() => {
+                  closeAndNavigateTo(APP_PATHS.MONITORING_SETUP);
+                }}
+                id='monitoring-setup'
+              />
             )}
           </>
         </SubNavbar>

@@ -12,7 +12,8 @@ export type FeatureName =
   | 'Report Rich Text'
   | 'Plot Selection Params'
   | 'Account Security'
-  | 'Seed Bank Species Page';
+  | 'Seed Bank Species Page'
+  | 'Monitoring Setup';
 
 export type Feature = {
   name: FeatureName;
@@ -98,6 +99,15 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['View assigned plot settings for planting sites.'],
+    disclosure: ['This is a WIP'],
+  },
+  {
+    name: 'Monitoring Setup',
+    preferenceName: 'monitoringSetup',
+    active: true,
+    enabled: false,
+    allowInternalProduction: false,
+    description: ['Set up monitoring for a project.'],
     disclosure: ['This is a WIP'],
   },
   {
