@@ -472,6 +472,8 @@ export type Point = {
 export type NewTreePayloadBase = {
   gpsCoordinates?: Point;
   growthForm: string;
+  /** Defaults to PreExisting for baseline surveys and Planted for other observations. */
+  plantOrigin?: 'Planted' | 'PreExisting' | 'NaturallyRegenerated' | 'Unknown';
   speciesId?: number;
   speciesName?: string;
 };
@@ -623,6 +625,8 @@ export type ExistingTreePayload = {
   isDead: boolean;
   isInvasive: boolean;
   isThreatened: boolean;
+  /** Null if the origin was not recorded. */
+  plantOrigin?: 'Planted' | 'PreExisting' | 'NaturallyRegenerated' | 'Unknown';
   /** Measured in meters. */
   pointOfMeasurement?: number;
   /** Measured in centimeters. */
@@ -1173,6 +1177,8 @@ export type CreateRecordedTreeOperationPayload = {
     height?: number;
     /** Whether the recorded tree is dead. */
     isDead: boolean;
+    /** Defaults based on observation type if absent. */
+    plantOrigin?: 'Planted' | 'PreExisting' | 'NaturallyRegenerated' | 'Unknown';
     /** Measured in meters. Required for Tree growth forms; not allowed for Shrubs. */
     pointOfMeasurement?: number;
     /** Exactly one of speciesId and scientificName must be specified. */
@@ -1273,6 +1279,8 @@ export type RecordedTreeUpdateOperationPayload = {
     /** Only valid for Tree and Stem growth forms. */
     height?: number;
     isDead?: boolean;
+    /** Changes the origin of the shrub or all stems of the tree. */
+    plantOrigin?: 'Planted' | 'PreExisting' | 'NaturallyRegenerated' | 'Unknown';
     /** Only valid for Tree and Stem growth forms. */
     pointOfMeasurement?: number;
     /** ID of tree to update. */

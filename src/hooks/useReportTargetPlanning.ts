@@ -1,10 +1,8 @@
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import { useFeatureEnabled } from 'src/features';
-import {
-  ReportTargetPlanningMethod,
-  useListAcceleratorReportConfigQuery,
-} from 'src/queries/generated/acceleratorReports';
+import { useListAcceleratorReportConfigQuery } from 'src/queries/generated/acceleratorReports';
+import { ReportTargetPlanningMethod } from 'src/types/AcceleratorReport';
 
 const useReportTargetPlanning = (projectId?: number, publishedMethod?: ReportTargetPlanningMethod) => {
   const enabled = useFeatureEnabled('Year-by-Year Report Target Settings');

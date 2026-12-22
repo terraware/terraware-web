@@ -236,7 +236,7 @@ it.each(['create', 'update'] as const)('saves Year by Year without an end date (
   }
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(await requests[0].json()).toEqual({
-    config: { reportingStartDate: '2026-01-01', reportingEndDate: null, targetPlanningMethod: 'Year by Year' },
+    config: { reportingStartDate: '2026-01-01', targetPlanningMethod: 'Year by Year' },
   });
   await waitFor(() =>
     expect(mixpanel.track).toHaveBeenCalledWith(

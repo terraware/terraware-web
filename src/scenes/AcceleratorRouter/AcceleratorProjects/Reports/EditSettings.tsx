@@ -27,12 +27,11 @@ import {
 import { useLocalization } from 'src/providers';
 import {
   ExistingAcceleratorReportConfigPayload,
-  ReportTargetPlanningMethod,
   useCreateAcceleratorReportConfigMutation,
   useListAcceleratorReportsQuery,
   useUpdateProjectAcceleratorReportConfigMutation,
 } from 'src/queries/generated/acceleratorReports';
-import { NewAcceleratorReportConfig } from 'src/types/AcceleratorReport';
+import { NewAcceleratorReportConfig, ReportTargetPlanningMethod } from 'src/types/AcceleratorReport';
 import useForm from 'src/utils/useForm';
 import useSnackbar from 'src/utils/useSnackbar';
 
@@ -95,7 +94,7 @@ export default function EditSettings({
     const payload = {
       logframeUrl,
       reportingStartDate,
-      reportingEndDate: targetPlanningEnabled ? reportingEndDate || null : reportingEndDate,
+      reportingEndDate: reportingEndDate || undefined,
       targetPlanningMethod: savedMethod,
     };
     const result = config

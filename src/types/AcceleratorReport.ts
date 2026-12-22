@@ -9,6 +9,8 @@ import { PublishedReportPayload } from 'src/queries/generated/publishedReports';
 
 export type NewAcceleratorReportConfig = NewAcceleratorReportConfigPayload;
 
+export type ReportTargetPlanningMethod = NewAcceleratorReportConfig['targetPlanningMethod'];
+
 export type AcceleratorReport = AcceleratorReportPayload;
 
 export type AcceleratorReportStatus = AcceleratorReportPayload['status'];
