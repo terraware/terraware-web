@@ -2,7 +2,7 @@ import { type JSX, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 
 import { Box, Typography, useTheme } from '@mui/material';
-import { Icon, Tooltip } from '@terraware/web-components';
+import { Icon, Message, Tooltip } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 
 import { Crumb } from 'src/components/BreadCrumbs';
@@ -13,7 +13,7 @@ import { useLocalization } from 'src/providers';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
 import MonitoringPlotList from 'src/scenes/ObservationsRouterV2/SingleView/PlantMonitoring/Stratum/MonitoringPlotList';
 import { getShortDate } from 'src/utils/dateFormatter';
-import { getBiomassStratumTotals } from 'src/utils/observation';
+import { getBiomassStratumTotals, hasPendingResults } from 'src/utils/observation';
 
 import LiveTreesPerSpecies from '../LiveTreesPerSpecies';
 import ObservationDataNumbers from '../ObservationDataNumbers';
@@ -82,6 +82,11 @@ const BiomassStratumDetails = (): JSX.Element => {
 
   return (
     <Page crumbs={crumbs} title={title} hierarchicalCrumbs={false}>
+      {hasPendingResults(results) && (
+        <Box marginBottom={4} width='100%'>
+          <Message body={strings.OBSERVATION_CALCULATIONS_ARE_IN_PROGRESS} priority='info' type='page' />
+        </Box>
+      )}
       <Card radius='24px' style={{ width: '100%' }}>
         <ObservationDataNumbers items={items} isCompleted={!!stratumResult?.completedTime} />
         <Box display='flex' alignItems='center' paddingBottom={2}>

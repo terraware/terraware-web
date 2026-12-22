@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { API_PULL_INTERVAL } from 'src/constants';
 import { useLazyGetObservationResultsQuery } from 'src/queries/generated/observations';
 import { hasPendingResults } from 'src/utils/observation';
 
@@ -24,7 +25,7 @@ const useGetOneObservationResults = ({ observationId, depth }: UseGetOneObservat
       return;
     }
     const args = result.originalArgs;
-    const timer = setTimeout(() => void getObservationResults(args), 500);
+    const timer = setTimeout(() => void getObservationResults(args), API_PULL_INTERVAL);
     return () => clearTimeout(timer);
   }, [getObservationResults, result.data, result.isFetching, result.originalArgs]);
 

@@ -2,7 +2,7 @@ import { type JSX, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 
 import { Box, Typography, useTheme } from '@mui/material';
-import { Tabs, Tooltip } from '@terraware/web-components';
+import { Message, Tabs, Tooltip } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 
 import { Crumb } from 'src/components/BreadCrumbs';
@@ -11,6 +11,7 @@ import { APP_PATHS } from 'src/constants';
 import { useLocalization } from 'src/providers';
 import { useLazyGetPlantingSiteQuery } from 'src/queries/generated/plantingSites';
 import { getShortDate } from 'src/utils/dateFormatter';
+import { hasPendingResults } from 'src/utils/observation';
 import useStickyTabs from 'src/utils/useStickyTabs';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
@@ -170,6 +171,11 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
       titleContainerStyle={{ paddingTop: 3, paddingBottom: 1 }}
       hierarchicalCrumbs={false}
     >
+      {hasPendingResults(results) && (
+        <Box marginBottom={4} width='100%'>
+          <Message body={strings.OBSERVATION_CALCULATIONS_ARE_IN_PROGRESS} priority='info' type='page' />
+        </Box>
+      )}
       <Box width='100%'>
         <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
       </Box>
