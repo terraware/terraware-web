@@ -2,6 +2,7 @@ import { rs } from '@rstest/core';
 import { act, screen } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
+import { API_PULL_INTERVAL } from 'src/constants';
 import { ObservationResultsPayload } from 'src/queries/generated/observations';
 import { renderWithProviders, server } from 'src/test-utils';
 
@@ -53,7 +54,7 @@ const AdHocTreeCount = () => {
 
 const advancePastPollInterval = () =>
   act(async () => {
-    await rs.advanceTimersByTimeAsync(2100);
+    await rs.advanceTimersByTimeAsync(API_PULL_INTERVAL + 1000);
   });
 
 describe('observation results polling', () => {
