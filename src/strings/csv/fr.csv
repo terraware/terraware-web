@@ -1564,6 +1564,7 @@ NURSERY_WITHDRAWAL_REQUIRES_NURSERY,Les retraits vers une pépinière sont possi
 NW_CORNER,Coin NO,dfd0b15b
 OBSERVATION,Observation,ac4f24f0
 OBSERVATION_ACTIVITY_AUTO_CREATED_INFO,Cette activité a été créée automatiquement à partir de l'observation {0}. Les données extraites de l'observation ne peuvent pas être modifiées ici.,785c7f71
+OBSERVATION_CALCULATIONS_ARE_IN_PROGRESS,Les calculs relatifs aux observations sont en cours.,e83f64dc
 OBSERVATION_DATA,Données d’observation,7e9f4079
 OBSERVATION_DATE,Date de l’observation,62a4f110
 OBSERVATION_DATE_RANGE_TYPE_SITE,{0} · {1} · {2},ec127d24

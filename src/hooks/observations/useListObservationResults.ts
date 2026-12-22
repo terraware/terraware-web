@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { API_PULL_INTERVAL } from 'src/constants';
 import { ALL_PLANTING_SITES, type PlantingSiteId } from 'src/hooks/useStickyPlantingSiteId';
 import { useLazyListObservationResultsQuery } from 'src/queries/generated/observations';
 import { ObservationState } from 'src/types/Observations';
@@ -43,7 +44,7 @@ const useListObservationResults = ({
       return;
     }
     const args = result.originalArgs;
-    const timer = setTimeout(() => void listObservationResults(args), 500);
+    const timer = setTimeout(() => void listObservationResults(args), API_PULL_INTERVAL);
     return () => clearTimeout(timer);
   }, [listObservationResults, result.data, result.isFetching, result.originalArgs]);
 

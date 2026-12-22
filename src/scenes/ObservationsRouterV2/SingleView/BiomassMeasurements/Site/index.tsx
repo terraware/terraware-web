@@ -2,7 +2,7 @@ import { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { Box, Typography, useTheme } from '@mui/material';
-import { Button, Icon, Tooltip } from '@terraware/web-components';
+import { Button, Icon, Message, Tooltip } from '@terraware/web-components';
 import { getDateDisplayValue } from '@terraware/web-components/utils';
 
 import { Crumb } from 'src/components/BreadCrumbs';
@@ -23,6 +23,7 @@ import {
   getBiomassObservationTotals,
   getBiomassObservationUnrecognizedSpecies,
   hasObservationData,
+  hasPendingResults,
 } from 'src/utils/observation';
 import { useDefaultTimeZone } from 'src/utils/useTimeZoneUtils';
 
@@ -108,6 +109,11 @@ const BiomassSiteDetails = (): JSX.Element => {
           onSave={onSaveMergedSpecies}
           unrecognizedSpecies={unrecognizedSpecies}
         />
+      )}
+      {hasPendingResults(results) && (
+        <Box marginBottom={4} width='100%'>
+          <Message body={strings.OBSERVATION_CALCULATIONS_ARE_IN_PROGRESS} priority='info' type='page' />
+        </Box>
       )}
       <Card radius='24px' style={{ width: '100%' }}>
         <ObservationDataNumbers items={items} isCompleted={!!results?.completedTime} />

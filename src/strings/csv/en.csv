@@ -1565,6 +1565,7 @@ NURSERY_WITHDRAWAL_REQUIRES_NURSERY,Withdrawals to a nursery are available when 
 NW_CORNER,NW corner,
 OBSERVATION,Observation,
 OBSERVATION_ACTIVITY_AUTO_CREATED_INFO,This activity was auto-created from the {0} Observation. Data pulled from the observation cannot be edited here.,
+OBSERVATION_CALCULATIONS_ARE_IN_PROGRESS,Observation calculations are in progress.,
 OBSERVATION_DATA,Observation Data,
 OBSERVATION_DATE,Observation Date,
 OBSERVATION_DATE_RANGE_TYPE_SITE,{0} · {1} · {2},{0} is a date range and {1} is the monitoring type and {2} is the planting site name
