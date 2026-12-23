@@ -25,6 +25,9 @@ const injectedRtkApi = api.injectEndpoints({
     removeMyAuthenticator: build.mutation<RemoveMyAuthenticatorApiResponse, RemoveMyAuthenticatorApiArg>({
       query: (queryArg) => ({ url: `/api/v1/users/me/security/authenticators/${queryArg}`, method: 'DELETE' }),
     }),
+    removeMyPasskey: build.mutation<RemoveMyPasskeyApiResponse, RemoveMyPasskeyApiArg>({
+      query: (queryArg) => ({ url: `/api/v1/users/me/security/passkeys/${queryArg}`, method: 'DELETE' }),
+    }),
     getUser: build.query<GetUserApiResponse, GetUserApiArg>({
       query: (queryArg) => ({ url: `/api/v1/users/${queryArg}` }),
     }),
@@ -46,6 +49,9 @@ export type GetMySecurityApiArg = void;
 export type RemoveMyAuthenticatorApiResponse =
   /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
 export type RemoveMyAuthenticatorApiArg = string;
+export type RemoveMyPasskeyApiResponse =
+  /** status 200 The requested operation succeeded. */ SimpleSuccessResponsePayload;
+export type RemoveMyPasskeyApiArg = string;
 export type GetUserApiResponse = /** status 200 The requested operation succeeded. */ GetUserResponsePayload;
 export type GetUserApiArg = number;
 export type SuccessOrError = 'ok' | 'error';
@@ -106,6 +112,8 @@ export type GetUserSecurityResponsePayload = {
   /** Includes users who sign in through a social provider without a password. */
   canManageTwoFactor: boolean;
   hasRecoveryCodes: boolean;
+  /** Passkeys registered for passwordless sign-in. */
+  passkeys: AuthenticatorPayload[];
   /** True if security changes require a fresh sign-in. */
   reauthenticationRequired: boolean;
   status: SuccessOrError;
@@ -120,6 +128,7 @@ export const {
   useGetMySecurityQuery,
   useLazyGetMySecurityQuery,
   useRemoveMyAuthenticatorMutation,
+  useRemoveMyPasskeyMutation,
   useGetUserQuery,
   useLazyGetUserQuery,
 } = injectedRtkApi;

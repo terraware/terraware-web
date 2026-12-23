@@ -3,14 +3,14 @@ import { Button, DialogBox } from '@terraware/web-components';
 
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
-import { useRemoveMyAuthenticatorMutation } from 'src/queries/generated/users';
+import { useRemoveMyAuthenticatorMutation, useRemoveMyPasskeyMutation } from 'src/queries/generated/users';
 
 import SecurityPopupFallback from './SecurityPopupFallback';
 
 type Props = {
   device: { id: string; name: string };
   fallback?: string;
-  last: boolean;
+  kind: 'passkey' | 'authenticator' | 'lastAuthenticator';
   refreshing: boolean;
   reauthenticationRequired: boolean;
   onClose: () => void;
@@ -20,20 +20,25 @@ type Props = {
 const RemoveAuthenticatorDialog = ({
   device,
   fallback,
-  last,
+  kind,
   refreshing,
   reauthenticationRequired,
   onClose,
   onReauthenticate,
 }: Props) => {
   const { strings } = useLocalization();
-  const markSubmitted = useTrackModalAbandonment('remove_authenticator', true);
-  const [remove, { error, isLoading, reset }] = useRemoveMyAuthenticatorMutation();
+  const passkey = kind === 'passkey';
+  const markSubmitted = useTrackModalAbandonment(passkey ? 'remove_passkey' : 'remove_authenticator', true);
+  const removeAuthenticator = useRemoveMyAuthenticatorMutation();
+  const removePasskey = useRemoveMyPasskeyMutation();
+  const [remove, { error, isLoading, reset }] = passkey ? removePasskey : removeAuthenticator;
   const status = error && 'status' in error ? error.status : undefined;
   const needsLogin = reauthenticationRequired || status === 409;
-  const confirmation = last
-    ? strings.REMOVE_LAST_AUTHENTICATOR_CONFIRMATION
-    : strings.REMOVE_AUTHENTICATOR_CONFIRMATION;
+  const confirmation = passkey
+    ? strings.REMOVE_PASSKEY_CONFIRMATION
+    : kind === 'lastAuthenticator'
+      ? strings.REMOVE_LAST_AUTHENTICATOR_CONFIRMATION
+      : strings.REMOVE_AUTHENTICATOR_CONFIRMATION;
 
   const confirm = async () => {
     const result = await remove(device.id);
@@ -48,7 +53,7 @@ const RemoveAuthenticatorDialog = ({
       open
       skrim
       size='medium'
-      title={strings.REMOVE_AUTHENTICATOR}
+      title={passkey ? strings.REMOVE_PASSKEY : strings.REMOVE_AUTHENTICATOR}
       message={String(strings.formatString(confirmation, device.name))}
       onClose={isLoading ? undefined : onClose}
       middleButtons={[

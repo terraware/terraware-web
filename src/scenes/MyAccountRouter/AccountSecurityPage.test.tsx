@@ -67,7 +67,12 @@ it('offers a same-tab link back to funder Settings when the browser blocks the p
   rs.spyOn(window, 'open').mockReturnValue(null);
   const route = '/settings?tab=security';
   const { user } = renderWithProviders(<AccountSecurityPage />, { route });
-  await user.click(await screen.findByRole('button', { name: strings.GENERATE_NEW_CODES }));
+  await user.click(await screen.findByRole('button', { name: strings.ADD_A_PASSKEY }));
+  expect(screen.getByRole('link', { name: strings.CONTINUE_IN_THIS_TAB })).toHaveAttribute(
+    'href',
+    expect.stringContaining('operation=configurePasskey')
+  );
+  await user.click(screen.getByRole('button', { name: strings.GENERATE_NEW_CODES }));
 
   const link = screen.getByRole('link', { name: strings.CONTINUE_IN_THIS_TAB });
   const url = new URL((link as HTMLAnchorElement).href);
@@ -161,16 +166,18 @@ it('requires fresh confirmation after sign-in if the login expired during remova
 });
 
 it('refreshes security when sign-in finishes after the removal dialog was canceled', async () => {
-  mockGet(securityUrl, { ...enrolled, canChangePassword: true, reauthenticationRequired: true });
+  const security = { ...enrolled, passkeys: [{ id: 'key', label: 'Laptop' }], canChangePassword: true };
+  mockGet(securityUrl, { ...security, reauthenticationRequired: true });
   const popup = { closed: false };
   rs.spyOn(window, 'open').mockReturnValue(popup as Window);
   const { user } = renderWithProviders(<AccountSecurityPage />);
-  await user.click(await screen.findByRole('button', { name: strings.REMOVE }));
+  const passkeys = within(await screen.findByRole('region', { name: strings.PASSKEYS }));
+  await user.click(passkeys.getByRole('button', { name: strings.REMOVE }));
   const dialog = within(screen.getByRole('dialog'));
   await user.click(dialog.getByRole('button', { name: strings.CONFIRM_ITS_YOU }));
   await user.click(dialog.getByRole('button', { name: strings.CANCEL }));
 
-  mockGet(securityUrl, { ...enrolled, canChangePassword: true, reauthenticationRequired: false });
+  mockGet(securityUrl, { ...security, reauthenticationRequired: false });
   popup.closed = true;
   window.dispatchEvent(new Event('focus'));
   expect(await screen.findByRole('button', { name: strings.CHANGE_PASSWORD })).toBeInTheDocument();
@@ -186,4 +193,30 @@ it('refreshes recovery status after a partially failed removal', async () => {
   expect(await screen.findByText(strings.GENERIC_ERROR)).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: strings.CANCEL }));
   expect(await screen.findByText(strings.RECOVERY_CODES_MISSING)).toBeInTheDocument();
+});
+
+it('adds and removes a passkey independently of authenticator apps and recovery codes', async () => {
+  mockGet(securityUrl, { ...enrolled, passkeys: [] });
+  const popup = { closed: false };
+  const open = rs.spyOn(window, 'open').mockReturnValue(popup as Window);
+  const { user } = renderWithProviders(<AccountSecurityPage />);
+
+  await user.click(await screen.findByRole('button', { name: strings.ADD_A_PASSKEY }));
+  expect(open.mock.calls[0][0]).toContain('operation=configurePasskey');
+  expect(screen.getByRole('button', { name: strings.ADD_ANOTHER_AUTHENTICATOR })).toBeDisabled();
+
+  mockGet(securityUrl, { ...enrolled, passkeys: [{ id: 'key', label: 'Laptop' }] });
+  popup.closed = true;
+  window.dispatchEvent(new Event('focus'));
+  const section = await screen.findByRole('region', { name: strings.PASSKEYS });
+  await user.click(await within(section).findByRole('button', { name: strings.REMOVE }));
+  const dialog = screen.getByRole('dialog');
+  expect(dialog).toHaveTextContent('Laptop');
+  expect(dialog).not.toHaveTextContent('recovery codes');
+  mockDelete(`${securityUrl}/passkeys/key`);
+  mockGet(securityUrl, { ...enrolled, passkeys: [] });
+  await user.click(within(dialog).getByRole('button', { name: strings.REMOVE }));
+  await waitFor(() => expect(screen.queryByText('Laptop')).not.toBeInTheDocument());
+  expect(screen.getByText(phone.label)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: strings.GENERATE_NEW_CODES })).toBeEnabled();
 });

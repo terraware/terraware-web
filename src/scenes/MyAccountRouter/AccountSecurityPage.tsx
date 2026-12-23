@@ -9,7 +9,7 @@ import { useGetMySecurityQuery } from 'src/queries/generated/users';
 
 import AccountContentBox from './AccountContentBox';
 import ChangePasswordForm from './ChangePasswordForm';
-import TwoFactorSettings from './TwoFactorSettings';
+import SignInSettings from './SignInSettings';
 
 const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
   const { strings } = useLocalization();
@@ -64,7 +64,7 @@ const AccountSecurityPage = ({ hasNav }: { hasNav?: boolean }) => {
           </div>
         ) : null}
         {currentData?.canManageTwoFactor && !isError && (
-          <TwoFactorSettings security={currentData} refreshing={isFetching} onRefresh={refreshSecurity} />
+          <SignInSettings security={currentData} refreshing={isFetching} onRefresh={refreshSecurity} />
         )}
       </Stack>
     </AccountContentBox>
