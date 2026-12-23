@@ -9,7 +9,7 @@ import AccountSecurityPage from './AccountSecurityPage';
 
 const securityUrl = '/api/v1/users/me/security';
 const phone = { id: 'phone', label: 'My phone' };
-const enrolled = { canManageTwoFactor: true, authenticators: [phone], hasRecoveryCodes: true };
+const enrolled = { canManageTwoFactor: true, authenticators: [phone], hasRecoveryCodes: true, passkeys: [] };
 const removePhoneUrl = `${securityUrl}/authenticators/phone`;
 
 afterEach(() => {
@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 it('lets a passwordless user finish recovery setup after closing enrollment early', async () => {
-  mockGet(securityUrl, { canManageTwoFactor: true, authenticators: [] });
+  mockGet(securityUrl, { canManageTwoFactor: true, authenticators: [], passkeys: [] });
   const popup = { closed: false };
   const open = rs.spyOn(window, 'open').mockReturnValue(popup as Window);
   const { user } = renderWithProviders(<AccountSecurityPage />);
@@ -38,7 +38,7 @@ it('lets a passwordless user finish recovery setup after closing enrollment earl
 });
 
 it('refreshes security after popup completion without discarding a password draft', async () => {
-  const security = { canManageTwoFactor: true, canChangePassword: true, authenticators: [phone] };
+  const security = { canManageTwoFactor: true, canChangePassword: true, authenticators: [phone], passkeys: [] };
   mockGet(securityUrl, security);
   const popup = { closed: false, focus: rs.fn() };
   const open = rs.spyOn(window, 'open').mockReturnValue(popup as unknown as Window);
@@ -63,7 +63,7 @@ it('refreshes security after popup completion without discarding a password draf
 });
 
 it('offers a same-tab link back to funder Settings when the browser blocks the popup', async () => {
-  mockGet(securityUrl, { ...enrolled, passkeys: [] });
+  mockGet(securityUrl, enrolled);
   rs.spyOn(window, 'open').mockReturnValue(null);
   const route = '/settings?tab=security';
   const { user } = renderWithProviders(<AccountSecurityPage />, { route });
@@ -157,7 +157,7 @@ it('requires fresh confirmation after sign-in if the login expired during remova
   channel.close();
   const confirm = await dialog.findByRole('button', { name: strings.REMOVE });
   expect(retry).toHaveLength(0);
-  mockGet(securityUrl, { canManageTwoFactor: true, authenticators: [] });
+  mockGet(securityUrl, { canManageTwoFactor: true, authenticators: [], passkeys: [] });
   await user.click(confirm);
   expect(await screen.findByRole('button', { name: strings.SET_UP_AUTHENTICATOR })).toBeInTheDocument();
   expect(retry).toHaveLength(1);
@@ -195,16 +195,8 @@ it('refreshes recovery status after a partially failed removal', async () => {
   expect(await screen.findByText(strings.RECOVERY_CODES_MISSING)).toBeInTheDocument();
 });
 
-it('hides passkey enrollment when the server only supports authenticators', async () => {
-  mockGet(securityUrl, enrolled);
-  renderWithProviders(<AccountSecurityPage />);
-
-  expect(await screen.findByText(phone.label)).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: strings.ADD_A_PASSKEY })).not.toBeInTheDocument();
-});
-
 it('adds and removes a passkey independently of authenticator apps and recovery codes', async () => {
-  mockGet(securityUrl, { ...enrolled, passkeys: [] });
+  mockGet(securityUrl, enrolled);
   const popup = { closed: false };
   const open = rs.spyOn(window, 'open').mockReturnValue(popup as Window);
   const { user } = renderWithProviders(<AccountSecurityPage />);
@@ -222,7 +214,7 @@ it('adds and removes a passkey independently of authenticator apps and recovery 
   expect(dialog).toHaveTextContent('Laptop');
   expect(dialog).toHaveTextContent(String(strings.formatString(strings.REMOVE_PASSKEY_CONFIRMATION, 'Laptop')));
   mockDelete(`${securityUrl}/passkeys/key`);
-  mockGet(securityUrl, { ...enrolled, passkeys: [] });
+  mockGet(securityUrl, enrolled);
   await user.click(within(dialog).getByRole('button', { name: strings.REMOVE }));
   await waitFor(() => expect(screen.queryByText('Laptop')).not.toBeInTheDocument());
   expect(screen.getByText(phone.label)).toBeInTheDocument();
