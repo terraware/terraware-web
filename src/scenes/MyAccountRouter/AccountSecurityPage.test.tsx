@@ -63,7 +63,7 @@ it('refreshes security after popup completion without discarding a password draf
 });
 
 it('offers a same-tab link back to funder Settings when the browser blocks the popup', async () => {
-  mockGet(securityUrl, enrolled);
+  mockGet(securityUrl, { ...enrolled, passkeys: [] });
   rs.spyOn(window, 'open').mockReturnValue(null);
   const route = '/settings?tab=security';
   const { user } = renderWithProviders(<AccountSecurityPage />, { route });
@@ -195,6 +195,14 @@ it('refreshes recovery status after a partially failed removal', async () => {
   expect(await screen.findByText(strings.RECOVERY_CODES_MISSING)).toBeInTheDocument();
 });
 
+it('hides passkey enrollment when the server only supports authenticators', async () => {
+  mockGet(securityUrl, enrolled);
+  renderWithProviders(<AccountSecurityPage />);
+
+  expect(await screen.findByText(phone.label)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: strings.ADD_A_PASSKEY })).not.toBeInTheDocument();
+});
+
 it('adds and removes a passkey independently of authenticator apps and recovery codes', async () => {
   mockGet(securityUrl, { ...enrolled, passkeys: [] });
   const popup = { closed: false };
@@ -212,7 +220,7 @@ it('adds and removes a passkey independently of authenticator apps and recovery 
   await user.click(await within(section).findByRole('button', { name: strings.REMOVE }));
   const dialog = screen.getByRole('dialog');
   expect(dialog).toHaveTextContent('Laptop');
-  expect(dialog).not.toHaveTextContent('recovery codes');
+  expect(dialog).toHaveTextContent(String(strings.formatString(strings.REMOVE_PASSKEY_CONFIRMATION, 'Laptop')));
   mockDelete(`${securityUrl}/passkeys/key`);
   mockGet(securityUrl, { ...enrolled, passkeys: [] });
   await user.click(within(dialog).getByRole('button', { name: strings.REMOVE }));

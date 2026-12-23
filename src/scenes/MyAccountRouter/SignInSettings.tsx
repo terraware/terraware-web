@@ -26,12 +26,11 @@ const SignInSettings = ({ security, refreshing, onRefresh }: Props) => {
     id,
     name: label?.trim() || String(strings.formatString(strings.AUTHENTICATOR_X, index + 1)),
   }));
-  const passkeys =
-    security.passkeys?.map(({ id, label }, index) => ({
-      id,
-      name: label?.trim() || String(strings.formatString(strings.PASSKEY_X, index + 1)),
-    })) ?? [];
-  const selectedPasskey = passkeys.find(({ id }) => id === selectedId);
+  const passkeys = security.passkeys?.map(({ id, label }, index) => ({
+    id,
+    name: label?.trim() || String(strings.formatString(strings.PASSKEY_X, index + 1)),
+  }));
+  const selectedPasskey = passkeys?.find(({ id }) => id === selectedId);
   const selected = selectedPasskey ?? devices.find(({ id }) => id === selectedId);
   const selectDevice = (id?: string) => {
     clearFallback();
@@ -58,19 +57,21 @@ const SignInSettings = ({ security, refreshing, onRefresh }: Props) => {
 
   return (
     <>
-      <Stack component='section' aria-label={strings.PASSKEYS} spacing={2} alignItems='flex-start'>
-        <Typography component='h2' fontSize='20px' fontWeight={600}>
-          {strings.PASSKEYS}
-        </Typography>
-        <Typography>{strings.PASSKEY_DESCRIPTION}</Typography>
-        {renderDevices(passkeys)}
-        <Button
-          disabled={refreshing || (!!activeOperation && activeOperation !== 'configurePasskey')}
-          label={strings.ADD_A_PASSKEY}
-          onClick={(event) => open('configurePasskey', event?.currentTarget)}
-          size='medium'
-        />
-      </Stack>
+      {passkeys && (
+        <Stack component='section' aria-label={strings.PASSKEYS} spacing={2} alignItems='flex-start'>
+          <Typography component='h2' fontSize='20px' fontWeight={600}>
+            {strings.PASSKEYS}
+          </Typography>
+          <Typography>{strings.PASSKEY_DESCRIPTION}</Typography>
+          {renderDevices(passkeys)}
+          <Button
+            disabled={refreshing || (!!activeOperation && activeOperation !== 'configurePasskey')}
+            label={strings.ADD_A_PASSKEY}
+            onClick={(event) => open('configurePasskey', event?.currentTarget)}
+            size='medium'
+          />
+        </Stack>
+      )}
       <Stack spacing={2} alignItems='flex-start'>
         <Typography component='h2' fontSize='20px' fontWeight={600}>
           {strings.TWO_FACTOR_AUTHENTICATION}
