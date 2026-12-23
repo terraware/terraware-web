@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
-type Operation = 'configureTotp' | 'configureRecoveryCodes' | 'reauthenticate';
+type Operation = 'configurePasskey' | 'configureTotp' | 'configureRecoveryCodes' | 'reauthenticate';
 
 const useSecurityPopup = (onRefresh: () => Promise<void>) => {
   const { pathname, search } = useLocation();

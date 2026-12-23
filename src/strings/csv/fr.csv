@@ -72,6 +72,7 @@ AD_HOC_PLOT_TOTAL_PLANTS_TOOLTIP,"Plantes totales correspond au nombre total de 
 AD_HOC_PLOTS,Parcelles ad hoc,104e30b2
 ADD,Ajouter,2ffae546
 ADD_A_NURSERY,Ajouter une pépinière,758726df
+ADD_A_PASSKEY,Ajouter une clé d’accès,6d919097
 ADD_A_PLANTING_SITE,Ajouter un site de plantation,edbe08ae
 ADD_A_PLANTING_SITE_SUBTITLE,Où vos plantes prennent-elles racine ? Configurez votre site de plantation afin de pouvoir suivre l'évolution de vos plantes.,d6cfff28
 ADD_A_PROJECT,Ajouter un projet,8e2222bc
@@ -1688,6 +1689,9 @@ PARTIAL_ERRORS_TITLE,Erreurs partielles,3fca63bf
 PARTIALLY_COVERED,Partiellement couverte,0b41aed4
 PARTIALLY_FULFILLED,Partiellement satisfait,14ffc92a
 PASSED_PRESCREEN,Présélection réussie,fef6edd4
+PASSKEY_DESCRIPTION,"Utilisez votre empreinte digitale, la reconnaissance faciale ou le code PIN de votre appareil pour vous connecter sans mot de passe. Vos autres méthodes de connexion restent disponibles. Configurez une application d’authentification pour protéger la connexion par mot de passe à l’aide d’une deuxième étape.",884507c5
+PASSKEY_X,Clé d’accès {0},5f33c15c
+PASSKEYS,Clés d’accès,c8b289db
 PASSWORD_CHANGE_UNAVAILABLE,La modification de votre mot de passe n'est pas disponible pour ce compte.,b6ef669e
 PASSWORD_CHANGED,Votre mot de passe a été modifié.,55351e52
 PASSWORDS_DO_NOT_MATCH,Les mots de passe ne correspondent pas.,d2d1ed62
@@ -2108,6 +2112,8 @@ REMOVE_FUNDERS,Supprimer les bailleurs de fonds,79056524
 REMOVE_FUNDERS_MODAL_TEXT,"Êtes-vous sûr·e de vouloir supprimer ces bailleurs de fonds ? En les supprimant, ils n’auront plus accès aux données de cette entité de financement.",39e7bdae
 REMOVE_LAST_AUTHENTICATOR_CONFIRMATION,La suppression de « {0} » désactivera l’authentification à deux facteurs et invalidera tous les codes de récupération restants.,9d411b02
 REMOVE_ONLY_ONE_ORG_AT_A_TIME,Vous ne pouvez vous retirer que d'une seule organisation à la fois.,26b664ad
+REMOVE_PASSKEY,Supprimer la clé d’accès,588fa397
+REMOVE_PASSKEY_CONFIRMATION,Supprimer « {0} » de votre compte ? Vous devrez peut-être également la supprimer de votre appareil ou de votre gestionnaire de mots de passe.,56177afd
 REMOVE_PEOPLE,Supprimer des personnes,7fa1c6ab
 REMOVE_PEOPLE_DESC,"Êtes-vous sûr·e de vouloir supprimer ces personnes ? En les supprimant, elles n’auront plus accès aux données de votre organisation.",687d00b0
 REMOVE_PERSON,Supprimer la personne,c7c8903c

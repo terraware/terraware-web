@@ -21,6 +21,9 @@ api.enhanceEndpoints({
     removeMyAuthenticator: {
       invalidatesTags: [{ type: QueryTagTypes.Users, id: 'SECURITY' }],
     },
+    removeMyPasskey: {
+      invalidatesTags: [{ type: QueryTagTypes.Users, id: 'SECURITY' }],
+    },
     getUser: {
       providesTags: (result) => (result?.user ? [{ type: QueryTagTypes.Users, id: result.user.id }] : []),
     },
