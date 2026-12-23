@@ -57,7 +57,7 @@ describe('MonitoringSetup', () => {
 
     expect(screen.getByRole('link', { name: strings.LEARN_MORE_ABOUT_HOW_MONITORING_WORKS })).toHaveAttribute(
       'href',
-      'https://knowledge.terraformation.com/hc/en-us/categories/19696828903700-Terraware'
+      'https://knowledge.terraformation.com/hc/en-us/articles/19688029332756-Plant-Monitoring-Best-Practices-with-Terraware'
     );
   });
 });
