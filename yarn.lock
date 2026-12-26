@@ -14816,13 +14816,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"slate@npm:^0.147.11":
-  version: 0.147.11
-  resolution: "slate@npm:0.147.11"
-  checksum: 10c0/bd7d1e108a057346d7c1f8474d0d8d4c5c9ef7ded5d3d42d5727211e69396e5958b6787f1350b93049d910e16baa3138b75eeac6f3a8e913598b43f0997ba952
-  languageName: node
-  linkType: hard
-
 "slate@npm:^0.148.0":
   version: 0.148.0
   resolution: "slate@npm:0.148.0"
@@ -15462,7 +15455,7 @@ __metadata:
     redux: "npm:^5.0.1"
     sanitize-filename: "npm:^1.6.5"
     sass: "npm:^1.109.0"
-    slate: "npm:^0.147.11"
+    slate: "npm:^0.148.0"
     slate-dom: "npm:^0.147.10"
     slate-react: "npm:^0.147.11"
     storybook: "npm:^11.0.7"
