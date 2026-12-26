@@ -7519,6 +7519,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ansi-regex@npm:^6.6.0":
+  version: 6.6.0
+  resolution: "ansi-regex@npm:6.6.0"
+  checksum: 10c0/a151a7bee21f74765c1bbc50cb778ca8d5138e01683b123aa63a5e5f4ae02cb9cff50598bd2ace4429917be7d312ec70a6d140e53030da76597202a018ce9899
+  languageName: node
+  linkType: hard
+
 "ansi-styles@npm:^4.0.0, ansi-styles@npm:^4.1.0":
   version: 4.3.0
   resolution: "ansi-styles@npm:4.3.0"
@@ -15109,12 +15116,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"strip-ansi-cjs@npm:strip-ansi@^6.0.1, strip-ansi@npm:6.0.1":
+"strip-ansi-cjs@npm:strip-ansi@^6.0.1":
   version: 6.0.1
   resolution: "strip-ansi@npm:6.0.1"
   dependencies:
     ansi-regex: "npm:^5.0.1"
   checksum: 10c0/1ae5f212a126fe5b167707f716942490e3933085a5ff6c008ab97ab2f272c8025d3aa218b7bd6ab25729ca20cc81cddb252102f8751e13482a5199e873680952
+  languageName: node
+  linkType: hard
+
+"strip-ansi@npm:8.0.0":
+  version: 8.0.0
+  resolution: "strip-ansi@npm:8.0.0"
+  dependencies:
+    ansi-regex: "npm:^6.6.0"
+  checksum: 10c0/ec439ec8a53d88697fa092e7bdab8e045f7856886319a06bbb742b77a6186181e0b2763484664a7efa930e4dba7b489aef8e251e0140989f275bc058aa1b1613
   languageName: node
   linkType: hard
 
