@@ -5509,18 +5509,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rstest/coverage-istanbul@npm:^0.12.6":
-  version: 0.12.6
-  resolution: "@rstest/coverage-istanbul@npm:0.12.6"
+"@rstest/coverage-istanbul@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@rstest/coverage-istanbul@npm:1.0.0"
   dependencies:
+    "@types/istanbul-lib-coverage": "npm:^2.0.6"
     istanbul-lib-coverage: "npm:^3.2.2"
     istanbul-lib-report: "npm:^3.0.1"
     istanbul-lib-source-maps: "npm:^5.0.6"
     istanbul-reports: "npm:^3.2.0"
-    swc-plugin-coverage-instrument: "npm:0.0.33"
   peerDependencies:
-    "@rstest/core": ^0.12.0
-  checksum: 10c0/920dac4023e562e05f5ac4b36633092384ed271fded3c61d02a44340f28b46e9d41ee86d49404fe155e312fa0b7a793530a808f3f9bdc094702be1a527e3a377
+    "@rstest/core": ^1.0.0
+  checksum: 10c0/7506e687df5256a39b6c485e169780234d17d0ed764ed31d42a09d4e2ba2f2a231a5d0b61accaba6bb9fb7f37271ac7f0a7096bf8cacc740df5e9b4f64507b1d
   languageName: node
   linkType: hard
 
@@ -15248,13 +15248,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"swc-plugin-coverage-instrument@npm:0.0.33":
-  version: 0.0.33
-  resolution: "swc-plugin-coverage-instrument@npm:0.0.33"
-  checksum: 10c0/317c54de43526c13fb66a370a4371ef3726a6aa62cbe6ea3f25bf2be7e41f3dc4d029056637d67217833789992871b4fabed157c72368e6dbb450d6b38902b2f
-  languageName: node
-  linkType: hard
-
 "swiper@npm:^14.5.0":
   version: 14.5.0
   resolution: "swiper@npm:14.5.0"
@@ -15368,7 +15361,7 @@ __metadata:
     "@rsbuild/plugin-svgr": "npm:^2.0.7"
     "@rsbuild/plugin-type-check": "npm:^2.0.0"
     "@rstest/core": "npm:^0.12.6"
-    "@rstest/coverage-istanbul": "npm:^0.12.6"
+    "@rstest/coverage-istanbul": "npm:^1.0.0"
     "@rtk-query/codegen-openapi": "npm:^2.2.0"
     "@storybook/addon-docs": "npm:^11.0.7"
     "@storybook/addon-links": "npm:^11.0.7"
