@@ -60,7 +60,7 @@ const SeedBankActivity = ({ scope }: { scope: GetSeedBankDashboardActivityApiArg
   const fullMonths = dates.map((date) => date.toLocaleString({ month: 'long', year: 'numeric' }));
   const collected = months.map(({ accessionsCollected }) => accessionsCollected);
   const withdrawn = months.map(({ seedsWithdrawnByPurpose }) =>
-    Object.values(seedsWithdrawnByPurpose).reduce((total, quantity) => total + quantity, 0)
+    Object.values(seedsWithdrawnByPurpose).reduce((sum, quantity) => sum + quantity, 0)
   );
   const colors = [
     palette.TwClrBaseGreen500,
