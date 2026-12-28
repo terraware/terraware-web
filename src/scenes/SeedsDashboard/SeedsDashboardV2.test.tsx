@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { type MouseEvent, createElement } from 'react';
 import { useLocation } from 'react-router';
 
 import { rstest } from '@rstest/core';
@@ -27,7 +27,14 @@ const organization = buildOrganization({
 rstest.mock('src/components/NewMap', () => ({
   default: ({ mapMarkers }: { mapMarkers: MapMarkerGroup[] }) =>
     mapMarkers.flatMap(({ markers, onClusterClick }) => [
-      createElement('button', { key: 'cluster', onClick: () => onClusterClick?.(markers) }, 'Collection cluster'),
+      createElement(
+        'button',
+        {
+          key: 'cluster',
+          onClick: (event: MouseEvent<HTMLButtonElement>) => onClusterClick?.(markers, event.currentTarget),
+        },
+        'Collection cluster'
+      ),
       ...markers.map(({ id, onClick }) => createElement('button', { key: id, onClick }, id)),
     ]),
 }));
@@ -245,12 +252,28 @@ describe('Seeds Dashboard v2', () => {
   });
 
   it('lets users choose a distinct accession from overlapping collection sites', async () => {
+    const searches = captureRequests('post', '/api/v1/search', {
+      results: [
+        { id: '42', accessionNumber: '24-101', speciesName: 'Acacia koa' },
+        { id: '43', accessionNumber: '24-102' },
+      ],
+    });
     const { user } = setup({ withCoordinates: true, coincident: true });
 
     await user.click(await screen.findByRole('button', { name: 'Collection cluster' }));
     expect(screen.getByRole('dialog', { name: strings.SELECT_AN_ACCESSION })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Accession 42' })).toBeVisible();
-    await user.click(screen.getByRole('link', { name: 'Accession 43' }));
+    expect(await screen.findByRole('link', { name: 'Accession 24-101' })).toBeVisible();
+    expect(screen.getByText('Acacia koa')).toBeVisible();
+    expect(await searches[0].json()).toMatchObject({
+      fields: ['id', 'accessionNumber', 'speciesName'],
+      search: {
+        children: [
+          { field: 'facility_organization_id', values: ['1'] },
+          { field: 'id', values: ['42', '43'] },
+        ],
+      },
+    });
+    await user.click(screen.getByRole('link', { name: 'Accession 24-102' }));
     expect(screen.getByLabelText('Path')).toHaveTextContent('/accessions/43');
   });
 
