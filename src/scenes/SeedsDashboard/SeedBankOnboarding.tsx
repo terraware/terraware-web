@@ -10,6 +10,8 @@ import ImportAccessionsModal from 'src/components/seeds/database/ImportAccession
 import { APP_PATHS } from 'src/constants';
 import useNavigateTo from 'src/hooks/useNavigateTo';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import MobileAppCard from 'src/scenes/Home/MobileAppCard';
 import SelectSeedBankModal from 'src/scenes/SeedBanksRouter/SelectSeedBankModal';
@@ -26,6 +28,7 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
   const { strings } = useLocalization();
   const navigate = useSyncNavigate();
   const { goToNewAccession } = useNavigateTo();
+  const trackEvent = useTrackEvent();
   const [choosingSeedBank, setChoosingSeedBank] = useState(false);
   const [importFacility, setImportFacility] = useState<Facility>();
   const [showApp, setShowApp] = useState(false);
@@ -42,12 +45,14 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
       strings.ADD_ACCESSIONS_ONE_AT_A_TIME,
       strings.ADD_ACCESSIONS_ONE_AT_A_TIME_DESCRIPTION,
       strings.NEW_ACCESSION,
+      'add_accession',
       goToNewAccession,
     ],
     [
       strings.IMPORT_A_SPREADSHEET,
       strings.IMPORT_ACCESSIONS_WITH_TEMPLATE,
       strings.IMPORT_ACCESSIONS,
+      'import_accessions',
       () => {
         if (seedBanks.length === 1) {
           setImportFacility(seedBanks[0]);
@@ -56,7 +61,13 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
         }
       },
     ],
-    [strings.RECORD_IN_THE_FIELD, strings.RECORD_IN_THE_FIELD_DESCRIPTION, strings.GET_THE_APP, () => setShowApp(true)],
+    [
+      strings.RECORD_IN_THE_FIELD,
+      strings.RECORD_IN_THE_FIELD_DESCRIPTION,
+      strings.GET_THE_APP,
+      'mobile_app',
+      () => setShowApp(true),
+    ],
   ] as const;
 
   return (
@@ -75,7 +86,16 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
                 1. {strings.ADD_SEED_BANK}
               </Typography>
               <Typography>{strings.ACCESSIONS_ONBOARDING_SEEDBANKS_MSG}</Typography>
-              <Button label={strings.ADD_SEED_BANK} onClick={() => navigate(APP_PATHS.SEED_BANKS_NEW)} />
+              <Button
+                label={strings.ADD_SEED_BANK}
+                onClick={() => {
+                  trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
+                    state: 'no_seed_bank',
+                    action: 'add_seed_bank',
+                  });
+                  navigate(APP_PATHS.SEED_BANKS_NEW);
+                }}
+              />
             </Stack>
             <Typography color='text.secondary'>2. {strings.ADD_ACCESSIONS_AFTER_SEED_BANK_SETUP}</Typography>
           </Stack>
@@ -104,7 +124,7 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
             spacing={2}
             divider={<Divider flexItem sx={{ borderBottomWidth: { md: 0 }, borderRightWidth: { md: 1 } }} />}
           >
-            {actions.map(([label, description, buttonLabel, onClick], index) => (
+            {actions.map(([label, description, buttonLabel, action, onClick], index) => (
               <Stack key={label} flex={1} alignItems='start' spacing={1}>
                 <Typography component='h3' fontWeight={600}>
                   {label}
@@ -112,7 +132,14 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
                 <Typography variant='body2' flex={1}>
                   {description}
                 </Typography>
-                <Button label={buttonLabel} priority={index === 0 ? 'primary' : 'secondary'} onClick={onClick} />
+                <Button
+                  label={buttonLabel}
+                  priority={index === 0 ? 'primary' : 'secondary'}
+                  onClick={() => {
+                    trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, { state: 'no_accessions', action });
+                    onClick();
+                  }}
+                />
               </Stack>
             ))}
           </Stack>

@@ -6,6 +6,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 
 import { type MapMarkerGroup } from 'src/components/NewMap/types';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import SeedsDashboardV2 from 'src/scenes/SeedsDashboard/SeedsDashboardV2';
 import strings from 'src/strings';
 import {
@@ -23,6 +24,12 @@ const PREFERENCES = '/api/v1/users/me/preferences';
 const organization = buildOrganization({
   facilities: [buildSeedBank({ id: 10, name: 'North Seed Bank' }), buildSeedBank({ id: 20, name: 'South Seed Bank' })],
 });
+
+const track = rstest.hoisted(() => rstest.fn());
+rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => ({ track }) }));
+
+const expectTracked = (event: MIXPANEL_EVENTS, properties: Record<string, unknown>) =>
+  expect(track).toHaveBeenCalledWith(event, expect.objectContaining(properties));
 
 rstest.mock('src/components/NewMap', () => ({
   default: ({ mapMarkers }: { mapMarkers: MapMarkerGroup[] }) =>
@@ -122,11 +129,17 @@ const setup = ({
 };
 
 describe('Seeds Dashboard v2', () => {
+  beforeEach(() => track.mockClear());
+
   it.each(['Admin', 'Manager'] as const)('shows only actionable seed bank setup steps to a %s', async (role) => {
     const { user } = setup({ role, emptyState: 'noBank' });
     if (role === 'Admin') {
       await user.click(screen.getByRole('button', { name: strings.ADD_SEED_BANK }));
       expect(screen.getByLabelText('Path')).toHaveTextContent('/seedbanks/new');
+      expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
+        state: 'no_seed_bank',
+        action: 'add_seed_bank',
+      });
     } else {
       expect(screen.getByText(/Once it’s set up, you can add accessions here/)).toBeVisible();
       expect(screen.queryByRole('button', { name: strings.ADD_SEED_BANK })).not.toBeInTheDocument();
@@ -135,11 +148,16 @@ describe('Seeds Dashboard v2', () => {
   });
 
   it.each(['Manager', 'Contributor'] as const)('shows first-accession guidance to a %s', async (role) => {
-    setup({ role, emptyState: 'noAccessions' });
+    const { user } = setup({ role, emptyState: 'noAccessions' });
     if (role === 'Manager') {
       expect(await screen.findByRole('button', { name: strings.NEW_ACCESSION })).toBeVisible();
       expect(screen.getByRole('button', { name: strings.IMPORT_ACCESSIONS })).toBeVisible();
       expect(screen.getByRole('button', { name: strings.GET_THE_APP })).toBeVisible();
+      await user.click(screen.getByRole('button', { name: strings.GET_THE_APP }));
+      expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
+        state: 'no_accessions',
+        action: 'mobile_app',
+      });
     } else {
       expect(await screen.findByText(strings.ASK_ADMIN_OR_MANAGER_TO_ADD_ACCESSION)).toBeVisible();
       expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
@@ -155,6 +173,7 @@ describe('Seeds Dashboard v2', () => {
       await screen.findByRole('heading', { name: 'No accessions in South Seed Bank · Reforestation' })
     ).toBeVisible();
     await user.click(screen.getByRole('button', { name: strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS }));
+    expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, { state: 'empty_filter', action: 'show_all' });
     expect(await screen.findByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeVisible();
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(await writes[0].json()).toMatchObject({
@@ -163,7 +182,7 @@ describe('Seeds Dashboard v2', () => {
   });
 
   it.each(['Contributor', 'Manager'] as const)('shows the Used Up note and applicable action to a %s', async (role) => {
-    setup({ emptyState: 'usedUp', withCoordinates: true, role });
+    const { user } = setup({ emptyState: 'usedUp', withCoordinates: true, role });
     expect(await screen.findByText(strings.ALL_ACCESSIONS_USED_UP)).toBeVisible();
     expect(screen.getByText('No active seed.')).toBeVisible();
     expect(screen.getByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeVisible();
@@ -172,6 +191,11 @@ describe('Seeds Dashboard v2', () => {
     const action = screen.queryByRole('button', { name: 'Add Accession' });
     if (role === 'Manager') {
       expect(action).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Add Accession' }));
+      expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
+        state: 'only_used_up',
+        action: 'add_accession',
+      });
     } else {
       expect(action).not.toBeInTheDocument();
     }
@@ -191,6 +215,7 @@ describe('Seeds Dashboard v2', () => {
     expect(requests.map(Object.fromEntries)).toContainEqual({ organizationId: '1', facilityId: '20', projectId: '3' });
     await user.click(screen.getByRole('combobox', { name: new RegExp(strings.PROJECT) }));
     await user.click(screen.getByRole('option', { name: strings.NO_PROJECT }));
+    expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_FILTER_APPLIED, { filter: 'project', all_selected: false });
 
     expect(await screen.findByRole('link', { name: new RegExp(`^${strings.PROCESSING}\\s*1$`) })).toHaveAttribute(
       'href',
@@ -209,6 +234,14 @@ describe('Seeds Dashboard v2', () => {
       organizationId: 1,
       preferences: { seedsDashboardScope: { seedBank: '20', project: 'none' } },
     });
+    await user.click(screen.getByRole('combobox', { name: new RegExp(strings.SEED_BANK) }));
+    await user.click(screen.getByRole('option', { name: strings.ALL_SEED_BANKS }));
+    expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_FILTER_APPLIED, { filter: 'seed_bank', all_selected: true });
+    await user.click(await screen.findByRole('link', { name: new RegExp(`^${strings.PROCESSING}\\s*1$`) }));
+    expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, {
+      section: 'pipeline',
+      target: 'accession_list',
+    });
   });
 
   it('hides the project filter when no accessions belong to a project', async () => {
@@ -219,7 +252,7 @@ describe('Seeds Dashboard v2', () => {
   });
 
   it('shows all four attention checks and links only nonzero counts in the selected scope', async () => {
-    setup({ saved: { seedBank: '20', project: 'none' } });
+    const { user } = setup({ saved: { seedBank: '20', project: 'none' } });
 
     expect(await screen.findByText(strings.ONE_CHECK_NEEDS_ATTENTION)).toBeVisible();
     expect(screen.getByRole('link', { name: `${strings.AGING}: 2` })).toHaveAttribute(
@@ -232,6 +265,8 @@ describe('Seeds Dashboard v2', () => {
     expect(screen.getByText(strings.STALLED_CHECK_CLEAR)).toBeVisible();
     expect(screen.queryByRole('link', { name: /Stalled/ })).not.toBeInTheDocument();
     expect(await screen.findByLabelText(/Awaiting Check-In: 17 days/)).toBeVisible();
+    await user.click(screen.getByRole('link', { name: `${strings.AGING}: 2` }));
+    expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_ATTENTION_ITEM_OPENED, { item: 'ageing', count: 2 });
   });
 
   it('shows nothing to follow up on when no checks have matches', async () => {
@@ -256,6 +291,7 @@ describe('Seeds Dashboard v2', () => {
     });
     await user.click(await screen.findByRole('button', { name: '42-0' }));
     expect(screen.getByLabelText('Path')).toHaveTextContent('/accessions/42');
+    expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, { section: 'map', target: 'accession' });
   });
 
   it('lets users choose a distinct accession from overlapping collection sites', async () => {
@@ -268,6 +304,7 @@ describe('Seeds Dashboard v2', () => {
     const { user } = setup({ withCoordinates: true, coincident: true });
 
     await user.click(await screen.findByRole('button', { name: 'Collection cluster' }));
+    expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, expect.anything());
     expect(screen.getByRole('dialog', { name: strings.SELECT_AN_ACCESSION })).toBeVisible();
     expect(await screen.findByRole('link', { name: 'Accession 24-101' })).toBeVisible();
     expect(screen.getByText('Acacia koa')).toBeVisible();
@@ -282,6 +319,7 @@ describe('Seeds Dashboard v2', () => {
     });
     await user.click(screen.getByRole('link', { name: 'Accession 24-102' }));
     expect(screen.getByLabelText('Path')).toHaveTextContent('/accessions/43');
+    expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, { section: 'map', target: 'accession' });
   });
 
   it('lets a manager preview and reset limits, then refreshes the effective limits after saving', async () => {
@@ -310,6 +348,7 @@ describe('Seeds Dashboard v2', () => {
     const { user } = setup({ role: 'Manager', saved: { seedBank: '20' } });
     await user.click(await screen.findByRole('button', { name: strings.EDIT_STALLED_LIMITS }));
     expect(screen.getByRole('dialog', { name: strings.STALLED_LIMITS })).toBeVisible();
+    expectTracked(MIXPANEL_EVENTS.MODAL_OPENED, { modal_name: 'seeds_dashboard_stalled_limits' });
     const save = screen.getByRole('button', { name: strings.SAVE });
     const field = await screen.findByRole('textbox', { name: /Awaiting Check-In stalled after/ });
     expect(save).toBeDisabled();
@@ -324,10 +363,16 @@ describe('Seeds Dashboard v2', () => {
     expect(field).toHaveValue('7');
     expect(screen.getByText('103', { exact: true })).toBeVisible();
     expect(save).toBeEnabled();
+    expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.SEEDS_DASHBOARD_STALLED_LIMITS_CHANGED, expect.anything());
 
     await user.click(save);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(overrides).toEqual([{}]);
+    expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_STALLED_LIMITS_CHANGED, {
+      stages: ['awaiting_check_in'],
+      limits: { awaiting_check_in: 7, awaiting_processing: 7, processing: 7, drying: 60 },
+      reset: true,
+    });
     expect(await screen.findByLabelText(/Awaiting Check-In: 7 days/)).toBeVisible();
     expect(await screen.findByRole('link', { name: `${strings.STALLED}: 103` })).toBeVisible();
   });

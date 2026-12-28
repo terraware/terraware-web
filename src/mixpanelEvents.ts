@@ -16,6 +16,11 @@ export enum MIXPANEL_EVENTS {
   ACCESSION_CREATED = 'Accession Created',
   ACCESSION_VIABILITY_TEST_RECORDED = 'Accession Viability Test Recorded',
   ACCESSION_WITHDRAWN = 'Accession Withdrawn',
+  SEEDS_DASHBOARD_FILTER_APPLIED = 'Seeds Dashboard Filter Applied',
+  SEEDS_DASHBOARD_ATTENTION_ITEM_OPENED = 'Seeds Dashboard Attention Item Opened',
+  SEEDS_DASHBOARD_DRILLDOWN_OPENED = 'Seeds Dashboard Drilldown Opened',
+  SEEDS_DASHBOARD_EMPTY_STATE_ACTION = 'Seeds Dashboard Empty State Action',
+  SEEDS_DASHBOARD_STALLED_LIMITS_CHANGED = 'Seeds Dashboard Stalled Limits Changed',
 
   // --- Nursery / inventory ---
   BATCH_CREATED = 'Batch Created',
@@ -225,7 +230,30 @@ type PlotRecommendationProperties = {
   location: 'site details' | 'observation results';
 };
 
+type SeedsDashboardStalledStage = 'awaiting_check_in' | 'awaiting_processing' | 'processing' | 'drying';
+
 export type MixpanelEventPropertyMap = {
+  [MIXPANEL_EVENTS.SEEDS_DASHBOARD_FILTER_APPLIED]: {
+    filter: 'seed_bank' | 'project';
+    all_selected: boolean;
+  };
+  [MIXPANEL_EVENTS.SEEDS_DASHBOARD_ATTENTION_ITEM_OPENED]: {
+    item: 'stalled' | 'ageing' | 'uncounted' | 'missing_species';
+    count: number;
+  };
+  [MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED]: {
+    section: 'pipeline' | 'inventory_by_species_and_age' | 'map';
+    target: 'accession_list' | 'accession';
+  };
+  [MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION]: {
+    state: 'no_seed_bank' | 'no_accessions' | 'empty_filter' | 'only_used_up';
+    action: 'add_seed_bank' | 'add_accession' | 'import_accessions' | 'mobile_app' | 'show_all';
+  };
+  [MIXPANEL_EVENTS.SEEDS_DASHBOARD_STALLED_LIMITS_CHANGED]: {
+    stages: SeedsDashboardStalledStage[];
+    limits: Record<SeedsDashboardStalledStage, number>;
+    reset: boolean;
+  };
   [MIXPANEL_EVENTS.AUTO_CALCULATED_INDICATOR_REQUEST_CLICKED]: Omit<ReportEventContext, 'location'> & {
     partner_status?: 'partner' | 'non_partner';
   };

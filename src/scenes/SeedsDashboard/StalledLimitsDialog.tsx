@@ -5,6 +5,9 @@ import { Button } from '@terraware/web-components';
 
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import FormattedNumber from 'src/components/common/FormattedNumber';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
+import { MIXPANEL_EVENTS, type MixpanelEventPropertyMap } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   type GetSeedBankStalledPreviewApiArg,
@@ -27,6 +30,14 @@ type Props = {
 };
 
 type LimitKey = (typeof stalledStages)[number][1];
+type LimitsChanged = MixpanelEventPropertyMap[MIXPANEL_EVENTS.SEEDS_DASHBOARD_STALLED_LIMITS_CHANGED];
+
+const analyticsStages = {
+  'Awaiting Check-In': 'awaiting_check_in',
+  'Awaiting Processing': 'awaiting_processing',
+  Processing: 'processing',
+  Drying: 'drying',
+} as const;
 
 const parseDays = (raw: string) => {
   const days = Number(raw);
@@ -35,8 +46,11 @@ const parseDays = (raw: string) => {
 
 const StalledLimitsDialog = ({ scope, limits, limitsFailed, onClose }: Props) => {
   const { strings } = useLocalization();
+  const trackEvent = useTrackEvent();
+  const markSubmitted = useTrackModalAbandonment('seeds_dashboard_stalled_limits', true);
   const { palette } = useTheme();
   const [draft, setDraft] = useState<Partial<Record<LimitKey, string>>>({});
+  const [reset, setReset] = useState(false);
   const { currentData: preview, isError: previewFailed } = useGetSeedBankStalledPreviewQuery(scope);
   const [updateLimits, { isLoading: saving, isError: saveFailed }] = useUpdateAccessionStalledLimitsMutation();
   const rows = limits
@@ -48,6 +62,9 @@ const StalledLimitsDialog = ({ scope, limits, limitsFailed, onClose }: Props) =>
   const canSave = rows.every(({ days }) => days !== undefined) && rows.some(({ days, key }) => days !== limits?.[key]);
 
   const save = () => {
+    if (!canSave || saving) {
+      return;
+    }
     const payload: UpdateAccessionStalledLimitsRequestPayload = {};
     for (const { key, days, defaultDays } of rows) {
       if (days !== defaultDays) {
@@ -56,7 +73,20 @@ const StalledLimitsDialog = ({ scope, limits, limitsFailed, onClose }: Props) =>
     }
     void updateLimits({ organizationId: scope.organizationId, updateAccessionStalledLimitsRequestPayload: payload })
       .unwrap()
-      .then(onClose, () => undefined);
+      .then(
+        () => {
+          markSubmitted();
+          trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_STALLED_LIMITS_CHANGED, {
+            stages: rows.filter(({ days, key }) => days !== limits?.[key]).map(({ stage }) => analyticsStages[stage]),
+            limits: Object.fromEntries(
+              rows.map(({ stage, days }) => [analyticsStages[stage], days])
+            ) as LimitsChanged['limits'],
+            reset,
+          });
+          onClose();
+        },
+        () => undefined
+      );
   };
 
   return (
@@ -72,7 +102,10 @@ const StalledLimitsDialog = ({ scope, limits, limitsFailed, onClose }: Props) =>
           label={strings.RESET_TO_DEFAULTS}
           priority='ghost'
           disabled={saving || rows.every(({ days, defaultDays }) => days === defaultDays)}
-          onClick={() => setDraft(Object.fromEntries(stalledStages.map(([, key, days]) => [key, String(days)])))}
+          onClick={() => {
+            setDraft(Object.fromEntries(stalledStages.map(([, key, days]) => [key, String(days)])));
+            setReset(true);
+          }}
         />
       }
       rightButtons={[

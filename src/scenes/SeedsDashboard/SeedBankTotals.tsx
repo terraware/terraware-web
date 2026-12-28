@@ -5,6 +5,8 @@ import { Icon, Tooltip } from '@terraware/web-components';
 import Card from 'src/components/common/Card';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   GetSeedBankDashboardSummaryApiArg,
@@ -21,6 +23,7 @@ type SeedBankTotalsProps = {
 
 const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
   const { strings } = useLocalization();
+  const trackEvent = useTrackEvent();
   const theme = useTheme();
   const metrics = [
     {
@@ -115,7 +118,16 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
                 pl: stage === 'Used Up' ? 1 : 0,
               }}
             >
-              <Link to={accessionLink(scope, { stage })} style={{ display: 'block' }}>
+              <Link
+                to={accessionLink(scope, { stage })}
+                onClick={() =>
+                  trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, {
+                    section: 'pipeline',
+                    target: 'accession_list',
+                  })
+                }
+                style={{ display: 'block' }}
+              >
                 <Typography component='span' display='block' color={theme.palette.TwClrTxt}>
                   {stateName(stage)}
                 </Typography>

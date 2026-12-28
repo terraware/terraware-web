@@ -6,6 +6,8 @@ import Card from 'src/components/common/Card';
 import BarChart from 'src/components/common/Chart/BarChart';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   type GetSeedBankDashboardSummaryApiArg,
@@ -19,6 +21,7 @@ type Order = 'most' | 'fewest';
 
 const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg }) => {
   const { strings } = useLocalization();
+  const trackEvent = useTrackEvent();
   const { palette } = useTheme();
   const [order, setOrder] = useState<Order>('most');
   const { currentData, isError, isFetching } = useGetSeedBankSpeciesInventoryQuery({ ...scope, order, limit: LIMIT });
@@ -31,6 +34,11 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
   ];
   const max = Math.max(1, ...(currentData?.species.map(({ seedsRemaining }) => seedsRemaining) ?? []));
   const hasRanking = (currentData?.totalSpecies ?? 0) > LIMIT;
+  const trackDrilldown = () =>
+    trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, {
+      section: 'inventory_by_species_and_age',
+      target: 'accession_list',
+    });
 
   return (
     <Stack spacing={2}>
@@ -86,7 +94,7 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                   columnGap={2}
                 >
                   <Box flex={{ sm: '0 0 30%' }} minWidth={0}>
-                    <Link to={accessionLink(scope, { speciesId })}>
+                    <Link to={accessionLink(scope, { speciesId })} onClick={trackDrilldown}>
                       {commonName && (
                         <>
                           {commonName}
@@ -129,7 +137,9 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
               )
             )}
             {currentData.species.length > 0 ? (
-              <Link to={accessionLink(scope, { tab: 'bySpecies' })}>{strings.SEE_ALL_SPECIES}</Link>
+              <Link to={accessionLink(scope, { tab: 'bySpecies' })} onClick={trackDrilldown}>
+                {strings.SEE_ALL_SPECIES}
+              </Link>
             ) : (
               <Typography>{strings.NO_DATA_YET}</Typography>
             )}
