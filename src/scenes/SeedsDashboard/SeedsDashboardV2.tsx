@@ -1,6 +1,6 @@
 import { type JSX, useRef, useState } from 'react';
 
-import { Alert, Box, CircularProgress, Grid, Typography } from '@mui/material';
+import { Alert, Box, CircularProgress, Divider, Grid, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import PageSnackbar from 'src/components/PageSnackbar';
@@ -95,37 +95,51 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
     { title: strings.ACTIVITY },
     { title: strings.VIABILITY },
   ];
+  const filterWidth = { xs: '100%', sm: 200 };
+  const showFilters = ready && (showSeedBank || showProject);
 
   return (
     <TfMain>
-      <Box display='flex' flexWrap='wrap' alignItems='center' gap={2} mb={3}>
-        <Typography component='h1' fontSize={24} fontWeight={600}>
+      <Box
+        display='flex'
+        flexDirection={{ xs: 'column', sm: 'row' }}
+        alignItems={{ sm: 'center' }}
+        gap={2}
+        mb={3}
+        pt={{ sm: showFilters ? 1 : 0 }}
+      >
+        <Typography component='h1' fontSize={24} fontWeight={600} flexShrink={0}>
           {strings.SEEDS_DASHBOARD}
         </Typography>
+        {showFilters && <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />}
         {ready && showSeedBank && (
-          <Dropdown
-            id='seed-bank-selector'
-            label={strings.SEED_BANK}
-            values={[
-              { label: strings.ALL_SEED_BANKS, value: ALL },
-              ...seedBanks.map(({ id, name }) => ({ label: name, value: String(id) })),
-            ]}
-            selected={seedBank}
-            onChange={(value) => select({ seedBank: value })}
-          />
+          <Box width={filterWidth} minWidth={0}>
+            <Dropdown
+              id='seed-bank-selector'
+              label={strings.SEED_BANK}
+              values={[
+                { label: strings.ALL_SEED_BANKS, value: ALL },
+                ...seedBanks.map(({ id, name }) => ({ label: name, value: String(id) })),
+              ]}
+              selected={seedBank}
+              onChange={(value) => select({ seedBank: value })}
+            />
+          </Box>
         )}
         {ready && showProject && (
-          <Dropdown
-            id='seed-project-selector'
-            label={strings.PROJECT}
-            values={[
-              { label: strings.ALL_PROJECTS, value: ALL },
-              ...projects.map(({ id, name }) => ({ label: name, value: String(id) })),
-              { label: strings.NO_PROJECT, value: NO_PROJECT },
-            ]}
-            selected={project}
-            onChange={(value) => select({ project: value })}
-          />
+          <Box width={filterWidth} minWidth={0}>
+            <Dropdown
+              id='seed-project-selector'
+              label={strings.PROJECT}
+              values={[
+                { label: strings.ALL_PROJECTS, value: ALL },
+                ...projects.map(({ id, name }) => ({ label: name, value: String(id) })),
+                { label: strings.NO_PROJECT, value: NO_PROJECT },
+              ]}
+              selected={project}
+              onChange={(value) => select({ project: value })}
+            />
+          </Box>
         )}
       </Box>
       <PageSnackbar pageKey='seeds' />
