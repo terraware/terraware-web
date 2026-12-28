@@ -1,10 +1,11 @@
 import { rstest } from '@rstest/core';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 
 import type { BarChartProps } from 'src/components/common/Chart/BarChart';
+import { api as accessionsApi } from 'src/queries/generated/accessionsV2';
 import strings from 'src/strings';
-import { mockGet, renderWithProviders, server } from 'src/test-utils';
+import { captureRequests, mockGet, mockPost, renderWithProviders, server } from 'src/test-utils';
 
 import SpeciesInventory from './SpeciesInventory';
 
@@ -44,12 +45,12 @@ it('loads the most or fewest species in scope and links to the filtered accessio
   const koaLink = await screen.findByRole('link', { name: /Koa.*Acacia koa/i });
   expect(koaLink).toHaveAttribute(
     'href',
-    '/accessions?organizationId=1&tab=byAccession&speciesId=42&facilityId=20&noProject=true'
+    '/accessions?organizationId=1&tab=byAccession&speciesId=42&activeOnly=true&facilityId=20&noProject=true'
   );
   expect(screen.getByText('3 active accessions')).toBeVisible();
   expect(screen.getByRole('link', { name: strings.SEE_ALL_SPECIES })).toHaveAttribute(
     'href',
-    '/accessions?organizationId=1&tab=bySpecies&facilityId=20&noProject=true'
+    '/accessions?organizationId=1&tab=bySpecies&dashboard=true&facilityId=20&noProject=true'
   );
   expect(screen.getByText('Top 5 of 8 species by seeds remaining')).toBeVisible();
   expect(screen.getByText(strings.UNDER_ONE_YEAR)).toBeVisible();
@@ -76,4 +77,21 @@ it.each([0, 1])('does not show the ranking toggle with %i species', async (total
   if (!totalSpecies) {
     expect(screen.getByText(strings.NO_DATA_YET)).toBeVisible();
   }
+});
+
+it('refreshes remaining seeds after a withdrawal', async () => {
+  const requests = captureRequests('get', endpoint, { totalSpecies: 1, species: [koa] });
+  mockPost('/api/v2/seedbank/accessions/1/withdrawals', { status: 'ok' });
+  const { store } = renderWithProviders(<SpeciesInventory scope={scope} />);
+  await screen.findByRole('link', { name: /Acacia koa/ });
+
+  await store
+    .dispatch(
+      accessionsApi.endpoints.createWithdrawal.initiate({
+        accessionId: 1,
+        createWithdrawalRequestPayload: { purpose: 'Nursery', withdrawnQuantity: { quantity: 2, units: 'Seeds' } },
+      })
+    )
+    .unwrap();
+  await waitFor(() => expect(requests).toHaveLength(2));
 });

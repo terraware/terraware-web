@@ -9,11 +9,26 @@ const stalledLimitsTag = (organizationId: number) => ({
 
 dashboardApi.enhanceEndpoints({
   endpoints: {
+    getSeedBankDashboardActivity: {
+      providesTags: [QueryTagTypes.SeedbankSummary],
+    },
+    getSeedBankDashboardCollectionSites: {
+      providesTags: [QueryTagTypes.SeedbankSummary],
+    },
+    getSeedBankSpeciesInventory: {
+      providesTags: [QueryTagTypes.SeedbankSummary],
+    },
+    getSeedBankDashboardStalledPreview: {
+      providesTags: [QueryTagTypes.SeedbankSummary],
+    },
     getSeedBankDashboardSummary: {
       providesTags: (_result, _error, { organizationId }) => [
         QueryTagTypes.SeedbankSummary,
         stalledLimitsTag(organizationId),
       ],
+    },
+    getSeedBankDashboardViability: {
+      providesTags: [QueryTagTypes.SeedbankSummary],
     },
   },
 });
