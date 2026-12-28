@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>15/15</span>
+                <span class='fraction'>18/18</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">91.66% </span>
+                <span class="strong">93.75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>22/24</span>
+                <span class='fraction'>30/32</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>15/15</span>
+                <span class='fraction'>18/18</span>
             </div>
         
             
@@ -159,7 +159,12 @@
 <a name='L94'></a><a href='#L94'>94</a>
 <a name='L95'></a><a href='#L95'>95</a>
 <a name='L96'></a><a href='#L96'>96</a>
-<a name='L97'></a><a href='#L97'>97</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -187,24 +192,29 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">27x</span>
-<span class="cline-any cline-yes">27x</span>
-<span class="cline-any cline-yes">27x</span>
-<span class="cline-any cline-yes">27x</span>
-<span class="cline-any cline-yes">27x</span>
-<span class="cline-any cline-yes">27x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">27x</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-yes">5x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">27x</span>
+<span class="cline-any cline-yes">30x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -234,7 +244,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -260,14 +270,14 @@ import { Button, DialogBox } from '@terraware/web-components';
 &nbsp;
 import { useTrackModalAbandonment } from 'src/hooks/useTrackModalAbandonment';
 import { useLocalization } from 'src/providers';
-import { useRemoveMyAuthenticatorMutation } from 'src/queries/generated/users';
+import { useRemoveMyAuthenticatorMutation, useRemoveMyPasskeyMutation } from 'src/queries/generated/users';
 &nbsp;
 import SecurityPopupFallback from './SecurityPopupFallback';
 &nbsp;
 type Props = {
   device: { id: string; name: string };
   fallback?: string;
-  last: boolean;
+  kind: 'passkey' | 'authenticator' | 'lastAuthenticator';
   refreshing: boolean;
   reauthenticationRequired: boolean;
   onClose: () =&gt; void;
@@ -277,20 +287,25 @@ type Props = {
 const RemoveAuthenticatorDialog = ({
   device,
   fallback,
-  last,
+  kind,
   refreshing,
   reauthenticationRequired,
   onClose,
   onReauthenticate,
 }: Props) =&gt; {
   const { strings } = useLocalization();
-  const markSubmitted = useTrackModalAbandonment('remove_authenticator', true);
-  const [remove, { error, isLoading, reset }] = useRemoveMyAuthenticatorMutation();
+  const isPasskey = kind === 'passkey';
+  const markSubmitted = useTrackModalAbandonment(isPasskey ? 'remove_passkey' : 'remove_authenticator', true);
+  const removeAuthenticator = useRemoveMyAuthenticatorMutation();
+  const removePasskey = useRemoveMyPasskeyMutation();
+  const [remove, { error, isLoading, reset }] = isPasskey ? removePasskey : removeAuthenticator;
   const status = error &amp;&amp; 'status' in error ? error.status : undefined;
   const needsLogin = reauthenticationRequired || status === 409;
-  const confirmation = last
-    ? strings.REMOVE_LAST_AUTHENTICATOR_CONFIRMATION
-    : strings.REMOVE_AUTHENTICATOR_CONFIRMATION;
+  const confirmation = isPasskey
+    ? strings.REMOVE_PASSKEY_CONFIRMATION
+    : kind === 'lastAuthenticator'
+      ? strings.REMOVE_LAST_AUTHENTICATOR_CONFIRMATION
+      : strings.REMOVE_AUTHENTICATOR_CONFIRMATION;
 &nbsp;
   const confirm = async () =&gt; {
     const result = await remove(device.id);
@@ -305,7 +320,7 @@ const RemoveAuthenticatorDialog = ({
       open
       skrim
       size='medium'
-      title={strings.REMOVE_AUTHENTICATOR}
+      title={isPasskey ? strings.REMOVE_PASSKEY : strings.REMOVE_AUTHENTICATOR}
       message={String(strings.formatString(confirmation, device.name))}
       onClose={isLoading ? undefined : onClose}
       middleButtons={[
@@ -358,7 +373,7 @@ export default RemoveAuthenticatorDialog;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-23T18:10:49.705Z
+                at 2026-12-28T20:13:19.811Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

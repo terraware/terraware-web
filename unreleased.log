@@ -1,3 +1,7 @@
+e4ba0a5f Run coverage in CI and fix the coverage wasm plugin (#7683)
+17c66c4b SW-9473 Let users manage passkeys in My Account (#7670)
+e1f28d1d Update screenshots (#7679)
+95930647 Update dependencies (#7678)
 1beee401 SW-9553 Update KB article (#7669)
 fd5fcd1b Update generated API code from staging (#7651)
 5174539e SW-9553 Modular Monitoring: Education screen  (#7668)
