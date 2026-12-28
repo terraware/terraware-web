@@ -70,7 +70,12 @@ run_tests() {
 #run_tests "Run screenshot tests" "playwright/e2e/suites/screenshots" --grep-invert AllPagesScreenshots
 
 
-if run_tests "Run remaining end-to-end tests" "playwright/e2e/suites/interaction"; then
+shard_args=()
+if (( ${BUILDKITE_PARALLEL_JOB_COUNT:-1} > 1 )); then
+  shard_args+=(--shard="$((BUILDKITE_PARALLEL_JOB + 1))/${BUILDKITE_PARALLEL_JOB_COUNT}")
+fi
+
+if run_tests "Run remaining end-to-end tests" "playwright/e2e/suites/interaction" "${shard_args[@]}"; then
   status=0
 else
   status=1
