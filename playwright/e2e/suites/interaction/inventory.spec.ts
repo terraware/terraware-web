@@ -281,7 +281,6 @@ test.describe('InventoryTests', () => {
     await expect(page.getByText('60')).toBeVisible();
     await expect(page.getByText('1 Species', exactOptions)).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(6000); //Wait for map to load
   });
 
   test('Withdrawals after outplanting', async ({ page }, testInfo) => {
