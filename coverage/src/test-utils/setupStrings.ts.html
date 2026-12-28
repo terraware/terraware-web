@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>12/12</span>
+                <span class='fraction'>19/19</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">50% </span>
+                <span class="strong">87.5% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>1/2</span>
+                <span class='fraction'>7/8</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>10/10</span>
+                <span class='fraction'>17/17</span>
             </div>
         
             
@@ -119,7 +119,17 @@
 <a name='L54'></a><a href='#L54'>54</a>
 <a name='L55'></a><a href='#L55'>55</a>
 <a name='L56'></a><a href='#L56'>56</a>
-<a name='L57'></a><a href='#L57'>57</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -150,6 +160,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">262x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">262x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -161,9 +173,17 @@
 <span class="cline-any cline-yes">5033x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">5033x</span>
+<span class="cline-any cline-yes">5033x</span>
+<span class="cline-any cline-yes">282x</span>
+<span class="cline-any cline-yes">282x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">5033x</span>
+<span class="cline-any cline-yes">4662x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">371x</span>
+<span class="cline-any cline-yes">371x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">262x</span>
@@ -176,7 +196,7 @@
 <span class="cline-any cline-yes">2822x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { beforeEach } from '@rstest/core';
-import { getStrings as getComponentStrings, setLocale as setComponentLocale } from '@terraware/web-components';
+import { getStrings as getComponentStrings, setLocale as setComponentLocale } from '@terraware/web-components/strings';
 &nbsp;
 import defaultStrings, { ILocalizedStringsMap } from 'src/strings';
 import { strings as english } from 'src/strings/strings-en';
@@ -195,7 +215,7 @@ import { strings as gibberish } from 'src/strings/strings-gx';
  * All supported locales are loaded rather than just English, so that a test overriding the locale
  * gets translated copy instead of a mixed state where the context claims French and the strings are
  * still English. `renderWithProviders` switches the active language when given a locale override;
- * the `afterEach` below puts it back.
+ * the `beforeEach` below puts it back.
  */
 const APP_STRINGS: Record&lt;string, object&gt; = {
   en: english,
@@ -206,19 +226,29 @@ const APP_STRINGS: Record&lt;string, object&gt; = {
 &nbsp;
 export const DEFAULT_TEST_LOCALE = 'en';
 &nbsp;
+const mergedStrings = new Map&lt;string, ILocalizedStringsMap&gt;();
+&nbsp;
 /**
  * Point the string tables at a locale, the same way `LocalizationProvider` does: the component
  * library's locale is switched first so its table is read in the right language, then this
  * application's strings are laid over it.
  */
 export const setTestLocale = (locale: string) =&gt; {
-  const localeId = locale in APP_STRINGS ? locale : <span class="branch-1 cbranch-no" title="branch not covered" >DEFAULT_TEST_LOCALE;</span>
+  const localeId = Object.hasOwn(APP_STRINGS, locale) ? locale : <span class="branch-1 cbranch-no" title="branch not covered" >DEFAULT_TEST_LOCALE;</span>
 &nbsp;
   setComponentLocale(localeId);
 &nbsp;
-  defaultStrings.setContent({
-    [localeId]: { ...getComponentStrings(), ...APP_STRINGS[localeId] },
-  } as unknown as ILocalizedStringsMap);
+  let content = mergedStrings.get(localeId);
+  if (!content) {
+    content = { [localeId]: { ...getComponentStrings(), ...APP_STRINGS[localeId] } } as unknown as ILocalizedStringsMap;
+    mergedStrings.set(localeId, content);
+  }
+&nbsp;
+  if (defaultStrings.getContent() === content &amp;&amp; defaultStrings.getLanguage() === localeId) {
+    return;
+  }
+&nbsp;
+  defaultStrings.setContent(content);
   defaultStrings.setLanguage(localeId);
 };
 &nbsp;
@@ -238,7 +268,7 @@ beforeEach(() =&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-28T20:13:19.811Z
+                at 2026-12-28T20:48:07.656Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
