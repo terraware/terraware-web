@@ -11,10 +11,12 @@ import TfMain from 'src/components/common/TfMain';
 import Button from 'src/components/common/button/Button';
 import Icon from 'src/components/common/icon/Icon';
 import { APP_PATHS } from 'src/constants';
+import { useFeatureEnabled } from 'src/features';
 import { useSeedBankSummary } from 'src/hooks/useSeedBankSummary';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useOrganization } from 'src/providers/hooks';
 import AccessionByStatus from 'src/scenes/SeedsDashboard/AccessionByStatus';
+import SeedsDashboardV2 from 'src/scenes/SeedsDashboard/SeedsDashboardV2';
 import strings from 'src/strings';
 import { AccessionState, stateName } from 'src/types/Accession';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
@@ -25,7 +27,18 @@ Cookies.defaults = {
   secure: true,
 };
 
-export default function SeedSummary(): JSX.Element {
+export default function SeedsDashboard(): JSX.Element {
+  const v2Enabled = useFeatureEnabled('Seeds Dashboard v2');
+  const { selectedOrganization } = useOrganization();
+
+  return v2Enabled && selectedOrganization ? (
+    <SeedsDashboardV2 key={selectedOrganization.id} organization={selectedOrganization} />
+  ) : (
+    <SeedSummary />
+  );
+}
+
+function SeedSummary(): JSX.Element {
   const numberFormatter = useNumberFormatter();
   const { selectedOrganization } = useOrganization();
   const navigate = useSyncNavigate();

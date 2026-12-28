@@ -1,0 +1,84 @@
+import { screen, waitFor } from '@testing-library/react';
+import { HttpResponse, delay, http } from 'msw';
+
+import SeedsDashboardV2 from 'src/scenes/SeedsDashboard/SeedsDashboardV2';
+import strings from 'src/strings';
+import {
+  buildOrganization,
+  buildSeedBank,
+  captureRequests,
+  mockGet,
+  renderWithProviders,
+  server,
+} from 'src/test-utils';
+
+const SUMMARY = '/api/v1/seedbank/dashboard/summary';
+const PREFERENCES = '/api/v1/users/me/preferences';
+const organization = buildOrganization({
+  facilities: [buildSeedBank({ id: 10, name: 'North Seed Bank' }), buildSeedBank({ id: 20, name: 'South Seed Bank' })],
+});
+
+const setup = ({ saved = {}, assigned = true } = {}) => {
+  const requests: URLSearchParams[] = [];
+  server.use(
+    http.get(SUMMARY, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      requests.push(params);
+      return HttpResponse.json({
+        status: 'ok',
+        accessionsByState: { Processing: assigned && params.has('noProject') ? 1 : 2 },
+      });
+    })
+  );
+  mockGet('/api/v1/projects', { projects: [{ id: 3, name: 'Reforestation' }] });
+  mockGet(PREFERENCES, { preferences: { seedsDashboardScope: saved } });
+  return { requests, ...renderWithProviders(<SeedsDashboardV2 organization={organization} />) };
+};
+
+describe('Seeds Dashboard v2', () => {
+  it('restores a saved seed bank and saves the explicit No Project selection', async () => {
+    const writes = captureRequests('put', PREFERENCES);
+    const { user, requests } = setup({ saved: { seedBank: '20', project: '3' } });
+
+    expect(await screen.findByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeInTheDocument();
+    expect(requests.map(Object.fromEntries)).toContainEqual({ organizationId: '1', facilityId: '20', projectId: '3' });
+    await user.click(screen.getByRole('combobox', { name: new RegExp(strings.PROJECT) }));
+    await user.click(screen.getByRole('option', { name: strings.NO_PROJECT }));
+
+    await waitFor(() =>
+      expect(requests.map(Object.fromEntries)).toContainEqual({
+        organizationId: '1',
+        facilityId: '20',
+        noProject: 'true',
+      })
+    );
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(await writes[0].json()).toMatchObject({
+      organizationId: 1,
+      preferences: { seedsDashboardScope: { seedBank: '20', project: 'none' } },
+    });
+  });
+
+  it('hides the project filter when no accessions belong to a project', async () => {
+    setup({ assigned: false, saved: { project: '3' } });
+
+    expect(await screen.findByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: new RegExp(strings.PROJECT) })).not.toBeInTheDocument();
+  });
+
+  it('does not show section placeholders while summary data is loading or after a request fails', async () => {
+    mockGet('/api/v1/projects', { projects: [] });
+    mockGet(PREFERENCES, { preferences: {} });
+    server.use(
+      http.get(SUMMARY, async () => {
+        await delay(100);
+        return new HttpResponse(null, { status: 500 });
+      })
+    );
+    renderWithProviders(<SeedsDashboardV2 organization={organization} />);
+
+    expect(screen.getByRole('progressbar', { name: strings.LOADING })).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(strings.GENERIC_ERROR);
+    expect(screen.queryByRole('heading', { name: strings.SEED_BANK_TOTALS })).not.toBeInTheDocument();
+  });
+});

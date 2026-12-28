@@ -13,6 +13,7 @@ export type FeatureName =
   | 'Plot Selection Params'
   | 'Account Security'
   | 'Seed Bank Species Page'
+  | 'Seeds Dashboard v2'
   | 'Monitoring Setup';
 
 export type Feature = {
@@ -126,6 +127,15 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['View seed bank statistics and accessions for a species.'],
+    disclosure: ['This is a WIP'],
+  },
+  {
+    name: 'Seeds Dashboard v2',
+    preferenceName: 'seedsDashboardV2',
+    active: true,
+    enabled: false,
+    allowInternalProduction: false,
+    description: ['View the redesigned Seeds Dashboard.'],
     disclosure: ['This is a WIP'],
   },
 ];
