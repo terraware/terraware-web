@@ -28,6 +28,7 @@ ACCESSION_EVENT_WITHDRAWAL_ON_DATE,{0} el {1},e6e61cb5
 ACCESSION_EVENT_WITHDRAWAL_UPDATED,El retiro {0} cambió de {1} a {2},8dd1f01b
 ACCESSION_HISTORY_NO_EVENTS,Aún no hay historial.,f8822669
 ACCESSION_ID,ID de accesión,a87726c0
+ACCESSION_ID_LABEL,Accesión {0},6654b5d6
 ACCESSION_NUMBER_CHECKED_IN,¡La accesión {0} se ha ingresado correctamente!,b78da03c
 ACCESSION_WITHDRAW_SUCCESS,Semillas retiradas con éxito.,ed889590
 ACCESSIONS,Accesiones,5f4f92e5
@@ -2404,6 +2405,7 @@ SELECT_A_CONTACT_TYPE_FOR_ALL_INTERNAL_LEADS,Seleccione un tipo de contacto para
 SELECT_ACCESSIONS_FOR_PROJECT,Seleccione las accesiones para {0},dec51806
 SELECT_ACCESSIONS_FOR_PROJECT_DESCRIPTION,Use la columna de la casilla de verificación para seleccionar las accesiones que quiera añadir a {0}.,91237af8
 SELECT_ALL,Seleccionar todo,dfe13fdd
+SELECT_AN_ACCESSION,Seleccionar una accesión,3287ab89
 SELECT_AT_LEAST_ONE_SUBSTRATUM,Seleccione al menos un subestrato,85a3b3d7
 SELECT_BATCHES,Seleccionar lotes,d15588c6
 SELECT_BUTTON,Seleccionar,4e21939d
