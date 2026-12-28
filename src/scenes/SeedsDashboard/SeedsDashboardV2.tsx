@@ -4,7 +4,6 @@ import { Alert, Box, CircularProgress, Divider, Grid, Typography } from '@mui/ma
 import { skipToken } from '@reduxjs/toolkit/query';
 
 import PageSnackbar from 'src/components/PageSnackbar';
-import Card from 'src/components/common/Card';
 import Dropdown from 'src/components/common/Dropdown';
 import TfMain from 'src/components/common/TfMain';
 import useUpdateUserPreferences from 'src/hooks/useUpdateUserPreferences';
@@ -23,6 +22,7 @@ import CollectionSites from './CollectionSites';
 import NeedsAttention from './NeedsAttention';
 import SeedBankActivity from './SeedBankActivity';
 import SeedBankTotals from './SeedBankTotals';
+import SeedBankViability from './SeedBankViability';
 import SpeciesInventory from './SpeciesInventory';
 
 const ALL = 'all';
@@ -174,13 +174,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
           <Grid size={12}>
             <SeedBankActivity scope={scope} />
           </Grid>
-          <Grid size={12}>
-            <Card>
-              <Typography component='h2' fontSize={20} fontWeight={600}>
-                {strings.VIABILITY}
-              </Typography>
-            </Card>
-          </Grid>
+          <SeedBankViability scope={scope} />
         </Grid>
       )}
     </TfMain>

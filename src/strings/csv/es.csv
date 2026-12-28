@@ -49,6 +49,8 @@ ACHIEVEMENT,Logro,3677a25c
 ACHIEVEMENTS,Logros,e1e95bcf
 ACHIEVEMENTS_TOOLTIP,"Logros específicos de este trimestre, como hitos alcanzados, actividades completadas o alianzas formadas.",202fe25e
 ACROSS_ACTIVE_ACCESSIONS,En todas las accesiones activas,04c61d22
+ACROSS_X_TESTED_ACCESSION,Entre {0} accesión analizada,be4658e1
+ACROSS_X_TESTED_ACCESSIONS,Entre {0} accesiones analizadas,32f3da06
 ACTIVE,Activo,514d5311
 ACTIVE_ACCESSIONS,Accesiones activas,4d901ef3
 ACTIVE_GROWTH,Crecimiento activo,b160aa44
@@ -270,6 +272,8 @@ AVAILABLE_TO_SCHEDULE,Disponible para programar,00da4780
 AVAILABLE_TO_SCHEDULE_TOOLTIP,"Cantidad de plantas de esta especie asignadas por el vivero menos la cantidad de plantas programadas en Fechas de Plantación, incluyendo esta fecha.",800ad9f3
 AVERAGE_PROJECT_STRATA_SURVIVAL_RATE,Tasa promedio de supervivencia por estrato del proyecto,eba4d7ea
 AVERAGE_STRATA_SURVIVAL_RATE,Tasa promedio de supervivencia por estrato,1aab76e2
+AVERAGE_VIABILITY,Viabilidad promedio,d7dc4d3d
+AVERAGE_VIABILITY_TOOLTIP,Promedio del resultado de la prueba más reciente de cada accesión almacenada que se ha analizado. No se incluyen las accesiones que no se han analizado.,22634ae5
 AVERAGE_WOOD_DENSITY,Densidad promedio de la madera (kb/m3),b413c9a9
 AWAITING_CHECK_IN,Pendiente de ingreso,11dee61b
 AWAITING_PROCESSING,Pendiente procesamiento,802b73ca
@@ -1030,6 +1034,7 @@ HIDE_ON_MAP,Ocultar en el mapa,089ea8d7
 HIDE_TITLE_BAR,Ocultar barra de título,e9b3ee43
 HIGH,Alto,cb1efe60
 HIGHEST,Más alta,5c2f89d6
+HIGHEST_VIABILITY_SPECIES,Especies con mayor viabilidad,27b03a8d
 HIGHLIGHTED_ACTIVITY,Actividad destacada,483c0ed0
 HIGHLIGHTS,Destacados,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un breve resumen de los acontecimientos más importantes de este trimestre.,a5d37f54
@@ -1277,6 +1282,7 @@ LONGITUDE,Longitud,bec9ea21
 LOSS_RATE,Tasa de pérdidas,544aa2af
 LOW,Bajo,ddedeca3
 LOWEST,Más baja,b651e8a7
+LOWEST_VIABILITY_SPECIES,Especies con menor viabilidad,3f9c135d
 MAIN_PHOTO,Foto principal,8dedf85a
 MAKE_HIGHLIGHT,Crear destacado,c3fda88f
 MANAGE_COLUMNS,Gestionar columnas,1dba3733
@@ -2651,6 +2657,7 @@ SPECIES_TO_PLANT,Especies a plantar,ad7f9878
 SPECIES_TOOLTIP,Especies cuyas densidades de plantas se utilizarán para calcular las tasas de supervivencia por parcela y por especie.,6e5f03ec
 SPECIES_USAGE,Uso de la especie,0669cb85
 SPECIES_VALUE_CHANGED_FROM_TO,El valor de {1} de la especie {0} cambió de {2} a {3},e3330648
+SPECIES_VIABILITY_RANKING_TOOLTIP,Clasificadas según el promedio de los resultados de las pruebas más recientes de las accesiones almacenadas y analizadas de cada especie.,16f5c4c8
 SPECIES_WITH_TARGETS_IN_SEASON_DESCRIPTION,Especies con objetivos en la temporada y estrato/subestrato seleccionados,466cff52
 SPLIT,Dividir,9184c603
 SPLIT_BY_DASHED_LINES,"divididas por líneas discontinuas, cada una de ≤ 10 ha",2780389f
@@ -2686,6 +2693,7 @@ STATUS_WITH_STATUS,Estatus:{0},67587035
 STAY_ON_PAGE,Permanecer en la página,ad2ae684
 STEEP_SLOPE,Pendiente pronunciada,5bde8271
 STORED,Almacenada,f74eae19
+STORED_ACCESSIONS_VIABILITY_NOTE,Basado en las accesiones almacenadas a las que se les ha realizado una prueba de viabilidad,b0ca96f2
 STRATA,Estratos,3149f6f8
 STRATA_LABEL,Estratos,3149f6f8
 STRATA_SIMILAR_LAND,"{0} son áreas donde el terreno es similar, por ejemplo, por tener el mismo tipo de suelo, humedad o tipo de bosque.",6404800e
@@ -3311,6 +3319,8 @@ X_STALLED_AFTER,{0}: se estanca después de (días),bf17ad1f
 X_STILL_IN_THIS_STAGE,{0} aún en esta etapa,6e034985
 X_STRATA_WERE_UPDATED,Se actualizaron {0} estratos,cf7aede4
 X_TARGET,Meta {0},d8170b6e
+X_TESTED_ACCESSION,{0} accesión analizada,2ef31db1
+X_TESTED_ACCESSIONS,{0} accesiones analizadas,ed76c75d
 X_THIS_QUARTER,{0} este trimestre,6391f6a0
 X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS,Se asignarán {0} a las áreas seleccionadas.,cc3acd77
 X_WITHDRAWN,{0} retirados,d3f3ea43
