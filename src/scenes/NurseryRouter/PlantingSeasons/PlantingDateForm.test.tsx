@@ -493,7 +493,8 @@ describe('PlantingDateForm requesting the plants from the nursery', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(strings.SAVE_AND_REQUEST_TOOLTIP);
     await user.click(screen.getByRole('button', { name: strings.SAVE_AND_REQUEST }));
 
-    await user.type(nurseryNoteField(), 'Ready at dawn');
+    await user.click(nurseryNoteField());
+    await user.paste('Ready at dawn');
     await user.click(within(nurseryRequestDialog()).getByRole('button', { name: strings.SAVE_AND_REQUEST }));
 
     await waitFor(() => expect(requests).toHaveLength(1));

@@ -63,7 +63,7 @@ const setup = (treeGrowthForm = 'Tree', forestType = 'Mangrove', stemNumber = 1,
     const input = screen.getByRole('textbox');
     await user.clear(input);
     if (newValue) {
-      await user.type(input, newValue);
+      await user.paste(newValue);
     }
     await user.tab();
   };
@@ -302,7 +302,7 @@ const setupStems = ({
     await user.dblClick(await screen.findByRole('cell', { name: oldValue }));
     const input = screen.getByRole('textbox');
     await user.clear(input);
-    await user.type(input, newValue);
+    await user.paste(newValue);
     await user.tab();
   };
   const removeRow = async (label: string) =>
@@ -567,6 +567,8 @@ describe('TreesAndShrubsEditableTable request order', () => {
 });
 
 describe('TreesAndShrubsEditableTable adding', () => {
+  const setupAdd = (options: StemSetup = {}) => setupStems({ stemCount: 1, ...options });
+
   const pickDraftSpecies = async (user: ReturnType<typeof renderWithProviders>['user'], scientificName: string) => {
     await user.click(screen.getByPlaceholderText(strings.SEARCH_SPECIES));
     const options = await screen.findByRole('list');
@@ -594,12 +596,13 @@ describe('TreesAndShrubsEditableTable adding', () => {
     const inputs = screen.getAllByPlaceholderText(strings.REQUIRED);
     expect(inputs).toHaveLength(values.length);
     for (const [index, value] of values.entries()) {
-      await user.type(inputs[index], String(value));
+      await user.click(inputs[index]);
+      await user.paste(String(value));
     }
   };
 
   it('adds a tree with its required measurements', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     const [actionsHeader] = (await screen.findAllByRole('columnheader')).slice(-1);
     expect(within(actionsHeader).queryByRole('button', { name: /^Column Actions/i })).not.toBeInTheDocument();
     await startAdd(user);
@@ -625,7 +628,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('asks a shrub for its crown diameter instead of the tree measurements', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await startAdd(user);
     await chooseGrowthForm(user, strings.SHRUB);
 
@@ -647,7 +650,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('will not add until the species, growth form and its measurements are given', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await user.click(await screen.findByRole('button', { name: strings.ADD_TREE_OR_SHRUB }));
 
     const submit = screen.getByRole('button', { name: strings.ADD_TREE_OR_SHRUB });
@@ -666,7 +669,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('offers a tree an optional crown diameter only in a mangrove forest', async () => {
-    const { user, requests } = setupStems({ forestType: 'Mangrove' });
+    const { user, requests } = setupAdd({ forestType: 'Mangrove' });
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
 
@@ -694,7 +697,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('asks about an unexpected measurement before recording the plant', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
     // A height of 450 m is far outside the expected range.
@@ -711,7 +714,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('will not record a diameter the server cannot store as whole centimeters', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await startAdd(user);
     await chooseGrowthForm(user, strings.SHRUB);
     await fill(user, [1.5]);
@@ -721,7 +724,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('keeps the draft when the plant could not be recorded', async () => {
-    const { user, requests } = setupStems({ updateFails: () => true });
+    const { user, requests } = setupAdd({ updateFails: () => true });
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
     await fill(user, [12, 1.3, 8]);
@@ -734,7 +737,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('does not offer notes on the plant being added', async () => {
-    const { user } = setupStems();
+    const { user } = setupAdd();
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
 
@@ -745,7 +748,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('ignores a value the chosen growth form does not record', async () => {
-    const { user } = setupStems({ forestType: 'Mangrove' });
+    const { user } = setupAdd({ forestType: 'Mangrove' });
     await startAdd(user);
 
     await chooseGrowthForm(user, strings.TREE);
@@ -757,7 +760,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('does not warn about an outlier the chosen growth form does not record', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await startAdd(user);
 
     await chooseGrowthForm(user, strings.TREE);
@@ -782,7 +785,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('records the plant once however many times the button is clicked', async () => {
-    const { user, requests, releaseUpdate } = setupStems({ holdUpdates: (n) => n === 1 });
+    const { user, requests, releaseUpdate } = setupAdd({ holdUpdates: (n) => n === 1 });
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
     await fill(user, [12, 1.3, 8]);
@@ -798,7 +801,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('leaves a newly started draft alone when an earlier create finishes', async () => {
-    const { user, requests, releaseUpdate } = setupStems({ holdUpdates: (n) => n === 1 });
+    const { user, requests, releaseUpdate } = setupAdd({ holdUpdates: (n) => n === 1 });
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
     await fill(user, [12, 1.3, 8]);
@@ -818,7 +821,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('keeps a plant locked while its own create runs, whatever else finishes', async () => {
-    const { user, requests, releaseUpdate } = setupStems({ holdUpdates: () => true });
+    const { user, requests, releaseUpdate } = setupAdd({ holdUpdates: () => true });
 
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
@@ -841,7 +844,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('records the flags set while adding, against the plant and against its species', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
     await fill(user, [12, 1.3, 8]);
@@ -868,7 +871,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('starts the new plant from what the plot already records about its species', async () => {
-    const { user } = setupStems({ speciesId: ABUTILON.id, isInvasive: true, isThreatened: false, stemCount: 1 });
+    const { user } = setupAdd({ speciesId: ABUTILON.id, isInvasive: true, isThreatened: false });
     await startAdd(user);
 
     expect(draftSelect(1)).toHaveTextContent(strings.YES);
@@ -877,7 +880,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('does not record a flag against a species the draft no longer names', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
     await setDraftFlag(user, 'isInvasive', strings.YES);
@@ -903,7 +906,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('keeps the plant marked dead when the species changes', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await startAdd(user);
     await chooseGrowthForm(user, strings.TREE);
     await setDraftFlag(user, 'isDead', strings.YES);
@@ -929,7 +932,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('shows what the plot records about the newly named species, not the flags chosen for the old one', async () => {
-    const { user } = setupStems({ speciesId: ACACIA.id, isInvasive: false, isThreatened: true, stemCount: 1 });
+    const { user } = setupAdd({ speciesId: ACACIA.id, isInvasive: false, isThreatened: true });
     await startAdd(user);
     await setDraftFlag(user, 'isInvasive', strings.YES);
 
@@ -940,7 +943,7 @@ describe('TreesAndShrubsEditableTable adding', () => {
   });
 
   it('abandons the new plant when the add is cancelled', async () => {
-    const { user, requests } = setupStems();
+    const { user, requests } = setupAdd();
     await startAdd(user);
     await user.click(screen.getByRole('button', { name: strings.CANCEL }));
 

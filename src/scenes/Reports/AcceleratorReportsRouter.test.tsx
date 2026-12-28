@@ -487,7 +487,8 @@ it('shows report settings and only creates project indicators', async () => {
   expect(dialog.queryByRole('radio')).not.toBeInTheDocument();
   expect(dialog.getByRole('checkbox', { name: new RegExp(strings.SET_BY_TERRAFORMATION) })).toBeDisabled();
   expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
-  await user.type(document.querySelector('#name input') as HTMLInputElement, 'Forest growth');
+  await user.click(document.querySelector('#name input') as HTMLInputElement);
+  await user.paste('Forest growth');
   await user.type(document.querySelector('#refId input') as HTMLInputElement, '   ');
   await user.click(dialog.getByRole('button', { name: strings.ADD_INDICATOR }));
   await waitFor(() => expect(requests).toHaveLength(1));
@@ -536,7 +537,7 @@ it('updates the selected project settings without leaving the Indicators tab', a
   const url = dialog.getByDisplayValue('https://example.org/logframe');
   expect(dialog.queryByText(strings.END_DATE_ERROR)).not.toBeInTheDocument();
   await user.clear(url);
-  await user.type(url, config.logframeUrl);
+  await user.paste(config.logframeUrl);
   mockGet(`${reportsPath}/configs`, { configs: [config] });
   await user.click(dialog.getByRole('button', { name: strings.SAVE }));
   const confirmation = within(screen.getByRole('dialog', { name: strings.CHANGE_REPORT_DATES }));
@@ -844,7 +845,7 @@ it.each([
       const nameInput = dialog.getByDisplayValue(indicators[kind].name);
       expect(nameInput).toBeVisible();
       await user.clear(nameInput);
-      await user.type(nameInput, newName);
+      await user.paste(newName);
     } else {
       expect(dialog.queryByDisplayValue(indicators[kind].name)).not.toBeInTheDocument();
     }
