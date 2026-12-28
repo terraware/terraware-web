@@ -162,13 +162,19 @@ describe('Seeds Dashboard v2', () => {
     });
   });
 
-  it('retains totals, activity, and mapped collection sites when all accessions are Used Up', async () => {
-    setup({ emptyState: 'usedUp', withCoordinates: true });
+  it.each(['Contributor', 'Manager'] as const)('shows the Used Up note and applicable action to a %s', async (role) => {
+    setup({ emptyState: 'usedUp', withCoordinates: true, role });
     expect(await screen.findByText(strings.ALL_ACCESSIONS_USED_UP)).toBeVisible();
+    expect(screen.getByText('No active seed.')).toBeVisible();
     expect(screen.getByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeVisible();
     expect(screen.getByRole('heading', { name: strings.ACTIVITY })).toBeVisible();
     expect(await screen.findByRole('heading', { name: strings.COLLECTION_SITES })).toBeVisible();
-    expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
+    const action = screen.queryByRole('button', { name: 'Add Accession' });
+    if (role === 'Manager') {
+      expect(action).toBeVisible();
+    } else {
+      expect(action).not.toBeInTheDocument();
+    }
   });
 
   it('restores a saved seed bank and saves the explicit No Project selection', async () => {
