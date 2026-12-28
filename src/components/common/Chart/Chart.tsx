@@ -273,6 +273,7 @@ function ChartContent(props: ChartContentProps): JSX.Element {
       },
       tooltip: {
         displayColors: false,
+        ...pluginsOptions?.tooltip,
         callbacks: {
           title: customTooltipTitles
             ? ([context]: any) => {

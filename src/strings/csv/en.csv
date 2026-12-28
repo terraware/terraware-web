@@ -35,6 +35,8 @@ ACCESSIONS_BY_ACCESSION_FILENAME,Accessions table - By Accession,Filename (minus
 ACCESSIONS_BY_SPECIES_FILENAME,Accessions table - By Species,Filename (minus extension) used for exporting the accessions table with one line item per species
 ACCESSIONS_BY_STAGE,Accessions by stage,
 ACCESSIONS_CARD_DESCRIPTION,Collect seeds and then record and view your accessions. Seed accessions can be viewed and analyzed by seed bank.,
+ACCESSIONS_COLLECTED,Accessions collected,
+ACCESSIONS_COLLECTED_PER_MONTH,"Accessions collected each month, by collected date.",
 ACCESSIONS_IMPORT_COMPLETE,Accessions data import complete!,
 ACCESSIONS_ONBOARDING_SEEDBANKS_MSG,Define storage locations assigned to seed accessions,
 ACCESSIONS_ONBOARDING_SPECIES_MSG,Define a list of species used in your seed inventory,
@@ -2395,6 +2397,8 @@ SEEDS_SOWN_DATE,Seeds Sown Date,
 SEEDS_SOWN_DATE_AFTER,Seeds Sown Date (After),
 SEEDS_SOWN_DATE_BEFORE,Seeds Sown Date (Before),
 SEEDS_WITHDRAWALS,Seeds Withdrawals,
+SEEDS_WITHDRAWN,Seeds withdrawn,
+SEEDS_WITHDRAWN_PER_MONTH,"Seeds withdrawn each month, by purpose. Weight-based withdrawals are estimated.",
 SELECT,Select...,
 SELECT_A_CONTACT_TYPE_FOR_ALL_INTERNAL_LEADS,Please select a contact type for all internal leads.,
 SELECT_ACCESSIONS_FOR_PROJECT,Select Accessions for {0},
@@ -3270,6 +3274,7 @@ X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} can only fit {1} of {2} plots, so only {1} will
 X_CHECKS_NEED_ATTENTION,{0} checks need attention,
 X_COLON_Y,{0}: {1},Joins a label and a value with a colon
 X_COMPLETED_Y,{0} (completed {1}),{0} is a substratum name and {1} is a date
+X_COUNT_AND_UNIT,{0} {1},Numeric total followed by its unit.
 X_CUMULATIVE_TARGET,{0} Cumulative Target,{0} is the year of the indicator
 X_CURRENT,{0} (current),
 X_DAY,{0} day,

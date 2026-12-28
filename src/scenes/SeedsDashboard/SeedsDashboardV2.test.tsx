@@ -63,6 +63,7 @@ const setup = ({
   );
   mockGet('/api/v1/projects', { projects: [{ id: 3, name: 'Reforestation' }] });
   mockGet('/api/v1/seedbank/dashboard/speciesInventory', { totalSpecies: 0, species: [] });
+  mockGet('/api/v1/seedbank/dashboard/activity', { months: [] });
   const points = withCoordinates
     ? [
         { accessionId: 42, latitude: 19.71, longitude: -155 },

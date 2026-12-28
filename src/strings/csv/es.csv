@@ -35,6 +35,8 @@ ACCESSIONS_BY_ACCESSION_FILENAME,Tabla de accesiones - Por accesión,cfb1c01e
 ACCESSIONS_BY_SPECIES_FILENAME,Tabla de accesiones - Por especie,aae88c25
 ACCESSIONS_BY_STAGE,Accesiones por etapa,c03b9b92
 ACCESSIONS_CARD_DESCRIPTION,"Después de recolectar sus semillas, registre y visualice sus accesiones. Las accesiones de semillas se pueden ver y analizar por banco de semillas.",04e1a86a
+ACCESSIONS_COLLECTED,Accesiones recolectadas,8fd9a51c
+ACCESSIONS_COLLECTED_PER_MONTH,"Accesiones recolectadas cada mes, según la fecha de recolección.",9904b100
 ACCESSIONS_IMPORT_COMPLETE,¡Se ha completado la importación de datos de accesiones!,445187fe
 ACCESSIONS_ONBOARDING_SEEDBANKS_MSG,Definir los lugares de almacenamiento asignados a las accesiones de semillas,0a48e95f
 ACCESSIONS_ONBOARDING_SPECIES_MSG,Defina una lista de especies utilizadas en su inventario de semillas,215ac54e
@@ -2395,6 +2397,8 @@ SEEDS_SOWN_DATE,Fecha de siembra de las semillas,91bf20b1
 SEEDS_SOWN_DATE_AFTER,Fecha de siembra de semillas (después de),9d99c1d1
 SEEDS_SOWN_DATE_BEFORE,Fecha de siembra de semillas (antes de),71a95c11
 SEEDS_WITHDRAWALS,Retiros de semillas,6bca02cf
+SEEDS_WITHDRAWN,Semillas retiradas,856076f6
+SEEDS_WITHDRAWN_PER_MONTH,"Semillas retiradas cada mes, por finalidad. Los retiros registrados por peso son estimados.",69cbd199
 SELECT,Seleccionar...,1a789f9d
 SELECT_A_CONTACT_TYPE_FOR_ALL_INTERNAL_LEADS,Seleccione un tipo de contacto para todos los responsables internos.,e4c5c550
 SELECT_ACCESSIONS_FOR_PROJECT,Seleccione las accesiones para {0},dec51806
@@ -3270,6 +3274,7 @@ X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} solo puede acomodar {1} de {2} parcelas, por lo
 X_CHECKS_NEED_ATTENTION,{0} comprobaciones requieren atención,3f525ccb
 X_COLON_Y,{0}: {1},25d9c81c
 X_COMPLETED_Y,{0} (completado el {1}),801c7a02
+X_COUNT_AND_UNIT,{0} {1},4bc8ea77
 X_CUMULATIVE_TARGET,Meta acumulada {0},25c175af
 X_CURRENT,{0} (actual),661d4a95
 X_DAY,{0} día,f85a4e0a
