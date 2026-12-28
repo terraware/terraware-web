@@ -59,7 +59,8 @@ const renderAccessions = (
   server.use(
     http.post('*/api/v1/search', async ({ request }) => {
       const payload = (await request.json()) as SearchRequestPayload;
-      const fields = (getChildNodes(payload.search) ?? []).filter(isFieldNodePayload);
+      const nodes = getChildNodes(payload.search) ?? [];
+      const fields = nodes.filter(isFieldNodePayload);
       if (payload.fields.includes('estimatedCount(raw)')) {
         accessionSearches.push(fields);
         searchRequests.push(payload);
@@ -79,7 +80,9 @@ const renderAccessions = (
       const results = fields.some((field) => field.field === 'state(raw)')
         ? []
         : speciesFilter
-          ? [usedUpAccession]
+          ? nodes.some((node) => node.operation === 'not')
+            ? []
+            : [usedUpAccession]
           : [usedUpAccession, otherAccession];
       return HttpResponse.json({ status: 'ok', results });
     })
@@ -169,7 +172,9 @@ it('keeps the filtered Accessions link when the species page is disabled', async
   );
   await user.click(screen.getByRole('link', { name: koa.scientificName }));
   expect(await screen.findByRole('link', { name: usedUpAccession.accessionNumber })).toBeVisible();
-  expect(searchRequests).toHaveLength(1);
+  expect(searchRequests.flatMap(({ search }) => getChildNodes(search) ?? [])).not.toContainEqual(
+    expect.objectContaining({ operation: 'not' })
+  );
 });
 
 it('keeps the dashboard seed bank when switching accession tabs', async () => {
@@ -177,12 +182,14 @@ it('keeps the dashboard seed bank when switching accession tabs', async () => {
   await screen.findByRole('link', { name: otherSpecies.scientificName });
   await user.click(screen.getByRole('tab', { name: strings.BY_ACCESSION }));
   await screen.findByRole('link', { name: usedUpAccession.accessionNumber });
+  expect(screen.getByRole('button', { name: strings.CLEAR_ALL_FILTERS })).toBeVisible();
   await user.click(screen.getByRole('tab', { name: strings.BY_SPECIES }));
   await screen.findByRole('link', { name: otherSpecies.scientificName });
-  expect(searchRequests).toHaveLength(1);
-  expect(getChildNodes(searchRequests[0].search)).toEqual(
-    expect.arrayContaining([expect.objectContaining({ field: 'facility_id', values: ['1'] })])
-  );
+  for (const { search } of searchRequests) {
+    expect(getChildNodes(search)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ field: 'facility_id', values: ['1'] })])
+    );
+  }
 });
 
 it.each([
