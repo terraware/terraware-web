@@ -27,14 +27,14 @@ const RemoveAuthenticatorDialog = ({
   onReauthenticate,
 }: Props) => {
   const { strings } = useLocalization();
-  const passkey = kind === 'passkey';
-  const markSubmitted = useTrackModalAbandonment(passkey ? 'remove_passkey' : 'remove_authenticator', true);
+  const isPasskey = kind === 'passkey';
+  const markSubmitted = useTrackModalAbandonment(isPasskey ? 'remove_passkey' : 'remove_authenticator', true);
   const removeAuthenticator = useRemoveMyAuthenticatorMutation();
   const removePasskey = useRemoveMyPasskeyMutation();
-  const [remove, { error, isLoading, reset }] = passkey ? removePasskey : removeAuthenticator;
+  const [remove, { error, isLoading, reset }] = isPasskey ? removePasskey : removeAuthenticator;
   const status = error && 'status' in error ? error.status : undefined;
   const needsLogin = reauthenticationRequired || status === 409;
-  const confirmation = passkey
+  const confirmation = isPasskey
     ? strings.REMOVE_PASSKEY_CONFIRMATION
     : kind === 'lastAuthenticator'
       ? strings.REMOVE_LAST_AUTHENTICATOR_CONFIRMATION
@@ -53,7 +53,7 @@ const RemoveAuthenticatorDialog = ({
       open
       skrim
       size='medium'
-      title={passkey ? strings.REMOVE_PASSKEY : strings.REMOVE_AUTHENTICATOR}
+      title={isPasskey ? strings.REMOVE_PASSKEY : strings.REMOVE_AUTHENTICATOR}
       message={String(strings.formatString(confirmation, device.name))}
       onClose={isLoading ? undefined : onClose}
       middleButtons={[
