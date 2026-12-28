@@ -133,7 +133,7 @@ const CollectionSites = ({ data }: { data: SeedBankDashboardCollectionSitesRespo
         </Box>
       </Card>
       {selectedAccessions.length > 0 && (
-        <DialogBox title={strings.SELECT_AN_ACCESSION} open onClose={() => setSelectedAccessions([])}>
+        <DialogBox title={strings.SELECT_AN_ACCESSION} size='medium' open onClose={() => setSelectedAccessions([])}>
           <Stack spacing={2} alignItems='start'>
             {selectedAccessions.map((accessionId) => (
               <Link key={accessionId} to={accessionPath(accessionId)}>
