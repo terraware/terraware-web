@@ -73,6 +73,7 @@ export enum QueryTagTypes {
   PublishedAcceleratorReportMedia = 'PublishedAcceleratorReportMedia',
   SavedTableViews = 'SavedTableViews',
   SeedbankSummary = 'SeedbankSummary',
+  SeedbankStalledLimits = 'SeedbankStalledLimits',
   SeedFundReportMedia = 'SeedFundReportMedia',
   SeedFundReports = 'SeedFundReports',
   Species = 'Species',

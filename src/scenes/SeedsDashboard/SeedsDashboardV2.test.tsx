@@ -18,7 +18,15 @@ const organization = buildOrganization({
   facilities: [buildSeedBank({ id: 10, name: 'North Seed Bank' }), buildSeedBank({ id: 20, name: 'South Seed Bank' })],
 });
 
-const setup = ({ saved = {}, assigned = true } = {}) => {
+const setup = ({
+  saved = {},
+  assigned = true,
+  role = 'Contributor',
+}: {
+  saved?: object;
+  assigned?: boolean;
+  role?: typeof organization.role;
+} = {}) => {
   const requests: URLSearchParams[] = [];
   server.use(
     http.get(SUMMARY, ({ request }) => {
@@ -45,7 +53,7 @@ const setup = ({ saved = {}, assigned = true } = {}) => {
     dryingDays: 60,
   });
   mockGet(PREFERENCES, { preferences: { seedsDashboardScope: saved } });
-  return { requests, ...renderWithProviders(<SeedsDashboardV2 organization={organization} />) };
+  return { requests, ...renderWithProviders(<SeedsDashboardV2 organization={{ ...organization, role }} />) };
 };
 
 describe('Seeds Dashboard v2', () => {
@@ -111,6 +119,55 @@ describe('Seeds Dashboard v2', () => {
 
     expect(await screen.findByText(strings.NOTHING_TO_FOLLOW_UP_ON)).toBeVisible();
     expect(screen.getByText(strings.AGING_CHECK_CLEAR)).toBeVisible();
+    expect(screen.queryByRole('button', { name: strings.EDIT_STALLED_LIMITS })).not.toBeInTheDocument();
+  });
+
+  it('lets a manager preview and reset limits, then refreshes the effective limits after saving', async () => {
+    const preview = '/api/v1/seedbank/dashboard/stalledPreview';
+    const limits = '/api/v1/seedbank/stalledLimits';
+    const previews = captureRequests('get', preview, {
+      countsByStageAndDays: { 'Awaiting Check-In': { 7: 200, 17: 100, 366: 3 } },
+    });
+    const overrides: unknown[] = [];
+    server.use(
+      http.put(limits, async ({ request }) => {
+        overrides.push(await request.json());
+        mockGet(limits, { awaitingCheckInDays: 7, awaitingProcessingDays: 7, processingDays: 7, dryingDays: 60 });
+        mockGet(SUMMARY, {
+          accessionsByState: { Processing: 2 },
+          activeAccessions: 2,
+          seedsRemaining: 1234,
+          hasUncountedAccessions: false,
+          seedsSentToNursery: 66,
+          species: 5,
+          needsAttention: { stalled: 103, aging: 0, uncounted: 0, missingSpecies: 0 },
+        });
+        return HttpResponse.json({ status: 'ok' });
+      })
+    );
+    const { user } = setup({ role: 'Manager', saved: { seedBank: '20' } });
+    await user.click(await screen.findByRole('button', { name: strings.EDIT_STALLED_LIMITS }));
+    expect(screen.getByRole('dialog', { name: strings.STALLED_LIMITS })).toBeVisible();
+    const save = screen.getByRole('button', { name: strings.SAVE });
+    const field = await screen.findByRole('textbox', { name: /Awaiting Check-In stalled after/ });
+    expect(save).toBeDisabled();
+    expect(await screen.findByText('3', { exact: true })).toBeVisible();
+    expect(new URL(previews[0].url).searchParams.get('facilityId')).toBe('20');
+
+    await user.clear(field);
+    await user.type(field, '366');
+    expect(screen.getByText(strings.STALLED_LIMIT_VALIDATION)).toBeVisible();
+    expect(save).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: strings.RESET_TO_DEFAULTS }));
+    expect(field).toHaveValue('7');
+    expect(screen.getByText('103', { exact: true })).toBeVisible();
+    expect(save).toBeEnabled();
+
+    await user.click(save);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(overrides).toEqual([{}]);
+    expect(await screen.findByLabelText(/Awaiting Check-In: 7 days/)).toBeVisible();
+    expect(await screen.findByRole('link', { name: `${strings.STALLED}: 103` })).toBeVisible();
   });
 
   it('does not show section placeholders while summary data is loading or after a request fails', async () => {
