@@ -85,6 +85,9 @@ ADD_A_PLANTING_SITE_SUBTITLE,¿Dónde espera plantar sus plantas? Establezca su 
 ADD_A_PROJECT,Agregar un proyecto,8e2222bc
 ADD_A_SEED_BANK,Añadir un banco de semillas,b5eceab7
 ADD_A_VIABILITY_TEST,Añadir una prueba de viabilidad,f70c39b0
+ADD_ACCESSIONS_AFTER_SEED_BANK_SETUP,Agregue sus accesiones una vez que haya configurado su banco de semillas.,7150521a
+ADD_ACCESSIONS_ONE_AT_A_TIME,Agregar accesiones una por una,cf693a8a
+ADD_ACCESSIONS_ONE_AT_A_TIME_DESCRIPTION,"Ingrese los detalles de una recolección de semillas, desde la especie y el sitio de recolección hasta la cantidad de semillas.",dc011bc8
 ADD_ACTIVITY,Agregar actividad,0ed95a7d
 ADD_ACTIVITY_FOR_PROJECT,Agregar actividad para {0},86739f8b
 ADD_ADDRESS,Añadir dirección,8262aa95
@@ -140,6 +143,7 @@ ADD_TO_PROJECT,Añadir al proyecto,3e56c71f
 ADD_TREE_OR_SHRUB,Agregar árbol o arbusto,d3fdc155
 ADD_VIABILITY,Añadir Viabilidad,a4672790
 ADD_VIABILITY_TEST,Añadir Prueba de Viabilidad,4648a184
+ADD_YOUR_FIRST_ACCESSION,Agregue su primera accesión,e7c6da70
 ADD_YOUR_FIRST_ACTIVITY,Agregue su primera Actividad,9df0e1e5
 ADDED,Agregado,d441aa1d
 ADDED_SPECIES,Especies añadidas,f2342d09
@@ -243,6 +247,8 @@ AREA_HA,Área (ha),8ab5d500
 AREA_IN_HA,{0} ha,8f68781b
 AREA_NOT_OBSERVED,Área no observada,9eeddab4
 AS_OF_X,desde {0},6d77dc0f
+ASK_ADMIN_OR_MANAGER_TO_ADD_ACCESSION,Pida a un administrador o gerente de su organización que agregue la primera accesión.,1eb5e7df
+ASK_ADMIN_TO_SET_UP_SEED_BANK,Pida a un administrador o propietario de su organización que configure un banco de semillas.,59d3e38d
 ASSIGN,Asignar,d1afb440
 ASSIGN_NEW_OWNER,Asignar Dueño Nuevo,5dd9263d
 ASSIGN_NEW_OWNER_DESC,Debe asignar un dueño nuevo para retirar el dueño actual.,2dd31177
@@ -355,6 +361,7 @@ BY_SPECIES,Por especies,602624ab
 BY_TARGET_PLANT_DENSITY,por densidad objetivo de plantas,161882a6
 CALCULATED_PLANT_DENSITY_FROM_WITHDRAWALS,Densidad de plantas calculada a partir de retiros,d06a4b56
 CALCULATED_PLANT_DENSITY_FROM_WITHDRAWALS_TOOLTIP,"Para usar la densidad de plantas calculada a partir de los Retiros de plantación, marque la casilla. Para sobrescribir estos datos, ingrese manualmente un valor en los campos de Densidad de Plantas a la izquierda.",c674df96
+CAN_ADD_ACCESSIONS_AFTER_SETUP,"Una vez configurado, podrá agregar accesiones aquí.",5c1ef4ec
 CANCEL_DRAFT_SITE_SETUP_MESSAGE,Los cambios en este paso no se guardarán. {0} permanecerá en sus borradores con todo lo que haya guardado hasta ahora.,dac6e6fb
 CANCEL_DRAFT_SITE_SETUP_NO_CHANGES_MESSAGE,{0} permanecerá en sus borradores con todo lo que haya guardado hasta ahora.,d0b6250f
 CANCEL_SITE_SETUP,¿Cancelar la configuración del sitio?,e633e7fc
@@ -987,6 +994,7 @@ GERMINATION_ESTABLISHMENT_STARTED_DATE_AFTER,Fecha de inicio de germinación/est
 GERMINATION_ESTABLISHMENT_STARTED_DATE_BEFORE,Fecha de inicio de germinación/establecimiento (antes de),df7d4b96
 GET_STARTED,Comenzar,000b82a4
 GET_STARTED_SUBTITLE,"Para comenzar, agregue personas a su organización e incorpore las especies de las semillas y las plantas que su organización administra.",86327bd9
+GET_THE_APP,Obtener la aplicación,281729f6
 GIS,SIG,f5139d36
 GIS_REPORT,Informe GIS,7a3b1cb9
 GIS_REPORT_LINK,Enlace de informe GIS,eaacd0fa
@@ -1055,6 +1063,7 @@ IMAGE_UPDATED,Imagen actualizada,632f3512
 IMPERIAL,Imperial,1be3a1b1
 IMPERIAL_OZ_LB,"Imperial (oz, lb)",7f5017f5
 IMPORT,Importar,a9507bb3
+IMPORT_A_SPREADSHEET,Importar una hoja de cálculo,3f36b94a
 IMPORT_ACCESSIONS,Importar accesiones,ae4d7f4d
 IMPORT_ACCESSIONS_ALT_TITLE,¿Ya posee una base de datos de accesión de semillas?,480e4727
 IMPORT_ACCESSIONS_DESC,"Buscar, o arrastrar y soltar, un formato CSV con accesiones.",30da3e65
@@ -1468,6 +1477,7 @@ NEXT_STEPS_REQUIRED,Próximos pasos *,33f00368
 NICE,¡Muy bien!,d5008f62
 NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE,"9 de cada 10 veces, su estimación estará dentro del rango indicado de la verdadera densidad de plantas de su sitio. Ocasionalmente, estará fuera de ese rango.",0e6a98c0
 NO,No,3c5beb81
+NO_ACCESSIONS_YET,Aún no hay accesiones,98eefa15
 NO_ACHIEVEMENTS_ADDED,No se han agregado logros,d69c8f4b
 NO_ACTIVE_SEASONS_FOR_SITE,No hay temporadas de plantación abiertas con objetivos de especies para este sitio.,25064f5c
 NO_ACTIVITIES_TO_SHOW,No hay actividades para mostrar.,1b075899
@@ -1516,6 +1526,7 @@ NO_REQUESTS_FOR_SELECTED_FILTERS,No hay solicitudes para los filtros seleccionad
 NO_ROOM_FOR_MONITORING_PLOTS,No hay espacio para parcelas de monitoreo en este sitio de plantación.,e28cb2d2
 NO_ROOM_FOR_MONITORING_PLOTS_LABEL,No hay espacio para parcelas de monitoreo,9147a587
 NO_SEASON,Sin temporada,a3ee8976
+NO_SEED_BANK_YET,Aún no hay un banco de semillas,b4bf0141
 NO_SEEDBANKS_NON_ADMIN_MSG,"Antes de poder agregar y administrar sus accesiones, necesitará contar con un banco de semillas y especies dentro de Terraware. Solo los administradores pueden agregar bancos de semillas; contáctese con el suyo para obtener ayuda.",814348fe
 NO_SITE_BOUNDARY_YET,Aún no hay límite del sitio,48cfe15e
 NO_SITE_BOUNDARY_YET_DESCRIPTION,Cargue un archivo espacial o dibuje el límite en un mapa para terminar de configurar este sitio.,888a80d2
@@ -2098,6 +2109,8 @@ RECEIVED_DATE,Fecha de recepción,9814318f
 RECEIVING_DATE_REQUIRED,Fecha de recepción *,bd66283e
 RECENT,Recientes,1e4a4bb6
 RECOMMENDED,Recomendado,74c8bc37
+RECORD_IN_THE_FIELD,Registrar en campo,57fd86cc
+RECORD_IN_THE_FIELD_DESCRIPTION,"Use la aplicación móvil de Terraware para registrar las recolecciones en campo, incluso sin conexión.",66ac9194
 RECORD_PLOT_CONDITIONS_AND_PLANTS_ALREADY_THERE,Registrar las condiciones de la parcela y las plantas ya presentes,064f9597
 RECORDED_SESSION,Sesión grabada,797dfcf5
 RECORDED_SESSIONS,Sesiones grabadas,60a9c3c7
@@ -2367,6 +2380,7 @@ SEE_WITHDRAWAL_HISTORY,Ver historial de retirada,a925fc5e
 SEED_BANK,Banco de semillas,cf278b61
 SEED_BANK_ADDED,Banco de semillas añadido,2e402714
 SEED_BANK_NOTES,Notas adicionales del banco de semillas,7d80a96e
+SEED_BANK_SETUP_DESCRIPTION,"Agregue un banco de semillas para almacenar accesiones. Luego, registre sus recolecciones de semillas para verlas en este panel.",9df5d5c3
 SEED_BANK_TOTALS,Totales del banco de semillas,fcf2b119
 SEED_BANKS,Bancos de semillas,a21548eb
 SEED_BANKS_CARD_DESCRIPTION,¿Cómo procesa y almacena sus semillas? Añada bancos de semillas a su organización.,65f7ec38
@@ -2457,6 +2471,7 @@ SET_UP_AUTHENTICATOR,Configurar autenticador,83f9dcd9
 SET_UP_NURSERY,Establecer vivero,25ab7370
 SET_UP_RECOVERY_CODES,Configurar códigos de recuperación,7993d30c
 SET_UP_SEED_BANK,Establecer banco de semillas,6f047a89
+SET_UP_YOUR_SEED_BANK,Configure su banco de semillas,3d03a83b
 SETTINGS,Ajustes,38560978
 SETTINGS_FOR,Configuración para {0},da07c7b6
 SETUP_REMAINING,Configuración pendiente,368418af
@@ -2684,6 +2699,7 @@ START_NEW_APPLICATION,Iniciar nueva solicitud,94edbd44
 START_OVER,Volver a empezar,9a3b31d8
 START_OVER_CONFIRMATION,¿Estás seguro?,d4536b91
 START_OVER_WARNING,"Los límites del sitio, el área de exclusión, los límites de estrata y subestrato se borrarán, y deberá proporcionar la información nuevamente.",b03521e1
+START_SEEDS_DASHBOARD,Registre una recolección de semillas para comenzar a darle seguimiento en su panel.,f1b52da7
 START_TIME,Hora de inicio,f053adca
 STARTED,Iniciada: {0},4eb912f4
 STATE,Estado,655a3fbb

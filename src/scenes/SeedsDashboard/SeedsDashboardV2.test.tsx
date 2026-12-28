@@ -40,22 +40,25 @@ const setup = ({
   role = 'Contributor',
   withCoordinates = false,
   coincident = false,
+  emptyState,
 }: {
   saved?: object;
   assigned?: boolean;
   role?: typeof organization.role;
   withCoordinates?: boolean;
   coincident?: boolean;
+  emptyState?: 'noBank' | 'noAccessions';
 } = {}) => {
   const requests: URLSearchParams[] = [];
   server.use(
     http.get(SUMMARY, ({ request }) => {
       const params = new URL(request.url).searchParams;
       requests.push(params);
+      const noRows = emptyState === 'noAccessions';
       return HttpResponse.json({
         status: 'ok',
-        accessionsByState: { Processing: assigned && params.has('noProject') ? 1 : 2 },
-        activeAccessions: 2,
+        accessionsByState: noRows ? {} : { Processing: assigned && params.has('noProject') ? 1 : 2 },
+        activeAccessions: noRows ? 0 : 2,
         needsAttention: { stalled: 0, aging: assigned ? 2 : 0, uncounted: 0, missingSpecies: 0 },
         seedsRemaining: params.has('facilityId') ? 1234 : 5678,
         hasUncountedAccessions: params.has('facilityId') && !params.has('noProject'),
@@ -96,7 +99,9 @@ const setup = ({
     siteRequests,
     ...renderWithProviders(
       <>
-        <SeedsDashboardV2 organization={{ ...organization, role }} />
+        <SeedsDashboardV2
+          organization={{ ...organization, role, facilities: emptyState === 'noBank' ? [] : organization.facilities }}
+        />
         <Location />
       </>
     ),
@@ -104,6 +109,32 @@ const setup = ({
 };
 
 describe('Seeds Dashboard v2', () => {
+  it.each(['Admin', 'Manager'] as const)('shows only actionable seed bank setup steps to a %s', async (role) => {
+    const { user } = setup({ role, emptyState: 'noBank' });
+    if (role === 'Admin') {
+      await user.click(screen.getByRole('button', { name: strings.ADD_SEED_BANK }));
+      expect(screen.getByLabelText('Path')).toHaveTextContent('/seedbanks/new');
+    } else {
+      expect(screen.getByText(/Once it’s set up, you can add accessions here/)).toBeVisible();
+      expect(screen.queryByRole('button', { name: strings.ADD_SEED_BANK })).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
+  });
+
+  it.each(['Manager', 'Contributor'] as const)('shows first-accession guidance to a %s', async (role) => {
+    setup({ role, emptyState: 'noAccessions' });
+    if (role === 'Manager') {
+      expect(await screen.findByRole('button', { name: strings.NEW_ACCESSION })).toBeVisible();
+      expect(screen.getByRole('button', { name: strings.IMPORT_ACCESSIONS })).toBeVisible();
+      expect(screen.getByRole('button', { name: strings.GET_THE_APP })).toBeVisible();
+    } else {
+      expect(await screen.findByText(strings.ASK_ADMIN_OR_MANAGER_TO_ADD_ACCESSION)).toBeVisible();
+      expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: strings.IMPORT_ACCESSIONS })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: strings.GET_THE_APP })).not.toBeInTheDocument();
+    }
+  });
+
   it('restores a saved seed bank and saves the explicit No Project selection', async () => {
     const writes = captureRequests('put', PREFERENCES);
     const { user, requests } = setup({ saved: { seedBank: '20', project: '3' } });
