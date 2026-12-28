@@ -239,6 +239,23 @@ describe('AccessionsTable status filter', () => {
     await waitFor(() => expect(screen.queryByRole('link', { name: 'ACC-001' })).not.toBeInTheDocument());
     expect(screen.getByRole('link', { name: 'ACC-002' })).toBeVisible();
   });
+
+  it('shows dashboard drilldown rows without applying the saved table filters', async () => {
+    localStorage.setItem(columnFiltersKey, JSON.stringify([{ id: 'state', value: ['In Storage'] }]));
+    const rows = [buildRow({ state: 'Processing' })];
+
+    const { user } = renderWithProviders(
+      <>
+        <Link to='/accessions'>Clear dashboard drilldown</Link>
+        <AccessionsTable searchResults={rows} />
+      </>,
+      { route: '/accessions?stage=Processing' }
+    );
+
+    expect(await screen.findByRole('link', { name: 'ACC-001' })).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Clear dashboard drilldown' }));
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'ACC-001' })).not.toBeInTheDocument());
+  });
 });
 
 describe('AccessionsTable bulk withdrawal', () => {
