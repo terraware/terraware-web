@@ -470,12 +470,14 @@ export default function ColumnsModal(props: ColumnsModalProps): JSX.Element {
                 value={searchTerm}
                 onChange={onSearch}
                 sx={{ mb: 2, width: '100%' }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position='start'>
-                      <SearchIcon sx={{ fontSize: 20 }} />
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position='start'>
+                        <SearchIcon sx={{ fontSize: 20 }} />
+                      </InputAdornment>
+                    ),
+                  },
                 }}
               />
               <List dense>
