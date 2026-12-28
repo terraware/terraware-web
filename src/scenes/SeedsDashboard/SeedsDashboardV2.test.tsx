@@ -162,11 +162,12 @@ describe('Seeds Dashboard v2', () => {
     });
   });
 
-  it('retains totals and activity when all accessions are Used Up', async () => {
-    setup({ emptyState: 'usedUp' });
+  it('retains totals, activity, and mapped collection sites when all accessions are Used Up', async () => {
+    setup({ emptyState: 'usedUp', withCoordinates: true });
     expect(await screen.findByText(strings.ALL_ACCESSIONS_USED_UP)).toBeVisible();
     expect(screen.getByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeVisible();
     expect(screen.getByRole('heading', { name: strings.ACTIVITY })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: strings.COLLECTION_SITES })).toBeVisible();
     expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
   });
 

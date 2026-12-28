@@ -92,7 +92,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   const summary = scoped ? scopedSummary : orgSummary;
   const hasActiveAccessions = !!summary?.activeAccessions;
   const { currentData: collectionSites } = useGetSeedBankDashboardCollectionSitesQuery(
-    ready && hasActiveAccessions ? scope : skipToken
+    ready && summary && countAccessions(summary) > 0 ? scope : skipToken
   );
   const alongsideMap = !!collectionSites?.hasData && collectionSites.points.length > 0;
   const failed =
@@ -223,7 +223,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
             </Grid>
           )}
           {alongsideMap && (
-            <Grid size={{ xs: 12, lg: 7 }} sx={{ order: { lg: -1 } }}>
+            <Grid size={{ xs: 12, lg: hasActiveAccessions ? 7 : 12 }} sx={{ order: { lg: -1 } }}>
               <CollectionSites data={collectionSites} organizationId={organizationId} />
             </Grid>
           )}
