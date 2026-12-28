@@ -28,6 +28,7 @@ ACCESSION_EVENT_WITHDRAWAL_ON_DATE,{0} le {1},e6e61cb5
 ACCESSION_EVENT_WITHDRAWAL_UPDATED,Le retrait {0} a été modifié de {1} à {2},8dd1f01b
 ACCESSION_HISTORY_NO_EVENTS,Aucun historique pour le moment.,f8822669
 ACCESSION_ID,Identifiant de l'accesion,a87726c0
+ACCESSION_ID_LABEL,Accession {0},6654b5d6
 ACCESSION_NUMBER_CHECKED_IN,L'accesion {0} a été enregistrée avec succès !,b78da03c
 ACCESSION_WITHDRAW_SUCCESS,Semences retirées avec succès.,ed889590
 ACCESSIONS,Accessions,5f4f92e5
@@ -2391,6 +2392,7 @@ SELECT_A_CONTACT_TYPE_FOR_ALL_INTERNAL_LEADS,Sélectionnez un type de contact po
 SELECT_ACCESSIONS_FOR_PROJECT,Sélectionner les accessions pour {0},dec51806
 SELECT_ACCESSIONS_FOR_PROJECT_DESCRIPTION,Utilisez la colonne des cases à cocher pour sélectionner les accessions que vous souhaitez ajouter à {0}.,91237af8
 SELECT_ALL,Sélectionner tout,dfe13fdd
+SELECT_AN_ACCESSION,Sélectionner une accession,3287ab89
 SELECT_AT_LEAST_ONE_SUBSTRATUM,Sélectionnez au moins une sous-strate,85a3b3d7
 SELECT_BATCHES,Sélectionnez les lots,d15588c6
 SELECT_BUTTON,Sélectionnez,4e21939d
