@@ -18,7 +18,7 @@ dashboardApi.enhanceEndpoints({
     getSeedBankSpeciesInventory: {
       providesTags: [QueryTagTypes.SeedbankSummary],
     },
-    getSeedBankDashboardStalledPreview: {
+    getSeedBankStalledPreview: {
       providesTags: [QueryTagTypes.SeedbankSummary],
     },
     getSeedBankDashboardSummary: {
