@@ -2,6 +2,8 @@ import { defineConfig } from '@rstest/core';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const reactMapGlPath = require.resolve('react-map-gl/mapbox');
+const mapboxPath = createRequire(reactMapGlPath).resolve('@vis.gl/react-mapbox');
 
 export default defineConfig({
   testEnvironment: 'jsdom',
@@ -12,7 +14,8 @@ export default defineConfig({
   setupFiles: ['./src/test-utils/msw/fetchGlobals.ts', './src/setupTests.js'],
   resolve: {
     alias: {
-      'react-map-gl/mapbox': require.resolve('react-map-gl/mapbox'),
+      'react-map-gl/mapbox': reactMapGlPath,
+      '@vis.gl/react-fiber/context': createRequire(mapboxPath).resolve('@vis.gl/react-fiber/context'),
     },
   },
   tools: {
