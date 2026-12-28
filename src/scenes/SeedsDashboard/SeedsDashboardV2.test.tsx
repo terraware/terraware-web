@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { useLocation } from 'react-router';
 
 import { rstest } from '@rstest/core';
@@ -26,11 +27,7 @@ const organization = buildOrganization({
 rstest.mock('src/components/NewMap', () => ({
   default: ({ mapMarkers }: { mapMarkers: MapMarkerGroup[] }) =>
     mapMarkers.flatMap(({ markers }) =>
-      markers.map(({ id, onClick }) => (
-        <button key={id} onClick={onClick}>
-          {id}
-        </button>
-      ))
+      markers.map(({ id, onClick }) => createElement('button', { key: id, onClick }, id))
     ),
 }));
 
