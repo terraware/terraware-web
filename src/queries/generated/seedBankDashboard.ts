@@ -151,7 +151,7 @@ export type SeedBankDashboardActivityResponsePayload = {
   months: SeedBankDashboardActivityMonthPayload[];
   status: SuccessOrError;
 };
-export type SeedBankCollectionPoint = {
+export type SeedBankCollectionPointPayload = {
   accessionId: number;
   latitude: number;
   longitude: number;
@@ -159,7 +159,7 @@ export type SeedBankCollectionPoint = {
 export type SeedBankDashboardCollectionSitesResponsePayload = {
   accessionsWithCoordinates: number;
   hasData: boolean;
-  points: SeedBankCollectionPoint[];
+  points: SeedBankCollectionPointPayload[];
   status: SuccessOrError;
   totalAccessions: number;
 };
@@ -206,7 +206,7 @@ export type SeedBankDashboardSummaryResponsePayload = {
   species: number;
   status: SuccessOrError;
 };
-export type SpeciesViability = {
+export type SpeciesViabilityPayload = {
   averageRecentViability: number;
   commonName?: string;
   scientificName: string;
@@ -216,8 +216,8 @@ export type SpeciesViability = {
 export type SeedBankDashboardViabilityResponsePayload = {
   averageRecentViability?: number;
   hasData: boolean;
-  highestSpecies: SpeciesViability[];
-  lowestSpecies: SpeciesViability[];
+  highestSpecies: SpeciesViabilityPayload[];
+  lowestSpecies: SpeciesViabilityPayload[];
   status: SuccessOrError;
   testedAccessions: number;
 };
