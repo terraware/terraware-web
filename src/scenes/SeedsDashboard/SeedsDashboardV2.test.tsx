@@ -26,9 +26,10 @@ const organization = buildOrganization({
 
 rstest.mock('src/components/NewMap', () => ({
   default: ({ mapMarkers }: { mapMarkers: MapMarkerGroup[] }) =>
-    mapMarkers.flatMap(({ markers }) =>
-      markers.map(({ id, onClick }) => createElement('button', { key: id, onClick }, id))
-    ),
+    mapMarkers.flatMap(({ markers, onClusterClick }) => [
+      createElement('button', { key: 'cluster', onClick: () => onClusterClick?.(markers) }, 'Collection cluster'),
+      ...markers.map(({ id, onClick }) => createElement('button', { key: id, onClick }, id)),
+    ]),
 }));
 
 const Location = () => <output aria-label='Path'>{useLocation().pathname}</output>;
@@ -38,11 +39,13 @@ const setup = ({
   assigned = true,
   role = 'Contributor',
   withCoordinates = false,
+  coincident = false,
 }: {
   saved?: object;
   assigned?: boolean;
   role?: typeof organization.role;
   withCoordinates?: boolean;
+  coincident?: boolean;
 } = {}) => {
   const requests: URLSearchParams[] = [];
   server.use(
@@ -66,13 +69,14 @@ const setup = ({
   const points = withCoordinates
     ? [
         { accessionId: 42, latitude: 19.71, longitude: -155 },
-        { accessionId: 42, latitude: 19.72, longitude: -155 },
+        { accessionId: 42, latitude: coincident ? 19.71 : 19.72, longitude: -155 },
+        ...(coincident ? [{ accessionId: 43, latitude: 19.71, longitude: -155 }] : []),
       ]
     : [];
   const siteRequests = captureRequests('get', COLLECTION_SITES, {
     hasData: withCoordinates,
     points,
-    accessionsWithCoordinates: withCoordinates ? 1 : 0,
+    accessionsWithCoordinates: coincident ? 2 : withCoordinates ? 1 : 0,
     totalAccessions: 3,
   });
   if (withCoordinates) {
@@ -177,6 +181,16 @@ describe('Seeds Dashboard v2', () => {
     });
     await user.click(await screen.findByRole('button', { name: '42-0' }));
     expect(screen.getByLabelText('Path')).toHaveTextContent('/accessions/42');
+  });
+
+  it('lets users choose a distinct accession from overlapping collection sites', async () => {
+    const { user } = setup({ withCoordinates: true, coincident: true });
+
+    await user.click(await screen.findByRole('button', { name: 'Collection cluster' }));
+    expect(screen.getByRole('dialog', { name: strings.SELECT_AN_ACCESSION })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Accession 42' })).toBeVisible();
+    await user.click(screen.getByRole('link', { name: 'Accession 43' }));
+    expect(screen.getByLabelText('Path')).toHaveTextContent('/accessions/43');
   });
 
   it('lets a manager preview and reset limits, then refreshes the effective limits after saving', async () => {
