@@ -185,7 +185,11 @@ const MapBox = (props: MapBoxProps): JSX.Element | null => {
   );
 
   const clusterMarkers = useCallback(
-    (map: MapRef | null, markers: MapMarker[], onClusterClick?: (markers: MapMarker[]) => void): MapMarkerCluster[] => {
+    (
+      map: MapRef | null,
+      markers: MapMarker[],
+      onClusterClick?: MapMarkerGroup['onClusterClick']
+    ): MapMarkerCluster[] => {
       if (!map) {
         return [];
       }
@@ -236,7 +240,7 @@ const MapBox = (props: MapBoxProps): JSX.Element | null => {
           latitude: latAvg,
           longitude: lngAvg,
           markers: clusteredMarkers,
-          onClick: onClusterClick ? () => onClusterClick(clusteredMarkers) : undefined,
+          onClick: onClusterClick ? (anchor) => onClusterClick(clusteredMarkers, anchor) : undefined,
           selected,
           size: clusteredMarkers.length,
         };
@@ -505,7 +509,7 @@ const MapBox = (props: MapBoxProps): JSX.Element | null => {
 
       // First click on a not-yet-selected cluster opens the paginated drawer.
       if (cluster.onClick && !cluster.selected) {
-        cluster.onClick();
+        cluster.onClick(event.target.getElement());
         return;
       }
 

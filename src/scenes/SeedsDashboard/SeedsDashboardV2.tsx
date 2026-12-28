@@ -168,7 +168,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
           </Grid>
           {alongsideMap && (
             <Grid size={{ xs: 12, lg: 7 }} sx={{ order: { lg: -1 } }}>
-              <CollectionSites data={collectionSites} />
+              <CollectionSites data={collectionSites} organizationId={organizationId} />
             </Grid>
           )}
           {sections.map(({ title }) => (
