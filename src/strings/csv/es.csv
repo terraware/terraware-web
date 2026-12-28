@@ -72,6 +72,7 @@ AD_HOC_PLOT_TOTAL_PLANTS_TOOLTIP,"Plantas totales es el número de todas las pla
 AD_HOC_PLOTS,Parcelas ad hoc,104e30b2
 ADD,Añadir,2ffae546
 ADD_A_NURSERY,Añadir un vivero,758726df
+ADD_A_PASSKEY,Agregar una clave de acceso,6d919097
 ADD_A_PLANTING_SITE,Añadir un sitio de plantación,edbe08ae
 ADD_A_PLANTING_SITE_SUBTITLE,¿Dónde espera plantar sus plantas? Establezca su sitio de plantación para poder seguir el progreso de sus plantas.,d6cfff28
 ADD_A_PROJECT,Agregar un proyecto,8e2222bc
@@ -1689,6 +1690,9 @@ PARTIAL_ERRORS_TITLE,Errores parciales,3fca63bf
 PARTIALLY_COVERED,Parcialmente Cubierto,0b41aed4
 PARTIALLY_FULFILLED,Parcialmente completado,14ffc92a
 PASSED_PRESCREEN,Prueba de preselección aprobada,fef6edd4
+PASSKEY_DESCRIPTION,"Use su huella digital, su rostro o el PIN de su dispositivo para iniciar sesión sin contraseña. Sus otros métodos de inicio de sesión seguirán disponibles. Configure una aplicación de autenticación para proteger el inicio de sesión con contraseña mediante un segundo paso.",884507c5
+PASSKEY_X,Clave de acceso {0},5f33c15c
+PASSKEYS,Claves de acceso,c8b289db
 PASSWORD_CHANGE_UNAVAILABLE,No es posible cambiar la contraseña para esta cuenta.,b6ef669e
 PASSWORD_CHANGED,Su contraseña ha sido cambiada.,55351e52
 PASSWORDS_DO_NOT_MATCH,Las contraseñas no coinciden.,d2d1ed62
@@ -2109,6 +2113,8 @@ REMOVE_FUNDERS,Eliminar financiadores,79056524
 REMOVE_FUNDERS_MODAL_TEXT,"¿Estás seguro de que quieres eliminar a estos financiadores? Al eliminarlos, ya no tendrán acceso a los datos de esta entidad financiadora.",39e7bdae
 REMOVE_LAST_AUTHENTICATOR_CONFIRMATION,"Al eliminar «{0}», se desactivará la autenticación de dos factores y se invalidarán los códigos de recuperación restantes.",9d411b02
 REMOVE_ONLY_ONE_ORG_AT_A_TIME,Solo puede eliminarse a sí mismo de una organización a la vez.,26b664ad
+REMOVE_PASSKEY,Eliminar clave de acceso,588fa397
+REMOVE_PASSKEY_CONFIRMATION,¿Desea eliminar «{0}» de su cuenta? Es posible que también deba eliminarla de su dispositivo o gestor de contraseñas.,56177afd
 REMOVE_PEOPLE,Eliminar personas,7fa1c6ab
 REMOVE_PEOPLE_DESC,"¿Estás seguro de que quieres eliminar a estas personas? Al eliminarlas, ya no tendrán acceso a los datos de tu organización.",687d00b0
 REMOVE_PERSON,Eliminar persona,c7c8903c
