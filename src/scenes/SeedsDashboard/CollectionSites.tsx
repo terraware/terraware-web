@@ -33,16 +33,16 @@ const CollectionSites = ({ data }: { data: SeedBankDashboardCollectionSitesRespo
   const percent = totalAccessions ? Math.round((accessionsWithCoordinates / totalAccessions) * 100) : 0;
   const onClusterClick = useCallback(
     (markers: MapMarker[]) => {
-      const bounds = getBoundingBoxFromPoints(
+      const clusterBounds = getBoundingBoxFromPoints(
         markers.map(({ latitude, longitude }) => ({ lat: latitude, lng: longitude }))
       );
       const map = mapRef.current;
-      const coincident = bounds.minLat === bounds.maxLat && bounds.minLng === bounds.maxLng;
+      const coincident = clusterBounds.minLat === clusterBounds.maxLat && clusterBounds.minLng === clusterBounds.maxLng;
       if (map && !coincident && map.getZoom() < Math.min(CLUSTER_MAX_ZOOM, map.getMaxZoom())) {
         map.fitBounds(
           [
-            [bounds.minLng, bounds.minLat],
-            [bounds.maxLng, bounds.maxLat],
+            [clusterBounds.minLng, clusterBounds.minLat],
+            [clusterBounds.maxLng, clusterBounds.maxLat],
           ],
           { maxZoom: CLUSTER_MAX_ZOOM, padding: 50, duration: 500 }
         );
