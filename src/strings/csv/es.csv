@@ -175,6 +175,7 @@ AGING_CHECK_CLEAR,Todas las accesiones almacenadas recolectadas hace más de 3 a
 AGING_CHECK_DESCRIPTION,"Accesiones almacenadas, recolectadas hace más de 3 años y sin una prueba de viabilidad en los últimos 12 meses. Realice una prueba de viabilidad.",ced6a722
 AGROFORESTRY,Agrosilvicultura,0bd9987c
 ALL_ACCESSIONS_CHECKED_IN,¡Todas las accesiones se ingresaron correctamente!,cbdf5c0a
+ALL_ACCESSIONS_USED_UP,Todas las accesiones aquí están agotadas.,339a0c2c
 ALL_COLLECTION_SITES,Todos los sitios de recolección,4f727338
 ALL_COLLECTORS,Todos los recolectores,c64a275f
 ALL_MODULES,Todos los módulos,b2571c5e
@@ -1477,9 +1478,11 @@ NEXT_STEPS_REQUIRED,Próximos pasos *,33f00368
 NICE,¡Muy bien!,d5008f62
 NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE,"9 de cada 10 veces, su estimación estará dentro del rango indicado de la verdadera densidad de plantas de su sitio. Ocasionalmente, estará fuera de ese rango.",0e6a98c0
 NO,No,3c5beb81
+NO_ACCESSIONS_IN_SCOPE,No hay accesiones en {0},bfa47c2b
 NO_ACCESSIONS_YET,Aún no hay accesiones,98eefa15
 NO_ACHIEVEMENTS_ADDED,No se han agregado logros,d69c8f4b
 NO_ACTIVE_SEASONS_FOR_SITE,No hay temporadas de plantación abiertas con objetivos de especies para este sitio.,25064f5c
+NO_ACTIVE_SEED,No hay semillas activas,04ce75d5
 NO_ACTIVITIES_TO_SHOW,No hay actividades para mostrar.,1b075899
 NO_AD_HOC_PLOT_OBSERVATIONS_RECORDED,No se han registrado observaciones ad hoc de parcelas.,915eeb22
 NO_ADDITIONAL_COMMENTS_ADDED,No se han agregado comentarios adicionales,d0c4bf68
@@ -2479,6 +2482,8 @@ SHARED_FIELDS_ACROSS_ALL_PROJECTS,Campos compartidos en todos los proyectos,fd26
 SHARED_FIELDS_APPLY_TO_ALL_PROJECTS,Los cambios se aplican a TODOS los proyectos.,41eb7b0e
 SHARED_FIELDS_CALCULATED_BY_TERRAWARE,Calculado por Terraware. Estos campos no se pueden editar.,0d4b0ee4
 SHARED_WITH_FUNDER,Compartido con el financiador,f59b229b
+SHOW_ALL_SEED_BANKS_AND_PROJECTS,Mostrar todos los bancos de semillas y proyectos,3c276c37
+SHOW_ALL_SEED_BANKS_AND_PROJECTS_DESCRIPTION,Muestre todos los bancos de semillas y proyectos para ver el panel completo.,fbfa393b
 SHOW_COLOR_KEY,Mostrar clave de colores,7ba69c52
 SHOW_FILTERS,Mostrar filtros,d4143c37
 SHOW_INACTIVE_INDICATORS,Mostrar indicadores inactivos,7c9d38cb

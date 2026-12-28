@@ -175,6 +175,7 @@ AGING_CHECK_CLEAR,Chaque accession stockée et collectée il y a plus de 3 ans a
 AGING_CHECK_DESCRIPTION,"Accessions stockées, collectées il y a plus de 3 ans et n’ayant pas fait l’objet d’un test de viabilité au cours des 12 derniers mois. Effectuez un test de viabilité.",ced6a722
 AGROFORESTRY,Agroforesterie,0bd9987c
 ALL_ACCESSIONS_CHECKED_IN,Toutes les accessions ont été enregistrées avec succès !,cbdf5c0a
+ALL_ACCESSIONS_USED_UP,Toutes les accessions ici sont épuisées.,339a0c2c
 ALL_COLLECTION_SITES,Tous les sites de collecte,4f727338
 ALL_COLLECTORS,Tous les collecteurs,c64a275f
 ALL_MODULES,Tous les modules,b2571c5e
@@ -1476,9 +1477,11 @@ NEXT_STEPS_REQUIRED,Prochaines étapes *,33f00368
 NICE,Génial !,d5008f62
 NINE_TIMES_OUT_OF_TEN_YOUR_ESTIMATE_WILL_FALL_WITHIN_THE_STATED_RANGE,"Dans 9 cas sur 10, votre estimation se situera dans la plage indiquée de la densité réelle de votre site. Il arrive parfois qu’elle soit en dehors de cette plage.",0e6a98c0
 NO,Non,3c5beb81
+NO_ACCESSIONS_IN_SCOPE,Aucune accession dans {0},bfa47c2b
 NO_ACCESSIONS_YET,Aucune accession pour le moment,98eefa15
 NO_ACHIEVEMENTS_ADDED,Aucun accomplissement ajouté,d69c8f4b
 NO_ACTIVE_SEASONS_FOR_SITE,Aucune saison de plantation ouverte avec des objectifs d'espèces pour ce site.,25064f5c
+NO_ACTIVE_SEED,Aucune semence active,04ce75d5
 NO_ACTIVITIES_TO_SHOW,Aucune activité à afficher.,1b075899
 NO_AD_HOC_PLOT_OBSERVATIONS_RECORDED,Aucune observation de parcelle ad hoc enregistrée.,915eeb22
 NO_ADDITIONAL_COMMENTS_ADDED,Aucun commentaire supplémentaire ajouté,d0c4bf68
@@ -2478,6 +2481,8 @@ SHARED_FIELDS_ACROSS_ALL_PROJECTS,Champs partagés entre tous les projets,fd2651
 SHARED_FIELDS_APPLY_TO_ALL_PROJECTS,Les modifications s’appliquent à TOUS les projets.,41eb7b0e
 SHARED_FIELDS_CALCULATED_BY_TERRAWARE,Calculé par Terraware. Ces champs ne peuvent pas être modifiés.,0d4b0ee4
 SHARED_WITH_FUNDER,Partagé avec le bailleur de fonds,f59b229b
+SHOW_ALL_SEED_BANKS_AND_PROJECTS,Afficher toutes les banques de semences et tous les projets,3c276c37
+SHOW_ALL_SEED_BANKS_AND_PROJECTS_DESCRIPTION,Affichez toutes les banques de semences et tous les projets pour voir le tableau de bord complet.,fbfa393b
 SHOW_COLOR_KEY,Afficher la légende des couleurs,7ba69c52
 SHOW_FILTERS,Afficher les filtres,d4143c37
 SHOW_INACTIVE_INDICATORS,Afficher les indicateurs inactifs,7c9d38cb
