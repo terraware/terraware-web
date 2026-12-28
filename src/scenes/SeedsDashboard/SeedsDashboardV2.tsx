@@ -13,10 +13,12 @@ import { useGetUserPreferencesQuery } from 'src/queries/generated/preferences';
 import { useListProjectsQuery } from 'src/queries/generated/projects';
 import {
   type SeedBankDashboardSummaryResponsePayload,
+  useGetSeedBankDashboardCollectionSitesQuery,
   useGetSeedBankDashboardSummaryQuery,
 } from 'src/queries/generated/seedBankDashboard';
 import { type Organization } from 'src/types/Organization';
 
+import NeedsAttention from './NeedsAttention';
 import SeedBankTotals from './SeedBankTotals';
 
 const ALL = 'all';
@@ -76,6 +78,8 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
     ready && scoped ? scope : skipToken
   );
   const summary = scoped ? scopedSummary : orgSummary;
+  const { currentData: collectionSites } = useGetSeedBankDashboardCollectionSitesQuery(ready ? scope : skipToken);
+  const alongsideMap = collectionSites?.hasData ?? false;
   const failed =
     orgSummaryFailed || projectsFailed || (checkProjectCoverage && unassignedFailed) || (scoped && scopedFailed);
 
@@ -89,8 +93,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   };
 
   const sections = [
-    { title: strings.NEEDS_ATTENTION, columns: 5 },
-    { title: strings.COLLECTION_SITES, columns: 7, order: -1 },
+    ...(alongsideMap ? [{ title: strings.COLLECTION_SITES, columns: 7, order: -1 }] : []),
     { title: strings.INVENTORY_BY_SPECIES_AND_AGE },
     { title: strings.ACTIVITY },
     { title: strings.VIABILITY },
@@ -153,6 +156,9 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
         <Grid container spacing={3}>
           <Grid size={12} sx={{ order: { lg: -2 } }}>
             <SeedBankTotals scope={scope} summary={summary} />
+          </Grid>
+          <Grid size={{ xs: 12, lg: alongsideMap ? 5 : 12 }}>
+            <NeedsAttention counts={summary.needsAttention} scope={scope} alongsideMap={alongsideMap} />
           </Grid>
           {sections.map(({ title, columns = 12, order = 0 }) => (
             <Grid key={title} size={{ xs: 12, lg: columns }} sx={{ order: { lg: order } }}>

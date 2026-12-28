@@ -28,6 +28,7 @@ const setup = ({ saved = {}, assigned = true } = {}) => {
         status: 'ok',
         accessionsByState: { Processing: assigned && params.has('noProject') ? 1 : 2 },
         activeAccessions: 2,
+        needsAttention: { stalled: 0, aging: assigned ? 2 : 0, uncounted: 0, missingSpecies: 0 },
         seedsRemaining: params.has('facilityId') ? 1234 : 5678,
         hasUncountedAccessions: params.has('facilityId') && !params.has('noProject'),
         seedsSentToNursery: 66,
@@ -36,6 +37,13 @@ const setup = ({ saved = {}, assigned = true } = {}) => {
     })
   );
   mockGet('/api/v1/projects', { projects: [{ id: 3, name: 'Reforestation' }] });
+  mockGet('/api/v1/seedbank/dashboard/collectionSites', { hasData: false, points: [] });
+  mockGet('/api/v1/seedbank/stalledLimits', {
+    awaitingCheckInDays: 17,
+    awaitingProcessingDays: 7,
+    processingDays: 7,
+    dryingDays: 60,
+  });
   mockGet(PREFERENCES, { preferences: { seedsDashboardScope: saved } });
   return { requests, ...renderWithProviders(<SeedsDashboardV2 organization={organization} />) };
 };
@@ -80,6 +88,29 @@ describe('Seeds Dashboard v2', () => {
 
     expect(await screen.findByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: new RegExp(strings.PROJECT) })).not.toBeInTheDocument();
+  });
+
+  it('shows all four attention checks and links only nonzero counts in the selected scope', async () => {
+    setup({ saved: { seedBank: '20', project: 'none' } });
+
+    expect(await screen.findByText(strings.ONE_CHECK_NEEDS_ATTENTION)).toBeVisible();
+    expect(screen.getByRole('link', { name: `${strings.AGING}: 2` })).toHaveAttribute(
+      'href',
+      '/accessions?organizationId=1&tab=byAccession&attention=aging&facilityId=20&noProject=true'
+    );
+    expect(screen.getByRole('heading', { name: strings.STALLED })).toBeVisible();
+    expect(screen.getByRole('heading', { name: strings.UNCOUNTED })).toBeVisible();
+    expect(screen.getByRole('heading', { name: strings.MISSING_SPECIES })).toBeVisible();
+    expect(screen.getByText(strings.STALLED_CHECK_CLEAR)).toBeVisible();
+    expect(screen.queryByRole('link', { name: /Stalled/ })).not.toBeInTheDocument();
+    expect(await screen.findByLabelText(/Awaiting Check-In: 17 days/)).toBeVisible();
+  });
+
+  it('shows nothing to follow up on when no checks have matches', async () => {
+    setup({ assigned: false });
+
+    expect(await screen.findByText(strings.NOTHING_TO_FOLLOW_UP_ON)).toBeVisible();
+    expect(screen.getByText(strings.AGING_CHECK_CLEAR)).toBeVisible();
   });
 
   it('does not show section placeholders while summary data is loading or after a request fails', async () => {
