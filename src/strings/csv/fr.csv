@@ -323,6 +323,7 @@ BIOMASS_PLOT_SPECIES_TOOLTIP,Espèces correspond au nombre d’espèces représe
 BIOMASS_PLOT_TOTAL_PLANTS_TOOLTIP,Le nombre total de plantes correspond au nombre d’arbres et d’arbustes vivants et morts enregistrés comme espèces ligneuses. Les arbres à tiges multiples ne sont comptés qu’une seule fois.,86776cdb
 BOLE_HEIGHT_M,Hauteur du tronc (m),c0a1fe7f
 BOTANICAL_COUNTRY,Pays botanique,7bd4e8de
+BOTTOM_X_OF_Y_SPECIES_BY_SEEDS_REMAINING,Les {0} espèces sur {1} ayant le moins de semences restantes,a561e3d8
 BOUNDARIES,Limites,e40b0600
 BOUNDARY_METHOD_DRAW_DESCRIPTION,Tracez la limite à l’aide de l’outil de dessin sur la carte.,b9ec7dc9
 BOUNDARY_METHOD_SWITCH_NOTE,Vous pouvez passer de l’un à l’autre à tout moment.,ce287561
@@ -897,6 +898,7 @@ FEATURE_REQUEST_INSTRUCTIONS,Fournissez des détails sur une nouvelle fonctionna
 FEEDBACK,Commentaires,2510edcc
 FEEDBACK_SHARED_WITH_PROJECT,Commentaires (partagés avec le projet),d56b8ddb
 FERN,Fougère,35767f4d
+FEWEST,Le moins,54c00017
 FIELD,Champ,dc19e415
 FIELD_LOCATION,Emplacement sur le terrain,009654a6
 FIELD_NOTES,Notes de terrain,1c50984e
@@ -1405,6 +1407,7 @@ MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La quantité dépasse les {0} plants alloué
 MORTALITY_RATE_IN_FIELD_REQUIRED,Taux de mortalité sur le terrain (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Taux de mortalité (%) *,c7d13833
 MOSS,Mousse,5b67a19f
+MOST,Le plus,fc58526e
 MOST_RECENT_OBSERVATION,Observation la plus récente,a614018e
 MOVE,Déplacer,abe6be41
 MRV_CYCLE,Cycle MRV,ab7e636c
@@ -1636,6 +1639,7 @@ ONE_DAY_MEDIAN,Médiane de 1 jour,d23338da
 ONE_ON_ONE_SESSION,Session 1:1,30dd4c46
 ONE_ON_ONE_SESSIONS,Sessions en tête-à-tête,6b99a693
 ONE_OR_MORE_ANSWERS_NEEDED_UPDATES,Une ou plusieurs réponses nécessitent des mises à jour. Consultez-les ci-dessous pour voir les commentaires de chaque réponse.,13444528
+ONE_TO_THREE_YEARS,1 à 3 ans,0cfa1a18
 ONLY_CHECKED_SECTIONS_AND_INDICATORS_ARE_INCLUDED,Seules les sections et les indicateurs cochés sont inclus.,c87a6ab7
 ONLY_FOR_X,Uniquement pour {0},073160d9
 OPPORTUNITIES_INSTRUCTIONS,"Il peut s'agir des possibilités de développement de projet, de nouveaux marchés, de recommandations, de formation d'autres organisations, etc. (un quart de page au maximum.)",98ba6999
@@ -1684,6 +1688,7 @@ OTHERS,Autres,9a598a95
 OUNCES,Onces,4ae3cfe8
 OUTDOORS,Extérieur,38de141f
 OUTSIDE_CURRENT_SITE,En dehors du site actuel,07671fdb
+OVER_FIVE_YEARS,> 5 ans,75473dc1
 OVER_WORD_LIMIT,Dépasser la limite de mots,8e2d9bd4
 OVERALL_SCORE,Note globale,1d6cdabe
 OVERDUE,En retard,90d8f429
@@ -2340,6 +2345,7 @@ SECTIONS_USED,Sections utilisées,4e682124
 SECURITY,Sécurité,ec67a64a
 SEE_ALL_ACCESSIONS,Voir toutes les accessions,2d1b160b
 SEE_ALL_INVENTORY,Voir tout l’inventaire,893f7748
+SEE_ALL_SPECIES,Voir toutes les espèces,82e20731
 SEE_DETAILS,Voir les détails,70772c6c
 SEE_IC_VOTES,Voir les votes IC,a6e1094b
 SEE_LESS,Voir moins,519e0ef0
@@ -2379,6 +2385,8 @@ SEEDLINGS_WITHDRAWN_FOR_PLANTING,Semis retirés pour la plantation,5207ff63
 SEEDS,Semences,f6362924
 SEEDS_COLLECTED_DEFINITION,Nombre total de semences dans les accessions attribuées à ce projet et collectées pendant la période de rapport. Inclut les semences qui ont depuis été retirées.,bc14440f
 SEEDS_DASHBOARD,Tableau de bord des semis,1d59654c
+SEEDS_REMAINING_FOR_X_SPECIES,Semences restantes pour {0} espèces,198cd5bc
+SEEDS_REMAINING_SHADED_BY_COLLECTION_AGE,"Semences restantes par espèce, avec une nuance indiquant l’ancienneté de la collecte. Plus la nuance est foncée, plus la collecte est récente.",bb87ebd2
 SEEDS_REMAINING_TOOLTIP,Un signe plus indique que le nombre de semences est inconnu pour certaines accessions.,5da6f344
 SEEDS_SENT_TO_NURSERY,Semences envoyées à la pépinière,63626e4f
 SEEDS_SENT_TO_NURSERY_TOOLTIP,Semences prélevées pour être utilisées en pépinière au cours des 12 derniers mois.,ca80afce
@@ -2843,6 +2851,7 @@ THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS,Cela remplace tous les paramèt
 THIS_REPORT_HAS_BEEN_APPROVED,Ce rapport a été approuvé.,030064cb
 THIS_VIEW_SAVES,Cette vue enregistre,85bfa1dc
 THREATENED,Menacée,57ca76f3
+THREE_TO_FIVE_YEARS,3 à 5 ans,19a25f73
 THUMBNAIL,Vignette,3196d372
 TIDE,Marée,9dd490e9
 TIME_IN_STAGE_IN_PROGRESS_FOOTNOTE,"* En cours de modification. Certains semis n'ont pas encore quitté cette étape, donc ces moyennes comptent leurs jours jusqu'à aujourd'hui.",26120d59
@@ -2923,6 +2932,7 @@ TOOLTIP_VIABILITY_TEST_STORED,Les semences qui ont été conservées pendant un 
 TOOLTIP_VIABILITY_TEST_STRATIFICATION,"Processus consistant à exposer les semences à des températures alternées, simulant les conditions naturelles auxquelles les semences sont soumises, afin de rompre la dormance physiologique.",22795a10
 TOOLTIP_VIABILITY_TEST_SUBSTRATE,"Surface ou matériau sur lequel un organisme vit, se développe ou se nourrit.",7a9e9c03
 TOOLTIP_VIABILITY_TEST_TREATMENT,"Les agents et techniques biologiques, physiques et chimiques utilisés pour rompre la dormance ou accélérer la germination.",560e95e8
+TOP_X_OF_Y_SPECIES_BY_SEEDS_REMAINING,Les {0} espèces sur {1} ayant le plus de semences restantes,facb71ff
 TOTAL,Total,ecba5453
 TOTAL_ACTIVE_ACCESSIONS,Total des accessions actives,8950dbea
 TOTAL_AREA,Superficie totale,2eefa842
@@ -3010,6 +3020,7 @@ UNCLAIMED,Non réclamé,a4964181
 UNCOUNTED,Non dénombré,7fb6db8f
 UNCOUNTED_CHECK_CLEAR,Un nombre de semences est renseigné pour chaque accession active.,6a72f7ed
 UNCOUNTED_CHECK_DESCRIPTION,"Le nombre de semences est inconnu, ces accessions sont donc exclues des totaux de semences. Ajoutez un nombre de semences ou le poids d’un sous-ensemble.",05ca72dc
+UNDER_ONE_YEAR,< 1 an,d51c9f24
 UNDO,Annuler,5f150050
 UNDO_NEEDS_ATTENTION,Annuler le signalement « Nécessite une attention »,686596c0
 UNDO_PLANTING_COMPLETE,Annuler la plantation terminée,05a90be7
@@ -3248,6 +3259,7 @@ WORKSHOPS,Ateliers,1a6fc46c
 WOULD_YOU_LIKE_TO_CONTINUE,Souhaitez-vous continuer ?,9ca4c77f
 X_ACCESSION,{0} accession,cfd54196
 X_ACCESSIONS,{0} accessions,e8ccdbc4
+X_ACTIVE_ACCESSIONS,{0} accessions actives,040d2900
 X_ACTIVE_IN_PROCESSING_ORDER,"{0} actives, par ordre de traitement",1c881777
 X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} vise des résultats fiables dans 9 cas sur 10. Nous partons d'une estimation de la variation de la densité d'arbres au sein d'un stratum (30 % par défaut), puis nous déterminons combien de parcelles sont nécessaires pour que votre estimation reste dans une marge d’environ ±{1} de la valeur réelle. Pour ce stratum, cela correspond à {2}.",4ccaeb88
 X_AND_N_MORE,{0} et {1} de plus,582a270c

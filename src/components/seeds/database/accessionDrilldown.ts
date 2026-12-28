@@ -19,7 +19,11 @@ export const getAccessionDrilldown = (params: URLSearchParams) => {
   const stage = isAccessionState(stageParam) ? stageParam : undefined;
   const attentionParam = params.get('attention');
   const attention = isAttentionField(attentionParam) ? attentionParam : undefined;
-  const facilityId = projectId || noProject || stage || attention ? getId(params, 'facilityId') : undefined;
+  const speciesId = getId(params, 'speciesId');
+  const facilityId =
+    projectId || noProject || stage || attention || speciesId || params.get('tab') === 'bySpecies'
+      ? getId(params, 'facilityId')
+      : undefined;
   const criteria: SearchCriteria = {};
   const exact = (field: string, value: string | null): FieldNodePayload => ({
     operation: 'field',
@@ -39,5 +43,9 @@ export const getAccessionDrilldown = (params: URLSearchParams) => {
   if (attention) {
     criteria.attention = exact(`${attention}(raw)`, 'true');
   }
-  return { criteria, projectId, noProject, stage, attention, facilityId };
+  if (speciesId) {
+    criteria.species = exact('species_id', speciesId);
+    criteria.active = { operation: 'not', child: exact('state(raw)', 'Used Up') };
+  }
+  return { criteria, projectId, noProject, stage, attention, facilityId, speciesId };
 };

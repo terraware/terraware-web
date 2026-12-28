@@ -13,6 +13,7 @@ import TfMain from 'src/components/common/TfMain';
 import Button from 'src/components/common/button/Button';
 import { APP_PATHS } from 'src/constants';
 import useNavigateTo from 'src/hooks/useNavigateTo';
+import { useOrganizationSpecies } from 'src/hooks/useOrganizationSpecies';
 import { useProjects } from 'src/hooks/useProjects';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
@@ -58,10 +59,11 @@ export default function Database(props: DatabaseProps): JSX.Element {
   const { goToNewAccession } = useNavigateTo();
   const { availableProjects: projects } = useProjects();
   const [params, setParams] = useSearchParams();
-  const { criteria, projectId, noProject, stage, attention, facilityId } = useMemo(
+  const { criteria, projectId, noProject, stage, attention, facilityId, speciesId } = useMemo(
     () => getAccessionDrilldown(params),
     [params]
   );
+  const { findSpeciesById } = useOrganizationSpecies({ organizationId: selectedOrganization?.id });
   const { currentData: limits, isError: limitsFailed } = useGetAccessionStalledLimitsQuery(
     selectedOrganization?.id ?? 0,
     { skip: attention !== 'stalled' || !selectedOrganization }
@@ -99,7 +101,7 @@ export default function Database(props: DatabaseProps): JSX.Element {
   const [fetchAccessionsListUploadTemplate] = useLazyGetAccessionsListUploadTemplateQuery();
 
   const isOnboarded = hasSeedBanks && hasSpecies;
-  const hasDrilldown = stage !== undefined || attention !== undefined || projectId !== undefined || noProject;
+  const hasDrilldown = Object.keys(criteria).length > 0;
 
   const handleViewCollections = () => {
     navigate(APP_PATHS.CHECKIN);
@@ -228,6 +230,8 @@ export default function Database(props: DatabaseProps): JSX.Element {
   }
 
   const filterLabels = {
+    species: speciesId && (findSpeciesById(Number(speciesId))?.scientificName ?? speciesId),
+    active: speciesId && strings.ACTIVE_ACCESSIONS,
     facility:
       facilityId && (selectedOrganization.facilities?.find(({ id }) => String(id) === facilityId)?.name ?? facilityId),
     project: noProject
@@ -246,7 +250,7 @@ export default function Database(props: DatabaseProps): JSX.Element {
   const activeFilters = Object.entries(filterLabels).filter(([, label]) => label);
   const clearDrilldown = () => {
     const next = new URLSearchParams(params);
-    ['projectId', 'noProject', 'stage', 'attention', 'facilityId'].forEach((key) => next.delete(key));
+    ['projectId', 'noProject', 'stage', 'attention', 'facilityId', 'speciesId'].forEach((key) => next.delete(key));
     void setParams(next);
   };
   const stalledLimitLabels = limits

@@ -324,6 +324,7 @@ BIOMASS_PLOT_SPECIES_TOOLTIP,Especies es el número de especies representadas po
 BIOMASS_PLOT_TOTAL_PLANTS_TOOLTIP,Plantas totales es el número de árboles y arbustos vivos y muertos registrados como especies leñosas. Los árboles de múltiples tallos se cuentan solo una vez.,86776cdb
 BOLE_HEIGHT_M,Altura del fuste (m),c0a1fe7f
 BOTANICAL_COUNTRY,País botánico,7bd4e8de
+BOTTOM_X_OF_Y_SPECIES_BY_SEEDS_REMAINING,Las {0} de {1} especies con menos semillas restantes,a561e3d8
 BOUNDARIES,Límites,e40b0600
 BOUNDARY_METHOD_DRAW_DESCRIPTION,Trace el límite con la herramienta de dibujo del mapa.,b9ec7dc9
 BOUNDARY_METHOD_SWITCH_NOTE,Puede cambiar entre ambos en cualquier momento.,ce287561
@@ -898,6 +899,7 @@ FEATURE_REQUEST_INSTRUCTIONS,Proporcione detalles sobre una nueva función o cam
 FEEDBACK,Comentarios,2510edcc
 FEEDBACK_SHARED_WITH_PROJECT,Comentarios (compartidos con el proyecto),d56b8ddb
 FERN,Helecho,35767f4d
+FEWEST,Menos,54c00017
 FIELD,Campo,dc19e415
 FIELD_LOCATION,Ubicación en campo,009654a6
 FIELD_NOTES,Notas de campo,1c50984e
@@ -1406,6 +1408,7 @@ MORE_THAN_X_PLANTS_LEFT_TO_SCHEDULE,La cantidad supera las {0} plantas asignadas
 MORTALITY_RATE_IN_FIELD_REQUIRED,Tasa de mortalidad en el campo (%) *,cdddfe98
 MORTALITY_RATE_PERCENT_REQUIRED,Tasa de mortalidad (%) *,c7d13833
 MOSS,Musgo,5b67a19f
+MOST,Más,fc58526e
 MOST_RECENT_OBSERVATION,Observación más reciente,a614018e
 MOVE,Mover,abe6be41
 MRV_CYCLE,Ciclo MRV,ab7e636c
@@ -1637,6 +1640,7 @@ ONE_DAY_MEDIAN,Mediana de 1 día,d23338da
 ONE_ON_ONE_SESSION,Sesión individual,30dd4c46
 ONE_ON_ONE_SESSIONS,Sesiones individuales,6b99a693
 ONE_OR_MORE_ANSWERS_NEEDED_UPDATES,Una o más respuestas necesitan actualizaciones. Revise los comentarios para cada respuesta a continuación.,13444528
+ONE_TO_THREE_YEARS,1–3 años,0cfa1a18
 ONLY_CHECKED_SECTIONS_AND_INDICATORS_ARE_INCLUDED,Solo se incluyen las secciones e indicadores seleccionados.,c87a6ab7
 ONLY_FOR_X,Solo para {0},073160d9
 OPPORTUNITIES_INSTRUCTIONS,"Puede incluir oportunidades de expansión del proyecto, nuevos mercados, referencias, formación a otras organizaciones, etc. (Máximo un cuarto de página.)",98ba6999
@@ -1685,6 +1689,7 @@ OTHERS,Otros,9a598a95
 OUNCES,Onzas,4ae3cfe8
 OUTDOORS,En el exterior,38de141f
 OUTSIDE_CURRENT_SITE,Fuera del sitio actual,07671fdb
+OVER_FIVE_YEARS,>5 años,75473dc1
 OVER_WORD_LIMIT,Sobre el límite de palabras,8e2d9bd4
 OVERALL_SCORE,Puntaje total,1d6cdabe
 OVERDUE,Atrasado,90d8f429
@@ -2341,6 +2346,7 @@ SECTIONS_USED,Secciones utilizadas,4e682124
 SECURITY,Seguridad,ec67a64a
 SEE_ALL_ACCESSIONS,Ver todas las accesiones,2d1b160b
 SEE_ALL_INVENTORY,Ver todo el inventario,893f7748
+SEE_ALL_SPECIES,Ver todas las especies,82e20731
 SEE_DETAILS,Ver detalles,70772c6c
 SEE_IC_VOTES,Ver votos IC,a6e1094b
 SEE_LESS,Ver menos,519e0ef0
@@ -2380,6 +2386,8 @@ SEEDLINGS_WITHDRAWN_FOR_PLANTING,Plántulas retiradas para plantación,5207ff63
 SEEDS,Semillas,f6362924
 SEEDS_COLLECTED_DEFINITION,Total de semillas en accesiones asignadas a este proyecto que fueron recolectadas durante el período de informe. Incluye semillas que posteriormente han sido retiradas.,bc14440f
 SEEDS_DASHBOARD,Panel de control de semillas,1d59654c
+SEEDS_REMAINING_FOR_X_SPECIES,Semillas restantes de {0} especies,198cd5bc
+SEEDS_REMAINING_SHADED_BY_COLLECTION_AGE,"Semillas restantes por especie, con tonos según la antigüedad de la recolección. Los tonos más oscuros indican recolecciones más recientes.",bb87ebd2
 SEEDS_REMAINING_TOOLTIP,El signo más indica que se desconoce la cantidad de semillas de algunas accesiones.,5da6f344
 SEEDS_SENT_TO_NURSERY,Semillas enviadas al vivero,63626e4f
 SEEDS_SENT_TO_NURSERY_TOOLTIP,Semillas retiradas para su uso en el vivero durante los últimos 12 meses.,ca80afce
@@ -2844,6 +2852,7 @@ THIS_REPLACES_ANY_CUSTOM_OR_DIRECT_PLOT_SETTINGS,Esto reemplaza cualquier config
 THIS_REPORT_HAS_BEEN_APPROVED,Se aprobó este informe.,030064cb
 THIS_VIEW_SAVES,Esta vista guarda,85bfa1dc
 THREATENED,Amenazada,57ca76f3
+THREE_TO_FIVE_YEARS,3–5 años,19a25f73
 THUMBNAIL,Miniatura,3196d372
 TIDE,Marea,9dd490e9
 TIME_IN_STAGE_IN_PROGRESS_FOOTNOTE,"* Aún en cambio. Algunas plántulas no han salido de esta etapa, por lo que estos promedios cuentan sus días hasta hoy.",26120d59
@@ -2924,6 +2933,7 @@ TOOLTIP_VIABILITY_TEST_STORED,Semillas que han estado almacenadas durante cualqu
 TOOLTIP_VIABILITY_TEST_STRATIFICATION,"Un proceso que consiste en exponer las semillas a temperaturas alternas, de forma que se simulen las condiciones naturales que experimentarían las semillas, para así romper la latencia fisiológica.",22795a10
 TOOLTIP_VIABILITY_TEST_SUBSTRATE,"La superficie o el material del que un organismo vive, crece u obtiene su alimento.",7a9e9c03
 TOOLTIP_VIABILITY_TEST_TREATMENT,"Los agentes y técnicas biológicos, físicos y químicos utilizados para romper la latencia y/o acelerar la germinación.",560e95e8
+TOP_X_OF_Y_SPECIES_BY_SEEDS_REMAINING,Las {0} de {1} especies con más semillas restantes,facb71ff
 TOTAL,Total,ecba5453
 TOTAL_ACTIVE_ACCESSIONS,Total de accesiones activas,8950dbea
 TOTAL_AREA,Área total,2eefa842
@@ -3011,6 +3021,7 @@ UNCLAIMED,No reclamado,a4964181
 UNCOUNTED,Sin contar,7fb6db8f
 UNCOUNTED_CHECK_CLEAR,Todas las accesiones activas tienen un recuento de semillas.,6a72f7ed
 UNCOUNTED_CHECK_DESCRIPTION,"Se desconoce el recuento de semillas, por lo que estas accesiones no se incluyen en los totales de semillas. Añada un recuento o el peso de una muestra.",05ca72dc
+UNDER_ONE_YEAR,<1 año,d51c9f24
 UNDO,Deshacer,5f150050
 UNDO_NEEDS_ATTENTION,Deshacer Necesita Atención,686596c0
 UNDO_PLANTING_COMPLETE,Deshacer plantación completa,05a90be7
@@ -3249,6 +3260,7 @@ WORKSHOPS,Talleres,1a6fc46c
 WOULD_YOU_LIKE_TO_CONTINUE,¿Desea continuar?,9ca4c77f
 X_ACCESSION,{0} Accesión,cfd54196
 X_ACCESSIONS,{0} Accesiones,e8ccdbc4
+X_ACTIVE_ACCESSIONS,{0} accesiones activas,040d2900
 X_ACTIVE_IN_PROCESSING_ORDER,"{0} activas, en orden de procesamiento",1c881777
 X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} busca obtener resultados en los que pueda confiar 9 de cada 10 veces. Partimos de una estimación de cuánto varía la densidad de árboles en un estrato (30% por defecto), y luego calculamos cuántas parcelas necesita para mantener su estimación dentro de aproximadamente ±{1} del valor real. Para este estrato, eso es {2}.",4ccaeb88
 X_AND_N_MORE,{0} y {1} más,582a270c

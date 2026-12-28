@@ -55,12 +55,14 @@ const renderAccessions = (
   mockPost('/api/v1/events/list', { events: [] });
   const speciesSearches: FieldNodePayload[][] = [];
   const accessionSearches: FieldNodePayload[][] = [];
+  const searchRequests: SearchRequestPayload[] = [];
   server.use(
     http.post('*/api/v1/search', async ({ request }) => {
       const payload = (await request.json()) as SearchRequestPayload;
       const fields = (getChildNodes(payload.search) ?? []).filter(isFieldNodePayload);
       if (payload.fields.includes('estimatedCount(raw)')) {
         accessionSearches.push(fields);
+        searchRequests.push(payload);
       }
       const speciesFilter = fields.find((field) => field.field === 'species_id');
       if (speciesFilter) {
@@ -91,6 +93,7 @@ const renderAccessions = (
     }),
     speciesSearches,
     accessionSearches,
+    searchRequests,
   };
 };
 
@@ -112,6 +115,19 @@ it.each([
         expect.objectContaining({ field: 'project_id', values: [projectValue], type: 'Exact' }),
         expect.objectContaining({ field, values: [value], type: 'Exact' }),
         expect.objectContaining({ field: 'facility_id', values: ['1'], type: 'Exact' }),
+      ])
+    )
+  );
+});
+
+it('filters the dashboard species drilldown to active accessions in the selected seed bank', async () => {
+  const { searchRequests } = renderAccessions(false, [], '/accessions?tab=byAccession&speciesId=10&facilityId=1');
+  await waitFor(() =>
+    expect(getChildNodes(searchRequests[0]?.search)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'species_id', values: ['10'] }),
+        expect.objectContaining({ field: 'facility_id', values: ['1'] }),
+        { operation: 'not', child: { operation: 'field', field: 'state(raw)', type: 'Exact', values: ['Used Up'] } },
       ])
     )
   );
