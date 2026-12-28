@@ -138,13 +138,17 @@ export type GetSeedBankDashboardViabilityApiArg = {
   /** Only include accessions with no project. Omit projectId when true. */
   noProject?: boolean;
 };
+export type SeedBankWithdrawalPurposeCountsSchema = {
+  Nursery: number;
+  Other: number;
+  'Out-planting': number;
+  'Viability Testing': number;
+};
 export type SeedBankDashboardActivityMonthPayload = {
   accessionsCollected: number;
   month: string;
   /** Counts for Nursery, Out-planting, Viability Testing, and Other. */
-  seedsWithdrawnByPurpose: {
-    [key: string]: number;
-  };
+  seedsWithdrawnByPurpose: SeedBankWithdrawalPurposeCountsSchema;
 };
 export type SuccessOrError = 'ok' | 'error';
 export type SeedBankDashboardActivityResponsePayload = {

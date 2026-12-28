@@ -16,15 +16,20 @@ rstest.mock('src/components/common/Chart/BarChart', () => ({
 }));
 
 it('shows period totals and stacked monthly withdrawals for the selected scope', async () => {
+  const noWithdrawals = { Nursery: 0, 'Out-planting': 0, 'Viability Testing': 0, Other: 0 };
   const requests = captureRequests('get', '/api/v1/seedbank/dashboard/activity', {
     months: [
-      { month: '2025-01', accessionsCollected: 5, seedsWithdrawnByPurpose: { Nursery: 15 } },
+      { month: '2025-01', accessionsCollected: 5, seedsWithdrawnByPurpose: { ...noWithdrawals, Nursery: 15 } },
       ...Array.from({ length: 11 }, (_, index) => ({
         month: `2025-${String(index + 2).padStart(2, '0')}`,
         accessionsCollected: 0,
-        seedsWithdrawnByPurpose: {},
+        seedsWithdrawnByPurpose: noWithdrawals,
       })),
-      { month: '2026-01', accessionsCollected: 7, seedsWithdrawnByPurpose: { Nursery: 5, Other: 80 } },
+      {
+        month: '2026-01',
+        accessionsCollected: 7,
+        seedsWithdrawnByPurpose: { ...noWithdrawals, Nursery: 5, Other: 80 },
+      },
     ],
   });
   renderWithProviders(<SeedBankActivity scope={{ organizationId: 1, facilityId: 20, noProject: true }} />);

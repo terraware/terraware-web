@@ -2,7 +2,7 @@ import defaultStrings from 'src/strings';
 import { ILocalizedStrings } from 'src/strings';
 import { SeedWithdrawalPurpose } from 'src/types/Accession';
 
-export function withdrawalPurposes(strings: ILocalizedStrings) {
+export function withdrawalPurposes(strings: ILocalizedStrings): { label: string; value: SeedWithdrawalPurpose }[] {
   return [
     { label: strings.NURSERY, value: 'Nursery' },
     { label: strings.PLANTING, value: 'Out-planting' },
