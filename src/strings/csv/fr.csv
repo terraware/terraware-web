@@ -430,6 +430,7 @@ COLLECTING_SITE,Site de collecte,7491b42b
 COLLECTION_SITE,Site de collecte,aa9fea76
 COLLECTION_SITE_NAME,Nom du site de collection,32b625d7
 COLLECTION_SITES,Sites de collecte,ad4e6dc1
+COLLECTION_SITES_TOOLTIP,Lieux de collecte des accessions. Cliquez sur un groupe pour zoomer ou sur un point pour ouvrir l’accession.,72a3e2e2
 COLLECTION_SOURCE,Type de source végétale,292a47fa
 COLLECTION_TIME,Heure de collecte,71a111d9
 COLLECTION_TIME_REQUIRED,Heure de collecte *,5c57b5c3
@@ -3270,6 +3271,7 @@ X_IS_LESS_VARIABLE_THAN_WE_ASSUMED,"Votre dernière observation a révélé que 
 X_IS_MORE_VARIABLE_AT_CURRENT_PRECISION,"Votre dernière observation a révélé que {0} est plus variable que prévu ({1} %, probablement entre {2} % et {3} %). Avec vos paramètres de précision actuels, il faudra probablement entre {4} et {5} parcelles ; notre meilleure estimation est {6}, contre {7} auparavant.",301bd753
 X_IS_MORE_VARIABLE_THAN_WE_ASSUMED,"Votre dernière observation a révélé que {0} est plus variable que prévu ({1} %, probablement entre {2} % et {3} %). À {8}, il faudra probablement entre {4} et {5} parcelles ; notre meilleure estimation est {6}, contre {7} auparavant.",b36cc6c8
 X_LEFT,{0} restants,d5d2cf6b
+X_OF_Y_ACCESSIONS_HAVE_COORDINATES,{0} accessions sur {1} ont des coordonnées ({2}),5846b8b8
 X_OF_YEAR_CUMULATIVE_TARGET,{0} de l'objectif cumulatif annuel,6658988a
 X_OF_YEAR_TARGET,{0} de l'objectif annuel,c57dbf7a
 X_OVERDUE,{0} de retard,350cb4bd
