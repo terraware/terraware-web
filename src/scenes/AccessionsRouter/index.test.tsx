@@ -54,10 +54,14 @@ const renderAccessions = (
   });
   mockPost('/api/v1/events/list', { events: [] });
   const speciesSearches: FieldNodePayload[][] = [];
+  const accessionSearches: FieldNodePayload[][] = [];
   server.use(
     http.post('*/api/v1/search', async ({ request }) => {
       const payload = (await request.json()) as SearchRequestPayload;
       const fields = (getChildNodes(payload.search) ?? []).filter(isFieldNodePayload);
+      if (payload.fields.includes('estimatedCount(raw)')) {
+        accessionSearches.push(fields);
+      }
       const speciesFilter = fields.find((field) => field.field === 'species_id');
       if (speciesFilter) {
         speciesSearches.push(fields);
@@ -86,12 +90,53 @@ const renderAccessions = (
       organization: { selectedOrganization: buildOrganization({ id: 2, facilities: [buildSeedBank()] }) },
     }),
     speciesSearches,
+    accessionSearches,
   };
 };
 
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+});
+
+it.each([
+  ['projectId=7&attention=aging', '7', 'aging(raw)', 'true'],
+  ['noProject=true&attention=uncounted', null, 'uncounted(raw)', 'true'],
+  ['projectId=7&attention=missingSpecies', '7', 'missingSpecies(raw)', 'true'],
+  ['noProject=true&stage=Used+Up', null, 'state(raw)', 'Used Up'],
+])('applies the accession drilldown %s to the search request', async (query, projectValue, field, value) => {
+  const { accessionSearches } = renderAccessions(false, [], `/accessions?tab=byAccession&facilityId=1&${query}`);
+  await waitFor(() =>
+    expect(accessionSearches[0]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'project_id', values: [projectValue], type: 'Exact' }),
+        expect.objectContaining({ field, values: [value], type: 'Exact' }),
+        expect.objectContaining({ field: 'facility_id', values: ['1'], type: 'Exact' }),
+      ])
+    )
+  );
+});
+
+it('shows current stalled limits and clears the drilldown when requested', async () => {
+  mockGet('/api/v1/seedbank/stalledLimits', {
+    awaitingCheckInDays: 30,
+    awaitingProcessingDays: 60,
+    processingDays: 90,
+    dryingDays: 120,
+  });
+  const { accessionSearches, user } = renderAccessions(false, [], '/accessions?tab=byAccession&attention=stalled');
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    `${strings.DRYING}: ${strings.formatString(strings.X_DAYS, 120).toString()}`
+  );
+  expect(accessionSearches[0]).toContainEqual(
+    expect.objectContaining({ field: 'stalled(raw)', values: ['true'], type: 'Exact' })
+  );
+  await user.click(screen.getByRole('button', { name: strings.CLEAR_ALL_FILTERS }));
+  await waitFor(() =>
+    expect(accessionSearches.at(-1)).toEqual([
+      expect.objectContaining({ field: 'facility_organization_id', values: ['2'] }),
+    ])
+  );
 });
 
 it('keeps the filtered Accessions link when the species page is disabled', async () => {

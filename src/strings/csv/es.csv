@@ -160,6 +160,7 @@ AGE_VALUE_1_MONTH,1 Mes,05cde70b
 AGE_VALUE_LESS_THAN_1_MONTH,<1 Mes,1526ec10
 AGE_VALUE_MONTHS,{0} Meses,61fd27f1
 AGE_YEARS,Edad (año),20890365
+AGING,Envejecimiento,92b70dad
 AGROFORESTRY,Agrosilvicultura,0bd9987c
 ALL_ACCESSIONS_CHECKED_IN,¡Todas las accesiones se ingresaron correctamente!,cbdf5c0a
 ALL_COLLECTION_SITES,Todos los sitios de recolección,4f727338
@@ -1353,6 +1354,7 @@ MIN_PROJECT_AREA,Zona mínima de proyecto,9ab0d5c8
 MIN_PROJECT_AREA_DESCRIPTION,"La superficie más pequeña necesaria para la viabilidad económica, basada en el modelo financiero, el potencial de carbono y los costos.",4f08d601
 MIN_PROJECT_AREA_HA,Área mínima del proyecto (ha),a33875fa
 MINING,Minería,91d68563
+MISSING_SPECIES,Especies faltantes,3587daf0
 MISSING_SUBSET_WEIGHT_ERROR_COUNT,Usted debe introducir un peso del subconjunto con el fin de extraer por recuento,00a1e50c
 MISSING_SUBSET_WEIGHT_ERROR_NURSERY,"Debe introducir el peso de un subconjunto para poder retirarlo a un vivero. Para ello, edite la cantidad de esta accesión.",abddc79b
 MISSING_SUBSET_WEIGHT_ERROR_VIABILITY_TEST,"Para crear una prueba de viabilidad, debe introducir el peso de un subconjunto. Para ello, edite la cantidad de esta accesión.",5ffd97b6
@@ -2626,6 +2628,7 @@ SPLIT,Dividir,9184c603
 SPLIT_BY_DASHED_LINES,"divididas por líneas discontinuas, cada una de ≤ 10 ha",2780389f
 STAFF,Personal,6b242686
 STAKEHOLDERS_AND_COMMUNITY_IMPACT,Grupos de interés e impacto en la comunidad,a0af66ae
+STALLED,Estancado,a3a8dc3c
 STANDARD,Estándar,88d7d08c
 STANDARD_DEVIATION,Desviación estándar,f2864fab
 START,Iniciar,85c0e4d4
@@ -2981,6 +2984,7 @@ UNABLE_TO_ADD_PERSON,No se puede añadir una persona,7d19ff74
 UNABLE_TO_LOAD_NOTIFICATIONS,No se han podido cargar las notificaciones. Vuelva a intentarlo más tarde.,c6aeba80
 UNASSIGNED,Sin asignar,9acb5519
 UNCLAIMED,No reclamado,a4964181
+UNCOUNTED,Sin contar,7fb6db8f
 UNDO,Deshacer,5f150050
 UNDO_NEEDS_ATTENTION,Deshacer Necesita Atención,686596c0
 UNDO_PLANTING_COMPLETE,Deshacer plantación completa,05a90be7

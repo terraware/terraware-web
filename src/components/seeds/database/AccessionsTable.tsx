@@ -48,6 +48,8 @@ import useQuery from 'src/utils/useQuery';
 import useStateLocation, { getLocation } from 'src/utils/useStateLocation';
 import { useLocationTimeZone } from 'src/utils/useTimeZoneUtils';
 
+import { getAccessionDrilldown } from './accessionDrilldown';
+
 const SPECIES_COLUMNS = new Set(['speciesName', 'species_commonName', 'species_familyName']);
 
 const normalizeDateBounds = normalizeDateFilterBounds('collectedTime', 'receivedDate');
@@ -321,7 +323,7 @@ const AccessionsTableContent = ({
     if (isSpeciesView) {
       return;
     }
-    const facilityId = query.get('facilityId');
+    const facilityId = getAccessionDrilldown(query).facilityId ? null : query.get('facilityId');
     const subLocationName = query.get('subLocationName');
     const filterState = query.get('accessions_filter_state');
     const speciesId = query.get('speciesId');
