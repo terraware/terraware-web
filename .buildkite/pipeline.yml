@@ -98,6 +98,10 @@ steps:
           upload: 'dist'
           compressed: 'dist.tgz'
           s3-upload-acl: 'private'
+      - artifacts#v1.11.0:
+          upload: 'docs/coverage'
+          compressed: 'coverage.tgz'
+          s3-upload-acl: 'private'
     command: .buildkite/scripts/build-and-test.sh
 
   # Previews are opt-in; deploy-vercel.sh checks the PR for the "Vercel preview" label.
@@ -277,6 +281,9 @@ steps:
       - *load-secrets
       - *cache-yarn
       - *cache-corepack
+      - artifacts#v1.11.0:
+          download: 'docs/coverage'
+          compressed: 'coverage.tgz'
     command: .buildkite/scripts/deploy-docs.sh
 
 notify:

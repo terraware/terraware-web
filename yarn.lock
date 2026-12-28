@@ -15410,7 +15410,7 @@ __metadata:
     web-vitals: "npm:^6.2.3"
     webpack-dev-middleware: "npm:^8.9.1"
   dependenciesMeta:
-    swc-plugin-coverage-instrument:
+    "@rstest/coverage-istanbul":
       unplugged: true
   languageName: unknown
   linkType: soft

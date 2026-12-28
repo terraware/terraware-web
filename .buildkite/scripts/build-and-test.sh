@@ -25,7 +25,7 @@ yarn ts
 echo "--- :jest: Run unit tests"
 # The agents' vCPUs are hyperthreads, so rstest's default of one worker per vCPU, minus one,
 # slows CPU-heavy tests enough that they can time out.
-yarn test:ci --pool.maxWorkers=75%
+yarn test-coverage --pool.maxWorkers=75%
 
 echo "--- :package: Build"
 echo "$APP_VERSION" > public/build-version.txt
