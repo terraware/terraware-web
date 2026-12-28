@@ -12,7 +12,6 @@ export type FeatureName =
   | 'Report Rich Text'
   | 'Plot Selection Params'
   | 'Account Security'
-  | 'Seed Bank Species Page'
   | 'Monitoring Setup';
 
 export type Feature = {
@@ -117,15 +116,6 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Change your password from account settings.'],
-    disclosure: ['This is a WIP'],
-  },
-  {
-    name: 'Seed Bank Species Page',
-    preferenceName: 'seedBankSpeciesPage',
-    active: true,
-    enabled: false,
-    allowInternalProduction: false,
-    description: ['View seed bank statistics and accessions for a species.'],
     disclosure: ['This is a WIP'],
   },
 ];

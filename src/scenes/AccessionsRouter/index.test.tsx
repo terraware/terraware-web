@@ -34,13 +34,9 @@ const usedUpAccession = {
   'state(raw)': 'Used Up',
 };
 
-const renderAccessions = (
-  seedBankSpeciesPage: boolean,
-  views: SavedTableViewPayload[] = [],
-  route = '/accessions?tab=bySpecies'
-) => {
+const renderAccessions = (views: SavedTableViewPayload[] = [], route = '/accessions?tab=bySpecies') => {
   mockGet('/api/v1/users/me', { user: buildUser() });
-  mockGet('/api/v1/users/me/preferences', { preferences: { seedBankSpeciesPage } });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views });
   mockGet('/api/v1/species', { species: [koa, otherSpecies] });
   mockGet('/api/v1/projects', { projects: [] });
@@ -94,15 +90,6 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 
-it('keeps the filtered Accessions link when the species page is disabled', async () => {
-  renderAccessions(false);
-
-  expect(await screen.findByRole('link', { name: otherSpecies.scientificName })).toHaveAttribute(
-    'href',
-    '/accessions?tab=byAccession&speciesId=11'
-  );
-});
-
 it.each([
   { persistedSearch: undefined, showsOtherSpecies: false, scenario: 'no persisted search' },
   { persistedSearch: '', showsOtherSpecies: true, scenario: 'an explicitly cleared search' },
@@ -113,7 +100,7 @@ it.each([
   if (persistedSearch !== undefined) {
     localStorage.setItem(`${storageKey}-globalFilter`, persistedSearch);
   }
-  renderAccessions(true, [
+  renderAccessions([
     {
       id: 1,
       name: viewName,
@@ -147,7 +134,7 @@ it('opens a species with only Used Up accessions and returns to the filtered By 
     },
   };
   mockGet(koaSummaryPath, { summary });
-  const { speciesSearches, user } = renderAccessions(true);
+  const { speciesSearches, user } = renderAccessions();
 
   await screen.findByRole('link', { name: otherSpecies.scientificName });
   await user.click(screen.getByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) }));
@@ -186,7 +173,7 @@ it.each([
   ['fails to load', () => mockError('get', koaSummaryPath)],
 ])('still lists the species accessions when the summary %s', async (_scenario, mockSummary) => {
   mockSummary();
-  const { store } = renderAccessions(true, [], `/accessions/species/${koa.id}`);
+  const { store } = renderAccessions([], `/accessions/species/${koa.id}`);
 
   expect(await screen.findByRole('link', { name: usedUpAccession.accessionNumber })).toBeVisible();
   await waitFor(() => {

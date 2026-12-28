@@ -324,19 +324,9 @@ const AccessionsTableContent = ({
     const facilityId = query.get('facilityId');
     const subLocationName = query.get('subLocationName');
     const filterState = query.get('accessions_filter_state');
-    const speciesId = query.get('speciesId');
 
-    if (!facilityId && !subLocationName && !filterState && !speciesId) {
+    if (!facilityId && !subLocationName && !filterState) {
       return;
-    }
-
-    let resolvedSpeciesName: string | undefined;
-    if (speciesId) {
-      if (!searchResults) {
-        return;
-      }
-      const match = searchResults.find((r) => String(r.species_id) === speciesId);
-      resolvedSpeciesName = match?.speciesName as string | undefined;
     }
 
     const urlFilters: EditableTableColumnFiltersState = [];
@@ -360,11 +350,6 @@ const AccessionsTableContent = ({
       query.delete('accessions_filter_state');
     }
 
-    if (speciesId && resolvedSpeciesName) {
-      urlFilters.push({ id: 'speciesName', value: [resolvedSpeciesName] });
-      query.delete('speciesId');
-    }
-
     if (urlFilters.length > 0) {
       setColumnFilters((prev) => {
         // If coming from dashboard leave only the state filter.
@@ -377,16 +362,7 @@ const AccessionsTableContent = ({
       setShowColumnFilters(true);
       navigate(getLocation(location.pathname, location, query.toString()), { replace: true });
     }
-  }, [
-    isSpeciesView,
-    location,
-    navigate,
-    query,
-    searchResults,
-    selectedOrganization,
-    setColumnFilters,
-    setShowColumnFilters,
-  ]);
+  }, [isSpeciesView, location, navigate, query, selectedOrganization, setColumnFilters, setShowColumnFilters]);
 
   useEffect(() => {
     setColumnFilters((prev) => {
