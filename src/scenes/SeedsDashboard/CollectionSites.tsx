@@ -2,37 +2,52 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { type MapRef } from 'react-map-gl/mapbox';
 import { generatePath } from 'react-router';
 
-import { Box, Stack, Typography, useTheme } from '@mui/material';
+import { Box, Popover, Stack, Typography, useTheme } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { IconTooltip } from '@terraware/web-components';
 
 import MapComponent from 'src/components/NewMap';
 import { type MapMarker, type MapMarkerGroup } from 'src/components/NewMap/types';
 import { getBoundingBoxFromPoints } from 'src/components/NewMap/utils';
 import Card from 'src/components/common/Card';
-import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization } from 'src/providers';
 import { type SeedBankDashboardCollectionSitesResponsePayload } from 'src/queries/generated/seedBankDashboard';
+import { useSearchAccessionsQuery } from 'src/queries/search/accessions';
 import useMapboxToken from 'src/utils/useMapboxToken';
 
 const CLUSTER_MAX_ZOOM = 20;
 const accessionPath = (accessionId: number) =>
   generatePath(APP_PATHS.ACCESSIONS2_ITEM, { accessionId: String(accessionId) });
 
-const CollectionSites = ({ data }: { data: SeedBankDashboardCollectionSitesResponsePayload }) => {
+type Props = { data: SeedBankDashboardCollectionSitesResponsePayload; organizationId: number };
+
+const CollectionSites = ({ data, organizationId }: Props) => {
   const { strings } = useLocalization();
   const { palette } = useTheme();
   const navigate = useSyncNavigate();
   const { mapId, token, refreshToken } = useMapboxToken();
   const mapRef = useRef<MapRef | null>(null);
-  const [selectedAccessions, setSelectedAccessions] = useState<number[]>([]);
+  const [picker, setPicker] = useState<{ ids: number[]; anchor: HTMLElement }>();
+  const { currentData: accessions, isFetching } = useSearchAccessionsQuery(
+    picker
+      ? {
+          organizationId,
+          fields: ['id', 'accessionNumber', 'speciesName'],
+          searchCriteria: { id: { operation: 'field', field: 'id', type: 'Exact', values: picker.ids.map(String) } },
+        }
+      : skipToken
+  );
+  const accessionLabels = new Map(
+    accessions?.map(({ id, accessionNumber, speciesName }) => [String(id), { accessionNumber, speciesName }])
+  );
   const { accessionsWithCoordinates, points, totalAccessions } = data;
   const percent = totalAccessions ? Math.round((accessionsWithCoordinates / totalAccessions) * 100) : 0;
   const onClusterClick = useCallback(
-    (markers: MapMarker[]) => {
+    (markers: MapMarker[], anchor: HTMLElement) => {
       const clusterBounds = getBoundingBoxFromPoints(
         markers.map(({ latitude, longitude }) => ({ lat: latitude, lng: longitude }))
       );
@@ -53,7 +68,7 @@ const CollectionSites = ({ data }: { data: SeedBankDashboardCollectionSitesRespo
       if (ids.length === 1) {
         navigate(accessionPath(ids[0]));
       } else {
-        setSelectedAccessions(ids);
+        setPicker({ ids, anchor });
       }
     },
     [navigate]
@@ -132,17 +147,42 @@ const CollectionSites = ({ data }: { data: SeedBankDashboardCollectionSitesRespo
           )}
         </Box>
       </Card>
-      {selectedAccessions.length > 0 && (
-        <DialogBox title={strings.SELECT_AN_ACCESSION} size='medium' open onClose={() => setSelectedAccessions([])}>
-          <Stack spacing={2} alignItems='start'>
-            {selectedAccessions.map((accessionId) => (
-              <Link key={accessionId} to={accessionPath(accessionId)}>
-                {strings.formatString(strings.ACCESSION_ID_LABEL, accessionId)}
-              </Link>
-            ))}
+      <Popover
+        open={!!picker}
+        anchorEl={picker?.anchor}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+        container={() => picker?.anchor.closest<HTMLElement>(':fullscreen') ?? document.body}
+        onClose={() => setPicker(undefined)}
+        slotProps={{
+          paper: { role: 'dialog', 'aria-label': strings.SELECT_AN_ACCESSION, sx: { p: 2, maxHeight: 320 } },
+        }}
+      >
+        <Typography fontWeight={600} mb={1}>
+          {strings.SELECT_AN_ACCESSION}
+        </Typography>
+        {isFetching && !accessions ? (
+          <Typography role='status'>{strings.LOADING}</Typography>
+        ) : (
+          <Stack component='ul' spacing={1} sx={{ listStyle: 'none', m: 0, p: 0 }}>
+            {picker?.ids.map((id) => {
+              const { accessionNumber, speciesName } = accessionLabels.get(String(id)) ?? {};
+              return (
+                <Box component='li' key={id}>
+                  <Link to={accessionPath(id)} onClick={() => setPicker(undefined)}>
+                    {strings.formatString(strings.ACCESSION_ID_LABEL, accessionNumber ?? id)}
+                  </Link>
+                  {speciesName && (
+                    <Typography variant='body2' color='text.secondary'>
+                      {speciesName}
+                    </Typography>
+                  )}
+                </Box>
+              );
+            })}
           </Stack>
-        </DialogBox>
-      )}
+        )}
+      </Popover>
     </Stack>
   );
 };

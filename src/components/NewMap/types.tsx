@@ -89,7 +89,7 @@ export type MapMarkerCluster = {
   latitude: number;
   longitude: number;
   markers: MapMarker[];
-  onClick?: () => void;
+  onClick?: (anchor: HTMLElement) => void;
   selected?: boolean;
   size: number;
 };
@@ -98,7 +98,7 @@ export type MapMarkerGroup = {
   disabled?: boolean;
   markers: MapMarker[];
   markerGroupId: string;
-  onClusterClick?: (markers: MapMarker[]) => void;
+  onClusterClick?: (markers: MapMarker[], anchor: HTMLElement) => void;
   style: MapIconComponentStyle;
   visible: boolean;
 };
