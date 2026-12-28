@@ -29,7 +29,7 @@ const CollectionSites = ({ data }: { data: SeedBankDashboardCollectionSitesRespo
       {
         markerGroupId: 'collection-sites',
         visible: true,
-        style: { type: 'icon', iconName: 'iconLocations', iconColor: palette.TwClrBaseBlue600 },
+        style: { type: 'icon', iconName: 'iconLocations', iconColor: palette.TwClrBaseBlue600 as string },
         markers: points.map(({ accessionId, latitude, longitude }, index) => ({
           id: `${accessionId}-${index}`,
           latitude,
@@ -74,7 +74,7 @@ const CollectionSites = ({ data }: { data: SeedBankDashboardCollectionSitesRespo
             strings.X_OF_Y_ACCESSIONS_HAVE_COORDINATES,
             <FormattedNumber value={accessionsWithCoordinates} />,
             <FormattedNumber value={totalAccessions} />,
-            strings.formatString(strings.PERCENTAGE_VALUE, <FormattedNumber value={percent} />)
+            <>{strings.formatString(strings.PERCENTAGE_VALUE, <FormattedNumber value={percent} />)}</>
           )}
         </Typography>
       </Stack>
