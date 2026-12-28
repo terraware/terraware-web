@@ -9,6 +9,9 @@ export const accessionLink = (
 ) => {
   const params = new URLSearchParams({ organizationId: String(scope.organizationId), tab: 'byAccession' });
   Object.entries(filter).forEach(([name, value]) => params.set(name, String(value)));
+  if ('speciesId' in filter) {
+    params.set('activeOnly', 'true');
+  }
   if (scope.facilityId !== undefined) {
     params.set('facilityId', String(scope.facilityId));
   }

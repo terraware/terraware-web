@@ -250,7 +250,9 @@ export default function Database(props: DatabaseProps): JSX.Element {
   const activeFilters = Object.entries(filterLabels).filter(([, label]) => label);
   const clearDrilldown = () => {
     const next = new URLSearchParams(params);
-    ['projectId', 'noProject', 'stage', 'attention', 'facilityId', 'speciesId'].forEach((key) => next.delete(key));
+    ['projectId', 'noProject', 'stage', 'attention', 'facilityId', 'speciesId', 'activeOnly'].forEach((key) =>
+      next.delete(key)
+    );
     void setParams(next);
   };
   const stalledLimitLabels = limits

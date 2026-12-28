@@ -121,7 +121,11 @@ it.each([
 });
 
 it('filters the dashboard species drilldown to active accessions in the selected seed bank', async () => {
-  const { searchRequests } = renderAccessions(false, [], '/accessions?tab=byAccession&speciesId=10&facilityId=1');
+  const { searchRequests } = renderAccessions(
+    false,
+    [],
+    '/accessions?tab=byAccession&activeOnly=true&speciesId=10&facilityId=1'
+  );
   await waitFor(() =>
     expect(getChildNodes(searchRequests[0]?.search)).toEqual(
       expect.arrayContaining([
@@ -156,12 +160,16 @@ it('shows current stalled limits and clears the drilldown when requested', async
 });
 
 it('keeps the filtered Accessions link when the species page is disabled', async () => {
-  renderAccessions(false);
+  localStorage.setItem(`${TABLES.accessionsBySpecies.storageKey}-currentView`, JSON.stringify({ preset: 'allUsedUp' }));
+  const { user, searchRequests } = renderAccessions(false, [], '/accessions?tab=bySpecies');
 
   expect(await screen.findByRole('link', { name: otherSpecies.scientificName })).toHaveAttribute(
     'href',
     '/accessions?tab=byAccession&speciesId=11'
   );
+  await user.click(screen.getByRole('link', { name: koa.scientificName }));
+  expect(await screen.findByRole('link', { name: usedUpAccession.accessionNumber })).toBeVisible();
+  expect(searchRequests).toHaveLength(1);
 });
 
 it.each([

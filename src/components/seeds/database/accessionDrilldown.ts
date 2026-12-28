@@ -19,7 +19,7 @@ export const getAccessionDrilldown = (params: URLSearchParams) => {
   const stage = isAccessionState(stageParam) ? stageParam : undefined;
   const attentionParam = params.get('attention');
   const attention = isAttentionField(attentionParam) ? attentionParam : undefined;
-  const speciesId = getId(params, 'speciesId');
+  const speciesId = params.get('activeOnly') === 'true' ? getId(params, 'speciesId') : undefined;
   const facilityId =
     projectId || noProject || stage || attention || speciesId || params.get('tab') === 'bySpecies'
       ? getId(params, 'facilityId')
