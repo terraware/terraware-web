@@ -209,6 +209,12 @@ const config: ConfigFile = {
           operation.path === '/api/v1/seedbank/species/{speciesId}/summary') &&
         operation.verb === 'get',
     },
+    './src/queries/generated/seedBankDashboard.ts': {
+      filterEndpoints: (_, operation) => operation.path.startsWith('/api/v1/seedbank/dashboard/'),
+    },
+    './src/queries/generated/seedBankStalledLimits.ts': {
+      filterEndpoints: (_, operation) => operation.path === '/api/v1/seedbank/stalledLimits',
+    },
     './src/queries/generated/userInternalInterests.ts': {
       filterEndpoints: (_, operation) => operation.path === '/api/v1/users/{userId}/internalInterests',
     },
