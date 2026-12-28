@@ -11,6 +11,8 @@ export const accessionLink = (
   Object.entries(filter).forEach(([name, value]) => params.set(name, String(value)));
   if ('speciesId' in filter) {
     params.set('activeOnly', 'true');
+  } else if ('tab' in filter) {
+    params.set('dashboard', 'true');
   }
   if (scope.facilityId !== undefined) {
     params.set('facilityId', String(scope.facilityId));

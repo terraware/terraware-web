@@ -172,6 +172,19 @@ it('keeps the filtered Accessions link when the species page is disabled', async
   expect(searchRequests).toHaveLength(1);
 });
 
+it('keeps the dashboard seed bank when switching accession tabs', async () => {
+  const { user, searchRequests } = renderAccessions(false, [], '/accessions?tab=bySpecies&dashboard=true&facilityId=1');
+  await screen.findByRole('link', { name: otherSpecies.scientificName });
+  await user.click(screen.getByRole('tab', { name: strings.BY_ACCESSION }));
+  await screen.findByRole('link', { name: usedUpAccession.accessionNumber });
+  await user.click(screen.getByRole('tab', { name: strings.BY_SPECIES }));
+  await screen.findByRole('link', { name: otherSpecies.scientificName });
+  expect(searchRequests).toHaveLength(1);
+  expect(getChildNodes(searchRequests[0].search)).toEqual(
+    expect.arrayContaining([expect.objectContaining({ field: 'facility_id', values: ['1'] })])
+  );
+});
+
 it.each([
   { persistedSearch: undefined, showsOtherSpecies: false, scenario: 'no persisted search' },
   { persistedSearch: '', showsOtherSpecies: true, scenario: 'an explicitly cleared search' },
