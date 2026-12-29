@@ -1,5 +1,4 @@
-import { api as dashboardApi } from '../generated/seedBankDashboard';
-import { api as stalledLimitsApi } from '../generated/seedBankStalledLimits';
+import { api } from '../generated/seedBankStalledLimits';
 import { QueryTagTypes } from '../tags';
 
 const stalledLimitsTag = (organizationId: number) => ({
@@ -7,33 +6,7 @@ const stalledLimitsTag = (organizationId: number) => ({
   id: organizationId,
 });
 
-dashboardApi.enhanceEndpoints({
-  endpoints: {
-    getSeedBankDashboardActivity: {
-      providesTags: [QueryTagTypes.SeedbankSummary],
-    },
-    getSeedBankDashboardCollectionSites: {
-      providesTags: [QueryTagTypes.SeedbankSummary],
-    },
-    getSeedBankSpeciesInventory: {
-      providesTags: [QueryTagTypes.SeedbankSummary],
-    },
-    getSeedBankStalledPreview: {
-      providesTags: [QueryTagTypes.SeedbankSummary],
-    },
-    getSeedBankDashboardSummary: {
-      providesTags: (_result, _error, { organizationId }) => [
-        QueryTagTypes.SeedbankSummary,
-        stalledLimitsTag(organizationId),
-      ],
-    },
-    getSeedBankDashboardViability: {
-      providesTags: [QueryTagTypes.SeedbankSummary],
-    },
-  },
-});
-
-stalledLimitsApi.enhanceEndpoints({
+api.enhanceEndpoints({
   endpoints: {
     getAccessionStalledLimits: {
       providesTags: (_result, _error, organizationId) => [stalledLimitsTag(organizationId)],

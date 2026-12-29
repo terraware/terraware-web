@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
-import { Box, Divider, Skeleton, Stack, Typography } from '@mui/material';
+import { Alert, Box, CircularProgress, Divider, Skeleton, Stack, Typography } from '@mui/material';
 import { Button } from '@terraware/web-components';
 
 import Card from 'src/components/common/Card';
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import EmptyMessage from 'src/components/common/EmptyMessage';
+import { downloadCsvTemplateHandler } from 'src/components/common/ImportModal';
 import ImportAccessionsModal from 'src/components/seeds/database/ImportAccessionsModal';
 import { APP_PATHS } from 'src/constants';
 import useNavigateTo from 'src/hooks/useNavigateTo';
@@ -13,6 +14,8 @@ import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
+import { useLazyGetAccessionsListUploadTemplateQuery } from 'src/queries/generated/accessionsV2';
+import { useListSpeciesQuery } from 'src/queries/generated/species';
 import MobileAppCard from 'src/scenes/Home/MobileAppCard';
 import SelectSeedBankModal from 'src/scenes/SeedBanksRouter/SelectSeedBankModal';
 import { type Facility } from 'src/types/Facility';
@@ -20,11 +23,12 @@ import { type Facility } from 'src/types/Facility';
 type Props = {
   canAddSeedBank: boolean;
   canAddAccessions: boolean;
+  organizationId: number;
   seedBanks: Facility[];
   onImport: () => void;
 };
 
-const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImport }: Props) => {
+const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, seedBanks, onImport }: Props) => {
   const { strings } = useLocalization();
   const navigate = useSyncNavigate();
   const { goToNewAccession } = useNavigateTo();
@@ -33,6 +37,11 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
   const [importFacility, setImportFacility] = useState<Facility>();
   const [showApp, setShowApp] = useState(false);
   const hasSeedBank = seedBanks.length > 0;
+  const { currentData: species, isError: speciesFailed } = useListSpeciesQuery(
+    { organizationId },
+    { skip: !hasSeedBank || !canAddAccessions }
+  );
+  const [fetchAccessionsListUploadTemplate] = useLazyGetAccessionsListUploadTemplateQuery();
   const title = hasSeedBank
     ? canAddAccessions
       ? strings.ADD_YOUR_FIRST_ACCESSION
@@ -40,6 +49,13 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
     : canAddSeedBank
       ? strings.SET_UP_YOUR_SEED_BANK
       : strings.NO_SEED_BANK_YET;
+  const importAccessions = () => {
+    if (seedBanks.length === 1) {
+      setImportFacility(seedBanks[0]);
+    } else {
+      setChoosingSeedBank(true);
+    }
+  };
   const actions = [
     [
       strings.ADD_ACCESSIONS_ONE_AT_A_TIME,
@@ -53,13 +69,7 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
       strings.IMPORT_ACCESSIONS_WITH_TEMPLATE,
       strings.IMPORT_ACCESSIONS,
       'import_accessions',
-      () => {
-        if (seedBanks.length === 1) {
-          setImportFacility(seedBanks[0]);
-        } else {
-          setChoosingSeedBank(true);
-        }
-      },
+      importAccessions,
     ],
     [
       strings.RECORD_IN_THE_FIELD,
@@ -110,6 +120,42 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, seedBanks, onImp
                   .filter(Boolean)
                   .join(' ')
           }
+        />
+      ) : !species ? (
+        speciesFailed ? (
+          <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>
+        ) : (
+          <CircularProgress aria-label={strings.LOADING} />
+        )
+      ) : species.species.length === 0 ? (
+        <EmptyMessage
+          title={title}
+          rowItems={[
+            {
+              title: strings.CREATE_SPECIES_LIST,
+              text: strings.ACCESSIONS_ONBOARDING_SPECIES_MSG,
+              buttonText: strings.GO_TO_SPECIES,
+              onClick: () => navigate(APP_PATHS.SPECIES),
+              altItem: {
+                title: strings.IMPORT_ACCESSIONS_ALT_TITLE,
+                text: strings.IMPORT_ACCESSIONS_WITH_TEMPLATE,
+                linkText: strings.DOWNLOAD_THE_CSV_TEMPLATE,
+                onLinkClick: () =>
+                  downloadCsvTemplateHandler(
+                    () => fetchAccessionsListUploadTemplate().unwrap(),
+                    strings.TEMPLATE_FILENAME_ACCESSIONS
+                  ),
+                buttonText: strings.IMPORT_ACCESSIONS,
+                onClick: () => {
+                  trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
+                    state: 'no_accessions',
+                    action: 'import_accessions',
+                  });
+                  importAccessions();
+                },
+              },
+            },
+          ]}
         />
       ) : (
         <Card>

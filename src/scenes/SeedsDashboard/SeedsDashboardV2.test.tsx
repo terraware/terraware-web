@@ -6,14 +6,18 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 
 import { type MapMarkerGroup } from 'src/components/NewMap/types';
+import { APP_PATHS } from 'src/constants';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
+import { api as accessionsApi } from 'src/queries/generated/accessionsV2';
 import SeedsDashboardV2 from 'src/scenes/SeedsDashboard/SeedsDashboardV2';
 import strings from 'src/strings';
 import {
   buildOrganization,
   buildSeedBank,
+  buildSpecies,
   captureRequests,
   mockGet,
+  mockPost,
   renderWithProviders,
   server,
 } from 'src/test-utils';
@@ -55,6 +59,7 @@ const setup = ({
   withCoordinates = false,
   coincident = false,
   emptyState,
+  hasSpecies = true,
 }: {
   saved?: object;
   assigned?: boolean;
@@ -62,6 +67,7 @@ const setup = ({
   withCoordinates?: boolean;
   coincident?: boolean;
   emptyState?: 'noBank' | 'noAccessions' | 'filtered' | 'usedUp';
+  hasSpecies?: boolean;
 } = {}) => {
   const requests: URLSearchParams[] = [];
   server.use(
@@ -88,6 +94,7 @@ const setup = ({
     })
   );
   mockGet('/api/v1/projects', { projects: [{ id: 3, name: 'Reforestation' }] });
+  mockGet('/api/v1/species', { species: hasSpecies ? [buildSpecies()] : [] });
   mockGet('/api/v1/seedbank/dashboard/speciesInventory', { totalSpecies: 0, species: [] });
   mockGet('/api/v1/seedbank/dashboard/activity', { months: [] });
   mockGet('/api/v1/seedbank/dashboard/viability', { hasData: false });
@@ -199,6 +206,16 @@ describe('Seeds Dashboard v2', () => {
     } else {
       expect(action).not.toBeInTheDocument();
     }
+  });
+
+  it('offers species setup and CSV import instead of a manual accession when there are no species', async () => {
+    const { user } = setup({ role: 'Manager', emptyState: 'noAccessions', hasSpecies: false });
+
+    expect(await screen.findByText(strings.ACCESSIONS_ONBOARDING_SPECIES_MSG)).toBeVisible();
+    expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: strings.IMPORT_ACCESSIONS })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: strings.GO_TO_SPECIES }));
+    expect(screen.getByLabelText('Path')).toHaveTextContent(APP_PATHS.SPECIES);
   });
 
   it('restores a saved seed bank and saves the explicit No Project selection', async () => {
@@ -345,7 +362,7 @@ describe('Seeds Dashboard v2', () => {
         return HttpResponse.json({ status: 'ok' });
       })
     );
-    const { user } = setup({ role: 'Manager', saved: { seedBank: '20' } });
+    const { user, store } = setup({ role: 'Manager', saved: { seedBank: '20' } });
     await user.click(await screen.findByRole('button', { name: strings.EDIT_STALLED_LIMITS }));
     expect(screen.getByRole('dialog', { name: strings.STALLED_LIMITS })).toBeVisible();
     expectTracked(MIXPANEL_EVENTS.MODAL_OPENED, { modal_name: 'seeds_dashboard_stalled_limits' });
@@ -355,13 +372,18 @@ describe('Seeds Dashboard v2', () => {
     expect(await screen.findByText('3', { exact: true })).toBeVisible();
     expect(new URL(previews[0].url).searchParams.get('facilityId')).toBe('20');
 
+    mockGet(preview, { countsByStageAndDays: { 'Awaiting Check-In': { 7: 200, 17: 100, 366: 4 } } });
+    mockPost('/api/v2/seedbank/accessions', { accession: { id: 1 } });
+    await store.dispatch(accessionsApi.endpoints.createAccession.initiate({ facilityId: 20 })).unwrap();
+    expect(await screen.findByText('4', { exact: true })).toBeVisible();
+
     await user.clear(field);
     await user.type(field, '366');
     expect(screen.getByText(strings.STALLED_LIMIT_VALIDATION)).toBeVisible();
     expect(save).toBeDisabled();
     await user.click(screen.getByRole('button', { name: strings.RESET_TO_DEFAULTS }));
     expect(field).toHaveValue('7');
-    expect(screen.getByText('103', { exact: true })).toBeVisible();
+    expect(screen.getByText('104', { exact: true })).toBeVisible();
     expect(save).toBeEnabled();
     expect(track).not.toHaveBeenCalledWith(MIXPANEL_EVENTS.SEEDS_DASHBOARD_STALLED_LIMITS_CHANGED, expect.anything());
 
@@ -392,4 +414,39 @@ describe('Seeds Dashboard v2', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(strings.GENERIC_ERROR);
     expect(screen.queryByRole('heading', { name: strings.SEED_BANK_TOTALS })).not.toBeInTheDocument();
   });
+});
+
+it('refreshes an empty dashboard after the first accession is created', async () => {
+  const summary = {
+    accessionsByState: {},
+    activeAccessions: 0,
+    hasUncountedAccessions: false,
+    needsAttention: { stalled: 0, aging: 0, uncounted: 0, missingSpecies: 0 },
+    seedsRemaining: 0,
+    seedsSentToNursery: 0,
+    species: 0,
+  };
+  mockGet(SUMMARY, summary);
+  mockGet('/api/v1/seedbank/stalledLimits', {
+    awaitingCheckInDays: 17,
+    awaitingProcessingDays: 7,
+    processingDays: 7,
+    dryingDays: 60,
+  });
+  mockGet('/api/v1/seedbank/dashboard/collectionSites', { hasData: false, points: [] });
+  mockGet('/api/v1/seedbank/dashboard/speciesInventory', { totalSpecies: 0, species: [] });
+  mockGet('/api/v1/seedbank/dashboard/activity', { months: [] });
+  mockGet('/api/v1/seedbank/dashboard/viability', { hasData: false });
+  mockGet('/api/v1/projects', { projects: [] });
+  mockGet('/api/v1/species', { species: [buildSpecies()] });
+  mockGet(PREFERENCES, { preferences: {} });
+  mockPost('/api/v2/seedbank/accessions', { accession: { id: 1 } });
+  const { store } = renderWithProviders(<SeedsDashboardV2 organization={organization} />);
+  await waitFor(() => expect(screen.queryByRole('progressbar', { name: strings.LOADING })).not.toBeInTheDocument());
+  expect(screen.queryByRole('combobox', { name: strings.SEED_BANK })).not.toBeInTheDocument();
+
+  mockGet(SUMMARY, { ...summary, accessionsByState: { Processing: 1 }, activeAccessions: 1 });
+  await store.dispatch(accessionsApi.endpoints.createAccession.initiate({ facilityId: 10 })).unwrap();
+
+  expect(await screen.findByRole('combobox', { name: strings.SEED_BANK })).toBeVisible();
 });
