@@ -31,6 +31,7 @@ export enum QueryTagTypes {
   CommonIndicators = 'CommonIndicators',
   ProjectIndicators = 'ProjectIndicators',
   DraftPlantingSites = 'DraftPlantingSites',
+  Facilities = 'Facilities',
   Funders = 'Funders',
   FundingEntities = 'FundingEntities',
   GlobalRolesUsers = 'GlobalRolesUsers',
@@ -74,6 +75,7 @@ export enum QueryTagTypes {
   ProjectScores = 'ProjectScores',
   ProjectVotes = 'ProjectVotes',
   Projects = 'Projects',
+  ProjectAssignments = 'ProjectAssignments',
   PublishedAcceleratorReport = 'PublishedAcceleratorReport',
   PublishedAcceleratorReportMedia = 'PublishedAcceleratorReportMedia',
   SavedTableViews = 'SavedTableViews',
@@ -82,6 +84,7 @@ export enum QueryTagTypes {
   SeedFundReports = 'SeedFundReports',
   Species = 'Species',
   SubLocations = 'SubLocations',
+  SubLocationAccessionCounts = 'SubLocationAccessionCounts',
   T0 = 'T0',
   TrackingStats = 'TrackingStats',
   UserPreferences = 'UserPreferences',
@@ -95,6 +98,14 @@ export enum QueryTagTypes {
 }
 
 export const QUERY_TAGS = Object.values(QueryTagTypes);
+
+export const projectAssignmentTags = (projectId: number | undefined) =>
+  typeof projectId === 'number' ? [{ type: QueryTagTypes.ProjectAssignments, id: projectId }] : [];
+
+export const subLocationAccessionCountsTag = (facilityId: number | undefined) =>
+  facilityId === undefined
+    ? QueryTagTypes.SubLocationAccessionCounts
+    : { type: QueryTagTypes.SubLocationAccessionCounts, id: facilityId };
 
 export const accessionPhotoListTag = (accessionId: number) => ({
   type: QueryTagTypes.AccessionPhotos,

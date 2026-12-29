@@ -1,5 +1,5 @@
 import { api } from '../generated/projects';
-import { QueryTagTypes, projectSeedFundReportsTag } from '../tags';
+import { QueryTagTypes, projectAssignmentTags, projectSeedFundReportsTag } from '../tags';
 
 api.enhanceEndpoints({
   endpoints: {
@@ -32,10 +32,18 @@ api.enhanceEndpoints({
       ],
     },
     deleteProject: {
-      invalidatesTags: [
-        { type: QueryTagTypes.Projects, id: 'LIST' },
-        { type: QueryTagTypes.SeedFundReports, id: 'LIST' },
-      ],
+      invalidatesTags: (_result, error, projectId) =>
+        error
+          ? []
+          : [
+              { type: QueryTagTypes.Projects, id: 'LIST' },
+              { type: QueryTagTypes.SeedFundReports, id: 'LIST' },
+              { type: QueryTagTypes.Accessions, id: 'LIST' },
+              { type: QueryTagTypes.NurseryBatches, id: 'LIST' },
+              { type: QueryTagTypes.PlantingSites, id: 'LIST' },
+              { type: QueryTagTypes.DraftPlantingSites, id: 'LIST' },
+              ...projectAssignmentTags(projectId),
+            ],
     },
     assignProject: {
       // The assigned entities carry the project id, so their caches are stale too

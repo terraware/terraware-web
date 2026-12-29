@@ -1,5 +1,5 @@
 import { api } from '../generated/nurseryBatches';
-import { QueryTagTypes } from '../tags';
+import { QueryTagTypes, projectAssignmentTags } from '../tags';
 
 const batchListTags = [
   { type: QueryTagTypes.NurseryBatches, id: 'LIST' },
@@ -14,7 +14,10 @@ const batchMutationTags = (batchId: number) => [{ type: QueryTagTypes.NurseryBat
 api.enhanceEndpoints({
   endpoints: {
     getBatch: {
-      providesTags: (_results, _error, batchId) => [{ type: QueryTagTypes.NurseryBatches, id: batchId }],
+      providesTags: (result, _error, batchId) => [
+        { type: QueryTagTypes.NurseryBatches, id: batchId },
+        ...projectAssignmentTags(result?.batch?.projectId),
+      ],
     },
     getBatchHistory: {
       providesTags: (_results, _error, batchId) => [
