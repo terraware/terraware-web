@@ -50,6 +50,7 @@ export enum QueryTagTypes {
   Observation = 'Observation',
   ObservationBirdnet = 'ObservationBirdnet',
   ObservationMedia = 'ObservationMedia',
+  OrganizationFeatures = 'OrganizationFeatures',
   OrganizationMedia = 'OrganizationMedia',
   OrganizationRoles = 'OrganizationRoles',
   OrganizationUsers = 'OrganizationUsers',
