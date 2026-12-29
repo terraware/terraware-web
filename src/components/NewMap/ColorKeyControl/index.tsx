@@ -52,14 +52,10 @@ export default function ColorKeyControl(): JSX.Element | null {
           <thead>
             <tr>
               <th>
-                <Typography fontSize={'10px'} fontWeight={600} textAlign={'left'}>
-                  {strings.COLOR}
-                </Typography>
+                <Typography sx={{ fontSize: '10px', fontWeight: 600, textAlign: 'left' }}>{strings.COLOR}</Typography>
               </th>
               <th>
-                <Typography fontSize={'10px'} fontWeight={600} textAlign={'left'}>
-                  {strings.KEY}
-                </Typography>
+                <Typography sx={{ fontSize: '10px', fontWeight: 600, textAlign: 'left' }}>{strings.KEY}</Typography>
               </th>
             </tr>
           </thead>
@@ -70,7 +66,7 @@ export default function ColorKeyControl(): JSX.Element | null {
                   <Icon name='iconPhoto' fillColor={activityTypeColor(activityType)} />
                 </td>
                 <td>
-                  <Typography fontSize={'12px'}>{activityTypeLabel(activityType, strings)}</Typography>
+                  <Typography sx={{ fontSize: '12px' }}>{activityTypeLabel(activityType, strings)}</Typography>
                 </td>
               </tr>
             ))}

@@ -551,8 +551,8 @@ const EditBiomassQualitativeDataModal = ({ initialFormData, open, setOpen }: Edi
                 onChange={onChangeHandler('notes')}
               />
 
-              <Box display='flex'>
-                <Box paddingRight={'16px'} paddingTop={'16px'}>
+              <Box sx={{ display: 'flex' }}>
+                <Box sx={{ paddingRight: '16px', paddingTop: '16px' }}>
                   {photoUrl && (
                     <ThumbnailImage
                       src={`${photoUrl}?maxHeight=120`}

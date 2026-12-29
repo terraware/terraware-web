@@ -51,26 +51,18 @@ export default function ModuleView(): JSX.Element {
       contentStyle={{ display: 'contents' }}
     >
       <Box
-        display='flex'
-        flexDirection='column'
-        flexGrow={1}
         sx={{
-          '& .MuiTabPanel-root[hidden]': {
-            flexGrow: 0,
-          },
-          '& .MuiTabPanel-root': {
-            display: 'flex',
-            flexDirection: 'column',
-            flexGrow: 1,
-          },
-          '& >.MuiBox-root': {
-            display: 'flex',
-            flexDirection: 'column',
-            flexGrow: 1,
-          },
-          '& .MuiTab-root': {
-            textTransform: 'none',
-          },
+          display: 'flex',
+          flexDirection: 'column',
+          flexGrow: 1,
+
+          '& .MuiTabPanel-root[hidden]': { flexGrow: 0 },
+
+          '& .MuiTabPanel-root': { display: 'flex', flexDirection: 'column', flexGrow: 1 },
+
+          '& >.MuiBox-root': { display: 'flex', flexDirection: 'column', flexGrow: 1 },
+
+          '& .MuiTab-root': { textTransform: 'none' },
         }}
       >
         {moduleId && <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />}
