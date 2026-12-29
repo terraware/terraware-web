@@ -245,6 +245,9 @@ describe('Seeds Dashboard v2', () => {
     expect(screen.getByRole('dialog', { name: strings.STALLED_LIMITS })).toBeVisible();
     const save = screen.getByRole('button', { name: strings.SAVE });
     const field = await screen.findByRole('textbox', { name: /Awaiting Check-In stalled after/ });
+    expect(field).toHaveAttribute('inputmode', 'numeric');
+    expect(field).toHaveAttribute('pattern', '[0-9]*');
+    expect(field).toHaveAccessibleDescription(strings.DAYS);
     expect(save).toBeDisabled();
     expect(await screen.findByText('3', { exact: true })).toBeVisible();
     expect(new URL(previews[0].url).searchParams.get('facilityId')).toBe('20');
@@ -257,6 +260,7 @@ describe('Seeds Dashboard v2', () => {
     await user.clear(field);
     await user.type(field, '366');
     expect(screen.getByText(strings.STALLED_LIMIT_VALIDATION)).toBeVisible();
+    expect(field).toHaveAttribute('aria-invalid', 'true');
     expect(save).toBeDisabled();
     await user.click(screen.getByRole('button', { name: strings.RESET_TO_DEFAULTS }));
     expect(field).toHaveValue('7');
