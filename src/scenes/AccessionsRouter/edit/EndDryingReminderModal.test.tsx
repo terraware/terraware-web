@@ -76,17 +76,20 @@ describe('EndDryingReminderModal', () => {
     const requests = captureRequests('put', URL);
     const { user, state } = renderModal();
     await enterDate(user, '');
+    expect(screen.queryByText(strings.INVALID_DATE)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: strings.SET_REMINDER }));
     await waitFor(() => expect(state.closed).toBe(true));
     expect(await requests[0].json()).toMatchObject({ dryingEndDate: null });
   });
 
-  // Skipped: clearing the optional reminder reports an invalid date despite saving its removal.
-  // Unskip when clearing the reminder succeeds without a date error.
-  it.skip('does not report an invalid date when clearing the optional reminder', async () => {
-    const { user } = renderModal();
-    await enterDate(user, '');
-    expect(screen.queryByText(strings.INVALID_DATE)).not.toBeInTheDocument();
+  it('reports a malformed date without removing the existing reminder', async () => {
+    const requests = captureRequests('put', URL);
+    const { user, state } = renderModal();
+    await enterDate(user, '2099-02-31');
+    await user.click(screen.getByRole('button', { name: strings.SET_REMINDER }));
+    expect(screen.getByText(strings.INVALID_DATE)).toBeVisible();
+    expect(requests).toHaveLength(0);
+    expect(state.closed).toBe(false);
   });
 
   it('keeps the reminder open when saving fails', async () => {

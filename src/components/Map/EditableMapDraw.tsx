@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { MapRef, useControl } from 'react-map-gl/mapbox';
 
 import MapboxDraw, {
@@ -116,7 +117,23 @@ export default function EditableMapDraw({
     return new MapboxDraw({ defaultMode: initialMode, ...defaultProps, ...otherProps });
   });
 
-  const onModeChange = useCallback((event: DrawModeChangeEvent) => setDrawMode(event.mode), [setDrawMode]);
+  const onModeChange = useCallback(
+    (event: DrawModeChangeEvent) => {
+      const isCreatingBoundary =
+        event.mode === 'draw_polygon' && !draw.getAll().features.some((feature) => featureHasCoordinates(feature));
+      if (isCreatingBoundary) {
+        // Applied synchronously so that the first vertex click can't open the popup of a feature underneath.
+        flushSync(() => {
+          setDrawMode(event.mode);
+          setMode?.('CreatingBoundary');
+        });
+      } else {
+        // Deferred so that the click which finishes a polygon can't open a popup either.
+        setDrawMode(event.mode);
+      }
+    },
+    [draw, setMode]
+  );
 
   const onSelectionChange = useCallback(
     (event: DrawSelectionChangeEvent) => {

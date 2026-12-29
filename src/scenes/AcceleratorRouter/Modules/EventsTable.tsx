@@ -218,12 +218,14 @@ export default function EventsTable(props: EventsTableProps): JSX.Element {
         </Grid>
         <Grid size={12}>
           <Box
-            alignItems='center'
-            display='flex'
-            flexDirection='row'
-            justifyContent='space-between'
-            marginBottom={theme.spacing(2)}
-            width='100%'
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginBottom: theme.spacing(2),
+              width: '100%',
+            }}
           >
             <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.EVENTS}</Typography>
 

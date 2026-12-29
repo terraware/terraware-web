@@ -34,13 +34,9 @@ const usedUpAccession = {
   'state(raw)': 'Used Up',
 };
 
-const renderAccessions = (
-  seedBankSpeciesPage: boolean,
-  views: SavedTableViewPayload[] = [],
-  route = '/accessions?tab=bySpecies'
-) => {
+const renderAccessions = (views: SavedTableViewPayload[] = [], route = '/accessions?tab=bySpecies') => {
   mockGet('/api/v1/users/me', { user: buildUser() });
-  mockGet('/api/v1/users/me/preferences', { preferences: { seedBankSpeciesPage } });
+  mockGet('/api/v1/users/me/preferences', { preferences: {} });
   mockGet('/api/v1/users/me/savedTableViews', { views });
   mockGet('/api/v1/species', { species: [koa, otherSpecies] });
   mockGet('/api/v1/projects', { projects: [] });
@@ -111,7 +107,7 @@ it.each([
   ['projectId=7&attention=missingSpecies', '7', 'missingSpecies(raw)', 'true'],
   ['noProject=true&stage=Used+Up', null, 'state(raw)', 'Used Up'],
 ])('applies the accession drilldown %s to the search request', async (query, projectValue, field, value) => {
-  const { accessionSearches } = renderAccessions(false, [], `/accessions?tab=byAccession&facilityId=1&${query}`);
+  const { accessionSearches } = renderAccessions([], `/accessions?tab=byAccession&facilityId=1&${query}`);
   await waitFor(() =>
     expect(accessionSearches[0]).toEqual(
       expect.arrayContaining([
@@ -125,7 +121,6 @@ it.each([
 
 it('filters the dashboard species drilldown to active accessions in the selected seed bank', async () => {
   const { searchRequests } = renderAccessions(
-    false,
     [],
     '/accessions?tab=byAccession&activeOnly=true&speciesId=10&facilityId=1'
   );
@@ -147,7 +142,7 @@ it('shows current stalled limits and clears the drilldown when requested', async
     processingDays: 90,
     dryingDays: 120,
   });
-  const { accessionSearches, user } = renderAccessions(false, [], '/accessions?tab=byAccession&attention=stalled');
+  const { accessionSearches, user } = renderAccessions([], '/accessions?tab=byAccession&attention=stalled');
   expect(await screen.findByRole('alert')).toHaveTextContent(
     `${strings.DRYING}: ${strings.formatString(strings.X_DAYS, 120).toString()}`
   );
@@ -162,23 +157,8 @@ it('shows current stalled limits and clears the drilldown when requested', async
   );
 });
 
-it('keeps the filtered Accessions link when the species page is disabled', async () => {
-  localStorage.setItem(`${TABLES.accessionsBySpecies.storageKey}-currentView`, JSON.stringify({ preset: 'allUsedUp' }));
-  const { user, searchRequests } = renderAccessions(false, [], '/accessions?tab=bySpecies');
-
-  expect(await screen.findByRole('link', { name: otherSpecies.scientificName })).toHaveAttribute(
-    'href',
-    '/accessions?tab=byAccession&speciesId=11'
-  );
-  await user.click(screen.getByRole('link', { name: koa.scientificName }));
-  expect(await screen.findByRole('link', { name: usedUpAccession.accessionNumber })).toBeVisible();
-  expect(searchRequests.flatMap(({ search }) => getChildNodes(search) ?? [])).not.toContainEqual(
-    expect.objectContaining({ operation: 'not' })
-  );
-});
-
 it('keeps the dashboard seed bank when switching accession tabs', async () => {
-  const { user, searchRequests } = renderAccessions(false, [], '/accessions?tab=bySpecies&dashboard=true&facilityId=1');
+  const { user, searchRequests } = renderAccessions([], '/accessions?tab=bySpecies&dashboard=true&facilityId=1');
   await screen.findByRole('link', { name: otherSpecies.scientificName });
   await user.click(screen.getByRole('tab', { name: strings.BY_ACCESSION }));
   await screen.findByRole('link', { name: usedUpAccession.accessionNumber });
@@ -202,7 +182,7 @@ it.each([
   if (persistedSearch !== undefined) {
     localStorage.setItem(`${storageKey}-globalFilter`, persistedSearch);
   }
-  renderAccessions(true, [
+  renderAccessions([
     {
       id: 1,
       name: viewName,
@@ -236,7 +216,7 @@ it('opens a species with only Used Up accessions and returns to the filtered By 
     },
   };
   mockGet(koaSummaryPath, { summary });
-  const { speciesSearches, user } = renderAccessions(true);
+  const { speciesSearches, user } = renderAccessions();
 
   await screen.findByRole('link', { name: otherSpecies.scientificName });
   await user.click(screen.getByRole('combobox', { name: new RegExp(strings.CURRENT_VIEW) }));
@@ -275,7 +255,7 @@ it.each([
   ['fails to load', () => mockError('get', koaSummaryPath)],
 ])('still lists the species accessions when the summary %s', async (_scenario, mockSummary) => {
   mockSummary();
-  const { store } = renderAccessions(true, [], `/accessions/species/${koa.id}`);
+  const { store } = renderAccessions([], `/accessions/species/${koa.id}`);
 
   expect(await screen.findByRole('link', { name: usedUpAccession.accessionNumber })).toBeVisible();
   await waitFor(() => {

@@ -16,11 +16,11 @@ const ProjectSdgDisplay = ({ sdgList }: { sdgList?: SustainableDevelopmentGoal[]
     .map((sdg, i) => (
       <Grid
         key={`sdg-${i}`}
-        paddingRight={theme.spacing(1)}
         component={'span'}
         size={{
           md: 1,
         }}
+        sx={{ paddingRight: theme.spacing(1) }}
       >
         <SdgIcon goal={sdg} size={128} />
       </Grid>

@@ -57,10 +57,8 @@ export default function ReassignmentTabPanelContent({
   ];
 
   return (
-    <Box display='flex' flexDirection='column'>
-      <Typography fontSize='20px' fontWeight={600}>
-        {strings.REASSIGNMENT}
-      </Typography>
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+      <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.REASSIGNMENT}</Typography>
       <Grid container>
         {overviewCardData.map((item) => (
           <Grid key={item.title} size={isMobile ? 12 : 4}>
@@ -68,7 +66,7 @@ export default function ReassignmentTabPanelContent({
           </Grid>
         ))}
       </Grid>
-      <Box marginTop={theme.spacing(3)} sx={{ minWidth: 0, overflowX: 'auto' }}>
+      <Box sx={{ marginTop: theme.spacing(3), minWidth: 0, overflowX: 'auto' }}>
         <OutplantReassignmentTable
           species={species}
           plantings={combinedPlantings}

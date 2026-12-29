@@ -13,7 +13,7 @@ if curl -sf http://localhost:8080/swagger-ui/index.html > /dev/null 2>&1; then
   echo "--- :docker: Backend already running at localhost:8080"
 else
   echo "--- :docker: Start backend"
-  yarn docker:start:prod
+  yarn docker:start
   if ! yarn wait-be; then
     docker compose logs terraware-server
     exit 1

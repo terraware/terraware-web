@@ -173,14 +173,10 @@ const ModuleDetailsCard = ({
           <ModuleContentSection>
             <Grid container>
               <Grid size={12}>
-                <Typography fontSize={'16px'} fontWeight={500} lineHeight={'24px'}>
-                  {module.title}
-                </Typography>
+                <Typography sx={{ fontSize: '16px', fontWeight: 500, lineHeight: '24px' }}>{module.title}</Typography>
               </Grid>
               <Grid size={12}>
-                <Typography fontSize={'24px'} lineHeight={'32px'} fontWeight={600}>
-                  {module.name}
-                </Typography>
+                <Typography sx={{ fontSize: '24px', lineHeight: '32px', fontWeight: 600 }}>{module.name}</Typography>
               </Grid>
             </Grid>
           </ModuleContentSection>
@@ -191,7 +187,7 @@ const ModuleDetailsCard = ({
 
           {(!!contents.length || !!deliverables?.length) && (
             <ModuleContentSection>
-              <Typography fontSize={'20px'} lineHeight={'28px'} fontWeight={600}>
+              <Typography sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
                 {strings.THIS_MODULE_CONTAINS}
               </Typography>
             </ModuleContentSection>
@@ -204,35 +200,37 @@ const ModuleDetailsCard = ({
                   <Grid
                     container
                     columnSpacing={theme.spacing(2)}
-                    marginTop={theme.spacing(2)}
-                    alignItems={'center'}
-                    justifyContent={'flex-start'}
-                    flexWrap={wrap()}
+                    sx={{
+                      marginTop: theme.spacing(2),
+                      alignItems: 'center',
+                      justifyContent: 'flex-start',
+                      flexWrap: wrap(),
+                    }}
                   >
                     {deliverable.useButton ? (
-                      <Grid flexGrow={0} size={12}>
-                        <Box display={'flex'} alignItems={'center'} justifyContent={'space-between'} width={'50%'}>
-                          <Box display={'flex'} alignItems={'center'}>
+                      <Grid size={12} sx={{ flexGrow: 0 }}>
+                        <Box
+                          sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '50%' }}
+                        >
+                          <Box sx={{ display: 'flex', alignItems: 'center' }}>
                             <DeliverableStatusBadge
                               showSimplifiedStatus={showSimplifiedStatus}
                               status={deliverable.status || 'Not Submitted'}
                             />
-                            <Typography paddingLeft={'8px'} fontWeight={500}>
-                              {deliverable.name}
-                            </Typography>
+                            <Typography sx={{ paddingLeft: '8px', fontWeight: 500 }}>{deliverable.name}</Typography>
                           </Box>
                           <Button onClick={deliverable.onClick} label={strings.GET_STARTED} priority='secondary' />
                         </Box>
                       </Grid>
                     ) : (
                       <>
-                        <Grid flexGrow={0} size={gridSize()}>
+                        <Grid size={gridSize()} sx={{ flexGrow: 0 }}>
                           <DeliverableStatusBadge
                             showSimplifiedStatus={showSimplifiedStatus}
                             status={deliverable.status || 'Not Submitted'}
                           />
                         </Grid>
-                        <Grid flexGrow={0} size={gridSize()}>
+                        <Grid size={gridSize()} sx={{ flexGrow: 0 }}>
                           <Link fontSize='16px' onClick={deliverable.onClick} style={{ textAlign: 'left' }}>
                             {deliverable.name}
                           </Link>
@@ -240,17 +238,17 @@ const ModuleDetailsCard = ({
                       </>
                     )}
                     {deliverable.dueDate && activeLocale && (
-                      <Grid flexGrow={0} size={gridSize()}>
+                      <Grid size={gridSize()} sx={{ flexGrow: 0 }}>
                         <Typography
                           component='span'
-                          fontSize={'16px'}
-                          fontWeight={600}
-                          lineHeight={'24px'}
                           sx={{
+                            fontSize: '16px',
+                            fontWeight: 600,
+                            lineHeight: '24px',
+                            whiteSpace: whiteSpace(),
                             color: getDueDateLabelColor(deliverable.dueDate),
                             marginLeft: '8px',
                           }}
-                          whiteSpace={whiteSpace()}
                         >
                           {strings.formatString(strings.DUE, getLongDate(deliverable.dueDate.toString(), activeLocale))}
                         </Typography>
