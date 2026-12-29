@@ -6,12 +6,14 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 
 import { type MapMarkerGroup } from 'src/components/NewMap/types';
+import { APP_PATHS } from 'src/constants';
 import { api as accessionsApi } from 'src/queries/generated/accessionsV2';
 import SeedsDashboardV2 from 'src/scenes/SeedsDashboard/SeedsDashboardV2';
 import strings from 'src/strings';
 import {
   buildOrganization,
   buildSeedBank,
+  buildSpecies,
   captureRequests,
   mockGet,
   mockPost,
@@ -50,6 +52,7 @@ const setup = ({
   withCoordinates = false,
   coincident = false,
   emptyState,
+  hasSpecies = true,
 }: {
   saved?: object;
   assigned?: boolean;
@@ -57,6 +60,7 @@ const setup = ({
   withCoordinates?: boolean;
   coincident?: boolean;
   emptyState?: 'noBank' | 'noAccessions';
+  hasSpecies?: boolean;
 } = {}) => {
   const requests: URLSearchParams[] = [];
   server.use(
@@ -77,6 +81,7 @@ const setup = ({
     })
   );
   mockGet('/api/v1/projects', { projects: [{ id: 3, name: 'Reforestation' }] });
+  mockGet('/api/v1/species', { species: hasSpecies ? [buildSpecies()] : [] });
   mockGet('/api/v1/seedbank/dashboard/speciesInventory', { totalSpecies: 0, species: [] });
   mockGet('/api/v1/seedbank/dashboard/activity', { months: [] });
   mockGet('/api/v1/seedbank/dashboard/viability', { hasData: false });
@@ -142,6 +147,16 @@ describe('Seeds Dashboard v2', () => {
       expect(screen.queryByRole('button', { name: strings.IMPORT_ACCESSIONS })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: strings.GET_THE_APP })).not.toBeInTheDocument();
     }
+  });
+
+  it('offers species setup and CSV import instead of a manual accession when there are no species', async () => {
+    const { user } = setup({ role: 'Manager', emptyState: 'noAccessions', hasSpecies: false });
+
+    expect(await screen.findByText(strings.ACCESSIONS_ONBOARDING_SPECIES_MSG)).toBeVisible();
+    expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: strings.IMPORT_ACCESSIONS })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: strings.GO_TO_SPECIES }));
+    expect(screen.getByLabelText('Path')).toHaveTextContent(APP_PATHS.SPECIES);
   });
 
   it('restores a saved seed bank and saves the explicit No Project selection', async () => {
@@ -339,7 +354,11 @@ it('refreshes an empty dashboard after the first accession is created', async ()
     dryingDays: 60,
   });
   mockGet('/api/v1/seedbank/dashboard/collectionSites', { hasData: false, points: [] });
+  mockGet('/api/v1/seedbank/dashboard/speciesInventory', { totalSpecies: 0, species: [] });
+  mockGet('/api/v1/seedbank/dashboard/activity', { months: [] });
+  mockGet('/api/v1/seedbank/dashboard/viability', { hasData: false });
   mockGet('/api/v1/projects', { projects: [] });
+  mockGet('/api/v1/species', { species: [buildSpecies()] });
   mockGet(PREFERENCES, { preferences: {} });
   mockPost('/api/v2/seedbank/accessions', { accession: { id: 1 } });
   const { store } = renderWithProviders(<SeedsDashboardV2 organization={organization} />);
