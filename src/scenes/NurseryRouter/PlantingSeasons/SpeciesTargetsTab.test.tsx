@@ -130,15 +130,13 @@ const deleteTarget = async (user: UserEvent, substratumName: string, scientificN
   await user.click(buttons[buttons.length - 1]);
 };
 
-/**
- * Quantity fields carry an id but no usable label — `Textfield` points its `<label for>` at the
- * wrapper div rather than the input — so there is nothing to query them by.
- */
 const targetQuantityField = (substratumId: number, speciesId: number): HTMLElement =>
-  document.querySelector(`#target-${substratumId}-${speciesId} input`) as HTMLElement;
+  document.querySelector(
+    `input#target-${substratumId}-${speciesId}, #target-${substratumId}-${speciesId} input`
+  ) as HTMLElement;
 
 const newTargetQuantityField = (substratumId: number): HTMLElement =>
-  document.querySelector(`#add-quantity-${substratumId} input`) as HTMLElement;
+  document.querySelector(`input#add-quantity-${substratumId}, #add-quantity-${substratumId} input`) as HTMLElement;
 
 /** Opens the add row in a substratum and picks a species, which reveals the quantity field. */
 const startAddingSpecies = async (user: UserEvent, substratumName: string, scientificName: string): Promise<void> => {

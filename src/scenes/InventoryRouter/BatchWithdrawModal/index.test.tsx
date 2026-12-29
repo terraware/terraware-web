@@ -202,8 +202,7 @@ const clickNextWhenEnabled = async (user: UserEvent) => {
 };
 
 // The quantity inputs have no label of their own (each cell's label is empty and the column header
-// is not associated with it), so they can only be reached through the id SeedlingBatchBox gives
-// their wrapper.
+// is not associated with it), so they are queried by their field IDs.
 type Phase =
   | 'germinatingQuantityWithdrawn'
   | 'activeGrowthQuantityWithdrawn'
@@ -211,9 +210,10 @@ type Phase =
   | 'readyQuantityWithdrawn';
 
 const phaseInput = (batchId: number, phase: Phase) =>
-  document.querySelector<HTMLInputElement>(`#withdraw-${batchId}-${phase} input`);
+  document.querySelector<HTMLInputElement>(`input#withdraw-${batchId}-${phase}, #withdraw-${batchId}-${phase} input`);
 
-const outplantInput = (batchId: number) => document.querySelector<HTMLInputElement>(`#withdraw-${batchId} input`);
+const outplantInput = (batchId: number) =>
+  document.querySelector<HTMLInputElement>(`input#withdraw-${batchId}, #withdraw-${batchId} input`);
 
 const typeQuantity = async (user: UserEvent, input: HTMLInputElement | null, value: number) => {
   if (!input) {

@@ -118,8 +118,7 @@ const renderForm = ({ drafts, plantingSiteId = SITE_ID, projects, site, sites }:
   };
 };
 
-/** `Textfield` points its `<label for>` at a wrapper div rather than the input it wraps. */
-const nameField = () => document.querySelector('#name input') as HTMLInputElement;
+const nameField = () => document.querySelector('input#name, #name input') as HTMLInputElement;
 
 /**
  * A `textarea` `Textfield` drops the `id` altogether, so its label reaches nothing and there is no

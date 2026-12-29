@@ -133,7 +133,7 @@ it.each([
         await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
       }
       if (!noChanges) {
-        await user.type(document.querySelector('#value input') as HTMLInputElement, 'Restoring forest');
+        await user.type(document.querySelector('input#value, #value input') as HTMLInputElement, 'Restoring forest');
         const files = [
           new File(['x'], 'first.jpg', { type: 'image/jpeg' }),
           new File(['y'], 'second.jpg', { type: 'image/jpeg' }),
@@ -166,7 +166,7 @@ it.each([
         await waitFor(() => expect(save).toBeEnabled());
         expect(cancel).toBeEnabled();
         expect(screen.queryByText('Returned to deliverable')).not.toBeInTheDocument();
-        expect(document.querySelector('#value input')).toHaveValue('Restoring forest');
+        expect(document.querySelector('input#value, #value input')).toHaveValue('Restoring forest');
         expect(screen.getByRole('img', { name: 'first.jpg' })).toBeInTheDocument();
         expect(screen.getByRole('img', { name: 'second.jpg' })).toBeInTheDocument();
       } else {

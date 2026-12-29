@@ -29,7 +29,7 @@ const renderModal = (viabilityPercent?: number) => {
   };
   return { ...renderWithProviders(<Modal />, { route: '/accessions/42', path: '/accessions/:accessionId' }), onClose };
 };
-const field = () => document.querySelector('#viabilityPercent input') as HTMLInputElement;
+const field = () => document.querySelector('input#viabilityPercent, #viabilityPercent input') as HTMLInputElement;
 
 describe('ViabilityModal', () => {
   it('saves an entered manual viability percentage', async () => {

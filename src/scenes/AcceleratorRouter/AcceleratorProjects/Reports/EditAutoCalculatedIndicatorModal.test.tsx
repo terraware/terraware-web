@@ -26,7 +26,6 @@ const indicator: ProjectAutoCalculatedIndicatorPayload = {
   refId: '1.3',
 };
 
-/** Textfield gives a textarea no id, so its label points at nothing and getByLabelText can't reach it. */
 const notesInput = (): HTMLTextAreaElement => {
   const textarea = screen
     .getByText(strings.NOTES, { selector: 'label' })
@@ -72,7 +71,7 @@ it('sends a cleared Ref ID as absent rather than empty', async () => {
   const requests = captureRequests('put', updateUrl);
   const { user } = renderModal();
 
-  await user.clear(document.querySelector('#refId input') as HTMLInputElement);
+  await user.clear(document.querySelector('input#refId, #refId input') as HTMLInputElement);
   await user.click(screen.getByRole('button', { name: strings.SAVE }));
 
   await waitFor(() => expect(requests).toHaveLength(1));

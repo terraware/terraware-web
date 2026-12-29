@@ -487,9 +487,9 @@ it('shows report settings and only creates project indicators', async () => {
   expect(dialog.queryByRole('radio')).not.toBeInTheDocument();
   expect(dialog.getByRole('checkbox', { name: new RegExp(strings.SET_BY_TERRAFORMATION) })).toBeDisabled();
   expect(dialog.queryByText(strings.TF_OWNER_REVIEWER)).not.toBeInTheDocument();
-  await user.click(document.querySelector('#name input') as HTMLInputElement);
+  await user.click(document.querySelector('input#name, #name input') as HTMLInputElement);
   await user.paste('Forest growth');
-  await user.type(document.querySelector('#refId input') as HTMLInputElement, '   ');
+  await user.type(document.querySelector('input#refId, #refId input') as HTMLInputElement, '   ');
   await user.click(dialog.getByRole('button', { name: strings.ADD_INDICATOR }));
   await waitFor(() => expect(requests).toHaveLength(1));
   const { indicator } = (await requests[0].json()) as { indicator: Record<string, unknown> };

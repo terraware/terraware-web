@@ -91,8 +91,7 @@ describe('EditStateModal', () => {
     expect(screen.getByRole('button', { name: strings.SAVE })).toBeDisabled();
     expect(screen.getByText(strings.SEED_COUNT + ' *')).toBeVisible();
     expect(requests).toHaveLength(0);
-    // Textfield labels target wrapper divs rather than their inputs.
-    const quantity = document.querySelector('#seedsQuantity input') as HTMLInputElement;
+    const quantity = document.querySelector('input#seedsQuantity, #seedsQuantity input') as HTMLInputElement;
     expect(quantity).toHaveValue(0);
     await user.clear(quantity);
     await user.type(quantity, '25');

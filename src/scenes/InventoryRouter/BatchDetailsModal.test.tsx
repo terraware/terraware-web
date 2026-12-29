@@ -79,11 +79,8 @@ const captureSave = () => ({
   quantityUpdates: captureRequests('put', QUANTITIES_URL, { batch: { ...BATCH, version: 7 } }),
 });
 
-/** The messages attached to a field. Error text is a `label` pointing at the field it describes. */
-const messagesFor = (id: string): string[] =>
-  Array.from(document.querySelectorAll(`label[for="${id}"]`)).map((label) => label.textContent ?? '');
-
-const textInput = (id: string): HTMLInputElement | null => document.querySelector<HTMLInputElement>(`#${id} input`);
+const textInput = (id: string): HTMLInputElement | null =>
+  document.querySelector<HTMLInputElement>(`input#${id}, #${id} input`);
 
 const enterQuantity = async (user: UserEvent, id: string, quantity: string) => {
   const input = textInput(id);
@@ -96,10 +93,11 @@ const enterQuantity = async (user: UserEvent, id: string, quantity: string) => {
 
 const quantityNotesInput = () => screen.getByPlaceholderText(strings.REMAINING_QUANTITY_NOTES_PLACEHOLDER);
 
-/**
- * The Notes textarea. Textfield gives a textarea no id, so its label points at nothing and
- * `getByLabelText` cannot reach it.
- */
+const quantityNotesError = () => {
+  const field = screen.queryByPlaceholderText(strings.REMAINING_QUANTITY_NOTES_PLACEHOLDER)?.closest('.textfield');
+  return field ? within(field as HTMLElement).queryByText(strings.REQUIRED_FIELD) : null;
+};
+
 const notesInput = (): HTMLTextAreaElement => {
   const textarea = screen
     .getByText(strings.NOTES, { selector: 'label' })
@@ -122,7 +120,7 @@ describe('BatchDetailsModal editing', () => {
     await enterQuantity(user, 'readyQuantity', '9');
     await save(user);
 
-    await waitFor(() => expect(messagesFor('quantityNotes')).toContain(strings.REQUIRED_FIELD));
+    await waitFor(() => expect(quantityNotesError()).toBeVisible());
     expect(updates).toHaveLength(0);
     expect(quantityUpdates).toHaveLength(0);
 
@@ -143,7 +141,7 @@ describe('BatchDetailsModal editing', () => {
 
     await waitFor(() => expect(updates).toHaveLength(1));
     expect(await updates[0].json()).toMatchObject({ notes: 'Moved to shade house' });
-    expect(messagesFor('quantityNotes')).not.toContain(strings.REQUIRED_FIELD);
+    expect(quantityNotesError()).not.toBeInTheDocument();
     await waitFor(() => expect(closed).toBe(true));
   });
 
