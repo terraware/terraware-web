@@ -40,7 +40,7 @@ api.enhanceEndpoints({
       invalidatesTags: [{ type: QueryTagTypes.Accessions, id: 'LIST' }, QueryTagTypes.SeedbankSummary],
     },
     createNurseryTransferWithdrawal: {
-      invalidatesTags: (_results, _error, payload) => [
+      invalidatesTags: (results, _error, payload) => [
         { type: QueryTagTypes.AccessionWithdrawals, id: 'LIST' },
         { type: QueryTagTypes.Accessions, id: payload.accessionId },
         QueryTagTypes.SeedbankSummary,
@@ -54,6 +54,9 @@ api.enhanceEndpoints({
             ]
           : []),
         { type: QueryTagTypes.NurserySummary },
+        { type: QueryTagTypes.NurserySpeciesSummary, id: results?.batch?.speciesId },
+        { type: QueryTagTypes.NurseryOrganizationSummary },
+        { type: QueryTagTypes.InventoryPlanning, id: 'LIST' },
       ],
     },
     listViabilityTests: {

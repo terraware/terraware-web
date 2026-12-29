@@ -35,7 +35,7 @@ api.enhanceEndpoints({
       invalidatesTags: (_results, _error, payload) => batchMutationTags(payload.id),
     },
     deleteBatch: {
-      invalidatesTags: (_results, _error, batchId) => batchMutationTags(batchId),
+      invalidatesTags: batchListTags,
     },
     listBatchPhotos: {
       providesTags: (_results, _error, batchId) => [{ type: QueryTagTypes.NurseryBatchPhotos, id: batchId }],
@@ -59,14 +59,14 @@ api.enhanceEndpoints({
       query: () => ({ url: '/api/v1/nursery/batches/uploads/template', responseHandler: 'text' }),
       keepUnusedDataFor: Infinity,
     },
-    uploadSeedlingBatchesList: {
-      invalidatesTags: [
-        { type: QueryTagTypes.NurseryBatches, id: 'LIST' },
-        { type: QueryTagTypes.NurserySummary },
-        { type: QueryTagTypes.NurserySpeciesSummary },
-        { type: QueryTagTypes.NurseryOrganizationSummary },
-        { type: QueryTagTypes.InventoryPlanning, id: 'LIST' },
-      ],
+    getSeedlingBatchesListUploadStatus: {
+      onQueryStarted: async (_uploadId, lifecycle) => {
+        const previousStatus = lifecycle.getCacheEntry().data?.details.status;
+        const { data } = await lifecycle.queryFulfilled.catch(() => ({ data: undefined }));
+        if (previousStatus !== 'Completed' && data?.details.finished && data.details.status === 'Completed') {
+          lifecycle.dispatch(api.util.invalidateTags(batchListTags));
+        }
+      },
     },
   },
 });
