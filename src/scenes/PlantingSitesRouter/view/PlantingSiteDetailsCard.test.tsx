@@ -37,12 +37,8 @@ const detailValue = (label: string): string => {
   return field.querySelector('.textfield-value--display')?.textContent ?? '';
 };
 
-/**
- * The input of an editable `Textfield`, by its id. Its label is associated with the wrapper div
- * rather than the input, so `getByLabelText` cannot reach it either.
- */
 const editableInput = (id: string): HTMLElement => {
-  const input = document.querySelector(`#${id} input`);
+  const input = document.querySelector(`input#${id}, #${id} input`);
   if (!input) {
     throw new Error(`No editable field with id "${id}"`);
   }

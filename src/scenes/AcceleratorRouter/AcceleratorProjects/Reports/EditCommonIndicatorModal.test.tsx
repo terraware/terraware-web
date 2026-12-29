@@ -20,7 +20,6 @@ const seededIndicator: ExistingCommonIndicatorPayload = {
   precision: 0,
 };
 
-/** Textfield gives a textarea no id, so its label points at nothing and getByLabelText can't reach it. */
 const notesInput = (): HTMLTextAreaElement => {
   const textarea = screen
     .getByText(strings.NOTES, { selector: 'label' })
@@ -60,7 +59,7 @@ it('sends a cleared Ref ID as absent rather than empty', async () => {
   const requests = captureRequests('put', `/api/v1/indicators/projects/${PROJECT_ID}/common/1`);
   const { user } = renderModal({ ...seededIndicator, refId: '1.1' });
 
-  await user.clear(document.querySelector('#refId input') as HTMLInputElement);
+  await user.clear(document.querySelector('input#refId, #refId input') as HTMLInputElement);
   await user.click(screen.getByRole('button', { name: strings.SAVE }));
 
   await waitFor(() => expect(requests).toHaveLength(1));
@@ -102,8 +101,8 @@ it('confirms before saving a shared-field edit, naming each changed field', asyn
   const requests = captureRequests('put', `/api/v1/indicators/projects/${PROJECT_ID}/common/1`);
   const { user } = renderModal(seededWithValues);
 
-  await user.clear(document.querySelector('#unit input') as HTMLInputElement);
-  await user.type(document.querySelector('#unit input') as HTMLInputElement, 'people');
+  await user.clear(document.querySelector('input#unit, #unit input') as HTMLInputElement);
+  await user.type(document.querySelector('input#unit, #unit input') as HTMLInputElement, 'people');
   await user.click(screen.getByRole('button', { name: strings.SAVE }));
 
   const confirmDialog = screen.getByText(strings.THIS_CHANGE_APPLIES_TO_ALL_PROJECTS).closest('.dialog-box');
@@ -123,11 +122,11 @@ it('keeps the confirmation usable when every shared field changed', async () => 
   const requests = captureRequests('put', `/api/v1/indicators/projects/${PROJECT_ID}/common/1`);
   const { user } = renderModal(seededWithValues);
 
-  await user.clear(document.querySelector('#name input') as HTMLInputElement);
-  await user.type(document.querySelector('#name input') as HTMLInputElement, 'Renamed');
-  await user.clear(document.querySelector('#unit input') as HTMLInputElement);
-  await user.type(document.querySelector('#unit input') as HTMLInputElement, 'people');
-  await user.clear(document.querySelector('#tfOwner input') as HTMLInputElement);
+  await user.clear(document.querySelector('input#name, #name input') as HTMLInputElement);
+  await user.type(document.querySelector('input#name, #name input') as HTMLInputElement, 'Renamed');
+  await user.clear(document.querySelector('input#unit, #unit input') as HTMLInputElement);
+  await user.type(document.querySelector('input#unit, #unit input') as HTMLInputElement, 'people');
+  await user.clear(document.querySelector('input#tfOwner, #tfOwner input') as HTMLInputElement);
   await user.click(screen.getByRole('button', { name: strings.SAVE }));
 
   expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([

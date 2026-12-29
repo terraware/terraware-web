@@ -93,7 +93,7 @@ describe('QuantitiesMenu', () => {
     await openMenu();
     await user.click(await screen.findByRole('menuitem', { name: strings.CHANGE_ACTIVE_GROWTH_STATUS }));
     const dialog = await screen.findByRole('dialog', { name: strings.CHANGE_ACTIVE_GROWTH_STATUS });
-    await user.type(dialog.querySelector('#movedValue input') as HTMLInputElement, '2');
+    await user.type(dialog.querySelector('input#movedValue, #movedValue input') as HTMLInputElement, '2');
     await user.click(within(dialog).getByRole('button', { name: strings.SAVE }));
 
     await waitFor(() => expect(requests).toHaveLength(1));

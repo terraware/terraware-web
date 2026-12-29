@@ -37,7 +37,7 @@ it('creates an organization with the selected country, time zone and type', asyn
     },
   });
 
-  await user.type(document.querySelector<HTMLInputElement>('#name input')!, 'Forest Group');
+  await user.type(document.querySelector<HTMLInputElement>('input#name, #name input')!, 'Forest Group');
   await user.click(document.querySelector<HTMLInputElement>('#countryCode')!);
   await user.click(screen.getByText('Kenya'));
   await user.click(document.querySelector<HTMLInputElement>('#time-zone-selector')!);

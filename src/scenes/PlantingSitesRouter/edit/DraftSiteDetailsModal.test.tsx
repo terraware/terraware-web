@@ -69,8 +69,7 @@ const renderModal = ({ busy = false, drafts, site, sites, withSaveAndClose }: Re
 
 const modal = () => dialogTitled(TITLE);
 
-/** `Textfield` points its `<label for>` at a wrapper div rather than the input it wraps. */
-const nameField = () => document.querySelector('#name input') as HTMLInputElement;
+const nameField = () => document.querySelector('input#name, #name input') as HTMLInputElement;
 
 const buttonNamed = (name: string) => within(modal()).getByRole('button', { name });
 

@@ -49,7 +49,7 @@ it.each([true, false])('blocks duplicate invitations until the request settles (
       path: '/accelerator/funding-entities/:fundingEntityId/*',
     }
   );
-  await user.type(document.querySelector('#email input') as HTMLInputElement, 'funder@example.com');
+  await user.type(document.querySelector('input#email, #email input') as HTMLInputElement, 'funder@example.com');
   const save = screen.getByRole('button', { name: strings.SEND });
   const cancel = screen.getByRole('button', { name: strings.CANCEL });
   await user.click(save);
