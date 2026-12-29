@@ -116,8 +116,8 @@ test.describe('AccessionTests', () => {
     await page.getByRole('button', { name: '#' }).click();
     await page.getByRole('button', { name: 'Edit' }).click();
     await page.getByRole('button', { name: 'Add Observation' }).click();
-    await page.locator('input#seedsGerminated').click();
-    await page.locator('input#seedsGerminated').fill('3');
+    await page.getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions }).click();
+    await page.getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions }).fill('3');
     await page.getByLabel('Mark as Complete').check();
     await page.getByRole('button', { name: 'Save' }).click();
     await page.getByRole('button', { name: 'Apply Result' }).click();
@@ -246,14 +246,17 @@ test.describe('AccessionTests', () => {
       await page.getByPlaceholder('Select...').nth(1).click();
       await page.getByText('Fresh', exactOptions).click();
       await page.getByRole('button', { name: 'Add Observation' }).click();
-      await page.locator('input#seedsGerminated').fill('15');
+      await page.getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions }).fill('15');
       await page.getByRole('button', { name: 'Save' }).click();
       await page.waitForTimeout(1000); //Wait for modal to close
       await page.locator('#row1-viabilityPercent').click();
       await expect(page.getByRole('main')).toContainText('15');
       await page.getByRole('button', { name: 'Edit' }).click();
       await page.getByRole('button', { name: 'Add Observation' }).click();
-      await page.locator('input#seedsGerminated').nth(1).fill('3');
+      await page
+        .getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions })
+        .nth(1)
+        .fill('3');
       await page.getByLabel('Mark as Complete').check();
       await page.getByRole('button', { name: 'Save' }).click();
       await page.getByRole('button', { name: 'Apply Result' }).click();

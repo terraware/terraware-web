@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useState } from 'react';
+import React, { type JSX, useEffect, useId, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Close } from '@mui/icons-material';
@@ -70,6 +70,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
   const { selectedOrganization } = useOrganization();
   const trackEvent = useTrackEvent();
   const { onClose, open, accession, user, viabilityTest } = props;
+  const observationIdPrefix = useId();
   const markSubmitted = useTrackModalAbandonment(viabilityTest ? 'viability_test_edit' : 'viability_test_create', open);
   const [createViabilityTest] = useCreateViabilityTestMutation();
   const [updateViabilityTest] = useUpdateViabilityTestMutation();
@@ -761,7 +762,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
                 >
                   <Grid size={12} sx={{ marginBottom: isMobile ? 1 : 0 }}>
                     <DatePicker
-                      id='recordingDate'
+                      id={`${observationIdPrefix}-recording-date-${index}`}
                       label={strings.CHECK_DATE_REQUIRED}
                       aria-label={strings.DATE}
                       value={testResult.recordingDate}
@@ -777,7 +778,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
                         label={strings.NUMBER_OF_SEEDS_GERMINATED_REQUIRED}
                         type='text'
                         onChange={(value) => onResultChange('seedsGerminated', value, index)}
-                        id='seedsGerminated'
+                        id={`${observationIdPrefix}-seeds-germinated-${index}`}
                         value={testResult.seedsGerminated}
                         disabled={readOnly}
                         errorText={viabilityFieldsErrors[`seedsGerminated${index}`]}
