@@ -1,5 +1,30 @@
+import type { RootState } from 'src/redux/store';
+
 import { api } from '../generated/species';
 import { QueryTagTypes } from '../tags';
+
+const findSpeciesIdForProblem = (state: RootState, problemId: number) => {
+  const { getSpecies, listSpecies } = api.endpoints;
+  const hasProblem = (species?: { problems?: { id: number }[] }) =>
+    species?.problems?.some(({ id }) => id === problemId);
+  const detailArgs = api.util
+    .selectCachedArgsForQuery(state, 'getSpecies')
+    .find((args) => hasProblem(getSpecies.select(args)(state).data?.species));
+  if (detailArgs) {
+    return detailArgs.speciesId;
+  }
+  for (const args of api.util.selectCachedArgsForQuery(state, 'listSpecies')) {
+    const species = listSpecies.select(args)(state).data?.species.find(hasProblem);
+    if (species) {
+      return species.id;
+    }
+  }
+};
+
+const speciesProblemWriteTags = (speciesId?: number) => [
+  { type: QueryTagTypes.Species, id: 'LIST' },
+  ...(speciesId === undefined ? [] : [{ type: QueryTagTypes.Species, id: speciesId }]),
+];
 
 api.enhanceEndpoints({
   endpoints: {
@@ -55,11 +80,29 @@ api.enhanceEndpoints({
       keepUnusedDataFor: Infinity,
     },
     resolveSpeciesListUpload: {
-      invalidatesTags: [{ type: QueryTagTypes.Species, id: 'LIST' }],
+      invalidatesTags: (_result, _error, { uploadId }) => [
+        { type: QueryTagTypes.Species, id: 'LIST' },
+        { type: QueryTagTypes.UploadStatus, id: uploadId },
+      ],
+    },
+    getSpeciesListUploadStatus: {
+      providesTags: (_result, _error, id) => [{ type: QueryTagTypes.UploadStatus, id }],
     },
     acceptProblemSuggestion: {
       // Accepting a suggestion rewrites the species' scientific name.
-      invalidatesTags: [{ type: QueryTagTypes.Species, id: 'LIST' }],
+      invalidatesTags: (result) => (result ? speciesProblemWriteTags(result.species.id) : []),
+    },
+    getSpeciesProblem: {
+      providesTags: (_result, _error, id) => [{ type: QueryTagTypes.SpeciesProblems, id }],
+    },
+    deleteProblem: {
+      onQueryStarted: async (id, lifecycle) => {
+        const speciesId = findSpeciesIdForProblem(lifecycle.getState() as RootState, id);
+        const result = await lifecycle.queryFulfilled.catch(() => undefined);
+        if (result) {
+          lifecycle.dispatch(api.util.invalidateTags(speciesProblemWriteTags(speciesId)));
+        }
+      },
     },
   },
 });
