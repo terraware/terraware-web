@@ -111,11 +111,10 @@ const enterEditMode = async (user: ReturnType<typeof renderDetailView>['user']) 
 
 /**
  * The Family field is a plain text input, so editing it dirties the record without kicking off the
- * scientific-name lookup flow. Its input carries no accessible name of its own, so the id on its
- * wrapper is the only handle a test has on it.
+ * scientific-name lookup flow.
  */
 const familyInput = (): HTMLInputElement => {
-  const input = document.querySelector<HTMLInputElement>('#family input');
+  const input = document.querySelector<HTMLInputElement>('input#family, #family input');
   if (!input) {
     throw new Error('No family input');
   }

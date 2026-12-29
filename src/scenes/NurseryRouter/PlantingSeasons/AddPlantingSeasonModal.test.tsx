@@ -59,8 +59,7 @@ const LocationProbe = () => {
   return <div data-testid='location'>{`${location.pathname}${location.search}`}</div>;
 };
 
-// Web-components textfield labels target wrapper elements rather than inputs.
-const seasonNameField = () => document.querySelector('#seasonName input') as HTMLInputElement;
+const seasonNameField = () => document.querySelector('input#seasonName, #seasonName input') as HTMLInputElement;
 
 const enterDate = async (user: UserEvent, label: string, isoDate: string) => {
   await pasteDate(user, screen.getByRole('group', { name: label }), isoDate);

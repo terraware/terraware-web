@@ -62,8 +62,7 @@ const chooseSiteType = (user: UserEvent, title: string) => {
   return user.click(option);
 };
 
-/** `Textfield` points its `<label for>` at a wrapper div rather than the input it wraps. */
-const nameField = () => document.querySelector('#name input') as HTMLInputElement;
+const nameField = () => document.querySelector('input#name, #name input') as HTMLInputElement;
 
 const nextButton = () => screen.getByRole('button', { name: strings.NEXT });
 

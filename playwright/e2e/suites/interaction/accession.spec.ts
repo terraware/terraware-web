@@ -33,14 +33,14 @@ test.describe('AccessionTests', () => {
     await page.getByPlaceholder('Collectors').fill('Alex');
     await page.locator('#collectionSiteName').click();
     await page.locator('#collectionSiteName').fill("Alex's Mansion");
-    await page.locator('#collectionSiteLandowner').getByRole('textbox').click();
-    await page.locator('#collectionSiteLandowner').getByRole('textbox').fill('Ashtyn');
+    await page.locator('input#collectionSiteLandowner').click();
+    await page.locator('input#collectionSiteLandowner').fill('Ashtyn');
     await page.getByRole('button', { name: 'Add GPS Coordinates' }).click();
-    await page.locator('#gpsCoords0').getByRole('textbox').click();
-    await page.locator('#gpsCoords0').getByRole('textbox').fill('2, 4');
+    await page.locator('input#gpsCoords0').click();
+    await page.locator('input#gpsCoords0').fill('2, 4');
     await page.locator('#addGpsCoordsButton').click();
-    await page.locator('#gpsCoords1').getByRole('textbox').click();
-    await page.locator('#gpsCoords1').getByRole('textbox').fill('8, 8dfdsf');
+    await page.locator('input#gpsCoords1').click();
+    await page.locator('input#gpsCoords1').fill('8, 8dfdsf');
     await page.locator('#location').getByRole('img').click();
     await page.getByText('garage').click();
     await page.getByRole('button', { name: 'Save' }).click({ delay: 50 });
@@ -84,12 +84,12 @@ test.describe('AccessionTests', () => {
     await page.getByRole('button', { name: 'Set Reminder' }).waitFor({ state: 'hidden', timeout: 10000 });
     await expect(page.getByRole('main')).toContainText('2034-01-31');
     await page.locator('a').filter({ hasText: 'Add' }).click();
-    await page.locator('#remainingQuantity').getByRole('spinbutton').click();
-    await page.locator('#remainingQuantity').getByRole('spinbutton').fill('500');
-    await page.locator('#subsetWeight').getByRole('spinbutton').click();
-    await page.locator('#subsetWeight').getByRole('spinbutton').fill('10');
-    await page.locator('#subsetCount').getByRole('spinbutton').click();
-    await page.locator('#subsetCount').getByRole('spinbutton').fill('10');
+    await page.locator('input#remainingQuantity').click();
+    await page.locator('input#remainingQuantity').fill('500');
+    await page.locator('input#subsetWeight').click();
+    await page.locator('input#subsetWeight').fill('10');
+    await page.locator('input#subsetCount').click();
+    await page.locator('input#subsetCount').fill('10');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('main')).toContainText('500 Grams');
     await expect(page.getByRole('main')).toContainText('~500 ct');
@@ -111,13 +111,13 @@ test.describe('AccessionTests', () => {
     await page.getByText('Fresh', exactOptions).click();
     await page.locator('#substrate').click();
     await page.getByText('Nursery Media').click();
-    await page.locator('#seedsTested').getByRole('textbox').fill('5');
+    await page.locator('input#seedsTested').fill('5');
     await page.getByRole('button', { name: 'Save' }).click();
     await page.getByRole('button', { name: '#' }).click();
     await page.getByRole('button', { name: 'Edit' }).click();
     await page.getByRole('button', { name: 'Add Observation' }).click();
-    await page.locator('#seedsGerminated').getByRole('textbox').click();
-    await page.locator('#seedsGerminated').getByRole('textbox').fill('3');
+    await page.getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions }).click();
+    await page.getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions }).fill('3');
     await page.getByLabel('Mark as Complete').check();
     await page.getByRole('button', { name: 'Save' }).click();
     await page.getByRole('button', { name: 'Apply Result' }).click();
@@ -246,14 +246,17 @@ test.describe('AccessionTests', () => {
       await page.getByPlaceholder('Select...').nth(1).click();
       await page.getByText('Fresh', exactOptions).click();
       await page.getByRole('button', { name: 'Add Observation' }).click();
-      await page.locator('#seedsGerminated').getByRole('textbox').fill('15');
+      await page.getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions }).fill('15');
       await page.getByRole('button', { name: 'Save' }).click();
       await page.waitForTimeout(1000); //Wait for modal to close
       await page.locator('#row1-viabilityPercent').click();
       await expect(page.getByRole('main')).toContainText('15');
       await page.getByRole('button', { name: 'Edit' }).click();
       await page.getByRole('button', { name: 'Add Observation' }).click();
-      await page.locator('div:nth-child(3) > div:nth-child(2) > div > .textfield > #seedsGerminated > input').fill('3');
+      await page
+        .getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions })
+        .nth(1)
+        .fill('3');
       await page.getByLabel('Mark as Complete').check();
       await page.getByRole('button', { name: 'Save' }).click();
       await page.getByRole('button', { name: 'Apply Result' }).click();

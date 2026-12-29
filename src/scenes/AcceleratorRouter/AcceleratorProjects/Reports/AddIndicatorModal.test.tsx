@@ -29,13 +29,13 @@ it('requires a name before sending a project-specific indicator', async () => {
 
 it('drops the project-level fields when adding a common indicator', async () => {
   const { user } = renderModal();
-  expect(document.querySelector('#refId input')).not.toBeNull();
+  expect(document.querySelector('input#refId, #refId input')).not.toBeNull();
 
   await user.click(screen.getByRole('radio', { name: new RegExp(strings.COMMON) }));
 
-  expect(document.querySelector('#refId input')).toBeNull();
-  expect(document.querySelector('#primaryDataSource input')).toBeNull();
-  expect(document.querySelector('#notes textarea')).toBeNull();
+  expect(document.querySelector('input#refId, #refId input')).toBeNull();
+  expect(document.querySelector('input#primaryDataSource, #primaryDataSource input')).toBeNull();
+  expect(screen.queryByText(strings.NOTES, { selector: 'label' })).not.toBeInTheDocument();
   expect(screen.getByText(strings.COMMON_INDICATOR_PROJECT_DEFAULTS_MESSAGE)).toBeVisible();
 });
 
@@ -57,10 +57,10 @@ it.each([
     await user.click(screen.getByRole('radio', { name: new RegExp(strings.COMMON) }));
   }
 
-  await user.type(document.querySelector('#name input') as HTMLInputElement, 'Forest cover');
-  await user.type(document.querySelector('#unit input') as HTMLInputElement, 'hectares');
+  await user.type(document.querySelector('input#name, #name input') as HTMLInputElement, 'Forest cover');
+  await user.type(document.querySelector('input#unit, #unit input') as HTMLInputElement, 'hectares');
   if (kind === 'project') {
-    await user.type(document.querySelector('#refId input') as HTMLInputElement, 'BIO-1');
+    await user.type(document.querySelector('input#refId, #refId input') as HTMLInputElement, 'BIO-1');
   }
   await user.click(screen.getByRole('button', { name: strings.ADD_INDICATOR }));
 
@@ -98,7 +98,7 @@ it.each([
   expect(
     screen.queryByRole('checkbox', { name: new RegExp(strings.PUBLISH_TO_FUNDER_PORTAL) })
   ).not.toBeInTheDocument();
-  await user.type(document.querySelector('#name input') as HTMLInputElement, 'Community approval score');
+  await user.type(document.querySelector('input#name, #name input') as HTMLInputElement, 'Community approval score');
   await user.click(screen.getByRole('button', { name: strings.ADD_INDICATOR }));
 
   await waitFor(() => expect(requests).toHaveLength(1));
@@ -127,12 +127,12 @@ it('puts both indicator types in one named radio group', () => {
 
 it('shows the common fields once that type is selected', async () => {
   const { user } = renderModal();
-  expect(document.querySelector('#refId input')).not.toBeNull();
+  expect(document.querySelector('input#refId, #refId input')).not.toBeNull();
 
   await user.click(screen.getByRole('radio', { name: new RegExp(strings.ADDED_TO_ALL_PROJECTS) }));
 
   expect(screen.getByRole('radio', { name: new RegExp(strings.ADDED_TO_ALL_PROJECTS) })).toBeChecked();
-  expect(document.querySelector('#refId input')).toBeNull();
+  expect(document.querySelector('input#refId, #refId input')).toBeNull();
 });
 
 it('blocks cancelling and dismissing while the create request is in flight', async () => {
@@ -149,8 +149,8 @@ it('blocks cancelling and dismissing while the create request is in flight', asy
 
   const onClose = rs.fn();
   const { user } = renderModal(onClose);
-  await user.type(document.querySelector('#name input') as HTMLInputElement, 'Forest cover');
-  await user.type(document.querySelector('#refId input') as HTMLInputElement, 'BIO-1');
+  await user.type(document.querySelector('input#name, #name input') as HTMLInputElement, 'Forest cover');
+  await user.type(document.querySelector('input#refId, #refId input') as HTMLInputElement, 'BIO-1');
   await user.click(screen.getByRole('button', { name: strings.ADD_INDICATOR }));
 
   const cancel = screen.getByRole('button', { name: strings.CANCEL });

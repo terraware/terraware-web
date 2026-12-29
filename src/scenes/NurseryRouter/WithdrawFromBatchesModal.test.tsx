@@ -187,7 +187,9 @@ const button = (name: string) => screen.getByRole('button', { name });
  * batch and substratum is the only handle on a specific cell.
  */
 const quantityInput = (batchId: number, substratumId: number): HTMLInputElement => {
-  const input = document.querySelector(`#withdraw-${batchId}-${substratumId} input`);
+  const input = document.querySelector(
+    `input#withdraw-${batchId}-${substratumId}, #withdraw-${batchId}-${substratumId} input`
+  );
   if (!input) {
     throw new Error(`No quantity field for batch ${batchId} in substratum ${substratumId}`);
   }

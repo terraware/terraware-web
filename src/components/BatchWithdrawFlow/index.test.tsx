@@ -135,7 +135,7 @@ describe('BatchWithdrawFlow photo upload', () => {
     await user.click(await screen.findByRole('radio', { name: strings.DEAD }));
 
     const readyInput = await waitFor(() => {
-      const el = container.querySelector('#readyQuantityWithdrawn input');
+      const el = container.querySelector('input#readyQuantityWithdrawn, #readyQuantityWithdrawn input');
       if (!el) {
         throw new Error('ready-to-plant quantity field not rendered');
       }
@@ -176,7 +176,7 @@ describe('BatchWithdrawFlow photo upload', () => {
     await user.click(await screen.findByRole('radio', { name: strings.DEAD }));
 
     const readyInput = await waitFor(() => {
-      const el = container.querySelector('#readyQuantityWithdrawn input');
+      const el = container.querySelector('input#readyQuantityWithdrawn, #readyQuantityWithdrawn input');
       if (!el) {
         throw new Error('ready-to-plant quantity field not rendered');
       }
@@ -209,7 +209,7 @@ describe('BatchWithdrawFlow naming an Other withdrawal', () => {
 
   const withdrawFiveSeedlings = async (user: UserEvent, container: HTMLElement) => {
     const readyInput = await waitFor(() => {
-      const el = container.querySelector('#readyQuantityWithdrawn input');
+      const el = container.querySelector('input#readyQuantityWithdrawn, #readyQuantityWithdrawn input');
       if (!el) {
         throw new Error('ready-to-plant quantity field not rendered');
       }

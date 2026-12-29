@@ -479,29 +479,23 @@ const ActivityHighlightsView = ({
                       <Box sx={carouselSlideCardMetadataStyles(theme)}>
                         {slide.activity?.payload?.date && <Typography>{slide.activity.payload.date}</Typography>}
                         <Box
-                          display='flex'
                           sx={{
-                            alignItems: {
-                              xs: 'flex-start',
-                              sm: 'center',
-                            },
-                            flexDirection: {
-                              xs: 'column',
-                              sm: 'row',
-                            },
+                            display: 'flex',
+
+                            alignItems: { xs: 'flex-start', sm: 'center' },
+
+                            flexDirection: { xs: 'column', sm: 'row' },
                           }}
                         >
                           {slide.report && (
                             <Typography
-                              fontSize='24px'
-                              fontWeight={600}
-                              lineHeight='32px'
-                              marginRight='10px'
                               sx={{
-                                marginBottom: {
-                                  xs: '8px',
-                                  sm: 0,
-                                },
+                                fontSize: '24px',
+                                fontWeight: 600,
+                                lineHeight: '32px',
+                                marginRight: '10px',
+
+                                marginBottom: { xs: '8px', sm: 0 },
                               }}
                             >
                               {strings.QUARTERLY_HIGHLIGHTS}
@@ -509,9 +503,7 @@ const ActivityHighlightsView = ({
                           )}
                           <Typography
                             color={theme.palette.TwClrTxtBrand}
-                            fontSize='24px'
-                            fontWeight={600}
-                            lineHeight='32px'
+                            sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
                           >
                             {slide.title}
                           </Typography>
@@ -547,10 +539,8 @@ const ActivityHighlightsView = ({
 
                             return (
                               <Box key={indicator}>
-                                <Typography fontWeight={600}>{indicator}</Typography>
-                                <Typography fontSize='24px' fontWeight={600}>
-                                  {formatter(value)}
-                                </Typography>
+                                <Typography sx={{ fontWeight: 600 }}>{indicator}</Typography>
+                                <Typography sx={{ fontSize: '24px', fontWeight: 600 }}>{formatter(value)}</Typography>
                               </Box>
                             );
                           })}

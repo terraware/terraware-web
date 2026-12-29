@@ -38,8 +38,8 @@ test.describe('ProjectVariablesTests', () => {
     await page.getByRole('button', { name: 'Planting Density: Sustainable' }).click();
 
     // enter some data
-    await page.locator('#value').getByRole('spinbutton').fill('1500');
-    await page.locator('#citation').getByRole('textbox').fill('citation text');
+    await page.locator('input#value').fill('1500');
+    await page.locator('input#citation').fill('citation text');
     await page.locator('.select > .textfield-container').click();
     await page.locator('li').filter({ hasText: 'In Review' }).click();
     await page.locator('label[for="internal-comments"] + textarea').fill('some internal comments');

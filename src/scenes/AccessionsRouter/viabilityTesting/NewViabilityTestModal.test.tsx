@@ -45,9 +45,8 @@ const renderModal = (viabilityTest?: ViabilityTest, accession: Partial<Accession
   };
 };
 
-// Web-components textfield labels target wrapper elements rather than inputs.
 const input = (id: string) =>
-  document.querySelector(`#${id} input, textarea#${id}, #${id} textarea`) as HTMLInputElement;
+  document.querySelector(`input#${id}, #${id} input, textarea#${id}, #${id} textarea`) as HTMLInputElement;
 const enter = async (user: UserEvent, id: string, value: string) => {
   await user.clear(input(id));
   await user.type(input(id), value);
@@ -55,6 +54,7 @@ const enter = async (user: UserEvent, id: string, value: string) => {
 const enterDate = async (user: UserEvent, label: string, value: string) => {
   await pasteDate(user, screen.getByRole('group', { name: label }), value);
 };
+const germinationCount = () => screen.getByRole('textbox', { name: strings.NUMBER_OF_SEEDS_GERMINATED_REQUIRED });
 
 describe('NewViabilityTestModal cut tests and completion', () => {
   const chooseCut = async (user: UserEvent) => {
@@ -125,9 +125,7 @@ describe('NewViabilityTestModal cut tests and completion', () => {
     expect(await requests[0].json()).toHaveProperty('endDate');
   });
 
-  // Skipped: editing a cut test caps its already-withdrawn seed total at the remaining inventory.
-  // Unskip when existing tests can retain their original tested seed total.
-  it.skip('allows an existing cut test to retain its already-withdrawn seed total', async () => {
+  it('allows an existing cut test to retain its already-withdrawn seed total', async () => {
     const requests = captureRequests('put', `${TESTS_URL}/1`);
     const { user, onClose } = renderModal(
       buildViabilityTest({
@@ -144,27 +142,62 @@ describe('NewViabilityTestModal cut tests and completion', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(await requests[0].json()).toMatchObject({ seedsTested: 20 });
   });
+
+  it.each([
+    [5, 'TOTAL_SEEDS_TESTED_ERROR'],
+    [undefined, 'MISSING_SUBSET_WEIGHT_ERROR_VIABILITY_TEST'],
+  ] as const)(
+    'blocks a cut-test increase that exceeds available inventory (%s seeds)',
+    async (estimatedCount, error) => {
+      const requests = captureRequests('put', `${TESTS_URL}/1`);
+      const { user } = renderModal(
+        buildViabilityTest({
+          testType: 'Cut',
+          seedsTested: 20,
+          seedsFilled: 18,
+          seedsCompromised: 1,
+          seedsEmpty: 1,
+        }),
+        { estimatedCount }
+      );
+      await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
+      await enter(user, 'seedsFilled', '24');
+      await user.click(screen.getByRole('button', { name: strings.SAVE }));
+      expect(screen.getByText(strings[error])).toBeVisible();
+      expect(requests).toHaveLength(0);
+    }
+  );
 });
 
 describe('NewViabilityTestModal observations', () => {
   it('adds an observation to an existing test without changing its original count or start date', async () => {
     const requests = captureRequests('put', `${TESTS_URL}/1`);
-    const { user, onClose } = renderModal(buildViabilityTest());
+    const { user, onClose } = renderModal(
+      buildViabilityTest({ testResults: [{ recordingDate: '2024-02-02', seedsGerminated: 3 }] })
+    );
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
     expect(input('seedsTested')).toBeDisabled();
     expect(
       within(screen.getByRole('group', { name: strings.START_DATE_REQUIRED })).getByRole('spinbutton', { name: 'Year' })
     ).toHaveAttribute('aria-disabled', 'true');
     await user.click(screen.getByRole('button', { name: strings.ADD_OBSERVATION }));
-    await enterDate(user, strings.CHECK_DATE_REQUIRED, '2024-02-02');
-    await enter(user, 'seedsGerminated', '8');
+    const [, secondDate] = screen.getAllByRole('group', { name: strings.CHECK_DATE_REQUIRED });
+    await pasteDate(user, secondDate, '2024-02-03');
+    const [, secondLabel] = screen.getAllByText(strings.NUMBER_OF_SEEDS_GERMINATED_REQUIRED, { selector: 'label' });
+    const [, secondCount] = screen.getAllByRole('textbox', { name: strings.NUMBER_OF_SEEDS_GERMINATED_REQUIRED });
+    await user.click(secondLabel);
+    expect(secondCount).toHaveFocus();
+    await user.keyboard('8');
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(requests).toHaveLength(1);
     expect(await requests[0].json()).toMatchObject({
       seedsTested: 25,
       startDate: '2024-02-01',
-      testResults: [{ recordingDate: '2024-02-02', seedsGerminated: '8' }],
+      testResults: [
+        { recordingDate: '2024-02-02', seedsGerminated: 3 },
+        { recordingDate: '2024-02-03', seedsGerminated: '8' },
+      ],
     });
   });
 
@@ -174,7 +207,7 @@ describe('NewViabilityTestModal observations', () => {
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
     await user.click(screen.getByRole('button', { name: strings.ADD_OBSERVATION }));
     await enterDate(user, strings.CHECK_DATE_REQUIRED, '2024-01-31');
-    await enter(user, 'seedsGerminated', '8');
+    await user.type(germinationCount(), '8');
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     expect(screen.getByText(strings.RECORDING_DATE_ERROR)).toBeVisible();
     expect(requests).toHaveLength(0);
@@ -185,7 +218,7 @@ describe('NewViabilityTestModal observations', () => {
     const { user } = renderModal(buildViabilityTest());
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
     await user.click(screen.getByRole('button', { name: strings.ADD_OBSERVATION }));
-    await enter(user, 'seedsGerminated', '26');
+    await user.type(germinationCount(), '26');
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     expect(screen.getByText(strings.TOTAL_SEEDS_GERMINATED_ERROR)).toBeVisible();
     expect(requests).toHaveLength(0);
@@ -200,7 +233,7 @@ describe('NewViabilityTestModal observations', () => {
     );
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
     await user.click(screen.getByRole('button', { name: 'delete' }));
-    expect(screen.queryByRole('textbox', { name: strings.CHECK_DATE_REQUIRED })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: strings.CHECK_DATE_REQUIRED })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(await requests[0].json()).toMatchObject({ testResults: [] });
@@ -214,10 +247,11 @@ describe('NewViabilityTestModal observations', () => {
       })
     );
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
-    await enter(user, 'seedsGerminated', '9');
+    await user.clear(germinationCount());
+    await user.type(germinationCount(), '9');
     await user.click(screen.getByRole('button', { name: strings.SAVE }));
     await waitFor(() => expect(store.getState().snackbar.snackbars.toast).toMatchObject({ priority: 'critical' }));
-    expect(input('seedsGerminated')).toHaveValue('9');
+    expect(germinationCount()).toHaveValue('9');
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -226,7 +260,7 @@ describe('NewViabilityTestModal observations', () => {
       buildViabilityTest({ endDate: '2024-02-03', testResults: [{ recordingDate: '2024-02-02', seedsGerminated: 8 }] })
     );
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
-    expect(input('seedsGerminated')).toBeDisabled();
+    expect(germinationCount()).toBeDisabled();
     expect(
       within(screen.getByRole('group', { name: strings.CHECK_DATE_REQUIRED })).getByRole('spinbutton', { name: 'Year' })
     ).toHaveAttribute('aria-disabled', 'true');
