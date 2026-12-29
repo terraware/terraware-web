@@ -213,22 +213,26 @@ const ContactUsForm = () => {
             </Grid>
             <Grid size={12}>
               <Typography
-                fontSize={'14px'}
-                lineHeight={'24px'}
-                fontWeight={400}
-                marginBottom={theme.spacing(1)}
-                marginInlineEnd={theme.spacing(1)}
-                display={'inline'}
+                sx={{
+                  fontSize: '14px',
+                  lineHeight: '24px',
+                  fontWeight: 400,
+                  marginBottom: theme.spacing(1),
+                  marginInlineEnd: theme.spacing(1),
+                  display: 'inline',
+                }}
               >
                 {strings.ATTACHMENTS}
               </Typography>
               <Typography
-                fontSize={'14px'}
                 color={theme.palette.TwClrTxtSecondary}
-                lineHeight={'24px'}
-                fontWeight={400}
-                marginBottom={theme.spacing(1)}
-                display={'inline'}
+                sx={{
+                  fontSize: '14px',
+                  lineHeight: '24px',
+                  fontWeight: 400,
+                  marginBottom: theme.spacing(1),
+                  display: 'inline',
+                }}
               >
                 {strings.formatString(strings.ATTACHMENT_DESCRIPTION, MAX_FILES_LIMIT, MAX_FILE_SIZE)}
               </Typography>

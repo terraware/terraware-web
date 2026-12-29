@@ -6,6 +6,11 @@ set -euo pipefail
 echo "--- :yarn: Install dependencies"
 yarn install --immutable
 
+echo "--- :yarn: Generate strings"
+yarn generate-strings
+
+.buildkite/scripts/build-frontend.sh
+
 echo "--- :docker: Download and start backend"
 yarn server:reset
 

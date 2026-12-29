@@ -32,12 +32,12 @@ test.describe('InventoryTests', () => {
       page.getByRole('group', { name: 'Germination/Establishment Started Date', exact: true }),
       '2024-02-03'
     );
-    await page.locator('#germinatingQuantity').getByRole('spinbutton').click();
-    await page.locator('#germinatingQuantity').getByRole('spinbutton').fill('0500');
-    await page.locator('#activeGrowthQuantity').getByRole('spinbutton').click();
-    await page.locator('#activeGrowthQuantity').getByRole('spinbutton').fill('0100');
-    await page.locator('#readyQuantity').getByRole('spinbutton').click();
-    await page.locator('#readyQuantity').getByRole('spinbutton').fill('0100');
+    await page.locator('input#germinatingQuantity').click();
+    await page.locator('input#germinatingQuantity').fill('0500');
+    await page.locator('input#activeGrowthQuantity').click();
+    await page.locator('input#activeGrowthQuantity').fill('0100');
+    await page.locator('input#readyQuantity').click();
+    await page.locator('input#readyQuantity').fill('0100');
     await page.locator('textarea').click();
     await page.locator('textarea').fill('Adding some notes');
     await page.getByRole('button', { name: 'Save' }).click();
@@ -77,12 +77,12 @@ test.describe('InventoryTests', () => {
     await page.getByText('Nursery Garage').click();
 
     await fillDateField(page.getByRole('group', { name: 'Date Added *', exact: true }), '2024-02-01');
-    await page.locator('#germinatingQuantity').getByRole('spinbutton').click();
-    await page.locator('#germinatingQuantity').getByRole('spinbutton').fill('25');
-    await page.locator('#activeGrowthQuantity').getByRole('spinbutton').click();
-    await page.locator('#activeGrowthQuantity').getByRole('spinbutton').fill('25');
-    await page.locator('#readyQuantity').getByRole('spinbutton').click();
-    await page.locator('#readyQuantity').getByRole('spinbutton').fill('25');
+    await page.locator('input#germinatingQuantity').click();
+    await page.locator('input#germinatingQuantity').fill('25');
+    await page.locator('input#activeGrowthQuantity').click();
+    await page.locator('input#activeGrowthQuantity').fill('25');
+    await page.locator('input#readyQuantity').click();
+    await page.locator('input#readyQuantity').fill('25');
     await page.locator('textarea').click();
     await page.locator('textarea').fill('Adding some notes');
     await page.getByRole('button', { name: 'Save' }).click();
@@ -123,9 +123,9 @@ test.describe('InventoryTests', () => {
     await page.locator('.dialog-box').waitFor({ state: 'visible' });
     await page.getByLabel('Dead').check();
     await page.getByRole('button', { name: 'Next' }).click();
-    await page.locator('[id$="-germinatingQuantityWithdrawn"]').getByRole('spinbutton').fill('5');
-    await page.locator('[id$="-activeGrowthQuantityWithdrawn"]').getByRole('spinbutton').fill('10');
-    await page.locator('[id$="-readyQuantityWithdrawn"]').getByRole('spinbutton').fill('0');
+    await page.locator('input[id$="-germinatingQuantityWithdrawn"]').fill('5');
+    await page.locator('input[id$="-activeGrowthQuantityWithdrawn"]').fill('10');
+    await page.locator('input[id$="-readyQuantityWithdrawn"]').fill('0');
     await page.getByRole('button', { name: 'Next' }).click();
     await page
       .locator('.dialog-box')
@@ -166,9 +166,9 @@ test.describe('InventoryTests', () => {
     await page.locator('textarea').click();
     await page.locator('textarea').fill('Transferring some banana to the other nursery');
     await page.getByRole('button', { name: 'Next' }).click();
-    await page.locator('[id$="-germinatingQuantityWithdrawn"]').getByRole('spinbutton').fill('50');
-    await page.locator('[id$="-activeGrowthQuantityWithdrawn"]').getByRole('spinbutton').fill('50');
-    await page.locator('[id$="-readyQuantityWithdrawn"]').getByRole('spinbutton').fill('50');
+    await page.locator('input[id$="-germinatingQuantityWithdrawn"]').fill('50');
+    await page.locator('input[id$="-activeGrowthQuantityWithdrawn"]').fill('50');
+    await page.locator('input[id$="-readyQuantityWithdrawn"]').fill('50');
     await page.getByRole('button', { name: 'Next' }).click();
     await page
       .locator('.dialog-box')
@@ -281,7 +281,6 @@ test.describe('InventoryTests', () => {
     await expect(page.getByText('60')).toBeVisible();
     await expect(page.getByText('1 Species', exactOptions)).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(6000); //Wait for map to load
   });
 
   test('Withdrawals after outplanting', async ({ page }, testInfo) => {

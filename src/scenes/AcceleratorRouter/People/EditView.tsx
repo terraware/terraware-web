@@ -52,21 +52,21 @@ const EditView = () => {
 
   const title = (
     <Box
-      alignItems='center'
-      display='flex'
-      flexWrap='wrap'
-      gap={theme.spacing(1.5)}
-      sx={{ paddingLeft: theme.spacing(3) }}
+      sx={{
+        alignItems: 'center',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: theme.spacing(1.5),
+        paddingLeft: theme.spacing(3),
+      }}
     >
-      <Typography fontSize='24px' fontWeight={600}>
-        {user?.email || ''}
-      </Typography>
+      <Typography sx={{ fontSize: '24px', fontWeight: 600 }}>{user?.email || ''}</Typography>
       {isDirty && <UnsavedChangesBadge />}
     </Box>
   );
 
   const rightComponent = (
-    <Box alignItems='center' display='flex' gap={theme.spacing(1)} justifyContent='flex-end'>
+    <Box sx={{ alignItems: 'center', display: 'flex', gap: theme.spacing(1), justifyContent: 'flex-end' }}>
       <Button
         disabled={updatePerson.busy}
         id='cancelEditUser'
