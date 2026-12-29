@@ -477,13 +477,12 @@ describe('WithdrawSeedsForm', () => {
       expect(photos[0].url).toContain('/batches/555/photos');
     });
 
-    // Skipped: rejected photo uploads are ignored, so the form closes with a success toast.
-    // Unskip when photo failures are reported instead of treating the transfer as fully successful.
-    it.skip('reports a failed photo upload instead of closing with a success toast', async () => {
+    it('warns about a failed photo upload and closes after a successful transfer', async () => {
       const transfers = captureRequests('post', NURSERY_TRANSFER_URL, { batch: { id: 555 } });
       mockError('post', BATCH_PHOTO_URL);
       const onClose = rs.fn();
-      const { user, container, store } = renderForm([buildWithdrawInfo()], { onClose });
+      const onWithdrawn = rs.fn();
+      const { user, container, store } = renderForm([buildWithdrawInfo()], { onClose, onWithdrawn });
       await screen.findByText(strings.PURPOSE);
       await chooseNursery(user);
       await user.click(screen.getByRole('button', { name: strings.NEXT }));
@@ -494,9 +493,13 @@ describe('WithdrawSeedsForm', () => {
         new File(['seed photo'], 'seeds.jpg', { type: 'image/jpeg' })
       );
       await user.click(screen.getByRole('button', { name: strings.WITHDRAW }));
-      await waitFor(() => expect(store.getState().snackbar.snackbars.toast).toMatchObject({ priority: 'critical' }));
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(store.getState().snackbar.snackbars.toast).toMatchObject({
+        priority: 'warning',
+        msg: strings.formatString(strings.SEEDS_WITHDRAWN_PHOTO_NOT_UPLOADED, 1).toString(),
+      });
       expect(transfers).toHaveLength(1);
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onWithdrawn).toHaveBeenCalledTimes(1);
     });
   });
 

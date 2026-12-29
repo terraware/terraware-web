@@ -29,7 +29,7 @@ const renderModal = (viabilityPercent?: number) => {
   };
   return { ...renderWithProviders(<Modal />, { route: '/accessions/42', path: '/accessions/:accessionId' }), onClose };
 };
-const field = () => document.querySelector('#viabilityPercent input') as HTMLInputElement;
+const field = () => document.querySelector('input#viabilityPercent, #viabilityPercent input') as HTMLInputElement;
 
 describe('ViabilityModal', () => {
   it('saves an entered manual viability percentage', async () => {
@@ -79,9 +79,7 @@ describe('ViabilityModal', () => {
     expect(requests).toHaveLength(0);
   });
 
-  // Skipped: a stored numeric 0% is treated as missing and rejected as required instead of saved.
-  // Unskip when zero is accepted as a valid manual viability percentage.
-  it.skip('accepts an existing zero percent rather than reporting it as required', async () => {
+  it('accepts an existing zero percent rather than reporting it as required', async () => {
     const requests = captureRequests('put', URL);
     const { user, onClose } = renderModal(0);
     await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY });

@@ -95,17 +95,17 @@ const AcceleratorReportTabV2 = ({
       ) : (
         <>
           <Box
-            alignItems='center'
-            display='flex'
-            justifyContent='space-between'
-            marginBottom={theme.spacing(3)}
             {...{ [SCROLL_ANCHOR]: 'reportTitle' }}
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: theme.spacing(3),
+            }}
           >
             {exportActions && selectedReport ? (
               <>
-                <Typography fontSize='24px' fontWeight={600}>
-                  {getReportName(selectedReport)}
-                </Typography>
+                <Typography sx={{ fontSize: '24px', fontWeight: 600 }}>{getReportName(selectedReport)}</Typography>
                 {exportActions}
               </>
             ) : (

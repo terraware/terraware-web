@@ -63,7 +63,7 @@ test.describe('PlantingSiteTests', () => {
     // Cancelling the details dialog doesn't create a draft.
     await startNewPlantingSite(page, 'Simple Site');
     await expect(detailsDialogButton(page, 'Save and Close')).toBeHidden();
-    await page.locator('#name input').fill(siteName);
+    await page.locator('input#name').fill(siteName);
     await detailsDialogButton(page, 'Cancel').click();
     await expect(detailsDialogButton(page, 'Save')).toBeHidden();
     await expect(page).toHaveURL(/\/planting-sites(\?|$)/);
@@ -74,7 +74,7 @@ test.describe('PlantingSiteTests', () => {
     await startNewPlantingSite(page, 'Simple Site');
     await detailsDialogButton(page, 'Save').click();
     await expect(page.getByText('Required Field')).toBeVisible();
-    await page.locator('#name input').fill(siteName);
+    await page.locator('input#name').fill(siteName);
     await descriptionField(page).fill('First description');
     await detailsDialogButton(page, 'Save').click();
 
@@ -240,7 +240,7 @@ test.describe('PlantingSiteTests', () => {
     const substratumName = 'North';
 
     await startNewPlantingSite(page, 'Detailed Site');
-    await page.locator('#name input').fill(siteName);
+    await page.locator('input#name').fill(siteName);
     await detailsDialogButton(page, 'Save').click();
 
     await expect(page).toHaveURL(/\/planting-sites\/draft\/\d+\/edit(\?|$)/);
@@ -309,7 +309,7 @@ test.describe('PlantingSiteTests', () => {
       [0.5, 1.02],
       [-0.02, 1.02],
     ]);
-    const stratumNameInput = page.locator('#stratum-name input');
+    const stratumNameInput = page.locator('input#stratum-name');
     await expect(stratumNameInput).toBeVisible();
     await stratumNameInput.fill(stratumName);
     await featurePopupButton(page, 'Save').click();
@@ -353,7 +353,7 @@ test.describe('PlantingSiteTests', () => {
       [1.02, 0.5],
       [-0.02, 0.5],
     ]);
-    const substratumNameInput = page.locator('#substratum-name input');
+    const substratumNameInput = page.locator('input#substratum-name');
     await expect(substratumNameInput).toBeVisible();
     await substratumNameInput.fill(substratumName);
     await featurePopupButton(page, 'Save').click();
