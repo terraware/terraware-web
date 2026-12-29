@@ -1,3 +1,4 @@
+fad43ebf Unmount OptionsMenu popover immediately when anchor clears (#7706)
 514360dc Use 3 Playwright workers on CI (#7699)
 f00b8080 Fix flaky reportSubmit Playwright tests (#7705)
 3359a2a0 Wrap species time-in-stage and time-in-status cards (#7703)
