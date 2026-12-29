@@ -11,17 +11,13 @@ export default function ScrollableDialogBox({ maxHeight = 'none', ...props }: Sc
   const theme = useTheme();
   return (
     <Box
-      display='flex'
-      flexDirection='row'
       sx={{
-        '& .dialog-box-container': {
-          overflow: 'auto',
-          paddingTop: theme.spacing(3),
-          paddingBottom: theme.spacing(3),
-        },
-        '& .dialog-box': {
-          maxHeight,
-        },
+        display: 'flex',
+        flexDirection: 'row',
+
+        '& .dialog-box-container': { overflow: 'auto', paddingTop: theme.spacing(3), paddingBottom: theme.spacing(3) },
+
+        '& .dialog-box': { maxHeight },
       }}
     >
       <DialogBox {...props} />

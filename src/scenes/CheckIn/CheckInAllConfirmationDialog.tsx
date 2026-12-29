@@ -34,9 +34,7 @@ export default function CheckInAllConfirmationDialog({
         <Button id='confirmCheckInAll' label={strings.CHECK_IN_ALL} onClick={onSubmit} key='button-2' />,
       ]}
     >
-      <Typography fontSize='16px' fontWeight={400}>
-        {strings.CHECK_IN_ALL_CONFIRM}
-      </Typography>
+      <Typography sx={{ fontSize: '16px', fontWeight: 400 }}>{strings.CHECK_IN_ALL_CONFIRM}</Typography>
     </DialogBox>
   );
 }

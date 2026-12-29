@@ -2399,6 +2399,8 @@ SEEDS_SOWN_DATE_BEFORE,Date de semis des semences (avant),71a95c11
 SEEDS_WITHDRAWALS,Retraits de semences,6bca02cf
 SEEDS_WITHDRAWN,Semences retirées,856076f6
 SEEDS_WITHDRAWN_PER_MONTH,"Semences retirées chaque mois, par motif. Les retraits basés sur le poids sont estimés.",69cbd199
+SEEDS_WITHDRAWN_PHOTO_NOT_UPLOADED,"Les semences ont été retirées, mais {0} photo n’a pas pu être téléversée. Vous pouvez l’ajouter depuis la page du lot de pépinière.",dd564943
+SEEDS_WITHDRAWN_PHOTOS_NOT_UPLOADED,"Les semences ont été retirées, mais {0} photos n’ont pas pu être téléversées. Vous pouvez les ajouter depuis la page du lot de pépinière.",bb8533ab
 SELECT,Sélectionnez...,1a789f9d
 SELECT_A_CONTACT_TYPE_FOR_ALL_INTERNAL_LEADS,Sélectionnez un type de contact pour tous les responsables internes.,e4c5c550
 SELECT_ACCESSIONS_FOR_PROJECT,Sélectionner les accessions pour {0},dec51806

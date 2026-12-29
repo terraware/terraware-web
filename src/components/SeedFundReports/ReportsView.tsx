@@ -119,8 +119,8 @@ export default function ReportsView(props: ReportsViewProps): JSX.Element {
             children: (
               <Grid
                 container
-                width={'100%'}
                 sx={{
+                  width: '100%',
                   backgroundColor: theme.palette.TwClrBg,
                   borderRadius: isMobile ? '0 0 16px 16px' : '32px',
                   paddingTop: theme.spacing(4),
@@ -151,8 +151,8 @@ export default function ReportsView(props: ReportsViewProps): JSX.Element {
             children: (
               <Grid
                 container
-                width={'100%'}
                 sx={{
+                  width: '100%',
                   backgroundColor: theme.palette.TwClrBg,
                   borderRadius: isMobile ? '0 0 16px 16px' : '32px',
                   padding: theme.spacing(4),
