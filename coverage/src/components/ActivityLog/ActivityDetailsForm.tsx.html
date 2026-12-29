@@ -1039,7 +1039,9 @@
 <a name='L974'></a><a href='#L974'>974</a>
 <a name='L975'></a><a href='#L975'>975</a>
 <a name='L976'></a><a href='#L976'>976</a>
-<a name='L977'></a><a href='#L977'>977</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L977'></a><a href='#L977'>977</a>
+<a name='L978'></a><a href='#L978'>978</a>
+<a name='L979'></a><a href='#L979'>979</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1731,6 +1733,8 @@
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">25x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -2711,21 +2715,23 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 &nbsp;
   const header = (
     &lt;Box
-      alignItems={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'flex-start' </span>: 'center'}
-      display='flex'
-      flexWrap='wrap'
-      gap={theme.spacing(1.5)}
-      justifyContent='space-between'
-      marginTop='2px'
-      paddingLeft={theme.spacing(2)}
+      sx={{
+        alignItems: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'flex-start' </span>: 'center',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: theme.spacing(1.5),
+        justifyContent: 'space-between',
+        marginTop: '2px',
+        paddingLeft: theme.spacing(2),
+      }}
     &gt;
-      &lt;Box alignItems='center' display='flex' flexWrap='wrap' gap={theme.spacing(1.5)}&gt;
-        &lt;Typography fontSize='24px' fontWeight={600} lineHeight='32px' variant='h1'&gt;
+      &lt;Box sx={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: theme.spacing(1.5) }}&gt;
+        &lt;Typography variant='h1' sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}&gt;
           {primaryHeader}
         &lt;/Typography&gt;
         {isDirty &amp;&amp; &lt;UnsavedChangesBadge /&gt;}
       &lt;/Box&gt;
-      &lt;Box alignItems='center' display='flex' gap={theme.spacing(1)} justifyContent='flex-end'&gt;
+      &lt;Box sx={{ alignItems: 'center', display: 'flex', gap: theme.spacing(1), justifyContent: 'flex-end' }}&gt;
         &lt;Button
           disabled={busy}
           id='cancelSaveActivity'
@@ -2791,7 +2797,7 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
               projectId={projectId}
               onActivityMarkerClick={onActivityMarkerClick}
             &gt;
-              &lt;Grid container spacing={2} textAlign='left'&gt;
+              &lt;Grid container spacing={2} sx={{ textAlign: 'left' }}&gt;
                 &lt;Grid sx={{ textAlign: { xs: 'left', md: 'right' } }} size={12}&gt;
                   {isEditing &amp;&amp; activity &amp;&amp; !isObsActivity &amp;&amp; isAllowedDeleteActivitiesNonPublished &amp;&amp; (
                     &lt;Button
@@ -2810,16 +2816,18 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 &nbsp;
                 &lt;Grid size={12}&gt;
                   &lt;Box
-                    display='flex'
-                    alignItems={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'start' </span>: 'center'}
-                    flexDirection={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row'}
+                    sx={{
+                      display: 'flex',
+                      alignItems: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'start' </span>: 'center',
+                      flexDirection: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row',
+                    }}
                   &gt;
-                    &lt;Typography fontSize='20px' fontWeight='bold' variant='h2'&gt;
+                    &lt;Typography variant='h2' sx={{ fontSize: '20px', fontWeight: 'bold' }}&gt;
                       {secondaryHeader}
                     &lt;/Typography&gt;
                     {isAcceleratorRoute &amp;&amp; isEditing &amp;&amp; activity &amp;&amp; (
-                      &lt;Box display='flex' alignItems={'center'} paddingTop={isMobile ? theme.spacing(3) : 0}&gt;
-                        &lt;Box paddingLeft={isMobile ? 0 : theme.spacing(3)} paddingRight={theme.spacing(3)}&gt;
+                      &lt;Box sx={{ display: 'flex', alignItems: 'center', paddingTop: isMobile ? theme.spacing(3) : 0 }}&gt;
+                        &lt;Box sx={{ paddingLeft: isMobile ? 0 : theme.spacing(3), paddingRight: theme.spacing(3) }}&gt;
                           &lt;ActivityStatusBadges activity={activity} /&gt;
                         &lt;/Box&gt;
                         {activity.payload.isHighlight &amp;&amp; <span class="branch-4 cbranch-no" title="branch not covered" >(</span>
@@ -2832,9 +2840,9 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 &nbsp;
                 {isObsActivity &amp;&amp; obsMonthYear &amp;&amp; (
                   &lt;Grid size={12}&gt;
-                    &lt;Box display='flex' alignItems='flex-start' gap={1}&gt;
+                    &lt;Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}&gt;
                       &lt;Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' /&gt;
-                      &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'&gt;
+                      &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                         {strings.formatString(strings.OBSERVATION_ACTIVITY_AUTO_CREATED_INFO, obsMonthYear)}
                       &lt;/Typography&gt;
                     &lt;/Box&gt;
@@ -2843,9 +2851,7 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
 &nbsp;
                 {isObsActivity &amp;&amp; obsTitle &amp;&amp; (
                   &lt;Grid size={12}&gt;
-                    &lt;Typography fontSize='16px' fontWeight={500}&gt;
-                      {obsTitle}
-                    &lt;/Typography&gt;
+                    &lt;Typography sx={{ fontSize: '16px', fontWeight: 500 }}&gt;{obsTitle}&lt;/Typography&gt;
                   &lt;/Grid&gt;
                 )}
 &nbsp;
@@ -2862,8 +2868,8 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
                       isEditing
                     /&gt;
                   ) : (
-                    &lt;Box display='flex' alignItems='center' gap={1}&gt;
-                      &lt;Box flex={1} id='activity-type-field'&gt;
+                    &lt;Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}&gt;
+                      &lt;Box id='activity-type-field' sx={{ flex: 1 }}&gt;
                         &lt;Dropdown
                           errorText={validateFields &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >!record?.type </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >!isObsActivity </span>? <span class="branch-0 cbranch-no" title="branch not covered" >strings.REQUIRED_FIELD </span>: ''}
                           fullWidth
@@ -2887,8 +2893,8 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
                   {isObsActivity ? (
                     &lt;ActivityStatField title={strings.DATE} contents={record.date ?? <span class="branch-1 cbranch-no" title="branch not covered" >''}</span> isEditing /&gt;
                   ) : (
-                    &lt;Box display='flex' alignItems='center' gap={1}&gt;
-                      &lt;Box flex={1}&gt;
+                    &lt;Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}&gt;
+                      &lt;Box sx={{ flex: 1 }}&gt;
                         &lt;DatePicker
                           aria-label={strings.DATE}
                           defaultTimeZone={userTimeZone?.id}
@@ -2998,7 +3004,7 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

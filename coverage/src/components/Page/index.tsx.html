@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.87% </span>
+                <span class="strong">88.88% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>37/39</span>
+                <span class='fraction'>40/45</span>
             </div>
         
             
@@ -288,7 +288,26 @@
 <a name='L223'></a><a href='#L223'>223</a>
 <a name='L224'></a><a href='#L224'>224</a>
 <a name='L225'></a><a href='#L225'>225</a>
-<a name='L226'></a><a href='#L226'>226</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -365,19 +384,19 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2658x</span>
+<span class="cline-any cline-yes">2657x</span>
 <span class="cline-any cline-yes">678x</span>
-<span class="cline-any cline-yes">2658x</span>
-<span class="cline-any cline-yes">2658x</span>
-<span class="cline-any cline-yes">2658x</span>
-<span class="cline-any cline-yes">2658x</span>
-<span class="cline-any cline-yes">2658x</span>
+<span class="cline-any cline-yes">2657x</span>
+<span class="cline-any cline-yes">2657x</span>
+<span class="cline-any cline-yes">2657x</span>
+<span class="cline-any cline-yes">2657x</span>
+<span class="cline-any cline-yes">2657x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2658x</span>
+<span class="cline-any cline-yes">2657x</span>
 <span class="cline-any cline-yes">92x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -385,7 +404,26 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2566x</span>
+<span class="cline-any cline-yes">2565x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -625,11 +663,15 @@ export default function Page({
         &lt;/&gt;
         &lt;Grid
           container
-          justifyContent='space-between'
-          alignItems='center'
-          marginBottom={theme.spacing(2)}
-          paddingX={headerPaddingX}
-          sx={titleContainerStyle}
+          sx={[
+            {
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: theme.spacing(2),
+              paddingX: headerPaddingX,
+            },
+            ...(Array.isArray(titleContainerStyle) ? <span class="branch-0 cbranch-no" title="branch not covered" >titleContainerStyle </span>: [titleContainerStyle]),
+          ]}
         &gt;
           {title &amp;&amp; typeof title !== 'string' &amp;&amp; (
             &lt;Grid
@@ -710,17 +752,32 @@ export default function Page({
           )}
         &lt;/Grid&gt;
         {subHeader &amp;&amp; (
-          &lt;Grid marginBottom={theme.spacing(2)} paddingX={headerPaddingX} sx={titleContainerStyle} size={12}&gt;
+          &lt;Grid
+            size={12}
+            sx={[
+              {
+                marginBottom: theme.spacing(2),
+                paddingX: headerPaddingX,
+              },
+              ...(Array.isArray(titleContainerStyle) ? <span class="branch-0 cbranch-no" title="branch not covered" >titleContainerStyle </span>: [titleContainerStyle]),
+            ]}
+          &gt;
             &lt;Box sx={{ paddingLeft: headerInset }}&gt;{subHeader}&lt;/Box&gt;
           &lt;/Grid&gt;
         )}
         {description ? (
-          &lt;Grid marginBottom={theme.spacing(2)} paddingX={headerPaddingX} sx={titleContainerStyle} size={12}&gt;
+          &lt;Grid
+            size={12}
+            sx={[
+              {
+                marginBottom: theme.spacing(2),
+                paddingX: headerPaddingX,
+              },
+              ...(Array.isArray(titleContainerStyle) ? <span class="branch-0 cbranch-no" title="branch not covered" >titleContainerStyle </span>: [titleContainerStyle]),
+            ]}
+          &gt;
             &lt;Typography
-              margin={0}
-              fontSize='14px'
-              fontWeight={400}
-              sx={{ paddingLeft: headerInset, ...descriptionStyle }}
+              sx={{ margin: 0, fontSize: '14px', fontWeight: 400, paddingLeft: headerInset, ...descriptionStyle }}
             &gt;
               {description}
             &lt;/Typography&gt;
@@ -745,7 +802,7 @@ export default function Page({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

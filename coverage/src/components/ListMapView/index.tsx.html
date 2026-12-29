@@ -213,7 +213,17 @@
 <a name='L148'></a><a href='#L148'>148</a>
 <a name='L149'></a><a href='#L149'>149</a>
 <a name='L150'></a><a href='#L150'>150</a>
-<a name='L151'></a><a href='#L151'>151</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -298,6 +308,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -455,29 +475,43 @@ export default function ListMapView({
       flushMobile
     &gt;
       &lt;Box
-        display='flex'
-        flexDirection={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row'}
-        justifyContent='space-between'
-        alignItems={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'start' </span>: 'center'}
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row',
+          justifyContent: 'space-between',
+          alignItems: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'start' </span>: 'center',
+        }}
       &gt;
-        &lt;Box display='flex' flexDirection={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row'} justifyContent='start' alignItems='center'&gt;
+        &lt;Box
+          sx={{
+            display: 'flex',
+            flexDirection: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row',
+            justifyContent: 'start',
+            alignItems: 'center',
+          }}
+        &gt;
           &lt;Box sx={{ position: 'relative', zIndex: MAP_VIEW_STYLE_CONTROL_Z_INDEX + 1 }}&gt;{search}&lt;/Box&gt;
           {data &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >siteAreaHa &gt; 0 </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >view === 'map' </span>&amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >(</span>
             &lt;Box
-              marginLeft={theme.spacing(2)}
-              marginTop={isMobile ? theme.spacing(1) : '0px'}
-              display='flex'
-              flexDirection='row'
-              justifyContent='start'
-              alignItems='stretch'
+              sx={{
+                marginLeft: theme.spacing(2),
+                marginTop: isMobile ? theme.spacing(1) : '0px',
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'start',
+                alignItems: 'stretch',
+              }}
             &gt;
-              &lt;Box display='flex' flexDirection='column' alignItems='flex-start' marginRight={theme.spacing(3)}&gt;
-                &lt;Typography fontSize={'16px'} fontWeight={'600'}&gt;
-                  {strings.PLANTING_SITE_AREA}
-                &lt;/Typography&gt;
-                &lt;Typography fontSize={'24px'} fontWeight={'600'}&gt;
-                  {plantingSiteAreaHaDisplayValue}
-                &lt;/Typography&gt;
+              &lt;Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  marginRight: theme.spacing(3),
+                }}
+              &gt;
+                &lt;Typography sx={{ fontSize: '16px', fontWeight: '600' }}&gt;{strings.PLANTING_SITE_AREA}&lt;/Typography&gt;
+                &lt;Typography sx={{ fontSize: '24px', fontWeight: '600' }}&gt;{plantingSiteAreaHaDisplayValue}&lt;/Typography&gt;
               &lt;/Box&gt;
               &lt;Box
                 sx={{
@@ -486,13 +520,9 @@ export default function ListMapView({
                   marginRight: theme.spacing(3),
                 }}
               /&gt;
-              &lt;Box display='flex' flexDirection='column' alignItems='flex-start'&gt;
-                &lt;Typography fontSize={'16px'} fontWeight={'600'}&gt;
-                  {strings.PLANTING_COMPLETE_AREA}
-                &lt;/Typography&gt;
-                &lt;Typography fontSize={'24px'} fontWeight={'600'}&gt;
-                  {plantingCompleteAreaDisplayValue}
-                &lt;/Typography&gt;
+              &lt;Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}&gt;
+                &lt;Typography sx={{ fontSize: '16px', fontWeight: '600' }}&gt;{strings.PLANTING_COMPLETE_AREA}&lt;/Typography&gt;
+                &lt;Typography sx={{ fontSize: '24px', fontWeight: '600' }}&gt;{plantingCompleteAreaDisplayValue}&lt;/Typography&gt;
               &lt;/Box&gt;
             &lt;/Box&gt;
           )}
@@ -500,15 +530,15 @@ export default function ListMapView({
         &lt;ListMapSelector defaultView={initialView} view={view} onView={updateView} /&gt;
       &lt;/Box&gt;
       &lt;Box
-        marginTop={theme.spacing(2)}
-        sx={view === 'map' ? <span class="branch-0 cbranch-no" title="branch not covered" >{ display: 'flex', flexDirection: 'column', flexGrow: 1 } </span>: undefined}
+        sx={[
+          {
+            marginTop: theme.spacing(2),
+          },
+          view === 'map' &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >{ display: 'flex', flexDirection: 'column', flexGrow: 1 },</span>
+        ]}
       &gt;
-        &lt;Box flexGrow={1} flexDirection='column' display={view === 'list' ? 'flex' : <span class="branch-1 cbranch-no" title="branch not covered" >'none'}</span>&gt;
-          {list}
-        &lt;/Box&gt;
-        &lt;Box flexGrow={1} flexDirection='column' display={view === 'map' ? <span class="branch-0 cbranch-no" title="branch not covered" >'flex' </span>: 'none'}&gt;
-          {map}
-        &lt;/Box&gt;
+        &lt;Box sx={{ flexGrow: 1, flexDirection: 'column', display: view === 'list' ? 'flex' : <span class="branch-1 cbranch-no" title="branch not covered" >'none' </span>}}&gt;{list}&lt;/Box&gt;
+        &lt;Box sx={{ flexGrow: 1, flexDirection: 'column', display: view === 'map' ? <span class="branch-0 cbranch-no" title="branch not covered" >'flex' </span>: 'none' }}&gt;{map}&lt;/Box&gt;
       &lt;/Box&gt;
     &lt;/Card&gt;
   );
@@ -520,7 +550,7 @@ export default function ListMapView({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

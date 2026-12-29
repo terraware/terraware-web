@@ -313,7 +313,11 @@
 <a name='L248'></a><a href='#L248'>248</a>
 <a name='L249'></a><a href='#L249'>249</a>
 <a name='L250'></a><a href='#L250'>250</a>
-<a name='L251'></a><a href='#L251'>251</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -530,6 +534,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -654,8 +662,8 @@ const SiteDetails = (): JSX.Element =&gt; {
         : undefined;
       const observationDate = getShortDate(completedDate ?? results.startDate, activeLocale);
       return (
-        &lt;Typography fontSize='20px' lineHeight='28px' fontWeight={600} color={theme.palette.TwClrTxt}&gt;
-          {observationDate} ({plantingSite?.name ?? ''})
+        &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}&gt;
+          {observationDate}({plantingSite?.name ?? ''})
         &lt;/Typography&gt;
       );
     } else {
@@ -737,31 +745,33 @@ const SiteDetails = (): JSX.Element =&gt; {
       &lt;Card radius='24px' style={{ width: '100%' }}&gt;
         &lt;ObservationDataNumbers items={items} isCompleted={!!results?.completedTime} /&gt;
         &lt;Box
-          display='flex'
-          gap={3}
-          flexDirection={isDesktop ? 'row' : <span class="branch-1 cbranch-no" title="branch not covered" >'column'}</span>
-          flexWrap={isDesktop ? 'wrap' : <span class="branch-1 cbranch-no" title="branch not covered" >'nowrap'}</span>
-          marginBottom={3}
+          sx={{
+            display: 'flex',
+            gap: 3,
+            flexDirection: isDesktop ? 'row' : <span class="branch-1 cbranch-no" title="branch not covered" >'column',</span>
+            flexWrap: isDesktop ? 'wrap' : <span class="branch-1 cbranch-no" title="branch not covered" >'nowrap',</span>
+            marginBottom: 3,
+          }}
         &gt;
-          &lt;Box flex={1} minWidth={isDesktop ? '500px' : <span class="branch-1 cbranch-no" title="branch not covered" >0}</span>&gt;
-            &lt;Box display='flex' alignItems='center'&gt;
-              &lt;Typography fontSize='20px' fontWeight={600}&gt;
+          &lt;Box sx={{ flex: 1, minWidth: isDesktop ? '500px' : <span class="branch-1 cbranch-no" title="branch not covered" >0 </span>}}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;
                 {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
               &lt;/Typography&gt;
               &lt;IconTooltip title={strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP} /&gt;
             &lt;/Box&gt;
-            &lt;Box height='245px'&gt;
+            &lt;Box sx={{ height: '245px' }}&gt;
               &lt;SpeciesTotalPlantsChart chartId='observationSpeciesTotalChart' minHeight='245px' species={species} /&gt;
             &lt;/Box&gt;
           &lt;/Box&gt;
-          &lt;Box flex={1} minWidth={isDesktop ? '500px' : <span class="branch-1 cbranch-no" title="branch not covered" >0}</span>&gt;
-            &lt;Box display='flex' alignItems='center'&gt;
-              &lt;Typography fontSize='20px' fontWeight={600}&gt;
+          &lt;Box sx={{ flex: 1, minWidth: isDesktop ? '500px' : <span class="branch-1 cbranch-no" title="branch not covered" >0 </span>}}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;
                 {strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION}
               &lt;/Typography&gt;
               &lt;IconTooltip title={strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION_TOOLTIP} /&gt;
             &lt;/Box&gt;
-            &lt;Box height='245px'&gt;
+            &lt;Box sx={{ height: '245px' }}&gt;
               &lt;SpeciesSurvivalRateChart
                 chartId='observationSurvivalRateChart'
                 species={hasObservedPermanentPlots ? <span class="branch-0 cbranch-no" title="branch not covered" >species </span>: []}
@@ -771,10 +781,12 @@ const SiteDetails = (): JSX.Element =&gt; {
           &lt;/Box&gt;
         &lt;/Box&gt;
         &lt;Box
-          display={'flex'}
-          justifyContent={'end'}
-          borderBottom={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-          paddingBottom={1.5}
+          sx={{
+            display: 'flex',
+            justifyContent: 'end',
+            borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+            paddingBottom: 1.5,
+          }}
         &gt;
           &lt;Button
             priority='ghost'
@@ -820,7 +832,7 @@ export default SiteDetails;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

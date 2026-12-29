@@ -206,7 +206,9 @@
 <a name='L141'></a><a href='#L141'>141</a>
 <a name='L142'></a><a href='#L142'>142</a>
 <a name='L143'></a><a href='#L143'>143</a>
-<a name='L144'></a><a href='#L144'>144</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -280,6 +282,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -322,8 +328,6 @@
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -387,33 +391,37 @@ const RequestedSpeciesBottomSheet = ({
       anchor='bottom'
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          borderRadius: theme.spacing(1.5, 1.5, 0, 0),
-          maxHeight: ['82vh', '82dvh'],
-          display: 'flex',
-          flexDirection: 'column',
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: theme.spacing(1.5, 1.5, 0, 0),
+            maxHeight: ['82vh', '82dvh'],
+            display: 'flex',
+            flexDirection: 'column',
+          },
         },
       }}
     &gt;
-      &lt;Box display='flex' justifyContent='center' paddingTop={theme.spacing(1)} flexShrink={0}&gt;
-        &lt;Box width='40px' height='4px' borderRadius='2px' sx={{ backgroundColor: theme.palette.TwClrBrdrSecondary }} /&gt;
+      &lt;Box sx={{ display: 'flex', justifyContent: 'center', paddingTop: theme.spacing(1), flexShrink: 0 }}&gt;
+        &lt;Box
+          sx={{ width: '40px', height: '4px', borderRadius: '2px', backgroundColor: theme.palette.TwClrBrdrSecondary }}
+        /&gt;
       &lt;/Box&gt;
 &nbsp;
       &lt;Box
-        display='flex'
-        alignItems='flex-start'
-        justifyContent='space-between'
-        gap={theme.spacing(1)}
-        padding={theme.spacing(1, 2, 2)}
-        flexShrink={0}
-        sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: theme.spacing(1),
+          padding: theme.spacing(1, 2, 2),
+          flexShrink: 0,
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+        }}
       &gt;
         &lt;Box&gt;
-          &lt;Typography fontSize='20px' fontWeight={600}&gt;
-            {strings.VIEW_SPECIES_QUANTITIES}
-          &lt;/Typography&gt;
-          &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+          &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;{strings.VIEW_SPECIES_QUANTITIES}&lt;/Typography&gt;
+          &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
             {subtitle}
           &lt;/Typography&gt;
         &lt;/Box&gt;
@@ -422,30 +430,30 @@ const RequestedSpeciesBottomSheet = ({
         &lt;/IconButton&gt;
       &lt;/Box&gt;
 &nbsp;
-      &lt;Box flex={1} minHeight={0} sx={{ overflowY: 'auto' }}&gt;
+      &lt;Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}&gt;
         {species.map((speciesDetail) =&gt; (
           &lt;SpeciesEntry key={speciesDetail.speciesId} species={speciesDetail} /&gt;
         ))}
       &lt;/Box&gt;
 &nbsp;
       &lt;Box
-        display='flex'
-        alignItems='center'
-        justifyContent='space-between'
-        gap={theme.spacing(2)}
-        padding={theme.spacing(2)}
-        flexShrink={0}
         sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: theme.spacing(2),
+          padding: theme.spacing(2),
+          flexShrink: 0,
           backgroundColor: theme.palette.TwClrBgSecondary,
           borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
         }}
       &gt;
-        &lt;Typography fontSize='14px'&gt;
+        &lt;Typography sx={{ fontSize: '14px' }}&gt;
           {strings.formatString(strings.X_REQUESTED, &lt;b&gt;{format(request.requestedPlants)}&lt;/b&gt;)}
           {' · '}
           {strings.formatString(strings.X_WITHDRAWN, &lt;b&gt;{format(request.withdrawnPlants)}&lt;/b&gt;)}
           {remainingPlants &gt; 0 &amp;&amp; (
-            &lt;Typography component='span' fontSize='14px' color={theme.palette.TwClrTxtWarning}&gt;
+            &lt;Typography component='span' color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px' }}&gt;
               {' \u00b7 '}
               {strings.formatString(strings.X_LEFT, &lt;b&gt;{format(remainingPlants)}&lt;/b&gt;)}
             &lt;/Typography&gt;
@@ -465,24 +473,22 @@ const SpeciesEntry = ({ species }: { species: PlantingDateRequestSpeciesDetail }
   const remaining = Math.max(0, species.requestedQuantity - species.withdrawnQuantity);
 &nbsp;
   return (
-    &lt;Box padding={theme.spacing(2)} sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}&gt;
-      &lt;Box display='flex' alignItems='center' justifyContent='space-between' gap={theme.spacing(1)}&gt;
-        &lt;Typography fontSize='16px' fontStyle='italic'&gt;
-          {species.scientificName}
-        &lt;/Typography&gt;
+    &lt;Box sx={{ padding: theme.spacing(2), borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}&gt;
+      &lt;Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing(1) }}&gt;
+        &lt;Typography sx={{ fontSize: '16px', fontStyle: 'italic' }}&gt;{species.scientificName}&lt;/Typography&gt;
         &lt;PlantingDateRequestFulfillmentBadge
           status={speciesStatus(species.requestedQuantity, species.withdrawnQuantity)}
         /&gt;
       &lt;/Box&gt;
-      &lt;Box display='flex' gap={theme.spacing(2)} marginTop={theme.spacing(0.5)} flexWrap='wrap'&gt;
-        &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+      &lt;Box sx={{ display: 'flex', gap: theme.spacing(2), marginTop: theme.spacing(0.5), flexWrap: 'wrap' }}&gt;
+        &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
           {strings.formatString(strings.REQUESTED_X, &lt;b&gt;{format(species.requestedQuantity)}&lt;/b&gt;)}
         &lt;/Typography&gt;
-        &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+        &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
           {strings.formatString(strings.WITHDRAWN_X, &lt;b&gt;{format(species.withdrawnQuantity)}&lt;/b&gt;)}
         &lt;/Typography&gt;
         {remaining &gt; 0 &amp;&amp; species.withdrawnQuantity &gt; 0 &amp;&amp; (
-          &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtWarning}&gt;
+          &lt;Typography color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px' }}&gt;
             {strings.formatString(strings.X_LEFT, format(remaining))}
           &lt;/Typography&gt;
         )}
@@ -499,7 +505,7 @@ export default RequestedSpeciesBottomSheet;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

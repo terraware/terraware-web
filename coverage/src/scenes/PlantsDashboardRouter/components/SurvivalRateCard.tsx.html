@@ -242,9 +242,7 @@
 <a name='L177'></a><a href='#L177'>177</a>
 <a name='L178'></a><a href='#L178'>178</a>
 <a name='L179'></a><a href='#L179'>179</a>
-<a name='L180'></a><a href='#L180'>180</a>
-<a name='L181'></a><a href='#L181'>181</a>
-<a name='L182'></a><a href='#L182'>182</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L180'></a><a href='#L180'>180</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -334,8 +332,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -486,9 +482,9 @@ export default function <span class="fstat-no" title="function not covered" >Sur
       radius='8px'
       style={{ display: 'flex', 'justify-content': 'space-between', flexDirection: isDesktop ? 'row' : 'column' }}
     &gt;
-      &lt;Box flexBasis='100%'&gt;
-        &lt;Box display={'flex'} alignItems={'center'}&gt;
-          &lt;Typography fontSize={'20px'} fontWeight={600} marginRight={1}&gt;
+      &lt;Box sx={{ flexBasis: '100%' }}&gt;
+        &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+          &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, marginRight: 1 }}&gt;
             {isProjectView ? strings.AVERAGE_PROJECT_STRATA_SURVIVAL_RATE : strings.AVERAGE_STRATA_SURVIVAL_RATE}
           &lt;/Typography&gt;
           &lt;Tooltip
@@ -504,24 +500,22 @@ export default function <span class="fstat-no" title="function not covered" >Sur
               &lt;/Link&gt;
             )}
           &gt;
-            &lt;Box display='flex'&gt;
+            &lt;Box sx={{ display: 'flex' }}&gt;
               &lt;Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' /&gt;
             &lt;/Box&gt;
           &lt;/Tooltip&gt;
         &lt;/Box&gt;
-        &lt;Box data-testid='survival-rate-value' display='flex' sx={{ flexFlow: 'row wrap' }} marginTop={1}&gt;
+        &lt;Box data-testid='survival-rate-value' sx={{ display: 'flex', marginTop: 1, flexFlow: 'row wrap' }}&gt;
           {(<span class="fstat-no" title="function not covered" >() =&gt; {</span>
             const displayValue = <span class="cstat-no" title="statement not covered" >isProjectView</span>
               ? trackingStatsResponse.currentData?.survivalRate
               : latestObservationResult?.survivalRate;
 <span class="cstat-no" title="statement not covered" >            return displayValue !== undefined ? (</span>
-              &lt;Typography fontSize='48px' fontWeight={600} lineHeight={1}&gt;
+              &lt;Typography sx={{ fontSize: '48px', fontWeight: 600, lineHeight: 1 }}&gt;
                 &lt;FormattedNumber value={displayValue} /&gt;%
               &lt;/Typography&gt;
             ) : (
-              &lt;Typography fontSize='20px' fontWeight={500}&gt;
-                {strings.CANNOT_BE_CALCULATED}
-              &lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 500 }}&gt;{strings.CANNOT_BE_CALCULATED}&lt;/Typography&gt;
             );
           })()}
         &lt;/Box&gt;
@@ -547,18 +541,18 @@ export default function <span class="fstat-no" title="function not covered" >Sur
       {(plantingSiteId || isProjectView) &amp;&amp; (
         &lt;&gt;
           &lt;div style={separatorStyles} /&gt;
-          &lt;Box flexBasis='100%' marginTop={isDesktop ? 0 : 4}&gt;
-            &lt;Box display={'flex'} alignItems={'center'}&gt;
-              &lt;Typography fontSize={'20px'} fontWeight={600} marginRight={1}&gt;
+          &lt;Box sx={{ flexBasis: '100%', marginTop: isDesktop ? 0 : 4 }}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, marginRight: 1 }}&gt;
                 {strings.STRATUM_SURVIVAL}
               &lt;/Typography&gt;
               &lt;Tooltip title={strings.STRATUM_SURVIVAL_TOOLTIP}&gt;
-                &lt;Box display='flex'&gt;
+                &lt;Box sx={{ display: 'flex' }}&gt;
                   &lt;Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' /&gt;
                 &lt;/Box&gt;
               &lt;/Tooltip&gt;
             &lt;/Box&gt;
-            &lt;Box paddingTop={2}&gt;
+            &lt;Box sx={{ paddingTop: 2 }}&gt;
               &lt;HighestAndLowestSurvivalRateStrataCard plantingSiteId={plantingSiteId} projectId={projectId} /&gt;
             &lt;/Box&gt;
           &lt;/Box&gt;
@@ -567,18 +561,18 @@ export default function <span class="fstat-no" title="function not covered" >Sur
       {plantingSiteId &amp;&amp; (
         &lt;&gt;
           &lt;div style={separatorStyles} /&gt;
-          &lt;Box flexBasis='100%' marginTop={isDesktop ? 0 : 6}&gt;
-            &lt;Box display={'flex'} alignItems={'center'}&gt;
-              &lt;Typography fontSize={'20px'} fontWeight={600} marginRight={1}&gt;
+          &lt;Box sx={{ flexBasis: '100%', marginTop: isDesktop ? 0 : 6 }}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, marginRight: 1 }}&gt;
                 {strings.SPECIES_SURVIVAL}
               &lt;/Typography&gt;
               &lt;Tooltip title={strings.SPECIES_SURVIVAL_TOOLTIP}&gt;
-                &lt;Box display='flex'&gt;
+                &lt;Box sx={{ display: 'flex' }}&gt;
                   &lt;Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' /&gt;
                 &lt;/Box&gt;
               &lt;/Tooltip&gt;
             &lt;/Box&gt;
-            &lt;Box paddingTop={2}&gt;
+            &lt;Box sx={{ paddingTop: 2 }}&gt;
               &lt;HighestAndLowestSurvivalRateSpeciesCard
                 plantingSiteId={plantingSiteId}
                 organizationId={organizationId}
@@ -586,18 +580,18 @@ export default function <span class="fstat-no" title="function not covered" >Sur
             &lt;/Box&gt;
           &lt;/Box&gt;
           &lt;div style={separatorStyles} /&gt;
-          &lt;Box flexBasis='100%' marginTop={isDesktop ? 0 : 6}&gt;
-            &lt;Box display={'flex'} alignItems={'center'}&gt;
-              &lt;Typography fontSize={'20px'} fontWeight={600} marginRight={1}&gt;
+          &lt;Box sx={{ flexBasis: '100%', marginTop: isDesktop ? 0 : 6 }}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, marginRight: 1 }}&gt;
                 {strings.SPECIES_SURVIVAL_BREAKDOWN}
               &lt;/Typography&gt;
               &lt;Tooltip title={strings.SPECIES_SURVIVAL_BREAKDOWN_TOOLTIP}&gt;
-                &lt;Box display='flex'&gt;
+                &lt;Box sx={{ display: 'flex' }}&gt;
                   &lt;Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' /&gt;
                 &lt;/Box&gt;
               &lt;/Tooltip&gt;
             &lt;/Box&gt;
-            &lt;Box paddingTop={2}&gt;
+            &lt;Box sx={{ paddingTop: 2 }}&gt;
               &lt;LiveDeadPlantsPerSpeciesCard plantingSiteId={plantingSiteId} organizationId={organizationId} /&gt;
             &lt;/Box&gt;
           &lt;/Box&gt;
@@ -613,7 +607,7 @@ export default function <span class="fstat-no" title="function not covered" >Sur
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

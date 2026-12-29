@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">63.49% </span>
+                <span class="strong">63.07% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>40/63</span>
+                <span class='fraction'>41/65</span>
             </div>
         
             
@@ -313,7 +313,15 @@
 <a name='L248'></a><a href='#L248'>248</a>
 <a name='L249'></a><a href='#L249'>249</a>
 <a name='L250'></a><a href='#L250'>250</a>
-<a name='L251'></a><a href='#L251'>251</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -547,6 +555,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -718,7 +734,7 @@ export default function DetailPanel(): JSX.Element {
               {getCollectionSiteAddress()}
 &nbsp;
               {accession.collectionSiteNotes &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
-                &lt;Box marginTop={2} display='flex'&gt;
+                &lt;Box sx={{ marginTop: 2, display: 'flex' }}&gt;
                   &lt;Typography&gt;
                     &lt;Icon
                       name='iconFile'
@@ -733,7 +749,7 @@ export default function DetailPanel(): JSX.Element {
               )}
 &nbsp;
               {accession.collectionSiteCoordinates &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >accession.collectionSiteCoordinates.length &gt; 0 </span>? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
-                &lt;Box marginTop={2}&gt;
+                &lt;Box sx={{ marginTop: 2 }}&gt;
                   {accession.collectionSiteCoordinates?.map(<span class="fstat-no" title="function not covered" >(coordinate, index) =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
                     &lt;Box key={`coordinates${index}`}&gt;
                       {coordinate.longitude}, {coordinate.latitude}
@@ -767,7 +783,7 @@ export default function DetailPanel(): JSX.Element {
                 ''
               )}
               {accession.notes ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
-                &lt;Box marginTop={2} display='flex'&gt;
+                &lt;Box sx={{ marginTop: 2, display: 'flex' }}&gt;
                   &lt;Typography&gt;
                     &lt;Icon
                       name='iconFile'
@@ -786,7 +802,15 @@ export default function DetailPanel(): JSX.Element {
             &lt;Grid sx={categoryStyle} size={gridLeftSide}&gt;
               {strings.PHOTOS}
             &lt;/Grid&gt;
-            &lt;Grid sx={valueStyle} display='flex' size={gridRightSide}&gt;
+            &lt;Grid
+              size={gridRightSide}
+              sx={[
+                {
+                  display: 'flex',
+                },
+                ...(Array.isArray(valueStyle) ? <span class="branch-0 cbranch-no" title="branch not covered" >valueStyle </span>: [valueStyle]),
+              ]}
+            &gt;
               &lt;PhotosList photoUrls={photoUrls} /&gt;
             &lt;/Grid&gt;
           &lt;/Grid&gt;
@@ -795,7 +819,7 @@ export default function DetailPanel(): JSX.Element {
         &lt;Grid /&gt;
         &lt;Grid sx={{ display: 'flex', justifyContent: 'end', alignItems: 'center' }} size={3}&gt;
           {userCanEdit ? (
-            &lt;Box height='32px'&gt;
+            &lt;Box sx={{ height: '32px' }}&gt;
               &lt;Button
                 onClick={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >setOpenEditAccessionModal(true)}</span></span>
                 icon='iconEdit'
@@ -820,7 +844,7 @@ export default function DetailPanel(): JSX.Element {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

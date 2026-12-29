@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">54.05% </span>
+                <span class="strong">56.09% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>20/37</span>
+                <span class='fraction'>23/41</span>
             </div>
         
             
@@ -577,7 +577,28 @@
 <a name='L512'></a><a href='#L512'>512</a>
 <a name='L513'></a><a href='#L513'>513</a>
 <a name='L514'></a><a href='#L514'>514</a>
-<a name='L515'></a><a href='#L515'>515</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L515'></a><a href='#L515'>515</a>
+<a name='L516'></a><a href='#L516'>516</a>
+<a name='L517'></a><a href='#L517'>517</a>
+<a name='L518'></a><a href='#L518'>518</a>
+<a name='L519'></a><a href='#L519'>519</a>
+<a name='L520'></a><a href='#L520'>520</a>
+<a name='L521'></a><a href='#L521'>521</a>
+<a name='L522'></a><a href='#L522'>522</a>
+<a name='L523'></a><a href='#L523'>523</a>
+<a name='L524'></a><a href='#L524'>524</a>
+<a name='L525'></a><a href='#L525'>525</a>
+<a name='L526'></a><a href='#L526'>526</a>
+<a name='L527'></a><a href='#L527'>527</a>
+<a name='L528'></a><a href='#L528'>528</a>
+<a name='L529'></a><a href='#L529'>529</a>
+<a name='L530'></a><a href='#L530'>530</a>
+<a name='L531'></a><a href='#L531'>531</a>
+<a name='L532'></a><a href='#L532'>532</a>
+<a name='L533'></a><a href='#L533'>533</a>
+<a name='L534'></a><a href='#L534'>534</a>
+<a name='L535'></a><a href='#L535'>535</a>
+<a name='L536'></a><a href='#L536'>536</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -694,6 +715,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -742,6 +771,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -753,6 +792,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1208,7 +1250,15 @@ export default function SpeciesDetailView(): JSX.Element {
     }
 &nbsp;
     return (
-      &lt;Box display='flex' flexDirection='row' flexGrow={0} marginRight={theme.spacing(3)} justifyContent='right'&gt;
+      &lt;Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexGrow: 0,
+          marginRight: theme.spacing(3),
+          justifyContent: 'right',
+        }}
+      &gt;
         &lt;Button
           disabled={currentAcceleratorProjectSpecies.submissionStatus === 'Rejected'}
           id='rejectDeliverable'
@@ -1249,7 +1299,17 @@ export default function SpeciesDetailView(): JSX.Element {
 &nbsp;
   const GridItemWrapper = useCallback(
     ({ children, props }: { children: JSX.Element; props?: GridProps }) =&gt; (
-      &lt;Grid size={gridSize} {...props} minHeight={'64px'} paddingBottom={theme.spacing(2)}&gt;
+      &lt;Grid
+        size={gridSize}
+        {...props}
+        sx={[
+          {
+            minHeight: '64px',
+            paddingBottom: theme.spacing(2),
+          },
+          ...(Array.isArray(props?.sx) ? <span class="branch-0 cbranch-no" title="branch not covered" >props.sx </span>: [props?.sx ?? false]),
+        ]}
+      &gt;
         {children}
       &lt;/Grid&gt;
     ),
@@ -1274,22 +1334,24 @@ export default function SpeciesDetailView(): JSX.Element {
         &lt;Page
           title={
             &lt;Box
-              margin={theme.spacing(3)}
-              alignItems='center'
-              justifyContent='space-between'
-              display='flex'
-              flexDirection='row'
+              sx={{
+                margin: theme.spacing(3),
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                display: 'flex',
+                flexDirection: 'row',
+              }}
             &gt;
-              &lt;Box display='flex' flexDirection='column'&gt;
-                &lt;Typography fontSize='14px' lineHeight='20px' fontWeight={400} color={theme.palette.TwClrTxt}&gt;
+              &lt;Box sx={{ display: 'flex', flexDirection: 'column' }}&gt;
+                &lt;Typography
+                  color={theme.palette.TwClrTxt}
+                  sx={{ fontSize: '14px', lineHeight: '20px', fontWeight: 400 }}
+                &gt;
                   {strings.formatString(strings.DELIVERABLE_PROJECT, currentDeliverable?.projectName ?? '')}
                 &lt;/Typography&gt;
                 &lt;Typography
-                  fontSize='24px'
-                  lineHeight='32px'
-                  fontWeight={600}
                   color={theme.palette.TwClrTxt}
-                  margin={theme.spacing(1, 0)}
+                  sx={{ fontSize: '24px', lineHeight: '32px', fontWeight: 600, margin: theme.spacing(1, 0) }}
                 &gt;
                   {currentSpecies.scientificName}
                 &lt;/Typography&gt;
@@ -1303,7 +1365,7 @@ export default function SpeciesDetailView(): JSX.Element {
             &lt;RejectedBox acceleratorProjectSpecies={currentAcceleratorProjectSpecies} onSubmit={rejectHandler} /&gt;
           )}
 &nbsp;
-          &lt;Grid container padding={theme.spacing(0, 0, 4, 0)}&gt;
+          &lt;Grid container sx={{ padding: theme.spacing(0, 0, 4, 0) }}&gt;
             &lt;Grid
               container
               sx={{
@@ -1315,12 +1377,14 @@ export default function SpeciesDetailView(): JSX.Element {
               size={12}
             &gt;
               {currentAcceleratorProjectSpecies &amp;&amp; (
-                &lt;Box display='flex' flexDirection='column' width='100%'&gt;
+                &lt;Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}&gt;
                   &lt;Box
-                    border={`1px solid ${theme.palette.TwClrBaseGray100}`}
-                    borderRadius='8px'
-                    marginBottom='16px'
-                    padding='16px'
+                    sx={{
+                      border: `1px solid ${theme.palette.TwClrBaseGray100}`,
+                      borderRadius: '8px',
+                      marginBottom: '16px',
+                      padding: '16px',
+                    }}
                   &gt;
                     &lt;div style={{ float: 'right', marginBottom: '0px', marginLeft: '16px' }}&gt;
                       &lt;DeliverableStatusBadge status={currentAcceleratorProjectSpecies.submissionStatus} /&gt;
@@ -1519,10 +1583,9 @@ export default function SpeciesDetailView(): JSX.Element {
               size={12}
             &gt;
               &lt;Grid
-                sx={{ borderTop: `1px solid ${theme.palette.TwClrBaseGray100}` }}
                 container
-                padding={theme.spacing(0, 0, 4, 0)}
                 size={12}
+                sx={{ padding: theme.spacing(0, 0, 4, 0), borderTop: `1px solid ${theme.palette.TwClrBaseGray100}` }}
               &gt;
                 &lt;Grid
                   container
@@ -1534,13 +1597,13 @@ export default function SpeciesDetailView(): JSX.Element {
                   }}
                   size={12}
                 &gt;
-                  &lt;Grid paddingBottom={theme.spacing(2)} minHeight={'64px'} size={12}&gt;
-                    &lt;Typography fontSize={'20px'} fontWeight={600} lineHeight={'28px'}&gt;
+                  &lt;Grid size={12} sx={{ paddingBottom: theme.spacing(2), minHeight: '64px' }}&gt;
+                    &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}&gt;
                       {strings.ADDITIONAL_SPECIES_DATA}
                     &lt;/Typography&gt;
                   &lt;/Grid&gt;
 &nbsp;
-                  &lt;Grid paddingBottom={theme.spacing(2)} minHeight={'64px'} size={5}&gt;
+                  &lt;Grid size={5} sx={{ paddingBottom: theme.spacing(2), minHeight: '64px' }}&gt;
                     &lt;TextField
                       label={strings.HEIGHT_AT_MATURITY}
                       id='heightAtMaturityValue'
@@ -1549,7 +1612,7 @@ export default function SpeciesDetailView(): JSX.Element {
                       display={true}
                     /&gt;
                   &lt;/Grid&gt;
-                  &lt;Grid paddingBottom={theme.spacing(2)} minHeight={'64px'} size={7}&gt;
+                  &lt;Grid size={7} sx={{ paddingBottom: theme.spacing(2), minHeight: '64px' }}&gt;
                     &lt;TextField
                       label={strings.REFERENCE}
                       id='heightAtMaturitySource'
@@ -1559,7 +1622,7 @@ export default function SpeciesDetailView(): JSX.Element {
                     /&gt;
                   &lt;/Grid&gt;
 &nbsp;
-                  &lt;Grid paddingBottom={theme.spacing(2)} minHeight={'64px'} size={5}&gt;
+                  &lt;Grid size={5} sx={{ paddingBottom: theme.spacing(2), minHeight: '64px' }}&gt;
                     &lt;TextField
                       label={strings.DIAMETER_AT_BREAST_HEIGHT}
                       id='dbhValue'
@@ -1568,7 +1631,7 @@ export default function SpeciesDetailView(): JSX.Element {
                       display={true}
                     /&gt;
                   &lt;/Grid&gt;
-                  &lt;Grid paddingBottom={theme.spacing(2)} minHeight={'64px'} size={7}&gt;
+                  &lt;Grid size={7} sx={{ paddingBottom: theme.spacing(2), minHeight: '64px' }}&gt;
                     &lt;TextField
                       label={strings.REFERENCE}
                       id='dbhSource'
@@ -1578,7 +1641,7 @@ export default function SpeciesDetailView(): JSX.Element {
                     /&gt;
                   &lt;/Grid&gt;
 &nbsp;
-                  &lt;Grid paddingBottom={theme.spacing(2)} minHeight={'64px'} size={5}&gt;
+                  &lt;Grid size={5} sx={{ paddingBottom: theme.spacing(2), minHeight: '64px' }}&gt;
                     &lt;TextField
                       label={strings.AVERAGE_WOOD_DENSITY}
                       id='averageWoodDensity'
@@ -1587,7 +1650,7 @@ export default function SpeciesDetailView(): JSX.Element {
                       display={true}
                     /&gt;
                   &lt;/Grid&gt;
-                  &lt;Grid paddingBottom={theme.spacing(2)} minHeight={'64px'} size={7}&gt;
+                  &lt;Grid size={7} sx={{ paddingBottom: theme.spacing(2), minHeight: '64px' }}&gt;
                     &lt;TextField
                       label={strings.WOOD_DENSITY_LEVEL}
                       id='woodDensityLevel'
@@ -1612,7 +1675,7 @@ export default function SpeciesDetailView(): JSX.Element {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

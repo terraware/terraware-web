@@ -806,14 +806,7 @@
 <a name='L741'></a><a href='#L741'>741</a>
 <a name='L742'></a><a href='#L742'>742</a>
 <a name='L743'></a><a href='#L743'>743</a>
-<a name='L744'></a><a href='#L744'>744</a>
-<a name='L745'></a><a href='#L745'>745</a>
-<a name='L746'></a><a href='#L746'>746</a>
-<a name='L747'></a><a href='#L747'>747</a>
-<a name='L748'></a><a href='#L748'>748</a>
-<a name='L749'></a><a href='#L749'>749</a>
-<a name='L750'></a><a href='#L750'>750</a>
-<a name='L751'></a><a href='#L751'>751</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L744'></a><a href='#L744'>744</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1063,14 +1056,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1804,26 +1790,19 @@ const ActivityMediaItem = <span class="fstat-no" title="function not covered" >(
 <span class="cstat-no" title="statement not covered" >  if (mediaFile.type === 'Video' &amp;&amp; isPreconditionFailedError) {</span>
 <span class="cstat-no" title="statement not covered" >    return (</span>
       &lt;Box sx={processingFallbackStyles}&gt;
-        &lt;Typography fontSize='14px' fontWeight={600}&gt;
-          {strings.VIDEO_PROCESSING}
-        &lt;/Typography&gt;
+        &lt;Typography sx={{ fontSize: '14px', fontWeight: 600 }}&gt;{strings.VIDEO_PROCESSING}&lt;/Typography&gt;
 &nbsp;
         &lt;img alt={strings.LOADING} height='24px' src='/assets/loading.gif' style={{ margin: '24px 0' }} width='24px' /&gt;
 &nbsp;
-        &lt;Typography fontSize='12px' fontWeight={400}&gt;
-          {strings.YOUR_VIDEO_IS_PROCESSING}
-        &lt;/Typography&gt;
+        &lt;Typography sx={{ fontSize: '12px', fontWeight: 400 }}&gt;{strings.YOUR_VIDEO_IS_PROCESSING}&lt;/Typography&gt;
       &lt;/Box&gt;
     );
   }
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  return (</span>
     &lt;Box
-      display='inline-block'
-      position='relative'
       id={`activity-media-item-${mediaFile.fileId}`}
-      sx={{ '&amp;:hover .info-panel': { opacity: 1 } }}
-      width='100%'
+      sx={{ display: 'inline-block', position: 'relative', width: '100%', '&amp;:hover .info-panel': { opacity: 1 } }}
     &gt;
       &lt;ThumbnailImage
         alt={mediaFile?.caption}
@@ -1848,12 +1827,12 @@ const ActivityMediaItem = <span class="fstat-no" title="function not covered" >(
       )}
 &nbsp;
       &lt;Box className='info-panel' onClick={onClickMediaItem(mediaFile.fileId)} sx={infoPanelStyles}&gt;
-        &lt;Box alignItems='center' display='flex' justifyContent='space-between'&gt;
-          &lt;Typography component='div' fontSize='16px' lineHeight='16px'&gt;
+        &lt;Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}&gt;
+          &lt;Typography component='div' sx={{ fontSize: '16px', lineHeight: '16px' }}&gt;
             {activity.payload.date}
           &lt;/Typography&gt;
           {mediaFile.observation?.monitoringPlotNumber !== undefined &amp;&amp; (
-            &lt;Typography component='div' fontSize='16px' lineHeight='16px'&gt;
+            &lt;Typography component='div' sx={{ fontSize: '16px', lineHeight: '16px' }}&gt;
               {strings.PLOT} {mediaFile.observation.monitoringPlotNumber}
             &lt;/Typography&gt;
           )}
@@ -2143,7 +2122,7 @@ const ActivityDetailView = ({
   }, [activity.payload.id, publishActivityMutation, snackbar, strings.ACTIVITY_PUBLISHED]);
 &nbsp;
   return (
-    &lt;Grid container paddingY={theme.spacing(2)} spacing={2} textAlign='left'&gt;
+    &lt;Grid container spacing={2} sx={{ paddingY: theme.spacing(2), textAlign: 'left' }}&gt;
       {publishActivityModalOpened &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
         &lt;DialogBox
           onClose={onCloseModal}
@@ -2179,7 +2158,7 @@ const ActivityDetailView = ({
         }}
       &gt;
         {crumbs &amp;&amp; (
-          &lt;Box marginBottom={theme.spacing(2)}&gt;
+          &lt;Box sx={{ marginBottom: theme.spacing(2) }}&gt;
             &lt;BreadCrumbs crumbs={crumbs} /&gt;
           &lt;/Box&gt;
         )}
@@ -2193,7 +2172,7 @@ const ActivityDetailView = ({
         }}
       &gt;
         {isAllowedEditActivities &amp;&amp; !isFunderRoute &amp;&amp; (
-          &lt;Box display='flex' justifyContent={'end'}&gt;
+          &lt;Box sx={{ display: 'flex', justifyContent: 'end' }}&gt;
             &lt;Button
               disabled={!projectId || !isActivityEditable}
               icon='iconEdit'
@@ -2218,8 +2197,8 @@ const ActivityDetailView = ({
       &lt;/Grid&gt;
 &nbsp;
       &lt;Grid&gt;
-        &lt;Box display='flex' flexDirection='row' alignItems='center'&gt;
-          &lt;Typography fontSize='24px' fontWeight={600} lineHeight='32px'&gt;
+        &lt;Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}&gt;
+          &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}&gt;
             {obsTitle ? (
               &lt;&gt;
                 {obsTitle.prefix}
@@ -2235,7 +2214,7 @@ const ActivityDetailView = ({
               activityType
             )}
           &lt;/Typography&gt;
-          &lt;Box paddingX={isAcceleratorRoute ? theme.spacing(3) : <span class="branch-1 cbranch-no" title="branch not covered" >theme.spacing(1.5)}</span>&gt;
+          &lt;Box sx={{ paddingX: isAcceleratorRoute ? theme.spacing(3) : <span class="branch-1 cbranch-no" title="branch not covered" >theme.spacing(1.5) </span>}}&gt;
             {isAcceleratorRoute &amp;&amp; &lt;ActivityStatusBadges activity={activity} /&gt;}
           &lt;/Box&gt;
           {activity.payload.isHighlight &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >isAcceleratorRoute </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
@@ -2320,7 +2299,7 @@ export default ActivityDetailView;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

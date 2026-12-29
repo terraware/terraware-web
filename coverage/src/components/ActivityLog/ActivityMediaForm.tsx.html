@@ -897,7 +897,18 @@
 <a name='L832'></a><a href='#L832'>832</a>
 <a name='L833'></a><a href='#L833'>833</a>
 <a name='L834'></a><a href='#L834'>834</a>
-<a name='L835'></a><a href='#L835'>835</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L835'></a><a href='#L835'>835</a>
+<a name='L836'></a><a href='#L836'>836</a>
+<a name='L837'></a><a href='#L837'>837</a>
+<a name='L838'></a><a href='#L838'>838</a>
+<a name='L839'></a><a href='#L839'>839</a>
+<a name='L840'></a><a href='#L840'>840</a>
+<a name='L841'></a><a href='#L841'>841</a>
+<a name='L842'></a><a href='#L842'>842</a>
+<a name='L843'></a><a href='#L843'>843</a>
+<a name='L844'></a><a href='#L844'>844</a>
+<a name='L845'></a><a href='#L845'>845</a>
+<a name='L846'></a><a href='#L846'>846</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1145,6 +1156,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1980,31 +2002,33 @@ const ActivityPhotoPreview = ({
 &nbsp;
   return (
     &lt;Box
-      bgcolor={focused ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.palette.TwClrBgSecondary </span>: undefined}
-      borderBottom={isLast ? 'none' : `1px solid ${theme.palette.TwClrBgSecondary}`}
       id={
         mediaItem.type === 'existing'
           ? `activity-media-item-${mediaItem.data.fileId}`
           : `activity-media-item-new-${itemIndex}`
       }
-      marginBottom='24px'
       onClick={onClick}
-      paddingBottom='24px'
-      width='100%'
+      sx={{
+        bgcolor: focused ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.palette.TwClrBgSecondary </span>: undefined,
+        borderBottom: isLast ? 'none' : `1px solid ${theme.palette.TwClrBgSecondary}`,
+        marginBottom: '24px',
+        paddingBottom: '24px',
+        width: '100%',
+      }}
     &gt;
       {obsPhotoTypeLabel &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
-        &lt;Typography fontSize='16px' fontWeight={500} marginBottom={theme.spacing(2)}&gt;
+        &lt;Typography sx={{ fontSize: '16px', fontWeight: 500, marginBottom: theme.spacing(2) }}&gt;
           {obsPhotoTypeLabel}
         &lt;/Typography&gt;
       )}
-      &lt;Grid container spacing={2} textAlign='left'&gt;
+      &lt;Grid container spacing={2} sx={{ textAlign: 'left' }}&gt;
         &lt;Grid
           size={{
             sm: 'auto',
             xs: 12,
           }}
         &gt;
-          &lt;Box position='relative'&gt;
+          &lt;Box sx={{ position: 'relative' }}&gt;
             &lt;PhotoPreview imgUrl={url} includeTrashIcon={false} onTrashClick={onDelete} /&gt;
             {isVideo &amp;&amp; (
               &lt;Box
@@ -2050,16 +2074,26 @@ const ActivityPhotoPreview = ({
             xs: 12,
           }}
         &gt;
-          &lt;Box display='flex' flexDirection='column'&gt;
+          &lt;Box sx={{ display: 'flex', flexDirection: 'column' }}&gt;
             {isUndeletable &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >undeletableMessage </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
-              &lt;Box display='flex' alignItems='center' gap={1} marginBottom={theme.spacing(2)} width='100%'&gt;
+              &lt;Box
+                sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: theme.spacing(2), width: '100%' }}
+              &gt;
                 &lt;Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' /&gt;
-                &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'&gt;
+                &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                   {undeletableMessage}
                 &lt;/Typography&gt;
               &lt;/Box&gt;
             )}
-            &lt;Box alignItems='center' display='flex' flexDirection='row' gap={1} marginBottom={theme.spacing(2)}&gt;
+            &lt;Box
+              sx={{
+                alignItems: 'center',
+                display: 'flex',
+                flexDirection: 'row',
+                gap: 1,
+                marginBottom: theme.spacing(2),
+              }}
+            &gt;
               &lt;Button
                 disabled={currentPosition &lt;= 1}
                 icon='caretUp'
@@ -2097,25 +2131,24 @@ const ActivityPhotoPreview = ({
             &lt;/Box&gt;
 &nbsp;
             &lt;Box
-              display='flex'
-              flexDirection='row'
-              flexWrap='wrap'
               sx={{
-                '&amp; .MuiButtonBase-root': {
-                  marginBottom: 0,
-                },
-                '&amp; .MuiFormControlLabel-root': {
-                  marginBottom: theme.spacing(1),
-                  marginTop: 0,
-                },
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+&nbsp;
+                '&amp; .MuiButtonBase-root': { marginBottom: 0 },
+&nbsp;
+                '&amp; .MuiFormControlLabel-root': { marginBottom: theme.spacing(1), marginTop: 0 },
               }}
             &gt;
               &lt;Typography
-                fontSize='14px'
-                lineHeight='24px'
-                marginBottom={theme.spacing(2)}
-                marginRight={theme.spacing(1)}
-                sx={{ opacity: mediaItem.data.isHiddenOnMap ? <span class="branch-0 cbranch-no" title="branch not covered" >0.5 </span>: 1 }}
+                sx={{
+                  fontSize: '14px',
+                  lineHeight: '24px',
+                  marginBottom: theme.spacing(2),
+                  marginRight: theme.spacing(1),
+                  opacity: mediaItem.data.isHiddenOnMap ? <span class="branch-0 cbranch-no" title="branch not covered" >0.5 </span>: 1,
+                }}
               &gt;
                 {coordinatesLabel}
               &lt;/Typography&gt;
@@ -2134,7 +2167,7 @@ const ActivityPhotoPreview = ({
 &nbsp;
             {isUndeletable ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
               isObsActivity ? null : (
-                &lt;Box alignItems='center' display='flex' gap={1}&gt;
+                &lt;Box sx={{ alignItems: 'center', display: 'flex', gap: 1 }}&gt;
                   &lt;Button
                     disabled
                     icon='iconTrashCan'
@@ -2175,8 +2208,8 @@ const ActivityPhotoPreview = ({
         &lt;/Grid&gt;
 &nbsp;
         &lt;Grid size={12}&gt;
-          &lt;Box alignItems='flex-start' display='flex' gap={1}&gt;
-            &lt;Box flex={1}&gt;
+          &lt;Box sx={{ alignItems: 'flex-start', display: 'flex', gap: 1 }}&gt;
+            &lt;Box sx={{ flex: 1 }}&gt;
               &lt;Textfield
                 id={`caption-${mediaItem.type === 'new' ? mediaItem.data.file.name : mediaItem.data.fileId}`}
                 label={strings.CAPTION}
@@ -2187,7 +2220,7 @@ const ActivityPhotoPreview = ({
               /&gt;
             &lt;/Box&gt;
             {isObsActivity &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >!isUndeletable </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >!isAdHoc </span>&amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >mediaItem.type === 'new' </span>&amp;&amp; (
-              &lt;Box flexShrink={0} width='120px'&gt;
+              &lt;Box sx={{ flexShrink: 0, width: '120px' }}&gt;
                 &lt;Dropdown
                   errorText={<span class="branch-4 cbranch-no" title="branch not covered" >validateFields </span>&amp;&amp; <span class="branch-5 cbranch-no" title="branch not covered" >selectedPlotId === undefined </span>? strings.REQUIRED_FIELD : ''}
                   fullWidth
@@ -2572,7 +2605,7 @@ export default function ActivityMediaForm({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

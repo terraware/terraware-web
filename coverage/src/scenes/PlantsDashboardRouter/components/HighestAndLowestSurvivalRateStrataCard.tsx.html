@@ -242,12 +242,7 @@
 <a name='L177'></a><a href='#L177'>177</a>
 <a name='L178'></a><a href='#L178'>178</a>
 <a name='L179'></a><a href='#L179'>179</a>
-<a name='L180'></a><a href='#L180'>180</a>
-<a name='L181'></a><a href='#L181'>181</a>
-<a name='L182'></a><a href='#L182'>182</a>
-<a name='L183'></a><a href='#L183'>183</a>
-<a name='L184'></a><a href='#L184'>184</a>
-<a name='L185'></a><a href='#L185'>185</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L180'></a><a href='#L180'>180</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -346,11 +341,6 @@
 <span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">15x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -541,18 +531,19 @@ export default function HighestAndLowestSurvivalRateStrataCard({
               marginBottom: 1,
             }}
           &gt;
-            &lt;Typography fontSize='16px' fontWeight={400}&gt;
-              {strings.HIGHEST}
-            &lt;/Typography&gt;
-            &lt;Typography fontSize='24px' fontWeight={600} paddingY={theme.spacing(1)}&gt;
+            &lt;Typography sx={{ fontSize: '16px', fontWeight: 400 }}&gt;{strings.HIGHEST}&lt;/Typography&gt;
+            &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, paddingY: theme.spacing(1) }}&gt;
               {highestStratumLabel}
             &lt;/Typography&gt;
-            &lt;Typography fontSize='24px' fontWeight={600}&gt;
+            &lt;Typography sx={{ fontSize: '24px', fontWeight: 600 }}&gt;
               &lt;FormattedNumber value={highestSurvivalRate} /&gt;%
             &lt;/Typography&gt;
           &lt;/Box&gt;
           {(!lowest || isSameStratum) &amp;&amp; (
-            &lt;Typography fontWeight={400} fontSize='14px' color={theme.palette.TwClrTxtSecondary} marginTop={1}&gt;
+            &lt;Typography
+              color={theme.palette.TwClrTxtSecondary}
+              sx={{ fontWeight: 400, fontSize: '14px', marginTop: 1 }}
+            &gt;
               {strings.SINGLE_STRATUM_SURVIVAL_RATE_MESSAGE}
             &lt;/Typography&gt;
           )}
@@ -566,13 +557,11 @@ export default function HighestAndLowestSurvivalRateStrataCard({
             borderRadius: 1,
           }}
         &gt;
-          &lt;Typography fontSize='16px' fontWeight={400}&gt;
-            {strings.LOWEST}
-          &lt;/Typography&gt;
-          &lt;Typography fontSize='24px' fontWeight={600} paddingY={theme.spacing(1)}&gt;
+          &lt;Typography sx={{ fontSize: '16px', fontWeight: 400 }}&gt;{strings.LOWEST}&lt;/Typography&gt;
+          &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, paddingY: theme.spacing(1) }}&gt;
             {lowestStratumLabel}
           &lt;/Typography&gt;
-          &lt;Typography fontSize='24px' fontWeight={600}&gt;
+          &lt;Typography sx={{ fontSize: '24px', fontWeight: 600 }}&gt;
             &lt;FormattedNumber value={lowestSurvivalRate || <span class="branch-3 cbranch-no" title="branch not covered" >0}</span> /&gt;%
           &lt;/Typography&gt;
         &lt;/Box&gt;
@@ -587,13 +576,11 @@ export default function HighestAndLowestSurvivalRateStrataCard({
               marginBottom: 1,
             }}
           &gt;
-            &lt;Typography fontSize='16px' fontWeight={400}&gt;
-              {strings.HIGHEST}
-            &lt;/Typography&gt;
-            &lt;Typography fontSize='24px' fontWeight={600} paddingY={theme.spacing(1)}&gt;
+            &lt;Typography sx={{ fontSize: '16px', fontWeight: 400 }}&gt;{strings.HIGHEST}&lt;/Typography&gt;
+            &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, paddingY: theme.spacing(1) }}&gt;
               {strings.CANNOT_BE_CALCULATED}
             &lt;/Typography&gt;
-            &lt;Box height={'36px'} /&gt;
+            &lt;Box sx={{ height: '36px' }} /&gt;
           &lt;/Box&gt;
           &lt;Box
             sx={{
@@ -602,13 +589,11 @@ export default function HighestAndLowestSurvivalRateStrataCard({
               borderRadius: 1,
             }}
           &gt;
-            &lt;Typography fontSize='16px' fontWeight={400}&gt;
-              {strings.LOWEST}
-            &lt;/Typography&gt;
-            &lt;Typography fontSize='24px' fontWeight={600} paddingY={theme.spacing(1)}&gt;
+            &lt;Typography sx={{ fontSize: '16px', fontWeight: 400 }}&gt;{strings.LOWEST}&lt;/Typography&gt;
+            &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, paddingY: theme.spacing(1) }}&gt;
               {strings.CANNOT_BE_CALCULATED}
             &lt;/Typography&gt;
-            &lt;Box height={'36px'} /&gt;
+            &lt;Box sx={{ height: '36px' }} /&gt;
           &lt;/Box&gt;
         &lt;/&gt;
       )}
@@ -622,7 +607,7 @@ export default function HighestAndLowestSurvivalRateStrataCard({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

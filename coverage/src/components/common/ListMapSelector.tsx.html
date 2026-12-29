@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">72.72% </span>
+                <span class="strong">70.83% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>16/22</span>
+                <span class='fraction'>17/24</span>
             </div>
         
             
@@ -145,7 +145,10 @@
 <a name='L80'></a><a href='#L80'>80</a>
 <a name='L81'></a><a href='#L81'>81</a>
 <a name='L82'></a><a href='#L82'>82</a>
-<a name='L83'></a><a href='#L83'>83</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -179,19 +182,6 @@
 <span class="cline-any cline-yes">24x</span>
 <span class="cline-any cline-yes">24x</span>
 <span class="cline-any cline-yes">24x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -211,7 +201,23 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -262,29 +268,28 @@ export default function ListMapSelector({ defaultView, view, onView }: ListMapSe
     const isSelected = view === selectorView;
     return (
       &lt;Box
-        width={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'32px' </span>: 'auto'}
-        minWidth={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'32px' </span>: '67px'}
-        borderRadius={theme.spacing(0.75)}
-        padding={theme.spacing(0.5)}
-        gap={theme.spacing(0.75)}
+        onClick={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >onView(selectorView)}</span></span>
         sx={{
+          width: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'32px' </span>: 'auto',
+          minWidth: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'32px' </span>: '67px',
+          borderRadius: theme.spacing(0.75),
+          padding: theme.spacing(0.5),
+          gap: theme.spacing(0.75),
           ...boxStyles,
           background: isSelected ? theme.palette.TwClrBaseWhite : 'transparent',
+&nbsp;
           boxShadow: isSelected
             ? `0.0px 2.0px 4.0px 0px ${getRgbaFromHex(theme.palette.TwClrBaseGray800 as string, 0.2)}`
             : 'none',
+&nbsp;
           cursor: 'pointer',
         }}
-        onClick={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >onView(selectorView)}</span></span>
       &gt;
         &lt;Icon name={iconName} size='medium' fillColor={theme.palette.TwClrBaseGray500} /&gt;
         {!isMobile &amp;&amp; (
           &lt;Typography
-            fontSize='16px'
-            fontWeight={400}
-            lineHeight='24px'
-            textAlign='center'
             color={theme.palette.TwClrTxt}
+            sx={{ fontSize: '16px', fontWeight: 400, lineHeight: '24px', textAlign: 'center' }}
           &gt;
             {title}
           &lt;/Typography&gt;
@@ -295,14 +300,18 @@ export default function ListMapSelector({ defaultView, view, onView }: ListMapSe
 &nbsp;
   return (
     &lt;Box
-      justifyContent='space-between'
-      minWidth={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'76px' </span>: '152px'}
-      borderRadius={theme.spacing(1)}
-      padding={theme.spacing(0.5)}
-      marginTop={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >1 </span>: 0}
-      gap={theme.spacing(0.5)}
       style={{ backgroundColor: theme.palette.TwClrBgSecondary }}
-      sx={boxStyles}
+      sx={[
+        {
+          justifyContent: 'space-between',
+          minWidth: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'76px' </span>: '152px',
+          borderRadius: theme.spacing(1),
+          padding: theme.spacing(0.5),
+          marginTop: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >1 </span>: 0,
+          gap: theme.spacing(0.5),
+        },
+        ...(Array.isArray(boxStyles) ? <span class="branch-0 cbranch-no" title="branch not covered" >boxStyles </span>: [boxStyles]),
+      ]}
     &gt;
       {renderSelector(defaultView === 'list' ? 'list' : <span class="branch-1 cbranch-no" title="branch not covered" >'map')</span>}
       {renderSelector(defaultView !== 'list' ? <span class="branch-0 cbranch-no" title="branch not covered" >'list' </span>: 'map')}
@@ -316,7 +325,7 @@ export default function ListMapSelector({ defaultView, view, onView }: ListMapSe
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

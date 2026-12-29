@@ -834,7 +834,12 @@
 <a name='L769'></a><a href='#L769'>769</a>
 <a name='L770'></a><a href='#L770'>770</a>
 <a name='L771'></a><a href='#L771'>771</a>
-<a name='L772'></a><a href='#L772'>772</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L772'></a><a href='#L772'>772</a>
+<a name='L773'></a><a href='#L773'>773</a>
+<a name='L774'></a><a href='#L774'>774</a>
+<a name='L775'></a><a href='#L775'>775</a>
+<a name='L776'></a><a href='#L776'>776</a>
+<a name='L777'></a><a href='#L777'>777</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1005,6 +1010,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1543,6 +1551,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -1553,11 +1568,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1717,15 +1727,15 @@ const ActivityListItem = <span class="fstat-no" title="function not covered" >({
       onMouseLeave={onMouseLeave}
       id={`activity-log-item-${activity.payload.id}`}
       onClick={onClick}
-      paddingY={theme.spacing(2)}
       sx={{
+        paddingY: theme.spacing(2),
         backgroundColor: focused ? theme.palette.TwClrBgSecondary : undefined,
         borderBottom: '1px solid',
         borderColor: theme.palette.TwClrBrdrTertiary,
         cursor: 'pointer',
       }}
     &gt;
-      &lt;Grid paddingRight={theme.spacing(2)} size='auto'&gt;
+      &lt;Grid size='auto' sx={{ paddingRight: theme.spacing(2) }}&gt;
         &lt;ThumbnailImage
           alt={coverPhoto?.caption}
           height='100'
@@ -1739,8 +1749,11 @@ const ActivityListItem = <span class="fstat-no" title="function not covered" >({
       &lt;/Grid&gt;
 &nbsp;
       &lt;Grid size='grow'&gt;
-        &lt;Box display='flex' justifyContent={'space-between'} alignItems={'center'}&gt;
-          &lt;Typography color={theme.palette.TwClrTxtBrand} fontSize='20px' fontWeight='600' lineHeight='28px'&gt;
+        &lt;Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}&gt;
+          &lt;Typography
+            color={theme.palette.TwClrTxtBrand}
+            sx={{ fontSize: '20px', fontWeight: '600', lineHeight: '28px' }}
+          &gt;
             {obsListTitle ?? activityType}
           &lt;/Typography&gt;
           {isDesktop &amp;&amp; (
@@ -1749,11 +1762,11 @@ const ActivityListItem = <span class="fstat-no" title="function not covered" >({
             &lt;/Grid&gt;
           )}
         &lt;/Box&gt;
-        &lt;Box display='flex' justifyContent={'space-between'} alignItems={'center'}&gt;
+        &lt;Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}&gt;
           &lt;Box&gt;{isAcceleratorRoute &amp;&amp; &lt;ActivityStatusBadges activity={activity} /&gt;}&lt;/Box&gt;
           {activity.payload.isHighlight &amp;&amp; (isAcceleratorRoute || isFunderRoute) &amp;&amp; (
             &lt;Tooltip title={strings.HIGHLIGHTED_ACTIVITY}&gt;
-              &lt;Box display='inline-flex'&gt;
+              &lt;Box sx={{ display: 'inline-flex' }}&gt;
                 &lt;Icon name='star' size='medium' fillColor={theme.palette.TwClrBaseYellow200} /&gt;
               &lt;/Box&gt;
             &lt;/Tooltip&gt;
@@ -2308,9 +2321,7 @@ const ActivitiesListView = <span class="fstat-no" title="function not covered" >
               {(!groupedActivities || groupedActivities.length === 0) &amp;&amp; initialized &amp;&amp; !busy ? (
                 &lt;Typography
                   color={theme.palette.TwClrTxt}
-                  fontSize='20px'
-                  fontWeight={400}
-                  marginTop={theme.spacing(2)}
+                  sx={{ fontSize: '20px', fontWeight: 400, marginTop: theme.spacing(2) }}
                 &gt;
                   {strings.NO_ACTIVITIES_TO_SHOW}
                 &lt;/Typography&gt;
@@ -2320,10 +2331,7 @@ const ActivitiesListView = <span class="fstat-no" title="function not covered" >
                     &lt;Fragment key={quarter}&gt;
                       &lt;Typography
                         color={theme.palette.TwClrTxt}
-                        fontSize='20px'
-                        fontWeight={600}
-                        lineHeight='28px'
-                        marginY={theme.spacing(1)}
+                        sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px', marginY: theme.spacing(1) }}
                       &gt;
                         {quarter}
                       &lt;/Typography&gt;
@@ -2343,8 +2351,15 @@ const ActivitiesListView = <span class="fstat-no" title="function not covered" >
                     &lt;/Fragment&gt;
                   ))}
                   {totalPages &gt; 1 &amp;&amp; (
-                    &lt;Box display='flex' justifyContent='center' marginTop={theme.spacing(3)} alignItems='center'&gt;
-                      &lt;Typography fontSize={'14px'} paddingRight={'8px'}&gt;
+                    &lt;Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        marginTop: theme.spacing(3),
+                        alignItems: 'center',
+                      }}
+                    &gt;
+                      &lt;Typography sx={{ fontSize: '14px', paddingRight: '8px' }}&gt;
                         {strings.formatString(
                           strings.PAGINATION_FOOTER_RANGE,
                           (currentPage - 1) * itemsPerPage + 1,
@@ -2383,7 +2398,7 @@ export default ActivitiesListView;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

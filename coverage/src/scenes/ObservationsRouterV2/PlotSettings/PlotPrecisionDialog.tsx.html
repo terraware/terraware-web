@@ -569,7 +569,10 @@
 <a name='L504'></a><a href='#L504'>504</a>
 <a name='L505'></a><a href='#L505'>505</a>
 <a name='L506'></a><a href='#L506'>506</a>
-<a name='L507'></a><a href='#L507'>507</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L507'></a><a href='#L507'>507</a>
+<a name='L508'></a><a href='#L508'>508</a>
+<a name='L509'></a><a href='#L509'>509</a>
+<a name='L510'></a><a href='#L510'>510</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -863,7 +866,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">335x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -949,6 +951,10 @@
 <span class="cline-any cline-yes">359x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">359x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1342,14 +1348,13 @@ const PlotPrecisionDialog = ({
     );
 &nbsp;
   const expectedPrecision = (
-    &lt;Typography marginTop={2} sx={{ display: 'grid', placeItems: 'center', minHeight: '1.5em' }}&gt;
+    &lt;Typography sx={{ marginTop: 2, display: 'grid', placeItems: 'center', minHeight: '1.5em' }}&gt;
       {livePending ? (
         &lt;Box
           component='span'
-          display='flex'
           role='progressbar'
           aria-label={strings.LOADING}
-          sx={{ animation: 'Spin 1s infinite linear' }}
+          sx={{ display: 'flex', animation: 'Spin 1s infinite linear' }}
         &gt;
           &lt;Icon name='spinner' style={{ width: '1em', height: '1em' }} /&gt;
         &lt;/Box&gt;
@@ -1365,7 +1370,7 @@ const PlotPrecisionDialog = ({
     &lt;/Typography&gt;
   );
   const customInputs = (
-    &lt;Box display='flex' flexDirection='column' gap={2} padding={2} paddingTop={0}&gt;
+    &lt;Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 2, paddingTop: 0 }}&gt;
       &lt;Dropdown
         id={`${radioId}-confidence`}
         label={strings.CONFIDENCE_LEVEL}
@@ -1457,28 +1462,32 @@ const PlotPrecisionDialog = ({
             return (
               &lt;Box
                 key={option}
-                border={1}
-                borderColor='TwClrBrdrTertiary'
-                borderRadius={2}
-                bgcolor={selected ? 'TwClrBgSecondary' : undefined}
+                sx={{
+                  border: 1,
+                  borderColor: 'TwClrBrdrTertiary',
+                  borderRadius: 2,
+                  bgcolor: selected ? 'TwClrBgSecondary' : undefined,
+                }}
               &gt;
                 &lt;Box
                   component='label'
-                  display='flex'
-                  flexWrap='wrap'
-                  alignItems='start'
-                  justifyContent='space-between'
-                  gap={1}
-                  padding={2}
-                  sx={{ cursor: 'pointer' }}
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'start',
+                    justifyContent: 'space-between',
+                    gap: 1,
+                    padding: 2,
+                    cursor: 'pointer',
+                  }}
                 &gt;
-                  &lt;Box component='span' display='flex' alignItems='center' gap={1}&gt;
+                  &lt;Box component='span' sx={{ display: 'flex', alignItems: 'center', gap: 1 }}&gt;
                     &lt;Radio value={option} slotProps={{ input: { 'aria-labelledby': labelId } }} sx={{ padding: 0 }} /&gt;
-                    &lt;Typography component='span' id={labelId} fontWeight={selected ? 600 : 400}&gt;
+                    &lt;Typography component='span' id={labelId} sx={{ fontWeight: selected ? 600 : 400 }}&gt;
                       {labels[option]}
                     &lt;/Typography&gt;
                   &lt;/Box&gt;
-                  &lt;Typography component='span' marginInlineStart='auto' textAlign='end'&gt;
+                  &lt;Typography component='span' sx={{ marginInlineStart: 'auto', textAlign: 'end' }}&gt;
                     {total === undefined
                       ? !preset &amp;&amp; !liveError
                         ? strings.TO_BE_CALCULATED
@@ -1511,7 +1520,7 @@ const PlotPrecisionDialog = ({
                       &lt;/Typography&gt;
                     ) : preset ? (
                       calculationDetails.map(([heading, body]) =&gt; (
-                        &lt;Typography key={heading} marginTop={1}&gt;
+                        &lt;Typography key={heading} sx={{ marginTop: 1 }}&gt;
                           &lt;strong&gt;{heading}&lt;/strong&gt; {body}
                         &lt;/Typography&gt;
                       ))
@@ -1522,7 +1531,7 @@ const PlotPrecisionDialog = ({
                           : strings.THE_PLOTS_YOU_ENTER_REPLACE_THE_CALCULATED_COUNTS}
                       &lt;/Typography&gt;
                     )}
-                    &lt;Box marginTop={1}&gt;
+                    &lt;Box sx={{ marginTop: 1 }}&gt;
                       &lt;Link to={docLinks.assigned_plot_settings} target='_blank' onClick={trackKnowledgeBase}&gt;
                         {strings.LEARN_MORE_IN_THE_KNOWLEDGE_BASE}
                       &lt;/Link&gt;
@@ -1539,7 +1548,7 @@ const PlotPrecisionDialog = ({
         &lt;/RadioGroup&gt;
       )}
       {!isError &amp;&amp; scopedStrata &amp;&amp; direct &amp;&amp; (
-        &lt;Box display='flex' flexDirection='column' gap={2} marginTop={2}&gt;
+        &lt;Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 2 }}&gt;
           &lt;TextField
             label={strings.PERMANENT_PLOTS}
             name='permanent'
@@ -1588,7 +1597,7 @@ export default PlotPrecisionDialog;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

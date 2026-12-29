@@ -626,17 +626,7 @@
 <a name='L561'></a><a href='#L561'>561</a>
 <a name='L562'></a><a href='#L562'>562</a>
 <a name='L563'></a><a href='#L563'>563</a>
-<a name='L564'></a><a href='#L564'>564</a>
-<a name='L565'></a><a href='#L565'>565</a>
-<a name='L566'></a><a href='#L566'>566</a>
-<a name='L567'></a><a href='#L567'>567</a>
-<a name='L568'></a><a href='#L568'>568</a>
-<a name='L569'></a><a href='#L569'>569</a>
-<a name='L570'></a><a href='#L570'>570</a>
-<a name='L571'></a><a href='#L571'>571</a>
-<a name='L572'></a><a href='#L572'>572</a>
-<a name='L573'></a><a href='#L573'>573</a>
-<a name='L574'></a><a href='#L574'>574</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L564'></a><a href='#L564'>564</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1108,16 +1098,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1690,29 +1670,23 @@ const ActivityHighlightsView = <span class="fstat-no" title="function not covere
                       &lt;Box sx={carouselSlideCardMetadataStyles(theme)}&gt;
                         {slide.activity?.payload?.date &amp;&amp; &lt;Typography&gt;{slide.activity.payload.date}&lt;/Typography&gt;}
                         &lt;Box
-                          display='flex'
                           sx={{
-                            alignItems: {
-                              xs: 'flex-start',
-                              sm: 'center',
-                            },
-                            flexDirection: {
-                              xs: 'column',
-                              sm: 'row',
-                            },
+                            display: 'flex',
+&nbsp;
+                            alignItems: { xs: 'flex-start', sm: 'center' },
+&nbsp;
+                            flexDirection: { xs: 'column', sm: 'row' },
                           }}
                         &gt;
                           {slide.report &amp;&amp; (
                             &lt;Typography
-                              fontSize='24px'
-                              fontWeight={600}
-                              lineHeight='32px'
-                              marginRight='10px'
                               sx={{
-                                marginBottom: {
-                                  xs: '8px',
-                                  sm: 0,
-                                },
+                                fontSize: '24px',
+                                fontWeight: 600,
+                                lineHeight: '32px',
+                                marginRight: '10px',
+&nbsp;
+                                marginBottom: { xs: '8px', sm: 0 },
                               }}
                             &gt;
                               {strings.QUARTERLY_HIGHLIGHTS}
@@ -1720,9 +1694,7 @@ const ActivityHighlightsView = <span class="fstat-no" title="function not covere
                           )}
                           &lt;Typography
                             color={theme.palette.TwClrTxtBrand}
-                            fontSize='24px'
-                            fontWeight={600}
-                            lineHeight='32px'
+                            sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
                           &gt;
                             {slide.title}
                           &lt;/Typography&gt;
@@ -1758,10 +1730,8 @@ const ActivityHighlightsView = <span class="fstat-no" title="function not covere
 &nbsp;
                             return (
                               &lt;Box key={indicator}&gt;
-                                &lt;Typography fontWeight={600}&gt;{indicator}&lt;/Typography&gt;
-                                &lt;Typography fontSize='24px' fontWeight={600}&gt;
-                                  {formatter(value)}
-                                &lt;/Typography&gt;
+                                &lt;Typography sx={{ fontWeight: 600 }}&gt;{indicator}&lt;/Typography&gt;
+                                &lt;Typography sx={{ fontSize: '24px', fontWeight: 600 }}&gt;{formatter(value)}&lt;/Typography&gt;
                               &lt;/Box&gt;
                             );
                           })}
@@ -1789,7 +1759,7 @@ export default ActivityHighlightsView;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

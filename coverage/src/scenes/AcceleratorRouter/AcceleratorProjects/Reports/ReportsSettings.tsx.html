@@ -774,7 +774,11 @@
 <a name='L709'></a><a href='#L709'>709</a>
 <a name='L710'></a><a href='#L710'>710</a>
 <a name='L711'></a><a href='#L711'>711</a>
-<a name='L712'></a><a href='#L712'>712</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L712'></a><a href='#L712'>712</a>
+<a name='L713'></a><a href='#L713'>713</a>
+<a name='L714'></a><a href='#L714'>714</a>
+<a name='L715'></a><a href='#L715'>715</a>
+<a name='L716'></a><a href='#L716'>716</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1340,7 +1344,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">192x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -2040,11 +2048,13 @@ export default function ReportsSettings({
       &lt;Card style={{ display: 'flex', flexDirection: 'column' }}&gt;
         {header &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
           &lt;Box
-            alignItems='center'
-            display='flex'
-            justifyContent='space-between'
-            marginBottom={theme.spacing(2)}
-            minHeight='42px'
+            sx={{
+              alignItems: 'center',
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: theme.spacing(2),
+              minHeight: '42px',
+            }}
           &gt;
             {header}
           &lt;/Box&gt;
@@ -2052,7 +2062,7 @@ export default function ReportsSettings({
         {!isParticipant || !listProjectReportConfigResponse.isError ? (
           &lt;Grid container spacing={2} sx={gridStyle}&gt;
             {data.map((datum, index) =&gt; (
-              &lt;Grid key={index} marginTop={2} size={gridSize}&gt;
+              &lt;Grid key={index} size={gridSize} sx={{ marginTop: 2 }}&gt;
                 &lt;Textfield
                   id={`plot-observation-${index}`}
                   label={datum.label}
@@ -2064,13 +2074,11 @@ export default function ReportsSettings({
               &lt;/Grid&gt;
             ))}
             {!dateOnly &amp;&amp; (
-              &lt;Grid marginTop={2} size={gridSize}&gt;
+              &lt;Grid size={gridSize} sx={{ marginTop: 2 }}&gt;
                 &lt;Box sx={{ overflowWrap: 'anywhere' }}&gt;
                   &lt;Typography
-                    fontSize={'14px'}
                     color={theme.palette.TwClrTxtSecondary}
-                    paddingBottom={'12px'}
-                    lineHeight={'20px'}
+                    sx={{ fontSize: '14px', paddingBottom: '12px', lineHeight: '20px' }}
                   &gt;
                     {strings.LOG_FRAME_AND_ME_PLAN_URL}
                   &lt;/Typography&gt;
@@ -2081,14 +2089,18 @@ export default function ReportsSettings({
               &lt;/Grid&gt;
             )}
             {editSettingsButton &amp;&amp; (
-              &lt;Grid marginTop={2} offset={!isMobile &amp;&amp; dateOnly ? gridSize : 0} size={gridSize} textAlign='right'&gt;
+              &lt;Grid
+                offset={!isMobile &amp;&amp; dateOnly ? gridSize : 0}
+                size={gridSize}
+                sx={{ marginTop: 2, textAlign: 'right' }}
+              &gt;
                 {editSettingsButton}
               &lt;/Grid&gt;
             )}
             {targetPlanningEnabled &amp;&amp; projectReportConfig &amp;&amp; (
-              &lt;Grid marginTop={2} size={12}&gt;
-                &lt;Box alignItems='center' display='flex' gap={0.5} paddingBottom={1.5}&gt;
-                  &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'&gt;
+              &lt;Grid size={12} sx={{ marginTop: 2 }}&gt;
+                &lt;Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5, paddingBottom: 1.5 }}&gt;
+                  &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                     {strings.TARGET_PLANNING_METHOD}
                   &lt;/Typography&gt;
                   &lt;IconTooltip title={strings.TARGET_PLANNING_METHOD_TOOLTIP} /&gt;
@@ -2113,12 +2125,12 @@ export default function ReportsSettings({
           &lt;/Typography&gt;
         )}
         {canEdit &amp;&amp; (
-          &lt;Box display='flex' justifyContent='flex-end' marginBottom={theme.spacing(2)}&gt;
+          &lt;Box sx={{ display: 'flex', justifyContent: 'flex-end', marginBottom: theme.spacing(2) }}&gt;
             &lt;Button icon='plus' label={strings.ADD_INDICATOR} onClick={openAddIndicatorModal} priority='secondary' /&gt;
           &lt;/Box&gt;
         )}
         {canHideInactiveIndicators &amp;&amp; hasInactiveIndicators &amp;&amp; (
-          &lt;Box marginBottom={theme.spacing(2)}&gt;
+          &lt;Box sx={{ marginBottom: theme.spacing(2) }}&gt;
             &lt;Checkbox
               id='showInactiveIndicators'
               label={strings.SHOW_INACTIVE_INDICATORS}
@@ -2170,7 +2182,7 @@ export default function ReportsSettings({
         /&gt;
         {/* whoever has just looked for an indicator and not found it is the one who can ask for it */}
         {canAskForIndicators &amp;&amp; (
-          &lt;Box display='flex' justifyContent='flex-end' marginTop={theme.spacing(2)}&gt;
+          &lt;Box sx={{ display: 'flex', justifyContent: 'flex-end', marginTop: theme.spacing(2) }}&gt;
             &lt;Link
               target='_blank'
               onClick={<span class="fstat-no" title="function not covered" >() =&gt;</span>
@@ -2203,7 +2215,7 @@ export default function ReportsSettings({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

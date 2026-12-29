@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.17% </span>
+                <span class="strong">93.71% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>178/189</span>
+                <span class='fraction'>179/191</span>
             </div>
         
             
@@ -681,7 +681,18 @@
 <a name='L616'></a><a href='#L616'>616</a>
 <a name='L617'></a><a href='#L617'>617</a>
 <a name='L618'></a><a href='#L618'>618</a>
-<a name='L619'></a><a href='#L619'>619</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L619'></a><a href='#L619'>619</a>
+<a name='L620'></a><a href='#L620'>620</a>
+<a name='L621'></a><a href='#L621'>621</a>
+<a name='L622'></a><a href='#L622'>622</a>
+<a name='L623'></a><a href='#L623'>623</a>
+<a name='L624'></a><a href='#L624'>624</a>
+<a name='L625'></a><a href='#L625'>625</a>
+<a name='L626'></a><a href='#L626'>626</a>
+<a name='L627'></a><a href='#L627'>627</a>
+<a name='L628'></a><a href='#L628'>628</a>
+<a name='L629'></a><a href='#L629'>629</a>
+<a name='L630'></a><a href='#L630'>630</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -939,6 +950,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">357x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">357x</span>
@@ -955,7 +976,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">357x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1071,6 +1092,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">306x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1248,10 +1274,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1537,7 +1559,7 @@ const IndicatorProgressRow = ({
   }, [isLifetime, isYearly, strings, year]);
 &nbsp;
   const unitSuffix = indicator.unit ? (
-    &lt;Typography component='span' color={theme.palette.TwClrTxtSecondary} fontSize='14px' fontWeight={400}&gt;
+    &lt;Typography component='span' color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}&gt;
       {` ${indicator.unit}`}
     &lt;/Typography&gt;
   ) : null;
@@ -1547,12 +1569,10 @@ const IndicatorProgressRow = ({
 &nbsp;
   const projectComments = (
     &lt;&gt;
-      &lt;Typography fontSize='14px' fontWeight={600}&gt;
-        {strings.PROJECTS_COMMENTS}
-      &lt;/Typography&gt;
+      &lt;Typography sx={{ fontSize: '14px', fontWeight: 600 }}&gt;{strings.PROJECTS_COMMENTS}&lt;/Typography&gt;
 &nbsp;
       {indicator.projectsComments ? (
-        &lt;Typography fontSize='14px'&gt;{indicator.projectsComments}&lt;/Typography&gt;
+        &lt;Typography sx={{ fontSize: '14px' }}&gt;{indicator.projectsComments}&lt;/Typography&gt;
       ) : (
         &lt;EmptyFieldPlaceholder text={strings.NO_COMMENTS_ADDED} /&gt;
       )}
@@ -1561,12 +1581,10 @@ const IndicatorProgressRow = ({
 &nbsp;
   const progressNotes = (
     &lt;&gt;
-      &lt;Typography fontSize='14px' fontWeight={600}&gt;
-        {strings.PROGRESS_NOTES}
-      &lt;/Typography&gt;
+      &lt;Typography sx={{ fontSize: '14px', fontWeight: 600 }}&gt;{strings.PROGRESS_NOTES}&lt;/Typography&gt;
 &nbsp;
       {indicator.progressNotes ? (
-        &lt;Typography fontSize='14px'&gt;{indicator.progressNotes}&lt;/Typography&gt;
+        &lt;Typography sx={{ fontSize: '14px' }}&gt;{indicator.progressNotes}&lt;/Typography&gt;
       ) : (
         &lt;EmptyFieldPlaceholder text={strings.NO_NOTES_ADDED} /&gt;
       )}
@@ -1575,17 +1593,21 @@ const IndicatorProgressRow = ({
 &nbsp;
   return (
     &lt;Box
-      borderTop={`1px solid ${theme.palette.TwClrBgTertiary}`}
       className={printMode ? 'print-section' : undefined}
-      padding={theme.spacing(2, 0)}
-      sx={reportExportUncheckedSx}
       {...{ [SCROLL_ANCHOR]: fieldKey }}
+      sx={[
+        {
+          borderTop: `1px solid ${theme.palette.TwClrBgTertiary}`,
+          padding: theme.spacing(2, 0),
+        },
+        ...(Array.isArray(reportExportUncheckedSx) ? <span class="branch-0 cbranch-no" title="branch not covered" >reportExportUncheckedSx </span>: [reportExportUncheckedSx]),
+      ]}
     &gt;
-      &lt;Box display='flex'&gt;
-        &lt;Box flexShrink={0} paddingRight={theme.spacing(2)} width={`${TITLE_COLUMN_WIDTH}px`}&gt;
-          &lt;Box alignItems='center' display='flex'&gt;
+      &lt;Box sx={{ display: 'flex' }}&gt;
+        &lt;Box sx={{ flexShrink: 0, paddingRight: theme.spacing(2), width: `${TITLE_COLUMN_WIDTH}px` }}&gt;
+          &lt;Box sx={{ alignItems: 'center', display: 'flex' }}&gt;
             &lt;ReportExportCheckbox indicatorKey={reportExportIndicatorKey(indicator)}&gt;
-              &lt;Typography component='span' fontSize='14px' fontWeight={600} lineHeight='20px'&gt;
+              &lt;Typography component='span' sx={{ fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}&gt;
                 {indicator.name}
               &lt;/Typography&gt;
             &lt;/ReportExportCheckbox&gt;
@@ -1593,7 +1615,15 @@ const IndicatorProgressRow = ({
             {description &amp;&amp; !printMode &amp;&amp; &lt;IconTooltip title={description} /&gt;}
           &lt;/Box&gt;
 &nbsp;
-          &lt;Box columnGap={theme.spacing(1)} display='flex' flexWrap='wrap' marginTop={theme.spacing(1)} rowGap={1}&gt;
+          &lt;Box
+            sx={{
+              columnGap: theme.spacing(1),
+              display: 'flex',
+              flexWrap: 'wrap',
+              marginTop: theme.spacing(1),
+              rowGap: 1,
+            }}
+          &gt;
             {indicator.status &amp;&amp; &lt;IndicatorStatusBadge status={indicator.status} /&gt;}
 &nbsp;
             &lt;Badge
@@ -1605,13 +1635,17 @@ const IndicatorProgressRow = ({
 &nbsp;
             {isConsoleView &amp;&amp; (
               &lt;Box
-                alignItems='center'
-                border={`1px solid ${
-                  indicator.isPublishable ? theme.palette.TwClrBrdrBrand : theme.palette.TwClrBaseGray300
-                }`}
-                borderRadius={theme.spacing(0.5)}
-                display='flex'
-                padding={theme.spacing(0.25, 0.75)}
+                sx={{
+                  alignItems: 'center',
+&nbsp;
+                  border: `1px solid ${
+                    indicator.isPublishable ? theme.palette.TwClrBrdrBrand : theme.palette.TwClrBaseGray300
+                  }`,
+&nbsp;
+                  borderRadius: theme.spacing(0.5),
+                  display: 'flex',
+                  padding: theme.spacing(0.25, 0.75),
+                }}
               &gt;
                 &lt;Icon
                   fillColor={indicator.isPublishable ? theme.palette.TwClrIcnBrand : theme.palette.TwClrIcnSecondary}
@@ -1623,16 +1657,16 @@ const IndicatorProgressRow = ({
           &lt;/Box&gt;
         &lt;/Box&gt;
 &nbsp;
-        &lt;Box flexGrow={1} minWidth={0}&gt;
-          &lt;Box marginBottom={theme.spacing(1)} position='relative'&gt;
-            &lt;Box alignItems='baseline' columnGap={theme.spacing(1)} display='flex'&gt;
-              &lt;Typography fontSize='20px' fontWeight={600} lineHeight='28px'&gt;
+        &lt;Box sx={{ flexGrow: 1, minWidth: 0 }}&gt;
+          &lt;Box sx={{ marginBottom: theme.spacing(1), position: 'relative' }}&gt;
+            &lt;Box sx={{ alignItems: 'baseline', columnGap: theme.spacing(1), display: 'flex' }}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}&gt;
                 {cumulativeValue !== undefined ? formatPrecision(cumulativeValue, precision) : '--'}
                 {cumulativeValue !== undefined &amp;&amp; unitSuffix}
               &lt;/Typography&gt;
 &nbsp;
               {quarterlyValue !== undefined &amp;&amp; (
-                &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'&gt;
+                &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                   {strings.formatString(
                     strings.X_THIS_QUARTER,
                     `+${formatPrecision(quarterlyValue, precision)}${indicator.unit ? <span class="branch-0 cbranch-no" title="branch not covered" >` ${indicator.unit}` </span>: ''}`
@@ -1643,16 +1677,12 @@ const IndicatorProgressRow = ({
 &nbsp;
             &lt;Typography
               color={theme.palette.TwClrTxtSecondary}
-              fontSize='14px'
-              position='absolute'
-              sx={{ right: 0 }}
-              top={0}
-              whiteSpace='nowrap'
+              sx={{ fontSize: '14px', position: 'absolute', top: 0, whiteSpace: 'nowrap', right: 0 }}
             &gt;
               {indicator.target !== undefined &amp;&amp; (
                 &lt;&gt;
                   {`${targetLabel} `}
-                  &lt;Typography component='span' fontSize='14px' fontWeight={600}&gt;
+                  &lt;Typography component='span' sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
                     {formatPrecision(indicator.target, precision)}
                   &lt;/Typography&gt;
                   {unitSuffix}
@@ -1662,17 +1692,19 @@ const IndicatorProgressRow = ({
           &lt;/Box&gt;
 &nbsp;
           {indicator.target === undefined ? (
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' fontStyle='italic'&gt;
+            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontStyle: 'italic' }}&gt;
               {strings.NO_TARGET_SET}
             &lt;/Typography&gt;
           ) : (
-            &lt;Box position='relative'&gt;
+            &lt;Box sx={{ position: 'relative' }}&gt;
               &lt;Box
-                borderRadius='4px'
-                height={`${BAR_HEIGHT}px`}
-                overflow='hidden'
-                position='relative'
-                sx={{ backgroundColor: theme.palette.TwClrBaseGray100 }}
+                sx={{
+                  borderRadius: '4px',
+                  height: `${BAR_HEIGHT}px`,
+                  overflow: 'hidden',
+                  position: 'relative',
+                  backgroundColor: theme.palette.TwClrBaseGray100,
+                }}
               &gt;
                 {segments.map((segment) =&gt; (
                   &lt;Box
@@ -1743,10 +1775,15 @@ const IndicatorProgressRow = ({
           )}
 &nbsp;
           {targetPercentComplete !== undefined &amp;&amp; (expanded || printMode) &amp;&amp; (
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' marginTop={theme.spacing(1)}&gt;
+            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginTop: theme.spacing(1) }}&gt;
               {strings.formatString(
                 isLifetime ? strings.X_OF_YEAR_CUMULATIVE_TARGET : strings.X_OF_YEAR_TARGET,
-                &lt;Typography component='span' color={statusColor} fontSize='14px' fontWeight={600} key='percent'&gt;
+                &lt;Typography
+                  component='span'
+                  color={statusColor}
+                  key='percent'
+                  sx={{ fontSize: '14px', fontWeight: 600 }}
+                &gt;
                   {`${targetPercentComplete}%`}
                 &lt;/Typography&gt;
               )}
@@ -1766,7 +1803,7 @@ const IndicatorProgressRow = ({
         &lt;/Box&gt;
 &nbsp;
         {!printMode &amp;&amp; (
-          &lt;Box flexShrink={0} paddingLeft={theme.spacing(1)} width={theme.spacing(7)}&gt;
+          &lt;Box sx={{ flexShrink: 0, paddingLeft: theme.spacing(1), width: theme.spacing(7) }}&gt;
             &lt;IconButton aria-expanded={expanded} aria-label={indicator.name} onClick={onToggle} size='small'&gt;
               &lt;Icon name={expanded ? 'chevronUp' : 'chevronDown'} size='large' /&gt;
             &lt;/IconButton&gt;
@@ -1775,14 +1812,14 @@ const IndicatorProgressRow = ({
       &lt;/Box&gt;
 &nbsp;
       {printMode ? (
-        &lt;Box paddingTop={theme.spacing(2)}&gt;{showProgressNotes ? progressNotes : projectComments}&lt;/Box&gt;
+        &lt;Box sx={{ paddingTop: theme.spacing(2) }}&gt;{showProgressNotes ? progressNotes : projectComments}&lt;/Box&gt;
       ) : (
         &lt;Collapse in={expanded}&gt;
           {editing ? (
-            &lt;Box display='flex' flexWrap='wrap' gap={theme.spacing(3)} paddingTop={theme.spacing(2)}&gt;
-              &lt;Box flex='1 1 45%' minWidth={0}&gt;
-                &lt;Box alignItems='flex-end' display='flex' gap={theme.spacing(1)}&gt;
-                  &lt;Box flexGrow={1}&gt;
+            &lt;Box sx={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing(3), paddingTop: theme.spacing(2) }}&gt;
+              &lt;Box sx={{ flex: '1 1 45%', minWidth: 0 }}&gt;
+                &lt;Box sx={{ alignItems: 'flex-end', display: 'flex', gap: theme.spacing(1) }}&gt;
+                  &lt;Box sx={{ flexGrow: 1 }}&gt;
                     &lt;Textfield
                       disabled={valueDisabled}
                       id={`value-${fieldKey}`}
@@ -1813,7 +1850,7 @@ const IndicatorProgressRow = ({
                 &lt;/Box&gt;
 &nbsp;
                 {isAutoCalculated &amp;&amp; hasOverride &amp;&amp; indicator.systemValue !== undefined &amp;&amp; (
-                  &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='12px'&gt;
+                  &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '12px' }}&gt;
                     {strings.formatString(
                       strings.INDICATOR_OVERWRITTEN_ORIGINAL_VALUE,
                       `${formatPrecision(indicator.systemValue, precision)}${indicator.unit ? ` ${indicator.unit}` : <span class="branch-1 cbranch-no" title="branch not covered" >''}</span>`
@@ -1822,7 +1859,7 @@ const IndicatorProgressRow = ({
                 )}
               &lt;/Box&gt;
 &nbsp;
-              &lt;Box flex='1 1 45%' minWidth={0}&gt;
+              &lt;Box sx={{ flex: '1 1 45%', minWidth: 0 }}&gt;
                 &lt;Dropdown
                   fullWidth
                   label={strings.STATUS}
@@ -1833,7 +1870,7 @@ const IndicatorProgressRow = ({
                 /&gt;
               &lt;/Box&gt;
 &nbsp;
-              &lt;Box flex='1 1 45%' minWidth={0}&gt;
+              &lt;Box sx={{ flex: '1 1 45%', minWidth: 0 }}&gt;
                 &lt;Textfield
                   id={`projectsComments-${fieldKey}`}
                   label={strings.PROJECTS_COMMENTS}
@@ -1845,7 +1882,7 @@ const IndicatorProgressRow = ({
               &lt;/Box&gt;
 &nbsp;
               {isConsoleView &amp;&amp; (
-                &lt;Box flex='1 1 45%' minWidth={0}&gt;
+                &lt;Box sx={{ flex: '1 1 45%', minWidth: 0 }}&gt;
                   &lt;Textfield
                     id={`progressNotes-${fieldKey}`}
                     label={strings.NOTES_TO_FUNDER}
@@ -1855,13 +1892,13 @@ const IndicatorProgressRow = ({
                     value={indicator.progressNotes ?? ''}
                   /&gt;
 &nbsp;
-                  &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px'&gt;
+                  &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                     {strings.PROGRESS_NOTES_DESCRIPTION}
                   &lt;/Typography&gt;
                 &lt;/Box&gt;
               )}
 &nbsp;
-              &lt;Box flex='1 1 45%' minWidth={0}&gt;
+              &lt;Box sx={{ flex: '1 1 45%', minWidth: 0 }}&gt;
                 &lt;Textfield
                   id={`supportingDocumentUrl-${fieldKey}`}
                   label={strings.LINK_TO_SUPPORTING_DOCUMENTS}
@@ -1873,33 +1910,29 @@ const IndicatorProgressRow = ({
             &lt;/Box&gt;
           ) : (
             &lt;Box
-              display='flex'
-              flexWrap='wrap'
-              gap={theme.spacing(3)}
-              paddingLeft={funderReportView ? `${TITLE_COLUMN_WIDTH}px` : undefined}
-              paddingTop={theme.spacing(2)}
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: theme.spacing(3),
+                paddingLeft: funderReportView ? `${TITLE_COLUMN_WIDTH}px` : undefined,
+                paddingTop: theme.spacing(2),
+              }}
             &gt;
-              {!funderReportView &amp;&amp; (
-                &lt;Box flex='1 1 45%' minWidth={0}&gt;
-                  {projectComments}
-                &lt;/Box&gt;
-              )}
+              {!funderReportView &amp;&amp; &lt;Box sx={{ flex: '1 1 45%', minWidth: 0 }}&gt;{projectComments}&lt;/Box&gt;}
 &nbsp;
               {showProgressNotes &amp;&amp; (
-                &lt;Box flex={funderReportView ? '1 1 100%' : '1 1 45%'} minWidth={0}&gt;
-                  {progressNotes}
-                &lt;/Box&gt;
+                &lt;Box sx={{ flex: funderReportView ? '1 1 100%' : '1 1 45%', minWidth: 0 }}&gt;{progressNotes}&lt;/Box&gt;
               )}
 &nbsp;
               {!funderReportView &amp;&amp; (
-                &lt;Box flexBasis='100%'&gt;
-                  &lt;Typography fontSize='14px' fontWeight={600}&gt;
+                &lt;Box sx={{ flexBasis: '100%' }}&gt;
+                  &lt;Typography sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
                     {strings.LINK_TO_SUPPORTING_DOCUMENTS}
                   &lt;/Typography&gt;
 &nbsp;
                   {indicator.supportingDocumentUrl ? (
                     &lt;Link href={indicator.supportingDocumentUrl} rel='noopener noreferrer' target='_blank'&gt;
-                      &lt;Typography fontSize='14px'&gt;{strings.VIEW_DOCUMENTS}&lt;/Typography&gt;
+                      &lt;Typography sx={{ fontSize: '14px' }}&gt;{strings.VIEW_DOCUMENTS}&lt;/Typography&gt;
                     &lt;/Link&gt;
                   ) : (
                     &lt;EmptyFieldPlaceholder text={strings.NO_LINK_ADDED} /&gt;
@@ -1924,7 +1957,7 @@ export default IndicatorProgressRow;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

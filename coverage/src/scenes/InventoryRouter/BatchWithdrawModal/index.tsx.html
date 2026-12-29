@@ -808,7 +808,13 @@
 <a name='L743'></a><a href='#L743'>743</a>
 <a name='L744'></a><a href='#L744'>744</a>
 <a name='L745'></a><a href='#L745'>745</a>
-<a name='L746'></a><a href='#L746'>746</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L746'></a><a href='#L746'>746</a>
+<a name='L747'></a><a href='#L747'>747</a>
+<a name='L748'></a><a href='#L748'>748</a>
+<a name='L749'></a><a href='#L749'>749</a>
+<a name='L750'></a><a href='#L750'>750</a>
+<a name='L751'></a><a href='#L751'>751</a>
+<a name='L752'></a><a href='#L752'>752</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1419,6 +1425,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -2206,44 +2218,50 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
           &lt;/Stepper&gt;
 &nbsp;
           &lt;Box
-            sx={{ backgroundColor: theme.palette.TwClrBgSecondary, padding: theme.spacing(2) }}
-            marginBottom={showsDestinationSummary ? theme.spacing(1) : theme.spacing(3)}
+            sx={{
+              marginBottom: showsDestinationSummary ? theme.spacing(1) : theme.spacing(3),
+              backgroundColor: theme.palette.TwClrBgSecondary,
+              padding: theme.spacing(2),
+            }}
           &gt;
             {selectedNurseryName &amp;&amp; (
               &lt;Box
-                display='grid'
-                gridTemplateColumns='110px 1fr'
-                gap={theme.spacing(2)}
-                paddingBottom={theme.spacing(1)}
-                marginBottom={theme.spacing(1)}
-                textAlign={'left'}
-                sx={{ borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '110px 1fr',
+                  gap: theme.spacing(2),
+                  paddingBottom: theme.spacing(1),
+                  marginBottom: theme.spacing(1),
+                  textAlign: 'left',
+                  borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+                }}
               &gt;
-                &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+                &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                   {strings.NURSERY}
                 &lt;/Typography&gt;
-                &lt;Typography fontSize='14px'&gt;{selectedNurseryName}&lt;/Typography&gt;
+                &lt;Typography sx={{ fontSize: '14px' }}&gt;{selectedNurseryName}&lt;/Typography&gt;
               &lt;/Box&gt;
             )}
             {speciesSummary.map((s, i) =&gt; (
               &lt;Box
                 key={i}
-                display='grid'
-                gridTemplateColumns='110px 1fr'
-                gap={theme.spacing(2)}
-                paddingBottom={i === speciesSummary.length - 1 ? 0 : theme.spacing(1)}
-                marginBottom={i === speciesSummary.length - 1 ? 0 : theme.spacing(1)}
-                textAlign={'left'}
                 sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '110px 1fr',
+                  gap: theme.spacing(2),
+                  paddingBottom: i === speciesSummary.length - 1 ? 0 : theme.spacing(1),
+                  marginBottom: i === speciesSummary.length - 1 ? 0 : theme.spacing(1),
+                  textAlign: 'left',
+&nbsp;
                   borderBottom:
                     i === speciesSummary.length - 1 ? undefined : `1px solid ${theme.palette.TwClrBrdrTertiary}`,
                 }}
               &gt;
                 &lt;Box&gt;
-                  &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary} paddingBottom={1}&gt;
+                  &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingBottom: 1 }}&gt;
                     {strings.SPECIES}
                   &lt;/Typography&gt;
-                  &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+                  &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                     {strings
                       .formatString(
                         s.batchNumbers.length === 1 ? strings.X_BATCH : strings.X_BATCHES,
@@ -2253,12 +2271,12 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
                   &lt;/Typography&gt;
                 &lt;/Box&gt;
                 &lt;Box&gt;
-                  &lt;Typography fontSize='14px' paddingBottom={1}&gt;
-                    {s.name}
-                  &lt;/Typography&gt;
-                  &lt;Box display='flex' flexWrap='wrap' columnGap={theme.spacing(2)} rowGap={theme.spacing(1)}&gt;
+                  &lt;Typography sx={{ fontSize: '14px', paddingBottom: 1 }}&gt;{s.name}&lt;/Typography&gt;
+                  &lt;Box
+                    sx={{ display: 'flex', flexWrap: 'wrap', columnGap: theme.spacing(2), rowGap: theme.spacing(1) }}
+                  &gt;
                     {s.batchNumbers.map((batchNumber, batchIndex) =&gt; (
-                      &lt;Typography key={`${batchNumber}-${batchIndex}`} component='span' fontSize='14px'&gt;
+                      &lt;Typography key={`${batchNumber}-${batchIndex}`} component='span' sx={{ fontSize: '14px' }}&gt;
                         {batchNumber}
                       &lt;/Typography&gt;
                     ))}
@@ -2305,7 +2323,7 @@ export default BatchWithdrawModal;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

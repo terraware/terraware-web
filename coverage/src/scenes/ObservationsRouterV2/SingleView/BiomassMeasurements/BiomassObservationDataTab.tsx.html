@@ -382,7 +382,17 @@
 <a name='L317'></a><a href='#L317'>317</a>
 <a name='L318'></a><a href='#L318'>318</a>
 <a name='L319'></a><a href='#L319'>319</a>
-<a name='L320'></a><a href='#L320'>320</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a>
+<a name='L326'></a><a href='#L326'>326</a>
+<a name='L327'></a><a href='#L327'>327</a>
+<a name='L328'></a><a href='#L328'>328</a>
+<a name='L329'></a><a href='#L329'>329</a>
+<a name='L330'></a><a href='#L330'>330</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -626,6 +636,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -635,6 +650,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -921,25 +941,30 @@ const BiomassObservationDataTab = <span class="fstat-no" title="function not cov
         /&gt;
       )}
       &lt;ObservationDataNumbers items={items} isCompleted={!!monitoringPlot?.completedTime} /&gt;
-      &lt;Box display='flex' sx={{ paddingBottom: 2, paddingTop: 3, alignItems: 'center' }}&gt;
-        &lt;Typography fontSize='20px' lineHeight='28px' fontWeight={600} color={theme.palette.TwClrTxt} paddingRight={1}&gt;
+      &lt;Box sx={{ display: 'flex', paddingBottom: 2, paddingTop: 3, alignItems: 'center' }}&gt;
+        &lt;Typography
+          color={theme.palette.TwClrTxt}
+          sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600, paddingRight: 1 }}
+        &gt;
           {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
         &lt;/Typography&gt;
         &lt;Tooltip title={strings.BIOMASS_NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP}&gt;
-          &lt;Box display='flex'&gt;
+          &lt;Box sx={{ display: 'flex' }}&gt;
             &lt;Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} /&gt;
           &lt;/Box&gt;
         &lt;/Tooltip&gt;
       &lt;/Box&gt;
-      &lt;Box height='300px'&gt;
+      &lt;Box sx={{ height: '300px' }}&gt;
         &lt;LiveTreesPerSpecies treeSpecies={biomassMeasurement?.treeSpecies} /&gt;
       &lt;/Box&gt;
       &lt;Box
-        display={'flex'}
-        flexWrap={'wrap'}
-        justifyContent={'end'}
-        borderBottom={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-        paddingBottom={1.5}
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'end',
+          borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          paddingBottom: 1.5,
+        }}
       &gt;
         &lt;Button
           priority='ghost'
@@ -958,9 +983,9 @@ const BiomassObservationDataTab = <span class="fstat-no" title="function not cov
           sx={{ fontWeight: '400 !important' }}
         /&gt;
       &lt;/Box&gt;
-      &lt;Box paddingY={2} display={'flex'} justifyContent={'space-between'} alignItems={'center'}&gt;
+      &lt;Box sx={{ paddingY: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}&gt;
         {monitoringPlot?.claimedByName &amp;&amp; monitoringPlot?.completedTime &amp;&amp; (
-          &lt;Typography fontSize={'14px'}&gt;
+          &lt;Typography sx={{ fontSize: '14px' }}&gt;
             {strings.formatString(
               strings.OBSERVED_BY_ON,
               monitoringPlot?.claimedByName,
@@ -985,11 +1010,16 @@ const BiomassObservationDataTab = <span class="fstat-no" title="function not cov
         )}
       &lt;/Box&gt;
       &lt;ExtraData items={extraItems} /&gt;
-      &lt;Box paddingTop={2}&gt;
-        &lt;Typography fontSize={'20px'} fontWeight={600}&gt;
-          {strings.SOIL_ASSESSMENT}
-        &lt;/Typography&gt;
-        &lt;Box display='grid' gap='16px' gridTemplateColumns={isMobile ? '1fr' : 'repeat(3,1fr)'} justifyItems={'start'}&gt;
+      &lt;Box sx={{ paddingTop: 2 }}&gt;
+        &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;{strings.SOIL_ASSESSMENT}&lt;/Typography&gt;
+        &lt;Box
+          sx={{
+            display: 'grid',
+            gap: '16px',
+            gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)',
+            justifyItems: 'start',
+          }}
+        &gt;
           {soilPhoto &amp;&amp; (
             &lt;MonitoringPlotPhotosWithActions
               observationId={Number(observationId)}
@@ -1027,7 +1057,7 @@ export default BiomassObservationDataTab;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>

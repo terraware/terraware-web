@@ -209,7 +209,12 @@
 <a name='L144'></a><a href='#L144'>144</a>
 <a name='L145'></a><a href='#L145'>145</a>
 <a name='L146'></a><a href='#L146'>146</a>
-<a name='L147'></a><a href='#L147'>147</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -269,6 +274,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -417,30 +427,35 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
   return (
     &lt;&gt;
       &lt;Box
-        display='flex'
-        flexDirection={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row'}
-        paddingY={theme.spacing(2)}
-        gap={theme.spacing(2)}
+        sx={{
+          display: 'flex',
+          flexDirection: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row',
+          paddingY: theme.spacing(2),
+          gap: theme.spacing(2),
+        }}
       &gt;
         &lt;Box
-          minHeight='100px'
-          minWidth='80px'
-          sx={{ background: theme.palette.TwClrBaseGray050, justifyContent: 'center' }}
-          display='flex'
-          alignItems='center'
-          flexDirection={'column'}
-          padding={2}
+          sx={{
+            minHeight: '100px',
+            minWidth: '80px',
+            display: 'flex',
+            alignItems: 'center',
+            flexDirection: 'column',
+            padding: 2,
+            background: theme.palette.TwClrBaseGray050,
+            justifyContent: 'center',
+          }}
         &gt;
-          &lt;Box textAlign={'center'}&gt;
-            &lt;Typography fontWeight={600}&gt;{strings.STRATUM}&lt;/Typography&gt;
+          &lt;Box sx={{ textAlign: 'center' }}&gt;
+            &lt;Typography sx={{ fontWeight: 600 }}&gt;{strings.STRATUM}&lt;/Typography&gt;
             &lt;Typography&gt;{plotsWithObservations?.[0].substratum_stratum_name}&lt;/Typography&gt;
           &lt;/Box&gt;
         &lt;/Box&gt;
-        &lt;Box flexGrow={1} display={'flex'} alignItems={'center'}&gt;
+        &lt;Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}&gt;
           {t0Stratum &amp;&amp; !someWithdrawnSpeciesMissing ? (
             &lt;Box&gt;
-              &lt;Box display='flex' paddingBottom={3}&gt;
-                &lt;Typography color={theme.palette.TwClrTxtSuccess} fontWeight={500} paddingRight={2}&gt;
+              &lt;Box sx={{ display: 'flex', paddingBottom: 3 }}&gt;
+                &lt;Typography color={theme.palette.TwClrTxtSuccess} sx={{ fontWeight: 500, paddingRight: 2 }}&gt;
                   {strings.T0_DATA_IS_SET}
                 &lt;/Typography&gt;
               &lt;/Box&gt;
@@ -450,16 +465,16 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
                     &lt;thead style={{ textAlign: 'left' }}&gt;
                       &lt;tr&gt;
                         &lt;th style={{ paddingRight: '64px' }}&gt;
-                          &lt;Box display='flex'&gt;
+                          &lt;Box sx={{ display: 'flex' }}&gt;
                             {strings.SPECIES} &lt;IconTooltip title={strings.SPECIES_TOOLTIP} /&gt;
                           &lt;/Box&gt;
                         &lt;/th&gt;
                         &lt;th&gt;
-                          &lt;Box display='flex'&gt;
+                          &lt;Box sx={{ display: 'flex' }}&gt;
                             {strings.PLANT_DENSITY}
                             &lt;IconTooltip title={strings.PLANT_DENSITY_TOOLTIP} /&gt;
                           &lt;/Box&gt;
-                          &lt;Typography fontSize={'14px'} fontWeight={600}&gt;
+                          &lt;Typography sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
                             ({strings.PLANTS_PER_HA_LC})
                           &lt;/Typography&gt;
                         &lt;/th&gt;
@@ -474,13 +489,13 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
                       ))}
                       &lt;tr&gt;
                         &lt;td style={{ paddingRight: '64px' }}&gt;
-                          &lt;Box display={'flex'}&gt;
-                            &lt;Typography fontWeight={600}&gt;{strings.ALL_SPECIES}&lt;/Typography&gt;
+                          &lt;Box sx={{ display: 'flex' }}&gt;
+                            &lt;Typography sx={{ fontWeight: 600 }}&gt;{strings.ALL_SPECIES}&lt;/Typography&gt;
                             &lt;IconTooltip title={strings.TOTAL_DENSITY_VIEW_TOOLTIP} /&gt;
                           &lt;/Box&gt;
                         &lt;/td&gt;
                         &lt;td&gt;
-                          &lt;Typography fontWeight={600}&gt;{stratumTotalDensity}&lt;/Typography&gt;
+                          &lt;Typography sx={{ fontWeight: 600 }}&gt;{stratumTotalDensity}&lt;/Typography&gt;
                         &lt;/td&gt;
                       &lt;/tr&gt;
                     &lt;/tbody&gt;
@@ -489,7 +504,7 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
               )}
             &lt;/Box&gt;
           ) : <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
-            &lt;Typography color={theme.palette.TwClrTxtWarning} padding={1} fontWeight={500}&gt;
+            &lt;Typography color={theme.palette.TwClrTxtWarning} sx={{ padding: 1, fontWeight: 500 }}&gt;
               {strings.NOT_SET}
             &lt;/Typography&gt;
           )}
@@ -508,7 +523,7 @@ export default StratumT0Box;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

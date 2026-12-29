@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">94.03% </span>
+                <span class="strong">93.46% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>142/151</span>
+                <span class='fraction'>143/153</span>
             </div>
         
             
@@ -463,7 +463,15 @@
 <a name='L398'></a><a href='#L398'>398</a>
 <a name='L399'></a><a href='#L399'>399</a>
 <a name='L400'></a><a href='#L400'>400</a>
-<a name='L401'></a><a href='#L401'>401</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L401'></a><a href='#L401'>401</a>
+<a name='L402'></a><a href='#L402'>402</a>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -666,6 +674,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">114x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1075,7 +1091,7 @@ const PlotSettingsView = () =&gt; {
       rightComponent={
         canEdit &amp;&amp;
         settings &amp;&amp; (
-          &lt;Box display='flex' gap={1} justifyContent='flex-end'&gt;
+          &lt;Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}&gt;
             &lt;Button label={strings.CANCEL} onClick={discard} priority='secondary' disabled={!hasChanges} /&gt;
             &lt;Button label={strings.SAVE} onClick={openReview} disabled={!hasChanges} /&gt;
           &lt;/Box&gt;
@@ -1084,8 +1100,8 @@ const PlotSettingsView = () =&gt; {
     &gt;
       &lt;Card flushMobile radius='8px'&gt;
         {settings ? (
-          &lt;Box display='flex' flexDirection='column' gap={2}&gt;
-            &lt;Box display='flex' alignItems='center' gap={1}&gt;
+          &lt;Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}&gt;
               &lt;Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnInfo} /&gt;
               &lt;Typography&gt;{strings.PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS}&lt;/Typography&gt;
             &lt;/Box&gt;
@@ -1097,12 +1113,14 @@ const PlotSettingsView = () =&gt; {
               sx={{ gap: 2 }}
             &gt;
               &lt;Box
-                border={1}
-                borderColor='TwClrBrdrTertiary'
-                borderRadius={2}
-                padding={2}
-                position='relative'
-                bgcolor={canEdit &amp;&amp; !perStratum ? 'TwClrBgSecondary' : undefined}
+                sx={{
+                  border: 1,
+                  borderColor: 'TwClrBrdrTertiary',
+                  borderRadius: 2,
+                  padding: 2,
+                  position: 'relative',
+                  bgcolor: canEdit &amp;&amp; !perStratum ? 'TwClrBgSecondary' : undefined,
+                }}
               &gt;
                 {canEdit ? (
                   &lt;FormControlLabel
@@ -1115,7 +1133,7 @@ const PlotSettingsView = () =&gt; {
                     label={&lt;span id={`${scopeId}-site-title`}&gt;{strings.SITE_WIDE_DEFAULT}&lt;/span&gt;}
                   /&gt;
                 ) : (
-                  &lt;Typography component='h2' fontWeight={600}&gt;
+                  &lt;Typography component='h2' sx={{ fontWeight: 600 }}&gt;
                     {strings.SITE_WIDE_DEFAULT}
                   &lt;/Typography&gt;
                 )}
@@ -1135,7 +1153,7 @@ const PlotSettingsView = () =&gt; {
                     )}
                   &lt;/Typography&gt;
                 )}
-                &lt;Box display='flex' flexWrap='wrap' alignItems='center' gap={2}&gt;
+                &lt;Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}&gt;
                   {canEdit &amp;&amp; (
                     &lt;Typography component='label' htmlFor={`${scopeId}-site`} sx={scopeCardLabelSx}&gt;
                       {site.name}
@@ -1143,7 +1161,7 @@ const PlotSettingsView = () =&gt; {
                   )}
                   &lt;PlotPrecisionChip level={(!perStratum &amp;&amp; level) || settings.defaultPlotPrecisionLevel} /&gt;
                   {canEdit &amp;&amp; !perStratum &amp;&amp; (
-                    &lt;Box marginInlineStart='auto' position='relative' zIndex={1}&gt;
+                    &lt;Box sx={{ marginInlineStart: 'auto', position: 'relative', zIndex: 1 }}&gt;
                       &lt;Button
                         icon='iconEdit'
                         label={strings.EDIT_PRECISION}
@@ -1154,7 +1172,7 @@ const PlotSettingsView = () =&gt; {
                   )}
                 &lt;/Box&gt;
                 {canEdit &amp;&amp; (
-                  &lt;Typography marginTop={1} color={perStratum ? 'TwClrTxtSecondary' : undefined}&gt;
+                  &lt;Typography color={perStratum ? 'TwClrTxtSecondary' : undefined} sx={{ marginTop: 1 }}&gt;
                     {siteWideCalculation &amp;&amp; &lt;&gt;{siteWideCalculation} &lt;/&gt;}
                     {strings.SELECTING_EDIT_PRECISION_LETS_YOU_CHOOSE_A_DIFFERENT_LEVEL}
                   &lt;/Typography&gt;
@@ -1162,12 +1180,14 @@ const PlotSettingsView = () =&gt; {
               &lt;/Box&gt;
               {canEdit &amp;&amp; (
                 &lt;Box
-                  border={1}
-                  borderColor='TwClrBrdrTertiary'
-                  borderRadius={2}
-                  padding={2}
-                  position='relative'
-                  bgcolor={perStratum ? 'TwClrBgSecondary' : undefined}
+                  sx={{
+                    border: 1,
+                    borderColor: 'TwClrBrdrTertiary',
+                    borderRadius: 2,
+                    padding: 2,
+                    position: 'relative',
+                    bgcolor: perStratum ? 'TwClrBgSecondary' : undefined,
+                  }}
                 &gt;
                   &lt;FormControlLabel
                     value='stratum'
@@ -1186,21 +1206,25 @@ const PlotSettingsView = () =&gt; {
                   /&gt;
                   &lt;Typography
                     component='label'
-                    display='block'
                     htmlFor={`${scopeId}-stratum`}
                     id={`${scopeId}-stratum-description`}
-                    sx={scopeCardLabelSx}
+                    sx={[
+                      {
+                        display: 'block',
+                      },
+                      ...(Array.isArray(scopeCardLabelSx) ? <span class="branch-0 cbranch-no" title="branch not covered" >scopeCardLabelSx </span>: [scopeCardLabelSx]),
+                    ]}
                   &gt;
                     {strings.SET_PRECISION_INDIVIDUALLY}
                   &lt;/Typography&gt;
-                  &lt;Box marginTop={1} color={perStratum ? undefined : 'TwClrTxtSecondary'}&gt;
+                  &lt;Box sx={{ marginTop: 1, color: perStratum ? undefined : 'TwClrTxtSecondary' }}&gt;
                     &lt;Typography&gt;
                       {strings.formatString(
                         strings.EACH_STRATUM_CAN_HAVE_ITS_OWN_SETTINGS,
                         &lt;strong key='edit'&gt;{strings.EDIT_PRECISION}&lt;/strong&gt;
                       )}
                     &lt;/Typography&gt;
-                    &lt;Box component='ul' margin={0} sx={{ paddingInlineStart: 2.5 }}&gt;
+                    &lt;Box component='ul' sx={{ margin: 0, paddingInlineStart: 2.5 }}&gt;
                       &lt;Typography component='li'&gt;{strings.CHOOSE_A_PRECISION_LEVEL_VERY_LOW_TO_VERY_HIGH}&lt;/Typography&gt;
                       &lt;Typography component='li'&gt;{strings.ENTER_CUSTOM_VALUES_FOR_CONFIDENCE_LEVEL}&lt;/Typography&gt;
                       &lt;Typography component='li'&gt;{strings.SET_THE_NUMBER_OF_PERMANENT_AND_TEMPORARY_PLOTS}&lt;/Typography&gt;
@@ -1270,7 +1294,7 @@ export default PlotSettingsView;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

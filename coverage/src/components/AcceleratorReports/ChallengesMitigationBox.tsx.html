@@ -530,7 +530,11 @@
 <a name='L465'></a><a href='#L465'>465</a>
 <a name='L466'></a><a href='#L466'>466</a>
 <a name='L467'></a><a href='#L467'>467</a>
-<a name='L468'></a><a href='#L468'>468</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L468'></a><a href='#L468'>468</a>
+<a name='L469'></a><a href='#L469'>469</a>
+<a name='L470'></a><a href='#L470'>470</a>
+<a name='L471'></a><a href='#L471'>471</a>
+<a name='L472'></a><a href='#L472'>472</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -597,6 +601,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">144x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1064,15 +1072,17 @@ const ChallengeMitigationPlan = ({
   );
 &nbsp;
   return (
-    &lt;Grid marginBottom={1} size={12}&gt;
+    &lt;Grid size={12} sx={{ marginBottom: 1 }}&gt;
       &lt;Grid
         container
-        borderBottom={includeBorder &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >!editing </span>? <span class="branch-0 cbranch-no" title="branch not covered" >`1px solid ${theme.palette.TwClrBgTertiary}` </span>: ''}
-        marginBottom={1}
-        marginTop={2}
+        sx={{
+          borderBottom: includeBorder &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >!editing </span>? <span class="branch-0 cbranch-no" title="branch not covered" >`1px solid ${theme.palette.TwClrBgTertiary}` </span>: '',
+          marginBottom: 1,
+          marginTop: 2,
+        }}
       &gt;
         &lt;Grid size={funderReportView &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >isMobile </span>? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: editing ? 5.75 : <span class="branch-1 cbranch-no" title="branch not covered" >6}</span>&gt;
-          &lt;Box paddingRight={theme.spacing(2)} marginBottom={1}&gt;
+          &lt;Box sx={{ paddingRight: theme.spacing(2), marginBottom: 1 }}&gt;
             &lt;Textfield
               type='textarea'
               value={challengeMitigation.challenge}
@@ -1094,13 +1104,15 @@ const ChallengeMitigationPlan = ({
         &lt;/Grid&gt;
         {funderReportView &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >isMobile </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
           &lt;Grid size={12}&gt;
-            &lt;Typography fontWeight={600} marginBottom={2} paddingTop={1} fontSize={funderReportView ? '20px' : '16px'}&gt;
+            &lt;Typography
+              sx={{ fontWeight: 600, marginBottom: 2, paddingTop: 1, fontSize: funderReportView ? '20px' : '16px' }}
+            &gt;
               {strings.MITIGATION_PLAN}
             &lt;/Typography&gt;
           &lt;/Grid&gt;
         )}
         &lt;Grid size={funderReportView &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >isMobile </span>? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: editing ? 5.75 : <span class="branch-1 cbranch-no" title="branch not covered" >6}</span>&gt;
-          &lt;Box paddingRight={editing ? 0 : <span class="branch-1 cbranch-no" title="branch not covered" >theme.spacing(2)}</span> marginBottom={1}&gt;
+          &lt;Box sx={{ paddingRight: editing ? 0 : <span class="branch-1 cbranch-no" title="branch not covered" >theme.spacing(2),</span> marginBottom: 1 }}&gt;
             &lt;Textfield
               type='textarea'
               value={challengeMitigation.mitigationPlan}
@@ -1121,9 +1133,9 @@ const ChallengeMitigationPlan = ({
           &lt;/Box&gt;
         &lt;/Grid&gt;
         {editing &amp;&amp; (
-          &lt;Grid display={'flex'} flexDirection={'column'} size={0.5}&gt;
+          &lt;Grid size={0.5} sx={{ display: 'flex', flexDirection: 'column' }}&gt;
             &lt;Link onClick={onRemove} style={{ height: '100%' }}&gt;
-              &lt;Box paddingTop='8px'&gt;
+              &lt;Box sx={{ paddingTop: '8px' }}&gt;
                 &lt;Icon name='iconSubtract' size='medium' /&gt;
               &lt;/Box&gt;
             &lt;/Link&gt;
@@ -1196,12 +1208,12 @@ const ChallengeMitigationTable = ({
         &lt;TableHead sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}&gt;
           &lt;TableRow&gt;
             &lt;TableCell sx={{ borderRight: divider }} width='50%'&gt;
-              &lt;Typography fontSize={funderReportView ? <span class="branch-0 cbranch-no" title="branch not covered" >'20px' </span>: '16px'} fontWeight={600}&gt;
+              &lt;Typography sx={{ fontSize: funderReportView ? <span class="branch-0 cbranch-no" title="branch not covered" >'20px' </span>: '16px', fontWeight: 600 }}&gt;
                 {strings.CHALLENGE}
               &lt;/Typography&gt;
             &lt;/TableCell&gt;
             &lt;TableCell sx={{ borderRight: editing ? divider : undefined }} width='50%'&gt;
-              &lt;Typography fontSize={funderReportView ? <span class="branch-0 cbranch-no" title="branch not covered" >'20px' </span>: '16px'} fontWeight={600}&gt;
+              &lt;Typography sx={{ fontSize: funderReportView ? <span class="branch-0 cbranch-no" title="branch not covered" >'20px' </span>: '16px', fontWeight: 600 }}&gt;
                 {strings.MITIGATION_PLAN}
               &lt;/Typography&gt;
             &lt;/TableCell&gt;
@@ -1405,22 +1417,22 @@ const ChallengesMitigationBox = (props: ReportBoxProps) =&gt; {
             showErrors={validateFields || !!validate}
           /&gt;
         ) : (
-          &lt;Grid marginBottom={1} size={12}&gt;
+          &lt;Grid size={12} sx={{ marginBottom: 1 }}&gt;
             &lt;EmptyFieldPlaceholder text={strings.NO_CHALLENGES_AND_MITIGATION_PLANS_ADDED} /&gt;
           &lt;/Grid&gt;
         )
       ) : (
         &lt;&gt;
           {!isEmpty &amp;&amp; (
-            &lt;Box width={'100%'}&gt;
-              &lt;Grid container marginBottom={1}&gt;
+            &lt;Box sx={{ width: '100%' }}&gt;
+              &lt;Grid container sx={{ marginBottom: 1 }}&gt;
                 &lt;Grid size={6}&gt;
-                  &lt;Typography fontWeight={600} fontSize={funderReportView ? <span class="branch-0 cbranch-no" title="branch not covered" >'20px' </span>: '16px'}&gt;
+                  &lt;Typography sx={{ fontWeight: 600, fontSize: funderReportView ? <span class="branch-0 cbranch-no" title="branch not covered" >'20px' </span>: '16px' }}&gt;
                     {strings.CHALLENGE}
                   &lt;/Typography&gt;
                 &lt;/Grid&gt;
                 &lt;Grid size={6}&gt;
-                  &lt;Typography fontWeight={600} fontSize={funderReportView ? <span class="branch-0 cbranch-no" title="branch not covered" >'20px' </span>: '16px'}&gt;
+                  &lt;Typography sx={{ fontWeight: 600, fontSize: funderReportView ? <span class="branch-0 cbranch-no" title="branch not covered" >'20px' </span>: '16px' }}&gt;
                     {strings.MITIGATION_PLAN}
                   &lt;/Typography&gt;
                 &lt;/Grid&gt;
@@ -1428,7 +1440,7 @@ const ChallengesMitigationBox = (props: ReportBoxProps) =&gt; {
             &lt;/Box&gt;
           )}
           {isEmpty ? (
-            &lt;Grid marginBottom={1} size={12}&gt;
+            &lt;Grid size={12} sx={{ marginBottom: 1 }}&gt;
               &lt;EmptyFieldPlaceholder text={strings.NO_CHALLENGES_AND_MITIGATION_PLANS_ADDED} /&gt;
             &lt;/Grid&gt;
           ) : (
@@ -1471,7 +1483,7 @@ export default ChallengesMitigationBox;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

@@ -406,13 +406,7 @@
 <a name='L341'></a><a href='#L341'>341</a>
 <a name='L342'></a><a href='#L342'>342</a>
 <a name='L343'></a><a href='#L343'>343</a>
-<a name='L344'></a><a href='#L344'>344</a>
-<a name='L345'></a><a href='#L345'>345</a>
-<a name='L346'></a><a href='#L346'>346</a>
-<a name='L347'></a><a href='#L347'>347</a>
-<a name='L348'></a><a href='#L348'>348</a>
-<a name='L349'></a><a href='#L349'>349</a>
-<a name='L350'></a><a href='#L350'>350</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L344'></a><a href='#L344'>344</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -641,12 +635,6 @@
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -992,7 +980,7 @@ export default function PlantsDashboardHeader({
   return (
     &lt;Wrapper&gt;
       {title &amp;&amp; (
-        &lt;Grid paddingLeft={theme.spacing(3)} marginBottom={theme.spacing(2)} size={12}&gt;
+        &lt;Grid size={12} sx={{ paddingLeft: theme.spacing(3), marginBottom: theme.spacing(2) }}&gt;
           &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, alignItems: 'center' }}&gt;{title}&lt;/Typography&gt;
         &lt;/Grid&gt;
       )}
@@ -1000,7 +988,7 @@ export default function PlantsDashboardHeader({
         &lt;PageSnackbar /&gt;
       &lt;/Grid&gt;
       {showGeometryNote &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >isSiteSelected </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >latestObservationId </span>&amp;&amp; (
-        &lt;Box marginBottom={theme.spacing(4)}&gt;
+        &lt;Box sx={{ marginBottom: theme.spacing(4) }}&gt;
           &lt;Message
             body={
               &lt;span&gt;
@@ -1017,9 +1005,7 @@ export default function PlantsDashboardHeader({
                       {<span class="branch-5 cbranch-no" title="branch not covered" >latestObservationDate </span>?? <span class="branch-6 cbranch-no" title="branch not covered" >''}</span>
                     &lt;/Link&gt;
                   ) : (
-                    &lt;Typography fontSize={'16px'} display={'inline'}&gt;
-                      {<span class="branch-7 cbranch-no" title="branch not covered" >latestObservationDate </span>?? <span class="branch-8 cbranch-no" title="branch not covered" >''}</span>
-                    &lt;/Typography&gt;
+                    &lt;Typography sx={{ fontSize: '16px', display: 'inline' }}&gt;{<span class="branch-7 cbranch-no" title="branch not covered" >latestObservationDate </span>?? <span class="branch-8 cbranch-no" title="branch not covered" >''}</span>&lt;/Typography&gt;
                   )
                 )}
               &lt;/span&gt;
@@ -1034,10 +1020,10 @@ export default function PlantsDashboardHeader({
       )}
       {showSelectorCard &amp;&amp; (
         &lt;Card radius={'8px'} style={{ 'margin-bottom': '32px' }}&gt;
-          &lt;Grid container alignItems={'center'} spacing={4}&gt;
+          &lt;Grid container spacing={4} sx={{ alignItems: 'center' }}&gt;
             &lt;Grid size={isDesktop ? 3 : 12}&gt;
               {<span class="branch-1 cbranch-no" title="branch not covered" >showProjectSelector </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
-                &lt;Box marginBottom={1}&gt;
+                &lt;Box sx={{ marginBottom: 1 }}&gt;
                   &lt;Dropdown
                     placeholder={strings.NO_PROJECT_SELECTED}
                     id='project-selector'
@@ -1051,9 +1037,7 @@ export default function PlantsDashboardHeader({
                 &lt;/Box&gt;
               )}
               {singleSiteMode ? (
-                &lt;Typography fontSize={'20px'} fontWeight={600}&gt;
-                  {plantingSiteOptions[0].label}
-                &lt;/Typography&gt;
+                &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;{plantingSiteOptions[0].label}&lt;/Typography&gt;
               ) : (
                 &lt;&gt;
                   {<span class="branch-3 cbranch-no" title="branch not covered" >showAllSitesOption </span>&amp;&amp; <span class="branch-4 cbranch-no" title="branch not covered" >(</span>
@@ -1085,8 +1069,8 @@ export default function PlantsDashboardHeader({
             &lt;/Grid&gt;
             &lt;Grid size={isDesktop ? 3 : 12}&gt;
               &lt;Box&gt;
-                &lt;Typography fontWeight={600}&gt;{strings.TOTAL_PLANTING_AREA}&lt;/Typography&gt;
-                &lt;Typography fontSize='28px' fontWeight={600}&gt;
+                &lt;Typography sx={{ fontWeight: 600 }}&gt;{strings.TOTAL_PLANTING_AREA}&lt;/Typography&gt;
+                &lt;Typography sx={{ fontSize: '28px', fontWeight: 600 }}&gt;
                   {strings.formatString(strings.X_HA, &lt;FormattedNumber decimals={1} value={displayAreaHa} /&gt;)}
                 &lt;/Typography&gt;
               &lt;/Box&gt;
@@ -1095,9 +1079,7 @@ export default function PlantsDashboardHeader({
               &lt;CircularProgress sx={{ margin: 'auto' }} /&gt;
             ) : (
               &lt;Grid size={isDesktop ? 6 : 12}&gt;
-                &lt;Typography fontSize='16px' marginTop={theme.spacing(1)}&gt;
-                  {headerText}
-                &lt;/Typography&gt;
+                &lt;Typography sx={{ fontSize: '16px', marginTop: theme.spacing(1) }}&gt;{headerText}&lt;/Typography&gt;
               &lt;/Grid&gt;
             )}
           &lt;/Grid&gt;
@@ -1117,7 +1099,7 @@ export default function PlantsDashboardHeader({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

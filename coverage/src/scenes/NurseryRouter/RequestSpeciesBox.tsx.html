@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">78.57% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>11/14</span>
+                <span class='fraction'>12/16</span>
             </div>
         
             
@@ -209,7 +209,10 @@
 <a name='L144'></a><a href='#L144'>144</a>
 <a name='L145'></a><a href='#L145'>145</a>
 <a name='L146'></a><a href='#L146'>146</a>
-<a name='L147'></a><a href='#L147'>147</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -306,13 +309,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">118x</span>
-<span class="cline-any cline-yes">118x</span>
-<span class="cline-any cline-yes">118x</span>
-<span class="cline-any cline-yes">118x</span>
-<span class="cline-any cline-yes">118x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">118x</span>
+<span class="cline-any cline-yes">118x</span>
+<span class="cline-any cline-yes">118x</span>
+<span class="cline-any cline-yes">118x</span>
+<span class="cline-any cline-yes">118x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -395,8 +401,8 @@ const RequestSpeciesBox = ({
   return (
     &lt;Box sx={{ border: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}&gt;
       &lt;Box
-        padding={theme.spacing(1.5, 2)}
         sx={{
+          padding: theme.spacing(1.5, 2),
           backgroundColor: theme.palette.TwClrBgSecondary,
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           display: 'flex',
@@ -404,49 +410,54 @@ const RequestSpeciesBox = ({
           alignItems: 'center',
         }}
       &gt;
-        &lt;Typography fontSize='16px' fontWeight={400} textAlign='left'&gt;
+        &lt;Typography sx={{ fontSize: '16px', fontWeight: 400, textAlign: 'left' }}&gt;
           {species.scientificName}
           {species.commonName ? <span class="branch-0 cbranch-no" title="branch not covered" >` (${species.commonName})` </span>: ''}
         &lt;/Typography&gt;
         &lt;Box
-          display={'flex'}
-          alignItems={'center'}
           sx={{
+            display: 'flex',
+            alignItems: 'center',
             backgroundColor: theme.palette.TwClrBaseWhite,
             borderRadius: theme.spacing(1),
             padding: theme.spacing(0, 1),
           }}
         &gt;
-          &lt;Typography fontSize='14px' fontWeight={600} noWrap paddingRight={1}&gt;
+          &lt;Typography noWrap sx={{ fontSize: '14px', fontWeight: 600, paddingRight: 1 }}&gt;
             {strings.REMAINING_TO_WITHDRAW}:
           &lt;/Typography&gt;
-          &lt;Typography fontSize='16px' fontWeight={600}&gt;
+          &lt;Typography sx={{ fontSize: '16px', fontWeight: 600 }}&gt;
             {format(Math.max(0, species.quantity - species.withdrawnQuantity))}
           &lt;/Typography&gt;
         &lt;/Box&gt;
       &lt;/Box&gt;
       &lt;Box
-        display='grid'
-        gridTemplateColumns={batchGridTemplateColumns}
-        gap={theme.spacing(1)}
-        padding={theme.spacing(1, 2)}
         sx={{
+          display: 'grid',
+          gridTemplateColumns: batchGridTemplateColumns,
+          gap: theme.spacing(1),
+          padding: theme.spacing(1, 2),
           backgroundColor: theme.palette.TwClrBgSecondary,
         }}
       &gt;
-        &lt;Typography fontSize='14px' fontWeight={600} textAlign='left'&gt;
-          {strings.SEEDLING_BATCH}
-        &lt;/Typography&gt;
-        &lt;Typography fontSize='14px' fontWeight={600} textAlign='right'&gt;
-          {strings.READY_TO_PLANT}
-        &lt;/Typography&gt;
-        &lt;Typography fontSize='14px' fontWeight={600} textAlign='right' sx={withdrawColumnSx}&gt;
+        &lt;Typography sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'left' }}&gt;{strings.SEEDLING_BATCH}&lt;/Typography&gt;
+        &lt;Typography sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;{strings.READY_TO_PLANT}&lt;/Typography&gt;
+        &lt;Typography
+          sx={[
+            {
+              fontSize: '14px',
+              fontWeight: 600,
+              textAlign: 'right',
+            },
+            ...(Array.isArray(withdrawColumnSx) ? <span class="branch-0 cbranch-no" title="branch not covered" >withdrawColumnSx </span>: [withdrawColumnSx]),
+          ]}
+        &gt;
           {strings.WITHDRAW}
         &lt;/Typography&gt;
       &lt;/Box&gt;
       {batches.length === 0 ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
-        &lt;Box padding={theme.spacing(2)}&gt;
-          &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+        &lt;Box sx={{ padding: theme.spacing(2) }}&gt;
+          &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
             -
           &lt;/Typography&gt;
         &lt;/Box&gt;
@@ -459,18 +470,16 @@ const RequestSpeciesBox = ({
           return (
             &lt;Box
               key={batch.batchId}
-              display='grid'
-              gridTemplateColumns={batchGridTemplateColumns}
-              gap={theme.spacing(1)}
-              alignItems='center'
-              padding={theme.spacing(1, 2)}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: batchGridTemplateColumns,
+                gap: theme.spacing(1),
+                alignItems: 'center',
+                padding: theme.spacing(1, 2),
+              }}
             &gt;
-              &lt;Typography fontSize='16px' textAlign='left'&gt;
-                {batch.batchNumber}
-              &lt;/Typography&gt;
-              &lt;Typography fontSize='16px' textAlign='right'&gt;
-                {format(batch.readyQuantity)}
-              &lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '16px', textAlign: 'left' }}&gt;{batch.batchNumber}&lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '16px', textAlign: 'right' }}&gt;{format(batch.readyQuantity)}&lt;/Typography&gt;
               &lt;Box sx={withdrawInputSx}&gt;
                 &lt;TextField
                   id={`withdraw-${batch.batchId}-${substratumId}`}
@@ -508,7 +517,7 @@ export default RequestSpeciesBox;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

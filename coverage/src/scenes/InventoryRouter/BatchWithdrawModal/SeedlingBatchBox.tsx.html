@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">93.75% </span>
+                <span class="strong">91.17% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>30/32</span>
+                <span class='fraction'>31/34</span>
             </div>
         
             
@@ -308,15 +308,7 @@
 <a name='L243'></a><a href='#L243'>243</a>
 <a name='L244'></a><a href='#L244'>244</a>
 <a name='L245'></a><a href='#L245'>245</a>
-<a name='L246'></a><a href='#L246'>246</a>
-<a name='L247'></a><a href='#L247'>247</a>
-<a name='L248'></a><a href='#L248'>248</a>
-<a name='L249'></a><a href='#L249'>249</a>
-<a name='L250'></a><a href='#L250'>250</a>
-<a name='L251'></a><a href='#L251'>251</a>
-<a name='L252'></a><a href='#L252'>252</a>
-<a name='L253'></a><a href='#L253'>253</a>
-<a name='L254'></a><a href='#L254'>254</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L246'></a><a href='#L246'>246</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -449,16 +441,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">200x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -471,13 +453,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">69x</span>
 <span class="cline-any cline-yes">69x</span>
 <span class="cline-any cline-yes">69x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -531,6 +513,8 @@
 <span class="cline-any cline-yes">200x</span>
 <span class="cline-any cline-yes">200x</span>
 <span class="cline-any cline-yes">200x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -662,64 +646,50 @@ const SeedlingBatchBox = ({
   return (
     &lt;Box sx={{ border: `1px solid ${theme.palette.TwClrBrdrTertiary}`, overflowX: 'auto' }}&gt;
       &lt;Box
-        padding={theme.spacing(1.5, 2)}
         sx={{
+          padding: theme.spacing(1.5, 2),
           ...tableSx,
           backgroundColor: theme.palette.TwClrBgSecondary,
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
         }}
       &gt;
-        &lt;Box display='flex' justifyContent='space-between' alignItems='center' gap={theme.spacing(2)}&gt;
-          &lt;Typography fontSize='16px' fontWeight={400} textAlign='left'&gt;
-            {speciesName}
-          &lt;/Typography&gt;
+        &lt;Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: theme.spacing(2) }}&gt;
+          &lt;Typography sx={{ fontSize: '16px', fontWeight: 400, textAlign: 'left' }}&gt;{speciesName}&lt;/Typography&gt;
           {remainingToWithdraw !== undefined &amp;&amp; (
-            &lt;Box display='flex' alignItems='center' gap={theme.spacing(1)}&gt;
-              &lt;Typography fontSize='14px' fontWeight={600}&gt;
-                {strings.REMAINING_TO_WITHDRAW}:
-              &lt;/Typography&gt;
-              &lt;Typography fontSize='16px' fontWeight={600}&gt;
-                {remainingToWithdraw.toLocaleString()}
-              &lt;/Typography&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }}&gt;
+              &lt;Typography sx={{ fontSize: '14px', fontWeight: 600 }}&gt;{strings.REMAINING_TO_WITHDRAW}:&lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '16px', fontWeight: 600 }}&gt;{remainingToWithdraw.toLocaleString()}&lt;/Typography&gt;
             &lt;/Box&gt;
           )}
         &lt;/Box&gt;
       &lt;/Box&gt;
       &lt;Box
-        display='grid'
-        gridTemplateColumns={tableColumns}
-        gap={tableGap}
-        padding={theme.spacing(1, 2)}
         sx={{
+          display: 'grid',
+          gridTemplateColumns: tableColumns,
+          gap: tableGap,
+          padding: theme.spacing(1, 2),
           ...tableSx,
           backgroundColor: theme.palette.TwClrBgSecondary,
         }}
       &gt;
         {isPlanting ? (
           &lt;&gt;
-            &lt;Typography fontSize='14px' fontWeight={600} textAlign='left'&gt;
+            &lt;Typography sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'left' }}&gt;
               {strings.SEEDLING_BATCH}
             &lt;/Typography&gt;
-            &lt;Typography fontSize='14px' fontWeight={600} textAlign='right'&gt;
+            &lt;Typography sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;
               {strings.READY_TO_PLANT}
             &lt;/Typography&gt;
-            &lt;Typography fontSize='14px' fontWeight={600} textAlign='right'&gt;
-              {strings.WITHDRAW}
-            &lt;/Typography&gt;
+            &lt;Typography sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;{strings.WITHDRAW}&lt;/Typography&gt;
           &lt;/&gt;
         ) : (
           &lt;&gt;
-            &lt;Typography fontSize='14px' fontWeight={600} textAlign='left'&gt;
-              {strings.BATCH}
-            &lt;/Typography&gt;
+            &lt;Typography sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'left' }}&gt;{strings.BATCH}&lt;/Typography&gt;
             {phaseColumns.map((column) =&gt; (
               &lt;Typography
                 key={column.key}
-                fontSize='14px'
-                fontWeight={600}
-                lineHeight={1.2}
-                textAlign='left'
-                whiteSpace='pre-line'
+                sx={{ fontSize: '14px', fontWeight: 600, lineHeight: 1.2, textAlign: 'left', whiteSpace: 'pre-line' }}
               &gt;
                 {phaseHeaderLabel(column)}
               &lt;/Typography&gt;
@@ -733,12 +703,16 @@ const SeedlingBatchBox = ({
         return (
           &lt;Box
             key={batch.batchId}
-            display='grid'
-            gridTemplateColumns={tableColumns}
-            gap={tableGap}
-            alignItems='center'
-            padding={theme.spacing(1, 2)}
-            sx={tableSx}
+            sx={[
+              {
+                display: 'grid',
+                gridTemplateColumns: tableColumns,
+                gap: tableGap,
+                alignItems: 'center',
+                padding: theme.spacing(1, 2),
+              },
+              ...(Array.isArray(tableSx) ? <span class="branch-0 cbranch-no" title="branch not covered" >tableSx </span>: [tableSx]),
+            ]}
           &gt;
             &lt;Link
               fontSize='16px'
@@ -758,7 +732,7 @@ const SeedlingBatchBox = ({
             &lt;/Link&gt;
             {isPlanting ? (
               &lt;&gt;
-                &lt;Typography fontSize='16px' textAlign='right'&gt;
+                &lt;Typography sx={{ fontSize: '16px', textAlign: 'right' }}&gt;
                   {batch.readyQuantity.toLocaleString()}
                 &lt;/Typography&gt;
                 &lt;Box sx={withdrawInputSx}&gt;
@@ -786,10 +760,12 @@ const SeedlingBatchBox = ({
                   return (
                     &lt;Box
                       key={column.key}
-                      display='flex'
-                      alignItems='center'
-                      justifyContent='flex-start'
-                      gap={theme.spacing(1)}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'flex-start',
+                        gap: theme.spacing(1),
+                      }}
                     &gt;
                       &lt;Box sx={phaseInputSx}&gt;
                         &lt;TextField
@@ -806,7 +782,7 @@ const SeedlingBatchBox = ({
                           }
                         /&gt;
                       &lt;/Box&gt;
-                      &lt;Typography fontSize='16px' textAlign='left' sx={{ minWidth: '54px', whiteSpace: 'nowrap' }}&gt;
+                      &lt;Typography sx={{ fontSize: '16px', textAlign: 'left', minWidth: '54px', whiteSpace: 'nowrap' }}&gt;
                         /{available.toLocaleString()}
                       &lt;/Typography&gt;
                     &lt;/Box&gt;
@@ -829,7 +805,7 @@ export default SeedlingBatchBox;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

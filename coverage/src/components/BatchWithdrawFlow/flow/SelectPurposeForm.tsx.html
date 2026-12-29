@@ -2529,8 +2529,8 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
       &gt;
         &lt;Grid
           container
-          width={isMobile ? '100%' : '700px'}
           sx={{
+            width: isMobile ? '100%' : '700px',
             backgroundColor: theme.palette.TwClrBg,
             borderRadius: theme.spacing(4),
             padding: theme.spacing(3),
@@ -2541,7 +2541,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
               {strings.WITHDRAWAL_DETAILS}
             &lt;/Typography&gt;
             &lt;Typography&gt;{strings.WITHDRAW_INSTRUCTIONS}&lt;/Typography&gt;
-            &lt;Grid padding={theme.spacing(2, 0, 0)}&gt;
+            &lt;Grid sx={{ padding: theme.spacing(2, 0, 0) }}&gt;
               &lt;Textfield
                 display
                 preserveNewlines
@@ -2557,7 +2557,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                 label={strings.BATCHES_SELECTED}
               /&gt;
             &lt;/Grid&gt;
-            &lt;Grid padding={theme.spacing(2, 0, 0)}&gt;
+            &lt;Grid sx={{ padding: theme.spacing(2, 0, 0) }}&gt;
               &lt;Textfield
                 display
                 preserveNewlines
@@ -2573,7 +2573,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                 label={strings.SPECIES_SELECTED}
               /&gt;
             &lt;/Grid&gt;
-            &lt;Grid padding={theme.spacing(4, 0, 0)}&gt;
+            &lt;Grid sx={{ padding: theme.spacing(4, 0, 0) }}&gt;
               &lt;FormControl&gt;
                 &lt;FormLabel
                   sx={{
@@ -2602,7 +2602,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                     disabled={nurseryTransferDisabled}
                   /&gt;
                   &lt;FormControlLabel value={DEAD} control={&lt;Radio /&gt;} label={strings.DEAD} /&gt;
-                  &lt;Grid display='flex' alignItems='center' gap={theme.spacing(1)}&gt;
+                  &lt;Grid sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }}&gt;
                     &lt;FormControlLabel value={OTHER} control={&lt;Radio /&gt;} label={strings.OTHER_COLON} /&gt;
                     &lt;WithdrawalCustomPurposeSelector
                       type='Nursery'
@@ -2620,7 +2620,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
               &lt;/FormControl&gt;
             &lt;/Grid&gt;
 &nbsp;
-            &lt;Grid display='flex'&gt;
+            &lt;Grid sx={{ display: 'flex' }}&gt;
               &lt;Grid sx={{ marginTop: theme.spacing(2) }} size={12}&gt;
                 &lt;Dropdown
                   id='fromFacilityId'
@@ -2636,7 +2636,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
             &lt;/Grid&gt;
 &nbsp;
             {isNurseryTransfer &amp;&amp; (
-              &lt;Grid display='flex' flexDirection={isMobile ? 'column' : 'row'}&gt;
+              &lt;Grid sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}&gt;
                 &lt;Grid sx={{ marginTop: theme.spacing(2) }} size={12}&gt;
                   &lt;Dropdown
                     id='destinationFacilityId'
@@ -2653,7 +2653,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
             )}
 &nbsp;
             {!isSingleBatch &amp;&amp; (<span class="branch-1 cbranch-no" title="branch not covered" >availableProjects </span>|| <span class="branch-2 cbranch-no" title="branch not covered" >[])</span>.length &gt; 0 &amp;&amp; <span class="branch-3 cbranch-no" title="branch not covered" >(</span>
-              &lt;Grid display='flex' flexDirection={isMobile ? 'column' : 'row'}&gt;
+              &lt;Grid sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}&gt;
                 &lt;Grid sx={{ marginTop: theme.spacing(2) }} size={12}&gt;
                   &lt;ProjectsDropdown&lt;{ projectId?: number }&gt;
                     availableProjects={availableProjects}
@@ -2705,7 +2705,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                 )}
               &lt;/&gt;
             )}
-            &lt;Grid display='flex' flexDirection={isMobile ? 'column' : 'row'}&gt;
+            &lt;Grid sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}&gt;
               {isSingleBatch &amp;&amp; isOutplant &amp;&amp; (
                 &lt;&gt;
                   &lt;Grid sx={{ marginTop: theme.spacing(2), marginRight: theme.spacing(2) }} size={gridSize()}&gt;
@@ -2723,7 +2723,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                       }}
                     /&gt;
                   &lt;/Grid&gt;
-                  &lt;Grid sx={{ marginTop: theme.spacing(2) }} paddingLeft={isMobile ? 0 : 1} size={gridSize()}&gt;
+                  &lt;Grid size={gridSize()} sx={{ paddingLeft: isMobile ? 0 : 1, marginTop: theme.spacing(2) }}&gt;
                     &lt;Textfield
                       label={strings.TOTAL_READY_TO_PLANT_QUANTITY}
                       id='totalReadyQuantity'
@@ -2738,7 +2738,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
             &lt;&gt;
               {isSingleBatch &amp;&amp; !isOutplant &amp;&amp; (
                 &lt;&gt;
-                  &lt;Grid display='flex' flexDirection={isMobile ? 'column' : 'row'}&gt;
+                  &lt;Grid sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}&gt;
                     &lt;Grid sx={{ marginTop: theme.spacing(2) }} size={gridSize()}&gt;
                       &lt;Textfield
                         label={strings
@@ -2763,8 +2763,8 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                     &lt;/Grid&gt;
                   &lt;/Grid&gt;
 &nbsp;
-                  &lt;Grid display='flex' flexDirection={isMobile ? 'column' : 'row'}&gt;
-                    &lt;Grid sx={{ marginTop: theme.spacing(2) }} paddingRight={isMobile ? 0 : 1} size={gridSize()}&gt;
+                  &lt;Grid sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}&gt;
+                    &lt;Grid size={gridSize()} sx={{ paddingRight: isMobile ? 0 : 1, marginTop: theme.spacing(2) }}&gt;
                       &lt;Textfield
                         label={strings
                           .formatString(
@@ -2787,7 +2787,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                       /&gt;
                     &lt;/Grid&gt;
                     {isNurseryTransfer &amp;&amp; (
-                      &lt;Grid sx={{ marginTop: theme.spacing(2) }} paddingLeft={isMobile ? 0 : 1} size={gridSize()}&gt;
+                      &lt;Grid size={gridSize()} sx={{ paddingLeft: isMobile ? 0 : 1, marginTop: theme.spacing(2) }}&gt;
                         &lt;DatePicker
                           id='readyByDate'
                           label={strings.ESTIMATED_READY_DATE}
@@ -2800,7 +2800,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                     )}
                   &lt;/Grid&gt;
 &nbsp;
-                  &lt;Grid display='flex' flexDirection={isMobile ? 'column' : 'row'}&gt;
+                  &lt;Grid sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}&gt;
                     &lt;Grid sx={{ marginTop: theme.spacing(2) }} size={gridSize()}&gt;
                       &lt;Textfield
                         label={strings
@@ -2825,8 +2825,8 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                     &lt;/Grid&gt;
                   &lt;/Grid&gt;
 &nbsp;
-                  &lt;Grid display='flex' flexDirection={isMobile ? 'column' : 'row'}&gt;
-                    &lt;Grid sx={{ marginTop: theme.spacing(2) }} paddingRight={1} size={gridSize()}&gt;
+                  &lt;Grid sx={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row' }}&gt;
+                    &lt;Grid size={gridSize()} sx={{ paddingRight: 1, marginTop: theme.spacing(2) }}&gt;
                       &lt;Textfield
                         label={strings
                           .formatString(strings.READY_TO_PLANT_QUANTITY_REMAINING, String(batches[0].readyQuantity))
@@ -2845,7 +2845,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
                         }}
                       /&gt;
                     &lt;/Grid&gt;
-                    &lt;Grid sx={{ marginTop: theme.spacing(2) }} paddingLeft={isMobile ? 0 : 1} size={gridSize()}&gt;
+                    &lt;Grid size={gridSize()} sx={{ paddingLeft: isMobile ? 0 : 1, marginTop: theme.spacing(2) }}&gt;
                       &lt;Textfield
                         label={strings.WITHDRAW_QUANTITY}
                         id='withdrawQuantity'
@@ -2893,7 +2893,7 @@ export default function SelectPurposeForm(props: SelectPurposeFormProps): JSX.El
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

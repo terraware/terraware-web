@@ -353,7 +353,12 @@
 <a name='L288'></a><a href='#L288'>288</a>
 <a name='L289'></a><a href='#L289'>289</a>
 <a name='L290'></a><a href='#L290'>290</a>
-<a name='L291'></a><a href='#L291'>291</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -391,6 +396,9 @@
 <span class="cline-any cline-yes">27x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">100x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -643,6 +651,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import React, { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { generatePath } from 'react-router';
 &nbsp;
@@ -679,13 +689,16 @@ const HistoryDetails = ({
   widths: number[];
   gap?: number | string;
 }) =&gt; (
-  &lt;Box component='dl' display='flex' flexWrap='wrap' gap={gap} margin={0}&gt;
+  &lt;Box component='dl' sx={{ display: 'flex', flexWrap: 'wrap', gap, margin: 0 }}&gt;
     {Object.entries(fields).map(([label, value], index) =&gt; (
-      &lt;Box key={label} display='flex' flexDirection='column' gap={0.5} sx={{ maxWidth: '100%', width: widths[index] }}&gt;
-        &lt;Typography component='dt' color='TwClrTxtSecondary' fontSize={14} lineHeight='20px'&gt;
+      &lt;Box
+        key={label}
+        sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, maxWidth: '100%', width: widths[index] }}
+      &gt;
+        &lt;Typography component='dt' color='TwClrTxtSecondary' sx={{ fontSize: 14, lineHeight: '20px' }}&gt;
           {label}
         &lt;/Typography&gt;
-        &lt;Typography component='dd' color='TwClrTxt' fontSize={16} lineHeight='24px' margin={0}&gt;
+        &lt;Typography component='dd' color='TwClrTxt' sx={{ fontSize: 16, lineHeight: '24px', margin: 0 }}&gt;
           {value ?? '—'}
         &lt;/Typography&gt;
       &lt;/Box&gt;
@@ -740,7 +753,7 @@ const RecommendationDetails = ({
 type Props = { organizationId: number; plantingSiteId: number; refreshVersion: number; timeZone?: string };
 &nbsp;
 const HistoryHeading = ({ children }: { children: ReactNode }) =&gt; (
-  &lt;Typography component='h3' color='black' fontSize={16} lineHeight='24px' sx={{ overflowWrap: 'anywhere' }}&gt;
+  &lt;Typography component='h3' color='black' sx={{ fontSize: 16, lineHeight: '24px', overflowWrap: 'anywhere' }}&gt;
     {children}
   &lt;/Typography&gt;
 );
@@ -756,15 +769,15 @@ const HistoryHeader = ({
   by: string;
   children: ReactNode;
 }) =&gt; (
-  &lt;Box display='grid' gap={{ xs: 0.5, sm: 2 }} gridTemplateColumns={{ xs: '1fr', sm: '280px minmax(0, 1fr)' }}&gt;
+  &lt;Box
+    sx={{ display: 'grid', gap: { xs: 0.5, sm: 2 }, gridTemplateColumns: { xs: '1fr', sm: '280px minmax(0, 1fr)' } }}
+  &gt;
     &lt;Typography
       component='div'
       color='TwClrTxtSecondary'
-      fontSize={16}
-      lineHeight='24px'
-      sx={{ display: 'flex', gap: 1, minWidth: 0 }}
+      sx={{ fontSize: 16, lineHeight: '24px', display: 'flex', gap: 1, minWidth: 0 }}
     &gt;
-      &lt;Box component='span' whiteSpace='nowrap'&gt;
+      &lt;Box component='span' sx={{ whiteSpace: 'nowrap' }}&gt;
         {getDateDisplayValue(timestamp)}
       &lt;/Box&gt;
       &lt;Typography component='span' noWrap title={userName} variant='inherit'&gt;
@@ -811,7 +824,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
 &nbsp;
   return (
     &lt;Box&gt;
-      &lt;Box alignItems='center' display='flex' flexWrap='wrap' gap={2}&gt;
+      &lt;Box sx={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 2 }}&gt;
         &lt;Typography color='TwClrTxtSecondary' variant='body2'&gt;
           {strings.formatString(strings.LAST_MODIFIED_ON_BY, getDateDisplayValue(latest.timestamp), author(latest))}
         &lt;/Typography&gt;
@@ -824,7 +837,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
         /&gt;
       &lt;/Box&gt;
       {expanded &amp;&amp; (
-        &lt;Box mt={3}&gt;
+        &lt;Box sx={{ mt: 3 }}&gt;
           {saves.map((save, index) =&gt; {
             const first = save[0];
             const strata = save.filter(isStratumHistoryEntry);
@@ -842,12 +855,14 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
             return (
               &lt;Box
                 key={first.eventId}
-                borderBottom={index &lt; saves.length - 1 ? 1 : 0}
-                borderColor='TwClrBrdrTertiary'
-                display='flex'
-                flexDirection='column'
-                gap={2}
-                py={2}
+                sx={{
+                  borderBottom: index &lt; saves.length - 1 ? 1 : 0,
+                  borderColor: 'TwClrBrdrTertiary',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 2,
+                  py: 2,
+                }}
               &gt;
                 {grouped &amp;&amp; (
                   &lt;HistoryHeader timestamp={first.timestamp} userName={author(first)} by={by}&gt;
@@ -872,7 +887,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                     ? formatExpectedPrecision(entry.expectedPrecision, locale)
                     : undefined;
                   const precisionTo = (
-                    &lt;Box component='span' color='TwClrBaseLightGreen500' fontWeight={600}&gt;
+                    &lt;Box component='span' sx={{ color: 'TwClrBaseLightGreen500', fontWeight: 600 }}&gt;
                       {precision}
                     &lt;/Box&gt;
                   );
@@ -881,7 +896,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                       ? strings.formatString&lt;string | React.JSX.Element&gt;(
                           strings.X_PRECISION_CHANGED_FROM_TO,
                           stratumName,
-                          &lt;Box component='span' color='#a36a2d' fontWeight={600}&gt;
+                          &lt;Box component='span' sx={{ color: '#a36a2d', fontWeight: 600 }}&gt;
                             {previousPrecision}
                           &lt;/Box&gt;,
                           precisionTo
@@ -895,7 +910,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
                         : strings.formatString(strings.X_PLOT_SETTINGS_CHANGED, stratumName);
 &nbsp;
                   return (
-                    &lt;Box key={eventId} display='flex' flexDirection='column' gap={2}&gt;
+                    &lt;Box key={eventId} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}&gt;
                       {grouped || defaultChange ? (
                         &lt;HistoryHeading&gt;{summary}&lt;/HistoryHeading&gt;
                       ) : (
@@ -940,7 +955,7 @@ export default PlotSettingsChangeHistory;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

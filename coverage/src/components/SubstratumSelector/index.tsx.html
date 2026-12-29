@@ -218,7 +218,17 @@
 <a name='L153'></a><a href='#L153'>153</a>
 <a name='L154'></a><a href='#L154'>154</a>
 <a name='L155'></a><a href='#L155'>155</a>
-<a name='L156'></a><a href='#L156'>156</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -295,10 +305,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -346,7 +352,21 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -443,12 +463,8 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
 &nbsp;
   const horizontalLabel = <span class="fstat-no" title="function not covered" >(text: string) =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
     &lt;Typography
-      fontSize='16px'
-      fontWeight={500}
       color={theme.palette.TwClrTxt}
-      marginRight={theme.spacing(1)}
-      minWidth='80px'
-      textAlign='right'
+      sx={{ fontSize: '16px', fontWeight: 500, marginRight: theme.spacing(1), minWidth: '80px', textAlign: 'right' }}
     &gt;
       {text}
     &lt;/Typography&gt;
@@ -478,21 +494,27 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
 &nbsp;
   return (
     &lt;Box
-      display='flex'
-      flexWrap='wrap'
-      flexDirection={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row'}
-      sx={
+      sx={[
+        {
+          display: 'flex',
+          flexWrap: 'wrap',
+          flexDirection: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row',
+        },
         horizontalLayout
           ? <span class="branch-0 cbranch-no" title="branch not covered" >{</span>
               '&amp; .MuiAutocomplete-root': { width: '100%' },
             }
-          : {}
-      }
+          : {},
+      ]}
     &gt;
       &lt;Box
-        flex={1}
-        margin={theme.spacing(2, isMobile || horizontalLayout ? <span class="branch-0 cbranch-no" title="branch not covered" >0 </span>: 2, 0, 0)}
-        sx={horizontalLayout ? <span class="branch-0 cbranch-no" title="branch not covered" >horizontalStyle </span>: {}}
+        sx={[
+          {
+            flex: 1,
+            margin: theme.spacing(2, isMobile || horizontalLayout ? <span class="branch-0 cbranch-no" title="branch not covered" >0 </span>: 2, 0, 0),
+          },
+          horizontalLayout ? <span class="branch-0 cbranch-no" title="branch not covered" >horizontalStyle </span>: {},
+        ]}
       &gt;
         {horizontalLayout &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >horizontalLabel(strings.STRATUM)}</span>
         &lt;Autocomplete
@@ -509,7 +531,15 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
           hideClearIcon={true}
         /&gt;
       &lt;/Box&gt;
-      &lt;Box flex={1} margin={theme.spacing(2, 0, 0)} sx={horizontalLayout ? <span class="branch-0 cbranch-no" title="branch not covered" >horizontalStyle </span>: {}}&gt;
+      &lt;Box
+        sx={[
+          {
+            flex: 1,
+            margin: theme.spacing(2, 0, 0),
+          },
+          horizontalLayout ? <span class="branch-0 cbranch-no" title="branch not covered" >horizontalStyle </span>: {},
+        ]}
+      &gt;
         {horizontalLayout &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >horizontalLabel(strings.SUBSTRATUM)}</span>
         &lt;Autocomplete
           id='substratum'
@@ -535,7 +565,7 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

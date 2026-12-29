@@ -703,7 +703,8 @@
 <a name='L638'></a><a href='#L638'>638</a>
 <a name='L639'></a><a href='#L639'>639</a>
 <a name='L640'></a><a href='#L640'>640</a>
-<a name='L641'></a><a href='#L641'>641</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L641'></a><a href='#L641'>641</a>
+<a name='L642'></a><a href='#L642'>642</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1189,6 +1190,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1289,8 +1293,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1752,15 +1754,18 @@ const MyAccountForm = ({
       &lt;AccountContentBox hasNav={hasNav}&gt;
         &lt;Box sx={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >{ width: 'calc(100vw - 72px)' } </span>: {}}&gt;
           &lt;Grid container spacing={3}&gt;
-            &lt;Grid size={12} display='flex' justifyContent='space-between' alignItems='center' flexWrap='wrap' gap={1}&gt;
-              &lt;Box alignItems='center' display='flex' flexWrap='wrap' gap={1.5}&gt;
-                &lt;Typography fontSize='20px' fontWeight={600}&gt;
+            &lt;Grid
+              size={12}
+              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}
+            &gt;
+              &lt;Box sx={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 1.5 }}&gt;
+                &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;
                   {userIsFunder ? strings.FUNDER : strings.GENERAL}
                 &lt;/Typography&gt;
                 {inlineActions &amp;&amp; edit &amp;&amp; isDirty &amp;&amp; &lt;UnsavedChangesBadge /&gt;}
               &lt;/Box&gt;
               {inlineActions &amp;&amp; edit &amp;&amp; (
-                &lt;Box alignItems='center' display='flex' gap={1} justifyContent='flex-end'&gt;
+                &lt;Box sx={{ alignItems: 'center', display: 'flex', gap: 1, justifyContent: 'flex-end' }}&gt;
                   &lt;Button
                     disabled={saving}
                     id='cancelAccountChange'
@@ -1821,7 +1826,7 @@ const MyAccountForm = ({
               /&gt;
             &lt;/Grid&gt;
             &lt;Grid size={12}&gt;
-              &lt;Typography fontSize='20px' fontWeight={600}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;
                 {userIsFunder ? strings.REGION : strings.LANGUAGE_AND_REGION}
               &lt;/Typography&gt;
             &lt;/Grid&gt;
@@ -1908,10 +1913,10 @@ const MyAccountForm = ({
             &lt;/Grid&gt;
             {userIsFunder &amp;&amp; disclaimer &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
               &lt;Grid size={12}&gt;
-                &lt;Typography fontSize='20px' fontWeight={600} marginBottom={theme.spacing(1.5)}&gt;
+                &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, marginBottom: theme.spacing(1.5) }}&gt;
                   {strings.FUNDER_DISCLAIMER_TITLE}
                 &lt;/Typography&gt;
-                &lt;Typography fontSize='14px' whiteSpace={'pre-line'}&gt;
+                &lt;Typography sx={{ fontSize: '14px', whiteSpace: 'pre-line' }}&gt;
                   {disclaimer.acceptedOn
                     ? strings.formatString(
                         strings.YOU_ACCEPTED_THE_TERMS_ON,
@@ -1923,7 +1928,7 @@ const MyAccountForm = ({
               &lt;/Grid&gt;
             )}
             &lt;Grid size={12}&gt;
-              &lt;Typography fontSize='20px' fontWeight={600} marginBottom={theme.spacing(1.5)}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, marginBottom: theme.spacing(1.5) }}&gt;
                 {strings.COOKIES}
               &lt;/Typography&gt;
               &lt;RadioGroup
@@ -1931,7 +1936,7 @@ const MyAccountForm = ({
                 onChange={<span class="fstat-no" title="function not covered" >(_event, value) =&gt; <span class="cstat-no" title="statement not covered" >onChange('cookiesConsented', value === 'true')}</span></span>
                 value={record.cookiesConsented}
               &gt;
-                &lt;Grid textAlign='left' display='flex' flexDirection='row' size={12}&gt;
+                &lt;Grid size={12} sx={{ textAlign: 'left', display: 'flex', flexDirection: 'row' }}&gt;
                   &lt;FormControlLabel control={&lt;Radio /&gt;} disabled={!edit} label={strings.COOKIES_ACCEPT} value={true} /&gt;
                   &lt;FormControlLabel
                     control={&lt;Radio /&gt;}
@@ -1950,9 +1955,7 @@ const MyAccountForm = ({
           &lt;Grid container spacing={4}&gt;
             &lt;Grid size={12} /&gt;
             &lt;Grid size={12}&gt;
-              &lt;Typography fontSize='20px' fontWeight={600}&gt;
-                {strings.ORGANIZATIONS}
-              &lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;{strings.ORGANIZATIONS}&lt;/Typography&gt;
             &lt;/Grid&gt;
             &lt;Grid size={12}&gt;
               {organizations &amp;&amp; (
@@ -1990,7 +1993,7 @@ export default MyAccountForm;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

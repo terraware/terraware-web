@@ -32,7 +32,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/16</span>
+                <span class='fraction'>0/18</span>
             </div>
         
             
@@ -274,7 +274,15 @@
 <a name='L209'></a><a href='#L209'>209</a>
 <a name='L210'></a><a href='#L210'>210</a>
 <a name='L211'></a><a href='#L211'>211</a>
-<a name='L212'></a><a href='#L212'>212</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -352,6 +360,14 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -549,11 +565,11 @@ const NativeCheckStep = <span class="fstat-no" title="function not covered" >({<
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  if (!hasAnySuggestion) {</span>
 <span class="cstat-no" title="statement not covered" >    return (</span>
-      &lt;Box padding={theme.spacing(4)} textAlign='center'&gt;
-        &lt;Typography fontSize='16px' color={theme.palette.TwClrTxt}&gt;
+      &lt;Box sx={{ padding: theme.spacing(4), textAlign: 'center' }}&gt;
+        &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}&gt;
           {strings.NATIVE_CHECK_NO_UPDATES}
         &lt;/Typography&gt;
-        &lt;Typography fontSize='16px' color={theme.palette.TwClrTxt}&gt;
+        &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}&gt;
           {strings.NATIVE_CHECK_NO_UPDATES_HINT}
         &lt;/Typography&gt;
       &lt;/Box&gt;
@@ -561,7 +577,7 @@ const NativeCheckStep = <span class="fstat-no" title="function not covered" >({<
   }
 &nbsp;
 <span class="cstat-no" title="statement not covered" >  return (</span>
-    &lt;Box display='flex' flexDirection='column' gap={theme.spacing(2)} textAlign='left'&gt;
+    &lt;Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(2), textAlign: 'left' }}&gt;
       {sections.map(<span class="fstat-no" title="function not covered" >(section) =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
         &lt;Box
           key={section.key}
@@ -574,20 +590,23 @@ const NativeCheckStep = <span class="fstat-no" title="function not covered" >({<
           {section.pending.length &gt; 0 &amp;&amp; (
             &lt;&gt;
               &lt;Box
-                display='grid'
-                gridTemplateColumns='48px 1fr auto'
-                alignItems='center'
-                padding={theme.spacing(1.5, 2)}
                 sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '48px 1fr auto',
+                  alignItems: 'center',
+                  padding: theme.spacing(1.5, 2),
                   backgroundColor: theme.palette.TwClrBgSecondary,
                   borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
                 }}
               &gt;
                 &lt;span /&gt;
-                &lt;Typography fontSize='14px' fontWeight={600} color={theme.palette.TwClrTxt}&gt;
+                &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
                   {strings.SPECIES}
                 &lt;/Typography&gt;
-                &lt;Typography fontSize='14px' fontWeight={600} color={theme.palette.TwClrTxt} textAlign='right'&gt;
+                &lt;Typography
+                  color={theme.palette.TwClrTxt}
+                  sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'right' }}
+                &gt;
                   {strings.SUGGESTED_STATUS}
                 &lt;/Typography&gt;
               &lt;/Box&gt;
@@ -601,18 +620,20 @@ const NativeCheckStep = <span class="fstat-no" title="function not covered" >({<
                     sx={{ borderTop: index &gt; 0 ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : undefined }}
                   &gt;
                     &lt;Box
-                      display='grid'
-                      gridTemplateColumns='48px 1fr auto'
-                      alignItems='center'
-                      padding={theme.spacing(1, 2, 1, 0)}
+                      sx={{
+                        display: 'grid',
+                        gridTemplateColumns: '48px 1fr auto',
+                        alignItems: 'center',
+                        padding: theme.spacing(1, 2, 1, 0),
+                      }}
                     &gt;
                       &lt;Checkbox
                         checked={!isOverriding}
                         onChange={() =&gt; onToggle(section.key, row.species.id)}
                         sx={{ padding: 0 }}
                       /&gt;
-                      &lt;Box display='flex' alignItems='center' gap={theme.spacing(1)}&gt;
-                        &lt;Typography fontSize='16px' color={theme.palette.TwClrTxt}&gt;
+                      &lt;Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }}&gt;
+                        &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}&gt;
                           {row.species.scientificName}
                         &lt;/Typography&gt;
                         {isOverriding &amp;&amp; (
@@ -626,9 +647,8 @@ const NativeCheckStep = <span class="fstat-no" title="function not covered" >({<
                           &gt;
                             &lt;Typography
                               component='span'
-                              fontSize='12px'
-                              fontWeight={600}
                               color={theme.palette.TwClrBgWarningActive}
+                              sx={{ fontSize: '12px', fontWeight: 600 }}
                             &gt;
                               {strings.OVERRIDING}
                             &lt;/Typography&gt;
@@ -636,9 +656,13 @@ const NativeCheckStep = <span class="fstat-no" title="function not covered" >({<
                         )}
                       &lt;/Box&gt;
                       &lt;Box
-                        display='flex'
-                        justifyContent='flex-end'
-                        sx={isOverriding ? { textDecoration: 'line-through', opacity: 0.5 } : undefined}
+                        sx={[
+                          {
+                            display: 'flex',
+                            justifyContent: 'flex-end',
+                          },
+                          isOverriding &amp;&amp; { textDecoration: 'line-through', opacity: 0.5 },
+                        ]}
                       &gt;
                         &lt;SpeciesNativityBadge nativity={row.nativity} /&gt;
                       &lt;/Box&gt;
@@ -653,9 +677,9 @@ const NativeCheckStep = <span class="fstat-no" title="function not covered" >({<
                           gap: theme.spacing(1.5),
                         }}
                       &gt;
-                        &lt;Box display='flex' alignItems='center' gap={theme.spacing(1)}&gt;
+                        &lt;Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }}&gt;
                           &lt;Icon name='warning' size='medium' fillColor={theme.palette.TwClrBgWarningActive} /&gt;
-                          &lt;Typography fontSize='14px' color={theme.palette.TwClrBgWarningActive}&gt;
+                          &lt;Typography color={theme.palette.TwClrBgWarningActive} sx={{ fontSize: '14px' }}&gt;
                             {strings.formatString(
                               strings.SPECIES_CHECK_OVERRIDE_WARNING,
                               getNativityLabel(row.nativity)
@@ -703,7 +727,7 @@ export default NativeCheckStep;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">76.92% </span>
+                <span class="strong">76.69% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>80/104</span>
+                <span class='fraction'>79/103</span>
             </div>
         
             
@@ -465,7 +465,31 @@
 <a name='L400'></a><a href='#L400'>400</a>
 <a name='L401'></a><a href='#L401'>401</a>
 <a name='L402'></a><a href='#L402'>402</a>
-<a name='L403'></a><a href='#L403'>403</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a>
+<a name='L410'></a><a href='#L410'>410</a>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a>
+<a name='L421'></a><a href='#L421'>421</a>
+<a name='L422'></a><a href='#L422'>422</a>
+<a name='L423'></a><a href='#L423'>423</a>
+<a name='L424'></a><a href='#L424'>424</a>
+<a name='L425'></a><a href='#L425'>425</a>
+<a name='L426'></a><a href='#L426'>426</a>
+<a name='L427'></a><a href='#L427'>427</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -731,6 +755,19 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">21x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -753,6 +790,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -807,6 +848,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">93x</span>
 <span class="cline-any cline-yes">93x</span>
@@ -824,6 +869,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">93x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -957,7 +1005,7 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
   const showAddSpeciesRow = targets.length === 0 || addingSpecies;
 &nbsp;
   return (
-    &lt;Box flex={1} minWidth={0}&gt;
+    &lt;Box sx={{ flex: 1, minWidth: 0 }}&gt;
       {assigningSpeciesId !== undefined &amp;&amp; (
         &lt;PlantingPlanAssignStrataModal
           plantingSite={plantingSite}
@@ -968,12 +1016,12 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
         /&gt;
       )}
 &nbsp;
-      &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary} marginBottom={theme.spacing(2)}&gt;
+      &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginBottom: theme.spacing(2) }}&gt;
         {strings.SELECT_SPECIES_TO_PLANT_DESCRIPTION}
       &lt;/Typography&gt;
-      &lt;Box display='flex' alignItems='center' gap={theme.spacing(1)} marginBottom={theme.spacing(2)}&gt;
+      &lt;Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1), marginBottom: theme.spacing(2) }}&gt;
         &lt;Icon name='iconMyLocation' size='medium' fillColor={theme.palette.TwClrIcnSecondary} /&gt;
-        &lt;Typography fontSize='16px' fontWeight={600} color={theme.palette.TwClrBaseBlack} flex={1}&gt;
+        &lt;Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 600, flex: 1 }}&gt;
           {strings.SPECIES_TO_PLANT}
         &lt;/Typography&gt;
         &lt;PlantingPlanPlantsChip plants={totalPlants} /&gt;
@@ -984,7 +1032,7 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
             padding: theme.spacing(0.5, 1.5),
           }}
         &gt;
-          &lt;Typography fontSize='14px' fontWeight={500} color={theme.palette.TwClrTxt} whiteSpace='nowrap'&gt;
+          &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 500, whiteSpace: 'nowrap' }}&gt;
             {strings.formatString(strings.X_SPECIES, numberFormatter.format(targets.length)).toString()}
           &lt;/Typography&gt;
         &lt;/Box&gt;
@@ -1024,7 +1072,7 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
                 }}
               /&gt;
             ) : (
-              &lt;Box padding={theme.spacing(1.5, 2)}&gt;
+              &lt;Box sx={{ padding: theme.spacing(1.5, 2) }}&gt;
                 &lt;Button
                   icon='iconAdd'
                   label={strings.ADD_SPECIES}
@@ -1037,8 +1085,8 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
             ))}
 &nbsp;
           {!canEdit &amp;&amp; targets.length === 0 &amp;&amp; (
-            &lt;Box padding={theme.spacing(1.5, 2)}&gt;
-              &lt;Typography fontSize='16px' color={theme.palette.TwClrTxt}&gt;
+            &lt;Box sx={{ padding: theme.spacing(1.5, 2) }}&gt;
+              &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}&gt;
                 {PLACEHOLDER}
               &lt;/Typography&gt;
             &lt;/Box&gt;
@@ -1094,25 +1142,36 @@ const SpeciesRow = ({
 &nbsp;
   return (
     &lt;Box
-      display='flex'
-      alignItems='center'
-      gap={theme.spacing(isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >1 </span>: 2)}
-      sx={{ padding: theme.spacing(1.5, 2), borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: theme.spacing(isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >1 </span>: 2),
+        padding: theme.spacing(1.5, 2),
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
     &gt;
-      &lt;Box flex={1} minWidth={0} marginRight={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.spacing(1) </span>: 0}&gt;
+      &lt;Box sx={{ flex: 1, minWidth: 0, marginRight: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.spacing(1) </span>: 0 }}&gt;
         &lt;Typography
-          fontSize='16px'
-          fontWeight={600}
           color={theme.palette.TwClrTxt}
-          sx={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >{ overflowWrap: 'anywhere' } </span>: undefined}
+          sx={[
+            {
+              fontSize: '16px',
+              fontWeight: 600,
+            },
+            isMobile &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >{ overflowWrap: 'anywhere' },</span>
+          ]}
         &gt;
           {name}
         &lt;/Typography&gt;
         {commonName &amp;&amp; (
           &lt;Typography
-            fontSize='14px'
             color={theme.palette.TwClrTxt}
-            sx={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >{ overflowWrap: 'anywhere' } </span>: undefined}
+            sx={[
+              {
+                fontSize: '14px',
+              },
+              isMobile &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >{ overflowWrap: 'anywhere' },</span>
+            ]}
           &gt;
             {commonName}
           &lt;/Typography&gt;
@@ -1120,12 +1179,14 @@ const SpeciesRow = ({
       &lt;/Box&gt;
 &nbsp;
       &lt;Box
-        display='flex'
-        alignItems='center'
-        gap={theme.spacing(0.5)}
-        width={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'84px' </span>: '90px'}
-        flexShrink={0}
-        justifyContent='flex-end'
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: theme.spacing(0.5),
+          width: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'84px' </span>: '90px',
+          flexShrink: 0,
+          justifyContent: 'flex-end',
+        }}
       &gt;
         {editing ? (
           &lt;TextField
@@ -1146,7 +1207,7 @@ const SpeciesRow = ({
           /&gt;
         ) : (
           &lt;&gt;
-            &lt;Typography fontSize='16px' color={theme.palette.TwClrTxt}&gt;
+            &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}&gt;
               {target.targetPlants === undefined ? PLACEHOLDER : numberFormatter.format(target.targetPlants)}
             &lt;/Typography&gt;
             {canEdit &amp;&amp; (
@@ -1166,30 +1227,38 @@ const SpeciesRow = ({
       &lt;/Box&gt;
 &nbsp;
       &lt;Box
-        width={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'auto' </span>: '180px'}
-        minWidth={0}
-        flexShrink={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'inherit' </span>: 0}
-        textAlign={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'left' </span>: 'right'}
-        sx={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >{ overflowWrap: 'anywhere' } </span>: undefined}
-        alignItems={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'flex-start' </span>: 'flex-end'}
+        sx={[
+          {
+            width: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'auto' </span>: '180px',
+            minWidth: 0,
+            flexShrink: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'inherit' </span>: 0,
+            textAlign: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'left' </span>: 'right',
+            alignItems: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'flex-start' </span>: 'flex-end',
+          },
+          isMobile &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >{ overflowWrap: 'anywhere' },</span>
+        ]}
       &gt;
         {target.stratumIds.length === 0 ? (
           canEdit ? (
             &lt;Link onClick={onAssignStrata}&gt;{strings.ASSIGN_STRATA}&lt;/Link&gt;
           ) : <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
-            &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
               {PLACEHOLDER}
             &lt;/Typography&gt;
           )
         ) : (
-          &lt;Box display='flex' flexDirection='column' alignItems={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'flex-start' </span>: 'flex-end'}&gt;
+          &lt;Box sx={{ display: 'flex', flexDirection: 'column', alignItems: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'flex-start' </span>: 'flex-end' }}&gt;
             {target.stratumIds.map((stratumId) =&gt;
               canEdit ? (
                 &lt;Link key={stratumId} onClick={onAssignStrata} style={{ fontWeight: 400, textDecoration: 'underline' }}&gt;
                   {stratumName(stratumId) ?? <span class="branch-1 cbranch-no" title="branch not covered" >`#${stratumId}`}</span>
                 &lt;/Link&gt;
               ) : (
-                &lt;Typography key={stratumId} fontSize='14px' fontWeight={400} color={theme.palette.TwClrTxtSecondary}&gt;
+                &lt;Typography
+                  key={stratumId}
+                  color={theme.palette.TwClrTxtSecondary}
+                  sx={{ fontSize: '14px', fontWeight: 400 }}
+                &gt;
                   {stratumName(stratumId) ?? <span class="branch-1 cbranch-no" title="branch not covered" >`#${stratumId}`}</span>
                 &lt;/Typography&gt;
               )
@@ -1227,12 +1296,15 @@ const AddSpeciesRow = ({ options, onCancel, onAdd }: AddSpeciesRowProps): JSX.El
 &nbsp;
   return (
     &lt;Box
-      display='flex'
-      alignItems='center'
-      gap={theme.spacing(1)}
-      sx={{ padding: theme.spacing(1.5, 2), borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: theme.spacing(1),
+        padding: theme.spacing(1.5, 2),
+        borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+      }}
     &gt;
-      &lt;Box flex={1} minWidth={0}&gt;
+      &lt;Box sx={{ flex: 1, minWidth: 0 }}&gt;
         &lt;Dropdown
           id='add-species'
           placeholder={strings.SPECIES}
@@ -1244,7 +1316,7 @@ const AddSpeciesRow = ({ options, onCancel, onAdd }: AddSpeciesRowProps): JSX.El
           hideClearIcon
         /&gt;
       &lt;/Box&gt;
-      &lt;Box width={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'66px' </span>: '100px'} flexShrink={0}&gt;
+      &lt;Box sx={{ width: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'66px' </span>: '100px', flexShrink: 0 }}&gt;
         &lt;TextField
           id='add-species-target'
           type='number'
@@ -1276,7 +1348,7 @@ export default PlantingPlanSpeciesSection;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

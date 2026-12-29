@@ -278,7 +278,15 @@
 <a name='L213'></a><a href='#L213'>213</a>
 <a name='L214'></a><a href='#L214'>214</a>
 <a name='L215'></a><a href='#L215'>215</a>
-<a name='L216'></a><a href='#L216'>216</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -393,6 +401,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">66x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -608,36 +624,38 @@ const QuantitiesStep = ({
   }, [draft.destinationFacilityId, isNurseryTransfer, selectedOrganization]);
 &nbsp;
   return (
-    &lt;Box display='flex' flexDirection='column' gap={theme.spacing(2)}&gt;
+    &lt;Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(2) }}&gt;
       {plantingDestination?.siteName &amp;&amp; (
         &lt;Box
-          display='flex'
-          flexWrap='wrap'
-          columnGap={theme.spacing(4)}
-          rowGap={theme.spacing(2)}
-          textAlign='left'
-          paddingLeft={theme.spacing(2)}
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            columnGap: theme.spacing(4),
+            rowGap: theme.spacing(2),
+            textAlign: 'left',
+            paddingLeft: theme.spacing(2),
+          }}
         &gt;
           &lt;Box&gt;
-            &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
               {strings.PLANTING_SITE}
             &lt;/Typography&gt;
-            &lt;Typography fontSize='14px'&gt;{plantingDestination.siteName}&lt;/Typography&gt;
+            &lt;Typography sx={{ fontSize: '14px' }}&gt;{plantingDestination.siteName}&lt;/Typography&gt;
           &lt;/Box&gt;
           {plantingDestination.stratumName &amp;&amp; (
             &lt;Box&gt;
-              &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                 {strings.STRATUM}
               &lt;/Typography&gt;
-              &lt;Typography fontSize='14px'&gt;{plantingDestination.stratumName}&lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '14px' }}&gt;{plantingDestination.stratumName}&lt;/Typography&gt;
             &lt;/Box&gt;
           )}
           {plantingDestination.substratumName &amp;&amp; (
             &lt;Box&gt;
-              &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                 {strings.SUBSTRATUM}
               &lt;/Typography&gt;
-              &lt;Typography fontSize='14px'&gt;{plantingDestination.substratumName}&lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '14px' }}&gt;{plantingDestination.substratumName}&lt;/Typography&gt;
             &lt;/Box&gt;
           )}
         &lt;/Box&gt;
@@ -645,27 +663,31 @@ const QuantitiesStep = ({
 &nbsp;
       {(plantingSeasonName || selectedPlantingDate) &amp;&amp; (
         &lt;Box
-          display='flex'
-          flexWrap='wrap'
-          columnGap={theme.spacing(4)}
-          rowGap={theme.spacing(2)}
-          textAlign='left'
-          paddingLeft={theme.spacing(2)}
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            columnGap: theme.spacing(4),
+            rowGap: theme.spacing(2),
+            textAlign: 'left',
+            paddingLeft: theme.spacing(2),
+          }}
         &gt;
           {plantingSeasonName &amp;&amp; (
             &lt;Box&gt;
-              &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                 {strings.PLANTING_SEASON}
               &lt;/Typography&gt;
-              &lt;Typography fontSize='14px'&gt;{plantingSeasonName}&lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '14px' }}&gt;{plantingSeasonName}&lt;/Typography&gt;
             &lt;/Box&gt;
           )}
           {selectedPlantingDate &amp;&amp; (
             &lt;Box&gt;
-              &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
                 {strings.PLANTING_DATE}
               &lt;/Typography&gt;
-              &lt;Typography fontSize='14px'&gt;{getMediumDate(selectedPlantingDate.date, activeLocale)}&lt;/Typography&gt;
+              &lt;Typography sx={{ fontSize: '14px' }}&gt;
+                {getMediumDate(selectedPlantingDate.date, activeLocale)}
+              &lt;/Typography&gt;
             &lt;/Box&gt;
           )}
         &lt;/Box&gt;
@@ -673,17 +695,19 @@ const QuantitiesStep = ({
 &nbsp;
       {destinationNurseryName &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
         &lt;Box
-          display='grid'
-          gridTemplateColumns='110px 1fr'
-          gap={theme.spacing(2)}
-          alignItems='center'
-          textAlign='left'
-          paddingLeft={theme.spacing(2)}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '110px 1fr',
+            gap: theme.spacing(2),
+            alignItems: 'center',
+            textAlign: 'left',
+            paddingLeft: theme.spacing(2),
+          }}
         &gt;
-          &lt;Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}&gt;
+          &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
             {strings.NURSERY}
           &lt;/Typography&gt;
-          &lt;Typography fontSize='14px'&gt;{destinationNurseryName}&lt;/Typography&gt;
+          &lt;Typography sx={{ fontSize: '14px' }}&gt;{destinationNurseryName}&lt;/Typography&gt;
         &lt;/Box&gt;
       )}
 &nbsp;
@@ -715,7 +739,7 @@ export default QuantitiesStep;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

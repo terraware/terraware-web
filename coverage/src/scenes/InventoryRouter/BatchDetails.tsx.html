@@ -269,9 +269,7 @@
 <a name='L204'></a><a href='#L204'>204</a>
 <a name='L205'></a><a href='#L205'>205</a>
 <a name='L206'></a><a href='#L206'>206</a>
-<a name='L207'></a><a href='#L207'>207</a>
-<a name='L208'></a><a href='#L208'>208</a>
-<a name='L209'></a><a href='#L209'>209</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L207'></a><a href='#L207'>207</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -354,8 +352,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">31x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -565,8 +561,8 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
     &lt;Card flushMobile style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}&gt;
       {openEditBatchModal &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >&lt;BatchDetailsModal batch={batch} onClose={closeEditModal} /&gt;}</span>
 &nbsp;
-      &lt;Box sx={{ display: 'flex', alignItems: 'center' }} marginBottom={theme.spacing(1)}&gt;
-        &lt;Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt} sx={{ flexGrow: 1 }}&gt;
+      &lt;Box sx={{ marginBottom: theme.spacing(1), display: 'flex', alignItems: 'center' }}&gt;
+        &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, flexGrow: 1 }}&gt;
           {strings.DETAILS}
         &lt;/Typography&gt;
         &lt;Button
@@ -580,7 +576,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
         &lt;ChangeQuantityModal modalValues={modalValues} onClose={onCloseChangeQuantityModal} row={batchWithRawQtys} /&gt;
       )}
       &lt;Grid container&gt;
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             isEditable={false}
             title={strings.SEEDS_SOWN_DATE}
@@ -588,8 +584,8 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           /&gt;
         &lt;/Grid&gt;
-        {!isMobile &amp;&amp; &lt;Grid paddingRight={theme.spacing(3)} size={6} /&gt;}
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        {!isMobile &amp;&amp; &lt;Grid size={6} sx={{ paddingRight: theme.spacing(3) }} /&gt;}
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             isEditable={true}
             title={strings.GERMINATION_ESTABLISHMENT_QUANTITY}
@@ -598,7 +594,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             handleEdit={handleEditGerminatingQuantity}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             isEditable={false}
             title={strings.GERMINATION_ESTABLISHMENT_STARTED_DATE}
@@ -606,7 +602,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             isEditable={true}
             title={strings.ACTIVE_GROWTH_QUANTITY}
@@ -615,7 +611,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             handleEdit={handleEditActiveGrowthQuantity}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             isEditable={false}
             title={strings.EST_READY_DATE}
@@ -623,7 +619,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             contents={numberFormatter.format(batch.hardeningOffQuantity)}
             grid
@@ -632,8 +628,8 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             title={strings.HARDENING_OFF_QUANTITY}
           /&gt;
         &lt;/Grid&gt;
-        {!isMobile &amp;&amp; &lt;Grid paddingRight={theme.spacing(3)} size={6} /&gt;}
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        {!isMobile &amp;&amp; &lt;Grid size={6} sx={{ paddingRight: theme.spacing(3) }} /&gt;}
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             isEditable={false}
             title={strings.READY_TO_PLANT_QUANTITY}
@@ -641,7 +637,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             isEditable={false}
             title={strings.TOTAL_QUANTITY}
@@ -651,7 +647,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             grid={true}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard
             isEditable={false}
             title={strings.SUBSTRATE}
@@ -660,7 +656,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
           /&gt;
         &lt;/Grid&gt;
         {batch.substrate === 'Other' &amp;&amp; (
-          &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? 12 : 6}&gt;
+          &lt;Grid size={isMobile ? 12 : 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
             &lt;OverviewItemCard
               isEditable={false}
               title={strings.SUBSTRATE_NOTES}
@@ -669,18 +665,16 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             /&gt;
           &lt;/Grid&gt;
         )}
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard isEditable={false} title={strings.TREATMENT} contents={batch.treatment || ''} grid={true} /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingRight={theme.spacing(3)} size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6}&gt;
+        &lt;Grid size={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >12 </span>: 6} sx={{ paddingRight: theme.spacing(3) }}&gt;
           &lt;OverviewItemCard isEditable={false} title={strings.NOTES} contents={batch.notes || ''} grid={true} /&gt;
         &lt;/Grid&gt;
       &lt;/Grid&gt;
       &lt;Grid&gt;
-        &lt;Typography fontSize='20px' fontWeight={600}&gt;
-          {strings.PHOTOS}
-        &lt;/Typography&gt;
-        &lt;Box display='flex' flexWrap='wrap'&gt;
+        &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;{strings.PHOTOS}&lt;/Typography&gt;
+        &lt;Box sx={{ display: 'flex', flexWrap: 'wrap' }}&gt;
           &lt;PhotosList photoUrls={photoUrls} /&gt;
         &lt;/Box&gt;
       &lt;/Grid&gt;
@@ -694,7 +688,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

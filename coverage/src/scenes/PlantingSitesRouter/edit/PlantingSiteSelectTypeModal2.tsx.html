@@ -229,7 +229,25 @@
 <a name='L164'></a><a href='#L164'>164</a>
 <a name='L165'></a><a href='#L165'>165</a>
 <a name='L166'></a><a href='#L166'>166</a>
-<a name='L167'></a><a href='#L167'>167</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -264,6 +282,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">36x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -395,6 +421,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { type JSX, useCallback, useState } from 'react';
 &nbsp;
 import { Box, Typography, useTheme } from '@mui/material';
@@ -449,11 +485,19 @@ export default function PlantingSiteSelectTypeModal(props: PlantingSiteSelectTyp
         &lt;Button onClick={handleNext} id='next' label={strings.NEXT} key='button-2' disabled={detailed === null} /&gt;,
       ]}
     &gt;
-      &lt;Box display='flex' flexDirection='column'&gt;
-        &lt;Typography fontSize='20px' lineHeight='28px' fontWeight={600} textAlign='left' margin={theme.spacing(1, 0, 3)}&gt;
+      &lt;Box sx={{ display: 'flex', flexDirection: 'column' }}&gt;
+        &lt;Typography
+          sx={{
+            fontSize: '20px',
+            lineHeight: '28px',
+            fontWeight: 600,
+            textAlign: 'left',
+            margin: theme.spacing(1, 0, 3),
+          }}
+        &gt;
           {strings.ADD_PLANTING_SITE_TITLE}
         &lt;/Typography&gt;
-        &lt;Box display='flex' flexDirection={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row'} gap={3}&gt;
+        &lt;Box sx={{ display: 'flex', flexDirection: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'column' </span>: 'row', gap: 3 }}&gt;
           &lt;SiteTypeSelector
             imageName='select-planting-site-simple@2x.png'
             description={strings.ADD_PLANTING_SITE_SIMPLE_SITE}
@@ -469,7 +513,7 @@ export default function PlantingSiteSelectTypeModal(props: PlantingSiteSelectTyp
             title={strings.DETAILED_SITE}
           /&gt;
         &lt;/Box&gt;
-        &lt;Box margin={theme.spacing(3, 0, 0, 0)}&gt;
+        &lt;Box sx={{ margin: theme.spacing(3, 0, 0, 0) }}&gt;
           &lt;TextWithLink
             fontSize='16px'
             href={docLinks.knowledge_base_stratification}
@@ -502,28 +546,28 @@ const SiteTypeButton = ({ imageName, isSelected, onClick }: SiteTypeButtonProps)
 &nbsp;
   return (
     &lt;Box
-      width='192px'
-      height='192px'
-      padding='10px'
-      borderRadius={theme.spacing(1)}
-      border={`2px solid ${theme.palette.TwClrBrdrTertiary}`}
-      margin='0 auto'
-      display='flex'
-      justifyContent='center'
+      onClick={onClick}
       sx={{
+        width: '192px',
+        height: '192px',
+        padding: '10px',
+        borderRadius: theme.spacing(1),
+        border: `2px solid ${theme.palette.TwClrBrdrTertiary}`,
+        margin: '0 auto',
+        display: 'flex',
+        justifyContent: 'center',
         cursor: 'pointer',
         backgroundColor: rgb(isSelected ? 100 : 0),
         '&amp;:hover': { backgroundColor: rgb(isSelected ? 100 : 10) },
         '&amp;:active': { backgroundColor: rgb(isSelected ? 100 : 20) },
       }}
-      onClick={onClick}
     &gt;
       &lt;Box
-        width='160px'
-        height='160px'
-        margin='auto'
-        borderRadius='8px'
         sx={{
+          width: '160px',
+          height: '160px',
+          margin: 'auto',
+          borderRadius: '8px',
           backgroundImage: `url(/assets/${imageName})`,
           backgroundRepeat: 'no-repeat',
           backgroundSize: 'cover',
@@ -550,12 +594,22 @@ const SiteTypeSelector = (props: SiteTypeSelectorProps): JSX.Element =&gt; {
   const { ...buttonProps }: SiteTypeButtonProps = props;
 &nbsp;
   return (
-    &lt;Box minWidth={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'auto' </span>: '350px'} display='flex' flexDirection='column'&gt;
+    &lt;Box sx={{ minWidth: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'auto' </span>: '350px', display: 'flex', flexDirection: 'column' }}&gt;
       &lt;SiteTypeButton {...buttonProps} /&gt;
-      &lt;Typography fontSize='20px' lineHeight='28px' fontWeight={600} textAlign='center' margin={theme.spacing(2, 0, 3)}&gt;
+      &lt;Typography
+        sx={{
+          fontSize: '20px',
+          lineHeight: '28px',
+          fontWeight: 600,
+          textAlign: 'center',
+          margin: theme.spacing(2, 0, 3),
+        }}
+      &gt;
         {title}
       &lt;/Typography&gt;
-      &lt;Typography fontSize='16px' lineHeight='24px' fontWeight={400} textAlign='center' whiteSpace='pre-wrap'&gt;
+      &lt;Typography
+        sx={{ fontSize: '16px', lineHeight: '24px', fontWeight: 400, textAlign: 'center', whiteSpace: 'pre-wrap' }}
+      &gt;
         {description}
       &lt;/Typography&gt;
     &lt;/Box&gt;
@@ -568,7 +622,7 @@ const SiteTypeSelector = (props: SiteTypeSelectorProps): JSX.Element =&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

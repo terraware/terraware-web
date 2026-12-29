@@ -346,14 +346,7 @@
 <a name='L281'></a><a href='#L281'>281</a>
 <a name='L282'></a><a href='#L282'>282</a>
 <a name='L283'></a><a href='#L283'>283</a>
-<a name='L284'></a><a href='#L284'>284</a>
-<a name='L285'></a><a href='#L285'>285</a>
-<a name='L286'></a><a href='#L286'>286</a>
-<a name='L287'></a><a href='#L287'>287</a>
-<a name='L288'></a><a href='#L288'>288</a>
-<a name='L289'></a><a href='#L289'>289</a>
-<a name='L290'></a><a href='#L290'>290</a>
-<a name='L291'></a><a href='#L291'>291</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L284'></a><a href='#L284'>284</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -540,14 +533,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -779,9 +765,9 @@ export default function PlantsAndSpeciesCard({
     &lt;Grid container spacing={3}&gt;
       &lt;Grid size={isDesktop ? 4 : <span class="branch-1 cbranch-no" title="branch not covered" >12}</span>&gt;
         &lt;Card radius='8px'&gt;
-          &lt;Box flexBasis='100%'&gt;
-            &lt;Box display={'flex'} alignItems={'center'}&gt;
-              &lt;Typography fontSize='24px' fontWeight={600} paddingRight={1}&gt;
+          &lt;Box sx={{ flexBasis: '100%' }}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, paddingRight: 1 }}&gt;
                 {strings.formatString(strings.X_HA, &lt;FormattedNumber decimals={1} value={totalPlantedArea} /&gt;)}
               &lt;/Typography&gt;
               &lt;Tooltip
@@ -791,21 +777,18 @@ export default function PlantsAndSpeciesCard({
                     : <span class="branch-1 cbranch-no" title="branch not covered" >strings.PLANTING_COMPLETE_ROLLED_UP_DASHBOARD_TOOLTIP</span>
                 }
               &gt;
-                &lt;Box display='flex'&gt;
+                &lt;Box sx={{ display: 'flex' }}&gt;
                   &lt;Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' /&gt;
                 &lt;/Box&gt;
               &lt;/Tooltip&gt;
             &lt;/Box&gt;
-            &lt;Box display='flex' justifyContent={'space-between'} maxWidth={'440px'}&gt;
-              &lt;Typography fontSize={'16px'} fontWeight={600} marginRight={1}&gt;
+            &lt;Box sx={{ display: 'flex', justifyContent: 'space-between', maxWidth: '440px' }}&gt;
+              &lt;Typography sx={{ fontSize: '16px', fontWeight: 600, marginRight: 1 }}&gt;
                 {strings.TOTAL_PLANTED_COMPLETE}
               &lt;/Typography&gt;
               &lt;Typography
-                fontSize='14px'
-                fontWeight={400}
-                marginTop={1}
-                textAlign='right'
                 color={theme.palette.TwClrTxtSecondary}
+                sx={{ fontSize: '14px', fontWeight: 400, marginTop: 1, textAlign: 'right' }}
               &gt;
                 {strings.formatString(
                   strings.TARGET_HECTARES_PLANTED,
@@ -813,12 +796,12 @@ export default function PlantsAndSpeciesCard({
                 )}
               &lt;/Typography&gt;
             &lt;/Box&gt;
-            &lt;Box marginTop={1}&gt;
-              &lt;Box display='flex' alignItems={'center'}&gt;
-                &lt;Typography fontSize='14px' fontWeight={500} maxWidth={'190px'}&gt;
+            &lt;Box sx={{ marginTop: 1 }}&gt;
+              &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+                &lt;Typography sx={{ fontSize: '14px', fontWeight: 500, maxWidth: '190px' }}&gt;
                   {strings.PLANTING_COMPLETE_CHART}: {percentagePlanted}%
                 &lt;/Typography&gt;
-                &lt;Box width={'280px'} marginLeft={1}&gt;
+                &lt;Box sx={{ width: '280px', marginLeft: 1 }}&gt;
                   &lt;ProgressChart value={totalPlantedArea || 0} target={totalArea} /&gt;
                 &lt;/Box&gt;
               &lt;/Box&gt;
@@ -828,9 +811,9 @@ export default function PlantsAndSpeciesCard({
       &lt;/Grid&gt;
       &lt;Grid size={isDesktop ? 4 : <span class="branch-1 cbranch-no" title="branch not covered" >12}</span>&gt;
         &lt;Card radius='8px' style={{ height: '100%' }}&gt;
-          &lt;Box flexBasis='100%'&gt;
-            &lt;Box display={'flex'} alignItems={'center'}&gt;
-              &lt;Typography fontSize={'24px'} fontWeight={600} paddingRight={1}&gt;
+          &lt;Box sx={{ flexBasis: '100%' }}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, paddingRight: 1 }}&gt;
                 {typeof projectId === 'number' &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >plantingSiteId === undefined </span>? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
                   &lt;FormattedNumber
                     value={projectReportedPlants.reduce(<span class="fstat-no" title="function not covered" >(sum, sitePlants) =&gt; <span class="cstat-no" title="statement not covered" >sum + sitePlants.totalPlants,</span></span> 0)}
@@ -851,22 +834,20 @@ export default function PlantsAndSpeciesCard({
                   plantingSiteId ? strings.TOTAL_PLANTS_PLANTED_TOOLTIP : <span class="branch-1 cbranch-no" title="branch not covered" >strings.TOTAL_PLANTS_PLANTED_ROLLED_UP_TOOLTIP</span>
                 }
               &gt;
-                &lt;Box display='flex'&gt;
+                &lt;Box sx={{ display: 'flex' }}&gt;
                   &lt;Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' /&gt;
                 &lt;/Box&gt;
               &lt;/Tooltip&gt;
             &lt;/Box&gt;
-            &lt;Typography fontSize={'16px'} fontWeight={600} marginRight={1}&gt;
-              {strings.TOTAL_PLANTED}
-            &lt;/Typography&gt;
+            &lt;Typography sx={{ fontSize: '16px', fontWeight: 600, marginRight: 1 }}&gt;{strings.TOTAL_PLANTED}&lt;/Typography&gt;
           &lt;/Box&gt;
         &lt;/Card&gt;
       &lt;/Grid&gt;
       &lt;Grid size={isDesktop ? 4 : <span class="branch-1 cbranch-no" title="branch not covered" >12}</span>&gt;
         &lt;Card radius='8px' style={{ height: '100%' }}&gt;
           &lt;Box&gt;
-            &lt;Box display={'flex'} alignItems={'center'}&gt;
-              &lt;Typography fontSize={'24px'} fontWeight={600} paddingRight={1}&gt;
+            &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography sx={{ fontSize: '24px', fontWeight: 600, paddingRight: 1 }}&gt;
                 {typeof projectId === 'number' &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >plantingSiteId === undefined </span>? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
                   &lt;FormattedNumber value={projectTotalSpecies} /&gt;
                 ) : (
@@ -887,22 +868,20 @@ export default function PlantsAndSpeciesCard({
                     : <span class="branch-1 cbranch-no" title="branch not covered" >strings.TOTAL_SPECIES_PLANTED_ROLLED_UP_TOOLTIP</span>
                 }
               &gt;
-                &lt;Box display='flex'&gt;
+                &lt;Box sx={{ display: 'flex' }}&gt;
                   &lt;Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' /&gt;
                 &lt;/Box&gt;
               &lt;/Tooltip&gt;
             &lt;/Box&gt;
 &nbsp;
-            &lt;Typography fontSize={'16px'} fontWeight={600} marginRight={1}&gt;
-              {strings.TOTAL_PLANTED}
-            &lt;/Typography&gt;
+            &lt;Typography sx={{ fontSize: '16px', fontWeight: 600, marginRight: 1 }}&gt;{strings.TOTAL_PLANTED}&lt;/Typography&gt;
           &lt;/Box&gt;
         &lt;/Card&gt;
       &lt;/Grid&gt;
 &nbsp;
       &lt;Grid size={12}&gt;
         &lt;Card radius='8px' style={{ display: 'flex', flexDirection: isDesktop ? 'row' : <span class="branch-1 cbranch-no" title="branch not covered" >'column' </span>}}&gt;
-          &lt;Box flexBasis='100%'&gt;
+          &lt;Box sx={{ flexBasis: '100%' }}&gt;
             &lt;PlantsReportedPerSpeciesCard
               newVersion
               plantingSiteId={plantingSiteId}
@@ -920,7 +899,7 @@ export default function PlantsAndSpeciesCard({
               marginLeft: '16px',
             }}
           /&gt;
-          &lt;Box flexBasis='100%'&gt;
+          &lt;Box sx={{ flexBasis: '100%' }}&gt;
             &lt;NumberOfSpeciesPlantedCard
               plantingSiteId={plantingSiteId}
               projectId={projectId}
@@ -940,7 +919,7 @@ export default function PlantsAndSpeciesCard({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

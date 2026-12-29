@@ -750,16 +750,7 @@
 <a name='L685'></a><a href='#L685'>685</a>
 <a name='L686'></a><a href='#L686'>686</a>
 <a name='L687'></a><a href='#L687'>687</a>
-<a name='L688'></a><a href='#L688'>688</a>
-<a name='L689'></a><a href='#L689'>689</a>
-<a name='L690'></a><a href='#L690'>690</a>
-<a name='L691'></a><a href='#L691'>691</a>
-<a name='L692'></a><a href='#L692'>692</a>
-<a name='L693'></a><a href='#L693'>693</a>
-<a name='L694'></a><a href='#L694'>694</a>
-<a name='L695'></a><a href='#L695'>695</a>
-<a name='L696'></a><a href='#L696'>696</a>
-<a name='L697'></a><a href='#L697'>697</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L688'></a><a href='#L688'>688</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1428,16 +1419,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1706,8 +1688,8 @@ const ProjectProfileView = ({
       }}
     &gt;
       {!funderView &amp;&amp; (
-        &lt;Grid container justifyContent={'space-between'}&gt;
-          &lt;Box display={'flex'} alignItems={'center'}&gt;
+        &lt;Grid container sx={{ justifyContent: 'space-between' }}&gt;
+          &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
             {isProjectInPhase &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
               &lt;&gt;
                 &lt;PhaseBadge label={acceleratorProject?.phase} /&gt;
@@ -1723,7 +1705,7 @@ const ProjectProfileView = ({
               &lt;/&gt;
             )}
           &lt;/Box&gt;
-          &lt;Box justifySelf={'flex-end'}&gt;
+          &lt;Box sx={{ justifySelf: 'flex-end' }}&gt;
             &lt;ProjectFieldInlineMeta
               userLabel={strings.PROJECT_LEAD}
               userId={firstProjectLead?.userId}
@@ -1766,7 +1748,7 @@ const ProjectProfileView = ({
         &lt;/Grid&gt;
       &lt;/Grid&gt;
 &nbsp;
-      &lt;Grid container paddingTop={theme.spacing(2)}&gt;
+      &lt;Grid container sx={{ paddingTop: theme.spacing(2) }}&gt;
         {projectDetails?.projectHighlightPhotoValueId &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
           &lt;ProjectProfileImage
             projectId={projectDetails.projectId}
@@ -1868,12 +1850,12 @@ const ProjectProfileView = ({
           &lt;/Grid&gt;
         &lt;/&gt;
       )}
-      &lt;Grid container marginY={theme.spacing(2)} marginLeft={theme.spacing(1)}&gt;
+      &lt;Grid container sx={{ marginY: theme.spacing(2), marginLeft: theme.spacing(1) }}&gt;
         {((funderView &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >publishedReports?.length &gt; 0)</span> || (!funderView &amp;&amp; acceleratorReports?.length &gt; 0)) &amp;&amp; (
           &lt;&gt;
             {<span class="branch-4 cbranch-no" title="branch not covered" >lastPublishedReport </span>&amp;&amp; <span class="branch-5 cbranch-no" title="branch not covered" >(</span>
-              &lt;Grid marginRight={theme.spacing(3)} marginLeft={theme.spacing(1)}&gt;
-                &lt;Typography fontWeight={500}&gt;
+              &lt;Grid sx={{ marginRight: theme.spacing(3), marginLeft: theme.spacing(1) }}&gt;
+                &lt;Typography sx={{ fontWeight: 500 }}&gt;
                   {strings.formatString(
                     strings.LAST_REPORT_PUBLISHED,
                     getReportPrefix(lastPublishedReport),
@@ -1883,7 +1865,7 @@ const ProjectProfileView = ({
               &lt;/Grid&gt;
             )}
 &nbsp;
-            &lt;Grid marginLeft={isMobile ? theme.spacing(1) : 0}&gt;
+            &lt;Grid sx={{ marginLeft: isMobile ? theme.spacing(1) : 0 }}&gt;
               &lt;ProjectFieldLink
                 value={
                   funderView
@@ -1903,15 +1885,15 @@ const ProjectProfileView = ({
 &nbsp;
       &lt;Grid container&gt;
         &lt;Box
-          marginX={theme.spacing(1)}
-          paddingX={theme.spacing(1)}
-          borderTop={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-          width={'100%'}
+          sx={{
+            marginX: theme.spacing(1),
+            paddingX: theme.spacing(1),
+            borderTop: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+            width: '100%',
+          }}
         &gt;
-          &lt;Grid margin={theme.spacing(2, 0, 1)} size={12}&gt;
-            &lt;Typography fontSize='20px' fontWeight={600} lineHeight='28px'&gt;
-              {strings.LAND_DATA}
-            &lt;/Typography&gt;
+          &lt;Grid size={12} sx={{ margin: theme.spacing(2, 0, 1) }}&gt;
+            &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}&gt;{strings.LAND_DATA}&lt;/Typography&gt;
           &lt;/Grid&gt;
         &lt;/Box&gt;
         &lt;Grid
@@ -1961,15 +1943,15 @@ const ProjectProfileView = ({
         /&gt;
       &lt;/Grid&gt;
 &nbsp;
-      &lt;Grid container marginBottom={theme.spacing(2)}&gt;
+      &lt;Grid container sx={{ marginBottom: theme.spacing(2) }}&gt;
         {(!funderView ||
           (<span class="branch-1 cbranch-no" title="branch not covered" >funderView </span>&amp;&amp;
             (<span class="branch-2 cbranch-no" title="branch not covered" >projectDetails?.standard </span>||
 <span class="branch-3 cbranch-no" title="branch not covered" >              projectDetails?.methodologyNumber </span>||
               (<span class="branch-4 cbranch-no" title="branch not covered" >projectDetails?.carbonCertifications?.length </span>?? <span class="branch-5 cbranch-no" title="branch not covered" >0)</span> &gt; 0))) &amp;&amp; (
-          &lt;Box marginX={theme.spacing(2)} width={'100%'}&gt;
-            &lt;Grid margin={theme.spacing(2, 0, 1)} size={12}&gt;
-              &lt;Typography fontSize='20px' fontWeight={600} lineHeight='28px'&gt;
+          &lt;Box sx={{ marginX: theme.spacing(2), width: '100%' }}&gt;
+            &lt;Grid size={12} sx={{ margin: theme.spacing(2, 0, 1) }}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}&gt;
                 {strings.CARBON_DATA}
               &lt;/Typography&gt;
             &lt;/Grid&gt;
@@ -2007,20 +1989,19 @@ const ProjectProfileView = ({
       {((funderView &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >projectDetails?.verraLink)</span> || !funderView) &amp;&amp; (
         &lt;Grid container&gt;
           &lt;Box
-            margin={theme.spacing(0, 1, 3)}
-            border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-            borderRadius={theme.spacing(1)}
-            width={'100%'}
-            padding={theme.spacing(2)}
+            sx={{
+              margin: theme.spacing(0, 1, 3),
+              border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+              borderRadius: theme.spacing(1),
+              width: '100%',
+              padding: theme.spacing(2),
+            }}
           &gt;
             {!funderView &amp;&amp; (
-              &lt;Box paddingBottom={theme.spacing(1)}&gt;
+              &lt;Box sx={{ paddingBottom: theme.spacing(1) }}&gt;
                 &lt;Typography
-                  fontSize='16px'
-                  fontWeight={600}
-                  lineHeight='24px'
                   component={'span'}
-                  marginRight={theme.spacing(2)}
+                  sx={{ fontSize: '16px', fontWeight: 600, lineHeight: '24px', marginRight: theme.spacing(2) }}
                 &gt;
                   {strings.PROJECT_LINKS}
                 &lt;/Typography&gt;
@@ -2076,11 +2057,8 @@ const ProjectProfileView = ({
 &nbsp;
             &lt;Box&gt;
               &lt;Typography
-                fontSize='16px'
-                fontWeight={600}
-                lineHeight='24px'
                 component={'span'}
-                marginRight={theme.spacing(2)}
+                sx={{ fontSize: '16px', fontWeight: 600, lineHeight: '24px', marginRight: theme.spacing(2) }}
               &gt;
                 {strings.EXTERNAL_PROJECT_LINKS}
               &lt;/Typography&gt;
@@ -2112,11 +2090,9 @@ const ProjectProfileView = ({
       )}
 &nbsp;
       &lt;Grid container&gt;
-        &lt;Box margin={theme.spacing(0, 2, 1)} width={'100%'}&gt;
-          &lt;Grid marginBottom={theme.spacing(2)} size={12}&gt;
-            &lt;Typography fontSize='20px' fontWeight={600} lineHeight='28px'&gt;
-              {strings.UN_SDG}
-            &lt;/Typography&gt;
+        &lt;Box sx={{ margin: theme.spacing(0, 2, 1), width: '100%' }}&gt;
+          &lt;Grid size={12} sx={{ marginBottom: theme.spacing(2) }}&gt;
+            &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}&gt;{strings.UN_SDG}&lt;/Typography&gt;
           &lt;/Grid&gt;
           &lt;ProjectSdgDisplay sdgList={projectDetails?.sdgList} /&gt;
         &lt;/Box&gt;
@@ -2124,19 +2100,16 @@ const ProjectProfileView = ({
 &nbsp;
       {!funderView &amp;&amp; fundingEntities?.length &gt; 0 &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
         &lt;Grid container&gt;
-          &lt;Box marginX={theme.spacing(2)} width={'100%'}&gt;
-            &lt;Grid marginY={theme.spacing(2)} size={12}&gt;
-              &lt;Typography fontSize='20px' fontWeight={600} lineHeight='24px'&gt;
+          &lt;Box sx={{ marginX: theme.spacing(2), width: '100%' }}&gt;
+            &lt;Grid size={12} sx={{ marginY: theme.spacing(2) }}&gt;
+              &lt;Typography sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '24px' }}&gt;
                 {strings.FUNDING_ENTITIES}
               &lt;/Typography&gt;
             &lt;/Grid&gt;
             {fundingEntities.map(<span class="fstat-no" title="function not covered" >(e, i) =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
               &lt;Typography
                 key={`entity-${i}`}
-                fontSize='24px'
-                fontWeight={600}
-                lineHeight='28px'
-                paddingBottom={theme.spacing(1)}
+                sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '28px', paddingBottom: theme.spacing(1) }}
               &gt;
                 {e.name}
               &lt;/Typography&gt;
@@ -2158,7 +2131,7 @@ export default ProjectProfileView;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

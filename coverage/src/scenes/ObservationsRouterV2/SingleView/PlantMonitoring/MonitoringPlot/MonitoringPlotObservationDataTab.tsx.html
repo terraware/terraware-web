@@ -394,7 +394,16 @@
 <a name='L329'></a><a href='#L329'>329</a>
 <a name='L330'></a><a href='#L330'>330</a>
 <a name='L331'></a><a href='#L331'>331</a>
-<a name='L332'></a><a href='#L332'>332</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L332'></a><a href='#L332'>332</a>
+<a name='L333'></a><a href='#L333'>333</a>
+<a name='L334'></a><a href='#L334'>334</a>
+<a name='L335'></a><a href='#L335'>335</a>
+<a name='L336'></a><a href='#L336'>336</a>
+<a name='L337'></a><a href='#L337'>337</a>
+<a name='L338'></a><a href='#L338'>338</a>
+<a name='L339'></a><a href='#L339'>339</a>
+<a name='L340'></a><a href='#L340'>340</a>
+<a name='L341'></a><a href='#L341'>341</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -603,6 +612,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -939,10 +957,17 @@ const MonitoringPlotObservationDataTab = <span class="fstat-no" title="function 
         /&gt;
       )}
       &lt;ObservationDataNumbers items={items} isCompleted={!!monitoringPlot?.completedTime} /&gt;
-      &lt;Box display='flex' gap={3} flexDirection={isDesktop ? 'row' : 'column'} flexWrap={isDesktop ? 'wrap' : 'nowrap'}&gt;
-        &lt;Box flex={1} minWidth={isDesktop ? '500px' : 0}&gt;
-          &lt;Box display='flex' alignContent={'center'}&gt;
-            &lt;Typography fontSize={'20px'} fontWeight={600}&gt;
+      &lt;Box
+        sx={{
+          display: 'flex',
+          gap: 3,
+          flexDirection: isDesktop ? 'row' : 'column',
+          flexWrap: isDesktop ? 'wrap' : 'nowrap',
+        }}
+      &gt;
+        &lt;Box sx={{ flex: 1, minWidth: isDesktop ? '500px' : 0 }}&gt;
+          &lt;Box sx={{ display: 'flex', alignContent: 'center' }}&gt;
+            &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;
               {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
             &lt;/Typography&gt;
             &lt;IconTooltip
@@ -954,7 +979,7 @@ const MonitoringPlotObservationDataTab = <span class="fstat-no" title="function 
             /&gt;
           &lt;/Box&gt;
 &nbsp;
-          &lt;Box height='245px'&gt;
+          &lt;Box sx={{ height: '245px' }}&gt;
             &lt;SpeciesTotalPlantsChart
               chartId={'plotSpeciesTotalChart'}
               minHeight='245px'
@@ -963,14 +988,14 @@ const MonitoringPlotObservationDataTab = <span class="fstat-no" title="function 
           &lt;/Box&gt;
         &lt;/Box&gt;
 &nbsp;
-        &lt;Box flex={1} minWidth={isDesktop ? '500px' : 0}&gt;
-          &lt;Box display='flex' alignItems={'center'}&gt;
-            &lt;Typography fontSize={'20px'} fontWeight={600}&gt;
+        &lt;Box sx={{ flex: 1, minWidth: isDesktop ? '500px' : 0 }}&gt;
+          &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
+            &lt;Typography sx={{ fontSize: '20px', fontWeight: 600 }}&gt;
               {strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION}
             &lt;/Typography&gt;
             &lt;IconTooltip title={strings.SURVIVAL_RATE_PER_SPECIES_AS_OF_THIS_OBSERVATION_TOOLTIP} /&gt;
           &lt;/Box&gt;
-          &lt;Box height='245px'&gt;
+          &lt;Box sx={{ height: '245px' }}&gt;
             &lt;SpeciesSurvivalRateChart
               chartId={'plotSpeciesSurvivalRate'}
               minHeight='245px'
@@ -984,11 +1009,13 @@ const MonitoringPlotObservationDataTab = <span class="fstat-no" title="function 
 &nbsp;
       {results?.isAdHoc &amp;&amp; (
         &lt;Box
-          display={'flex'}
-          flexWrap={'wrap'}
-          justifyContent={'end'}
-          borderBottom={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-          paddingBottom={1.5}
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'end',
+            borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+            paddingBottom: 1.5,
+          }}
         &gt;
           &lt;Button
             priority='ghost'
@@ -1008,9 +1035,9 @@ const MonitoringPlotObservationDataTab = <span class="fstat-no" title="function 
         &lt;/Box&gt;
       )}
 &nbsp;
-      &lt;Box paddingY={2} display={'flex'} justifyContent={'space-between'} alignItems={'center'}&gt;
+      &lt;Box sx={{ paddingY: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}&gt;
         {monitoringPlot?.claimedByName &amp;&amp; monitoringPlot?.completedTime &amp;&amp; (
-          &lt;Typography fontSize={'14px'}&gt;
+          &lt;Typography sx={{ fontSize: '14px' }}&gt;
             {strings.formatString(
               strings.OBSERVED_BY_ON,
               monitoringPlot.claimedByName,
@@ -1035,14 +1062,14 @@ const MonitoringPlotObservationDataTab = <span class="fstat-no" title="function 
         )}
       &lt;/Box&gt;
       &lt;ExtraData items={extraItems} /&gt;
-      &lt;Box paddingTop={2}&gt;
-        &lt;Box display='flex' alignItems={'self-start'} paddingTop={3}&gt;
+      &lt;Box sx={{ paddingTop: 2 }}&gt;
+        &lt;Box sx={{ display: 'flex', alignItems: 'self-start', paddingTop: 3 }}&gt;
           &lt;Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} size='medium' /&gt;
           &lt;Box&gt;
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' paddingLeft={1}&gt;
+            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingLeft: 1 }}&gt;
               {strings.SPECIES_TABLE_INSTRUCTIONS}
             &lt;/Typography&gt;
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' paddingLeft={1}&gt;
+            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingLeft: 1 }}&gt;
               {strings.SPECIES_TABLE_INSTRUCTIONS_NOTE}
             &lt;/Typography&gt;
           &lt;/Box&gt;
@@ -1063,7 +1090,7 @@ export default MonitoringPlotObservationDataTab;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../../../../prettify.js"></script>
         <script>

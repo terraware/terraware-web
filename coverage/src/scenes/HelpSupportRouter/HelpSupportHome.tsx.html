@@ -214,7 +214,21 @@
 <a name='L149'></a><a href='#L149'>149</a>
 <a name='L150'></a><a href='#L150'>150</a>
 <a name='L151'></a><a href='#L151'>151</a>
-<a name='L152'></a><a href='#L152'>152</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -316,8 +330,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -437,18 +465,17 @@ export default function <span class="fstat-no" title="function not covered" >Hel
           }}
         &gt;
           &lt;Grid
-            paddingBottom={theme.spacing(2)}
-            borderBottom={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
             size={12}
+            sx={{ paddingBottom: theme.spacing(2), borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
           &gt;
-            &lt;Grid sx={{ display: 'flex', alignItems: 'center' }} marginBottom={theme.spacing(1)} size={12}&gt;
-              &lt;Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt} sx={{ flexGrow: 1 }}&gt;
+            &lt;Grid size={12} sx={{ marginBottom: theme.spacing(1), display: 'flex', alignItems: 'center' }}&gt;
+              &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, flexGrow: 1 }}&gt;
                 {strings.THANK_YOU_FOR_USING_TERRAWARE}
               &lt;/Typography&gt;
             &lt;/Grid&gt;
 &nbsp;
-            &lt;Grid flexDirection={'column'} size={12}&gt;
-              &lt;Typography fontSize='16px' display={'inline'}&gt;
+            &lt;Grid size={12} sx={{ flexDirection: 'column' }}&gt;
+              &lt;Typography sx={{ fontSize: '16px', display: 'inline' }}&gt;
                 &lt;TextWithLink
                   href={docLinks.terraformation}
                   isExternal={true}
@@ -471,33 +498,48 @@ export default function <span class="fstat-no" title="function not covered" >Hel
 <span class="cstat-no" title="statement not covered" >            return (</span>
               &lt;Grid key={item.title} size={12}&gt;
                 &lt;Box
-                  sx={{ display: 'flex', alignItems: 'center' }}
-                  marginTop={theme.spacing(3)}
-                  marginBottom={theme.spacing(2)}
+                  sx={{
+                    marginTop: theme.spacing(3),
+                    marginBottom: theme.spacing(2),
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
                 &gt;
                   {item.icon &amp;&amp; &lt;Icon size='medium' name={item.icon} /&gt;}
-                  &lt;Typography fontSize='20px' fontWeight={600} color={theme.palette.TwClrTxt}&gt;
+                  &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}&gt;
                     &amp;nbsp;{item.title}
                   &lt;/Typography&gt;
                 &lt;/Box&gt;
 &nbsp;
                 &lt;Grid
-                  flexDirection={isMobile ? 'column' : 'row'}
-                  display='flex'
-                  alignItems='center'
-                  justifyContent='space-between'
                   size={isDesktop ? 9 : 12}
+                  sx={{
+                    flexDirection: isMobile ? 'column' : 'row',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                  }}
                 &gt;
-                  &lt;Box display='flex' alignItems='center' flexShrink='1' flexGrow='0' marginRight={theme.spacing(3)}&gt;
-                    &lt;Typography fontSize='16px'&gt;{item.description}&lt;/Typography&gt;
+                  &lt;Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      flexShrink: '1',
+                      flexGrow: '0',
+                      marginRight: theme.spacing(3),
+                    }}
+                  &gt;
+                    &lt;Typography sx={{ fontSize: '16px' }}&gt;{item.description}&lt;/Typography&gt;
                   &lt;/Box&gt;
                   &lt;Box
-                    display='flex'
-                    alignItems='center'
-                    justifyContent='right'
-                    flexShrink='0'
-                    flexGrow='1'
-                    marginTop={isMobile ? theme.spacing(1) : 0}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'right',
+                      flexShrink: '0',
+                      flexGrow: '1',
+                      marginTop: isMobile ? theme.spacing(1) : 0,
+                    }}
                   &gt;
                     &lt;Button
                       label={item.buttonText}
@@ -523,7 +565,7 @@ export default function <span class="fstat-no" title="function not covered" >Hel
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

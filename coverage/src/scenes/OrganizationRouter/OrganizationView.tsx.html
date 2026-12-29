@@ -558,7 +558,7 @@ export default function OrganizationView(): JSX.Element {
         }}
       &gt;
         {canEdit &amp;&amp; (
-          &lt;Grid paddingBottom={theme.spacing(2)} sx={{ display: 'flex', justifyContent: 'flex-end' }} size={12}&gt;
+          &lt;Grid size={12} sx={{ paddingBottom: theme.spacing(2), display: 'flex', justifyContent: 'flex-end' }}&gt;
             &lt;Button
               icon='iconEdit'
               label={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >undefined </span>: strings.EDIT_ORGANIZATION}
@@ -568,7 +568,7 @@ export default function OrganizationView(): JSX.Element {
             /&gt;
           &lt;/Grid&gt;
         )}
-        &lt;Grid paddingBottom={theme.spacing(4)} size={gridSize()}&gt;
+        &lt;Grid size={gridSize()} sx={{ paddingBottom: theme.spacing(4) }}&gt;
           &lt;TextField
             label={strings.ORGANIZATION_NAME}
             id='name'
@@ -577,7 +577,7 @@ export default function OrganizationView(): JSX.Element {
             display={true}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingBottom={theme.spacing(4)} size={gridSize()}&gt;
+        &lt;Grid size={gridSize()} sx={{ paddingBottom: theme.spacing(4) }}&gt;
           &lt;TextField
             label={strings.DESCRIPTION}
             id='description'
@@ -586,10 +586,10 @@ export default function OrganizationView(): JSX.Element {
             display={true}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingBottom={theme.spacing(4)} size={gridSize()}&gt;
+        &lt;Grid size={gridSize()} sx={{ paddingBottom: theme.spacing(4) }}&gt;
           &lt;TextField label={strings.DATE_ADDED} id='dateAdded' type='text' value={getDateAdded()} display={true} /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingBottom={theme.spacing(4)} size={gridSize()}&gt;
+        &lt;Grid size={gridSize()} sx={{ paddingBottom: theme.spacing(4) }}&gt;
           &lt;TextField
             label={strings.COUNTRY}
             id='country'
@@ -603,12 +603,12 @@ export default function OrganizationView(): JSX.Element {
           /&gt;
         &lt;/Grid&gt;
         {selectedOrganization?.countrySubdivisionCode &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
-          &lt;Grid paddingBottom={theme.spacing(4)} size={gridSize()}&gt;
+          &lt;Grid size={gridSize()} sx={{ paddingBottom: theme.spacing(4) }}&gt;
             &lt;TextField label={strings.STATE} id='state' type='text' value={organizationState()} display={true} /&gt;
           &lt;/Grid&gt;
         )}
         {showBotanicalCountry &amp;&amp; (
-          &lt;Grid paddingBottom={theme.spacing(4)} size={gridSize()}&gt;
+          &lt;Grid size={gridSize()} sx={{ paddingBottom: theme.spacing(4) }}&gt;
             &lt;TextField
               label={strings.BOTANICAL_COUNTRY}
               id='botanicalCountry'
@@ -618,7 +618,7 @@ export default function OrganizationView(): JSX.Element {
             /&gt;
           &lt;/Grid&gt;
         )}
-        &lt;Grid paddingBottom={theme.spacing(4)} size={gridSize()}&gt;
+        &lt;Grid size={gridSize()} sx={{ paddingBottom: theme.spacing(4) }}&gt;
           &lt;TextField
             label={strings.NUMBER_OF_PEOPLE}
             id='numberOfPeople'
@@ -627,7 +627,7 @@ export default function OrganizationView(): JSX.Element {
             display={true}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingBottom={theme.spacing(4)} size={gridSize()}&gt;
+        &lt;Grid size={gridSize()} sx={{ paddingBottom: theme.spacing(4) }}&gt;
           &lt;TextField
             label={strings.TIME_ZONE}
             id='timeZone'
@@ -637,7 +637,7 @@ export default function OrganizationView(): JSX.Element {
             tooltipTitle={strings.TOOLTIP_TIME_ZONE_ORGANIZATION}
           /&gt;
         &lt;/Grid&gt;
-        &lt;Grid paddingBottom={isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.spacing(4) </span>: 0} size={gridSize()}&gt;
+        &lt;Grid size={gridSize()} sx={{ paddingBottom: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.spacing(4) </span>: 0 }}&gt;
           &lt;TextField
             label={strings.ORGANIZATION_TYPE}
             id='org-type'
@@ -649,7 +649,7 @@ export default function OrganizationView(): JSX.Element {
           /&gt;
         &lt;/Grid&gt;
         {selectedOrganization?.organizationType === 'Other' &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >(</span>
-          &lt;Grid paddingBottom={isMobile ? theme.spacing(4) : 0} size={gridSize()}&gt;
+          &lt;Grid size={gridSize()} sx={{ paddingBottom: isMobile ? theme.spacing(4) : 0 }}&gt;
             &lt;TextField
               label={strings.ORGANIZATION_TYPE_DESCRIPTION}
               id='org-type-description'
@@ -679,7 +679,7 @@ export default function OrganizationView(): JSX.Element {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T13:12:14.719Z
+                at 2026-12-29T14:43:52.028Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
