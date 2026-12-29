@@ -77,15 +77,17 @@ export default function OptionsMenu({
         </Tooltip>
       </Box>
 
-      <Popover
-        sections={[optionItems]}
-        handleClick={onItemClick}
-        itemRenderer={itemRenderer}
-        anchorElement={actionMenuAnchorEl}
-        setAnchorElement={setActionMenuAnchorEl}
-        onClose={onClose}
-        menuAlign={menuAlign}
-      />
+      {actionMenuAnchorEl && (
+        <Popover
+          sections={[optionItems]}
+          handleClick={onItemClick}
+          itemRenderer={itemRenderer}
+          anchorElement={actionMenuAnchorEl}
+          setAnchorElement={setActionMenuAnchorEl}
+          onClose={onClose}
+          menuAlign={menuAlign}
+        />
+      )}
     </>
   );
 }
