@@ -49,7 +49,7 @@ function ViabilityDialogForm(props: ViabilityDialogFormProps): JSX.Element {
   const [updateAccession] = useUpdateAccessionMutation();
 
   const saveQuantity = async () => {
-    if (record.viabilityPercent) {
+    if (record.viabilityPercent || record.viabilityPercent === 0) {
       if (record.viabilityPercent > 100) {
         setError(strings.VALUE_CANT_EXCEED_100);
         return;
