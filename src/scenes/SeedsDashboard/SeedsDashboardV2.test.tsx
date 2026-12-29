@@ -287,7 +287,7 @@ describe('Seeds Dashboard v2', () => {
   });
 });
 
-it('refreshes an empty dashboard after the first accession is created', async () => {
+it.each(['manual creation', 'CSV import'])('refreshes the first accession after %s', async (method) => {
   const summary = {
     accessionsByState: {},
     activeAccessions: 0,
@@ -308,12 +308,26 @@ it('refreshes an empty dashboard after the first accession is created', async ()
   mockGet('/api/v1/projects', { projects: [] });
   mockGet(PREFERENCES, { preferences: {} });
   mockPost('/api/v2/seedbank/accessions', { accession: { id: 1 } });
+  const uploadStatus = '/api/v2/seedbank/accessions/uploads/1';
+  mockGet(uploadStatus, { details: { id: 1, finished: false, status: 'Processing' } });
   const { store } = renderWithProviders(<SeedsDashboardV2 organization={organization} />);
   await waitFor(() => expect(screen.queryByRole('progressbar', { name: strings.LOADING })).not.toBeInTheDocument());
   expect(screen.queryByRole('combobox', { name: strings.SEED_BANK })).not.toBeInTheDocument();
 
+  if (method === 'CSV import') {
+    await store.dispatch(accessionsApi.endpoints.getAccessionsListUploadStatus.initiate(1)).unwrap();
+    expect(screen.queryByRole('combobox', { name: strings.SEED_BANK })).not.toBeInTheDocument();
+  }
+
   mockGet(SUMMARY, { ...summary, accessionsByState: { Processing: 1 }, activeAccessions: 1 });
-  await store.dispatch(accessionsApi.endpoints.createAccession.initiate({ facilityId: 10 })).unwrap();
+  if (method === 'manual creation') {
+    await store.dispatch(accessionsApi.endpoints.createAccession.initiate({ facilityId: 10 })).unwrap();
+  } else {
+    mockGet(uploadStatus, { details: { id: 1, finished: true, status: 'Completed' } });
+    await store
+      .dispatch(accessionsApi.endpoints.getAccessionsListUploadStatus.initiate(1, { forceRefetch: true }))
+      .unwrap();
+  }
 
   expect(await screen.findByRole('combobox', { name: strings.SEED_BANK })).toBeVisible();
 });
