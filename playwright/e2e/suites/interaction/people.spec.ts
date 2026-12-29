@@ -46,7 +46,7 @@ const selectRole = async (page: Page, role: OrganizationRoleLabel) => {
 // Adds the person from the People list and leaves the browser on their profile page.
 const addPerson = async (page: Page, role: OrganizationRoleLabel) => {
   await page.locator('#new-person').click();
-  await personModal(page).locator('#email').getByRole('textbox').fill(PERSON.email);
+  await personModal(page).locator('input#email').fill(PERSON.email);
   await selectRole(page, role);
   await page.locator('#saveNewPerson').click();
 
@@ -104,7 +104,7 @@ test.describe('PeopleTests', () => {
     await page.getByRole('button', { name: 'Edit Person', ...exactOptions }).click();
     await expect(personModal(page).getByText(PERSON.email, exactOptions)).toBeVisible();
     // The email of an existing person is fixed; only the role can be changed.
-    await expect(personModal(page).locator('#email').getByRole('textbox')).toBeDisabled();
+    await expect(personModal(page).locator('input#email')).toBeDisabled();
 
     await selectRole(page, 'Admin');
     await page.locator('#saveNewPerson').click();

@@ -17,7 +17,7 @@ const ObservationDataNumbers = ({ items, isCompleted }: ObservationDataNumbersPr
   const { isMobile } = useDeviceInfo();
   const columns = isMobile ? Math.min(items.length, 2) : items.length;
   return (
-    <Box display='grid' paddingBottom={3} gridTemplateColumns={`repeat(${columns}, minmax(0, 1fr))`} gap={2}>
+    <Box sx={{ display: 'grid', paddingBottom: 3, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: 2 }}>
       {items.map((item, index) => {
         const isTemporaryOrAdHocSurvivalRateItem =
           item.label === strings.SURVIVAL_RATE &&
@@ -26,22 +26,24 @@ const ObservationDataNumbers = ({ items, isCompleted }: ObservationDataNumbersPr
         return (
           <Box
             key={index}
-            borderLeft={index % columns !== 0 ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : 'none'}
-            paddingLeft={2}
-            paddingBottom={2}
+            sx={{
+              borderLeft: index % columns !== 0 ? `1px solid ${theme.palette.TwClrBrdrTertiary}` : 'none',
+              paddingLeft: 2,
+              paddingBottom: 2,
+            }}
           >
-            <Box display='flex'>
-              <Typography fontWeight={600} paddingRight={0.5}>
-                {item.label}
-              </Typography>
+            <Box sx={{ display: 'flex' }}>
+              <Typography sx={{ fontWeight: 600, paddingRight: 0.5 }}>{item.label}</Typography>
               <Tooltip title={item.tooltip}>
                 <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} />
               </Tooltip>
             </Box>
             <Box>
               <Typography
-                fontWeight={isTemporaryOrAdHocSurvivalRateItem ? 400 : 600}
-                fontSize={isTemporaryOrAdHocSurvivalRateItem ? '16px' : '24px'}
+                sx={{
+                  fontWeight: isTemporaryOrAdHocSurvivalRateItem ? 400 : 600,
+                  fontSize: isTemporaryOrAdHocSurvivalRateItem ? '16px' : '24px',
+                }}
               >
                 {isCompleted || isTemporaryOrAdHocSurvivalRateItem ? (
                   <PendingSurvivalRate pending={item.pending}>

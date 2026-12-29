@@ -163,7 +163,7 @@ const saveCurrentView = async (page: Page, name: string, expectedSummary: string
   const dialog = await openSaveViewDialog(page);
   await expectSaveViewSummary(dialog, expectedSummary);
   await expect(dialog.locator('#saveView')).toBeDisabled();
-  await dialog.locator('#save-view-name').getByRole('textbox').fill(name);
+  await dialog.locator('input#save-view-name').fill(name);
   await dialog.locator('#saveView').click();
   await expect(page.getByText(`${name} saved to My views`)).toBeVisible();
   await expect(dialog).toBeHidden();
@@ -244,7 +244,7 @@ test.describe('SavedTableViewsTests', () => {
     await search(page, SEARCHED_SPECIES);
     const dialog = await openSaveViewDialog(page);
     await expectSaveViewSummary(dialog, [`Search: "${SEARCHED_SPECIES}"`, SORT_DESCENDING, ALL_COLUMNS]);
-    const nameField = dialog.locator('#save-view-name').getByRole('textbox');
+    const nameField = dialog.locator('input#save-view-name');
     await nameField.fill(viewName);
     await expect(dialog).toContainText('A view with this name already exists.');
     await expect(dialog.locator('#saveView')).toBeDisabled();
