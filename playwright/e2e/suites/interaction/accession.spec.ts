@@ -127,14 +127,9 @@ test.describe('AccessionTests', () => {
     await expect(page.getByRole('main')).toContainText('~495 ct');
 
     await page.getByRole('button', { name: 'Accessions' }).click();
-    await page.getByText(accessionId).waitFor({ state: 'visible', timeout: 30000 });
-    const accessionRow = (await page.getByText(accessionId).evaluate((el) => el.closest('td')?.id ?? '')).replace(
-      '-accessionNumber',
-      ''
-    );
-
-    await expect(page.locator(`#${accessionRow}-accessionNumber`)).toContainText(accessionId);
-    await page.getByText(accessionId).click();
+    const accessionLink = page.getByRole('table').getByRole('link', { name: accessionId, ...exactOptions });
+    await expect(accessionLink).toBeVisible({ timeout: 30000 });
+    await accessionLink.click();
     await expect(page.getByRole('main')).toContainText('Coconut');
   });
 
@@ -236,8 +231,13 @@ test.describe('AccessionTests', () => {
       await expect(page.getByRole('main')).toContainText('75 Grams');
       await expect(page.getByRole('main')).toContainText('~75 ct');
       await page.getByRole('tab', { name: 'Viability Tests' }).click();
-      await expect(page.locator('#row1-testType')).toContainText('Nursery Germination');
-      await page.getByRole('table', { name: 'enhanced table' }).getByRole('img').click();
+      const nurseryTest = page
+        .getByRole('table', { name: 'enhanced table' })
+        .getByRole('row')
+        .filter({ has: page.getByRole('cell', { name: 'Nursery Germination', ...exactOptions }) });
+      await expect(nurseryTest).toBeVisible();
+      const openNurseryTest = nurseryTest.getByRole('button', { name: /^#\d+$/ });
+      await openNurseryTest.click();
       await expect(page.getByRole('main')).toContainText('Viability Result: Pending');
       await expect(page.getByRole('main')).toContainText('Soil');
       await expect(page.getByRole('main')).toContainText('Soak');
@@ -249,7 +249,7 @@ test.describe('AccessionTests', () => {
       await page.getByRole('textbox', { name: '# Seeds Germinated *', ...exactOptions }).fill('15');
       await page.getByRole('button', { name: 'Save' }).click();
       await page.waitForTimeout(1000); //Wait for modal to close
-      await page.locator('#row1-viabilityPercent').click();
+      await openNurseryTest.click();
       await expect(page.getByRole('main')).toContainText('15');
       await page.getByRole('button', { name: 'Edit' }).click();
       await page.getByRole('button', { name: 'Add Observation' }).click();
@@ -260,7 +260,7 @@ test.describe('AccessionTests', () => {
       await page.getByLabel('Mark as Complete').check();
       await page.getByRole('button', { name: 'Save' }).click();
       await page.getByRole('button', { name: 'Apply Result' }).click();
-      await expect(page.locator('#row1-viabilityPercent')).toContainText('90%');
+      await expect(nurseryTest.getByRole('cell', { name: '90%', ...exactOptions })).toBeVisible();
       await page.getByRole('tab', { name: 'History' }).click();
       await expect(page.getByLabel('History')).toContainText(WITHDRAWAL_ENTRY('20 seeds', 'for Viability Testing'));
       await expect(page.getByLabel('History')).toContainText('Viability test viability percent changed from 75 to 90');
