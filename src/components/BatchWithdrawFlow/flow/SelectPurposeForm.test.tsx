@@ -116,7 +116,7 @@ describe('SelectPurposeForm stratum and substratum auto-selection', () => {
     expect(stratumInput()).toHaveValue('North');
     expect(substratumInput()).toHaveValue('North-1');
 
-    const quantity = document.querySelector('#withdrawnQuantity input') as HTMLInputElement;
+    const quantity = document.querySelector('input#withdrawnQuantity, #withdrawnQuantity input') as HTMLInputElement;
     await user.clear(quantity);
     await user.type(quantity, '5');
     await user.click(screen.getByRole('button', { name: strings.NEXT }));

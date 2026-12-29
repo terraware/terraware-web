@@ -169,10 +169,12 @@ const substratumCheckbox = (name: string): HTMLElement =>
  * by. Labelling the inputs would let these drop in favor of `getByLabelText`.
  */
 const newSpeciesQuantityField = (substratumId: number): HTMLElement =>
-  document.querySelector(`#add-quantity-${substratumId} input`) as HTMLElement;
+  document.querySelector(`input#add-quantity-${substratumId}, #add-quantity-${substratumId} input`) as HTMLElement;
 
 const existingSpeciesQuantityField = (substratumId: number, speciesId: number): HTMLElement =>
-  document.querySelector(`#quantity-${substratumId}-${speciesId} input`) as HTMLElement;
+  document.querySelector(
+    `input#quantity-${substratumId}-${speciesId}, #quantity-${substratumId}-${speciesId} input`
+  ) as HTMLElement;
 
 /** The table row for a species already on the date, found by its scientific name. */
 const speciesRow = (scientificName: string): HTMLElement =>
@@ -193,7 +195,6 @@ const editQuantity = async (user: UserEvent, scientificName: string): Promise<vo
 const nurseryRequestDialog = (): HTMLElement =>
   screen.getByText(strings.NOTE_FOR_NURSERY).closest('.dialog-box') as HTMLElement;
 
-/** The note textarea, which has no id for its label to point at. */
 const nurseryNoteField = (): HTMLElement => within(nurseryRequestDialog()).getByRole('textbox');
 
 const addSpecies = async (user: UserEvent, substratumName: string, scientificName: string): Promise<void> => {
