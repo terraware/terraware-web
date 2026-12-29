@@ -1,3 +1,5 @@
+ea3603d1 Bump web-components to 5.5.29 (#7709)
+399735cd Fix unit test queries for web-components Textfield (#7708)
 b8a7a4e2 Run Playwright CI in parallel with other steps (#7704)
 49102a16 Restore skipped accession regression tests (#7707)
 fad43ebf Unmount OptionsMenu popover immediately when anchor clears (#7706)
