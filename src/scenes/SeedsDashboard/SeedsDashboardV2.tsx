@@ -163,6 +163,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
       <PageSnackbar pageKey='seeds' />
       {seedBanks.length === 0 || (orgSummary && !hasAccessions) ? (
         <SeedBankOnboarding
+          organizationId={organizationId}
           seedBanks={seedBanks}
           canAddSeedBank={isAdmin(organization)}
           canAddAccessions={canAddAccessions}
