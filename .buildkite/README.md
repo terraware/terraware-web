@@ -96,13 +96,14 @@ they won't necessarily be cleaned up if another build step runs on the same host
 
 System setup is mostly encapsulated in .buildkite/scripts/install-deps.sh.
 
-## Concurrency or the lack thereof
+## Concurrency
 
-To minimize costs, we don't currently run any of the steps in this pipeline in parallel, meaning
-we don't need to spin up multiple hosts to run a build. Linearity is enforced via "depends_on"
-directives in the build steps.
+After the CI skip checks, branch builds run two tracks in parallel:
 
-Note that just because the steps are linear, there's no guarantee Buildkite will run them all
-on the same host. If there are multiple hosts available, any of them can be chosen to execute
-a step. In practice, steps usually do stick to the same host, but that's not guaranteed and
-shouldn't be relied upon.
+- Build and test → Deploy Vercel preview (opt-in) → Validate type generation.
+- Run Playwright end-to-end tests, building the frontend locally instead of waiting for the
+  shared build artifact.
+
+Check for dead code waits for both tracks to finish. Vercel preview and type generation
+failures do not block the next step. Docker still waits for the applicable branch checks
+before packaging the shared build artifact.

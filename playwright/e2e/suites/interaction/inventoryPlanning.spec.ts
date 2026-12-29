@@ -160,7 +160,7 @@ test.describe('InventoryPlanningTests', () => {
     await speciesRow(page, 'Inventoria alpha').click();
 
     await seasonRow(page, 'Main Site').getByRole('button').click();
-    await page.locator(`#alloc-${mainSeason.id}-${alphaId}`).getByRole('spinbutton').fill('800');
+    await page.locator(`input#alloc-${mainSeason.id}-${alphaId}`).fill('800');
     await page.keyboard.press('Enter');
 
     await expect(speciesRow(page, 'Inventoria alpha')).toContainText('50%');

@@ -174,10 +174,10 @@ const ScheduledObservationsMenu = ({
   const header = (onClose: () => void) => (
     <Box sx={{ alignItems: 'flex-start', display: 'flex', justifyContent: 'space-between' }}>
       <Box>
-        <Typography fontSize='18px' fontWeight={600} lineHeight='26px'>
+        <Typography sx={{ fontSize: '18px', fontWeight: 600, lineHeight: '26px' }}>
           {strings.SCHEDULED_OBSERVATIONS}
         </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' lineHeight='20px'>
+        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', lineHeight: '20px' }}>
           {subtitle}
         </Typography>
       </Box>
@@ -211,9 +211,7 @@ const ScheduledObservationsMenu = ({
         }}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
       >
-        <Box flexShrink={0} padding={theme.spacing(2)}>
-          {header(closeFlyout)}
-        </Box>
+        <Box sx={{ flexShrink: 0, padding: theme.spacing(2) }}>{header(closeFlyout)}</Box>
         {sections(2, FLYOUT_LIMIT)}
       </Popover>
 
@@ -222,12 +220,12 @@ const ScheduledObservationsMenu = ({
         disableEnforceFocus
         onClose={closePanel}
         open={panelOpen}
-        PaperProps={{ sx: { maxWidth: '100vw', overflow: 'hidden', width: { sm: '480px', xs: '100%' } } }}
-        SlideProps={{ onEntered: scrollToPanelSection }}
+        slotProps={{
+          paper: { sx: { maxWidth: '100vw', overflow: 'hidden', width: { sm: '480px', xs: '100%' } } },
+          transition: { onEntered: scrollToPanelSection },
+        }}
       >
-        <Box flexShrink={0} padding={theme.spacing(3, 3, 2)}>
-          {header(closePanel)}
-        </Box>
+        <Box sx={{ flexShrink: 0, padding: theme.spacing(3, 3, 2) }}>{header(closePanel)}</Box>
         {sections(3)}
       </Drawer>
     </>

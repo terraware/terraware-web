@@ -18,7 +18,7 @@ test.describe('LocationTests', () => {
 
     await page.getByRole('button', { name: 'Add Seed Bank' }).click();
 
-    await page.locator('#name').getByRole('textbox').fill(newSeedBankName);
+    await page.locator('input#name').fill(newSeedBankName);
     await page.locator('textarea').click();
     await page.locator('textarea').fill('My Brand New Seed Bank!');
     await fillDateField(page.getByRole('group', { name: 'Build Start Date', exact: true }), '2023-12-31');
@@ -27,14 +27,14 @@ test.describe('LocationTests', () => {
     await page.getByRole('row', { name: 'Freezer 1' }).getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('button', { name: 'Add Sub-Location' }).click();
-    await page.locator('#sub-location-name').getByRole('textbox').click();
-    await page.locator('#sub-location-name').getByRole('textbox').fill('Garage Freezer');
+    await page.locator('input#sub-location-name').click();
+    await page.locator('input#sub-location-name').fill('Garage Freezer');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('row', { name: 'Refrigerator 3' }).getByRole('checkbox').check();
     await page.getByRole('row', { name: 'Refrigerator 2' }).getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.getByRole('button', { name: 'Add Sub-Location' }).click();
-    await page.locator('#sub-location-name').getByRole('textbox').fill('Garage Fridge');
+    await page.locator('input#sub-location-name').fill('Garage Fridge');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Save' }).click();
 
@@ -56,23 +56,23 @@ test.describe('LocationTests', () => {
 
     await openNavItem(page, 'Locations', 'Nurseries');
     await page.getByRole('button', { name: 'Add Nursery' }).click();
-    await page.locator('#name').getByRole('textbox').fill(newNurseryName);
+    await page.locator('input#name').fill(newNurseryName);
     await page.locator('textarea').click();
     await page.locator('textarea').fill('My Super Special Test Nursery!!!');
     await fillDateField(page.getByRole('group', { name: 'Build Start Date', exact: true }), '2024-01-31');
     await fillDateField(page.getByRole('group', { name: 'Build Completion Date', exact: true }), '2024-02-01');
     await fillDateField(page.getByRole('group', { name: 'Operation Start Date', exact: true }), '2024-02-03');
-    await page.locator('#capacity').getByRole('spinbutton').click();
-    await page.locator('#capacity').getByRole('spinbutton').fill('500');
+    await page.locator('input#capacity').click();
+    await page.locator('input#capacity').fill('500');
     await page.getByRole('button', { name: 'Add Sub-Location' }).click();
-    await page.locator('#sub-location-name').getByRole('textbox').click();
-    await page.locator('#sub-location-name').getByRole('textbox').fill('Garage');
+    await page.locator('input#sub-location-name').click();
+    await page.locator('input#sub-location-name').fill('Garage');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Add Sub-Location' }).click();
-    await page.locator('#sub-location-name').getByRole('textbox').fill('Shed');
+    await page.locator('input#sub-location-name').fill('Shed');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Add Sub-Location' }).click();
-    await page.locator('#sub-location-name').getByRole('textbox').fill('Third shelf to the left');
+    await page.locator('input#sub-location-name').fill('Third shelf to the left');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Nursery Added')).toBeVisible();
@@ -91,10 +91,10 @@ test.describe('LocationTests', () => {
 
     await page.getByRole('button', { name: 'Terraformation (staging)' }).click();
     await page.getByRole('menuitem', { name: 'Create New Organization' }).click();
-    await page.locator('#name').getByRole('textbox').click();
-    await page.locator('#name').getByRole('textbox').fill(newOrgName);
-    await page.locator('#description').getByRole('textbox').click();
-    await page.locator('#description').getByRole('textbox').fill('This is my new organization');
+    await page.locator('input#name').click();
+    await page.locator('input#name').fill(newOrgName);
+    await page.locator('input#description').click();
+    await page.locator('input#description').fill('This is my new organization');
     await page.getByLabel('Country *').click();
     await page.getByLabel('Country *').fill('Unite');
     await page.getByRole('option', { name: 'United States' }).click();
@@ -110,8 +110,8 @@ test.describe('LocationTests', () => {
     await page.getByLabel('Planting Site', { exact: true }).check();
     await page.getByRole('textbox').nth(2).click();
     await page.getByText('University or Other Academic').click();
-    await page.locator('#create-org-question-website').getByRole('textbox').click();
-    await page.locator('#create-org-question-website').getByRole('textbox').fill('fakeuniversity.edu');
+    await page.locator('input#create-org-question-website').click();
+    await page.locator('input#create-org-question-website').fill('fakeuniversity.edu');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('heading', { name: `You have created ${newOrgName}!` })).toBeVisible();
     await page.locator('#settings-button').click();

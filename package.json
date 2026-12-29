@@ -239,7 +239,7 @@
     "ws": "^8.23.4"
   },
   "dependenciesMeta": {
-    "swc-plugin-coverage-instrument": {
+    "@rstest/coverage-istanbul": {
       "unplugged": true
     }
   },

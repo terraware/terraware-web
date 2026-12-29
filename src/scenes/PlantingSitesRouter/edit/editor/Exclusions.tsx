@@ -140,7 +140,7 @@ export default function Exclusions({ onValidate, onDirtyChange, site }: Exclusio
   );
 
   return (
-    <Box display='flex' flexDirection='column' flexGrow={1}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
       <EditableMap
         {...drawerProps}
         editableBoundary={exclusions}

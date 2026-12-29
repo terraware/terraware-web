@@ -193,8 +193,12 @@ const nextButton = () => screen.getByRole('button', { name: strings.NEXT });
 const withdrawButton = () => screen.getByRole('button', { name: strings.WITHDRAW });
 
 const clickNextWhenEnabled = async (user: UserEvent) => {
-  await waitFor(() => expect(nextButton()).toBeEnabled());
-  await user.click(nextButton());
+  const next = await waitFor(() => {
+    const button = nextButton();
+    expect(button).toBeEnabled();
+    return button;
+  });
+  await user.click(next);
 };
 
 // The quantity inputs have no label of their own (each cell's label is empty and the column header
@@ -277,7 +281,8 @@ describe('BatchWithdrawModal submitting a withdrawal', () => {
 
     await waitForDialog();
     await enterWithdrawDate(user, '2026-03-14');
-    await user.type(notesField(), 'Root rot');
+    await user.click(notesField());
+    await user.paste('Root rot');
     await clickNextWhenEnabled(user);
 
     await typeQuantity(user, phaseInput(1, 'germinatingQuantityWithdrawn'), 1);
@@ -765,7 +770,8 @@ describe('BatchWithdrawModal naming an Other withdrawal', () => {
     const { user } = renderModal({ organization: adminOrganization });
 
     await waitForDialog();
-    await user.type(notesField(), 'Root rot');
+    await user.click(notesField());
+    await user.paste('Root rot');
     await pickSavedPurpose(user, 'Sale');
     // Picking a suggestion closes the list; reopen it to reach the purpose's own actions.
     await user.click(screen.getByRole('button', { name: 'Open' }));
@@ -1211,7 +1217,8 @@ describe('BatchWithdrawModal while the batches refresh behind it', () => {
     const { user, store } = renderModal();
 
     await waitForDialog();
-    await user.type(notesField(), 'Root rot');
+    await user.click(notesField());
+    await user.paste('Root rot');
 
     // A batch changing anywhere else in the app — another screen, another tab — invalidates the
     // list this modal is reading.

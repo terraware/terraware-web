@@ -56,7 +56,15 @@ export default function OptionsMenu({
 
   return (
     <>
-      <Box display='inline' sx={[{ marginLeft: 1 }, ...(Array.isArray(sx) ? sx : [sx])]}>
+      <Box
+        sx={[
+          {
+            display: 'inline',
+          },
+          { marginLeft: 1 },
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
+      >
         <Tooltip title={strings.MORE_OPTIONS}>
           <Button
             id='more-options'
@@ -69,15 +77,17 @@ export default function OptionsMenu({
         </Tooltip>
       </Box>
 
-      <Popover
-        sections={[optionItems]}
-        handleClick={onItemClick}
-        itemRenderer={itemRenderer}
-        anchorElement={actionMenuAnchorEl}
-        setAnchorElement={setActionMenuAnchorEl}
-        onClose={onClose}
-        menuAlign={menuAlign}
-      />
+      {actionMenuAnchorEl && (
+        <Popover
+          sections={[optionItems]}
+          handleClick={onItemClick}
+          itemRenderer={itemRenderer}
+          anchorElement={actionMenuAnchorEl}
+          setAnchorElement={setActionMenuAnchorEl}
+          onClose={onClose}
+          menuAlign={menuAlign}
+        />
+      )}
     </>
   );
 }
