@@ -1,5 +1,5 @@
 import { beforeEach } from '@rstest/core';
-import { getStrings as getComponentStrings, setLocale as setComponentLocale } from '@terraware/web-components';
+import { getStrings as getComponentStrings, setLocale as setComponentLocale } from '@terraware/web-components/strings';
 
 import defaultStrings, { ILocalizedStringsMap } from 'src/strings';
 import { strings as english } from 'src/strings/strings-en';
@@ -18,7 +18,7 @@ import { strings as gibberish } from 'src/strings/strings-gx';
  * All supported locales are loaded rather than just English, so that a test overriding the locale
  * gets translated copy instead of a mixed state where the context claims French and the strings are
  * still English. `renderWithProviders` switches the active language when given a locale override;
- * the `afterEach` below puts it back.
+ * the `beforeEach` below puts it back.
  */
 const APP_STRINGS: Record<string, object> = {
   en: english,
@@ -29,19 +29,29 @@ const APP_STRINGS: Record<string, object> = {
 
 export const DEFAULT_TEST_LOCALE = 'en';
 
+const mergedStrings = new Map<string, ILocalizedStringsMap>();
+
 /**
  * Point the string tables at a locale, the same way `LocalizationProvider` does: the component
  * library's locale is switched first so its table is read in the right language, then this
  * application's strings are laid over it.
  */
 export const setTestLocale = (locale: string) => {
-  const localeId = locale in APP_STRINGS ? locale : DEFAULT_TEST_LOCALE;
+  const localeId = Object.hasOwn(APP_STRINGS, locale) ? locale : DEFAULT_TEST_LOCALE;
 
   setComponentLocale(localeId);
 
-  defaultStrings.setContent({
-    [localeId]: { ...getComponentStrings(), ...APP_STRINGS[localeId] },
-  } as unknown as ILocalizedStringsMap);
+  let content = mergedStrings.get(localeId);
+  if (!content) {
+    content = { [localeId]: { ...getComponentStrings(), ...APP_STRINGS[localeId] } } as unknown as ILocalizedStringsMap;
+    mergedStrings.set(localeId, content);
+  }
+
+  if (defaultStrings.getContent() === content && defaultStrings.getLanguage() === localeId) {
+    return;
+  }
+
+  defaultStrings.setContent(content);
   defaultStrings.setLanguage(localeId);
 };
 
