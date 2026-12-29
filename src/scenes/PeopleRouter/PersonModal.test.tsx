@@ -24,7 +24,7 @@ const renderModal = (editing = false) => {
   return { ...result, onClose };
 };
 
-const emailInput = () => document.querySelector<HTMLInputElement>('#email input')!;
+const emailInput = () => document.querySelector<HTMLInputElement>('input#email, #email input')!;
 const saveButton = () => screen.getByRole('button', { name: strings.SAVE });
 
 beforeEach(() => mockGet(USERS_URL, { users: [person] }));
