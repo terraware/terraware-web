@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 
+import { api as accessionsApi } from 'src/queries/generated/accessionsV2';
 import SeedsDashboardV2 from 'src/scenes/SeedsDashboard/SeedsDashboardV2';
 import strings from 'src/strings';
 import {
@@ -8,6 +9,7 @@ import {
   buildSeedBank,
   captureRequests,
   mockGet,
+  mockPost,
   renderWithProviders,
   server,
 } from 'src/test-utils';
@@ -81,4 +83,28 @@ describe('Seeds Dashboard v2', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(strings.GENERIC_ERROR);
     expect(screen.queryByRole('heading', { name: strings.SEED_BANK_TOTALS })).not.toBeInTheDocument();
   });
+});
+
+it('refreshes an empty dashboard after the first accession is created', async () => {
+  const summary = {
+    accessionsByState: {},
+    activeAccessions: 0,
+    hasUncountedAccessions: false,
+    needsAttention: { stalled: 0, aging: 0, uncounted: 0, missingSpecies: 0 },
+    seedsRemaining: 0,
+    seedsSentToNursery: 0,
+    species: 0,
+  };
+  mockGet(SUMMARY, summary);
+  mockGet('/api/v1/projects', { projects: [] });
+  mockGet(PREFERENCES, { preferences: {} });
+  mockPost('/api/v2/seedbank/accessions', { accession: { id: 1 } });
+  const { store } = renderWithProviders(<SeedsDashboardV2 organization={organization} />);
+  await waitFor(() => expect(screen.queryByRole('progressbar', { name: strings.LOADING })).not.toBeInTheDocument());
+  expect(screen.queryByRole('combobox', { name: strings.SEED_BANK })).not.toBeInTheDocument();
+
+  mockGet(SUMMARY, { ...summary, accessionsByState: { Processing: 1 }, activeAccessions: 1 });
+  await store.dispatch(accessionsApi.endpoints.createAccession.initiate({ facilityId: 10 })).unwrap();
+
+  expect(await screen.findByRole('combobox', { name: strings.SEED_BANK })).toBeVisible();
 });
