@@ -41,7 +41,8 @@ interface EndDryingReminderModalFormProps {
 
 function EndDryingReminderModalForm({ accession, open, onClose }: EndDryingReminderModalFormProps): JSX.Element {
   const [date, setDate] = useState<string | undefined>(accession.dryingEndDate);
-  const [dateError, setDateError] = useState<string>('');
+  const [dateError, setDateError] = useState<'INVALID_DATE' | 'DATE_MUST_BE_FUTURE'>();
+  const [invalidDate, setInvalidDate] = useState(false);
   const [record, setRecord, onChange] = useForm(accession);
   const snackbar = useSnackbar();
   const [updateAccession] = useUpdateAccessionMutation();
@@ -57,12 +58,13 @@ function EndDryingReminderModalForm({ accession, open, onClose }: EndDryingRemin
   const closeModal = () => {
     setRecord(accession);
     setDate(accession.dryingEndDate);
-    setDateError('');
+    setDateError(undefined);
+    setInvalidDate(false);
     onClose();
   };
 
   const saveState = async () => {
-    if (!validateDate(date)) {
+    if (invalidDate || dateError === 'INVALID_DATE' || !validateDate(date)) {
       return;
     }
     if (record) {
@@ -79,14 +81,12 @@ function EndDryingReminderModalForm({ accession, open, onClose }: EndDryingRemin
   };
 
   const validateDate = (newValue?: string | number) => {
-    setDateError('');
+    setDateError(undefined);
 
-    // Invalid dates or blank entries will remove the reminder date
     if (!newValue) {
-      setDateError(strings.INVALID_DATE);
       return true;
     } else if (!isInTheFuture(newValue)) {
-      setDateError(strings.DATE_MUST_BE_FUTURE);
+      setDateError('DATE_MUST_BE_FUTURE');
       return false;
     } else {
       return true;
@@ -124,10 +124,12 @@ function EndDryingReminderModalForm({ accession, open, onClose }: EndDryingRemin
         <DatePicker
           aria-label={strings.END_DRYING_REMINDER}
           defaultTimeZone={timeZoneId}
-          errorText={dateError}
+          errorText={invalidDate ? strings.INVALID_DATE : dateError && strings[dateError]}
           id='dryingEndDate'
           label={strings.END_DRYING_REMINDER}
           onChange={(value) => changeDate('dryingEndDate', value)}
+          onError={(reason) => setInvalidDate(reason === 'invalidDate')}
+          onInvalidDate={() => setDateError('INVALID_DATE')}
           value={date}
         />
       </Grid>

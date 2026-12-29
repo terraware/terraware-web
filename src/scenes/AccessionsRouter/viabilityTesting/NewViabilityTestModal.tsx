@@ -199,8 +199,12 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
         setIndividualError('totalSeedsTested', strings.INVALID_VALUE);
         return false;
       }
+      const additionalSeeds = value - (viabilityTest?.seedsTested ?? 0);
+      if (viabilityTest && additionalSeeds <= 0) {
+        return true;
+      }
       if (accession.estimatedCount !== undefined) {
-        if (value > accession.estimatedCount) {
+        if (additionalSeeds > accession.estimatedCount) {
           setIndividualError('totalSeedsTested', strings.TOTAL_SEEDS_TESTED_ERROR);
           return false;
         }

@@ -125,9 +125,7 @@ describe('NewViabilityTestModal cut tests and completion', () => {
     expect(await requests[0].json()).toHaveProperty('endDate');
   });
 
-  // Skipped: editing a cut test caps its already-withdrawn seed total at the remaining inventory.
-  // Unskip when existing tests can retain their original tested seed total.
-  it.skip('allows an existing cut test to retain its already-withdrawn seed total', async () => {
+  it('allows an existing cut test to retain its already-withdrawn seed total', async () => {
     const requests = captureRequests('put', `${TESTS_URL}/1`);
     const { user, onClose } = renderModal(
       buildViabilityTest({
@@ -144,6 +142,31 @@ describe('NewViabilityTestModal cut tests and completion', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(await requests[0].json()).toMatchObject({ seedsTested: 20 });
   });
+
+  it.each([
+    [5, 'TOTAL_SEEDS_TESTED_ERROR'],
+    [undefined, 'MISSING_SUBSET_WEIGHT_ERROR_VIABILITY_TEST'],
+  ] as const)(
+    'blocks a cut-test increase that exceeds available inventory (%s seeds)',
+    async (estimatedCount, error) => {
+      const requests = captureRequests('put', `${TESTS_URL}/1`);
+      const { user } = renderModal(
+        buildViabilityTest({
+          testType: 'Cut',
+          seedsTested: 20,
+          seedsFilled: 18,
+          seedsCompromised: 1,
+          seedsEmpty: 1,
+        }),
+        { estimatedCount }
+      );
+      await screen.findByRole('dialog', { name: strings.EDIT_VIABILITY_TEST });
+      await enter(user, 'seedsFilled', '24');
+      await user.click(screen.getByRole('button', { name: strings.SAVE }));
+      expect(screen.getByText(strings[error])).toBeVisible();
+      expect(requests).toHaveLength(0);
+    }
+  );
 });
 
 describe('NewViabilityTestModal observations', () => {
