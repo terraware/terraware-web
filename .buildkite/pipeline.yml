@@ -130,10 +130,6 @@ steps:
 
   - label: ':playwright: Run end-to-end tests'
     key: 'e2e-tests'
-    depends_on:
-      - 'build-and-test'
-      - step: 'vercel-preview'
-        allow_failure: true
     if: "build.branch != 'main' && build.tag == null"
     plugins:
       - *shallow-clone
@@ -143,7 +139,6 @@ steps:
           <<: *cache-common-args
           path: '.cache/ms-playwright'
           manifest: 'yarn.lock'
-      - *restore-dist
       - *load-secrets
     command: .buildkite/scripts/run-e2e-tests.sh
     env:
@@ -155,16 +150,13 @@ steps:
     key: 'validate-types'
     depends_on:
       - step: 'build-and-test'
-      - step: 'e2e-tests'
+      - step: 'vercel-preview'
+        allow_failure: true
     if: "build.branch != 'main' && build.tag == null"
     plugins:
       - *shallow-clone
       - *load-secrets
-      - cache#v1.12.0:
-          <<: *cache-yarn-args
-          save:
-            - file
-            - branch
+      - *cache-yarn
       - *cache-corepack
     command: .buildkite/scripts/validate-types.sh
     env:
