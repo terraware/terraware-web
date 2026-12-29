@@ -19,14 +19,14 @@ test.describe('SpeciesTests', () => {
     await page.waitForTimeout(1000); //Wait for modal to load and be hydrated before interacting
     await page.getByRole('button', { name: 'Add Species' }).click();
 
-    await page.locator('#scientificName').getByRole('textbox').click();
+    await page.locator('input#scientificName').click();
 
-    await page.locator('#scientificName').getByRole('textbox').fill(newSpeciesName);
+    await page.locator('input#scientificName').fill(newSpeciesName);
 
     await page.getByRole('heading', { name: 'Add Species' }).click();
 
-    await page.locator('#commonName').getByRole('textbox').click();
-    await page.locator('#commonName').getByRole('textbox').fill('Koa');
+    await page.locator('input#commonName').click();
+    await page.locator('input#commonName').fill('Koa');
 
     await page.locator('#growthForms').getByText('Select...').click();
     await page
