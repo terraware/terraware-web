@@ -51,7 +51,13 @@ api.enhanceEndpoints({
         ...(payload.assignProjectRequestPayload.accessionIds?.length
           ? [{ type: QueryTagTypes.Accessions, id: 'LIST' }]
           : []),
-        ...(payload.assignProjectRequestPayload.plantingSiteIds?.length ? [{ type: QueryTagTypes.PlantingSites }] : []),
+        ...(payload.assignProjectRequestPayload.plantingSiteIds ?? []).map((id) => ({
+          type: QueryTagTypes.PlantingSites,
+          id,
+        })),
+        ...(payload.assignProjectRequestPayload.plantingSiteIds?.length
+          ? [{ type: QueryTagTypes.PlantingSites, id: 'LIST' }]
+          : []),
       ],
     },
   },
