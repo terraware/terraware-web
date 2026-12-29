@@ -3,11 +3,12 @@ import { expect, test } from '@playwright/test';
 import { selectActivityLogProject } from '../../utils/activityUtils';
 import { makeReportSubmittable } from '../../utils/reportUtils';
 import { changeToSuperAdmin } from '../../utils/userUtils';
-import { exactOptions, selectOrg, waitFor } from '../../utils/utils';
+import { exactOptions, waitFor } from '../../utils/utils';
 
 // Phase 1 Project (projectId=3) belongs to Terraformation (staging) org (id=1)
 // and has a cohort/phase set, making it a valid accelerator project for reports.
 const PROJECT_ID = 3;
+const ORGANIZATION_QUERY = 'organizationId=1';
 
 test.describe('ReportSubmitTests', () => {
   test.describe.configure({ mode: 'serial' });
@@ -18,9 +19,8 @@ test.describe('ReportSubmitTests', () => {
 
   test.beforeEach(async ({ page, context, baseURL }) => {
     await changeToSuperAdmin(context, baseURL);
-    await page.goto('/');
+    await page.goto(`/?${ORGANIZATION_QUERY}`);
     await waitFor(page, '#home');
-    await selectOrg(page, 'Terraformation (staging)');
   });
 
   test('Set up report config and verify a report is generated', async ({ page, baseURL }) => {
@@ -73,11 +73,12 @@ test.describe('ReportSubmitTests', () => {
 
   test('Edit a report — fill in highlights — and save', async ({ page }) => {
     // Navigate directly to the edit page to avoid state dependency on previous test.
-    await page.goto(`/reports/${reportId}/edit`);
-    await expect(page.getByText('Highlights')).toBeVisible({ timeout: 10000 });
+    await page.goto(`/reports/${reportId}/edit?${ORGANIZATION_QUERY}`);
+    const highlights = page.locator('[data-scroll-anchor="highlights"]').getByRole('textbox');
+    await expect(highlights).toBeVisible({ timeout: 10000 });
 
     // Fill in the Highlights field.
-    await page.locator('label[for="highlights"] + textarea').fill('Test highlights for e2e report submission.');
+    await highlights.fill('Test highlights for e2e report submission.');
 
     // Save the report.
     await page.locator('#saveEditAcceleratorReport').click();
@@ -89,7 +90,7 @@ test.describe('ReportSubmitTests', () => {
 
   test('Submit report for approval and verify status changes to Submitted', async ({ page }) => {
     // Navigate directly to the report view page.
-    await page.goto(`/reports/${reportId}`);
+    await page.goto(`/reports/${reportId}?${ORGANIZATION_QUERY}`);
     await expect(page.getByRole('button', { name: 'Submit for Approval' })).toBeVisible({ timeout: 10000 });
     await expect(page.getByText(statusBadge)).toBeVisible();
 
@@ -141,7 +142,7 @@ test.describe('ReportSubmitTests', () => {
 
   test('Verify Approved report shows approval message on participant side', async ({ page }) => {
     // Navigate to the participant-side report view.
-    await page.goto(`/reports/${reportId}`);
+    await page.goto(`/reports/${reportId}?${ORGANIZATION_QUERY}`);
 
     // The status should be Approved and the approval banner should be visible.
     await expect(page.getByText('Approved', exactOptions)).toBeVisible({ timeout: 10000 });

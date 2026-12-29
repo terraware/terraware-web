@@ -264,7 +264,7 @@ const WithdrawSeedsForm = ({
   );
 
   // Each submit helper returns the ids of the accessions it successfully withdrew.
-  const submitNursery = useCallback(async (): Promise<number[]> => {
+  const submitNursery = useCallback(async () => {
     const succeeded: number[] = [];
     let batchId = draft.batchId;
     for (const { accession, quantity } of rowsToWithdraw) {
@@ -299,11 +299,13 @@ const WithdrawSeedsForm = ({
       }
     }
 
-    if (batchId !== undefined && draft.photos.length > 0) {
-      await Promise.allSettled(draft.photos.map((file) => createBatchPhoto({ batchId, body: { file } }).unwrap()));
-    }
+    const photoResults =
+      batchId === undefined
+        ? []
+        : await Promise.allSettled(draft.photos.map((file) => createBatchPhoto({ batchId, body: { file } }).unwrap()));
+    const failedPhotoCount = photoResults.filter((result) => result.status === 'rejected').length;
 
-    return succeeded;
+    return { succeeded, failedPhotoCount };
   }, [createBatchPhoto, createNurseryTransferWithdrawal, draft, rowsToWithdraw, seedCountFor]);
 
   const submitWithdrawal = useCallback(async (): Promise<number[]> => {
@@ -356,8 +358,9 @@ const WithdrawSeedsForm = ({
     setIsCreating(true);
     try {
       let succeededIds: number[];
+      let failedPhotoCount = 0;
       if (isNursery) {
-        succeededIds = await submitNursery();
+        ({ succeeded: succeededIds, failedPhotoCount } = await submitNursery());
       } else if (isViability) {
         succeededIds = await submitViabilityTest();
       } else {
@@ -384,7 +387,20 @@ const WithdrawSeedsForm = ({
           ...(sourcePage ? { source_page: sourcePage } : {}),
         });
         markSubmitted();
-        snackbar.toastSuccess(strings.ACCESSION_WITHDRAW_SUCCESS);
+        if (failedPhotoCount > 0) {
+          snackbar.toastWarning(
+            strings
+              .formatString(
+                failedPhotoCount === 1
+                  ? strings.SEEDS_WITHDRAWN_PHOTO_NOT_UPLOADED
+                  : strings.SEEDS_WITHDRAWN_PHOTOS_NOT_UPLOADED,
+                failedPhotoCount
+              )
+              .toString()
+          );
+        } else {
+          snackbar.toastSuccess(strings.ACCESSION_WITHDRAW_SUCCESS);
+        }
         onWithdrawn?.();
         handleClose();
       } else {
@@ -527,18 +543,21 @@ const WithdrawSeedsForm = ({
         <Stepper activeStep={step} steps={stepLabels} sx={{ margin: theme.spacing(1, 0, 3) }} />
 
         <Box
-          sx={{ backgroundColor: theme.palette.TwClrBgSecondary, padding: theme.spacing(2) }}
-          marginBottom={theme.spacing(3)}
-          display='grid'
-          gridTemplateColumns='110px 1fr'
-          gap={theme.spacing(2)}
-          textAlign='left'
+          sx={{
+            marginBottom: theme.spacing(3),
+            display: 'grid',
+            gridTemplateColumns: '110px 1fr',
+            gap: theme.spacing(2),
+            textAlign: 'left',
+            backgroundColor: theme.palette.TwClrBgSecondary,
+            padding: theme.spacing(2),
+          }}
         >
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
             {strings.SPECIES}
           </Typography>
-          <Typography fontSize='14px'>{speciesName}</Typography>
-          <Typography fontSize='14px' color={theme.palette.TwClrTxtSecondary}>
+          <Typography sx={{ fontSize: '14px' }}>{speciesName}</Typography>
+          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
             {strings
               .formatString(
                 activeAccessions.length === 1 ? strings.X_ACCESSION : strings.X_ACCESSIONS,
@@ -546,9 +565,9 @@ const WithdrawSeedsForm = ({
               )
               .toString()}
           </Typography>
-          <Box display='flex' flexWrap='wrap' columnGap={theme.spacing(2)} rowGap={theme.spacing(1)}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: theme.spacing(2), rowGap: theme.spacing(1) }}>
             {activeAccessions.map((accession) => (
-              <Typography key={accession.id} component='span' fontSize='14px'>
+              <Typography key={accession.id} component='span' sx={{ fontSize: '14px' }}>
                 {accession.accessionNumber}
               </Typography>
             ))}

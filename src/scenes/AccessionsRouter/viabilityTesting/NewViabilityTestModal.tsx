@@ -1,4 +1,4 @@
-import React, { type JSX, useEffect, useState } from 'react';
+import React, { type JSX, useEffect, useId, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { Close } from '@mui/icons-material';
@@ -70,6 +70,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
   const { selectedOrganization } = useOrganization();
   const trackEvent = useTrackEvent();
   const { onClose, open, accession, user, viabilityTest } = props;
+  const observationIdPrefix = useId();
   const markSubmitted = useTrackModalAbandonment(viabilityTest ? 'viability_test_edit' : 'viability_test_create', open);
   const [createViabilityTest] = useCreateViabilityTestMutation();
   const [updateViabilityTest] = useUpdateViabilityTestMutation();
@@ -199,8 +200,12 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
         setIndividualError('totalSeedsTested', strings.INVALID_VALUE);
         return false;
       }
+      const additionalSeeds = value - (viabilityTest?.seedsTested ?? 0);
+      if (viabilityTest && additionalSeeds <= 0) {
+        return true;
+      }
       if (accession.estimatedCount !== undefined) {
-        if (value > accession.estimatedCount) {
+        if (additionalSeeds > accession.estimatedCount) {
           setIndividualError('totalSeedsTested', strings.TOTAL_SEEDS_TESTED_ERROR);
           return false;
         }
@@ -544,8 +549,8 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
           open={tooltipLearnMoreModalOpen}
           title={tooltipLearnMoreModalData?.title}
         />
-        <Grid container spacing={2} textAlign='left' size={12}>
-          <Grid padding={theme.spacing(0, 3, 1, 0)} size={12}>
+        <Grid container spacing={2} size={12} sx={{ textAlign: 'left' }}>
+          <Grid size={12} sx={{ padding: theme.spacing(0, 3, 1, 0) }}>
             <Dropdown
               id={'test-method'}
               options={testMethods()}
@@ -558,7 +563,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
               errorText={validateFields && !record?.testType ? strings.REQUIRED_FIELD : ''}
             />
           </Grid>
-          <Grid padding={theme.spacing(0, 3, 1, 0)} size={12}>
+          <Grid size={12} sx={{ padding: theme.spacing(0, 3, 1, 0) }}>
             <Dropdown
               id={'seed-type'}
               label={strings.SEED_TYPE}
@@ -585,7 +590,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
           </Grid>
           {record?.testType !== 'Cut' && (
             <>
-              <Grid padding={theme.spacing(0, 3, 1, 0)} size={12}>
+              <Grid size={12} sx={{ padding: theme.spacing(0, 3, 1, 0) }}>
                 <Dropdown
                   id={'treatment'}
                   label={strings.TREATMENT}
@@ -610,7 +615,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
                   }
                 />
               </Grid>
-              <Grid padding={theme.spacing(0, 3, 1, 0)} size={12}>
+              <Grid size={12} sx={{ padding: theme.spacing(0, 3, 1, 0) }}>
                 <Dropdown
                   id={'substrate'}
                   label={strings.SUBSTRATE}
@@ -636,7 +641,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
                 />
               </Grid>
               {record?.substrate && (
-                <Grid padding={theme.spacing(0, 3, 1, 0)} size={12}>
+                <Grid size={12} sx={{ padding: theme.spacing(0, 3, 1, 0) }}>
                   <Textfield
                     id='substrateNotes'
                     label={strings.SUBSTRATE_NOTES}
@@ -650,7 +655,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
               )}
             </>
           )}
-          <Grid padding={theme.spacing(0, 3, 1, 0)} size={12}>
+          <Grid size={12} sx={{ padding: theme.spacing(0, 3, 1, 0) }}>
             <SelectT<OrganizationUser>
               label={strings.TESTING_STAFF}
               placeholder={strings.SELECT}
@@ -672,8 +677,8 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
 
           <Grid size={12}>
             <Grid sx={{ background: theme.palette.TwClrBgSecondary, borderRadius: '16px', padding: 3 }}>
-              <Box sx={{ display: isMobile ? 'block' : 'flex', alignItems: 'baseline' }} mb={2}>
-                <Grid marginBottom={isMobile ? 1 : 0} size={12}>
+              <Box sx={{ mb: 2, display: isMobile ? 'block' : 'flex', alignItems: 'baseline' }}>
+                <Grid size={12} sx={{ marginBottom: isMobile ? 1 : 0 }}>
                   <DatePicker
                     id='startDate'
                     label={record?.testType === 'Cut' ? strings.TEST_DATE_REQUIRED : strings.START_DATE_REQUIRED}
@@ -685,7 +690,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
                     defaultTimeZone={tz.id}
                   />
                 </Grid>
-                <Grid marginLeft={isMobile ? 0 : 1} marginBottom={isMobile ? 1 : 0} size={12}>
+                <Grid size={12} sx={{ marginLeft: isMobile ? 0 : 1, marginBottom: isMobile ? 1 : 0 }}>
                   {record?.testType === 'Cut' ? (
                     <Textfield
                       label={strings.NUMBER_OF_SEEDS_FILLED_REQUIRED}
@@ -714,7 +719,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
 
               {record?.testType === 'Cut' && (
                 <>
-                  <Grid container spacing={0} wrap='nowrap' display='flex' size={12}>
+                  <Grid container spacing={0} wrap='nowrap' size={12} sx={{ display: 'flex' }}>
                     <Grid size={6}>
                       <Textfield
                         label={strings.NUMBER_OF_SEEDS_COMPROMISED_REQUIRED}
@@ -725,7 +730,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
                         errorText={validateFields && !record?.seedsCompromised ? strings.REQUIRED_FIELD : ''}
                       />
                     </Grid>
-                    <Grid marginLeft={1} size={6}>
+                    <Grid size={6} sx={{ marginLeft: 1 }}>
                       <Textfield
                         label={strings.NUMBER_OF_SEEDS_EMPTY_REQUIRED}
                         type='text'
@@ -736,7 +741,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
                       />
                     </Grid>
                   </Grid>
-                  <Grid display='flex' alignItems='center' sx={{ paddingTop: 2 }} size={12}>
+                  <Grid size={12} sx={{ display: 'flex', alignItems: 'center', paddingTop: 2 }}>
                     <Typography sx={{ color: theme.palette.TwClrTxtSecondary, paddingRight: 1, fontSize: '14px' }}>
                       # {strings.TOTAL_SEEDS_TESTED}:
                     </Typography>
@@ -748,14 +753,16 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
               {record?.testResults?.map((testResult, index) => (
                 <Box
                   key={index}
-                  mb={2}
-                  display={isMobile ? 'block' : 'flex'}
-                  alignItems='baseline'
-                  marginRight={isMobile ? '24px' : 0}
+                  sx={{
+                    mb: 2,
+                    display: isMobile ? 'block' : 'flex',
+                    alignItems: 'baseline',
+                    marginRight: isMobile ? '24px' : 0,
+                  }}
                 >
-                  <Grid marginBottom={isMobile ? 1 : 0} size={12}>
+                  <Grid size={12} sx={{ marginBottom: isMobile ? 1 : 0 }}>
                     <DatePicker
-                      id='recordingDate'
+                      id={`${observationIdPrefix}-recording-date-${index}`}
                       label={strings.CHECK_DATE_REQUIRED}
                       aria-label={strings.DATE}
                       value={testResult.recordingDate}
@@ -765,13 +772,13 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
                       defaultTimeZone={tz.id}
                     />
                   </Grid>
-                  <Grid marginLeft={isMobile ? 0 : 1} display={isMobile ? 'block' : 'flex'} size={12}>
+                  <Grid size={12} sx={{ marginLeft: isMobile ? 0 : 1, display: isMobile ? 'block' : 'flex' }}>
                     <Box sx={{ position: 'relative', display: isMobile ? 'block' : 'flex' }}>
                       <Textfield
                         label={strings.NUMBER_OF_SEEDS_GERMINATED_REQUIRED}
                         type='text'
                         onChange={(value) => onResultChange('seedsGerminated', value, index)}
-                        id='seedsGerminated'
+                        id={`${observationIdPrefix}-seeds-germinated-${index}`}
                         value={testResult.seedsGerminated}
                         disabled={readOnly}
                         errorText={viabilityFieldsErrors[`seedsGerminated${index}`]}
@@ -828,7 +835,7 @@ function NewViabilityTestModalForm(props: NewViabilityTestModalFormProps): JSX.E
               )}
             </Grid>
           </Grid>
-          <Grid padding={theme.spacing(0, 3, 1, 0)} size={12}>
+          <Grid size={12} sx={{ padding: theme.spacing(0, 3, 1, 0) }}>
             <Textfield
               id='notes'
               value={record?.notes}

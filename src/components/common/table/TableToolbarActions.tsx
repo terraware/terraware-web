@@ -19,11 +19,7 @@ const TableToolbarActions = ({ children }: TableToolbarActionsProps) => {
   const closeMenu = useCallback(() => setAnchorEl(null), []);
 
   if (!isMobile) {
-    return (
-      <Box display='flex' gap={0.5}>
-        {children}
-      </Box>
-    );
+    return <Box sx={{ display: 'flex', gap: 0.5 }}>{children}</Box>;
   }
 
   return (
@@ -41,9 +37,7 @@ const TableToolbarActions = ({ children }: TableToolbarActionsProps) => {
         open={!!anchorEl}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
       >
-        <Box display='flex' flexWrap='wrap' gap={0.5} padding={0.5}>
-          {children}
-        </Box>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, padding: 0.5 }}>{children}</Box>
       </Popover>
     </>
   );

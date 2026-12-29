@@ -56,10 +56,10 @@ function EditStateModalForm({ accession, open, onClose }: EditStateModalFormProp
           updateAccessionRequestPayloadV2: record,
         }).unwrap();
         markSubmitted();
+        onClose();
       } catch {
         snackbar.toastError();
       }
-      onClose();
     }
   };
 

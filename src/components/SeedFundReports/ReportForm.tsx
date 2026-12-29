@@ -123,18 +123,16 @@ export default function ReportForm(props: ReportFormProps): JSX.Element {
     <Grid
       container
       spacing={theme.spacing(3)}
-      borderRadius={theme.spacing(3)}
-      padding={theme.spacing(3)}
-      margin={0}
-      width='fit-content'
       sx={{
+        borderRadius: theme.spacing(3),
+        padding: theme.spacing(3),
+        margin: 0,
+        width: 'fit-content',
         backgroundColor: theme.palette.TwClrBg,
       }}
     >
       <Grid size={12}>
-        <Typography fontSize='20px' fontWeight={600}>
-          {strings.PROJECT_INFORMATION}
-        </Typography>
+        <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.PROJECT_INFORMATION}</Typography>
       </Grid>
       <Grid size={12}>
         <OverviewItemCard
@@ -205,17 +203,13 @@ export default function ReportForm(props: ReportFormProps): JSX.Element {
         {editable && (
           <Typography
             color={theme.palette.TwClrTxtSecondary}
-            fontSize='14px'
-            fontWeight={400}
-            marginTop={theme.spacing(0.5)}
+            sx={{ fontSize: '14px', fontWeight: 400, marginTop: theme.spacing(0.5) }}
           >
             {strings.NOTE_ANY_ISSUES}
           </Typography>
         )}
         <Grid size={12}>
-          <Typography fontSize='20px' fontWeight={600} marginTop={4}>
-            {strings.PROJECT_PHOTOS}
-          </Typography>
+          <Typography sx={{ fontSize: '20px', fontWeight: 600, marginTop: 4 }}>{strings.PROJECT_PHOTOS}</Typography>
         </Grid>
         <ViewPhotos
           reportId={draftReport.id}
@@ -244,14 +238,12 @@ export default function ReportForm(props: ReportFormProps): JSX.Element {
         )}
       </Grid>
       <Grid size={12}>
-        <Typography fontSize='20px' fontWeight={600}>
-          {strings.SEED_BANKS}
-        </Typography>
+        <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.SEED_BANKS}</Typography>
       </Grid>
       <Grid container size={12}>
         {reportSeedBanks ? (
           reportSeedBanks.map((seedbank, index) => (
-            <Grid key={index} container spacing={theme.spacing(3)} margin={0} size={12}>
+            <Grid key={index} container spacing={theme.spacing(3)} size={12} sx={{ margin: 0 }}>
               {index !== 0 && <Grid sx={sectionStyles} size={12} />}
               <Grid size={12}>
                 {LocationCheckbox(seedbank.name, seedbank.selected, `seedbank-${index}`, index, 'seedBanks')}
@@ -274,18 +266,16 @@ export default function ReportForm(props: ReportFormProps): JSX.Element {
             </Grid>
           ))
         ) : (
-          <Typography marginLeft={theme.spacing(3)}>{strings.REPORT_NO_SEEDBANKS}</Typography>
+          <Typography sx={{ marginLeft: theme.spacing(3) }}>{strings.REPORT_NO_SEEDBANKS}</Typography>
         )}
       </Grid>
       <Grid size={12}>
-        <Typography fontSize='20px' fontWeight={600}>
-          {strings.NURSERIES}
-        </Typography>
+        <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.NURSERIES}</Typography>
       </Grid>
       <Grid container size={12}>
         {reportNurseries ? (
           reportNurseries.map((nursery, index) => (
-            <Grid key={index} container spacing={theme.spacing(3)} margin={0} size={12}>
+            <Grid key={index} container spacing={theme.spacing(3)} size={12} sx={{ margin: 0 }}>
               {index !== 0 && <Grid sx={sectionStyles} size={12} />}
               <Grid size={12}>
                 {LocationCheckbox(nursery.name, nursery.selected, `nursery-${index}`, index, 'nurseries')}
@@ -308,19 +298,17 @@ export default function ReportForm(props: ReportFormProps): JSX.Element {
             </Grid>
           ))
         ) : (
-          <Typography marginLeft={theme.spacing(3)}>{strings.REPORT_NO_NURSERIES}</Typography>
+          <Typography sx={{ marginLeft: theme.spacing(3) }}>{strings.REPORT_NO_NURSERIES}</Typography>
         )}
       </Grid>
 
       <Grid size={12}>
-        <Typography fontSize='20px' fontWeight={600}>
-          {strings.PLANTING_SITES}
-        </Typography>
+        <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.PLANTING_SITES}</Typography>
       </Grid>
       <Grid container size={12}>
         {reportPlantingSites ? (
           reportPlantingSites.map((plantingSite, index) => (
-            <Grid key={index} container spacing={theme.spacing(3)} margin={0} size={12}>
+            <Grid key={index} container spacing={theme.spacing(3)} size={12} sx={{ margin: 0 }}>
               {index !== 0 && <Grid sx={sectionStyles} size={12} />}
               <Grid size={12}>
                 {LocationCheckbox(
@@ -348,7 +336,7 @@ export default function ReportForm(props: ReportFormProps): JSX.Element {
             </Grid>
           ))
         ) : (
-          <Typography marginLeft={theme.spacing(3)}>{strings.REPORT_NO_PLANTING_SITES}</Typography>
+          <Typography sx={{ marginLeft: theme.spacing(3) }}>{strings.REPORT_NO_PLANTING_SITES}</Typography>
         )}
       </Grid>
     </Grid>

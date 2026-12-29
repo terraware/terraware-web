@@ -2388,6 +2388,8 @@ SEEDS_SOWN_DATE,Fecha de siembra de las semillas,91bf20b1
 SEEDS_SOWN_DATE_AFTER,Fecha de siembra de semillas (después de),9d99c1d1
 SEEDS_SOWN_DATE_BEFORE,Fecha de siembra de semillas (antes de),71a95c11
 SEEDS_WITHDRAWALS,Retiros de semillas,6bca02cf
+SEEDS_WITHDRAWN_PHOTO_NOT_UPLOADED,"Se retiraron las semillas, pero no se pudo cargar {0} foto. Puede agregarla desde la página del lote de vivero.",dd564943
+SEEDS_WITHDRAWN_PHOTOS_NOT_UPLOADED,"Se retiraron las semillas, pero no se pudieron cargar {0} fotos. Puede agregarlas desde la página del lote de vivero.",bb8533ab
 SELECT,Seleccionar...,1a789f9d
 SELECT_A_CONTACT_TYPE_FOR_ALL_INTERNAL_LEADS,Seleccione un tipo de contacto para todos los responsables internos.,e4c5c550
 SELECT_ACCESSIONS_FOR_PROJECT,Seleccione las accesiones para {0},dec51806
