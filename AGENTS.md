@@ -69,6 +69,11 @@ internal shared code, not a fixed third-party library.
 - Prefer `const`-assigned arrow functions over function declarations
 - Prefer imperative present tense in commit titles and in the parts of commit bodies that say what is changing.
 - When a hook's dependency array would list individual strings (`strings.FOO`), list `strings` instead.
+- Use `sx` instead of MUI system props, which are removed in MUI 9. For example, write
+  `<Box sx={{ textAlign: 'left' }}>` instead of `<Box textAlign='left'>`. Keep component-owned props, such as
+  `fontSize='small'` on `SvgIcon`, as props.
+- Write `sx` objects on one line when they fit. Prettier preserves multiline objects when there's a newline after the
+  opening brace, so start on one line and let Prettier wrap as needed.
 
 ## Workflow
 

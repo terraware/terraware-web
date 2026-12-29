@@ -152,14 +152,16 @@ describe('QuadratSpeciesEditableTable', () => {
     setupQuadrat();
     await screen.findByRole('cell', { name: ABUTILON.scientificName });
 
-    expect(cellsOf(1)[0]).toHaveTextContent(ABUTILON.scientificName);
-    expect(cellsOf(1)[1]).toHaveTextContent('4');
-    expect(cellsOf(1)[2]).toHaveTextContent('16');
-    expect(cellsOf(1)[3]).toHaveTextContent(strings.YES);
-    expect(cellsOf(1)[4]).toHaveTextContent(strings.NO);
+    const listedCells = cellsOf(1);
+    expect(listedCells[0]).toHaveTextContent(ABUTILON.scientificName);
+    expect(listedCells[1]).toHaveTextContent('4');
+    expect(listedCells[2]).toHaveTextContent('16');
+    expect(listedCells[3]).toHaveTextContent(strings.YES);
+    expect(listedCells[4]).toHaveTextContent(strings.NO);
 
-    expect(cellsOf(2)[0]).toHaveTextContent(UNLISTED_SPECIES);
-    expect(cellsOf(2)[2]).toHaveTextContent('8');
+    const unlistedCells = cellsOf(2);
+    expect(unlistedCells[0]).toHaveTextContent(UNLISTED_SPECIES);
+    expect(unlistedCells[2]).toHaveTextContent('8');
   });
 });
 

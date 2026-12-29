@@ -36,9 +36,7 @@ const ObservationsEmptyOverlay = ({ message, sx, variant = 'card' }: Observation
           textAlign: 'center',
         }}
       >
-        <Typography fontSize={isPill ? '12px' : '16px'} fontWeight={isPill ? 500 : 600}>
-          {message}
-        </Typography>
+        <Typography sx={{ fontSize: isPill ? '12px' : '16px', fontWeight: isPill ? 500 : 600 }}>{message}</Typography>
       </Box>
     </Box>
   );

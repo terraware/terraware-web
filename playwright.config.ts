@@ -19,7 +19,7 @@ export default defineConfig({
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* parallel test workers. */
-  workers: process.env.CI ? 2 : parseInt(process.env.WORKERS || '2'),
+  workers: process.env.CI ? 3 : parseInt(process.env.WORKERS || '2'),
   /* Reporter(s) to use. See https://playwright.dev/docs/test-reporters */
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
