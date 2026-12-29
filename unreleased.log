@@ -1,3 +1,4 @@
+46dc9cfb Prevent stale preferences from reverting planting site selection (#7702)
 446ebaa1 Replace deprecated MUI Drawer paper props (#7663)
 b752a225 Replace deprecated MUI field and snackbar props (#7662)
 bad0deeb Migrate app layout props to MUI sx (#7661)
