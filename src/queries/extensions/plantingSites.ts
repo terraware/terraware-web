@@ -36,6 +36,17 @@ api.enhanceEndpoints({
         { type: QueryTagTypes.TrackingStats },
       ],
     },
+    getSurvivalRateCalculationInProgress: {
+      providesTags: (_result, _error, id) => [{ type: QueryTagTypes.PlantingSiteSurvivalRateCalculation, id }],
+    },
+    completeSurvivalRateCalculation: {
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: QueryTagTypes.PlantingSiteSurvivalRateCalculation, id },
+        { type: QueryTagTypes.PlantingSiteSurvivalRate, id },
+        { type: QueryTagTypes.PlantingSiteObservation, id },
+        { type: QueryTagTypes.TrackingStats },
+      ],
+    },
     updatePlantingSiteMap: {
       invalidatesTags: (_result, _error, siteApiArg) => [
         { type: QueryTagTypes.PlotSelectionParams, id: siteApiArg.id },
