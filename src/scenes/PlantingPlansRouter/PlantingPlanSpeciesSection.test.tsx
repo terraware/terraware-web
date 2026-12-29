@@ -86,13 +86,13 @@ const deleteButton = (scientificName: string) => {
   return buttons[buttons.length - 1];
 };
 
-/** `Textfield` points its `<label for>` at a wrapper div rather than the input it wraps. */
 const goalField = (speciesId: number) =>
-  document.querySelector(`#species-target-${speciesId} input`) as HTMLInputElement;
+  document.querySelector(`input#species-target-${speciesId}, #species-target-${speciesId} input`) as HTMLInputElement;
 
 const addSpeciesCombobox = () => document.querySelector('#add-species') as HTMLElement;
 
-const addSpeciesGoalField = () => document.querySelector('#add-species-target input') as HTMLInputElement;
+const addSpeciesGoalField = () =>
+  document.querySelector('input#add-species-target, #add-species-target input') as HTMLInputElement;
 
 /** The add-species row, reached from the goal field it contains. */
 const addSpeciesRow = (): HTMLElement => {

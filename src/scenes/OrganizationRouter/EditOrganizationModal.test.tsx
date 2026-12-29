@@ -14,7 +14,7 @@ beforeEach(() => {
   mockPost('/api/v1/search', { results: [] });
 });
 
-const nameInput = () => document.querySelector<HTMLInputElement>('#name input')!;
+const nameInput = () => document.querySelector<HTMLInputElement>('input#name, #name input')!;
 
 it('rejects an empty organization name without sending an update', async () => {
   const requests = captureRequests('put', URL);

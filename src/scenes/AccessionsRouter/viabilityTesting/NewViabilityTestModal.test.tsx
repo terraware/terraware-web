@@ -45,9 +45,8 @@ const renderModal = (viabilityTest?: ViabilityTest, accession: Partial<Accession
   };
 };
 
-// Web-components textfield labels target wrapper elements rather than inputs.
 const input = (id: string) =>
-  document.querySelector(`#${id} input, textarea#${id}, #${id} textarea`) as HTMLInputElement;
+  document.querySelector(`input#${id}, #${id} input, textarea#${id}, #${id} textarea`) as HTMLInputElement;
 const enter = async (user: UserEvent, id: string, value: string) => {
   await user.clear(input(id));
   await user.type(input(id), value);

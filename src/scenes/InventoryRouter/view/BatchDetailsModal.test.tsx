@@ -62,7 +62,7 @@ const selectSpecies = async (user: UserEvent) => {
 };
 
 const enterQuantity = async (user: UserEvent, id: string, quantity: string) => {
-  const input = document.querySelector<HTMLInputElement>(`#${id} input`);
+  const input = document.querySelector<HTMLInputElement>(`input#${id}, #${id} input`);
   if (!input) {
     throw new Error(`No quantity input ${id}`);
   }

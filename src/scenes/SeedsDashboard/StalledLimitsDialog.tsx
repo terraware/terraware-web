@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
-import { Alert, Box, CircularProgress, InputAdornment, TextField, Typography, useTheme } from '@mui/material';
+import { Alert, Box, CircularProgress, Typography, useTheme } from '@mui/material';
 import { Button } from '@terraware/web-components';
 
 import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import FormattedNumber from 'src/components/common/FormattedNumber';
+import Textfield from 'src/components/common/Textfield/Textfield';
 import { useLocalization } from 'src/providers';
 import {
   type GetSeedBankStalledPreviewApiArg,
@@ -110,21 +111,17 @@ const StalledLimitsDialog = ({ scope, limits, limitsFailed, onClose }: Props) =>
                 {strings.formatString(strings.DEFAULT_X_DAYS, defaultDays)}
               </Typography>
             </Box>
-            <TextField
+            <Textfield
+              id={`stalled-limit-${key}`}
               label={strings.STALLED_AFTER}
-              size='small'
+              ariaLabel={strings.formatString(strings.X_STALLED_AFTER, label).toString()}
+              type='text'
+              numeric
+              endAdornment={strings.DAYS}
               value={raw}
-              onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+              onChange={(value) => setDraft({ ...draft, [key]: String(value ?? '') })}
               disabled={saving}
-              error={days === undefined}
-              helperText={days === undefined ? strings.STALLED_LIMIT_VALIDATION : undefined}
-              slotProps={{
-                htmlInput: {
-                  inputMode: 'numeric',
-                  'aria-label': strings.formatString(strings.X_STALLED_AFTER, label).toString(),
-                },
-                input: { endAdornment: <InputAdornment position='end'>{strings.DAYS}</InputAdornment> },
-              }}
+              errorText={days === undefined ? strings.STALLED_LIMIT_VALIDATION : undefined}
             />
             <Box textAlign='right'>
               <Typography variant='body2' color={palette.TwClrTxtSecondary}>
