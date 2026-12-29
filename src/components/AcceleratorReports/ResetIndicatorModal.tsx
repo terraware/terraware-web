@@ -21,11 +21,7 @@ const ResetIndicatorModal = ({ onClose, onSubmit }: ResetIndicatorModalProps): J
       confirmButtonPriority='primary'
       confirmButtonText={strings.RESET}
       confirmButtonType='destructive'
-      message={
-        <Typography fontSize='16px' fontWeight={400}>
-          {strings.RESET_INDICATOR_CONFIRM}
-        </Typography>
-      }
+      message={<Typography sx={{ fontSize: '16px', fontWeight: 400 }}>{strings.RESET_INDICATOR_CONFIRM}</Typography>}
       onClose={onClose}
       onConfirm={onSubmit}
       open={true}

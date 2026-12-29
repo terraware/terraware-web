@@ -185,7 +185,7 @@ export default function EditCommonIndicatorModal({
           size='large'
           title={strings.THIS_CHANGE_APPLIES_TO_ALL_PROJECTS}
         >
-          <Box textAlign='left'>
+          <Box sx={{ textAlign: 'left' }}>
             <Typography>
               {strings.formatString(
                 changedSharedFields.length === 1
@@ -206,16 +206,16 @@ export default function EditCommonIndicatorModal({
         </DialogBox>
       )}
       <Box
-        borderRadius={theme.spacing(1)}
-        marginBottom={theme.spacing(3)}
-        padding={theme.spacing(3)}
-        sx={{ backgroundColor: theme.palette.TwClrBgSecondary }}
-        textAlign='left'
+        sx={{
+          borderRadius: theme.spacing(1),
+          marginBottom: theme.spacing(3),
+          padding: theme.spacing(3),
+          textAlign: 'left',
+          backgroundColor: theme.palette.TwClrBgSecondary,
+        }}
       >
-        <Typography fontSize='20px' fontWeight={600}>
-          {strings.PROJECT_LEVEL_FIELDS}
-        </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' paddingBottom={theme.spacing(2)}>
+        <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.PROJECT_LEVEL_FIELDS}</Typography>
+        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingBottom: theme.spacing(2) }}>
           {strings.formatString(strings.PROJECT_LEVEL_FIELDS_DESCRIPTION, <b>{projectName}</b>)}
         </Typography>
         <Grid container spacing={2}>
@@ -271,16 +271,19 @@ export default function EditCommonIndicatorModal({
       </Box>
 
       <Box
-        border={`1px solid ${theme.palette.TwClrBrdrTertiary}`}
-        borderRadius={theme.spacing(1)}
-        padding={theme.spacing(3)}
-        textAlign='left'
+        sx={{
+          border: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
+          borderRadius: theme.spacing(1),
+          padding: theme.spacing(3),
+          textAlign: 'left',
+        }}
       >
-        <Typography fontSize='20px' fontWeight={600}>
-          {strings.SHARED_FIELDS_ACROSS_ALL_PROJECTS}
-        </Typography>
+        <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.SHARED_FIELDS_ACROSS_ALL_PROJECTS}</Typography>
         {!isParticipant && (
-          <Typography color={theme.palette.TwClrTxtSecondary} fontSize='14px' paddingBottom={theme.spacing(2)}>
+          <Typography
+            color={theme.palette.TwClrTxtSecondary}
+            sx={{ fontSize: '14px', paddingBottom: theme.spacing(2) }}
+          >
             {strings.SHARED_FIELDS_APPLY_TO_ALL_PROJECTS}
           </Typography>
         )}
@@ -330,7 +333,7 @@ export default function EditCommonIndicatorModal({
               tooltipTitle={fieldTooltip(strings.IS_CUMULATIVE_TOOLTIP)}
             />
           </Grid>
-          <Grid size={4} alignContent='center'>
+          <Grid size={4} sx={{ alignContent: 'center' }}>
             <IndicatorCheckbox
               disabled={isParticipant}
               id='isDecimal'
