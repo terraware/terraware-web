@@ -26,6 +26,14 @@ api.enhanceEndpoints({
         responseHandler: csvTemplateResponseHandler,
       }),
     },
+    getAccessionsListUploadStatus: {
+      async onQueryStarted(_uploadId, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => undefined);
+        if (result?.data.details.status === 'Completed') {
+          dispatch(api.util.invalidateTags([QueryTagTypes.SeedbankSummary]));
+        }
+      },
+    },
     getAccession: {
       providesTags: (_results, _error, id) => [{ type: QueryTagTypes.Accessions, id }],
     },
