@@ -41,7 +41,7 @@ it.each([true, false])('blocks duplicate funding entity creation (success=%s)', 
   const save = screen.getByRole('button', { name: strings.SAVE });
   const cancel = screen.getByRole('button', { name: strings.CANCEL });
   await waitFor(() => expect(save).toBeEnabled());
-  await user.type(document.querySelector('#name input') as HTMLInputElement, 'Forest fund');
+  await user.type(document.querySelector('input#name, #name input') as HTMLInputElement, 'Forest fund');
   await user.click(save);
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(save).toBeDisabled();
