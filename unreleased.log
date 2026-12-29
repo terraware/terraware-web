@@ -1,3 +1,4 @@
+1dd6dfb4 Give viability observation fields unique IDs (#7712)
 ea3603d1 Bump web-components to 5.5.29 (#7709)
 399735cd Fix unit test queries for web-components Textfield (#7708)
 b8a7a4e2 Run Playwright CI in parallel with other steps (#7704)
