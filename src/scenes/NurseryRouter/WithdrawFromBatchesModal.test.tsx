@@ -25,7 +25,7 @@ const { track, mixpanel } = rs.hoisted(() => {
   const trackFn = rs.fn();
   return { track: trackFn, mixpanel: { track: trackFn } };
 });
-rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+rs.mock('src/utils/mixpanel', () => ({ getMixpanel: () => mixpanel }));
 
 const trackedWithdrawals = () =>
   track.mock.calls.filter(([name]) => name === MIXPANEL_EVENTS.BATCH_WITHDRAWN).map(([, properties]) => properties);

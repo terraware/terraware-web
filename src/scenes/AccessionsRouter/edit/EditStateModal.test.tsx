@@ -16,7 +16,7 @@ import { AccessionState, stateName } from 'src/types/Accession';
 import EditStateModal from './EditStateModal';
 
 const { track } = rs.hoisted(() => ({ track: rs.fn() }));
-rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => ({ track }) }));
+rs.mock('src/utils/mixpanel', () => ({ getMixpanel: () => ({ track }) }));
 
 const trackedModals = (event: MIXPANEL_EVENTS) =>
   track.mock.calls.filter(([name]) => name === event).map(([, properties]) => properties.modal_name);

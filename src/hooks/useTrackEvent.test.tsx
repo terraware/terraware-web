@@ -9,7 +9,7 @@ const { track, mixpanel } = rs.hoisted(() => {
   const trackFn = rs.fn();
   return { track: trackFn, mixpanel: { current: { track: trackFn } as { track: typeof trackFn } | undefined } };
 });
-rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel.current }));
+rs.mock('src/utils/mixpanel', () => ({ getMixpanel: () => mixpanel.current }));
 
 const EVENT = MIXPANEL_EVENTS.TOP_BAR_HOME_CLICKED;
 

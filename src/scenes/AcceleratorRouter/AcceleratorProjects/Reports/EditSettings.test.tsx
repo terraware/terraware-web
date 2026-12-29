@@ -10,7 +10,7 @@ import { buildAcceleratorReport, captureRequests, mockGet, renderWithProviders, 
 import EditSettings from './EditSettings';
 
 const mixpanel = { track: rs.fn() };
-rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+rs.mock('src/utils/mixpanel', () => ({ getMixpanel: () => mixpanel }));
 
 beforeEach(() => {
   mockGet('/api/v1/users/me');

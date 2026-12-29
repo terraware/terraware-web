@@ -3764,6 +3764,64 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@mixpanel/rrdom@npm:^2.0.0-alpha.18":
+  version: 2.0.0-alpha.18.6
+  resolution: "@mixpanel/rrdom@npm:2.0.0-alpha.18.6"
+  dependencies:
+    "@mixpanel/rrweb-snapshot": "npm:^2.0.0-alpha.18"
+  checksum: 10c0/9bfb3444780cc133aa6732ce08d3b4077d50c3f568a8ca0cf30b9d05e2ccfbcc3505ac87eef0da5f1459027ae0df3e7ffeae108d395a1a94ad8c321f08abe286
+  languageName: node
+  linkType: hard
+
+"@mixpanel/rrweb-plugin-console-record@npm:2.0.0-alpha.18.6":
+  version: 2.0.0-alpha.18.6
+  resolution: "@mixpanel/rrweb-plugin-console-record@npm:2.0.0-alpha.18.6"
+  peerDependencies:
+    "@mixpanel/rrweb": ^2.0.0-alpha.18
+    "@mixpanel/rrweb-utils": ^2.0.0-alpha.18
+  checksum: 10c0/66d763af56aba32f67f301eaa42c85295fa71ead48d93634f0058000f8f5b889b80252ca63494442ea763711a5bd6260cbb83b36ddd5f055def64a9e2dfb406b
+  languageName: node
+  linkType: hard
+
+"@mixpanel/rrweb-snapshot@npm:^2.0.0-alpha.18":
+  version: 2.0.0-alpha.18.6
+  resolution: "@mixpanel/rrweb-snapshot@npm:2.0.0-alpha.18.6"
+  dependencies:
+    postcss: "npm:^8.4.38"
+  checksum: 10c0/b7cdf9f5443c2c5dcad57a4ec8a6d9cd41e50b9d4bb54ba48a2bf11b9722928331a66a82203b530068ab51f5b5c78d8c9e6a64d54eb6743c7fccd67cfd6ae6db
+  languageName: node
+  linkType: hard
+
+"@mixpanel/rrweb-types@npm:^2.0.0-alpha.18":
+  version: 2.0.0-alpha.18.6
+  resolution: "@mixpanel/rrweb-types@npm:2.0.0-alpha.18.6"
+  checksum: 10c0/bfd73a7a77f64ebbc85096d99ae99753b5477ceb49bdd9f08ade2ae5450fbe43dabeb906013017f725591eda30d86c0a4226929d8f3e21c19a86b59b0d2846c5
+  languageName: node
+  linkType: hard
+
+"@mixpanel/rrweb-utils@npm:2.0.0-alpha.18.6, @mixpanel/rrweb-utils@npm:^2.0.0-alpha.18":
+  version: 2.0.0-alpha.18.6
+  resolution: "@mixpanel/rrweb-utils@npm:2.0.0-alpha.18.6"
+  checksum: 10c0/f7be1299a6c4b7008b700c1c015cbdf5a92ea80027535b2234018a28c234cc7244b660b5bd67174515066034a94742eca92e107ce13233231fcdf28af9240557
+  languageName: node
+  linkType: hard
+
+"@mixpanel/rrweb@npm:2.0.0-alpha.18.6":
+  version: 2.0.0-alpha.18.6
+  resolution: "@mixpanel/rrweb@npm:2.0.0-alpha.18.6"
+  dependencies:
+    "@mixpanel/rrdom": "npm:^2.0.0-alpha.18"
+    "@mixpanel/rrweb-snapshot": "npm:^2.0.0-alpha.18"
+    "@mixpanel/rrweb-types": "npm:^2.0.0-alpha.18"
+    "@mixpanel/rrweb-utils": "npm:^2.0.0-alpha.18"
+    "@types/css-font-loading-module": "npm:0.0.7"
+    "@xstate/fsm": "npm:^1.4.0"
+    base64-arraybuffer: "npm:^1.0.1"
+    mitt: "npm:^3.0.0"
+  checksum: 10c0/22a21caacf4dd6f20cb14c9ad187e2fc550b990a2bb9c266efdf9e23544fa09707abe665d64626c0807d33154d2a51a2966fc4a97b1a91ad3ff73e4c4440f9eb
+  languageName: node
+  linkType: hard
+
 "@msw/url@npm:^0.1.3":
   version: 0.1.3
   resolution: "@msw/url@npm:0.1.3"
@@ -4954,13 +5012,6 @@ __metadata:
     rollup:
       optional: true
   checksum: 10c0/5318bfe265d0dfb403437e7734fde74f9a4ca70703f0dabfe1088e57de3ae38d5971f75afd318e48dcc1cdd012c80c69fdc94cf9ab937d4aa3c7df070b9e4198
-  languageName: node
-  linkType: hard
-
-"@rrweb/types@npm:^2.0.0-alpha.13":
-  version: 2.1.7
-  resolution: "@rrweb/types@npm:2.1.7"
-  checksum: 10c0/668918f393191a92aaa0a3b1d63831ea0a57602c97a7aaee4dd00e289c191421cabbd579af35ed6e9204576b58092a5cebd05a1d9a53d66c78a42ae3ef1fafa6
   languageName: node
   linkType: hard
 
@@ -6423,6 +6474,13 @@ __metadata:
   version: 3.0.3
   resolution: "@types/jsesc@npm:3.0.3"
   checksum: 10c0/0d67ed688073d5106b2050ed24cb3d7a7c36fd4f30c88287501a60d8080925b13e1b5839a799f10ddc624e0e2cf56d2f84b0b1d0299ccfdb57e951510561c8b5
+  languageName: node
+  linkType: hard
+
+"@types/json-logic-js@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@types/json-logic-js@npm:2.0.5"
+  checksum: 10c0/37074841edee1fb2b6839a3cd5da4e633b58cf8b61a776221680677e34c13784d74a8b85156d844e1be6320ae0a9aa41c82a9581ba7d77759a29e08334309269
   languageName: node
   linkType: hard
 
@@ -9953,13 +10011,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fflate@npm:^0.4.4":
-  version: 0.4.9
-  resolution: "fflate@npm:0.4.9"
-  checksum: 10c0/a74e599dc8592766d810e1af5c476627480132d1ded41bad3a8bff5ccebdaec048c0a3504f2578792b1fa26db5c2603473fb76e4983e76d0635f5cfc188f8613
-  languageName: node
-  linkType: hard
-
 "file-entry-cache@npm:11.1.5 || >11.1.6 <12":
   version: 11.1.5
   resolution: "file-entry-cache@npm:11.1.5"
@@ -11644,6 +11695,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"json-logic-js@npm:2.0.5":
+  version: 2.0.5
+  resolution: "json-logic-js@npm:2.0.5"
+  checksum: 10c0/c80d96a9f704dac2f4488c7119d9c94cbf67adbd93cb47eaa5b7eadc4947f18ed6d62fd5555f245cc2f87525f9e8d7bd5f70bd9e7fba2c70366e63bd68010f23
+  languageName: node
+  linkType: hard
+
 "json-parse-even-better-errors@npm:^2.3.0":
   version: 2.3.1
   resolution: "json-parse-even-better-errors@npm:2.3.1"
@@ -12302,12 +12360,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mixpanel-browser@npm:^2.47.0":
-  version: 2.52.0
-  resolution: "mixpanel-browser@npm:2.52.0"
+"mixpanel-browser@npm:^2.88.0":
+  version: 2.88.0
+  resolution: "mixpanel-browser@npm:2.88.0"
   dependencies:
-    rrweb: "npm:2.0.0-alpha.13"
-  checksum: 10c0/513104a678d7720c07589adb7f19595a8f614f7ee98f5ee22c447acffdc0db3ff4b1f78abce3646c4714efd16cfb8e500ca480254b7b237e4c89a89881e2ec13
+    "@mixpanel/rrweb": "npm:2.0.0-alpha.18.6"
+    "@mixpanel/rrweb-plugin-console-record": "npm:2.0.0-alpha.18.6"
+    "@mixpanel/rrweb-utils": "npm:2.0.0-alpha.18.6"
+    "@types/json-logic-js": "npm:2.0.5"
+    json-logic-js: "npm:2.0.5"
+  checksum: 10c0/938f01d73d0bee448cf9ca4e038959eaad1bfa5c1f1c39f9c4cf4c70e1a784ca8a3721ed0b744b597c327c8e36f769d4cabb65bca1e049ed01a99623f8377d93
   languageName: node
   linkType: hard
 
@@ -13626,17 +13688,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-mixpanel-browser@npm:^4.1.0":
-  version: 4.1.0
-  resolution: "react-mixpanel-browser@npm:4.1.0"
-  dependencies:
-    mixpanel-browser: "npm:^2.47.0"
-  peerDependencies:
-    react: 18
-  checksum: 10c0/91ddd78fc3dbb434f8ea1048cbc53ed53a3b56425d1c2642bc01917e105892251f1a88f6786383f7d22ced35e42c64f8d8d91a73f8d9e2e5b90492e1d1eb3130
-  languageName: node
-  linkType: hard
-
 "react-redux@npm:^9.3.3":
   version: 9.3.3
   resolution: "react-redux@npm:9.3.3"
@@ -14035,40 +14086,6 @@ __metadata:
     parseurl: "npm:^1.3.3"
     path-to-regexp: "npm:^8.0.0"
   checksum: 10c0/3279de7450c8eae2f6e095e9edacbdeec0abb5cb7249c6e719faa0db2dba43574b4fff5892d9220631c9abaff52dd3cad648cfea2aaace845e1a071915ac8867
-  languageName: node
-  linkType: hard
-
-"rrdom@npm:^2.0.0-alpha.13":
-  version: 2.1.7
-  resolution: "rrdom@npm:2.1.7"
-  dependencies:
-    rrweb-snapshot: "npm:^2.1.7"
-  checksum: 10c0/a605c25f2ebcf6429a04a9651d960cc730b6e3ace8b931d29ea347d34e66345b9e3eafa6bdcb673ed97492fa938f6dd5e38996fcba79bea386337338f49e3dd1
-  languageName: node
-  linkType: hard
-
-"rrweb-snapshot@npm:^2.0.0-alpha.13, rrweb-snapshot@npm:^2.1.7":
-  version: 2.1.7
-  resolution: "rrweb-snapshot@npm:2.1.7"
-  dependencies:
-    postcss: "npm:^8.4.38"
-  checksum: 10c0/67dc6e4e8440837f50097214b7aecf1b5acc7558570e1efbc9c6af9d93d980947222db98284d81ab53c7ea4930f7ee4079a059db1651cbc1b8fe89d4eccad895
-  languageName: node
-  linkType: hard
-
-"rrweb@npm:2.0.0-alpha.13":
-  version: 2.0.0-alpha.13
-  resolution: "rrweb@npm:2.0.0-alpha.13"
-  dependencies:
-    "@rrweb/types": "npm:^2.0.0-alpha.13"
-    "@types/css-font-loading-module": "npm:0.0.7"
-    "@xstate/fsm": "npm:^1.4.0"
-    base64-arraybuffer: "npm:^1.0.1"
-    fflate: "npm:^0.4.4"
-    mitt: "npm:^3.0.0"
-    rrdom: "npm:^2.0.0-alpha.13"
-    rrweb-snapshot: "npm:^2.0.0-alpha.13"
-  checksum: 10c0/03961aa37f9f0913a8e7a160677a46a57f53b981c0f027b12811154130e31eb3db04c50ac3404ebd2c2fe8b51762cd2dadcffa9ec3edfe4ca5157c3b8532e828
   languageName: node
   linkType: hard
 
@@ -15377,6 +15394,7 @@ __metadata:
     lodash: "npm:^4.18.1"
     luxon: "npm:^3.7.2"
     mapbox-gl: "npm:^3.37.1"
+    mixpanel-browser: "npm:^2.88.0"
     msw: "npm:^3.0.13"
     msw-storybook-addon: "npm:^3.0.4"
     playcanvas: "npm:2.25.0"
@@ -15389,7 +15407,6 @@ __metadata:
     react-error-boundary: "npm:^6.1.7"
     react-localization: "npm:^2.1.0"
     react-map-gl: "npm:^8.2.0"
-    react-mixpanel-browser: "npm:^4.1.0"
     react-redux: "npm:^9.3.3"
     react-router: "npm:^8.5.5"
     react-test-renderer: "npm:19.3.1"

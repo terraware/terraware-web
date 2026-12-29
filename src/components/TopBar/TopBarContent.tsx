@@ -1,5 +1,4 @@
 import React, { type JSX } from 'react';
-import { useMixpanel } from 'react-mixpanel-browser';
 
 import { Box, Grid, IconButton, useTheme } from '@mui/material';
 import { Svg } from '@terraware/web-components';
@@ -22,6 +21,7 @@ import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useOrganization, useUser, useUserFundingEntity } from 'src/providers/hooks';
 import { getSettingsLandingPath } from 'src/scenes/Settings/settingsTabs';
+import { getMixpanel } from 'src/utils/mixpanel';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 
 import FunderBreadcrumbs from './FunderBreadcrumbs';
@@ -41,7 +41,6 @@ export default function TopBarContent(props: TopBarProps): JSX.Element | null {
   const { isAcceleratorRoute } = useAcceleratorConsole();
   const { isApplicationPortal } = useApplicationPortal();
   const { isFunderRoute } = useFunderPortal();
-  const mixpanel = useMixpanel();
   const trackEvent = useTrackEvent();
 
   const logoStyles = {
@@ -69,7 +68,7 @@ export default function TopBarContent(props: TopBarProps): JSX.Element | null {
   };
 
   const onHandleLogout = () => {
-    mixpanel?.reset();
+    getMixpanel()?.reset();
     window.location.href = '/sso/logout';
   };
 

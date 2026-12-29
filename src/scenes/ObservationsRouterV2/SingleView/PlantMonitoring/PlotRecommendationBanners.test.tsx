@@ -25,7 +25,7 @@ import ObservationSingleView from '../index';
 
 rstest.mock('src/scenes/ObservationsRouterV2/Map', () => ({ default: () => null }));
 const mixpanel = { track: rstest.fn() };
-rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+rstest.mock('src/utils/mixpanel', () => ({ getMixpanel: () => mixpanel }));
 beforeEach(() => mixpanel.track.mockClear());
 
 const SITE_URL = '/api/v1/tracking/sites/1';
