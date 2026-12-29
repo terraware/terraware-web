@@ -1,5 +1,5 @@
 import { api } from '../generated/accessionsV2';
-import { QueryTagTypes } from '../tags';
+import { QueryTagTypes, accessionPhotoListTag } from '../tags';
 
 const csvTemplateResponseHandler = async (response: Response): Promise<string> => {
   const text = await response.text();
@@ -27,7 +27,7 @@ api.enhanceEndpoints({
       }),
     },
     getAccession: {
-      providesTags: (_results, _error, id) => [{ type: QueryTagTypes.Accessions, id }],
+      providesTags: (_results, _error, id) => [{ type: QueryTagTypes.Accessions, id }, accessionPhotoListTag(id)],
     },
     updateAccession: {
       invalidatesTags: (_results, _error, payload) => [

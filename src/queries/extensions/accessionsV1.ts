@@ -1,25 +1,27 @@
 import { api } from '../generated/accessionsV1';
-import { QueryTagTypes } from '../tags';
+import { QueryTagTypes, accessionPhotoListTag } from '../tags';
+
+const accessionPhotoTag = ({ id, photoFilename }: { id: number; photoFilename: string }) => ({
+  type: QueryTagTypes.AccessionPhotos,
+  id: `${id}:${photoFilename}`,
+});
 
 api.enhanceEndpoints({
   endpoints: {
-    listPhotos: {
+    getAccessionHistory: {
       providesTags: (_results, _error, id) => [{ type: QueryTagTypes.Accessions, id }],
     },
+    listPhotos: {
+      providesTags: (_results, _error, id) => [accessionPhotoListTag(id)],
+    },
     getPhoto: {
-      providesTags: (_results, _error, payload) => [{ type: QueryTagTypes.Accessions, id: payload.id }],
+      providesTags: (_results, _error, payload) => [accessionPhotoTag(payload)],
     },
     uploadPhoto: {
-      invalidatesTags: (_results, _error, payload) => [
-        { type: QueryTagTypes.Accessions, id: payload.id },
-        QueryTagTypes.SeedbankSummary,
-      ],
+      invalidatesTags: (_results, _error, payload) => [accessionPhotoListTag(payload.id), accessionPhotoTag(payload)],
     },
     deletePhoto: {
-      invalidatesTags: (_results, _error, payload) => [
-        { type: QueryTagTypes.Accessions, id: payload.id },
-        QueryTagTypes.SeedbankSummary,
-      ],
+      invalidatesTags: (_results, _error, payload) => [accessionPhotoListTag(payload.id)],
     },
     checkIn: {
       invalidatesTags: (_results, _error, id) => [
