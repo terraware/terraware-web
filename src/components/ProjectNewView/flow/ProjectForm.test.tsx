@@ -8,11 +8,10 @@ import { captureRequests, mockPost, renderWithProviders, server } from 'src/test
 
 import ProjectForm from './ProjectForm';
 
-// Textfield labels target the input wrapper rather than the input itself.
 const getNameInput = () => {
   const label = screen.getByText(`${strings.NAME} *`);
-  const wrapper = document.getElementById(label.getAttribute('for') ?? '');
-  const input = wrapper?.querySelector('input');
+  const target = document.getElementById(label.getAttribute('for') ?? '');
+  const input = target instanceof HTMLInputElement ? target : target?.querySelector('input');
   if (!input) {
     throw new Error('Name input not found');
   }

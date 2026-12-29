@@ -12,7 +12,7 @@ beforeEach(() => {
   mockGet('/api/v1/species/lookup/details', {});
 });
 
-const familyInput = () => document.querySelector<HTMLInputElement>('#family input')!;
+const familyInput = () => document.querySelector<HTMLInputElement>('input#family, #family input')!;
 
 describe('SpeciesAddView', () => {
   it('requires a scientific name before creating a species', async () => {
@@ -33,7 +33,7 @@ describe('SpeciesAddView', () => {
     const { user } = renderWithProviders(<SpeciesAddView reloadData={reloadData} />, {
       organization: { selectedOrganization: buildOrganization({ id: 42 }) },
     });
-    const scientificName = document.querySelector<HTMLInputElement>('#scientificName input')!;
+    const scientificName = document.querySelector<HTMLInputElement>('input#scientificName, #scientificName input')!;
     await user.type(scientificName, 'Acacia koa');
     await user.type(familyInput(), 'Fabaceae');
     await user.click(screen.getByRole('button', { name: strings.SAVE }));

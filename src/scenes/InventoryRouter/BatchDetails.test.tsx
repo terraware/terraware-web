@@ -136,7 +136,7 @@ describe('BatchDetails', () => {
 
     await user.click(editButtonFor(strings.HARDENING_OFF_QUANTITY));
     const dialog = await screen.findByRole('dialog', { name: strings.CHANGE_HARDENING_OFF_STATUS });
-    const moveInput = dialog.querySelector('#movedValue input') as HTMLInputElement;
+    const moveInput = dialog.querySelector('input#movedValue, #movedValue input') as HTMLInputElement;
     await user.type(moveInput, '2');
     await user.click(within(dialog).getByRole('button', { name: strings.SAVE }));
 
