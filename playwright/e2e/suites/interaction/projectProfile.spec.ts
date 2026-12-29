@@ -184,7 +184,7 @@ test.describe('ProjectProfileTests', () => {
 
     await page.getByRole('button', { name: 'Edit Project', ...exactOptions }).click();
 
-    await page.locator('#dealName').getByRole('textbox').fill(updatedProjectDetails.dealName);
+    await page.locator('input#dealName').fill(updatedProjectDetails.dealName);
     await page.getByText(projectDetails.overview!!).fill(updatedProjectDetails.overview!!);
     await page.locator('#countryCode').click();
     await page
@@ -198,10 +198,10 @@ test.describe('ProjectProfileTests', () => {
       .filter({ hasText: /^Monoculture$/ })
       .click();
     await page.getByText('Land Use Model Type').click();
-    await page.locator('#Monoculture').getByRole('spinbutton').fill('12');
-    await page.locator('#confirmedReforestableLand').getByRole('spinbutton').fill('30001');
-    await page.locator('#minCarbonAccumulation').getByRole('spinbutton').fill('1001');
-    await page.locator('#maxCarbonAccumulation').getByRole('spinbutton').fill('2002');
+    await page.locator('input#Monoculture').fill('12');
+    await page.locator('input#confirmedReforestableLand').fill('30001');
+    await page.locator('input#minCarbonAccumulation').fill('1001');
+    await page.locator('input#maxCarbonAccumulation').fill('2002');
     await page.locator('#standard').click();
     await page
       .locator('li')
@@ -212,7 +212,7 @@ test.describe('ProjectProfileTests', () => {
       .locator('li')
       .filter({ hasText: /^CCB Standard$/ })
       .click();
-    await page.locator('#slackLink').getByRole('textbox').fill('');
+    await page.locator('input#slackLink').fill('');
     await page.getByText('7. Affordable and Clean Energy').locator('..').getByLabel('remove').click();
 
     await page.getByRole('button', { name: 'Save' }).click();

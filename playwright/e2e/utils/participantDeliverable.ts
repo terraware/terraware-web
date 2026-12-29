@@ -45,7 +45,7 @@ export async function uploadDeliverableDocument(
     // re-uploading after a review resets the status, so confirm before the upload dialog opens
     await page.getByRole('button', { name: 'Continue and Reset Status' }).click();
   }
-  await page.locator('#description_0').locator('input').fill(description);
+  await page.locator('input#description_0').fill(description);
   await page.getByRole('button', { name: 'Submit', ...exactOptions }).click();
 }
 

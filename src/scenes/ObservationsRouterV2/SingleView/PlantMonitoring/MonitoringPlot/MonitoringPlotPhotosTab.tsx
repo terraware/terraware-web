@@ -76,17 +76,15 @@ const MonitoringPlotPhotosTab = () => {
 
   return (
     <Card radius='24px'>
-      <Box display={'flex'} justifyContent='space-between' alignItems='center' marginBottom={2}>
-        <Typography fontSize={'20px'} fontWeight={600}>
-          {strings.PLOT_CORNER_PHOTOS}
-        </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
+        <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.PLOT_CORNER_PHOTOS}</Typography>
         {isCompleted && (
           <Button id='edit' label={strings.EDIT} onClick={goToEdit} icon='iconEdit' priority='secondary' size='small' />
         )}
       </Box>
       {monitoringPlot && (
         <>
-          <Box marginBottom={4}>
+          <Box sx={{ marginBottom: 4 }}>
             {(plotCornerPhotos?.length || 0) > 0 ? (
               <MonitoringPlotPhotosWithActions
                 observationId={observationId}
@@ -101,10 +99,10 @@ const MonitoringPlotPhotosTab = () => {
               </Typography>
             )}
           </Box>
-          <Typography fontSize={'20px'} fontWeight={600} marginBottom={2}>
+          <Typography sx={{ fontSize: '20px', fontWeight: 600, marginBottom: 2 }}>
             {strings.PHOTOS_AND_VIDEOS}
           </Typography>
-          <Box marginBottom={4}>
+          <Box sx={{ marginBottom: 4 }}>
             {(otherPlotPhotos?.length || 0) > 0 ? (
               <MonitoringPlotPhotosWithActions
                 observationId={observationId}

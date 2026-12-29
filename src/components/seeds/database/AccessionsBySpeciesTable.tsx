@@ -16,8 +16,6 @@ import Link from 'src/components/common/Link';
 import TfButton from 'src/components/common/button/Button';
 import Icon from 'src/components/common/icon/Icon';
 import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbarSx';
-import { APP_PATHS } from 'src/constants';
-import { useFeatureEnabled } from 'src/features';
 import { useProjects } from 'src/hooks/useProjects';
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
@@ -66,17 +64,10 @@ type AccessionsBySpeciesTableProps = {
   reloadData?: () => void;
 };
 
-export default function AccessionsBySpeciesTable(props: AccessionsBySpeciesTableProps): JSX.Element {
-  const speciesPageEnabled = useFeatureEnabled('Seed Bank Species Page');
-
-  return <SpeciesTable key={String(speciesPageEnabled)} {...props} speciesPageEnabled={speciesPageEnabled} />;
-}
-
-function SpeciesTable({
+export default function AccessionsBySpeciesTable({
   searchResults,
   reloadData,
-  speciesPageEnabled,
-}: AccessionsBySpeciesTableProps & { speciesPageEnabled: boolean }): JSX.Element {
+}: AccessionsBySpeciesTableProps): JSX.Element {
   const { activeLocale, strings } = useLocalization();
   const { selectedOrganization } = useOrganization();
   const { user, isAllowed } = useUser();
@@ -128,8 +119,8 @@ function SpeciesTable({
     defaultColumnVisibility: { dryingSeeds: false, inStorageSeeds: false },
     defaultSorting: [{ id: 'speciesName', desc: false }],
     persistedMultiSelectColumnIds: ['project_name', 'speciesName'],
-    persistFilters: speciesPageEnabled,
-    persistGlobalFilter: speciesPageEnabled,
+    persistFilters: true,
+    persistGlobalFilter: true,
   });
 
   const [showAllUsedUp, setShowAllUsedUp] = useState(false);
@@ -268,17 +259,13 @@ function SpeciesTable({
       if (row.speciesId === undefined) {
         return <span>{row.speciesName || strings.DELETED_SPECIES}</span>;
       }
-      const speciesId = String(row.speciesId);
-      const to = speciesPageEnabled
-        ? speciesAccessionPath(speciesId)
-        : `${APP_PATHS.ACCESSIONS}?${new URLSearchParams({ tab: 'byAccession', speciesId }).toString()}`;
       return (
-        <Link fontSize='16px' to={to}>
+        <Link fontSize='16px' to={speciesAccessionPath(String(row.speciesId))}>
           {row.speciesName}
         </Link>
       );
     },
-    [speciesPageEnabled, strings]
+    [strings]
   );
 
   const SpeciesNumericCell = useCallback(
@@ -445,11 +432,7 @@ function SpeciesTable({
             onPresetChange={handlePresetChange}
             organizationId={selectedOrganization?.id}
             presetViews={presetViews}
-            preserveFiltersOnRestore={
-              speciesPageEnabled
-                ? { columnFilters: hasColumnFilterState, globalFilter: hasGlobalFilterState }
-                : undefined
-            }
+            preserveFiltersOnRestore={{ columnFilters: hasColumnFilterState, globalFilter: hasGlobalFilterState }}
             table={table}
             tableDefinition={TABLE}
           />
@@ -469,7 +452,7 @@ function SpeciesTable({
             pagination,
             showColumnFilters,
             showGlobalFilter,
-            ...(speciesPageEnabled ? { globalFilter } : {}),
+            globalFilter,
             ...(canWithdraw ? { rowSelection } : {}),
           },
           onSortingChange: setSorting,
@@ -479,7 +462,7 @@ function SpeciesTable({
           onColumnFiltersChange: setColumnFilters,
           onShowColumnFiltersChange: setShowColumnFilters,
           onShowGlobalFilterChange: setShowGlobalFilter,
-          ...(speciesPageEnabled ? { onGlobalFilterChange: setGlobalFilter } : {}),
+          onGlobalFilterChange: setGlobalFilter,
           onDensityChange,
           enableColumnPinning: true,
           getRowId: (row) => row.id,
@@ -488,14 +471,16 @@ function SpeciesTable({
                 enableRowSelection: canSelectRow,
                 onRowSelectionChange: setRowSelection,
                 renderToolbarAlertBannerContent: ({ selectedAlert }: { selectedAlert: React.ReactNode }) => (
-                  <Box display='flex' flexDirection='column' width='100%'>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                     <Box
-                      display='flex'
-                      gap={1}
-                      alignItems='center'
-                      justifyContent='space-between'
-                      width='100%'
-                      padding={theme.spacing(1, 3)}
+                      sx={{
+                        display: 'flex',
+                        gap: 1,
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        padding: theme.spacing(1, 3),
+                      }}
                     >
                       {selectedAlert}
                       <Tooltip title={withdrawTooltip || ''}>
@@ -512,13 +497,16 @@ function SpeciesTable({
                     </Box>
                     {isSelectionBulkWithdrawable && (
                       <Box
-                        display='flex'
-                        alignItems='center'
-                        gap={1}
-                        sx={{ backgroundColor: theme.palette.TwClrBgSuccessTertiary, padding: theme.spacing(1.5, 3) }}
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1,
+                          backgroundColor: theme.palette.TwClrBgSuccessTertiary,
+                          padding: theme.spacing(1.5, 3),
+                        }}
                       >
                         <Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnSuccess} />
-                        <Typography fontSize='14px' color={theme.palette.TwClrTxtSuccess}>
+                        <Typography color={theme.palette.TwClrTxtSuccess} sx={{ fontSize: '14px' }}>
                           {strings
                             .formatString(strings.BULK_WITHDRAW_SPECIES_BANNER, selectedSpeciesRows[0].speciesName)
                             .toString()}
