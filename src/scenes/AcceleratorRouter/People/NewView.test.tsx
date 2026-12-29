@@ -11,7 +11,7 @@ const newEmail = 'new@terraformation.com';
 
 // The shared Textfield does not associate its visible label with the native input.
 const textbox = (id: string) => {
-  const input = document.querySelector<HTMLInputElement>(`#${id} input`);
+  const input = document.querySelector<HTMLInputElement>(`input#${id}, #${id} input`);
   if (!input) {
     throw new Error(`Missing ${id} input`);
   }
