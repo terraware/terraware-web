@@ -140,11 +140,12 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
                 title: strings.IMPORT_ACCESSIONS_ALT_TITLE,
                 text: strings.IMPORT_ACCESSIONS_WITH_TEMPLATE,
                 linkText: strings.DOWNLOAD_THE_CSV_TEMPLATE,
-                onLinkClick: () =>
-                  downloadCsvTemplateHandler(
+                onLinkClick: () => {
+                  void downloadCsvTemplateHandler(
                     () => fetchAccessionsListUploadTemplate().unwrap(),
                     strings.TEMPLATE_FILENAME_ACCESSIONS
-                  ),
+                  );
+                },
                 buttonText: strings.IMPORT_ACCESSIONS,
                 onClick: () => {
                   trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
