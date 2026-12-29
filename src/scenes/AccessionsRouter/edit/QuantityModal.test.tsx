@@ -21,7 +21,6 @@ const renderModal = (accession: Accession = buildAccession()) => {
   };
 };
 
-// Textfield labels target wrapper divs rather than their inputs.
 const field = (label: string) => {
   const ids: Record<string, string> = {
     [strings.SEED_COUNT]: 'seedsQuantity',
@@ -31,7 +30,7 @@ const field = (label: string) => {
   const input =
     label === strings.NOTES
       ? screen.getByPlaceholderText<HTMLTextAreaElement>(strings.REMAINING_QUANTITY_NOTES_PLACEHOLDER)
-      : document.querySelector<HTMLInputElement>(`#${ids[label]} input`);
+      : document.querySelector<HTMLInputElement>(`input#${ids[label]}, #${ids[label]} input`);
   if (!input) {
     throw new Error(`No input for ${label}`);
   }

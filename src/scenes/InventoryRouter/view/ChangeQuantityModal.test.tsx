@@ -74,12 +74,8 @@ const quantityShownFor = (label: string): string | null =>
   screen.getByText(label, { selector: 'label' }).closest('.textfield')?.querySelector('.textfield-value--display')
     ?.textContent ?? null;
 
-/**
- * The Move input. Its label points at the wrapper `div` that carries the id rather than at the input
- * itself, so `getByLabelText` cannot reach it — the same reason `selectDropdownOption` goes by id.
- */
 const moveInput = (): HTMLInputElement => {
-  const input = document.querySelector<HTMLInputElement>('#movedValue input');
+  const input = document.querySelector<HTMLInputElement>('input#movedValue, #movedValue input');
   if (!input) {
     throw new Error('No Move input');
   }
