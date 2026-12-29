@@ -6,10 +6,12 @@ import { IconTooltip } from '@terraware/web-components';
 import { useLocalization } from 'src/providers';
 import { SpeciesTimeInStatePayload } from 'src/queries/generated/seedBankSummary';
 import { stateName } from 'src/types/Accession';
+import useDeviceInfo from 'src/utils/useDeviceInfo';
 
 const SpeciesTimeInStatus = ({ timeInState }: { timeInState: SpeciesTimeInStatePayload }): JSX.Element => {
   const { strings } = useLocalization();
   const { palette } = useTheme();
+  const { isMobile } = useDeviceInfo();
   const statuses = [
     {
       key: 'awaitingCheckIn',
@@ -66,7 +68,14 @@ const SpeciesTimeInStatus = ({ timeInState }: { timeInState: SpeciesTimeInStateP
           title={`${strings.SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP}\n\n${strings.SPECIES_TIME_IN_STATUS_TITLE_TOOLTIP_RANGE}`}
         />
       </Typography>
-      <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto' }}>
+      <Box
+        sx={{
+          columnGap: 1,
+          display: 'grid',
+          gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(200px, 1fr))',
+          rowGap: 2,
+        }}
+      >
         {statuses.map(({ key, label, backgroundColor, color }) => {
           const { accessionCount, medianDays, typicalMinDays, typicalMaxDays } = timeInState[key];
           const hasMedian = typeof medianDays === 'number';
@@ -96,7 +105,7 @@ const SpeciesTimeInStatus = ({ timeInState }: { timeInState: SpeciesTimeInStateP
             .join('\n');
 
           return (
-            <Box key={key} sx={{ flexGrow: 1, flexShrink: 0, flexBasis: 'auto', whiteSpace: 'nowrap' }}>
+            <Box key={key} sx={{ whiteSpace: 'nowrap' }}>
               <Typography sx={{ color: palette.TwClrTxt, fontSize: '14px', fontWeight: 600, mb: 1 }}>
                 {label}
               </Typography>
@@ -122,21 +131,22 @@ const SpeciesTimeInStatus = ({ timeInState }: { timeInState: SpeciesTimeInStateP
                   aria-label={`${label}: ${valueText}`}
                   tabIndex={0}
                   sx={{
-                    alignItems: 'center',
                     backgroundColor: hasMedian ? backgroundColor : palette.TwClrBgSecondary,
                     borderRadius: '8px',
                     color: hasMedian ? color : palette.TwClrTxtSecondary,
                     display: 'flex',
+                    flexDirection: 'column',
                     fontSize: '16px',
-                    gap: 0.5,
-                    minHeight: '56px',
+                    justifyContent: 'center',
+                    lineHeight: '24px',
+                    minHeight: '64px',
                     px: 2,
                   }}
                 >
-                  <Box component='span' fontWeight={hasMedian ? 600 : undefined}>
+                  <Box component='span' sx={{ fontWeight: hasMedian ? 600 : undefined }}>
                     {value}
                   </Box>
-                  {typicalRange && <Box component='span'>{`· ${typicalRange}`}</Box>}
+                  {typicalRange && <Box component='span'>{typicalRange}</Box>}
                 </Box>
               </Tooltip>
             </Box>

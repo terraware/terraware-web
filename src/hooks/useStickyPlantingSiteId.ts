@@ -29,6 +29,7 @@ const getStoredPlantingSiteId = (
 const useStickyPlantingSiteId = (preferenceName: string) => {
   const { selectedOrganization } = useOrganization();
   const organizationId = selectedOrganization?.id;
+  const restoreKey = organizationId !== undefined ? `${organizationId}:${preferenceName}` : undefined;
   const updateUserPreferences = useUpdateUserPreferences();
 
   const { currentData: preferencesData, isError: preferencesFailed } = useGetUserPreferencesQuery(organizationId, {
@@ -42,21 +43,19 @@ const useStickyPlantingSiteId = (preferenceName: string) => {
   );
   // Restoring ends in the same render that applies the stored selection, so consumers never act on the placeholder
   // selection that precedes it.
-  const [restoredOrganizationId, setRestoredOrganizationId] = useState(() =>
-    preferencesLoaded ? organizationId : undefined
-  );
+  const [restoredKey, setRestoredKey] = useState(() => (preferencesLoaded ? restoreKey : undefined));
   useEffect(() => {
-    if (organizationId === undefined || !preferencesLoaded) {
+    if (restoreKey === undefined || restoredKey === restoreKey || !preferencesLoaded) {
       return;
     }
     const storedPlantingSiteId = getStoredPlantingSiteId(preferences, preferenceName);
     if (storedPlantingSiteId !== undefined) {
       setSelectedPlantingSiteId(storedPlantingSiteId);
     }
-    setRestoredOrganizationId(organizationId);
-  }, [organizationId, preferenceName, preferences, preferencesLoaded]);
+    setRestoredKey(restoreKey);
+  }, [preferenceName, preferences, preferencesLoaded, restoreKey, restoredKey]);
 
-  const isRestoring = organizationId !== undefined && restoredOrganizationId !== organizationId;
+  const isRestoring = restoreKey !== undefined && restoredKey !== restoreKey;
 
   const selectPlantingSite = useCallback(
     (nextPlantingSiteId: PlantingSiteId) => {

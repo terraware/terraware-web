@@ -36,7 +36,7 @@ const PartialErrorsDialog = ({ onClose, partialError }: PartialErrorsDialogProps
         />,
       ]}
     >
-      <Typography marginBottom={2}>{strings.PARTIAL_ERRORS}</Typography>
+      <Typography sx={{ marginBottom: 2 }}>{strings.PARTIAL_ERRORS}</Typography>
       <ErrorMessage error={partialError} fontSize={14} />
     </DialogBox>
   </Box>

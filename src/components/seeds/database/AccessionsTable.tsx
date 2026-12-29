@@ -337,19 +337,9 @@ const AccessionsTableContent = ({
     const facilityId = query.get('facilityId');
     const subLocationName = query.get('subLocationName');
     const filterState = query.get('accessions_filter_state');
-    const speciesId = query.get('speciesId');
 
-    if (!facilityId && !subLocationName && !filterState && !speciesId) {
+    if (!facilityId && !subLocationName && !filterState) {
       return;
-    }
-
-    let resolvedSpeciesName: string | undefined;
-    if (speciesId) {
-      if (!searchResults) {
-        return;
-      }
-      const match = searchResults.find((r) => String(r.species_id) === speciesId);
-      resolvedSpeciesName = match?.speciesName as string | undefined;
     }
 
     const urlFilters: EditableTableColumnFiltersState = [];
@@ -373,11 +363,6 @@ const AccessionsTableContent = ({
       query.delete('accessions_filter_state');
     }
 
-    if (speciesId && resolvedSpeciesName) {
-      urlFilters.push({ id: 'speciesName', value: [resolvedSpeciesName] });
-      query.delete('speciesId');
-    }
-
     if (urlFilters.length > 0) {
       setColumnFilters((prev) => {
         // If coming from dashboard leave only the state filter.
@@ -396,7 +381,6 @@ const AccessionsTableContent = ({
     location,
     navigate,
     query,
-    searchResults,
     selectedOrganization,
     setColumnFilters,
     setShowColumnFilters,
@@ -929,14 +913,16 @@ const AccessionsTableContent = ({
                 enableRowSelection: canSelectRow,
                 onRowSelectionChange: setRowSelection,
                 renderToolbarAlertBannerContent: ({ selectedAlert }: { selectedAlert: React.ReactNode }) => (
-                  <Box display='flex' flexDirection='column' width='100%'>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
                     <Box
-                      display='flex'
-                      gap={1}
-                      alignItems='center'
-                      justifyContent='space-between'
-                      width='100%'
-                      padding={theme.spacing(1, 3)}
+                      sx={{
+                        display: 'flex',
+                        gap: 1,
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        padding: theme.spacing(1, 3),
+                      }}
                     >
                       {selectedAlert}
                       <Tooltip title={withdrawTooltip || ''}>
@@ -953,13 +939,16 @@ const AccessionsTableContent = ({
                     </Box>
                     {oneSpeciesSelected && (
                       <Box
-                        display='flex'
-                        alignItems='center'
-                        gap={1}
-                        sx={{ backgroundColor: theme.palette.TwClrBgSuccessTertiary, padding: theme.spacing(1.5, 3) }}
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 1,
+                          backgroundColor: theme.palette.TwClrBgSuccessTertiary,
+                          padding: theme.spacing(1.5, 3),
+                        }}
                       >
                         <Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnSuccess} />
-                        <Typography fontSize='14px' color={theme.palette.TwClrTxtSuccess}>
+                        <Typography color={theme.palette.TwClrTxtSuccess} sx={{ fontSize: '14px' }}>
                           {strings
                             .formatString(
                               strings.BULK_WITHDRAW_SPECIES_BANNER,

@@ -470,12 +470,14 @@ export default function ColumnsModal(props: ColumnsModalProps): JSX.Element {
                 value={searchTerm}
                 onChange={onSearch}
                 sx={{ mb: 2, width: '100%' }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position='start'>
-                      <SearchIcon sx={{ fontSize: 20 }} />
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position='start'>
+                        <SearchIcon sx={{ fontSize: 20 }} />
+                      </InputAdornment>
+                    ),
+                  },
                 }}
               />
               <List dense>
@@ -514,7 +516,7 @@ export default function ColumnsModal(props: ColumnsModalProps): JSX.Element {
                       label={
                         <Box>
                           <Typography variant='body2'>{deliverable.name}</Typography>
-                          <Typography variant='caption' color='text.secondary'>
+                          <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                             ({deliverable.variables.length} {strings.VARIABLES})
                           </Typography>
                         </Box>
@@ -543,7 +545,7 @@ export default function ColumnsModal(props: ColumnsModalProps): JSX.Element {
                 height: '200px',
               }}
             >
-              <Typography variant='body2' color='text.secondary'>
+              <Typography variant='body2' sx={{ color: 'text.secondary' }}>
                 {strings.NO_COLUMNS_SELECTED}
               </Typography>
             </Box>
