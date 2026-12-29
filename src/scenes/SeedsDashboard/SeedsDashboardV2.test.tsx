@@ -143,6 +143,13 @@ it.each(['manual creation', 'CSV import'])('refreshes the first accession after 
     species: 0,
   };
   mockGet(SUMMARY, summary);
+  mockGet('/api/v1/seedbank/stalledLimits', {
+    awaitingCheckInDays: 17,
+    awaitingProcessingDays: 7,
+    processingDays: 7,
+    dryingDays: 60,
+  });
+  mockGet('/api/v1/seedbank/dashboard/collectionSites', { hasData: false, points: [] });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet(PREFERENCES, { preferences: {} });
   mockPost('/api/v2/seedbank/accessions', { accession: { id: 1 } });
