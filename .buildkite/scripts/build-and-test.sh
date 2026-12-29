@@ -27,15 +27,4 @@ echo "--- :jest: Run unit tests"
 # slows CPU-heavy tests enough that they can time out.
 yarn test-coverage --pool.maxWorkers=75%
 
-echo "--- :package: Build"
-echo "$APP_VERSION" > public/build-version.txt
-
-MIXPANEL_TOKEN_VAR="MIXPANEL_${TIER}_TOKEN"
-
-PUBLIC_TERRAWARE_API='' \
-PUBLIC_TERRAWARE_TIER="$LOWER_TIER" \
-PUBLIC_TERRAWARE_FE_BUILD_VERSION="$APP_VERSION" \
-PUBLIC_DATADOG_APP_ID="${DATADOG_APP_ID:-}" \
-PUBLIC_DATADOG_CLIENT_TOKEN="${DATADOG_CLIENT_TOKEN:-}" \
-PUBLIC_MIXPANEL_TOKEN="${!MIXPANEL_TOKEN_VAR:-}" \
-yarn build
+.buildkite/scripts/build-frontend.sh
