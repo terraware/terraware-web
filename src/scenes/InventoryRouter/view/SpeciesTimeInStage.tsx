@@ -6,6 +6,7 @@ import { IconTooltip } from '@terraware/web-components';
 import { useLocalization } from 'src/providers';
 import { SpeciesStageTimePayload, SpeciesTimeInStagePayload } from 'src/queries/generated/nurserySummaries';
 import strings from 'src/strings';
+import useDeviceInfo from 'src/utils/useDeviceInfo';
 
 type Stage = {
   key: keyof SpeciesTimeInStagePayload;
@@ -135,7 +136,7 @@ const StageSegment = ({ stage, stageTime }: StageSegmentProps): JSX.Element => {
     days === undefined ? strings.NOT_ENOUGH_DATA : [daysLabel(days), typicalRange].filter(Boolean).join(' \u00b7 ');
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 0, flexBasis: 'auto' }}>
+    <Box>
       <Typography
         sx={{
           color: theme.palette.TwClrTxt,
@@ -152,14 +153,15 @@ const StageSegment = ({ stage, stageTime }: StageSegmentProps): JSX.Element => {
           aria-label={`${stage.label}: ${valueText}`}
           tabIndex={0}
           sx={{
-            alignItems: 'center',
             backgroundColor: days === undefined ? theme.palette.TwClrBgSecondary : stage.backgroundColor,
             borderRadius: '8px',
             color: days === undefined ? theme.palette.TwClrTxtSecondary : stage.color,
             display: 'flex',
+            flexDirection: 'column',
             fontSize: '16px',
-            gap: theme.spacing(0.5),
-            minHeight: '56px',
+            justifyContent: 'center',
+            lineHeight: '24px',
+            minHeight: '64px',
             padding: theme.spacing(0, 2),
             whiteSpace: 'nowrap',
           }}
@@ -171,7 +173,7 @@ const StageSegment = ({ stage, stageTime }: StageSegmentProps): JSX.Element => {
               <Box component='span' sx={{ fontWeight: 600 }}>
                 {daysLabel(days)}
               </Box>
-              {typicalRange && <Box component='span'>{`\u00b7 ${typicalRange}`}</Box>}
+              {typicalRange && <Box component='span'>{typicalRange}</Box>}
             </>
           )}
         </Box>
@@ -186,6 +188,7 @@ interface SpeciesTimeInStageProps {
 
 const SpeciesTimeInStage = ({ averageTimeInStage }: SpeciesTimeInStageProps): JSX.Element | null => {
   const theme = useTheme();
+  const { isMobile } = useDeviceInfo();
   const stages = useStages();
 
   if (!stages.length) {
@@ -215,7 +218,14 @@ const SpeciesTimeInStage = ({ averageTimeInStage }: SpeciesTimeInStageProps): JS
             title={`${strings.SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP}\n\n${strings.SPECIES_TIME_IN_STAGE_TITLE_TOOLTIP_RANGE}`}
           />
         </Typography>
-        <Box sx={{ display: 'flex', gap: theme.spacing(1), overflowX: 'auto' }}>
+        <Box
+          sx={{
+            columnGap: 1,
+            display: 'grid',
+            gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(200px, 1fr))',
+            rowGap: 2,
+          }}
+        >
           {stages.map((stage) => (
             <StageSegment key={stage.key} stage={stage} stageTime={averageTimeInStage[stage.key]} />
           ))}

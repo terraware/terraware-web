@@ -30,9 +30,9 @@ describe('SpeciesTimeInStatus', () => {
 
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(strings.MEDIAN_TIME_IN_STATUS);
     expect(screen.getByText('21 days median')).toBeInTheDocument();
-    expect(screen.getByText('· typical 17–26 days')).toBeInTheDocument();
+    expect(screen.getByText('typical 17–26 days')).toBeInTheDocument();
     expect(screen.getByText(strings.LESS_THAN_ONE_DAY)).toBeInTheDocument();
-    expect(screen.getByText('· typical <1–2 days')).toBeInTheDocument();
+    expect(screen.getByText('typical <1–2 days')).toBeInTheDocument();
     expect(screen.getByText('1 day median')).toBeInTheDocument();
     expect(screen.queryByText(/typical 1–1 days/)).not.toBeInTheDocument();
 
