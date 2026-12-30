@@ -21,6 +21,7 @@ import { isManagerOrHigher } from 'src/utils/organization';
 
 import CollectionSites from './CollectionSites';
 import NeedsAttention from './NeedsAttention';
+import SeedBankActivity from './SeedBankActivity';
 import SeedBankTotals from './SeedBankTotals';
 import SpeciesInventory from './SpeciesInventory';
 
@@ -95,7 +96,6 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
       .catch(() => undefined);
   };
 
-  const sections = [{ title: strings.ACTIVITY }, { title: strings.VIABILITY }];
   const filterWidth = { xs: '100%', sm: 200 };
   const showFilters = ready && (showSeedBank || showProject);
 
@@ -171,15 +171,16 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
           <Grid size={12}>
             <SpeciesInventory key={`${organizationId}/${seedBank}/${project}`} scope={scope} />
           </Grid>
-          {sections.map(({ title }) => (
-            <Grid key={title} size={12}>
-              <Card>
-                <Typography component='h2' fontSize={20} fontWeight={600}>
-                  {title}
-                </Typography>
-              </Card>
-            </Grid>
-          ))}
+          <Grid size={12}>
+            <SeedBankActivity scope={scope} />
+          </Grid>
+          <Grid size={12}>
+            <Card>
+              <Typography component='h2' fontSize={20} fontWeight={600}>
+                {strings.VIABILITY}
+              </Typography>
+            </Card>
+          </Grid>
         </Grid>
       )}
     </TfMain>
