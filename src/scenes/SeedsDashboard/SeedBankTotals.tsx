@@ -107,49 +107,61 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
           }}
           gap={2}
         >
-          {ACCESSION_2_STATES.map((stage, index) => (
-            <Box
-              key={stage}
-              sx={{
-                position: 'relative',
-                borderLeft: stage === 'Used Up' ? 1 : 0,
-                borderColor: theme.palette.TwClrBrdrTertiary,
-                borderLeftStyle: 'dashed',
-                pl: stage === 'Used Up' ? 1 : 0,
-              }}
-            >
-              <Link
-                to={accessionLink(scope, { stage })}
-                onClick={() =>
-                  trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, {
-                    section: 'pipeline',
-                    target: 'accession_list',
-                  })
-                }
-                style={{ display: 'block' }}
-              >
+          {ACCESSION_2_STATES.map((stage, index) => {
+            const count = summary.accessionsByState[stage] ?? 0;
+            const stageCount = (
+              <>
                 <Typography component='span' display='block' color={theme.palette.TwClrTxt}>
                   {stateName(stage)}
                 </Typography>
                 <Typography component='span' display='block' fontSize={20} fontWeight={600}>
-                  <FormattedNumber value={summary.accessionsByState[stage] ?? 0} />
+                  <FormattedNumber value={count} />
                 </Typography>
-              </Link>
-              {index < ACCESSION_2_STATES.length - 2 && (
-                <ChevronRight
-                  sx={{
-                    display: { xs: 'none', lg: 'block' },
-                    color: theme.palette.TwClrIcnInfo,
-                    position: 'absolute',
-                    right: 0,
-                    top: 'calc(50% - 8px)',
-                    fontSize: 16,
-                    pointerEvents: 'none',
-                  }}
-                />
-              )}
-            </Box>
-          ))}
+              </>
+            );
+            return (
+              <Box
+                key={stage}
+                sx={{
+                  position: 'relative',
+                  borderLeft: stage === 'Used Up' ? 1 : 0,
+                  borderColor: theme.palette.TwClrBrdrTertiary,
+                  borderLeftStyle: 'dashed',
+                  pl: stage === 'Used Up' ? 1 : 0,
+                }}
+              >
+                {count > 0 ? (
+                  <Link
+                    to={accessionLink(scope, { stage })}
+                    onClick={() =>
+                      trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, {
+                        section: 'pipeline',
+                        target: 'accession_list',
+                      })
+                    }
+                    style={{ display: 'block' }}
+                  >
+                    {stageCount}
+                  </Link>
+                ) : (
+                  stageCount
+                )}
+                {index < ACCESSION_2_STATES.length - 2 && (
+                  <ChevronRight
+                    sx={{
+                      display: { xs: 'none', lg: 'block' },
+                      color: theme.palette.TwClrIcnInfo,
+                      position: 'absolute',
+                      right: 0,
+                      top: 'calc(50% - 8px)',
+                      fontSize: 16,
+                      pointerEvents: 'none',
+                    }}
+                  />
+                )}
+              </Box>
+            );
+          })}
         </Box>
       </Card>
     </>
