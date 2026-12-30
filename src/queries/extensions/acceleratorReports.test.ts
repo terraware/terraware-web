@@ -3,6 +3,7 @@ import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
 import { api } from 'src/queries/generated/acceleratorReports';
+import { api as publishedReportsApi } from 'src/queries/generated/publishedReports';
 import { makeStore } from 'src/redux/store';
 import { server } from 'src/test-utils/msw/server';
 
@@ -62,6 +63,60 @@ const trackReportFetches = (reports: Record<number, Record<string, unknown>>) =>
 const yieldToStore = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('accelerator report cache invalidation', () => {
+  it.each(['project', 'report'] as const)('refreshes cached photo misses on publication by %s', async (scope) => {
+    const reportId = 1;
+    const photo = { reportId, fileId: 2 };
+    const resizedPhoto = { ...photo, maxWidth: 100 };
+    const otherPhoto = { reportId: 2, fileId: reportId };
+    const fetches = { original: 0, resized: 0, other: 0 };
+    const projectPublishUrl = `/api/v1/accelerator/projects/${PROJECT_ID}/reports/${reportId}/publish`;
+    const reportPublishUrl = `/api/v1/accelerator/reports/${reportId}/publish`;
+    const publishUrl = scope === 'project' ? projectPublishUrl : reportPublishUrl;
+    let published = false;
+    const image = () =>
+      new HttpResponse(new Uint8Array([137, 80, 78, 71]), { headers: { 'Content-Type': 'image/png' } });
+    server.use(
+      http.get(`/api/v1/funder/reports/${reportId}/photos/${photo.fileId}`, ({ request }) => {
+        if (new URL(request.url).searchParams.get('maxWidth') === String(resizedPhoto.maxWidth)) {
+          fetches.resized++;
+        } else {
+          fetches.original++;
+        }
+        return published ? image() : HttpResponse.json({ status: 'error' }, { status: 404 });
+      }),
+      http.get(`/api/v1/funder/reports/${otherPhoto.reportId}/photos/${otherPhoto.fileId}`, () => {
+        fetches.other++;
+        return image();
+      }),
+      http.post(publishUrl, () => {
+        published = true;
+        return HttpResponse.json({ status: 'ok' });
+      })
+    );
+    const store = makeStore();
+    const { getPublishedReportPhoto } = publishedReportsApi.endpoints;
+    for (const arg of [photo, resizedPhoto]) {
+      await expect(store.dispatch(getPublishedReportPhoto.initiate(arg)).unwrap()).rejects.toMatchObject({
+        status: 404,
+      });
+    }
+    await store.dispatch(getPublishedReportPhoto.initiate(otherPhoto)).unwrap();
+
+    if (scope === 'project') {
+      await store
+        .dispatch(api.endpoints.publishAcceleratorReport.initiate({ projectId: PROJECT_ID, reportId }))
+        .unwrap();
+    } else {
+      await store.dispatch(api.endpoints.publishOneAcceleratorReport.initiate(reportId)).unwrap();
+    }
+    await Promise.all(store.dispatch(api.util.getRunningQueriesThunk()));
+
+    for (const arg of [photo, resizedPhoto]) {
+      expect(getPublishedReportPhoto.select(arg)(store.getState()).data).toMatchObject({ type: 'image/png', size: 4 });
+    }
+    expect(fetches).toEqual({ original: 2, resized: 2, other: 1 });
+  });
+
   it("refetches the project's other reports when one report's values are edited", async () => {
     const tracker = trackReportFetches({ 1: buildReport(1), 2: buildReport(2, { quarter: 'Q3' }) });
     const store = makeStore();
