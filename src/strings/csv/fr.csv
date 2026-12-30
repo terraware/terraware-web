@@ -162,6 +162,8 @@ AGE_VALUE_LESS_THAN_1_MONTH,<1 mois,1526ec10
 AGE_VALUE_MONTHS,{0} mois,61fd27f1
 AGE_YEARS,Âge (an),20890365
 AGING,Vieillissement,92b70dad
+AGING_CHECK_CLEAR,Chaque accession stockée et collectée il y a plus de 3 ans a fait l’objet d’un test de viabilité au cours des 12 derniers mois.,15daa364
+AGING_CHECK_DESCRIPTION,"Accessions stockées, collectées il y a plus de 3 ans et n’ayant pas fait l’objet d’un test de viabilité au cours des 12 derniers mois. Effectuez un test de viabilité.",ced6a722
 AGROFORESTRY,Agroforesterie,0bd9987c
 ALL_ACCESSIONS_CHECKED_IN,Toutes les accessions ont été enregistrées avec succès !,cbdf5c0a
 ALL_COLLECTION_SITES,Tous les sites de collecte,4f727338
@@ -1356,6 +1358,8 @@ MIN_PROJECT_AREA_DESCRIPTION,"Superficie minimale nécessaire pour assurer la vi
 MIN_PROJECT_AREA_HA,Surface minimale du projet (ha),a33875fa
 MINING,Exploitation minière,91d68563
 MISSING_SPECIES,Espèces manquantes,3587daf0
+MISSING_SPECIES_CHECK_CLEAR,Une espèce est renseignée pour chaque accession active.,b830f614
+MISSING_SPECIES_CHECK_DESCRIPTION,"Accessions actives sans espèce renseignée, qui sont donc exclues des totaux par espèce. Ajoutez une espèce.",26b1a1ba
 MISSING_SUBSET_WEIGHT_ERROR_COUNT,Vous devez saisir le poids d'un sous-ensemble pour effectuer un prélèvement par comptage.,00a1e50c
 MISSING_SUBSET_WEIGHT_ERROR_NURSERY,Vous devez entrer le poids d'un sous-ensemble pour pouvoir le retirer dans une pépinière. Ceci peut être fait en éditant la quantité de cette accession.,abddc79b
 MISSING_SUBSET_WEIGHT_ERROR_VIABILITY_TEST,Vous devez entrer un poids de sous-ensemble pour créer un test de viabilité. Vous pouvez le faire en éditant la quantité de cet accès.,5ffd97b6
@@ -1550,6 +1554,7 @@ NOTES_AFTER,Notes (après),a4cfe728
 NOTES_BEFORE,Notes (avant),a4b844ff
 NOTES_OPTIONAL,Notes (optionnel),e7b49e90
 NOTES_TO_FUNDER,Notes à l'investisseur,076f6db4
+NOTHING_TO_FOLLOW_UP_ON,Aucun suivi nécessaire,6d18a18c
 NOTIFICATIONS,Notifications,535ca7ec
 NUMBER_OF_LIVE_PLANTS_PER_SPECIES,Nombre de plantes vivantes par espèce,82f354e1
 NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP,Le nombre de plantes vivantes par espèce indique le nombre de plantes vivantes par espèce enregistrées. Ce nombre ne comprend que les plantes enregistrées comme étant vivantes. Il n'inclut pas les plantes enregistrées comme préexistantes ou enregistrées comme « Impossible à déterminer » (inconnues).,6b3e7e54
@@ -1624,6 +1629,7 @@ OK,Ok,6cdf9103
 ON_TRACK,Sur la bonne voie,e2f4a4aa
 ONBOARDING_ADMIN_TITLE,"Un instant, finalisons d'abord la configuration",34c89e4a
 ONBOARDING_NON_ADMINS_MESSAGE,"Avant de pouvoir gérer les accessions et l'inventaire des semis, un administrateur de votre organisation devra mettre en place une banque de semences et une pépinière dans Terraware. Veuillez contacter un administrateur pour obtenir de l'aide.",1991e1c4
+ONE_CHECK_NEEDS_ATTENTION,1 point à vérifier,4d60ad89
 ONE_DAY_MEDIAN,Médiane de 1 jour,d23338da
 ONE_ON_ONE_SESSION,Session 1:1,30dd4c46
 ONE_ON_ONE_SESSIONS,Sessions en tête-à-tête,6b99a693
@@ -2640,6 +2646,8 @@ SPLIT_BY_DASHED_LINES,"délimitées par des lignes pointillées, chacune de 10 h
 STAFF,Personnel,6b242686
 STAKEHOLDERS_AND_COMMUNITY_IMPACT,Parties prenantes et impact communautaire,a0af66ae
 STALLED,En attente,a3a8dc3c
+STALLED_CHECK_CLEAR,Aucune accession n’a dépassé la durée limite d’une étape préalable au stockage.,27d58dbd
+STALLED_CHECK_DESCRIPTION,Accessions ayant dépassé la durée limite d’une étape préalable au stockage. Faites-les passer à l’étape suivante ou mettez à jour leur statut.,09ba3eec
 STANDARD,Norme,88d7d08c
 STANDARD_DEVIATION,Écart type,f2864fab
 START,Début,85c0e4d4
@@ -2997,6 +3005,8 @@ UNABLE_TO_LOAD_NOTIFICATIONS,Impossible de charger les notifications. Réessayez
 UNASSIGNED,Non assigné·e,9acb5519
 UNCLAIMED,Non réclamé,a4964181
 UNCOUNTED,Non dénombré,7fb6db8f
+UNCOUNTED_CHECK_CLEAR,Un nombre de semences est renseigné pour chaque accession active.,6a72f7ed
+UNCOUNTED_CHECK_DESCRIPTION,"Le nombre de semences est inconnu, ces accessions sont donc exclues des totaux de semences. Ajoutez un nombre de semences ou le poids d’un sous-ensemble.",05ca72dc
 UNDO,Annuler,5f150050
 UNDO_NEEDS_ATTENTION,Annuler le signalement « Nécessite une attention »,686596c0
 UNDO_PLANTING_COMPLETE,Annuler la plantation terminée,05a90be7
@@ -3241,6 +3251,7 @@ X_AND_N_MORE,{0} et {1} de plus,582a270c
 X_BATCH,{0} lot,9d74cde8
 X_BATCHES,{0} lots,a7a1d48d
 X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} ne peut accueillir que {1} parcelles sur {2}, donc seules {1} seront placées.",84241a00
+X_CHECKS_NEED_ATTENTION,{0} points à vérifier,3f525ccb
 X_COLON_Y,{0} : {1},25d9c81c
 X_COMPLETED_Y,{0} (terminé le {1}),801c7a02
 X_CUMULATIVE_TARGET,Objectif cumulatif {0},25c175af

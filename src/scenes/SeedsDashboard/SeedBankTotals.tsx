@@ -5,30 +5,18 @@ import { Icon, Tooltip } from '@terraware/web-components';
 import Card from 'src/components/common/Card';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
-import { APP_PATHS } from 'src/constants';
 import { useLocalization } from 'src/providers';
 import {
   GetSeedBankDashboardSummaryApiArg,
   SeedBankDashboardSummaryResponsePayload,
 } from 'src/queries/generated/seedBankDashboard';
-import { ACCESSION_2_STATES, AccessionState, stateName } from 'src/types/Accession';
+import { ACCESSION_2_STATES, stateName } from 'src/types/Accession';
+
+import { accessionLink } from './accessionLink';
 
 type SeedBankTotalsProps = {
   summary: SeedBankDashboardSummaryResponsePayload;
   scope: GetSeedBankDashboardSummaryApiArg;
-};
-
-const accessionStageLink = (scope: GetSeedBankDashboardSummaryApiArg, stage: AccessionState) => {
-  const params = new URLSearchParams({ organizationId: String(scope.organizationId), tab: 'byAccession', stage });
-  if (scope.facilityId !== undefined) {
-    params.set('facilityId', String(scope.facilityId));
-  }
-  if (scope.noProject) {
-    params.set('noProject', 'true');
-  } else if (scope.projectId !== undefined) {
-    params.set('projectId', String(scope.projectId));
-  }
-  return `${APP_PATHS.ACCESSIONS}?${params.toString()}`;
 };
 
 const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
@@ -127,7 +115,7 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
                 pl: stage === 'Used Up' ? 1 : 0,
               }}
             >
-              <Link to={accessionStageLink(scope, stage)} style={{ display: 'block' }}>
+              <Link to={accessionLink(scope, { stage })} style={{ display: 'block' }}>
                 <Typography component='span' display='block' color={theme.palette.TwClrTxt}>
                   {stateName(stage)}
                 </Typography>

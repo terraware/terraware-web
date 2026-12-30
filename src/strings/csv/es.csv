@@ -162,6 +162,8 @@ AGE_VALUE_LESS_THAN_1_MONTH,<1 Mes,1526ec10
 AGE_VALUE_MONTHS,{0} Meses,61fd27f1
 AGE_YEARS,Edad (año),20890365
 AGING,Envejecimiento,92b70dad
+AGING_CHECK_CLEAR,Todas las accesiones almacenadas recolectadas hace más de 3 años tienen una prueba de viabilidad realizada en los últimos 12 meses.,15daa364
+AGING_CHECK_DESCRIPTION,"Accesiones almacenadas, recolectadas hace más de 3 años y sin una prueba de viabilidad en los últimos 12 meses. Realice una prueba de viabilidad.",ced6a722
 AGROFORESTRY,Agrosilvicultura,0bd9987c
 ALL_ACCESSIONS_CHECKED_IN,¡Todas las accesiones se ingresaron correctamente!,cbdf5c0a
 ALL_COLLECTION_SITES,Todos los sitios de recolección,4f727338
@@ -1357,6 +1359,8 @@ MIN_PROJECT_AREA_DESCRIPTION,"La superficie más pequeña necesaria para la viab
 MIN_PROJECT_AREA_HA,Área mínima del proyecto (ha),a33875fa
 MINING,Minería,91d68563
 MISSING_SPECIES,Especies faltantes,3587daf0
+MISSING_SPECIES_CHECK_CLEAR,Todas las accesiones activas tienen una especie asignada.,b830f614
+MISSING_SPECIES_CHECK_DESCRIPTION,"Accesiones activas sin una especie asignada, por lo que no se incluyen en los totales por especie. Añada una especie.",26b1a1ba
 MISSING_SUBSET_WEIGHT_ERROR_COUNT,Usted debe introducir un peso del subconjunto con el fin de extraer por recuento,00a1e50c
 MISSING_SUBSET_WEIGHT_ERROR_NURSERY,"Debe introducir el peso de un subconjunto para poder retirarlo a un vivero. Para ello, edite la cantidad de esta accesión.",abddc79b
 MISSING_SUBSET_WEIGHT_ERROR_VIABILITY_TEST,"Para crear una prueba de viabilidad, debe introducir el peso de un subconjunto. Para ello, edite la cantidad de esta accesión.",5ffd97b6
@@ -1551,6 +1555,7 @@ NOTES_AFTER,Notas (después),a4cfe728
 NOTES_BEFORE,Notas (antes),a4b844ff
 NOTES_OPTIONAL,Notas (opcional),e7b49e90
 NOTES_TO_FUNDER,Notas para el financiador,076f6db4
+NOTHING_TO_FOLLOW_UP_ON,No hay nada que requiera seguimiento,6d18a18c
 NOTIFICATIONS,Notificaciones,535ca7ec
 NUMBER_OF_LIVE_PLANTS_PER_SPECIES,Número de plantas vivas por especie,82f354e1
 NUMBER_OF_LIVE_PLANTS_PER_SPECIES_TOOLTIP,El número de plantas vivas por especie muestra el número de plantas vivas por especie registradas. Este número solo incluye las plantas registradas como vivas. No incluye las plantas registradas como preexistentes ni las registradas como desconocidas.,6b3e7e54
@@ -1625,6 +1630,7 @@ OK,Aceptar,6cdf9103
 ON_TRACK,Encaminado,e2f4a4aa
 ONBOARDING_ADMIN_TITLE,"Un momento, vamos a completar la configuración en primer lugar",34c89e4a
 ONBOARDING_NON_ADMINS_MESSAGE,"Antes de administrar el inventario de accesiones y plántulas, un administrador de su organización debe crear un banco de semillas y un vivero en Terraware. Comuníquese con un administrador para obtener ayuda.",1991e1c4
+ONE_CHECK_NEEDS_ATTENTION,1 comprobación requiere atención,4d60ad89
 ONE_DAY_MEDIAN,Mediana de 1 día,d23338da
 ONE_ON_ONE_SESSION,Sesión individual,30dd4c46
 ONE_ON_ONE_SESSIONS,Sesiones individuales,6b99a693
@@ -2641,6 +2647,8 @@ SPLIT_BY_DASHED_LINES,"divididas por líneas discontinuas, cada una de ≤ 10 ha
 STAFF,Personal,6b242686
 STAKEHOLDERS_AND_COMMUNITY_IMPACT,Grupos de interés e impacto en la comunidad,a0af66ae
 STALLED,Estancado,a3a8dc3c
+STALLED_CHECK_CLEAR,Ninguna accesión ha permanecido en una etapa previa al almacenamiento más tiempo del límite establecido.,27d58dbd
+STALLED_CHECK_DESCRIPTION,Accesiones que han permanecido en una etapa previa al almacenamiento más tiempo del límite establecido. Aváncelas a la siguiente etapa o actualice su estado.,09ba3eec
 STANDARD,Estándar,88d7d08c
 STANDARD_DEVIATION,Desviación estándar,f2864fab
 START,Iniciar,85c0e4d4
@@ -2998,6 +3006,8 @@ UNABLE_TO_LOAD_NOTIFICATIONS,No se han podido cargar las notificaciones. Vuelva 
 UNASSIGNED,Sin asignar,9acb5519
 UNCLAIMED,No reclamado,a4964181
 UNCOUNTED,Sin contar,7fb6db8f
+UNCOUNTED_CHECK_CLEAR,Todas las accesiones activas tienen un recuento de semillas.,6a72f7ed
+UNCOUNTED_CHECK_DESCRIPTION,"Se desconoce el recuento de semillas, por lo que estas accesiones no se incluyen en los totales de semillas. Añada un recuento o el peso de una muestra.",05ca72dc
 UNDO,Deshacer,5f150050
 UNDO_NEEDS_ATTENTION,Deshacer Necesita Atención,686596c0
 UNDO_PLANTING_COMPLETE,Deshacer plantación completa,05a90be7
@@ -3242,6 +3252,7 @@ X_AND_N_MORE,{0} y {1} más,582a270c
 X_BATCH,{0} lote,9d74cde8
 X_BATCHES,{0} lotes,a7a1d48d
 X_CAN_ONLY_FIT_Y_OF_Z_PLOTS,"{0} solo puede acomodar {1} de {2} parcelas, por lo que solo se colocarán {1}.",84241a00
+X_CHECKS_NEED_ATTENTION,{0} comprobaciones requieren atención,3f525ccb
 X_COLON_Y,{0}: {1},25d9c81c
 X_COMPLETED_Y,{0} (completado el {1}),801c7a02
 X_CUMULATIVE_TARGET,Meta acumulada {0},25c175af

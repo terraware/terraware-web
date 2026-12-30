@@ -1,0 +1,133 @@
+import { Link as RouterLink } from 'react-router';
+
+import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
+import { Box, Link, Stack, Typography, useTheme } from '@mui/material';
+import { Icon, IconTooltip } from '@terraware/web-components';
+
+import Card from 'src/components/common/Card';
+import FormattedNumber from 'src/components/common/FormattedNumber';
+import { attentionFields } from 'src/components/seeds/database/accessionDrilldown';
+import { useLocalization } from 'src/providers';
+import {
+  type GetSeedBankDashboardSummaryApiArg,
+  type SeedBankNeedsAttentionPayload,
+} from 'src/queries/generated/seedBankDashboard';
+import { useGetAccessionStalledLimitsQuery } from 'src/queries/generated/seedBankStalledLimits';
+import { stateName } from 'src/types/Accession';
+
+import { accessionLink } from './accessionLink';
+import { stalledStages } from './stalledStages';
+
+type Props = {
+  counts: SeedBankNeedsAttentionPayload;
+  scope: GetSeedBankDashboardSummaryApiArg;
+  alongsideMap: boolean;
+};
+
+const NeedsAttention = ({ counts, scope, alongsideMap }: Props) => {
+  const { strings } = useLocalization();
+  const { palette } = useTheme();
+  const { currentData: limits } = useGetAccessionStalledLimitsQuery(scope.organizationId);
+  const activeChecks = attentionFields.filter((check) => counts[check] > 0).length;
+  const copy = {
+    stalled: [strings.STALLED, strings.STALLED_CHECK_DESCRIPTION, strings.STALLED_CHECK_CLEAR],
+    aging: [strings.AGING, strings.AGING_CHECK_DESCRIPTION, strings.AGING_CHECK_CLEAR],
+    uncounted: [strings.UNCOUNTED, strings.UNCOUNTED_CHECK_DESCRIPTION, strings.UNCOUNTED_CHECK_CLEAR],
+    missingSpecies: [
+      strings.MISSING_SPECIES,
+      strings.MISSING_SPECIES_CHECK_DESCRIPTION,
+      strings.MISSING_SPECIES_CHECK_CLEAR,
+    ],
+  };
+  const limitLabels =
+    limits &&
+    stalledStages
+      .map(([stage, key]) => `${stateName(stage)}: ${strings.formatString(strings.X_DAYS, limits[key]).toString()}`)
+      .join(' · ');
+
+  const listOnly = { xs: 'none', lg: alongsideMap ? 'block' : 'none' };
+  const tilesOnly = { xs: 'block', lg: alongsideMap ? 'none' : 'block' };
+
+  return (
+    <>
+      <Stack direction='row' columnGap={1} flexWrap='wrap' alignItems='baseline' mb={2}>
+        <Typography component='h2' fontSize={20} fontWeight={600}>
+          {strings.NEEDS_ATTENTION}
+        </Typography>
+        <Typography variant='body2' color={palette.TwClrTxtSecondary}>
+          {activeChecks === 0
+            ? strings.NOTHING_TO_FOLLOW_UP_ON
+            : activeChecks === 1
+              ? strings.ONE_CHECK_NEEDS_ATTENTION
+              : strings.formatString(strings.X_CHECKS_NEED_ATTENTION, <FormattedNumber value={activeChecks} />)}
+        </Typography>
+      </Stack>
+      <Card radius='8px'>
+        <Box
+          display='grid'
+          gridTemplateColumns={{
+            xs: 'repeat(2, minmax(0, 1fr))',
+            sm: 'repeat(4, minmax(0, 1fr))',
+            lg: alongsideMap ? '1fr' : 'repeat(4, minmax(0, 1fr))',
+          }}
+          gap={{ xs: 2, lg: alongsideMap ? 0 : 2 }}
+        >
+          {attentionFields.map((check, index) => {
+            const [label, description, clearText] = copy[check];
+            const active = counts[check] > 0;
+            const color = active ? palette.TwClrTxt : palette.TwClrTxtSecondary;
+            const tooltip = check === 'stalled' && limitLabels ? `${description} ${limitLabels}` : description;
+
+            return (
+              <Box
+                key={check}
+                display='grid'
+                gridTemplateColumns={{ xs: '1fr', lg: alongsideMap ? 'minmax(0, 1fr) auto' : '1fr' }}
+                columnGap={2}
+                alignItems='start'
+                borderTop={{ lg: alongsideMap && index > 0 ? 1 : 0 }}
+                borderColor={palette.TwClrBrdrTertiary}
+                py={{ lg: alongsideMap ? 1.5 : 0 }}
+                color={color}
+              >
+                <Stack direction='row' alignItems='center' flexWrap='wrap' columnGap={0.5}>
+                  {active ? (
+                    <Icon name='warning' size='small' fillColor={palette.TwClrIcnWarning} />
+                  ) : (
+                    <CheckCircleOutline sx={{ fontSize: 16, color: palette.TwClrIcnSecondary }} />
+                  )}
+                  <Typography component='h3' variant='body2' fontWeight={600}>
+                    {label}
+                  </Typography>
+                  <Box display={check === 'stalled' && limitLabels ? 'block' : tilesOnly}>
+                    <IconTooltip title={tooltip} disableRightMargin />
+                  </Box>
+                </Stack>
+                <Typography component='div' fontSize={24} fontWeight={600}>
+                  {active ? (
+                    <Link
+                      component={RouterLink}
+                      to={accessionLink(scope, { attention: check })}
+                      aria-label={`${label}: ${counts[check]}`}
+                      color={palette.TwClrTxtBrand}
+                      underline='hover'
+                    >
+                      <FormattedNumber value={counts[check]} />
+                    </Link>
+                  ) : (
+                    '0'
+                  )}
+                </Typography>
+                <Typography variant='body2' gridColumn='1 / -1' display={active ? listOnly : 'block'}>
+                  {active ? description : clearText}
+                </Typography>
+              </Box>
+            );
+          })}
+        </Box>
+      </Card>
+    </>
+  );
+};
+
+export default NeedsAttention;
