@@ -14,6 +14,8 @@ import FormattedNumber from 'src/components/common/FormattedNumber';
 import Link from 'src/components/common/Link';
 import { APP_PATHS } from 'src/constants';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import { type SeedBankDashboardCollectionSitesResponsePayload } from 'src/queries/generated/seedBankDashboard';
 import { useSearchAccessionsQuery } from 'src/queries/search/accessions';
@@ -29,6 +31,7 @@ const CollectionSites = ({ data, organizationId }: Props) => {
   const { strings } = useLocalization();
   const { palette } = useTheme();
   const navigate = useSyncNavigate();
+  const trackEvent = useTrackEvent();
   const { mapId, token, refreshToken } = useMapboxToken();
   const mapRef = useRef<MapRef | null>(null);
   const [picker, setPicker] = useState<{ ids: number[]; anchor: HTMLElement }>();
@@ -46,6 +49,17 @@ const CollectionSites = ({ data, organizationId }: Props) => {
   );
   const { accessionsWithCoordinates, points, totalAccessions } = data;
   const percent = totalAccessions ? Math.round((accessionsWithCoordinates / totalAccessions) * 100) : 0;
+  const trackDrilldown = useCallback(
+    () => trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED, { section: 'map', target: 'accession' }),
+    [trackEvent]
+  );
+  const openAccession = useCallback(
+    (id: number) => {
+      trackDrilldown();
+      navigate(accessionPath(id));
+    },
+    [navigate, trackDrilldown]
+  );
   const onClusterClick = useCallback(
     (markers: MapMarker[], anchor: HTMLElement) => {
       const clusterBounds = getBoundingBoxFromPoints(
@@ -66,12 +80,12 @@ const CollectionSites = ({ data, organizationId }: Props) => {
 
       const ids = [...new Set(markers.map((marker) => marker.properties?.accessionId as number))];
       if (ids.length === 1) {
-        navigate(accessionPath(ids[0]));
+        openAccession(ids[0]);
       } else {
         setPicker({ ids, anchor });
       }
     },
-    [navigate]
+    [openAccession]
   );
   const markerGroups = useMemo<MapMarkerGroup[]>(
     () => [
@@ -85,11 +99,11 @@ const CollectionSites = ({ data, organizationId }: Props) => {
           latitude,
           longitude,
           properties: { accessionId },
-          onClick: () => navigate(accessionPath(accessionId)),
+          onClick: () => openAccession(accessionId),
         })),
       },
     ],
-    [navigate, onClusterClick, palette.TwClrBaseBlue600, points]
+    [openAccession, onClusterClick, palette.TwClrBaseBlue600, points]
   );
   const bounds = useMemo(
     () =>
@@ -169,7 +183,13 @@ const CollectionSites = ({ data, organizationId }: Props) => {
               const { accessionNumber, speciesName } = accessionLabels.get(String(id)) ?? {};
               return (
                 <Box component='li' key={id}>
-                  <Link to={accessionPath(id)} onClick={() => setPicker(undefined)}>
+                  <Link
+                    to={accessionPath(id)}
+                    onClick={() => {
+                      trackDrilldown();
+                      setPicker(undefined);
+                    }}
+                  >
                     {strings.formatString(strings.ACCESSION_ID_LABEL, accessionNumber ?? id)}
                   </Link>
                   {speciesName && (

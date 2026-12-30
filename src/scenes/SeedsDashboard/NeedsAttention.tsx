@@ -8,6 +8,8 @@ import { Icon, IconTooltip } from '@terraware/web-components';
 import Card from 'src/components/common/Card';
 import FormattedNumber from 'src/components/common/FormattedNumber';
 import { attentionFields } from 'src/components/seeds/database/accessionDrilldown';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import {
   type GetSeedBankDashboardSummaryApiArg,
@@ -29,6 +31,7 @@ type Props = {
 
 const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) => {
   const { strings } = useLocalization();
+  const trackEvent = useTrackEvent();
   const { palette } = useTheme();
   const { currentData: limits, isError: limitsFailed } = useGetAccessionStalledLimitsQuery(scope.organizationId);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -130,6 +133,12 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
                     <Link
                       component={RouterLink}
                       to={accessionLink(scope, { attention: check })}
+                      onClick={() =>
+                        trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_ATTENTION_ITEM_OPENED, {
+                          item: check === 'aging' ? 'ageing' : check === 'missingSpecies' ? 'missing_species' : check,
+                          count: counts[check],
+                        })
+                      }
                       aria-label={`${label}: ${counts[check]}`}
                       color={palette.TwClrTxtBrand}
                       underline='hover'

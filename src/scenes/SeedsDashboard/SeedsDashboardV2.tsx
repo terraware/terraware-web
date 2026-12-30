@@ -9,7 +9,9 @@ import Card from 'src/components/common/Card';
 import Dropdown from 'src/components/common/Dropdown';
 import TfMain from 'src/components/common/TfMain';
 import useNavigateTo from 'src/hooks/useNavigateTo';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
 import useUpdateUserPreferences from 'src/hooks/useUpdateUserPreferences';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import { useGetUserPreferencesQuery } from 'src/queries/generated/preferences';
 import { useListProjectsQuery } from 'src/queries/generated/projects';
@@ -41,6 +43,7 @@ const countAccessions = (summary: SeedBankDashboardSummaryResponsePayload) =>
 const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX.Element => {
   const { strings } = useLocalization();
   const { goToNewAccession } = useNavigateTo();
+  const trackEvent = useTrackEvent();
   const organizationId = organization.id;
   const seedBanks = (organization.facilities ?? []).filter(({ type }) => type === 'Seed Bank');
   const canAddAccessions = isManagerOrHigher(organization);
@@ -107,6 +110,22 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
       .catch(() => undefined);
   };
 
+  const applyFilter = (filter: 'seedBank' | 'project', value: string) => {
+    if (value === (filter === 'seedBank' ? seedBank : project)) {
+      return;
+    }
+    trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_FILTER_APPLIED, {
+      filter: filter === 'seedBank' ? 'seed_bank' : 'project',
+      all_selected: value === ALL,
+    });
+    select({ [filter]: value });
+  };
+
+  const addAccession = (state: 'empty_filter' | 'only_used_up') => {
+    trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, { state, action: 'add_accession' });
+    goToNewAccession();
+  };
+
   const filterWidth = { xs: '100%', sm: 200 };
   const showFilters = ready && (showSeedBank || showProject);
   const scopeLabel = [
@@ -140,7 +159,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
                 ...seedBanks.map(({ id, name }) => ({ label: name, value: String(id) })),
               ]}
               selected={seedBank}
-              onChange={(value) => select({ seedBank: value })}
+              onChange={(value) => applyFilter('seedBank', value)}
             />
           </Box>
         )}
@@ -155,7 +174,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
                 { label: strings.NO_PROJECT, value: NO_PROJECT },
               ]}
               selected={project}
-              onChange={(value) => select({ project: value })}
+              onChange={(value) => applyFilter('project', value)}
             />
           </Box>
         )}
@@ -184,11 +203,17 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
           </Typography>
           <Typography mt={1}>{strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS_DESCRIPTION}</Typography>
           <Box display='flex' flexWrap='wrap' gap={1} mt={2}>
-            {canAddAccessions && <Button label={strings.NEW_ACCESSION} onClick={goToNewAccession} />}
+            {canAddAccessions && <Button label={strings.NEW_ACCESSION} onClick={() => addAccession('empty_filter')} />}
             <Button
               label={strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS}
               priority={canAddAccessions ? 'secondary' : 'primary'}
-              onClick={() => select({ seedBank: ALL, project: ALL })}
+              onClick={() => {
+                trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
+                  state: 'empty_filter',
+                  action: 'show_all',
+                });
+                select({ seedBank: ALL, project: ALL });
+              }}
             />
           </Box>
         </Card>
@@ -200,7 +225,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
                 severity='info'
                 action={
                   canAddAccessions ? (
-                    <Button label={strings.NEW_ACCESSION} onClick={goToNewAccession} size='small' />
+                    <Button label={strings.NEW_ACCESSION} onClick={() => addAccession('only_used_up')} size='small' />
                   ) : undefined
                 }
                 sx={{ flexWrap: 'wrap' }}

@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 
 import type { BarChartProps } from 'src/components/common/Chart/BarChart';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { api as accessionsApi } from 'src/queries/generated/accessionsV2';
 import strings from 'src/strings';
 import { captureRequests, mockGet, mockPost, renderWithProviders, server } from 'src/test-utils';
@@ -10,6 +11,8 @@ import { captureRequests, mockGet, mockPost, renderWithProviders, server } from 
 import SpeciesInventory from './SpeciesInventory';
 
 const charts = rstest.hoisted(() => [] as BarChartProps[]);
+const track = rstest.hoisted(() => rstest.fn());
+rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => ({ track }) }));
 rstest.mock('src/components/common/Chart/BarChart', () => ({
   default: (props: BarChartProps) => {
     charts.push(props);
@@ -66,6 +69,11 @@ it('loads the most or fewest species in scope and links to the filtered accessio
   expect(screen.getByRole('button', { name: strings.FEWEST })).toHaveAttribute('aria-pressed', 'true');
   expect(requests.map((params) => Object.fromEntries(params))).toEqual(
     ['most', 'fewest'].map((order) => ({ organizationId: '1', facilityId: '20', noProject: 'true', order, limit: '5' }))
+  );
+  await user.click(screen.getByRole('link', { name: 'Acacia confusa' }));
+  expect(track).toHaveBeenCalledWith(
+    MIXPANEL_EVENTS.SEEDS_DASHBOARD_DRILLDOWN_OPENED,
+    expect.objectContaining({ section: 'inventory_by_species_and_age', target: 'accession_list' })
   );
 });
 

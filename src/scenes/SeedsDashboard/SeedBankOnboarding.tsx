@@ -11,6 +11,8 @@ import ImportAccessionsModal from 'src/components/seeds/database/ImportAccession
 import { APP_PATHS } from 'src/constants';
 import useNavigateTo from 'src/hooks/useNavigateTo';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
+import { useTrackEvent } from 'src/hooks/useTrackEvent';
+import { MIXPANEL_EVENTS } from 'src/mixpanelEvents';
 import { useLocalization } from 'src/providers';
 import { useLazyGetAccessionsListUploadTemplateQuery } from 'src/queries/generated/accessionsV2';
 import { useListSpeciesQuery } from 'src/queries/generated/species';
@@ -30,6 +32,7 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
   const { strings } = useLocalization();
   const navigate = useSyncNavigate();
   const { goToNewAccession } = useNavigateTo();
+  const trackEvent = useTrackEvent();
   const [choosingSeedBank, setChoosingSeedBank] = useState(false);
   const [importFacility, setImportFacility] = useState<Facility>();
   const [showApp, setShowApp] = useState(false);
@@ -58,15 +61,23 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
       strings.ADD_ACCESSIONS_ONE_AT_A_TIME,
       strings.ADD_ACCESSIONS_ONE_AT_A_TIME_DESCRIPTION,
       strings.NEW_ACCESSION,
+      'add_accession',
       goToNewAccession,
     ],
     [
       strings.IMPORT_A_SPREADSHEET,
       strings.IMPORT_ACCESSIONS_WITH_TEMPLATE,
       strings.IMPORT_ACCESSIONS,
+      'import_accessions',
       importAccessions,
     ],
-    [strings.RECORD_IN_THE_FIELD, strings.RECORD_IN_THE_FIELD_DESCRIPTION, strings.GET_THE_APP, () => setShowApp(true)],
+    [
+      strings.RECORD_IN_THE_FIELD,
+      strings.RECORD_IN_THE_FIELD_DESCRIPTION,
+      strings.GET_THE_APP,
+      'mobile_app',
+      () => setShowApp(true),
+    ],
   ] as const;
 
   return (
@@ -85,7 +96,16 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
                 1. {strings.ADD_SEED_BANK}
               </Typography>
               <Typography>{strings.ACCESSIONS_ONBOARDING_SEEDBANKS_MSG}</Typography>
-              <Button label={strings.ADD_SEED_BANK} onClick={() => navigate(APP_PATHS.SEED_BANKS_NEW)} />
+              <Button
+                label={strings.ADD_SEED_BANK}
+                onClick={() => {
+                  trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
+                    state: 'no_seed_bank',
+                    action: 'add_seed_bank',
+                  });
+                  navigate(APP_PATHS.SEED_BANKS_NEW);
+                }}
+              />
             </Stack>
             <Typography color='text.secondary'>2. {strings.ADD_ACCESSIONS_AFTER_SEED_BANK_SETUP}</Typography>
           </Stack>
@@ -127,7 +147,13 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
                   );
                 },
                 buttonText: strings.IMPORT_ACCESSIONS,
-                onClick: importAccessions,
+                onClick: () => {
+                  trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
+                    state: 'no_accessions',
+                    action: 'import_accessions',
+                  });
+                  importAccessions();
+                },
               },
             },
           ]}
@@ -145,7 +171,7 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
             spacing={2}
             divider={<Divider flexItem sx={{ borderBottomWidth: { md: 0 }, borderRightWidth: { md: 1 } }} />}
           >
-            {actions.map(([label, description, buttonLabel, onClick], index) => (
+            {actions.map(([label, description, buttonLabel, action, onClick], index) => (
               <Stack key={label} flex={1} alignItems='start' spacing={1}>
                 <Typography component='h3' fontWeight={600}>
                   {label}
@@ -153,7 +179,14 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
                 <Typography variant='body2' flex={1}>
                   {description}
                 </Typography>
-                <Button label={buttonLabel} priority={index === 0 ? 'primary' : 'secondary'} onClick={onClick} />
+                <Button
+                  label={buttonLabel}
+                  priority={index === 0 ? 'primary' : 'secondary'}
+                  onClick={() => {
+                    trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, { state: 'no_accessions', action });
+                    onClick();
+                  }}
+                />
               </Stack>
             ))}
           </Stack>
