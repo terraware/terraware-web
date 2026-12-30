@@ -1,4 +1,5 @@
 import { rstest } from '@rstest/core';
+import { getStrings } from '@terraware/web-components/strings';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
@@ -233,8 +234,10 @@ type StemSetup = {
   holdUpdates?: (requestNumber: number) => boolean;
   isInvasive?: boolean;
   isThreatened?: boolean;
+  locale?: string;
   plantOrigin?: string | null;
   observationType?: string;
+  separateTreeOrigins?: string[];
   speciesId?: number;
   stemCount?: number;
   /** Which updates fail, by 1-based request order. */
@@ -246,8 +249,10 @@ const setupStems = ({
   holdUpdates = () => false,
   isInvasive,
   isThreatened,
+  locale,
   plantOrigin = 'Planted',
   observationType,
+  separateTreeOrigins,
   speciesId,
   stemCount = 2,
   updateFails = () => false,
@@ -263,15 +268,15 @@ const setupStems = ({
         status: 'Completed',
         biomassMeasurements: {
           forestType,
-          trees: Array.from({ length: stemCount }, (_, index) => index + 1).map((stemNumber) => ({
-            id: 100 + stemNumber,
-            treeNumber: 5,
-            stemNumber,
-            treeGrowthForm: stemCount > 1 ? 'Stem' : 'Tree',
+          trees: Array.from({ length: separateTreeOrigins?.length ?? stemCount }, (_, index) => ({
+            id: 101 + index,
+            treeNumber: separateTreeOrigins ? 5 + index : 5,
+            stemNumber: separateTreeOrigins ? 1 : index + 1,
+            treeGrowthForm: !separateTreeOrigins && stemCount > 1 ? 'Stem' : 'Tree',
             speciesId,
             isInvasive,
             isThreatened,
-            plantOrigin,
+            plantOrigin: separateTreeOrigins?.[index] ?? plantOrigin,
             speciesName: 'Eucalyptus dalveenica',
             diameterAtBreastHeight: 9,
             height: 7,
@@ -297,6 +302,7 @@ const setupStems = ({
   const { user } = renderWithProviders(<TreesAndShrubsEditableTable />, {
     route: '/observations/7',
     path: '/observations/:observationId',
+    localization: locale ? { activeLocale: locale, selectedLocale: locale } : undefined,
   });
   const pickSpecies = async (cellName: string, scientificName: string) => {
     const cells = await screen.findAllByRole('cell', { name: cellName });
@@ -347,6 +353,7 @@ describe('TreesAndShrubsEditableTable plant origin', () => {
     const growthForm = await screen.findByRole('cell', { name: strings.SHRUB });
     const row = growthForm.closest('tr') as HTMLElement;
     const originCell = within(row).getAllByRole('cell')[3];
+    expect(originCell).toBeEmptyDOMElement();
     await user.dblClick(originCell);
     await user.click(screen.getByRole('combobox'));
     await user.click(await screen.findByRole('option', { name: 'Pre-existing' }));
@@ -355,6 +362,56 @@ describe('TreesAndShrubsEditableTable plant origin', () => {
     expect(await requests[0].json()).toEqual({
       updates: [{ type: 'RecordedTree', recordedTreeId: 11, plantOrigin: 'PreExisting' }],
     });
+  });
+
+  it.each([true, false])(
+    'rolls a second failed stem edit back to the last saved origin (first fails: %s)',
+    async (firstFails) => {
+      const { user, requests, releaseUpdate } = setupStems({
+        holdUpdates: () => true,
+        updateFails: (n) => n === 2 || firstFails,
+      });
+      const selectOrigin = async (cell: HTMLElement, label: string) => {
+        await user.dblClick(cell);
+        await user.click(screen.getByRole('combobox'));
+        await user.click(await screen.findByRole('option', { name: label }));
+      };
+      const origins = await screen.findAllByRole('cell', { name: strings.PLANTED });
+      await selectOrigin(origins[0], strings.NATURALLY_REGENERATED);
+      await waitFor(() => expect(requests).toHaveLength(1));
+      await selectOrigin(
+        await screen.findByRole('cell', { name: strings.NATURALLY_REGENERATED }),
+        strings.PRE_EXISTING
+      );
+      expect(screen.getByRole('cell', { name: strings.PRE_EXISTING })).toBeInTheDocument();
+      expect(requests).toHaveLength(1);
+
+      releaseUpdate(1);
+      await waitFor(() => expect(requests).toHaveLength(2));
+      expect(await requests[1].json()).toEqual({
+        updates: [{ type: 'RecordedTree', recordedTreeId: 102, plantOrigin: 'PreExisting' }],
+      });
+      expect(screen.getByRole('cell', { name: strings.PRE_EXISTING })).toBeInTheDocument();
+
+      releaseUpdate(2);
+      const persistedLabel = firstFails ? strings.PLANTED : strings.NATURALLY_REGENERATED;
+      expect(await screen.findByRole('cell', { name: persistedLabel })).toBeInTheDocument();
+      expect(screen.getByRole('combobox')).toHaveTextContent(persistedLabel);
+    }
+  );
+
+  it('sorts the French origin labels rather than the API values', async () => {
+    const { user } = setupStems({ locale: 'fr', separateTreeOrigins: ['Planted', 'Unknown'] });
+    const unknown = await screen.findByRole('cell', { name: strings.UNKNOWN });
+    const planted = screen.getByRole('cell', { name: strings.PLANTED });
+    const labels = getStrings();
+
+    await user.click(screen.getByRole('button', { name: `${labels.TABLE_COLUMN_ACTIONS}: ${strings.PLANT_ORIGIN}` }));
+    await user.click(
+      screen.getByRole('menuitem', { name: labels.TABLE_SORT_ASCENDING.replace('{column}', strings.PLANT_ORIGIN) })
+    );
+
+    expect(unknown.compareDocumentPosition(planted)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });
 
