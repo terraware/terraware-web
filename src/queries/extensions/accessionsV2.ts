@@ -35,14 +35,6 @@ api.enhanceEndpoints({
         responseHandler: csvTemplateResponseHandler,
       }),
     },
-    getAccessionsListUploadStatus: {
-      onQueryStarted: async (_uploadId, { dispatch, queryFulfilled }) => {
-        const result = await queryFulfilled.catch(() => undefined);
-        if (result?.data.details.status === 'Completed') {
-          dispatch(api.util.invalidateTags([QueryTagTypes.SeedbankSummary]));
-        }
-      },
-    },
     getAccession: {
       providesTags: (result, _error, id) => [
         { type: QueryTagTypes.Accessions, id },
@@ -89,7 +81,9 @@ api.enhanceEndpoints({
           result?.data.details.finished &&
           result.data.details.status === 'Completed'
         ) {
-          lifecycle.dispatch(api.util.invalidateTags([QueryTagTypes.SubLocationAccessionCounts]));
+          lifecycle.dispatch(
+            api.util.invalidateTags([QueryTagTypes.SubLocationAccessionCounts, QueryTagTypes.SeedbankSummary])
+          );
         }
       },
     },
