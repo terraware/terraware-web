@@ -138,9 +138,14 @@ const setup = ({
 describe('Seeds Dashboard v2', () => {
   beforeEach(() => track.mockClear());
 
-  it.each(['Admin', 'Manager'] as const)('shows only actionable seed bank setup steps to a %s', async (role) => {
+  it.each(['Admin', 'Manager'] as const)('shows role-appropriate seed bank setup steps to a %s', async (role) => {
     const { user } = setup({ role, emptyState: 'noBank' });
     if (role === 'Admin') {
+      expect(screen.getByRole('heading', { name: `2. ${strings.ADD_YOUR_ACCESSIONS}` })).toBeVisible();
+      expect(screen.getByText(strings.AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK)).toBeVisible();
+      expect(screen.getByRole('button', { name: strings.NEW_ACCESSION })).toBeDisabled();
+      expect(screen.getByRole('button', { name: strings.IMPORT_ACCESSIONS })).toBeDisabled();
+      expect(screen.getByRole('button', { name: strings.GET_THE_APP })).toBeDisabled();
       await user.click(screen.getByRole('button', { name: strings.ADD_SEED_BANK }));
       expect(screen.getByLabelText('Path')).toHaveTextContent('/seedbanks/new');
       expectTracked(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, {
@@ -150,8 +155,8 @@ describe('Seeds Dashboard v2', () => {
     } else {
       expect(screen.getByText(/Once it’s set up, you can add accessions here/)).toBeVisible();
       expect(screen.queryByRole('button', { name: strings.ADD_SEED_BANK })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
   });
 
   it.each(['Manager', 'Contributor'] as const)('shows first-accession guidance to a %s', async (role) => {
@@ -225,6 +230,9 @@ describe('Seeds Dashboard v2', () => {
     expect(await screen.findByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeInTheDocument();
     expect(screen.getByText('1,234+')).toBeVisible();
     expect(screen.getByText('66')).toBeVisible();
+    expect(screen.getByText(strings.AWAITING_CHECK_IN)).toBeVisible();
+    expect(screen.getAllByText('0').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('link', { name: /\b0$/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: new RegExp(`^${strings.PROCESSING}\\s*2$`) })).toHaveAttribute(
       'href',
       '/accessions?organizationId=1&tab=byAccession&stage=Processing&facilityId=20&projectId=3'

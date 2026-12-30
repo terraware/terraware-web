@@ -85,7 +85,6 @@ ADD_A_PLANTING_SITE_SUBTITLE,Où vos plantes prennent-elles racine ? Configurez 
 ADD_A_PROJECT,Ajouter un projet,8e2222bc
 ADD_A_SEED_BANK,Ajouter une banque de semences,b5eceab7
 ADD_A_VIABILITY_TEST,Ajouter un test de viabilité,f70c39b0
-ADD_ACCESSIONS_AFTER_SEED_BANK_SETUP,Ajoutez vos accessions une fois votre banque de semences configurée.,7150521a
 ADD_ACCESSIONS_ONE_AT_A_TIME,Ajouter les accessions une par une,cf693a8a
 ADD_ACCESSIONS_ONE_AT_A_TIME_DESCRIPTION,"Saisissez les détails d’une collecte de semences, notamment l’espèce, le site de collecte et le nombre de semences.",dc011bc8
 ADD_ACTIVITY,Ajouter une activité,0ed95a7d
@@ -143,6 +142,7 @@ ADD_TO_PROJECT,Ajouter au projet,3e56c71f
 ADD_TREE_OR_SHRUB,Ajouter un arbre ou un arbuste,d3fdc155
 ADD_VIABILITY,Ajouter la viabilité,a4672790
 ADD_VIABILITY_TEST,Ajouter un test de viabilité,4648a184
+ADD_YOUR_ACCESSIONS,Ajoutez vos accessions,c64478cd
 ADD_YOUR_FIRST_ACCESSION,Ajouter votre première accession,e7c6da70
 ADD_YOUR_FIRST_ACTIVITY,Ajoutez votre première activité,9df0e1e5
 ADDED,Ajouté·e,d441aa1d
@@ -274,6 +274,7 @@ AUTHENTICATOR_REMOVAL_IN_PROGRESS,La suppression d’un autre moyen d’authenti
 AUTHENTICATOR_X,Application d’authentification {0},a05e5e10
 AUTO_CALCULATED,Calculé automatiquement,31b73d89
 AUTO_CALCULATED_INDICATORS,Indicateurs calculés automatiquement,3b7057e0
+AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK,Disponible une fois que vous disposez d’une banque de semences.,9b22a60b
 AVAILABLE_TITLE,Disponible,b84c21ed
 AVAILABLE_TO_SCHEDULE,Disponible à planifier,00da4780
 AVAILABLE_TO_SCHEDULE_TOOLTIP,"Nombre de plants de cette espèce attribués par la pépinière, moins le nombre de plants programmés dans les Dates de plantation, y compris cette date.",800ad9f3

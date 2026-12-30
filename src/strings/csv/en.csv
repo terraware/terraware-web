@@ -85,7 +85,6 @@ ADD_A_PLANTING_SITE_SUBTITLE,Where do your plants take root? Set up your plantin
 ADD_A_PROJECT,Add a Project,
 ADD_A_SEED_BANK,Add a Seed Bank,
 ADD_A_VIABILITY_TEST,Add a Viability Test,
-ADD_ACCESSIONS_AFTER_SEED_BANK_SETUP,Add your accessions once your seed bank is set up.,
 ADD_ACCESSIONS_ONE_AT_A_TIME,Add accessions one at a time,
 ADD_ACCESSIONS_ONE_AT_A_TIME_DESCRIPTION,"Enter a seed collection’s details, from species and collection site to seed count.",
 ADD_ACTIVITY,Add Activity,
@@ -143,6 +142,7 @@ ADD_TO_PROJECT,Add to Project,
 ADD_TREE_OR_SHRUB,Add tree or shrub,
 ADD_VIABILITY,Add Viability,
 ADD_VIABILITY_TEST,Add Viability Test,
+ADD_YOUR_ACCESSIONS,Add your accessions,
 ADD_YOUR_FIRST_ACCESSION,Add your first accession,
 ADD_YOUR_FIRST_ACTIVITY,Add your first Activity,
 ADDED,Added,
@@ -275,6 +275,7 @@ AUTHENTICATOR_REMOVAL_IN_PROGRESS,Another authenticator removal is in progress. 
 AUTHENTICATOR_X,Authenticator {0},Default device name with a number
 AUTO_CALCULATED,Auto Calculated,Indicator type whose value comes from Terraware tracking data
 AUTO_CALCULATED_INDICATORS,Auto Calculated Indicators,
+AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK,Available once you have a seed bank.,
 AVAILABLE_TITLE,Available,
 AVAILABLE_TO_SCHEDULE,Available to Schedule,
 AVAILABLE_TO_SCHEDULE_TOOLTIP,"Number of plants of this species allocated by the nursery minus the number of plants scheduled in Planting Dates, including this date.",

@@ -85,7 +85,6 @@ ADD_A_PLANTING_SITE_SUBTITLE,¿Dónde espera plantar sus plantas? Establezca su 
 ADD_A_PROJECT,Agregar un proyecto,8e2222bc
 ADD_A_SEED_BANK,Añadir un banco de semillas,b5eceab7
 ADD_A_VIABILITY_TEST,Añadir una prueba de viabilidad,f70c39b0
-ADD_ACCESSIONS_AFTER_SEED_BANK_SETUP,Agregue sus accesiones una vez que haya configurado su banco de semillas.,7150521a
 ADD_ACCESSIONS_ONE_AT_A_TIME,Agregar accesiones una por una,cf693a8a
 ADD_ACCESSIONS_ONE_AT_A_TIME_DESCRIPTION,"Ingrese los detalles de una recolección de semillas, desde la especie y el sitio de recolección hasta la cantidad de semillas.",dc011bc8
 ADD_ACTIVITY,Agregar actividad,0ed95a7d
@@ -143,6 +142,7 @@ ADD_TO_PROJECT,Añadir al proyecto,3e56c71f
 ADD_TREE_OR_SHRUB,Agregar árbol o arbusto,d3fdc155
 ADD_VIABILITY,Añadir Viabilidad,a4672790
 ADD_VIABILITY_TEST,Añadir Prueba de Viabilidad,4648a184
+ADD_YOUR_ACCESSIONS,Agregue sus accesiones,c64478cd
 ADD_YOUR_FIRST_ACCESSION,Agregue su primera accesión,e7c6da70
 ADD_YOUR_FIRST_ACTIVITY,Agregue su primera Actividad,9df0e1e5
 ADDED,Agregado,d441aa1d
@@ -275,6 +275,7 @@ AUTHENTICATOR_REMOVAL_IN_PROGRESS,Ya hay otra eliminación de un autenticador en
 AUTHENTICATOR_X,Autenticador {0},a05e5e10
 AUTO_CALCULATED,Calculado automáticamente,31b73d89
 AUTO_CALCULATED_INDICATORS,Indicadores calculados automáticamente,3b7057e0
+AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK,Disponible una vez que tenga un banco de semillas.,9b22a60b
 AVAILABLE_TITLE,Disponible,b84c21ed
 AVAILABLE_TO_SCHEDULE,Disponible para programar,00da4780
 AVAILABLE_TO_SCHEDULE_TOOLTIP,"Cantidad de plantas de esta especie asignadas por el vivero menos la cantidad de plantas programadas en Fechas de Plantación, incluyendo esta fecha.",800ad9f3

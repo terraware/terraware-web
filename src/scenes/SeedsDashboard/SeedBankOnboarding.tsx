@@ -79,6 +79,36 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
       () => setShowApp(true),
     ],
   ] as const;
+  const renderAccessionActions = (disabled = false) => (
+    <Stack
+      direction={{ xs: 'column', md: 'row' }}
+      spacing={2}
+      divider={<Divider flexItem sx={{ borderBottomWidth: { md: 0 }, borderRightWidth: { md: 1 } }} />}
+      sx={disabled ? { display: { xs: 'none', sm: 'flex' } } : undefined}
+    >
+      {actions.map(([label, description, buttonLabel, action, onClick], index) => (
+        <Stack key={label} flex={1} alignItems='start' spacing={1}>
+          <Typography component='h3' fontWeight={600}>
+            {label}
+          </Typography>
+          <Typography variant='body2' flex={1}>
+            {description}
+          </Typography>
+          <Button
+            label={buttonLabel}
+            priority={index === 0 ? 'primary' : 'secondary'}
+            disabled={disabled}
+            onClick={() => {
+              if (!disabled) {
+                trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, { state: 'no_accessions', action });
+                onClick();
+              }
+            }}
+          />
+        </Stack>
+      ))}
+    </Stack>
+  );
 
   return (
     <Stack spacing={3}>
@@ -107,7 +137,13 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
                 }}
               />
             </Stack>
-            <Typography color='text.secondary'>2. {strings.ADD_ACCESSIONS_AFTER_SEED_BANK_SETUP}</Typography>
+            <Stack spacing={1}>
+              <Typography component='h3' fontWeight={600}>
+                2. {strings.ADD_YOUR_ACCESSIONS}
+              </Typography>
+              <Typography color='text.secondary'>{strings.AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK}</Typography>
+              {renderAccessionActions(true)}
+            </Stack>
           </Stack>
         </Card>
       ) : !hasSeedBank || !canAddAccessions ? (
@@ -166,30 +202,7 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
           <Typography mt={1} mb={3}>
             {strings.START_SEEDS_DASHBOARD}
           </Typography>
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            spacing={2}
-            divider={<Divider flexItem sx={{ borderBottomWidth: { md: 0 }, borderRightWidth: { md: 1 } }} />}
-          >
-            {actions.map(([label, description, buttonLabel, action, onClick], index) => (
-              <Stack key={label} flex={1} alignItems='start' spacing={1}>
-                <Typography component='h3' fontWeight={600}>
-                  {label}
-                </Typography>
-                <Typography variant='body2' flex={1}>
-                  {description}
-                </Typography>
-                <Button
-                  label={buttonLabel}
-                  priority={index === 0 ? 'primary' : 'secondary'}
-                  onClick={() => {
-                    trackEvent(MIXPANEL_EVENTS.SEEDS_DASHBOARD_EMPTY_STATE_ACTION, { state: 'no_accessions', action });
-                    onClick();
-                  }}
-                />
-              </Stack>
-            ))}
-          </Stack>
+          {renderAccessionActions()}
         </Card>
       )}
       <Box inert aria-hidden sx={{ opacity: 0.65, maskImage: 'linear-gradient(black 30%, transparent)' }}>
