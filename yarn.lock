@@ -5875,9 +5875,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@terraware/web-components@npm:5.5.32-rc.0":
-  version: 5.5.32-rc.0
-  resolution: "@terraware/web-components@npm:5.5.32-rc.0"
+"@terraware/web-components@npm:5.6.0":
+  version: 5.6.0
+  resolution: "@terraware/web-components@npm:5.6.0"
   dependencies:
     "@dnd-kit/core": "npm:^6.3.1"
     "@dnd-kit/sortable": "npm:^10.0.0"
@@ -5919,7 +5919,7 @@ __metadata:
   dependenciesMeta:
     "@rstest/coverage-istanbul":
       unplugged: true
-  checksum: 10c0/4e5bd4974a3756445b6b3c7bae59961fea00bad9139e3f97a706dbb8477aa7c56fb4d55847e8c6c4007eb2c44c99d1bac0c4ba85de3d5c3f9a40eee096439dbd
+  checksum: 10c0/3beb1e31e17da2ea43fa2b1fe4c2cf58f7dc0cbc8beac3c65ea403a781b014fcf7f01ee709c9db265e60397df1933dded1c4f5e8fee1ea04cef3d73de07f41e5
   languageName: node
   linkType: hard
 
@@ -15296,7 +15296,7 @@ __metadata:
     "@storybook/react": "npm:^11.1.0"
     "@stylistic/eslint-plugin": "npm:^6.1.1"
     "@tanstack/match-sorter-utils": "npm:^9.2.6"
-    "@terraware/web-components": "npm:5.5.32-rc.0"
+    "@terraware/web-components": "npm:5.6.0"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
