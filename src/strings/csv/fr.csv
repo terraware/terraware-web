@@ -1507,6 +1507,7 @@ NO_VOTERS_FOR_PROJECT,Il n'y a pas de votants pour ce projet. Contactez un admin
 NO_WATER,Pas d'eau,18e0714e
 NO_WITHDRAWABLE_QUANTITIES_FOUND,Aucune quantité retirable n'a été trouvée,ab95517f
 NON_NATIVE,Non-autochtone,572d9365
+NON_PLANTED_UNKNOWN_ORIGIN,Non planté - origine inconnue,974c661a
 NONE,Aucun,8cff1f65
 NONE_SELECTED,Aucun·e sélectionné·e,61621b35
 NORTHEAST_CORNER_FIELD_LATITUDE,Latitude du coin nord-est du champ,8ac09e53
