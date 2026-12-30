@@ -1,5 +1,5 @@
 import { api } from '../generated/draftPlantingSites';
-import { QueryTagTypes } from '../tags';
+import { QueryTagTypes, projectAssignmentTags } from '../tags';
 
 api.enhanceEndpoints({
   endpoints: {
@@ -13,8 +13,9 @@ api.enhanceEndpoints({
       invalidatesTags: [{ type: QueryTagTypes.DraftPlantingSites, id: 'LIST' }],
     },
     getDraftPlantingSite: {
-      providesTags: (_result, _error, plantingSiteId) => [
+      providesTags: (result, _error, plantingSiteId) => [
         { type: QueryTagTypes.DraftPlantingSites, id: plantingSiteId },
+        ...projectAssignmentTags(result?.site?.projectId),
       ],
     },
     updateDraftPlantingSite: {

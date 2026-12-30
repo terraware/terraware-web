@@ -1,8 +1,40 @@
-import { api } from '../generated/plantingSeasons';
+import {
+  GetPlantingSeasonNotificationsApiArg,
+  GetSingleScheduledPlantingDateApiArg,
+  api,
+} from '../generated/plantingSeasons';
 import { QueryTagTypes } from '../tags';
+
+const scheduledDateTag = ({ plantingSeasonId, scheduledPlantingDateId }: GetSingleScheduledPlantingDateApiArg) => ({
+  type: QueryTagTypes.PlantingSeasonDates,
+  id: `date:${plantingSeasonId}:${scheduledPlantingDateId}`,
+});
+
+const scheduledDateAllocationTag = (plantingSeasonId: number, speciesId: number) => ({
+  type: QueryTagTypes.PlantingSeasonDates,
+  id: `allocation:${plantingSeasonId}:${speciesId}`,
+});
+
+const notificationTag = (
+  page: GetPlantingSeasonNotificationsApiArg['notificationPage'],
+  plantingSeasonId?: number
+) => ({
+  type: QueryTagTypes.PlantingSeasonNotifications,
+  id: plantingSeasonId === undefined ? `organizations:${page}` : `season:${plantingSeasonId}:${page}`,
+});
 
 api.enhanceEndpoints({
   endpoints: {
+    getPlantingSeasonNotifications: {
+      providesTags: (_result, _error, { notificationPage, plantingSeasonId }) => [
+        notificationTag(notificationPage, plantingSeasonId),
+      ],
+    },
+    dismissPlantingSeasonNotifications: {
+      // The dismissal payload has no organization ID and organization queries can be empty.
+      invalidatesTags: (result, _error, { notificationPage, plantingSeasonId }) =>
+        result ? [notificationTag(notificationPage, plantingSeasonId), notificationTag(notificationPage)] : [],
+    },
     listPlantingSeasons: {
       providesTags: (results) => [
         ...(results ? results.seasons.map((season) => ({ type: QueryTagTypes.PlantingSeasons, id: season.id })) : []),
@@ -50,6 +82,8 @@ api.enhanceEndpoints({
     deleteSpeciesTarget: {
       invalidatesTags: (_result, _error, arg) => [
         { type: QueryTagTypes.PlantingSeasons, id: arg.plantingSeasonId },
+        { type: QueryTagTypes.PlantingSeasonDates, id: arg.plantingSeasonId },
+        scheduledDateAllocationTag(arg.plantingSeasonId, arg.speciesId),
         { type: QueryTagTypes.InventoryPlanning, id: 'LIST' },
       ],
     },
@@ -57,12 +91,24 @@ api.enhanceEndpoints({
       invalidatesTags: (_result, _error, arg) => [
         { type: QueryTagTypes.PlantingSeasons, id: arg.plantingSeasonId },
         { type: QueryTagTypes.PlantingSeasonDates, id: arg.plantingSeasonId },
+        scheduledDateAllocationTag(
+          arg.plantingSeasonId,
+          arg.upsertPlantingSeasonAllocatedSpeciesRequestPayload.speciesId
+        ),
         { type: QueryTagTypes.InventoryPlanning, id: 'LIST' },
       ],
     },
     getScheduledPlantingDates: {
       providesTags: (_result, _error, plantingSeasonId) => [
         { type: QueryTagTypes.PlantingSeasonDates, id: plantingSeasonId },
+      ],
+    },
+    getSingleScheduledPlantingDate: {
+      providesTags: (result, _error, arg) => [
+        scheduledDateTag(arg),
+        ...(result?.scheduledDate.species ?? []).map(({ speciesId }) =>
+          scheduledDateAllocationTag(arg.plantingSeasonId, speciesId)
+        ),
       ],
     },
     createScheduledPlantingDate: {
@@ -74,6 +120,7 @@ api.enhanceEndpoints({
     updateScheduledPlantingDate: {
       invalidatesTags: (_result, _error, arg) => [
         { type: QueryTagTypes.PlantingSeasonDates, id: arg.plantingSeasonId },
+        scheduledDateTag(arg),
         { type: QueryTagTypes.PlantingDateRequests, id: 'LIST' },
       ],
     },
