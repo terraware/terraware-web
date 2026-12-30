@@ -51,12 +51,15 @@ const renderAccessions = (views: SavedTableViewPayload[] = [], route = '/accessi
   mockPost('/api/v1/events/list', { events: [] });
   const speciesSearches: FieldNodePayload[][] = [];
   const accessionSearches: FieldNodePayload[][] = [];
+  const searchRequests: SearchRequestPayload[] = [];
   server.use(
     http.post('*/api/v1/search', async ({ request }) => {
       const payload = (await request.json()) as SearchRequestPayload;
-      const fields = (getChildNodes(payload.search) ?? []).filter(isFieldNodePayload);
+      const nodes = getChildNodes(payload.search) ?? [];
+      const fields = nodes.filter(isFieldNodePayload);
       if (payload.fields.includes('estimatedCount(raw)')) {
         accessionSearches.push(fields);
+        searchRequests.push(payload);
       }
       const speciesFilter = fields.find((field) => field.field === 'species_id');
       if (speciesFilter) {
@@ -73,7 +76,9 @@ const renderAccessions = (views: SavedTableViewPayload[] = [], route = '/accessi
       const results = fields.some((field) => field.field === 'state(raw)')
         ? []
         : speciesFilter
-          ? [usedUpAccession]
+          ? nodes.some((node) => node.operation === 'not')
+            ? []
+            : [usedUpAccession]
           : [usedUpAccession, otherAccession];
       return HttpResponse.json({ status: 'ok', results });
     })
@@ -87,6 +92,7 @@ const renderAccessions = (views: SavedTableViewPayload[] = [], route = '/accessi
     }),
     speciesSearches,
     accessionSearches,
+    searchRequests,
   };
 };
 
@@ -113,6 +119,22 @@ it.each([
   );
 });
 
+it('filters the dashboard species drilldown to active accessions in the selected seed bank', async () => {
+  const { searchRequests } = renderAccessions(
+    [],
+    '/accessions?tab=byAccession&activeOnly=true&speciesId=10&facilityId=1'
+  );
+  await waitFor(() =>
+    expect(getChildNodes(searchRequests[0]?.search)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'species_id', values: ['10'] }),
+        expect.objectContaining({ field: 'facility_id', values: ['1'] }),
+        { operation: 'not', child: { operation: 'field', field: 'state(raw)', type: 'Exact', values: ['Used Up'] } },
+      ])
+    )
+  );
+});
+
 it('shows current stalled limits and clears the drilldown when requested', async () => {
   mockGet('/api/v1/seedbank/stalledLimits', {
     awaitingCheckInDays: 30,
@@ -133,6 +155,21 @@ it('shows current stalled limits and clears the drilldown when requested', async
       expect.objectContaining({ field: 'facility_organization_id', values: ['2'] }),
     ])
   );
+});
+
+it('keeps the dashboard seed bank when switching accession tabs', async () => {
+  const { user, searchRequests } = renderAccessions([], '/accessions?tab=bySpecies&dashboard=true&facilityId=1');
+  await screen.findByRole('link', { name: otherSpecies.scientificName });
+  await user.click(screen.getByRole('tab', { name: strings.BY_ACCESSION }));
+  await screen.findByRole('link', { name: usedUpAccession.accessionNumber });
+  expect(screen.getByRole('button', { name: strings.CLEAR_ALL_FILTERS })).toBeVisible();
+  await user.click(screen.getByRole('tab', { name: strings.BY_SPECIES }));
+  await screen.findByRole('link', { name: otherSpecies.scientificName });
+  for (const { search } of searchRequests) {
+    expect(getChildNodes(search)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ field: 'facility_id', values: ['1'] })])
+    );
+  }
 });
 
 it.each([

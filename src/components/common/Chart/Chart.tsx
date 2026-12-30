@@ -48,6 +48,7 @@ export type BaseChartProps = {
   minHeight?: string;
   maxWidth?: string;
   barWidth?: number;
+  indexAxis?: ChartOptions['indexAxis'];
   elementColor?: string | string[];
   barAnnotations?: AnnotationPluginOptions;
   yLimits?: { min?: number; max?: number };
@@ -108,6 +109,7 @@ function ChartContent(props: ChartContentProps): JSX.Element {
     maxWidth,
     locale,
     barWidth,
+    indexAxis,
     elementColor,
     barAnnotations,
     yLimits,
@@ -180,6 +182,7 @@ function ChartContent(props: ChartContentProps): JSX.Element {
                 datasets: [],
               },
               options: {
+                indexAxis,
                 elements: {
                   point: {
                     radius: pointRadius || 0,
@@ -230,6 +233,7 @@ function ChartContent(props: ChartContentProps): JSX.Element {
     chart,
     customScales,
     getPlugins,
+    indexAxis,
     lineColor,
     locale,
     pluginsOptions,

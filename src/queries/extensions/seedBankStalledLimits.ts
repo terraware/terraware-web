@@ -1,7 +1,7 @@
-import { api as stalledLimitsApi } from '../generated/seedBankStalledLimits';
+import { api } from '../generated/seedBankStalledLimits';
 import { QueryTagTypes } from '../tags';
 
-stalledLimitsApi.enhanceEndpoints({
+api.enhanceEndpoints({
   endpoints: {
     getAccessionStalledLimits: {
       providesTags: (_result, _error, organizationId) => [

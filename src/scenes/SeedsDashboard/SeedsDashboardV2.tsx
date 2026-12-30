@@ -22,6 +22,7 @@ import { isManagerOrHigher } from 'src/utils/organization';
 import CollectionSites from './CollectionSites';
 import NeedsAttention from './NeedsAttention';
 import SeedBankTotals from './SeedBankTotals';
+import SpeciesInventory from './SpeciesInventory';
 
 const ALL = 'all';
 const NO_PROJECT = 'none';
@@ -94,11 +95,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
       .catch(() => undefined);
   };
 
-  const sections = [
-    { title: strings.INVENTORY_BY_SPECIES_AND_AGE },
-    { title: strings.ACTIVITY },
-    { title: strings.VIABILITY },
-  ];
+  const sections = [{ title: strings.ACTIVITY }, { title: strings.VIABILITY }];
   const filterWidth = { xs: '100%', sm: 200 };
   const showFilters = ready && (showSeedBank || showProject);
 
@@ -171,6 +168,9 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
               <CollectionSites data={collectionSites} organizationId={organizationId} />
             </Grid>
           )}
+          <Grid size={12}>
+            <SpeciesInventory key={`${organizationId}/${seedBank}/${project}`} scope={scope} />
+          </Grid>
           {sections.map(({ title }) => (
             <Grid key={title} size={12}>
               <Card>
