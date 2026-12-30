@@ -1508,6 +1508,7 @@ NO_VOTERS_FOR_PROJECT,There are no voters for this project. Contact an accelerat
 NO_WATER,No Water,
 NO_WITHDRAWABLE_QUANTITIES_FOUND,No withdrawable quantities found,
 NON_NATIVE,Non-Native,
+NON_PLANTED_UNKNOWN_ORIGIN,Non-planted - unknown origin,
 NONE,None,
 NONE_SELECTED,None selected,
 NORTHEAST_CORNER_FIELD_LATITUDE,Northeast corner field latitude,

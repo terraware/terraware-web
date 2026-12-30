@@ -563,7 +563,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         { value: 'Planted', label: strings.PLANTED },
         { value: 'PreExisting', label: strings.PRE_EXISTING },
         { value: 'NaturallyRegenerated', label: strings.NATURALLY_REGENERATED },
-        { value: 'Unknown', label: strings.UNKNOWN },
+        { value: 'Unknown', label: strings.NON_PLANTED_UNKNOWN_ORIGIN },
       ] as const,
     [strings]
   );

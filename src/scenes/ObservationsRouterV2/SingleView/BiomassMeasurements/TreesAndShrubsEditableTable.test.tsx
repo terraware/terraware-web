@@ -402,7 +402,7 @@ describe('TreesAndShrubsEditableTable plant origin', () => {
 
   it('sorts the French origin labels rather than the API values', async () => {
     const { user } = setupStems({ locale: 'fr', separateTreeOrigins: ['Planted', 'Unknown'] });
-    const unknown = await screen.findByRole('cell', { name: strings.UNKNOWN });
+    const unknown = await screen.findByRole('cell', { name: strings.NON_PLANTED_UNKNOWN_ORIGIN });
     const planted = screen.getByRole('cell', { name: strings.PLANTED });
     const labels = getStrings();
 
