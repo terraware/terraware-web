@@ -39,6 +39,11 @@ api.enhanceEndpoints({
         { type: QueryTagTypes.Observation, id: 'LIST' },
       ],
     },
+    getObservationBirdnetResults: {
+      providesTags: (_results, _error, { observationId }) => [
+        { type: QueryTagTypes.ObservationBirdnet, id: observationId },
+      ],
+    },
     getObservationStats: {
       // A project request covers many sites, so tag each one the response came back with. The
       // requested site is tagged too, so an empty response is still invalidated later.

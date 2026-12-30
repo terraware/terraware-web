@@ -35,6 +35,9 @@ type TreeRow = ExistingTreePayload & {
   speciesName?: string;
 };
 
+type PlantOrigin = NonNullable<TreeRow['plantOrigin']>;
+type OriginEdit = { pending?: { value: PlantOrigin }; persisted?: PlantOrigin };
+
 type TreeEditContext = EditableTableEditContext<TreeRow>;
 type DraftCellContext = EditableTableDraftCellContext<TreeRow>;
 type TreeColumn = EditableTableColumn<TreeRow> & { renderDraftCell?: (context: DraftCellContext) => React.ReactNode };
@@ -55,6 +58,7 @@ type DraftTree = {
   isDead?: string;
   isInvasive?: string;
   isThreatened?: string;
+  plantOrigin?: ExistingTreePayload['plantOrigin'];
   pointOfMeasurement?: string;
   shrubDiameter?: string;
   species?: Species;
@@ -106,12 +110,13 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     [strings]
   );
 
-  const { biomassMeasurement, monitoringPlot, observationId } = useBiomassPlot();
+  const { biomassMeasurement, monitoringPlot, observationId, results } = useBiomassPlot();
   const isObserved = isMonitoringPlotObserved(monitoringPlot);
   const forestType = biomassMeasurement?.forestType;
 
   const [update] = useUpdateCompletedObservationPlotMutation();
   const [optimisticValues, setOptimisticValues] = useState<Record<number, Partial<TreeRow>>>({});
+  const [originEdits, setOriginEdits] = useState<Partial<Record<number, OriginEdit>>>({});
   const [pendingRemoval, setPendingRemoval] = useState<TreeRow>();
   const [removedTreeIds, setRemovedTreeIds] = useState<number[]>([]);
   const [pendingSpeciesChange, setPendingSpeciesChange] = useState<{ row: TreeRow; species: Species }>();
@@ -300,8 +305,8 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
 
   const startAdding = useCallback(() => {
     draftIdRef.current += 1;
-    setDraft({ id: draftIdRef.current });
-  }, []);
+    setDraft({ id: draftIdRef.current, plantOrigin: results?.type === 'Baseline Survey' ? 'PreExisting' : 'Planted' });
+  }, [results?.type]);
 
   const cancelAdding = useCallback(() => {
     draftIdRef.current += 1;
@@ -319,6 +324,7 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
       speciesId: species.id,
       treeGrowthForm: draft.treeGrowthForm,
       isDead: draft.isDead === 'true',
+      plantOrigin: draft.plantOrigin,
       ...(isShrub
         ? { shrubDiameter: Number(draft.shrubDiameter) }
         : {
@@ -377,6 +383,39 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         (tree) => tree.treeGrowthForm !== 'Shrub' && tree.treeNumber === row.treeNumber
       ),
     [biomassMeasurement?.trees]
+  );
+
+  const savePlantOrigin = useCallback(
+    async (row: TreeRow, value: PlantOrigin) => {
+      const changed = row.treeGrowthForm === 'Shrub' ? [row] : stemsOfTree(row);
+      const pending = { value };
+      setOriginEdits((previous) =>
+        changed.reduce((next, tree) => ({ ...next, [tree.id]: { ...next[tree.id], pending } }), previous)
+      );
+      let saved = false;
+      try {
+        saved = await updateObservation({
+          updates: [{ type: 'RecordedTree', recordedTreeId: row.id, plantOrigin: value }],
+        });
+      } finally {
+        setOriginEdits((previous) =>
+          changed.reduce((next, tree) => {
+            const edit = next[tree.id];
+            return {
+              ...next,
+              [tree.id]: {
+                pending: edit?.pending === pending ? undefined : edit?.pending,
+                persisted: saved ? value : edit?.persisted,
+              },
+            };
+          }, previous)
+        );
+      }
+      if (!saved) {
+        throw new Error('Unable to save plant origin');
+      }
+    },
+    [stemsOfTree, updateObservation]
   );
 
   const confirmSpeciesChange = useCallback(async () => {
@@ -517,6 +556,44 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
   const invasiveEditor = useMemo(() => FlagCellEditor('isInvasive'), [FlagCellEditor]);
   const threatenedEditor = useMemo(() => FlagCellEditor('isThreatened'), [FlagCellEditor]);
   const deadEditor = useMemo(() => FlagCellEditor('isDead'), [FlagCellEditor]);
+
+  const originOptions = useMemo(
+    () =>
+      [
+        { value: 'Planted', label: strings.PLANTED },
+        { value: 'PreExisting', label: strings.PRE_EXISTING },
+        { value: 'NaturallyRegenerated', label: strings.NATURALLY_REGENERATED },
+        { value: 'Unknown', label: strings.NON_PLANTED_UNKNOWN_ORIGIN },
+      ] as const,
+    [strings]
+  );
+
+  const PlantOriginEditor = useCallback(
+    (context: TreeEditContext | DraftCellContext) => (
+      <TextField
+        disabled={context.isSaving}
+        fullWidth
+        select
+        size='small'
+        value={context.isCreating ? (draft?.plantOrigin ?? '') : (context.row.original.plantOrigin ?? '')}
+        onChange={(event) => {
+          const value = event.target.value as PlantOrigin;
+          if (context.isCreating) {
+            updateDraft({ plantOrigin: value });
+          } else if ('save' in context) {
+            void context.save(value).catch(() => undefined);
+          }
+        }}
+      >
+        {originOptions.map(({ value, label }) => (
+          <MenuItem key={value} value={value}>
+            {label}
+          </MenuItem>
+        ))}
+      </TextField>
+    ),
+    [draft?.plantOrigin, originOptions, updateDraft]
+  );
 
   const GrowthFormEditor = useCallback(
     ({ isCreating }: TreeEditContext | DraftCellContext) =>
@@ -708,6 +785,17 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
         editConfig: { editVariant: 'custom', customEditComponent: GrowthFormEditor },
       },
       {
+        id: 'plantOrigin',
+        accessorFn: (row) => originOptions.find((option) => option.value === row.plantOrigin)?.label,
+        header: strings.PLANT_ORIGIN,
+        renderDraftCell: PlantOriginEditor,
+        editConfig: {
+          editVariant: 'custom',
+          customEditComponent: PlantOriginEditor,
+          onSave: (row, value) => savePlantOrigin(row, value as PlantOrigin),
+        },
+      },
+      {
         id: 'diameterAtBreastHeight',
         accessorKey: 'diameterAtBreastHeight',
         header: strings.DBH_CM,
@@ -817,6 +905,9 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
     ],
     [
       saveRecordedTree,
+      savePlantOrigin,
+      PlantOriginEditor,
+      originOptions,
       saveBiomassSpecies,
       SpeciesCellEditor,
       renderDraftSpecies,
@@ -907,14 +998,16 @@ export default function TreesAndShrubsEditableTable(): JSX.Element {
       ?.filter((tree) => !removedTreeIds.includes(tree.id))
       .map((tree) => {
         const merged = { ...tree, ...(optimisticValues[tree.id] ?? {}) };
+        const originEdit = originEdits[tree.id];
         return {
           ...merged,
+          plantOrigin: originEdit?.pending?.value ?? originEdit?.persisted ?? tree.plantOrigin,
           speciesName: merged.speciesId
             ? (findSpeciesById(merged.speciesId)?.scientificName ?? merged.speciesName)
             : merged.speciesName,
         };
       });
-  }, [biomassMeasurement?.trees, findSpeciesById, optimisticValues, removedTreeIds]);
+  }, [biomassMeasurement?.trees, findSpeciesById, optimisticValues, originEdits, removedTreeIds]);
 
   return (
     <>
