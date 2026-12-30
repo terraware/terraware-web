@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">86.66% </span>
+                <span class="strong">83.33% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>13/15</span>
+                <span class='fraction'>15/18</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/0</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">83.33% </span>
+                <span class="strong">76.92% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>10/12</span>
+                <span class='fraction'>10/13</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">85.71% </span>
+                <span class="strong">82.35% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>12/14</span>
+                <span class='fraction'>14/17</span>
             </div>
         
             
@@ -135,10 +135,13 @@
 <a name='L70'></a><a href='#L70'>70</a>
 <a name='L71'></a><a href='#L71'>71</a>
 <a name='L72'></a><a href='#L72'>72</a>
-<a name='L73'></a><a href='#L73'>73</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">209x</span>
+<span class="cline-any cline-yes">217x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -146,15 +149,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">209x</span>
+<span class="cline-any cline-yes">217x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">209x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">217x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">17x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">14x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -172,7 +178,7 @@
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">23x</span>
@@ -198,17 +204,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { api } from '../generated/nurseryBatches';
-import { QueryTagTypes } from '../tags';
+import { QueryTagTypes, projectAssignmentTags } from '../tags';
 &nbsp;
 const batchListTags = [
   { type: QueryTagTypes.NurseryBatches, id: 'LIST' },
@@ -223,7 +229,10 @@ const batchMutationTags = (batchId: number) =&gt; [{ type: QueryTagTypes.Nursery
 api.enhanceEndpoints({
   endpoints: {
     getBatch: {
-      providesTags: (_results, _error, batchId) =&gt; [{ type: QueryTagTypes.NurseryBatches, id: batchId }],
+      providesTags: (result, _error, batchId) =&gt; [
+        { type: QueryTagTypes.NurseryBatches, id: batchId },
+        ...projectAssignmentTags(result?.batch?.projectId),
+      ],
     },
     getBatchHistory: {
       providesTags: (_results, _error, batchId) =&gt; [
@@ -244,7 +253,7 @@ api.enhanceEndpoints({
       invalidatesTags: (_results, _error, payload) =&gt; batchMutationTags(payload.id),
     },
     deleteBatch: {
-      invalidatesTags: (_results, _error, batchId) =&gt; batchMutationTags(batchId),
+      invalidatesTags: batchListTags,
     },
     listBatchPhotos: {
       providesTags: (_results, _error, batchId) =&gt; [{ type: QueryTagTypes.NurseryBatchPhotos, id: batchId }],
@@ -268,14 +277,14 @@ api.enhanceEndpoints({
       query: <span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >({ url: '/api/v1/nursery/batches/uploads/template', responseHandler: 'text' }),</span></span>
       keepUnusedDataFor: Infinity,
     },
-    uploadSeedlingBatchesList: {
-      invalidatesTags: [
-        { type: QueryTagTypes.NurseryBatches, id: 'LIST' },
-        { type: QueryTagTypes.NurserySummary },
-        { type: QueryTagTypes.NurserySpeciesSummary },
-        { type: QueryTagTypes.NurseryOrganizationSummary },
-        { type: QueryTagTypes.InventoryPlanning, id: 'LIST' },
-      ],
+    getSeedlingBatchesListUploadStatus: {
+      onQueryStarted: async (_uploadId, lifecycle) =&gt; {
+        const previousStatus = lifecycle.getCacheEntry().data?.details.status;
+        const { data } = await lifecycle.queryFulfilled.catch(<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >({ data: undefined }))</span></span>;
+        if (previousStatus !== 'Completed' &amp;&amp; data?.details.finished &amp;&amp; data.details.status === 'Completed') {
+          lifecycle.dispatch(api.util.invalidateTags(batchListTags));
+        }
+      },
     },
   },
 });
@@ -286,7 +295,7 @@ api.enhanceEndpoints({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-30T20:18:43.291Z
+                at 2026-12-30T20:44:52.540Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
