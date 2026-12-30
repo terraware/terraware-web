@@ -17,6 +17,7 @@ import {
   useGetSeedBankDashboardSummaryQuery,
 } from 'src/queries/generated/seedBankDashboard';
 import { type Organization } from 'src/types/Organization';
+import { isManagerOrHigher } from 'src/utils/organization';
 
 import NeedsAttention from './NeedsAttention';
 import SeedBankTotals from './SeedBankTotals';
@@ -158,7 +159,12 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
             <SeedBankTotals scope={scope} summary={summary} />
           </Grid>
           <Grid size={{ xs: 12, lg: alongsideMap ? 5 : 12 }}>
-            <NeedsAttention counts={summary.needsAttention} scope={scope} alongsideMap={alongsideMap} />
+            <NeedsAttention
+              counts={summary.needsAttention}
+              scope={scope}
+              alongsideMap={alongsideMap}
+              canEditLimits={isManagerOrHigher(organization)}
+            />
           </Grid>
           {sections.map(({ title, columns = 12, order = 0 }) => (
             <Grid key={title} size={{ xs: 12, lg: columns }} sx={{ order: { lg: order } }}>

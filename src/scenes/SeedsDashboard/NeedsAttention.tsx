@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
-import { Box, Link, Stack, Typography, useTheme } from '@mui/material';
+import { Box, IconButton, Link, Stack, Typography, useTheme } from '@mui/material';
 import { Icon, IconTooltip } from '@terraware/web-components';
 
 import Card from 'src/components/common/Card';
@@ -15,6 +16,7 @@ import {
 import { useGetAccessionStalledLimitsQuery } from 'src/queries/generated/seedBankStalledLimits';
 import { stateName } from 'src/types/Accession';
 
+import StalledLimitsDialog from './StalledLimitsDialog';
 import { accessionLink } from './accessionLink';
 import { stalledStages } from './stalledStages';
 
@@ -22,12 +24,14 @@ type Props = {
   counts: SeedBankNeedsAttentionPayload;
   scope: GetSeedBankDashboardSummaryApiArg;
   alongsideMap: boolean;
+  canEditLimits: boolean;
 };
 
-const NeedsAttention = ({ counts, scope, alongsideMap }: Props) => {
+const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) => {
   const { strings } = useLocalization();
   const { palette } = useTheme();
-  const { currentData: limits } = useGetAccessionStalledLimitsQuery(scope.organizationId);
+  const { currentData: limits, isError: limitsFailed } = useGetAccessionStalledLimitsQuery(scope.organizationId);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const activeChecks = attentionFields.filter((check) => counts[check] > 0).length;
   const copy = {
     stalled: [strings.STALLED, strings.STALLED_CHECK_DESCRIPTION, strings.STALLED_CHECK_CLEAR],
@@ -61,7 +65,25 @@ const NeedsAttention = ({ counts, scope, alongsideMap }: Props) => {
               ? strings.ONE_CHECK_NEEDS_ATTENTION
               : strings.formatString(strings.X_CHECKS_NEED_ATTENTION, <FormattedNumber value={activeChecks} />)}
         </Typography>
+        {canEditLimits && (
+          <IconButton
+            aria-label={strings.EDIT_STALLED_LIMITS}
+            size='small'
+            sx={{ ml: 'auto', my: -0.5 }}
+            onClick={() => setSettingsOpen(true)}
+          >
+            <Icon name='iconSettings' size='small' fillColor={palette.TwClrIcnSecondary} />
+          </IconButton>
+        )}
       </Stack>
+      {canEditLimits && settingsOpen && (
+        <StalledLimitsDialog
+          scope={scope}
+          limits={limits}
+          limitsFailed={limitsFailed}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
       <Card radius='8px'>
         <Box
           display='grid'

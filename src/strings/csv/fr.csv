@@ -556,6 +556,7 @@ DATE_REQUIRED,Date *,9421d984
 DATE_SUBMITTED,Date de soumission,1619a78b
 DATE_UPDATED,Date de mise à jour,277ca991
 DATE_UPLOADED,Date de téléchargement,d8be0362
+DAYS,jours,05405e76
 DBH_CM,DHP (cm),da5332b9
 DEAD,Mort,4a414014
 DEAD_PLANTS,Plantes mortes,faa0988b
@@ -564,6 +565,7 @@ DEAL_NAME,Nom de l'offre,be1bd4c5
 DECLINE,Refuser,67618a4e
 DEFAULT,Par défaut,1df379f4
 DEFAULT_LANGUAGE_SELECTED,Langue par défaut : {0},74d18404
+DEFAULT_X_DAYS,Par défaut : {0} jours,a85b5d4e
 DEFINITION,Définition,b17769ee
 DELETE,Supprimer,43cbbd0c
 DELETE_ACCESSION,Supprimer l'accession,b3a13e44
@@ -740,6 +742,7 @@ EDIT_SETTINGS,Modifier les paramètres,f9c91817
 EDIT_SITE_BOUNDARY,Modifier la limite du site,964e9a9c
 EDIT_SITE_START_OVER_WARNING,"Toutes les modifications apportées à la limite du site, aux zones d’exclusion, aux limites de strates et de sous-strates seront perdues.",d4ee7432
 EDIT_SPECIES,Modifier les espèces,0893d9a0
+EDIT_STALLED_LIMITS,Modifier les délais de blocage,27a81b70
 EDIT_STATUS,Modifier le statut,6b9a2791
 EDIT_SURVIVAL_RATE_SETTINGS_FOR,Modifier les paramètres du taux de survie pour {0},669ad74c
 EDIT_TEMPORARY_PLOTS,Modifier les parcelles temporaires,3df84c06
@@ -2229,6 +2232,7 @@ RESET_INDICATOR,Réinitialiser l'indicateur,bb1f7ec8
 RESET_INDICATOR_CONFIRM,Êtes-vous sûr de vouloir réinitialiser cet indicateur ? Il sera remplacé par les données de suivi actuelles de Terraware.,9d1f1dfb
 RESET_STATUS,Réinitialiser le statut,75db6b41
 RESET_STATUS_BODY,L’ajout de cette espèce au(x) projet(s) sélectionné(s) réinitialisera le statut du produit livrable. Vous devrez soumettre à nouveau le produit à approuver pour : {0},357adbe0
+RESET_TO_DEFAULTS,Rétablir les valeurs par défaut,3a40f41b
 RESTART_PRESCREEN,Recommencer la présélection,6dba93aa
 RESTART_PRESCREEN_CONFIRMATION,Vous êtes sur le point de redémarrer votre présélection.,cd9aa0b9
 RETRY,Réessayer,65b3392f
@@ -2646,8 +2650,13 @@ SPLIT_BY_DASHED_LINES,"délimitées par des lignes pointillées, chacune de 10 h
 STAFF,Personnel,6b242686
 STAKEHOLDERS_AND_COMMUNITY_IMPACT,Parties prenantes et impact communautaire,a0af66ae
 STALLED,En attente,a3a8dc3c
+STALLED_AFTER,Bloquée après,cc23e511
 STALLED_CHECK_CLEAR,Aucune accession n’a dépassé la durée limite d’une étape préalable au stockage.,27d58dbd
 STALLED_CHECK_DESCRIPTION,Accessions ayant dépassé la durée limite d’une étape préalable au stockage. Faites-les passer à l’étape suivante ou mettez à jour leur statut.,09ba3eec
+STALLED_LIMIT_VALIDATION,Saisissez un nombre entier compris entre 1 et 365.,333d26fd
+STALLED_LIMITS,Délais de blocage,9413658e
+STALLED_LIMITS_DESCRIPTION,Une accession est considérée comme bloquée lorsqu’elle reste à une étape plus longtemps que le délai fixé pour cette étape. Ces délais s’appliquent à toutes les banques de semences de votre organisation.,8ebfb5d6
+STALLED_NOW,Actuellement bloquées,7521d3dc
 STANDARD,Norme,88d7d08c
 STANDARD_DEVIATION,Écart type,f2864fab
 START,Début,85c0e4d4
@@ -3285,6 +3294,7 @@ X_REQUESTED,{0} demandés,e7603259
 X_SCHEDULED_Y,{0} (planifié pour le {1}),ee2e9f83
 X_SPECIES,{0} espèces,42e62955
 X_SPECIES_Y_PLANTS,"{0} espèces, {1} plants",81dea858
+X_STALLED_AFTER,Blocage à l’étape {0} après (jours),bf17ad1f
 X_STILL_IN_THIS_STAGE,{0} toujours à cette étape,6e034985
 X_STRATA_WERE_UPDATED,{0} strates ont été mises à jour,cf7aede4
 X_TARGET,Objectif {0},d8170b6e

@@ -557,6 +557,7 @@ DATE_REQUIRED,Fecha *,9421d984
 DATE_SUBMITTED,Fecha de envío,1619a78b
 DATE_UPDATED,Fecha de actualización,277ca991
 DATE_UPLOADED,Fecha de carga,d8be0362
+DAYS,días,05405e76
 DBH_CM,DAP (cm),da5332b9
 DEAD,Muerto,4a414014
 DEAD_PLANTS,Plantas muertas,faa0988b
@@ -565,6 +566,7 @@ DEAL_NAME,Nombre de la operación,be1bd4c5
 DECLINE,Rechazar,67618a4e
 DEFAULT,Predeterminado,1df379f4
 DEFAULT_LANGUAGE_SELECTED,Idioma predeterminado: {0},74d18404
+DEFAULT_X_DAYS,Valor predeterminado: {0} días,a85b5d4e
 DEFINITION,Definición,b17769ee
 DELETE,Borrar,43cbbd0c
 DELETE_ACCESSION,Borrar accesión,b3a13e44
@@ -741,6 +743,7 @@ EDIT_SETTINGS,Editar configuración,f9c91817
 EDIT_SITE_BOUNDARY,Editar límite del sitio,964e9a9c
 EDIT_SITE_START_OVER_WARNING,"Todos los cambios en el límite del sitio, áreas de exclusión, estratos y límites de sustratos se descartarán.",d4ee7432
 EDIT_SPECIES,Editar especie,0893d9a0
+EDIT_STALLED_LIMITS,Editar límites de estancamiento,27a81b70
 EDIT_STATUS,Editar estado,6b9a2791
 EDIT_SURVIVAL_RATE_SETTINGS_FOR,Editar configuración de la tasa de supervivencia para {0},669ad74c
 EDIT_TEMPORARY_PLOTS,Editar Parcelas Temporales,3df84c06
@@ -2230,6 +2233,7 @@ RESET_INDICATOR,Restablecer indicador,bb1f7ec8
 RESET_INDICATOR_CONFIRM,¿Está seguro de que desea restablecer este indicador? Será reemplazado con los datos de seguimiento actuales de Terraware.,9d1f1dfb
 RESET_STATUS,Restablecer estado,75db6b41
 RESET_STATUS_BODY,Agregar esta especie al/los proyecto(s) seleccionado(s) restablecerá el estado del entregable. Tendrás que volver a enviar el entregable para su aprobación para: {0},357adbe0
+RESET_TO_DEFAULTS,Restablecer valores predeterminados,3a40f41b
 RESTART_PRESCREEN,Reanudar prueba de preselección,6dba93aa
 RESTART_PRESCREEN_CONFIRMATION,Está a punto de reiniciar su preselección.,cd9aa0b9
 RETRY,Reintentar,65b3392f
@@ -2647,8 +2651,13 @@ SPLIT_BY_DASHED_LINES,"divididas por líneas discontinuas, cada una de ≤ 10 ha
 STAFF,Personal,6b242686
 STAKEHOLDERS_AND_COMMUNITY_IMPACT,Grupos de interés e impacto en la comunidad,a0af66ae
 STALLED,Estancado,a3a8dc3c
+STALLED_AFTER,Se estanca después de,cc23e511
 STALLED_CHECK_CLEAR,Ninguna accesión ha permanecido en una etapa previa al almacenamiento más tiempo del límite establecido.,27d58dbd
 STALLED_CHECK_DESCRIPTION,Accesiones que han permanecido en una etapa previa al almacenamiento más tiempo del límite establecido. Aváncelas a la siguiente etapa o actualice su estado.,09ba3eec
+STALLED_LIMIT_VALIDATION,Ingrese un número entero entre 1 y 365.,333d26fd
+STALLED_LIMITS,Límites de estancamiento,9413658e
+STALLED_LIMITS_DESCRIPTION,Una accesión se considera estancada cuando permanece en una etapa más tiempo del límite establecido para esa etapa. Los límites se aplican a todos los bancos de semillas de su organización.,8ebfb5d6
+STALLED_NOW,Estancadas actualmente,7521d3dc
 STANDARD,Estándar,88d7d08c
 STANDARD_DEVIATION,Desviación estándar,f2864fab
 START,Iniciar,85c0e4d4
@@ -3286,6 +3295,7 @@ X_REQUESTED,{0} solicitados,e7603259
 X_SCHEDULED_Y,{0} (programado para el {1}),ee2e9f83
 X_SPECIES,{0} especies,42e62955
 X_SPECIES_Y_PLANTS,"{0} especies, {1} plantas",81dea858
+X_STALLED_AFTER,{0}: se estanca después de (días),bf17ad1f
 X_STILL_IN_THIS_STAGE,{0} aún en esta etapa,6e034985
 X_STRATA_WERE_UPDATED,Se actualizaron {0} estratos,cf7aede4
 X_TARGET,Meta {0},d8170b6e
