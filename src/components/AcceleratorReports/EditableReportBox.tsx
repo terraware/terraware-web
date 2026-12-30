@@ -158,7 +158,19 @@ const EditableReportBox = ({
             </Typography>
           )}
 
-          <Grid container>{children}</Grid>
+          <Grid
+            container
+            sx={{
+              '& .markdown h1, & [data-slate-editor] h1': { fontSize: '20px', lineHeight: 1.4 },
+              '& .markdown h2, & [data-slate-editor] h2': { fontSize: '18px', lineHeight: 1.4 },
+              '& .markdown h3, & [data-slate-editor] h3': { fontSize: '16px', lineHeight: 1.4 },
+              '& .markdown h4, & [data-slate-editor] h4': { fontSize: '15px', lineHeight: 1.4 },
+              '& .markdown h5, & [data-slate-editor] h5': { fontSize: '14px', lineHeight: 1.4 },
+              '& .markdown h6, & [data-slate-editor] h6': { fontSize: '13px', lineHeight: 1.4 },
+            }}
+          >
+            {children}
+          </Grid>
 
           {isConsoleView && editing && (
             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
