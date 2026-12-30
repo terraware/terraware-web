@@ -629,20 +629,36 @@ export default function ReportsSettings({
             {strings.INDICATORS}
           </Typography>
         )}
-        {canEdit && (
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginBottom: theme.spacing(2) }}>
-            <Button icon='plus' label={strings.ADD_INDICATOR} onClick={openAddIndicatorModal} priority='secondary' />
-          </Box>
-        )}
-        {canHideInactiveIndicators && hasInactiveIndicators && (
-          <Box sx={{ marginBottom: theme.spacing(2) }}>
-            <Checkbox
-              id='showInactiveIndicators'
-              label={strings.SHOW_INACTIVE_INDICATORS}
-              name='showInactiveIndicators'
-              onChange={setShowInactiveIndicators}
-              value={showInactiveIndicators}
-            />
+        {(canEdit || (canHideInactiveIndicators && hasInactiveIndicators)) && (
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 2,
+              marginBottom: theme.spacing(2),
+            }}
+          >
+            {canHideInactiveIndicators && hasInactiveIndicators && (
+              <Checkbox
+                id='showInactiveIndicators'
+                label={strings.SHOW_INACTIVE_INDICATORS}
+                name='showInactiveIndicators'
+                onChange={setShowInactiveIndicators}
+                value={showInactiveIndicators}
+              />
+            )}
+            {canEdit && (
+              <Box sx={{ marginLeft: 'auto' }}>
+                <Button
+                  icon='plus'
+                  label={strings.ADD_INDICATOR}
+                  onClick={openAddIndicatorModal}
+                  priority='secondary'
+                />
+              </Box>
+            )}
           </Box>
         )}
         <EditableTable
