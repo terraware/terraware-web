@@ -1,3 +1,4 @@
+cacc0197 SW-9593 Indicator tab: "Show inactive indicators" should be inline with "Add indicator" button (#7727)
 1dd6dfb4 Give viability observation fields unique IDs (#7712)
 ea3603d1 Bump web-components to 5.5.29 (#7709)
 399735cd Fix unit test queries for web-components Textfield (#7708)

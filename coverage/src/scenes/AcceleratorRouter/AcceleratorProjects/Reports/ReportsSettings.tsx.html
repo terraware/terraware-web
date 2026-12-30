@@ -30,9 +30,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">82.7% </span>
+                <span class="strong">83.08% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>110/133</span>
+                <span class='fraction'>113/136</span>
             </div>
         
             
@@ -778,7 +778,23 @@
 <a name='L713'></a><a href='#L713'>713</a>
 <a name='L714'></a><a href='#L714'>714</a>
 <a name='L715'></a><a href='#L715'>715</a>
-<a name='L716'></a><a href='#L716'>716</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L716'></a><a href='#L716'>716</a>
+<a name='L717'></a><a href='#L717'>717</a>
+<a name='L718'></a><a href='#L718'>718</a>
+<a name='L719'></a><a href='#L719'>719</a>
+<a name='L720'></a><a href='#L720'>720</a>
+<a name='L721'></a><a href='#L721'>721</a>
+<a name='L722'></a><a href='#L722'>722</a>
+<a name='L723'></a><a href='#L723'>723</a>
+<a name='L724'></a><a href='#L724'>724</a>
+<a name='L725'></a><a href='#L725'>725</a>
+<a name='L726'></a><a href='#L726'>726</a>
+<a name='L727'></a><a href='#L727'>727</a>
+<a name='L728'></a><a href='#L728'>728</a>
+<a name='L729'></a><a href='#L729'>729</a>
+<a name='L730'></a><a href='#L730'>730</a>
+<a name='L731'></a><a href='#L731'>731</a>
+<a name='L732'></a><a href='#L732'>732</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1347,6 +1363,22 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">192x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -2124,20 +2156,36 @@ export default function ReportsSettings({
             {strings.INDICATORS}
           &lt;/Typography&gt;
         )}
-        {canEdit &amp;&amp; (
-          &lt;Box sx={{ display: 'flex', justifyContent: 'flex-end', marginBottom: theme.spacing(2) }}&gt;
-            &lt;Button icon='plus' label={strings.ADD_INDICATOR} onClick={openAddIndicatorModal} priority='secondary' /&gt;
-          &lt;/Box&gt;
-        )}
-        {canHideInactiveIndicators &amp;&amp; hasInactiveIndicators &amp;&amp; (
-          &lt;Box sx={{ marginBottom: theme.spacing(2) }}&gt;
-            &lt;Checkbox
-              id='showInactiveIndicators'
-              label={strings.SHOW_INACTIVE_INDICATORS}
-              name='showInactiveIndicators'
-              onChange={setShowInactiveIndicators}
-              value={showInactiveIndicators}
-            /&gt;
+        {(canEdit || (canHideInactiveIndicators &amp;&amp; hasInactiveIndicators)) &amp;&amp; (
+          &lt;Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 2,
+              marginBottom: theme.spacing(2),
+            }}
+          &gt;
+            {canHideInactiveIndicators &amp;&amp; hasInactiveIndicators &amp;&amp; (
+              &lt;Checkbox
+                id='showInactiveIndicators'
+                label={strings.SHOW_INACTIVE_INDICATORS}
+                name='showInactiveIndicators'
+                onChange={setShowInactiveIndicators}
+                value={showInactiveIndicators}
+              /&gt;
+            )}
+            {canEdit &amp;&amp; (
+              &lt;Box sx={{ marginLeft: 'auto' }}&gt;
+                &lt;Button
+                  icon='plus'
+                  label={strings.ADD_INDICATOR}
+                  onClick={openAddIndicatorModal}
+                  priority='secondary'
+                /&gt;
+              &lt;/Box&gt;
+            )}
           &lt;/Box&gt;
         )}
         &lt;EditableTable
@@ -2215,7 +2263,7 @@ export default function ReportsSettings({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-29T21:46:56.895Z
+                at 2026-12-30T13:23:35.829Z
             </div>
         <script src="../../../../../prettify.js"></script>
         <script>
