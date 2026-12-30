@@ -19,6 +19,7 @@ import {
 import { type Organization } from 'src/types/Organization';
 import { isManagerOrHigher } from 'src/utils/organization';
 
+import CollectionSites from './CollectionSites';
 import NeedsAttention from './NeedsAttention';
 import SeedBankTotals from './SeedBankTotals';
 
@@ -80,7 +81,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   );
   const summary = scoped ? scopedSummary : orgSummary;
   const { currentData: collectionSites } = useGetSeedBankDashboardCollectionSitesQuery(ready ? scope : skipToken);
-  const alongsideMap = collectionSites?.hasData ?? false;
+  const alongsideMap = !!collectionSites?.hasData && collectionSites.points.length > 0;
   const failed =
     orgSummaryFailed || projectsFailed || (checkProjectCoverage && unassignedFailed) || (scoped && scopedFailed);
 
@@ -94,7 +95,6 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   };
 
   const sections = [
-    ...(alongsideMap ? [{ title: strings.COLLECTION_SITES, columns: 7, order: -1 }] : []),
     { title: strings.INVENTORY_BY_SPECIES_AND_AGE },
     { title: strings.ACTIVITY },
     { title: strings.VIABILITY },
@@ -166,8 +166,13 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
               canEditLimits={isManagerOrHigher(organization)}
             />
           </Grid>
-          {sections.map(({ title, columns = 12, order = 0 }) => (
-            <Grid key={title} size={{ xs: 12, lg: columns }} sx={{ order: { lg: order } }}>
+          {alongsideMap && (
+            <Grid size={{ xs: 12, lg: 7 }} sx={{ order: { lg: -1 } }}>
+              <CollectionSites data={collectionSites} organizationId={organizationId} />
+            </Grid>
+          )}
+          {sections.map(({ title }) => (
+            <Grid key={title} size={12}>
               <Card>
                 <Typography component='h2' fontSize={20} fontWeight={600}>
                   {title}

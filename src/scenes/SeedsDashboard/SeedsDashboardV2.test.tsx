@@ -1,6 +1,11 @@
+import { type MouseEvent, createElement } from 'react';
+import { useLocation } from 'react-router';
+
+import { rstest } from '@rstest/core';
 import { screen, waitFor } from '@testing-library/react';
 import { HttpResponse, delay, http } from 'msw';
 
+import { type MapMarkerGroup } from 'src/components/NewMap/types';
 import { api as accessionsApi } from 'src/queries/generated/accessionsV2';
 import SeedsDashboardV2 from 'src/scenes/SeedsDashboard/SeedsDashboardV2';
 import strings from 'src/strings';
@@ -15,19 +20,41 @@ import {
 } from 'src/test-utils';
 
 const SUMMARY = '/api/v1/seedbank/dashboard/summary';
+const COLLECTION_SITES = '/api/v1/seedbank/dashboard/collectionSites';
 const PREFERENCES = '/api/v1/users/me/preferences';
 const organization = buildOrganization({
   facilities: [buildSeedBank({ id: 10, name: 'North Seed Bank' }), buildSeedBank({ id: 20, name: 'South Seed Bank' })],
 });
 
+rstest.mock('src/components/NewMap', () => ({
+  default: ({ mapMarkers }: { mapMarkers: MapMarkerGroup[] }) =>
+    mapMarkers.flatMap(({ markers, onClusterClick }) => [
+      createElement(
+        'button',
+        {
+          key: 'cluster',
+          onClick: (event: MouseEvent<HTMLButtonElement>) => onClusterClick?.(markers, event.currentTarget),
+        },
+        'Collection cluster'
+      ),
+      ...markers.map(({ id, onClick }) => createElement('button', { key: id, onClick }, id)),
+    ]),
+}));
+
+const Location = () => <output aria-label='Path'>{useLocation().pathname}</output>;
+
 const setup = ({
   saved = {},
   assigned = true,
   role = 'Contributor',
+  withCoordinates = false,
+  coincident = false,
 }: {
   saved?: object;
   assigned?: boolean;
   role?: typeof organization.role;
+  withCoordinates?: boolean;
+  coincident?: boolean;
 } = {}) => {
   const requests: URLSearchParams[] = [];
   server.use(
@@ -47,7 +74,22 @@ const setup = ({
     })
   );
   mockGet('/api/v1/projects', { projects: [{ id: 3, name: 'Reforestation' }] });
-  mockGet('/api/v1/seedbank/dashboard/collectionSites', { hasData: false, points: [] });
+  const points = withCoordinates
+    ? [
+        { accessionId: 42, latitude: 19.71, longitude: -155 },
+        { accessionId: 42, latitude: coincident ? 19.71 : 19.72, longitude: -155 },
+        ...(coincident ? [{ accessionId: 43, latitude: 19.71, longitude: -155 }] : []),
+      ]
+    : [];
+  const siteRequests = captureRequests('get', COLLECTION_SITES, {
+    hasData: withCoordinates,
+    points,
+    accessionsWithCoordinates: coincident ? 2 : withCoordinates ? 1 : 0,
+    totalAccessions: 3,
+  });
+  if (withCoordinates) {
+    mockGet('/api/v1/tracking/mapbox/token', { token: 'test-token' });
+  }
   mockGet('/api/v1/seedbank/stalledLimits', {
     awaitingCheckInDays: 17,
     awaitingProcessingDays: 7,
@@ -55,7 +97,16 @@ const setup = ({
     dryingDays: 60,
   });
   mockGet(PREFERENCES, { preferences: { seedsDashboardScope: saved } });
-  return { requests, ...renderWithProviders(<SeedsDashboardV2 organization={{ ...organization, role }} />) };
+  return {
+    requests,
+    siteRequests,
+    ...renderWithProviders(
+      <>
+        <SeedsDashboardV2 organization={{ ...organization, role }} />
+        <Location />
+      </>
+    ),
+  };
 };
 
 describe('Seeds Dashboard v2', () => {
@@ -117,11 +168,53 @@ describe('Seeds Dashboard v2', () => {
   });
 
   it('shows nothing to follow up on when no checks have matches', async () => {
-    setup({ assigned: false });
+    const { siteRequests } = setup({ assigned: false });
 
     expect(await screen.findByText(strings.NOTHING_TO_FOLLOW_UP_ON)).toBeVisible();
     expect(screen.getByText(strings.AGING_CHECK_CLEAR)).toBeVisible();
     expect(screen.queryByRole('button', { name: strings.EDIT_STALLED_LIMITS })).not.toBeInTheDocument();
+    expect(siteRequests).toHaveLength(1);
+    expect(screen.queryByRole('heading', { name: strings.COLLECTION_SITES })).not.toBeInTheDocument();
+  });
+
+  it('uses distinct accession coverage and opens the accession at a collection site in scope', async () => {
+    const { user, siteRequests } = setup({ withCoordinates: true, saved: { seedBank: '20', project: 'none' } });
+
+    expect(await screen.findByRole('heading', { name: strings.COLLECTION_SITES })).toBeVisible();
+    expect(screen.getByText('1 of 3 accessions have coordinates (33%)')).toBeVisible();
+    expect(Object.fromEntries(new URL(siteRequests[0].url).searchParams)).toEqual({
+      organizationId: '1',
+      facilityId: '20',
+      noProject: 'true',
+    });
+    await user.click(await screen.findByRole('button', { name: '42-0' }));
+    expect(screen.getByLabelText('Path')).toHaveTextContent('/accessions/42');
+  });
+
+  it('lets users choose a distinct accession from overlapping collection sites', async () => {
+    const searches = captureRequests('post', '/api/v1/search', {
+      results: [
+        { id: '42', accessionNumber: '24-101', speciesName: 'Acacia koa' },
+        { id: '43', accessionNumber: '24-102' },
+      ],
+    });
+    const { user } = setup({ withCoordinates: true, coincident: true });
+
+    await user.click(await screen.findByRole('button', { name: 'Collection cluster' }));
+    expect(screen.getByRole('dialog', { name: strings.SELECT_AN_ACCESSION })).toBeVisible();
+    expect(await screen.findByRole('link', { name: 'Accession 24-101' })).toBeVisible();
+    expect(screen.getByText('Acacia koa')).toBeVisible();
+    expect(await searches[0].json()).toMatchObject({
+      fields: ['id', 'accessionNumber', 'speciesName'],
+      search: {
+        children: [
+          { field: 'facility_organization_id', values: ['1'] },
+          { field: 'id', values: ['42', '43'] },
+        ],
+      },
+    });
+    await user.click(screen.getByRole('link', { name: 'Accession 24-102' }));
+    expect(screen.getByLabelText('Path')).toHaveTextContent('/accessions/43');
   });
 
   it('lets a manager preview and reset limits, then refreshes the effective limits after saving', async () => {

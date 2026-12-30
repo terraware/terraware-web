@@ -28,6 +28,7 @@ ACCESSION_EVENT_WITHDRAWAL_ON_DATE,{0} el {1},e6e61cb5
 ACCESSION_EVENT_WITHDRAWAL_UPDATED,El retiro {0} cambió de {1} a {2},8dd1f01b
 ACCESSION_HISTORY_NO_EVENTS,Aún no hay historial.,f8822669
 ACCESSION_ID,ID de accesión,a87726c0
+ACCESSION_ID_LABEL,Accesión {0},6654b5d6
 ACCESSION_NUMBER_CHECKED_IN,¡La accesión {0} se ha ingresado correctamente!,b78da03c
 ACCESSION_WITHDRAW_SUCCESS,Semillas retiradas con éxito.,ed889590
 ACCESSIONS,Accesiones,5f4f92e5
@@ -431,6 +432,7 @@ COLLECTING_SITE,Lugar de recolección,7491b42b
 COLLECTION_SITE,Sitio de recolección,aa9fea76
 COLLECTION_SITE_NAME,Nombre del lugar de recolección,32b625d7
 COLLECTION_SITES,Sitios de recolección,ad4e6dc1
+COLLECTION_SITES_TOOLTIP,Lugares donde se recolectaron las accesiones. Haga clic en una agrupación para acercar el mapa o en un punto para abrir la accesión.,72a3e2e2
 COLLECTION_SOURCE,Tipo de fuente de la planta,292a47fa
 COLLECTION_TIME,Hora de recolección,71a111d9
 COLLECTION_TIME_REQUIRED,Hora de recolección *,5c57b5c3
@@ -2398,6 +2400,7 @@ SELECT_A_CONTACT_TYPE_FOR_ALL_INTERNAL_LEADS,Seleccione un tipo de contacto para
 SELECT_ACCESSIONS_FOR_PROJECT,Seleccione las accesiones para {0},dec51806
 SELECT_ACCESSIONS_FOR_PROJECT_DESCRIPTION,Use la columna de la casilla de verificación para seleccionar las accesiones que quiera añadir a {0}.,91237af8
 SELECT_ALL,Seleccionar todo,dfe13fdd
+SELECT_AN_ACCESSION,Seleccionar una accesión,3287ab89
 SELECT_AT_LEAST_ONE_SUBSTRATUM,Seleccione al menos un subestrato,85a3b3d7
 SELECT_BATCHES,Seleccionar lotes,d15588c6
 SELECT_BUTTON,Seleccionar,4e21939d
@@ -3278,6 +3281,7 @@ X_IS_LESS_VARIABLE_THAN_WE_ASSUMED,"Su última observación encontró que {0} es
 X_IS_MORE_VARIABLE_AT_CURRENT_PRECISION,"Su última observación encontró que {0} es más variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). Con su configuración de precisión actual, probablemente se necesiten de {4} a {5} parcelas; nuestra mejor estimación es {6}, en lugar de {7}.",301bd753
 X_IS_MORE_VARIABLE_THAN_WE_ASSUMED,"Su última observación encontró que {0} es más variable de lo que suponíamos ({1}%, probablemente {2}%–{3}%). En {8}, probablemente se necesiten de {4} a {5} parcelas; nuestra mejor estimación es {6}, en lugar de {7}.",b36cc6c8
 X_LEFT,Quedan {0},d5d2cf6b
+X_OF_Y_ACCESSIONS_HAVE_COORDINATES,{0} de {1} accesiones tienen coordenadas ({2}),5846b8b8
 X_OF_YEAR_CUMULATIVE_TARGET,{0} del objetivo acumulativo anual,6658988a
 X_OF_YEAR_TARGET,{0} del objetivo anual,c57dbf7a
 X_OVERDUE,{0} de retraso,350cb4bd
