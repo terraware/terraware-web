@@ -6,6 +6,7 @@ import { HttpResponse, http } from 'msw/http';
 
 import PlantingSeasonNotificationBanners from 'src/components/common/PlantingSeasonNotificationBanners';
 import { API_PULL_INTERVAL } from 'src/constants';
+import { api } from 'src/queries/generated/plantingSeasons';
 import type {
   PlantingSeasonNotificationGroupPayload,
   PlantingSeasonNotificationPayload,
@@ -363,9 +364,37 @@ describe('PlantingSeasonNotificationBanners', () => {
 
     it('dismisses everything the season has reported on this page, and stops showing it', async () => {
       const dismissals = serveDismissals();
+      const fetches = { organization: 0, season: 0, emptyOrganization: 0, otherPage: 0, otherSeason: 0 };
+      server.use(
+        http.get(NOTIFICATIONS_URL, ({ request }) => {
+          const params = new URL(request.url).searchParams;
+          const seasonId = params.get('plantingSeasonId');
+          let key: keyof typeof fetches = 'emptyOrganization';
+          if (params.get('notificationPage') === 'Withdrawals') {
+            key = 'otherPage';
+          } else if (seasonId !== null) {
+            key = seasonId === String(SEASON_ID) ? 'season' : 'otherSeason';
+          } else if (params.get('organizationId') === String(ORGANIZATION_ID)) {
+            key = 'organization';
+          }
+          fetches[key]++;
+          return HttpResponse.json({
+            status: 'ok',
+            notifications: key === 'season' || key === 'organization' ? groups : [],
+          });
+        })
+      );
 
-      const { user } = renderBanners();
+      const { user, store } = renderBanners();
       await waitFor(() => expect(closeButtons()).toHaveLength(1));
+      const { getPlantingSeasonNotifications } = api.endpoints;
+      const scopes = [
+        { plantingSeasonId: SEASON_ID, notificationPage: 'InventoryPlanning' },
+        { organizationId: ORGANIZATION_ID + 1, notificationPage: 'InventoryPlanning' },
+        { plantingSeasonId: OTHER_SEASON_ID, notificationPage: 'InventoryPlanning' },
+        { organizationId: ORGANIZATION_ID, notificationPage: 'Withdrawals' },
+      ] as const;
+      await Promise.all(scopes.map((scope) => store.dispatch(getPlantingSeasonNotifications.initiate(scope)).unwrap()));
 
       await user.click(closeButtons()[0]);
 
@@ -377,6 +406,9 @@ describe('PlantingSeasonNotificationBanners', () => {
       });
       // The banner only goes away once the refetch confirms the server dropped it.
       await waitFor(() => expect(closeButtons()).toHaveLength(0));
+      await Promise.all(store.dispatch(api.util.getRunningQueriesThunk()));
+      expect(getPlantingSeasonNotifications.select(scopes[0])(store.getState()).data?.notifications).toEqual([]);
+      expect(fetches).toEqual({ organization: 2, season: 2, emptyOrganization: 2, otherPage: 1, otherSeason: 1 });
     });
 
     it('dismisses only the season whose banner was closed', async () => {
