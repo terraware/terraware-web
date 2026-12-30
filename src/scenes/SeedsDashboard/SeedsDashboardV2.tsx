@@ -2,10 +2,13 @@ import { type JSX, useRef, useState } from 'react';
 
 import { Alert, Box, CircularProgress, Divider, Grid, Typography } from '@mui/material';
 import { skipToken } from '@reduxjs/toolkit/query';
+import { Button } from '@terraware/web-components';
 
 import PageSnackbar from 'src/components/PageSnackbar';
+import Card from 'src/components/common/Card';
 import Dropdown from 'src/components/common/Dropdown';
 import TfMain from 'src/components/common/TfMain';
+import useNavigateTo from 'src/hooks/useNavigateTo';
 import useUpdateUserPreferences from 'src/hooks/useUpdateUserPreferences';
 import { useLocalization } from 'src/providers';
 import { useGetUserPreferencesQuery } from 'src/queries/generated/preferences';
@@ -37,6 +40,7 @@ const countAccessions = (summary: SeedBankDashboardSummaryResponsePayload) =>
 
 const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX.Element => {
   const { strings } = useLocalization();
+  const { goToNewAccession } = useNavigateTo();
   const organizationId = organization.id;
   const seedBanks = (organization.facilities ?? []).filter(({ type }) => type === 'Seed Bank');
   const canAddAccessions = isManagerOrHigher(organization);
@@ -86,7 +90,10 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
     ready && scoped ? scope : skipToken
   );
   const summary = scoped ? scopedSummary : orgSummary;
-  const { currentData: collectionSites } = useGetSeedBankDashboardCollectionSitesQuery(ready ? scope : skipToken);
+  const hasActiveAccessions = !!summary?.activeAccessions;
+  const { currentData: collectionSites } = useGetSeedBankDashboardCollectionSitesQuery(
+    ready && summary && countAccessions(summary) > 0 ? scope : skipToken
+  );
   const alongsideMap = !!collectionSites?.hasData && collectionSites.points.length > 0;
   const failed =
     orgSummaryFailed || projectsFailed || (checkProjectCoverage && unassignedFailed) || (scoped && scopedFailed);
@@ -102,6 +109,12 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
 
   const filterWidth = { xs: '100%', sm: 200 };
   const showFilters = ready && (showSeedBank || showProject);
+  const scopeLabel = [
+    seedBanks.find(({ id }) => String(id) === seedBank)?.name,
+    project === NO_PROJECT ? strings.NO_PROJECT : projects.find(({ id }) => String(id) === project)?.name,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <TfMain>
@@ -164,31 +177,66 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
         <Box display='flex' justifyContent='center' padding={3}>
           <CircularProgress aria-label={strings.LOADING} />
         </Box>
+      ) : countAccessions(summary) === 0 ? (
+        <Card>
+          <Typography component='h2' fontSize={20} fontWeight={600}>
+            {strings.formatString(strings.NO_ACCESSIONS_IN_SCOPE, scopeLabel)}
+          </Typography>
+          <Typography mt={1}>{strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS_DESCRIPTION}</Typography>
+          <Box display='flex' flexWrap='wrap' gap={1} mt={2}>
+            {canAddAccessions && <Button label={strings.NEW_ACCESSION} onClick={goToNewAccession} />}
+            <Button
+              label={strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS}
+              priority={canAddAccessions ? 'secondary' : 'primary'}
+              onClick={() => select({ seedBank: ALL, project: ALL })}
+            />
+          </Box>
+        </Card>
       ) : (
         <Grid container spacing={3}>
+          {!hasActiveAccessions && (
+            <Grid size={12} sx={{ order: { lg: -3 } }}>
+              <Alert
+                severity='info'
+                action={
+                  canAddAccessions ? (
+                    <Button label={strings.NEW_ACCESSION} onClick={goToNewAccession} size='small' />
+                  ) : undefined
+                }
+                sx={{ flexWrap: 'wrap' }}
+              >
+                <Typography fontWeight={600}>{strings.NO_ACTIVE_SEED}</Typography>
+                {strings.ALL_ACCESSIONS_USED_UP}
+              </Alert>
+            </Grid>
+          )}
           <Grid size={12} sx={{ order: { lg: -2 } }}>
             <SeedBankTotals scope={scope} summary={summary} />
           </Grid>
-          <Grid size={{ xs: 12, lg: alongsideMap ? 5 : 12 }}>
-            <NeedsAttention
-              counts={summary.needsAttention}
-              scope={scope}
-              alongsideMap={alongsideMap}
-              canEditLimits={isManagerOrHigher(organization)}
-            />
-          </Grid>
+          {hasActiveAccessions && (
+            <Grid size={{ xs: 12, lg: alongsideMap ? 5 : 12 }}>
+              <NeedsAttention
+                counts={summary.needsAttention}
+                scope={scope}
+                alongsideMap={alongsideMap}
+                canEditLimits={canAddAccessions}
+              />
+            </Grid>
+          )}
           {alongsideMap && (
-            <Grid size={{ xs: 12, lg: 7 }} sx={{ order: { lg: -1 } }}>
+            <Grid size={{ xs: 12, lg: hasActiveAccessions ? 7 : 12 }} sx={{ order: { lg: -1 } }}>
               <CollectionSites data={collectionSites} organizationId={organizationId} />
             </Grid>
           )}
-          <Grid size={12}>
-            <SpeciesInventory key={`${organizationId}/${seedBank}/${project}`} scope={scope} />
-          </Grid>
+          {hasActiveAccessions && (
+            <Grid size={12}>
+              <SpeciesInventory key={`${organizationId}/${seedBank}/${project}`} scope={scope} />
+            </Grid>
+          )}
           <Grid size={12}>
             <SeedBankActivity scope={scope} />
           </Grid>
-          <SeedBankViability scope={scope} />
+          {hasActiveAccessions && <SeedBankViability scope={scope} />}
         </Grid>
       )}
     </TfMain>

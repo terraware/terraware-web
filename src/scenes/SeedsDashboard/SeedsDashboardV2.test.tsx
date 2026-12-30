@@ -59,7 +59,7 @@ const setup = ({
   role?: typeof organization.role;
   withCoordinates?: boolean;
   coincident?: boolean;
-  emptyState?: 'noBank' | 'noAccessions';
+  emptyState?: 'noBank' | 'noAccessions' | 'filtered' | 'usedUp';
   hasSpecies?: boolean;
 } = {}) => {
   const requests: URLSearchParams[] = [];
@@ -67,11 +67,17 @@ const setup = ({
     http.get(SUMMARY, ({ request }) => {
       const params = new URL(request.url).searchParams;
       requests.push(params);
-      const noRows = emptyState === 'noAccessions';
+      const noRows = emptyState === 'noAccessions' || (emptyState === 'filtered' && params.has('facilityId'));
       return HttpResponse.json({
         status: 'ok',
-        accessionsByState: noRows ? {} : { Processing: assigned && params.has('noProject') ? 1 : 2 },
-        activeAccessions: noRows ? 0 : 2,
+        accessionsByState: noRows
+          ? {}
+          : emptyState === 'usedUp'
+            ? { 'Used Up': 2 }
+            : {
+                Processing: assigned && params.has('noProject') ? 1 : 2,
+              },
+        activeAccessions: noRows || emptyState === 'usedUp' ? 0 : 2,
         needsAttention: { stalled: 0, aging: assigned ? 2 : 0, uncounted: 0, missingSpecies: 0 },
         seedsRemaining: params.has('facilityId') ? 1234 : 5678,
         hasUncountedAccessions: params.has('facilityId') && !params.has('noProject'),
@@ -146,6 +152,35 @@ describe('Seeds Dashboard v2', () => {
       expect(screen.queryByRole('button', { name: strings.NEW_ACCESSION })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: strings.IMPORT_ACCESSIONS })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: strings.GET_THE_APP })).not.toBeInTheDocument();
+    }
+  });
+
+  it('restores the full dashboard from an empty filtered scope', async () => {
+    const writes = captureRequests('put', PREFERENCES);
+    const { user } = setup({ emptyState: 'filtered', saved: { seedBank: '20', project: '3' } });
+    expect(
+      await screen.findByRole('heading', { name: 'No accessions in South Seed Bank · Reforestation' })
+    ).toBeVisible();
+    await user.click(screen.getByRole('button', { name: strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS }));
+    expect(await screen.findByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeVisible();
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(await writes[0].json()).toMatchObject({
+      preferences: { seedsDashboardScope: { seedBank: 'all', project: 'all' } },
+    });
+  });
+
+  it.each(['Contributor', 'Manager'] as const)('shows the Used Up note and applicable action to a %s', async (role) => {
+    setup({ emptyState: 'usedUp', withCoordinates: true, role });
+    expect(await screen.findByText(strings.ALL_ACCESSIONS_USED_UP)).toBeVisible();
+    expect(screen.getByText('No active seed.')).toBeVisible();
+    expect(screen.getByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeVisible();
+    expect(screen.getByRole('heading', { name: strings.ACTIVITY })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: strings.COLLECTION_SITES })).toBeVisible();
+    const action = screen.queryByRole('button', { name: 'Add Accession' });
+    if (role === 'Manager') {
+      expect(action).toBeVisible();
+    } else {
+      expect(action).not.toBeInTheDocument();
     }
   });
 
