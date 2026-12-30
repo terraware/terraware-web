@@ -46,6 +46,7 @@ ACHIEVED,Atteint,845a66be
 ACHIEVEMENT,Réussite,3677a25c
 ACHIEVEMENTS,Réalisations,e1e95bcf
 ACHIEVEMENTS_TOOLTIP,"Réalisations spécifiques de ce trimestre, telles que les étapes atteintes, les activités menées ou les partenariats établis.",202fe25e
+ACROSS_ACTIVE_ACCESSIONS,Pour l’ensemble des accessions actives,04c61d22
 ACTIVE,Actif,514d5311
 ACTIVE_ACCESSIONS,Accessions actives,4d901ef3
 ACTIVE_GROWTH,Croissance active,b160aa44
@@ -1058,6 +1059,7 @@ IMPORTING_SPECIES,En cours d'importation des espèces... cela peut prendre quelq
 IN_PROGRESS,En cours,d5349fa1
 IN_REVIEW,En cours de révision,1acac124
 IN_STORAGE,Stocké,e17c2135
+IN_THE_LAST_12_MONTHS,Au cours des 12 derniers mois,262d7bac
 INCLUDE_EMPTY_BATCHES,Inclure les lots vides,92110786
 INCLUDE_EMPTY_FIELDS,Inclure des champs vides,a4ba1236
 INCLUDE_NURSERIES_WITH_NO_INVENTORY,Inclure les pépinières sans inventaire,53e6c9b5
@@ -2371,6 +2373,9 @@ SEEDLINGS_WITHDRAWN_FOR_PLANTING,Semis retirés pour la plantation,5207ff63
 SEEDS,Semences,f6362924
 SEEDS_COLLECTED_DEFINITION,Nombre total de semences dans les accessions attribuées à ce projet et collectées pendant la période de rapport. Inclut les semences qui ont depuis été retirées.,bc14440f
 SEEDS_DASHBOARD,Tableau de bord des semis,1d59654c
+SEEDS_REMAINING_TOOLTIP,Un signe plus indique que le nombre de semences est inconnu pour certaines accessions.,5da6f344
+SEEDS_SENT_TO_NURSERY,Semences envoyées à la pépinière,63626e4f
+SEEDS_SENT_TO_NURSERY_TOOLTIP,Semences prélevées pour être utilisées en pépinière au cours des 12 derniers mois.,ca80afce
 SEEDS_SOWN_DATE,Date du semis,91bf20b1
 SEEDS_SOWN_DATE_AFTER,Date de semis des semences (après),9d99c1d1
 SEEDS_SOWN_DATE_BEFORE,Date de semis des semences (avant),71a95c11
@@ -2942,6 +2947,7 @@ TOTAL_SEEDLINGS_COUNT,Nombre total de semis,1aad5bd0
 TOTAL_SEEDLINGS_SENT,Total des plantules envoyées,12a7f16d
 TOTAL_SEEDS,Nombre total de semences,b61cfde7
 TOTAL_SEEDS_GERMINATED_ERROR,La quantité germée ne doit pas être supérieure à la quantité testée.,1fa23391
+TOTAL_SEEDS_REMAINING,Nombre total de semences restantes,9df67f22
 TOTAL_SEEDS_STORED,Nombre total de semences stockées,4861bb25
 TOTAL_SEEDS_STORED_FOR_PROJECT,Semences stockées pour {0},b82ddb80
 TOTAL_SEEDS_TESTED,Nombre total de semences testées,e0eb1576
@@ -3229,6 +3235,7 @@ WORKSHOPS,Ateliers,1a6fc46c
 WOULD_YOU_LIKE_TO_CONTINUE,Souhaitez-vous continuer ?,9ca4c77f
 X_ACCESSION,{0} accession,cfd54196
 X_ACCESSIONS,{0} accessions,e8ccdbc4
+X_ACTIVE_IN_PROCESSING_ORDER,"{0} actives, par ordre de traitement",1c881777
 X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} vise des résultats fiables dans 9 cas sur 10. Nous partons d'une estimation de la variation de la densité d'arbres au sein d'un stratum (30 % par défaut), puis nous déterminons combien de parcelles sont nécessaires pour que votre estimation reste dans une marge d’environ ±{1} de la valeur réelle. Pour ce stratum, cela correspond à {2}.",4ccaeb88
 X_AND_N_MORE,{0} et {1} de plus,582a270c
 X_BATCH,{0} lot,9d74cde8

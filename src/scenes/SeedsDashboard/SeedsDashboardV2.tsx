@@ -17,6 +17,8 @@ import {
 } from 'src/queries/generated/seedBankDashboard';
 import { type Organization } from 'src/types/Organization';
 
+import SeedBankTotals from './SeedBankTotals';
+
 const ALL = 'all';
 const NO_PROJECT = 'none';
 const PREFERENCE = 'seedsDashboardScope';
@@ -64,15 +66,14 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
     (preferencesData !== undefined || preferencesFailed) &&
     (!checkProjectCoverage || unassignedSummary !== undefined);
   const scoped = seedBank !== ALL || project !== ALL;
+  const scope = {
+    organizationId,
+    facilityId: seedBank === ALL ? undefined : Number(seedBank),
+    projectId: project === ALL || project === NO_PROJECT ? undefined : Number(project),
+    noProject: project === NO_PROJECT || undefined,
+  };
   const { currentData: scopedSummary, isError: scopedFailed } = useGetSeedBankDashboardSummaryQuery(
-    ready && scoped
-      ? {
-          organizationId,
-          facilityId: seedBank === ALL ? undefined : Number(seedBank),
-          projectId: project === ALL || project === NO_PROJECT ? undefined : Number(project),
-          noProject: project === NO_PROJECT || undefined,
-        }
-      : skipToken
+    ready && scoped ? scope : skipToken
   );
   const summary = scoped ? scopedSummary : orgSummary;
   const failed =
@@ -88,7 +89,6 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   };
 
   const sections = [
-    { title: strings.SEED_BANK_TOTALS, order: -2, subtitle: strings.ACCESSIONS_BY_STAGE },
     { title: strings.NEEDS_ATTENTION, columns: 5 },
     { title: strings.COLLECTION_SITES, columns: 7, order: -1 },
     { title: strings.INVENTORY_BY_SPECIES_AND_AGE },
@@ -151,17 +151,15 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
         </Box>
       ) : (
         <Grid container spacing={3}>
-          {sections.map(({ title, columns = 12, order = 0, subtitle }) => (
+          <Grid size={12} sx={{ order: { lg: -2 } }}>
+            <SeedBankTotals scope={scope} summary={summary} />
+          </Grid>
+          {sections.map(({ title, columns = 12, order = 0 }) => (
             <Grid key={title} size={{ xs: 12, lg: columns }} sx={{ order: { lg: order } }}>
               <Card>
                 <Typography component='h2' fontSize={20} fontWeight={600}>
                   {title}
                 </Typography>
-                {subtitle && (
-                  <Typography component='h3' fontWeight={600}>
-                    {subtitle}
-                  </Typography>
-                )}
               </Card>
             </Grid>
           ))}

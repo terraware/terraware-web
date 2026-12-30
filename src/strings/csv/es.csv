@@ -46,6 +46,7 @@ ACHIEVED,Logrado,845a66be
 ACHIEVEMENT,Logro,3677a25c
 ACHIEVEMENTS,Logros,e1e95bcf
 ACHIEVEMENTS_TOOLTIP,"Logros específicos de este trimestre, como hitos alcanzados, actividades completadas o alianzas formadas.",202fe25e
+ACROSS_ACTIVE_ACCESSIONS,En todas las accesiones activas,04c61d22
 ACTIVE,Activo,514d5311
 ACTIVE_ACCESSIONS,Accesiones activas,4d901ef3
 ACTIVE_GROWTH,Crecimiento activo,b160aa44
@@ -1059,6 +1060,7 @@ IMPORTING_SPECIES,Importando especies... esto puede tardar unos minutos,2de070fc
 IN_PROGRESS,En curso,d5349fa1
 IN_REVIEW,En revisión,1acac124
 IN_STORAGE,En almacenamiento,e17c2135
+IN_THE_LAST_12_MONTHS,En los últimos 12 meses,262d7bac
 INCLUDE_EMPTY_BATCHES,Incluir lotes vacíos,92110786
 INCLUDE_EMPTY_FIELDS,Incluir campos vacíos,a4ba1236
 INCLUDE_NURSERIES_WITH_NO_INVENTORY,Incluir viveros sin inventario,53e6c9b5
@@ -2372,6 +2374,9 @@ SEEDLINGS_WITHDRAWN_FOR_PLANTING,Plántulas retiradas para plantación,5207ff63
 SEEDS,Semillas,f6362924
 SEEDS_COLLECTED_DEFINITION,Total de semillas en accesiones asignadas a este proyecto que fueron recolectadas durante el período de informe. Incluye semillas que posteriormente han sido retiradas.,bc14440f
 SEEDS_DASHBOARD,Panel de control de semillas,1d59654c
+SEEDS_REMAINING_TOOLTIP,El signo más indica que se desconoce la cantidad de semillas de algunas accesiones.,5da6f344
+SEEDS_SENT_TO_NURSERY,Semillas enviadas al vivero,63626e4f
+SEEDS_SENT_TO_NURSERY_TOOLTIP,Semillas retiradas para su uso en el vivero durante los últimos 12 meses.,ca80afce
 SEEDS_SOWN_DATE,Fecha de siembra de las semillas,91bf20b1
 SEEDS_SOWN_DATE_AFTER,Fecha de siembra de semillas (después de),9d99c1d1
 SEEDS_SOWN_DATE_BEFORE,Fecha de siembra de semillas (antes de),71a95c11
@@ -2943,6 +2948,7 @@ TOTAL_SEEDLINGS_COUNT,Suma total de plantas de semillero,1aad5bd0
 TOTAL_SEEDLINGS_SENT,Total de plántulas enviadas,12a7f16d
 TOTAL_SEEDS,Total de semillas,b61cfde7
 TOTAL_SEEDS_GERMINATED_ERROR,La cantidad germinada no debe ser superior a la cantidad analizada.,1fa23391
+TOTAL_SEEDS_REMAINING,Total de semillas restantes,9df67f22
 TOTAL_SEEDS_STORED,Número total de semillas almacenadas,4861bb25
 TOTAL_SEEDS_STORED_FOR_PROJECT,Semillas guardadas por {0},b82ddb80
 TOTAL_SEEDS_TESTED,Total de semillas analizadas,e0eb1576
@@ -3230,6 +3236,7 @@ WORKSHOPS,Talleres,1a6fc46c
 WOULD_YOU_LIKE_TO_CONTINUE,¿Desea continuar?,9ca4c77f
 X_ACCESSION,{0} Accesión,cfd54196
 X_ACCESSIONS,{0} Accesiones,e8ccdbc4
+X_ACTIVE_IN_PROCESSING_ORDER,"{0} activas, en orden de procesamiento",1c881777
 X_AIMS_FOR_RESULTS_YOU_CAN_TRUST,"{0} busca obtener resultados en los que pueda confiar 9 de cada 10 veces. Partimos de una estimación de cuánto varía la densidad de árboles en un estrato (30% por defecto), y luego calculamos cuántas parcelas necesita para mantener su estimación dentro de aproximadamente ±{1} del valor real. Para este estrato, eso es {2}.",4ccaeb88
 X_AND_N_MORE,{0} y {1} más,582a270c
 X_BATCH,{0} lote,9d74cde8

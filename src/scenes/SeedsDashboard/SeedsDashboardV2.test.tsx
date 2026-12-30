@@ -29,6 +29,11 @@ const setup = ({ saved = {}, assigned = true } = {}) => {
       return HttpResponse.json({
         status: 'ok',
         accessionsByState: { Processing: assigned && params.has('noProject') ? 1 : 2 },
+        activeAccessions: 2,
+        seedsRemaining: params.has('facilityId') ? 1234 : 5678,
+        hasUncountedAccessions: params.has('facilityId') && !params.has('noProject'),
+        seedsSentToNursery: 66,
+        species: 5,
       });
     })
   );
@@ -43,10 +48,21 @@ describe('Seeds Dashboard v2', () => {
     const { user, requests } = setup({ saved: { seedBank: '20', project: '3' } });
 
     expect(await screen.findByRole('heading', { name: strings.SEED_BANK_TOTALS })).toBeInTheDocument();
+    expect(screen.getByText('1,234+')).toBeVisible();
+    expect(screen.getByText('66')).toBeVisible();
+    expect(screen.getByRole('link', { name: new RegExp(`^${strings.PROCESSING}\\s*2$`) })).toHaveAttribute(
+      'href',
+      '/accessions?organizationId=1&tab=byAccession&stage=Processing&facilityId=20&projectId=3'
+    );
     expect(requests.map(Object.fromEntries)).toContainEqual({ organizationId: '1', facilityId: '20', projectId: '3' });
     await user.click(screen.getByRole('combobox', { name: new RegExp(strings.PROJECT) }));
     await user.click(screen.getByRole('option', { name: strings.NO_PROJECT }));
 
+    expect(await screen.findByRole('link', { name: new RegExp(`^${strings.PROCESSING}\\s*1$`) })).toHaveAttribute(
+      'href',
+      '/accessions?organizationId=1&tab=byAccession&stage=Processing&facilityId=20&noProject=true'
+    );
+    expect(screen.getByText('1,234')).toBeVisible();
     await waitFor(() =>
       expect(requests.map(Object.fromEntries)).toContainEqual({
         organizationId: '1',
