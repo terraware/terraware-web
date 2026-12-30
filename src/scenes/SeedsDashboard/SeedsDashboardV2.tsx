@@ -1,0 +1,174 @@
+import { type JSX, useRef, useState } from 'react';
+
+import { Alert, Box, CircularProgress, Divider, Grid, Typography } from '@mui/material';
+import { skipToken } from '@reduxjs/toolkit/query';
+
+import PageSnackbar from 'src/components/PageSnackbar';
+import Card from 'src/components/common/Card';
+import Dropdown from 'src/components/common/Dropdown';
+import TfMain from 'src/components/common/TfMain';
+import useUpdateUserPreferences from 'src/hooks/useUpdateUserPreferences';
+import { useLocalization } from 'src/providers';
+import { useGetUserPreferencesQuery } from 'src/queries/generated/preferences';
+import { useListProjectsQuery } from 'src/queries/generated/projects';
+import {
+  type SeedBankDashboardSummaryResponsePayload,
+  useGetSeedBankDashboardSummaryQuery,
+} from 'src/queries/generated/seedBankDashboard';
+import { type Organization } from 'src/types/Organization';
+
+const ALL = 'all';
+const NO_PROJECT = 'none';
+const PREFERENCE = 'seedsDashboardScope';
+
+type ScopeSelection = { seedBank?: string; project?: string };
+
+const countAccessions = (summary: SeedBankDashboardSummaryResponsePayload) =>
+  Object.values(summary.accessionsByState).reduce((total, count) => total + count, 0);
+
+const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX.Element => {
+  const { strings } = useLocalization();
+  const organizationId = organization.id;
+  const seedBanks = (organization.facilities ?? []).filter(({ type }) => type === 'Seed Bank');
+  const { currentData: projectsData, isError: projectsFailed } = useListProjectsQuery(organizationId);
+  const projects = projectsData?.projects ?? [];
+  const { currentData: preferencesData, isError: preferencesFailed } = useGetUserPreferencesQuery(organizationId);
+  const updatePreferences = useUpdateUserPreferences();
+  const pendingSave = useRef(Promise.resolve());
+  const [selection, setSelection] = useState<ScopeSelection>();
+  const saved = preferencesData?.preferences?.[PREFERENCE] as ScopeSelection | undefined;
+  const preferred = selection ?? saved;
+
+  const { currentData: orgSummary, isError: orgSummaryFailed } = useGetSeedBankDashboardSummaryQuery({
+    organizationId,
+  });
+  const hasAccessions = orgSummary !== undefined && countAccessions(orgSummary) > 0;
+  const checkProjectCoverage = hasAccessions && projects.length > 0;
+  const { currentData: unassignedSummary, isError: unassignedFailed } = useGetSeedBankDashboardSummaryQuery(
+    checkProjectCoverage ? { organizationId, noProject: true } : skipToken
+  );
+  const showSeedBank = seedBanks.length > 1 && hasAccessions;
+  const showProject =
+    checkProjectCoverage &&
+    unassignedSummary !== undefined &&
+    countAccessions(unassignedSummary) < countAccessions(orgSummary);
+  const seedBank =
+    showSeedBank && seedBanks.some(({ id }) => String(id) === preferred?.seedBank) ? (preferred?.seedBank ?? ALL) : ALL;
+  const project =
+    showProject && (preferred?.project === NO_PROJECT || projects.some(({ id }) => String(id) === preferred?.project))
+      ? (preferred?.project ?? ALL)
+      : ALL;
+  const ready =
+    orgSummary !== undefined &&
+    projectsData !== undefined &&
+    (preferencesData !== undefined || preferencesFailed) &&
+    (!checkProjectCoverage || unassignedSummary !== undefined);
+  const scoped = seedBank !== ALL || project !== ALL;
+  const { currentData: scopedSummary, isError: scopedFailed } = useGetSeedBankDashboardSummaryQuery(
+    ready && scoped
+      ? {
+          organizationId,
+          facilityId: seedBank === ALL ? undefined : Number(seedBank),
+          projectId: project === ALL || project === NO_PROJECT ? undefined : Number(project),
+          noProject: project === NO_PROJECT || undefined,
+        }
+      : skipToken
+  );
+  const summary = scoped ? scopedSummary : orgSummary;
+  const failed =
+    orgSummaryFailed || projectsFailed || (checkProjectCoverage && unassignedFailed) || (scoped && scopedFailed);
+
+  const select = (value: ScopeSelection) => {
+    const next = { seedBank, project, ...value };
+    setSelection(next);
+    pendingSave.current = pendingSave.current
+      .then(() => updatePreferences({ [PREFERENCE]: next }, organizationId))
+      .then(() => undefined)
+      .catch(() => undefined);
+  };
+
+  const sections = [
+    { title: strings.SEED_BANK_TOTALS, order: -2, subtitle: strings.ACCESSIONS_BY_STAGE },
+    { title: strings.NEEDS_ATTENTION, columns: 5 },
+    { title: strings.COLLECTION_SITES, columns: 7, order: -1 },
+    { title: strings.INVENTORY_BY_SPECIES_AND_AGE },
+    { title: strings.ACTIVITY },
+    { title: strings.VIABILITY },
+  ];
+  const filterWidth = { xs: '100%', sm: 200 };
+  const showFilters = ready && (showSeedBank || showProject);
+
+  return (
+    <TfMain>
+      <Box
+        display='flex'
+        flexDirection={{ xs: 'column', sm: 'row' }}
+        alignItems={{ sm: 'center' }}
+        gap={2}
+        mb={3}
+        pt={{ sm: showFilters ? 1 : 0 }}
+      >
+        <Typography component='h1' fontSize={24} fontWeight={600} flexShrink={0}>
+          {strings.SEEDS_DASHBOARD}
+        </Typography>
+        {showFilters && <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />}
+        {ready && showSeedBank && (
+          <Box width={filterWidth} minWidth={0}>
+            <Dropdown
+              id='seed-bank-selector'
+              label={strings.SEED_BANK}
+              values={[
+                { label: strings.ALL_SEED_BANKS, value: ALL },
+                ...seedBanks.map(({ id, name }) => ({ label: name, value: String(id) })),
+              ]}
+              selected={seedBank}
+              onChange={(value) => select({ seedBank: value })}
+            />
+          </Box>
+        )}
+        {ready && showProject && (
+          <Box width={filterWidth} minWidth={0}>
+            <Dropdown
+              id='seed-project-selector'
+              label={strings.PROJECT}
+              values={[
+                { label: strings.ALL_PROJECTS, value: ALL },
+                ...projects.map(({ id, name }) => ({ label: name, value: String(id) })),
+                { label: strings.NO_PROJECT, value: NO_PROJECT },
+              ]}
+              selected={project}
+              onChange={(value) => select({ project: value })}
+            />
+          </Box>
+        )}
+      </Box>
+      <PageSnackbar pageKey='seeds' />
+      {failed ? (
+        <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>
+      ) : !ready || !summary ? (
+        <Box display='flex' justifyContent='center' padding={3}>
+          <CircularProgress aria-label={strings.LOADING} />
+        </Box>
+      ) : (
+        <Grid container spacing={3}>
+          {sections.map(({ title, columns = 12, order = 0, subtitle }) => (
+            <Grid key={title} size={{ xs: 12, lg: columns }} sx={{ order: { lg: order } }}>
+              <Card>
+                <Typography component='h2' fontSize={20} fontWeight={600}>
+                  {title}
+                </Typography>
+                {subtitle && (
+                  <Typography component='h3' fontWeight={600}>
+                    {subtitle}
+                  </Typography>
+                )}
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      )}
+    </TfMain>
+  );
+};
+
+export default SeedsDashboardV2;

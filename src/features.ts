@@ -12,6 +12,7 @@ export type FeatureName =
   | 'Report Rich Text'
   | 'Plot Selection Params'
   | 'Account Security'
+  | 'Seeds Dashboard v2'
   | 'Monitoring Setup';
 
 export type Feature = {
@@ -116,6 +117,15 @@ export const OPT_IN_FEATURES: Feature[] = [
     enabled: false,
     allowInternalProduction: false,
     description: ['Change your password from account settings.'],
+    disclosure: ['This is a WIP'],
+  },
+  {
+    name: 'Seeds Dashboard v2',
+    preferenceName: 'seedsDashboardV2',
+    active: true,
+    enabled: false,
+    allowInternalProduction: false,
+    description: ['View the redesigned Seeds Dashboard.'],
     disclosure: ['This is a WIP'],
   },
 ];

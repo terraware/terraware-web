@@ -81,7 +81,9 @@ api.enhanceEndpoints({
           result?.data.details.finished &&
           result.data.details.status === 'Completed'
         ) {
-          lifecycle.dispatch(api.util.invalidateTags([QueryTagTypes.SubLocationAccessionCounts]));
+          lifecycle.dispatch(
+            api.util.invalidateTags([QueryTagTypes.SubLocationAccessionCounts, QueryTagTypes.SeedbankSummary])
+          );
         }
       },
     },

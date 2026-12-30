@@ -33,6 +33,7 @@ ACCESSION_WITHDRAW_SUCCESS,Semences retirées avec succès.,ed889590
 ACCESSIONS,Accessions,5f4f92e5
 ACCESSIONS_BY_ACCESSION_FILENAME,Tableau des accessions - Par accession,cfb1c01e
 ACCESSIONS_BY_SPECIES_FILENAME,Tableau des accessions - Par espèce,aae88c25
+ACCESSIONS_BY_STAGE,Accessions par étape,c03b9b92
 ACCESSIONS_CARD_DESCRIPTION,"Collectez des semences, puis enregistrez et visualisez vos accessions. Les accessions de semences peuvent être visualisées et analisées par banque de semences.",04e1a86a
 ACCESSIONS_IMPORT_COMPLETE,L'importation des données d'accessions est terminée !,445187fe
 ACCESSIONS_ONBOARDING_SEEDBANKS_MSG,Définissez les emplacements de conservation assignés aux accessions de semences,0a48e95f
@@ -172,6 +173,7 @@ ALL_PLANTING_SITES,Tous les sites de plantation,344a80c6
 ALL_PROJECT_ZONES,Toutes les zones du projet,4c578acc
 ALL_PROJECTS,Tous les projets,4eb0ec5d
 ALL_SECTIONS,Toutes les sections,d3d73b24
+ALL_SEED_BANKS,Toutes les banques de semences,a3da208f
 ALL_SITES,Tous les sites,8c420082
 ALL_SPECIES,Toutes les espèces,5622801f
 ALL_STATUSES,Tous les statuts,81aeaa55
@@ -423,6 +425,7 @@ COLLECTED_FROM,Collecté à partir de,ffc6ad60
 COLLECTING_SITE,Site de collecte,7491b42b
 COLLECTION_SITE,Site de collecte,aa9fea76
 COLLECTION_SITE_NAME,Nom du site de collection,32b625d7
+COLLECTION_SITES,Sites de collecte,ad4e6dc1
 COLLECTION_SOURCE,Type de source végétale,292a47fa
 COLLECTION_TIME,Heure de collecte,71a111d9
 COLLECTION_TIME_REQUIRED,Heure de collecte *,5c57b5c3
@@ -1101,6 +1104,7 @@ INVENTORY,Inventaire,001c6bdb
 INVENTORY_BATCH,Lot d'inventaire,7f5a4622
 INVENTORY_BY_BATCH_FILENAME,Tableau d’inventaire - Par lot,9452402a
 INVENTORY_BY_NURSERY_FILENAME,Tableau d’inventaire - Par pépinière,59801c28
+INVENTORY_BY_SPECIES_AND_AGE,Inventaire par espèce et par âge,9f380d79
 INVENTORY_BY_SPECIES_FILENAME,Tableau d’inventaire - Par espèce,ed64c7ea
 INVENTORY_IMPORT_COMPLETE,Importation des données d'inventaire achevée !,760bba82
 INVENTORY_ONBOARDING_NURSERIES_MSG,Définir les pépinières affectées à l'inventaire des semis,393e62d3
@@ -2337,6 +2341,7 @@ SEE_WITHDRAWAL_HISTORY,Voir l'historique des retraits,a925fc5e
 SEED_BANK,Banque de semences,cf278b61
 SEED_BANK_ADDED,Banque de semences ajoutée.,2e402714
 SEED_BANK_NOTES,Notes supplémentaires sur les banques de semences,7d80a96e
+SEED_BANK_TOTALS,Totaux des banques de semences,fcf2b119
 SEED_BANKS,Banques de semences,a21548eb
 SEED_BANKS_CARD_DESCRIPTION,Comment traitez-vous et stockez-vous vos semences ? Ajoutez des banques de semences à votre organisation.,65f7ec38
 SEED_COLLECTION,Collection de semences,94e33eb6
