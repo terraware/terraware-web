@@ -161,6 +161,7 @@ const EditableReportBox = ({
           <Grid
             container
             sx={{
+              '& .markdown, & .textfield textarea': { fontWeight: 400 },
               '& .markdown h1, & [data-slate-editor] h1': { fontSize: '20px', lineHeight: 1.4 },
               '& .markdown h2, & [data-slate-editor] h2': { fontSize: '18px', lineHeight: 1.4 },
               '& .markdown h3, & [data-slate-editor] h3': { fontSize: '16px', lineHeight: 1.4 },
