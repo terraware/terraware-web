@@ -16,11 +16,12 @@ import {
   useGetSeedBankDashboardSummaryQuery,
 } from 'src/queries/generated/seedBankDashboard';
 import { type Organization } from 'src/types/Organization';
-import { isManagerOrHigher } from 'src/utils/organization';
+import { isAdmin, isManagerOrHigher } from 'src/utils/organization';
 
 import CollectionSites from './CollectionSites';
 import NeedsAttention from './NeedsAttention';
 import SeedBankActivity from './SeedBankActivity';
+import SeedBankOnboarding from './SeedBankOnboarding';
 import SeedBankTotals from './SeedBankTotals';
 import SeedBankViability from './SeedBankViability';
 import SpeciesInventory from './SpeciesInventory';
@@ -38,6 +39,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   const { strings } = useLocalization();
   const organizationId = organization.id;
   const seedBanks = (organization.facilities ?? []).filter(({ type }) => type === 'Seed Bank');
+  const canAddAccessions = isManagerOrHigher(organization);
   const { currentData: projectsData, isError: projectsFailed } = useListProjectsQuery(organizationId);
   const projects = projectsData?.projects ?? [];
   const { currentData: preferencesData, isError: preferencesFailed } = useGetUserPreferencesQuery(organizationId);
@@ -47,9 +49,11 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   const saved = preferencesData?.preferences?.[PREFERENCE] as ScopeSelection | undefined;
   const preferred = selection ?? saved;
 
-  const { currentData: orgSummary, isError: orgSummaryFailed } = useGetSeedBankDashboardSummaryQuery({
-    organizationId,
-  });
+  const {
+    currentData: orgSummary,
+    isError: orgSummaryFailed,
+    refetch: refreshSummary,
+  } = useGetSeedBankDashboardSummaryQuery(seedBanks.length ? { organizationId } : skipToken);
   const hasAccessions = orgSummary !== undefined && countAccessions(orgSummary) > 0;
   const checkProjectCoverage = hasAccessions && projects.length > 0;
   const { currentData: unassignedSummary, isError: unassignedFailed } = useGetSeedBankDashboardSummaryQuery(
@@ -144,7 +148,17 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
         )}
       </Box>
       <PageSnackbar pageKey='seeds' />
-      {failed ? (
+      {seedBanks.length === 0 || (orgSummary && !hasAccessions) ? (
+        <SeedBankOnboarding
+          organizationId={organizationId}
+          seedBanks={seedBanks}
+          canAddSeedBank={isAdmin(organization)}
+          canAddAccessions={canAddAccessions}
+          onImport={() => {
+            void refreshSummary();
+          }}
+        />
+      ) : failed ? (
         <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>
       ) : !ready || !summary ? (
         <Box display='flex' justifyContent='center' padding={3}>
