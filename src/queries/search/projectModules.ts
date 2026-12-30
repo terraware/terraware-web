@@ -32,8 +32,8 @@ const injectedRtkApi = api.injectEndpoints({
           startDate: result.projectModules_startDate,
           endDate: result.projectModules_endDate,
         })),
-      providesTags: (results, _error, { moduleId }) => [
-        { type: QueryTagTypes.ProjectModules, id: moduleId },
+      providesTags: (results) => [
+        { type: QueryTagTypes.ProjectModules, id: 'LIST' },
         ...(results ? results.map((result) => ({ type: QueryTagTypes.Projects, id: result.projectId })) : []),
       ],
     }),

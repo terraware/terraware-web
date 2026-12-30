@@ -10,10 +10,16 @@ api.enhanceEndpoints({
           type: QueryTagTypes.Organizations,
           id: organization.id,
         })),
+        ...(result?.organizations ?? []).flatMap((organization) =>
+          (organization.facilities ?? []).map(({ id }) => ({ type: QueryTagTypes.Facilities, id }))
+        ),
       ],
     },
     getOrganization: {
-      providesTags: (_result, _error, arg) => [{ type: QueryTagTypes.Organizations, id: arg.organizationId }],
+      providesTags: (result, _error, arg) => [
+        { type: QueryTagTypes.Organizations, id: arg.organizationId },
+        ...(result?.organization?.facilities ?? []).map(({ id }) => ({ type: QueryTagTypes.Facilities, id })),
+      ],
     },
     createOrganization: {
       invalidatesTags: [{ type: QueryTagTypes.Organizations, id: 'LIST' }],

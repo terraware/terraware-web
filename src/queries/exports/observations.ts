@@ -153,6 +153,7 @@ const injectedRtkApi = api.injectEndpoints({
             'stemNumber',
             'biomassSpecies_name',
             'growthForm',
+            'plantOrigin',
             'diameterAtBreastHeight',
             'pointOfMeasurement',
             'height',

@@ -1434,6 +1434,7 @@ NATIVE_NON_NATIVE,Nativo/No nativo,4ce0ad21
 NATIVE_SPECIES_TO_BE_PLANTED,Especies nativas que se plantarán,7a13ce14
 NATIVE_STATUS,Estado nativo,a3b2178c
 NATURAL_REGENERATION_WOODY,Regeneración natural leñosa,26fe4ab1
+NATURALLY_REGENERATED,Regenerado naturalmente,fa1b83d1
 NE_CORNER,Esquina NE,db9232a3
 NEEDS_ATTENTION,Requiere atención,95ec1cac
 NEEDS_TRANSLATION,Necesita traducción,ce38bfa9
@@ -1522,6 +1523,7 @@ NO_VOTERS_FOR_PROJECT,Este proyecto no tiene votantes. Póngase en contacto con 
 NO_WATER,Sin agua,18e0714e
 NO_WITHDRAWABLE_QUANTITIES_FOUND,No se encontraron cantidades retirables,ab95517f
 NON_NATIVE,No nativo,572d9365
+NON_PLANTED_UNKNOWN_ORIGIN,No plantado - origen desconocido,974c661a
 NONE,Ninguno,8cff1f65
 NONE_SELECTED,Ninguno seleccionado,61621b35
 NORTHEAST_CORNER_FIELD_LATITUDE,Latitud del campo en la esquina noreste,8ac09e53
@@ -1781,6 +1783,8 @@ PLANT_MATERIAL_SOURCING_METHOD_TOOLTIP_VEGETATIVE_PROPAGATION,"Propagación vege
 PLANT_MATERIAL_SOURCING_METHOD_TOOLTIP_WILDLING_HARVEST,Recolección silvestre: plántulas recolectadas en bosques naturales y replantadas posteriormente.,c1168454
 PLANT_MONITORING,Monitoreo de plantas,21ade0c5
 PLANT_MONITORING_OBSERVATION_FILENAME_PREFIX,Observacion-Monitoreo-Plantas,4f76f296
+PLANT_ORIGIN,Origen de la planta,08da345c
+PLANTED,Plantado,3e112026
 PLANTED_PLANTS,Plantas plantadas,c3ba4493
 PLANTED_SPECIES,Especies plantadas,0dd1f725
 PLANTED_SPECIES_TOOLTIP,"Las ""Especies plantadas"" indican el porcentaje de cada especie plantada. Se nombran las cuatro especies más comunes y el resto se agrupa en ""Otras especies"".",f4a01a11
@@ -1919,6 +1923,7 @@ POM_M,MOP (m),279348dc
 POPUP_BLOCKED,Su navegador bloqueó la ventana emergente.,1e5e31ea
 POSITION,Posición,3eb30313
 POUNDS,Libras,d760b127
+PRE_EXISTING,Preexistente,01184541
 PRECISION,Precisión,1196a341
 PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La precisión determina cuántas parcelas de monitoreo necesita cada estrato. Una mayor precisión significa más parcelas y resultados más cercanos al valor real. Los cambios se aplican a las observaciones que aún no han comenzado. Las observaciones en curso no se ven afectadas.,74d9d373
 PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE,"Precisión = t × variabilidad ÷ √(número de parcelas), donde t es un factor estadístico para un 90% de confianza. Con pocas parcelas, t es mayor, por lo que la precisión disminuye rápidamente con conteos bajos.",4ebba247
