@@ -55,8 +55,11 @@ const injectedRtkApi = api.injectEndpoints({
           count: 0,
         },
       }),
-      // Facility create/update invalidate the organization list, which carries the facilities.
-      providesTags: [{ type: QueryTagTypes.Organizations, id: 'LIST' }],
+      // Facility writes change the results; organization removal can revoke access to them.
+      providesTags: [
+        { type: QueryTagTypes.Facilities, id: 'LIST' },
+        { type: QueryTagTypes.Organizations, id: 'LIST' },
+      ],
       transformResponse: (response: { results: SearchResponseElement[] }): Facility[] =>
         response.results.map((result) => ({
           id: result.id as number,
@@ -75,4 +78,5 @@ const injectedRtkApi = api.injectEndpoints({
   }),
 });
 
-export const { useSearchFacilitiesQuery } = injectedRtkApi;
+export const facilitiesSearchApi = injectedRtkApi;
+export const { useSearchFacilitiesQuery } = facilitiesSearchApi;
