@@ -4,6 +4,7 @@ import { HttpResponse, http } from 'msw/http';
 
 import { api as accessionsV1Api } from 'src/queries/generated/accessionsV1';
 import { api as accessionsV2Api } from 'src/queries/generated/accessionsV2';
+import { api as facilitiesApi } from 'src/queries/generated/facilities';
 import { api as seedBankSummaryApi } from 'src/queries/generated/seedBankSummary';
 import { makeStore } from 'src/redux/store';
 import { server } from 'src/test-utils/msw/server';
@@ -16,6 +17,115 @@ const { createWithdrawal, getAccession } = accessionsV2Api.endpoints;
 const success = () => HttpResponse.json({ status: 'ok' });
 
 describe('accession cache invalidation', () => {
+  it('refreshes sub-location counts for accession writes and both facilities when an accession moves', async () => {
+    const store = makeStore();
+    const { createAccession, updateAccession } = accessionsV2Api.endpoints;
+    const { deleteApiV1SeedbankAccessionsById: deleteAccession } = accessionsV1Api.endpoints;
+    const { getSubLocation, listSubLocations } = facilitiesApi.endpoints;
+    const counts = new Map([
+      [1, 0],
+      [2, 0],
+      [3, 0],
+    ]);
+    const listFetches: number[] = [];
+    const detailFetches: number[] = [];
+    let facilityId = 1;
+    const location = (locationFacilityId: number) => ({
+      id: locationFacilityId,
+      facilityId: locationFacilityId,
+      name: 'Storage',
+      activeAccessions: counts.get(locationFacilityId),
+    });
+    const accessionResult = () => HttpResponse.json({ status: 'ok', accession: { id, facilityId } });
+    server.use(
+      http.get('/api/v1/facilities/:facilityId/subLocations', ({ params }) => {
+        const lookupId = Number(params.facilityId);
+        listFetches.push(lookupId);
+        return HttpResponse.json({ status: 'ok', subLocations: lookupId === 3 ? [] : [location(lookupId)] });
+      }),
+      http.get('/api/v1/facilities/:facilityId/subLocations/:subLocationId', ({ params }) => {
+        const lookupId = Number(params.facilityId);
+        detailFetches.push(lookupId);
+        return HttpResponse.json({ status: 'ok', subLocation: location(lookupId) });
+      }),
+      http.get(v2Url, accessionResult),
+      http.post('/api/v2/seedbank/accessions', accessionResult),
+      http.post(`${v1Url}/checkIn`, () => {
+        counts.set(1, 1);
+        return accessionResult();
+      }),
+      http.put(v2Url, () => {
+        facilityId = 2;
+        counts.set(1, 0);
+        counts.set(2, 1);
+        return accessionResult();
+      }),
+      http.delete(v1Url, () => {
+        counts.set(2, 0);
+        return success();
+      })
+    );
+    const locationArg = (seedBankId: number) => ({ facilityId: seedBankId, subLocationId: seedBankId });
+    const finished = () => Promise.all(store.dispatch(facilitiesApi.util.getRunningQueriesThunk()));
+    const detailCount = (seedBankId: number) =>
+      getSubLocation.select(locationArg(seedBankId))(store.getState()).data?.subLocation.activeAccessions;
+    const listCount = (seedBankId: number) =>
+      listSubLocations.select(seedBankId)(store.getState()).data?.subLocations[0]?.activeAccessions;
+    await Promise.all(
+      [1, 2, 3].flatMap((seedBankId) => [
+        store.dispatch(listSubLocations.initiate(seedBankId)).unwrap(),
+        store.dispatch(getSubLocation.initiate(locationArg(seedBankId))).unwrap(),
+      ])
+    );
+    await store.dispatch(getAccession.initiate(id)).unwrap();
+
+    await store.dispatch(createAccession.initiate({ facilityId: 1 })).unwrap();
+    await finished();
+    expect(listFetches.filter((value) => value === 1)).toHaveLength(2);
+    expect(detailFetches.filter((value) => value === 1)).toHaveLength(2);
+    await store.dispatch(checkIn.initiate(id)).unwrap();
+    await finished();
+    expect([listCount(1), detailCount(1)]).toEqual([1, 1]);
+
+    await store.dispatch(updateAccession.initiate({ id, updateAccessionRequestPayloadV2: { facilityId: 2 } })).unwrap();
+    await waitFor(() => expect([listCount(1), detailCount(1), listCount(2), detailCount(2)]).toEqual([0, 0, 1, 1]));
+
+    await store.dispatch(deleteAccession.initiate(id)).unwrap();
+    await waitFor(() => expect([listCount(2), detailCount(2)]).toEqual([0, 0]));
+    expect(listFetches.toSorted()).toEqual([1, 1, 1, 1, 2, 2, 2, 3]);
+    expect(detailFetches.toSorted()).toEqual(listFetches.toSorted());
+  });
+
+  it('refreshes sub-location counts only after a bulk overwrite is observed to complete', async () => {
+    const store = makeStore();
+    const { getAccessionsListUploadStatus } = accessionsV2Api.endpoints;
+    const { listSubLocations } = facilitiesApi.endpoints;
+    let completed = false;
+    let fetches = 0;
+    server.use(
+      http.get('/api/v1/facilities/1/subLocations', () => {
+        fetches++;
+        return HttpResponse.json({ status: 'ok', subLocations: [] });
+      }),
+      http.get('/api/v2/seedbank/accessions/uploads/7', () =>
+        HttpResponse.json({
+          status: 'ok',
+          details: { id: 7, finished: completed, status: completed ? 'Completed' : 'Processing' },
+        })
+      )
+    );
+    await store.dispatch(listSubLocations.initiate(1)).unwrap();
+    const upload = store.dispatch(getAccessionsListUploadStatus.initiate(7));
+    await upload.unwrap();
+    expect(fetches).toBe(1);
+    completed = true;
+    await upload.refetch().unwrap();
+    await Promise.all(store.dispatch(accessionsV2Api.util.getRunningQueriesThunk()));
+    expect(fetches).toBe(2);
+    await upload.refetch().unwrap();
+    expect(fetches).toBe(2);
+  });
+
   it('refreshes history after check-in and a withdrawal even if the previous result was failed or empty', async () => {
     const historyUrl = `${v1Url}/history`;
     server.use(

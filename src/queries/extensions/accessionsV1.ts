@@ -1,5 +1,8 @@
+import type { RootState } from 'src/redux/store';
+
 import { api } from '../generated/accessionsV1';
-import { QueryTagTypes, accessionPhotoListTag } from '../tags';
+import { api as accessionsV2Api } from '../generated/accessionsV2';
+import { QueryTagTypes, accessionPhotoListTag, subLocationAccessionCountsTag } from '../tags';
 
 const accessionPhotoTag = ({ id, photoFilename }: { id: number; photoFilename: string }) => ({
   type: QueryTagTypes.AccessionPhotos,
@@ -24,13 +27,23 @@ api.enhanceEndpoints({
       invalidatesTags: (_results, _error, payload) => [accessionPhotoListTag(payload.id)],
     },
     checkIn: {
-      invalidatesTags: (_results, _error, id) => [
+      invalidatesTags: (result, _error, id) => [
         { type: QueryTagTypes.Accessions, id },
         { type: QueryTagTypes.Accessions, id: 'LIST' },
         QueryTagTypes.SeedbankSummary,
+        ...(result ? [subLocationAccessionCountsTag(result.accession?.facilityId)] : []),
       ],
     },
     deleteApiV1SeedbankAccessionsById: {
+      onQueryStarted: async (id, lifecycle) => {
+        const cached = accessionsV2Api.endpoints.getAccession.select(id)(lifecycle.getState() as RootState);
+        const result = await lifecycle.queryFulfilled.catch(() => undefined);
+        if (result) {
+          lifecycle.dispatch(
+            api.util.invalidateTags([subLocationAccessionCountsTag(cached.data?.accession?.facilityId)])
+          );
+        }
+      },
       invalidatesTags: () => [
         { type: QueryTagTypes.Accessions, id: 'LIST' },
         { type: QueryTagTypes.AccessionWithdrawals, id: 'LIST' },
