@@ -334,7 +334,7 @@ const PlotPrecisionDialog = ({
       onClose={onClose}
       open
       scrolled
-      size='x-large'
+      size='large'
       title={title}
       middleButtons={[
         <Button key='cancel' label={strings.CANCEL} onClick={onClose} priority='secondary' />,
