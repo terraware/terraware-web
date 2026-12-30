@@ -148,7 +148,7 @@ const PlantingSeasonNotificationBanners = ({
   const snackbar = useSnackbar();
   const { activeLocale } = useLocalization();
   const skip = organizationId === undefined && plantingSeasonId === undefined;
-  const { data, refetch } = useGetPlantingSeasonNotificationsQuery(
+  const { data } = useGetPlantingSeasonNotificationsQuery(
     { organizationId, plantingSeasonId, notificationPage },
     {
       pollingInterval: !import.meta.env.PUBLIC_DISABLE_RECURRENT_REQUESTS ? API_PULL_INTERVAL : undefined,
@@ -170,7 +170,6 @@ const PlantingSeasonNotificationBanners = ({
         notificationPage: group.notificationPage,
         plantingSeasonId: group.plantingSeasonId,
       }).unwrap();
-      void refetch();
     } catch (e) {
       snackbar.toastError();
     }

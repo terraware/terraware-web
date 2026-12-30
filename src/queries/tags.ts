@@ -57,6 +57,7 @@ export enum QueryTagTypes {
   Splats = 'Splats',
   PlantingDateRequests = 'PlantingDateRequests',
   PlantingSeasonDates = 'PlantingSeasonDates',
+  PlantingSeasonNotifications = 'PlantingSeasonNotifications',
   PlantingSeasons = 'PlantingSeasons',
   PlantingSiteObservation = 'PlantingSiteObservation',
   PlantingSiteSpeciesTargets = 'PlantingSiteSpeciesTargets',
