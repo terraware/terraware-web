@@ -11,6 +11,7 @@ export enum QueryTagTypes {
   AcceleratorProjects = 'AcceleratorProjects',
   AcceleratorReport = 'AcceleratorReport',
   AcceleratorReportMedia = 'AcceleratorReportMedia',
+  AccessionPhotos = 'AccessionPhotos',
   AccessionWithdrawals = 'AccessionWithdrawals',
   AutoCalculatedIndicators = 'AutoCalculatedIndicators',
   Accessions = 'Accessions',
@@ -30,6 +31,7 @@ export enum QueryTagTypes {
   CommonIndicators = 'CommonIndicators',
   ProjectIndicators = 'ProjectIndicators',
   DraftPlantingSites = 'DraftPlantingSites',
+  Facilities = 'Facilities',
   Funders = 'Funders',
   FundingEntities = 'FundingEntities',
   GlobalRolesUsers = 'GlobalRolesUsers',
@@ -47,7 +49,9 @@ export enum QueryTagTypes {
   NurseryWithdrawalPhotos = 'NurseryWithdrawalPhotos',
   NurseryWithdrawals = 'NurseryWithdrawals',
   Observation = 'Observation',
+  ObservationBirdnet = 'ObservationBirdnet',
   ObservationMedia = 'ObservationMedia',
+  OrganizationFeatures = 'OrganizationFeatures',
   OrganizationMedia = 'OrganizationMedia',
   OrganizationRoles = 'OrganizationRoles',
   OrganizationUsers = 'OrganizationUsers',
@@ -55,10 +59,12 @@ export enum QueryTagTypes {
   Splats = 'Splats',
   PlantingDateRequests = 'PlantingDateRequests',
   PlantingSeasonDates = 'PlantingSeasonDates',
+  PlantingSeasonNotifications = 'PlantingSeasonNotifications',
   PlantingSeasons = 'PlantingSeasons',
   PlantingSiteObservation = 'PlantingSiteObservation',
   PlantingSiteSpeciesTargets = 'PlantingSiteSpeciesTargets',
   PlantingSiteSurvivalRate = 'PlantingSiteSurvivalRate',
+  PlantingSiteSurvivalRateCalculation = 'PlantingSiteSurvivalRateCalculation',
   PlantingSites = 'PlantingSites',
   PlotSelectionParams = 'PlotSelectionParams',
   ProjectAcceleratorReport = 'ProjectAcceleratorReport',
@@ -69,6 +75,7 @@ export enum QueryTagTypes {
   ProjectScores = 'ProjectScores',
   ProjectVotes = 'ProjectVotes',
   Projects = 'Projects',
+  ProjectAssignments = 'ProjectAssignments',
   PublishedAcceleratorReport = 'PublishedAcceleratorReport',
   PublishedAcceleratorReportMedia = 'PublishedAcceleratorReportMedia',
   SavedTableViews = 'SavedTableViews',
@@ -78,6 +85,7 @@ export enum QueryTagTypes {
   SeedFundReports = 'SeedFundReports',
   Species = 'Species',
   SubLocations = 'SubLocations',
+  SubLocationAccessionCounts = 'SubLocationAccessionCounts',
   T0 = 'T0',
   TrackingStats = 'TrackingStats',
   UserPreferences = 'UserPreferences',
@@ -92,11 +100,34 @@ export enum QueryTagTypes {
 
 export const QUERY_TAGS = Object.values(QueryTagTypes);
 
+export const projectAssignmentTags = (projectId: number | undefined) =>
+  typeof projectId === 'number' ? [{ type: QueryTagTypes.ProjectAssignments, id: projectId }] : [];
+
+export const subLocationAccessionCountsTag = (facilityId: number | undefined) =>
+  facilityId === undefined
+    ? QueryTagTypes.SubLocationAccessionCounts
+    : { type: QueryTagTypes.SubLocationAccessionCounts, id: facilityId };
+
+export const accessionPhotoListTag = (accessionId: number) => ({
+  type: QueryTagTypes.AccessionPhotos,
+  id: accessionId,
+});
+
 export const acceleratorReportTag = (reportId: number) => ({ type: QueryTagTypes.AcceleratorReport, id: reportId });
 
 export const acceleratorReportMediaTag = (fileId: number) => ({
   type: QueryTagTypes.AcceleratorReportMedia,
   id: fileId,
+});
+
+export const publishedReportMediaTag = (reportId: number) => ({
+  type: QueryTagTypes.PublishedAcceleratorReportMedia,
+  id: `report:${reportId}`,
+});
+
+export const projectSeedFundReportsTag = (projectId: number) => ({
+  type: QueryTagTypes.SeedFundReports,
+  id: `project:${projectId}`,
 });
 
 export const projectAcceleratorReportTag = (projectId: number) => ({

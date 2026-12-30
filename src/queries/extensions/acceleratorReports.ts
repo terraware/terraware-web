@@ -6,6 +6,7 @@ import {
   projectAcceleratorReportConfigsTag,
   projectAcceleratorReportTag,
   projectAcceleratorReportTargetsTag,
+  publishedReportMediaTag,
 } from '../tags';
 
 api.enhanceEndpoints({
@@ -165,6 +166,7 @@ api.enhanceEndpoints({
     publishAcceleratorReport: {
       invalidatesTags: (_results, _error, args) => [
         acceleratorReportTag(args.reportId),
+        publishedReportMediaTag(args.reportId),
         { type: QueryTagTypes.PublishedAcceleratorReport, id: args.reportId },
         { type: QueryTagTypes.PublishedAcceleratorReport, id: 'LIST' },
       ],
@@ -172,6 +174,7 @@ api.enhanceEndpoints({
     publishOneAcceleratorReport: {
       invalidatesTags: (_results, _error, reportId) => [
         acceleratorReportTag(reportId),
+        publishedReportMediaTag(reportId),
         { type: QueryTagTypes.PublishedAcceleratorReport, id: reportId },
         { type: QueryTagTypes.PublishedAcceleratorReport, id: 'LIST' },
       ],

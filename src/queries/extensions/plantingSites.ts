@@ -1,5 +1,5 @@
 import { api } from '../generated/plantingSites';
-import { QueryTagTypes } from '../tags';
+import { QueryTagTypes, projectAssignmentTags } from '../tags';
 
 api.enhanceEndpoints({
   endpoints: {
@@ -25,7 +25,10 @@ api.enhanceEndpoints({
       invalidatesTags: [{ type: QueryTagTypes.PlantingSites, id: 'LIST' }],
     },
     getPlantingSite: {
-      providesTags: (_result, _error, siteApiArg) => [{ type: QueryTagTypes.PlantingSites, id: siteApiArg.id }],
+      providesTags: (result, _error, siteApiArg) => [
+        { type: QueryTagTypes.PlantingSites, id: siteApiArg.id },
+        ...projectAssignmentTags(result?.site?.projectId),
+      ],
     },
     updatePlantingSite: {
       invalidatesTags: (_result, _error, siteApiArg) => [
@@ -33,6 +36,17 @@ api.enhanceEndpoints({
         { type: QueryTagTypes.PlantingSites, id: 'LIST' },
         // this mutation is called to change the survivalRateIncludesTempPlots, which is included in the T0 response for a site
         { type: QueryTagTypes.T0, id: siteApiArg.id },
+        { type: QueryTagTypes.TrackingStats },
+      ],
+    },
+    getSurvivalRateCalculationInProgress: {
+      providesTags: (_result, _error, id) => [{ type: QueryTagTypes.PlantingSiteSurvivalRateCalculation, id }],
+    },
+    completeSurvivalRateCalculation: {
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: QueryTagTypes.PlantingSiteSurvivalRateCalculation, id },
+        { type: QueryTagTypes.PlantingSiteSurvivalRate, id },
+        { type: QueryTagTypes.PlantingSiteObservation, id },
         { type: QueryTagTypes.TrackingStats },
       ],
     },

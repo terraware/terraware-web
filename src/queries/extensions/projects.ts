@@ -1,5 +1,5 @@
 import { api } from '../generated/projects';
-import { QueryTagTypes } from '../tags';
+import { QueryTagTypes, projectAssignmentTags, projectSeedFundReportsTag } from '../tags';
 
 api.enhanceEndpoints({
   endpoints: {
@@ -20,6 +20,8 @@ api.enhanceEndpoints({
         { type: QueryTagTypes.Projects, id: payload.id },
         { type: QueryTagTypes.Projects, id: 'LIST' },
         { type: QueryTagTypes.Species, id: 'LIST' },
+        { type: QueryTagTypes.SeedFundReports, id: 'LIST' },
+        projectSeedFundReportsTag(payload.id),
       ],
     },
     updateProjectLocation: {
@@ -30,7 +32,18 @@ api.enhanceEndpoints({
       ],
     },
     deleteProject: {
-      invalidatesTags: [{ type: QueryTagTypes.Projects, id: 'LIST' }],
+      invalidatesTags: (_result, error, projectId) =>
+        error
+          ? []
+          : [
+              { type: QueryTagTypes.Projects, id: 'LIST' },
+              { type: QueryTagTypes.SeedFundReports, id: 'LIST' },
+              { type: QueryTagTypes.Accessions, id: 'LIST' },
+              { type: QueryTagTypes.NurseryBatches, id: 'LIST' },
+              { type: QueryTagTypes.PlantingSites, id: 'LIST' },
+              { type: QueryTagTypes.DraftPlantingSites, id: 'LIST' },
+              ...projectAssignmentTags(projectId),
+            ],
     },
     assignProject: {
       // The assigned entities carry the project id, so their caches are stale too
@@ -51,7 +64,13 @@ api.enhanceEndpoints({
         ...(payload.assignProjectRequestPayload.accessionIds?.length
           ? [{ type: QueryTagTypes.Accessions, id: 'LIST' }]
           : []),
-        ...(payload.assignProjectRequestPayload.plantingSiteIds?.length ? [{ type: QueryTagTypes.PlantingSites }] : []),
+        ...(payload.assignProjectRequestPayload.plantingSiteIds ?? []).map((id) => ({
+          type: QueryTagTypes.PlantingSites,
+          id,
+        })),
+        ...(payload.assignProjectRequestPayload.plantingSiteIds?.length
+          ? [{ type: QueryTagTypes.PlantingSites, id: 'LIST' }]
+          : []),
       ],
     },
   },
