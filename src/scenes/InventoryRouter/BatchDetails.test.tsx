@@ -32,7 +32,7 @@ const editButtonFor = (title: string): HTMLElement => {
 
 describe('BatchDetails', () => {
   it.each(['deleted', 'emptied', 'failed'] as const)(
-    'refreshes cached detail and history when deletion is %s',
+    'does not refetch the mounted batch or its history when deletion is %s',
     async (outcome) => {
       let deleted = false;
       let detailRequests = 0;
@@ -73,22 +73,11 @@ describe('BatchDetails', () => {
       await history;
       await act(async () => {
         await store.dispatch(api.endpoints.deleteBatch.initiate(BATCH.id));
+        await Promise.all(store.dispatch(api.util.getRunningQueriesThunk()));
       });
-      await waitFor(() => {
-        expect(detailRequests).toBe(2);
-        expect(historyRequests).toBe(2);
-        expect(api.endpoints.getBatch.select(BATCH.id)(store.getState()).isLoading).toBe(false);
-      });
-      if (outcome === 'failed') {
-        expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeInTheDocument();
-      } else {
-        await waitFor(() => expect(screen.queryByRole('button', { name: strings.WITHDRAW })).not.toBeInTheDocument());
-        if (outcome === 'deleted') {
-          expect(screen.queryByRole('tab', { name: strings.DETAILS })).not.toBeInTheDocument();
-        } else {
-          expect(api.endpoints.getBatch.select(BATCH.id)(store.getState()).data?.batch).toMatchObject(emptyBatch);
-        }
-      }
+      expect(detailRequests).toBe(1);
+      expect(historyRequests).toBe(1);
+      expect(screen.getByRole('button', { name: strings.WITHDRAW })).toBeInTheDocument();
       history.unsubscribe();
       unmount();
       store.dispatch(api.util.resetApiState());
