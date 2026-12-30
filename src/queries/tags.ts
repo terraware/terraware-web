@@ -108,6 +108,16 @@ export const acceleratorReportMediaTag = (fileId: number) => ({
   id: fileId,
 });
 
+export const publishedReportMediaTag = (reportId: number) => ({
+  type: QueryTagTypes.PublishedAcceleratorReportMedia,
+  id: `report:${reportId}`,
+});
+
+export const projectSeedFundReportsTag = (projectId: number) => ({
+  type: QueryTagTypes.SeedFundReports,
+  id: `project:${projectId}`,
+});
+
 export const projectAcceleratorReportTag = (projectId: number) => ({
   type: QueryTagTypes.ProjectAcceleratorReport,
   id: projectId,

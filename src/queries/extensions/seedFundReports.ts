@@ -1,5 +1,5 @@
 import { api } from '../generated/seedFundReports';
-import { QueryTagTypes } from '../tags';
+import { QueryTagTypes, projectSeedFundReportsTag } from '../tags';
 
 api.enhanceEndpoints({
   endpoints: {
@@ -10,7 +10,12 @@ api.enhanceEndpoints({
       ],
     },
     getReport: {
-      providesTags: (_results, _error, reportId) => [{ type: QueryTagTypes.SeedFundReports, id: reportId }],
+      providesTags: (result, _error, reportId) => [
+        { type: QueryTagTypes.SeedFundReports, id: reportId },
+        ...(result?.report.projectId !== undefined && result.report.status !== 'Submitted'
+          ? [projectSeedFundReportsTag(result.report.projectId)]
+          : []),
+      ],
     },
     updateReport: {
       invalidatesTags: (_results, _error, args) => [
