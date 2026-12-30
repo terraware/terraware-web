@@ -158,7 +158,9 @@ const EditableReportBox = ({
             </Typography>
           )}
 
-          <Grid container>{children}</Grid>
+          <Grid container sx={{ '& .markdown, & .textfield textarea': { fontWeight: 400 } }}>
+            {children}
+          </Grid>
 
           {isConsoleView && editing && (
             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
