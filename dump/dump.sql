@@ -2,8 +2,10 @@
 -- PostgreSQL database dump
 --
 
--- Dumped from database version 17.4 (Debian 17.4-1.pgdg110+2)
--- Dumped by pg_dump version 17.4 (Debian 17.4-1.pgdg110+2)
+\restrict p68P8LCqNX3MBJM4hzst9WAlT6pd7aW9WrYRHC5bQ7njYZNmVCxTwxnMkskuqKY
+
+-- Dumped from database version 17.12 (Homebrew)
+-- Dumped by pg_dump version 17.12 (Homebrew)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -43,6 +45,13 @@ CREATE SCHEMA funder;
 --
 
 CREATE SCHEMA nursery;
+
+
+--
+-- Name: public; Type: SCHEMA; Schema: -; Owner: -
+--
+
+-- *not* creating schema, since initdb creates it
 
 
 --
@@ -440,6 +449,29 @@ $$;
 --
 
 COMMENT ON PROCEDURE public.event_log_create_id_index(IN field_name text) IS 'Creates an index on the event_log table for a top-level field in the event payload. The field is treated as a BIGINT. Only rows that have a non-null value for the field are indexed. The event class is included as a secondary key to support "all events of type X for entity Y" queries.';
+
+
+--
+-- Name: organization_id_of(regclass, bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.organization_id_of(table_name regclass, id bigint) RETURNS bigint
+    LANGUAGE plpgsql STABLE
+    AS $_$
+DECLARE
+    result BIGINT;
+BEGIN
+    EXECUTE format('SELECT organization_id FROM %s WHERE id = $1', table_name) INTO result USING id;
+    RETURN result;
+END;
+$_$;
+
+
+--
+-- Name: FUNCTION organization_id_of(table_name regclass, id bigint); Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON FUNCTION public.organization_id_of(table_name regclass, id bigint) IS 'Looks up a row''s `organization_id` by `id`. Use in constraints only when the referenced rows never change organizations.';
 
 
 --
@@ -988,7 +1020,7 @@ CREATE TABLE accelerator.common_indicators (
     category_id integer NOT NULL,
     name text NOT NULL,
     description text,
-    ref_id text NOT NULL COLLATE public.natural_numeric,
+    ref_id text COLLATE public.natural_numeric,
     is_publishable boolean NOT NULL,
     unit text,
     primary_data_source text,
@@ -1532,6 +1564,50 @@ COMMENT ON TABLE accelerator.pipelines IS '(Enum) Deal pipelines for accelerator
 
 
 --
+-- Name: project_auto_calculated_indicators; Type: TABLE; Schema: accelerator; Owner: -
+--
+
+CREATE TABLE accelerator.project_auto_calculated_indicators (
+    project_id bigint NOT NULL,
+    auto_calculated_indicator_id integer NOT NULL,
+    ref_id text COLLATE public.natural_numeric,
+    active boolean DEFAULT true NOT NULL,
+    is_publishable boolean DEFAULT false NOT NULL,
+    notes text,
+    primary_data_source text
+);
+
+
+--
+-- Name: TABLE project_auto_calculated_indicators; Type: COMMENT; Schema: accelerator; Owner: -
+--
+
+COMMENT ON TABLE accelerator.project_auto_calculated_indicators IS 'Per-project settings for auto-calculated indicators.';
+
+
+--
+-- Name: project_common_indicators; Type: TABLE; Schema: accelerator; Owner: -
+--
+
+CREATE TABLE accelerator.project_common_indicators (
+    project_id bigint NOT NULL,
+    common_indicator_id bigint NOT NULL,
+    ref_id text COLLATE public.natural_numeric,
+    active boolean DEFAULT true NOT NULL,
+    is_publishable boolean DEFAULT false NOT NULL,
+    notes text,
+    primary_data_source text
+);
+
+
+--
+-- Name: TABLE project_common_indicators; Type: COMMENT; Schema: accelerator; Owner: -
+--
+
+COMMENT ON TABLE accelerator.project_common_indicators IS 'Per-project settings for common indicators.';
+
+
+--
 -- Name: project_modules; Type: TABLE; Schema: accelerator; Owner: -
 --
 
@@ -1648,7 +1724,7 @@ CREATE TABLE accelerator.project_indicators (
     category_id integer NOT NULL,
     name text NOT NULL,
     description text,
-    ref_id text NOT NULL COLLATE public.natural_numeric,
+    ref_id text COLLATE public.natural_numeric,
     is_publishable boolean NOT NULL,
     unit text,
     primary_data_source text,
@@ -1713,8 +1789,10 @@ CREATE TABLE accelerator.project_report_configs (
     id bigint NOT NULL,
     project_id bigint NOT NULL,
     reporting_start_date date NOT NULL,
-    reporting_end_date date NOT NULL,
-    CONSTRAINT project_report_configs_check CHECK ((reporting_end_date > reporting_start_date))
+    reporting_end_date date,
+    target_planning_method_id integer DEFAULT 1 NOT NULL,
+    CONSTRAINT project_report_configs_check CHECK ((reporting_end_date > reporting_start_date)),
+    CONSTRAINT project_report_configs_check1 CHECK (((target_planning_method_id <> 1) OR (reporting_end_date IS NOT NULL)))
 );
 
 
@@ -1722,7 +1800,7 @@ CREATE TABLE accelerator.project_report_configs (
 -- Name: TABLE project_report_configs; Type: COMMENT; Schema: accelerator; Owner: -
 --
 
-COMMENT ON TABLE accelerator.project_report_configs IS 'Configurations for accelerator project reports, including reporting dates and reporting frequencies.';
+COMMENT ON TABLE accelerator.project_report_configs IS 'Configurations for accelerator project reports, including reporting dates and target planning methods.';
 
 
 --
@@ -2287,6 +2365,23 @@ COMMENT ON TABLE accelerator.report_statuses IS '(Enum) Statuses of accelerator 
 
 
 --
+-- Name: report_target_planning_methods; Type: TABLE; Schema: accelerator; Owner: -
+--
+
+CREATE TABLE accelerator.report_target_planning_methods (
+    id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE report_target_planning_methods; Type: COMMENT; Schema: accelerator; Owner: -
+--
+
+COMMENT ON TABLE accelerator.report_target_planning_methods IS '(Enum) Methods for planning accelerator report targets.';
+
+
+--
 -- Name: reports; Type: TABLE; Schema: accelerator; Owner: -
 --
 
@@ -2319,7 +2414,7 @@ CREATE TABLE accelerator.reports (
 -- Name: TABLE reports; Type: COMMENT; Schema: accelerator; Owner: -
 --
 
-COMMENT ON TABLE accelerator.reports IS 'Accelerator project reports.';
+COMMENT ON TABLE accelerator.reports IS 'Accelerator project reports. A report configuration has at most one report per calendar quarter.';
 
 
 --
@@ -3718,6 +3813,7 @@ CREATE TABLE funder.published_reports (
     published_time timestamp with time zone NOT NULL,
     financial_summaries text,
     additional_comments text,
+    target_planning_method_id integer NOT NULL,
     CONSTRAINT published_reports_check CHECK ((end_date > start_date))
 );
 
@@ -3727,6 +3823,13 @@ CREATE TABLE funder.published_reports (
 --
 
 COMMENT ON TABLE funder.published_reports IS 'Published reports visible to funders.';
+
+
+--
+-- Name: COLUMN published_reports.target_planning_method_id; Type: COMMENT; Schema: funder; Owner: -
+--
+
+COMMENT ON COLUMN funder.published_reports.target_planning_method_id IS 'Target planning method at the time the report was published.';
 
 
 --
@@ -3954,7 +4057,7 @@ COMMENT ON COLUMN nursery.batch_quantity_history.accession_id IS 'If this change
 -- Name: COLUMN batch_quantity_history.effective_time; Type: COMMENT; Schema: nursery; Owner: -
 --
 
-COMMENT ON COLUMN nursery.batch_quantity_history.effective_time IS 'When this change took effect for time-in-stage calculations. Usually the same as `created_time`, but can be earlier for backdated withdrawals, transfers, and seeds added from accessions. Null for history recorded before this was tracked.';
+COMMENT ON COLUMN nursery.batch_quantity_history.effective_time IS 'When this change took effect for time-in-stage calculations. Usually the same as `created_time`, but can be earlier for backdated withdrawals, transfers, seeds added from accessions, and batches created with past added dates. Null for history recorded before this was tracked.';
 
 
 --
@@ -4538,6 +4641,8 @@ CREATE TABLE nursery.withdrawals (
     undoes_withdrawal_id bigint,
     planting_season_id bigint,
     scheduled_planting_date_request_id bigint,
+    custom_purpose_id bigint,
+    CONSTRAINT custom_purpose_only_for_other CHECK (((custom_purpose_id IS NULL) OR (purpose_id = 4))),
     CONSTRAINT undo_requires_withdrawal_id CHECK ((((purpose_id = 5) AND (undoes_withdrawal_id IS NOT NULL)) OR ((purpose_id <> 5) AND (undoes_withdrawal_id IS NULL)))),
     CONSTRAINT withdrawals_destination_only_for_transfers CHECK (((destination_facility_id IS NULL) OR (purpose_id = 1))),
     CONSTRAINT withdrawals_notes_check CHECK ((notes !~ similar_to_escape(' *'::text))),
@@ -4631,6 +4736,13 @@ COMMENT ON COLUMN nursery.withdrawals.scheduled_planting_date_request_id IS 'If 
 
 
 --
+-- Name: COLUMN withdrawals.custom_purpose_id; Type: COMMENT; Schema: nursery; Owner: -
+--
+
+COMMENT ON COLUMN nursery.withdrawals.custom_purpose_id IS 'Optional organization-wide custom purpose, only allowed when purpose_id is Other.';
+
+
+--
 -- Name: facilities; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4651,7 +4763,7 @@ CREATE TABLE public.facilities (
     organization_id bigint NOT NULL,
     time_zone text,
     last_notification_date date,
-    next_notification_time timestamp with time zone DEFAULT '1970-01-01 00:00:00+00'::timestamp with time zone NOT NULL,
+    next_notification_time timestamp with time zone DEFAULT '1969-12-31 16:00:00-08'::timestamp with time zone NOT NULL,
     build_started_date date,
     build_completed_date date,
     operation_started_date date,
@@ -4709,6 +4821,45 @@ COMMENT ON COLUMN public.facilities.last_notification_date IS 'Local date on whi
 --
 
 COMMENT ON COLUMN public.facilities.next_notification_time IS 'Time at which the server should next generate notifications for the facility if any are needed.';
+
+
+--
+-- Name: withdrawal_custom_purposes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.withdrawal_custom_purposes (
+    id bigint NOT NULL,
+    organization_id bigint NOT NULL,
+    type_id integer NOT NULL,
+    is_archived boolean DEFAULT false NOT NULL,
+    name text NOT NULL COLLATE public.case_accent_insensitive,
+    created_by bigint NOT NULL,
+    created_time timestamp with time zone NOT NULL,
+    modified_by bigint NOT NULL,
+    modified_time timestamp with time zone NOT NULL,
+    CONSTRAINT withdrawal_custom_purposes_name_check CHECK ((length(name) > 0))
+);
+
+
+--
+-- Name: TABLE withdrawal_custom_purposes; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.withdrawal_custom_purposes IS 'Organization-wide saved custom withdrawal purposes, shared across facilities for each withdrawal type.';
+
+
+--
+-- Name: COLUMN withdrawal_custom_purposes.is_archived; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.withdrawal_custom_purposes.is_archived IS 'Whether the purpose is hidden from the withdrawal form. Archived purposes are kept on past withdrawals and restored when reused.';
+
+
+--
+-- Name: COLUMN withdrawal_custom_purposes.name; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.withdrawal_custom_purposes.name IS 'User-supplied name, matched case- and accent-insensitively within the organization and type after trimming leading and trailing whitespace.';
 
 
 --
@@ -4820,6 +4971,7 @@ CREATE TABLE tracking.planting_sites (
     grid_origin public.geometry(Point),
     country_code text,
     survival_rate_includes_temp_plots boolean DEFAULT false NOT NULL,
+    default_plot_precision_level_id integer DEFAULT 3 NOT NULL,
     CONSTRAINT area_positive CHECK ((area_ha > (0)::numeric)),
     CONSTRAINT planting_sites_description_check CHECK ((description !~ similar_to_escape(' *'::text)))
 );
@@ -4900,6 +5052,13 @@ COMMENT ON COLUMN tracking.planting_sites.exclusion IS 'Optional area to exclude
 --
 
 COMMENT ON COLUMN tracking.planting_sites.grid_origin IS 'Coordinates of the origin point of the grid of monitoring plots. Monitoring plot corners have X and Y coordinates that are multiples of 25 meters from the origin point.';
+
+
+--
+-- Name: COLUMN planting_sites.default_plot_precision_level_id; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.planting_sites.default_plot_precision_level_id IS 'Default precision level copied to each observation type in new strata. Changing this does not change existing strata.';
 
 
 --
@@ -5245,9 +5404,11 @@ CREATE VIEW nursery.withdrawal_summaries AS
            FROM tracking.plantings p
           WHERE ((p.delivery_id = deliveries.id) AND (p.planting_type_id = 2)))) AS has_reassignments,
     withdrawals.planting_season_id,
-    withdrawals.scheduled_planting_date_request_id
-   FROM (((((((((nursery.withdrawals withdrawals
+    withdrawals.scheduled_planting_date_request_id,
+    (custom_purposes.name COLLATE "default") AS custom_purpose
+   FROM ((((((((((nursery.withdrawals withdrawals
      JOIN public.facilities ON ((withdrawals.facility_id = facilities.id)))
+     LEFT JOIN public.withdrawal_custom_purposes custom_purposes ON ((withdrawals.custom_purpose_id = custom_purposes.id)))
      LEFT JOIN LATERAL ( SELECT d.id
            FROM tracking.deliveries d
           WHERE ((d.withdrawal_id = withdrawals.id) AND (withdrawals.purpose_id = 3))
@@ -5293,6 +5454,13 @@ COMMENT ON VIEW nursery.withdrawal_summaries IS 'Withdrawal information includin
 
 
 --
+-- Name: COLUMN withdrawal_summaries.custom_purpose; Type: COMMENT; Schema: nursery; Owner: -
+--
+
+COMMENT ON COLUMN nursery.withdrawal_summaries.custom_purpose IS 'Current custom-purpose name, including archived purposes, with deterministic collation to support text search.';
+
+
+--
 -- Name: withdrawals_id_seq; Type: SEQUENCE; Schema: nursery; Owner: -
 --
 
@@ -5304,6 +5472,184 @@ ALTER TABLE nursery.withdrawals ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDEN
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: app_message_action_types; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.app_message_action_types (
+    id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE app_message_action_types; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.app_message_action_types IS '(Enum) Actions available in app messages.';
+
+
+--
+-- Name: app_message_organizations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.app_message_organizations (
+    message_id bigint NOT NULL,
+    organization_id bigint NOT NULL
+);
+
+
+--
+-- Name: TABLE app_message_organizations; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.app_message_organizations IS 'Organizations targeted by a app message. A message with no rows targets all organizations.';
+
+
+--
+-- Name: app_message_platforms; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.app_message_platforms (
+    message_id bigint NOT NULL,
+    platform_id integer NOT NULL,
+    minimum_app_version text,
+    maximum_app_version text
+);
+
+
+--
+-- Name: TABLE app_message_platforms; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.app_message_platforms IS 'Targeted platforms and their version ranges. A message with no rows targets all platforms and versions.';
+
+
+--
+-- Name: COLUMN app_message_platforms.minimum_app_version; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.app_message_platforms.minimum_app_version IS 'Oldest eligible app version, inclusive. Null means no lower limit.';
+
+
+--
+-- Name: COLUMN app_message_platforms.maximum_app_version; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.app_message_platforms.maximum_app_version IS 'Newest eligible app version, inclusive. Null means no upper limit.';
+
+
+--
+-- Name: app_message_translations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.app_message_translations (
+    message_id bigint NOT NULL,
+    locale text NOT NULL,
+    title text NOT NULL,
+    body text NOT NULL,
+    action_text text
+);
+
+
+--
+-- Name: TABLE app_message_translations; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.app_message_translations IS 'Localized copy for app messages. Each message has an English (en) row.';
+
+
+--
+-- Name: app_messages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.app_messages (
+    id bigint NOT NULL,
+    action_type_id integer,
+    action_url text,
+    start_time timestamp with time zone,
+    end_time timestamp with time zone,
+    is_active boolean DEFAULT false NOT NULL,
+    created_by bigint NOT NULL,
+    created_time timestamp with time zone NOT NULL,
+    modified_by bigint NOT NULL,
+    modified_time timestamp with time zone NOT NULL,
+    CONSTRAINT app_messages_action_check CHECK (
+CASE action_type_id
+    WHEN 1 THEN (action_url IS NULL)
+    WHEN 2 THEN (action_url IS NOT NULL)
+    ELSE ((action_type_id IS NULL) AND (action_url IS NULL))
+END),
+    CONSTRAINT app_messages_time_check CHECK ((start_time < end_time))
+);
+
+
+--
+-- Name: TABLE app_messages; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.app_messages IS 'Admin-authored app messages.';
+
+
+--
+-- Name: COLUMN app_messages.action_type_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.app_messages.action_type_id IS 'Action taken by the app. Null means no action.';
+
+
+--
+-- Name: COLUMN app_messages.action_url; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.app_messages.action_url IS 'Destination for an Open URL action.';
+
+
+--
+-- Name: COLUMN app_messages.start_time; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.app_messages.start_time IS 'Inclusive start of the display window. Null means no start.';
+
+
+--
+-- Name: COLUMN app_messages.end_time; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.app_messages.end_time IS 'Exclusive end of the display window. Null means no end.';
+
+
+--
+-- Name: app_messages_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.app_messages ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.app_messages_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: app_platforms; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.app_platforms (
+    id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE app_platforms; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.app_platforms IS '(Enum) Platforms that can be targeted by app messages.';
 
 
 --
@@ -5428,76 +5774,6 @@ CREATE TABLE public.botanical_countries (
 --
 
 COMMENT ON TABLE public.botanical_countries IS 'Geographic areas of each of the TDWG Level 3 regions.';
-
-
---
--- Name: chat_memory_conversations; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.chat_memory_conversations (
-    id uuid NOT NULL,
-    created_by bigint NOT NULL,
-    created_time timestamp with time zone NOT NULL,
-    modified_time timestamp with time zone NOT NULL
-);
-
-
---
--- Name: TABLE chat_memory_conversations; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON TABLE public.chat_memory_conversations IS 'Information about Ask Terraware conversations.';
-
-
---
--- Name: chat_memory_message_types; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.chat_memory_message_types (
-    id integer NOT NULL,
-    name text NOT NULL
-);
-
-
---
--- Name: TABLE chat_memory_message_types; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON TABLE public.chat_memory_message_types IS '(Enum) Message types that can be stored as part of the memory of an LLM chat conversation.';
-
-
---
--- Name: chat_memory_messages; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.chat_memory_messages (
-    id bigint NOT NULL,
-    conversation_id uuid NOT NULL,
-    message_type_id integer NOT NULL,
-    created_time timestamp with time zone NOT NULL,
-    content text NOT NULL
-);
-
-
---
--- Name: TABLE chat_memory_messages; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON TABLE public.chat_memory_messages IS 'Messages from Ask Terraware conversations. Both questions (prompts to the LLM) and answers (responses from the LLM) are recorded.';
-
-
---
--- Name: chat_memory_messages_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-ALTER TABLE public.chat_memory_messages ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
-    SEQUENCE NAME public.chat_memory_messages_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1
-);
 
 
 --
@@ -5938,6 +6214,25 @@ ALTER TABLE public.event_log ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTIT
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: event_log_operation_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.event_log_operation_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: SEQUENCE event_log_operation_id_seq; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON SEQUENCE public.event_log_operation_id_seq IS 'Assigns IDs shared by event log entries emitted by the same operation.';
 
 
 --
@@ -7260,6 +7555,87 @@ ALTER TABLE public.seed_fund_reports ALTER COLUMN id ADD GENERATED BY DEFAULT AS
 
 
 --
+-- Name: restore_credential_challenges; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.restore_credential_challenges (
+    challenge bytea NOT NULL,
+    user_id bigint,
+    expires_time timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: TABLE restore_credential_challenges; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.restore_credential_challenges IS 'Single-use challenges for registering and authenticating with Android restore credentials. Rows are deleted when they are used or expire.';
+
+
+--
+-- Name: COLUMN restore_credential_challenges.user_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.restore_credential_challenges.user_id IS 'User who is registering a restore credential. Null for challenges used to authenticate users who are not yet signed in.';
+
+
+--
+-- Name: restore_credentials; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.restore_credentials (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    credential_id bytea NOT NULL,
+    attested_credential_data bytea NOT NULL,
+    sign_count bigint NOT NULL,
+    created_time timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: TABLE restore_credentials; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.restore_credentials IS 'WebAuthn restore credentials that let users of the Android app sign in without interaction after restoring the app on a new device.';
+
+
+--
+-- Name: COLUMN restore_credentials.credential_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.restore_credentials.credential_id IS 'WebAuthn credential ID generated by the authenticator.';
+
+
+--
+-- Name: COLUMN restore_credentials.attested_credential_data; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.restore_credentials.attested_credential_data IS 'WebAuthn attested credential data, including the public key, as returned by the authenticator at registration time.';
+
+
+--
+-- Name: COLUMN restore_credentials.sign_count; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.restore_credentials.sign_count IS 'Most recent WebAuthn signature counter value. Used to detect cloned authenticators.';
+
+
+--
+-- Name: restore_credentials_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.restore_credentials ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.restore_credentials_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
 -- Name: roles; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -8480,25 +8856,6 @@ ALTER TABLE public.users ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
 
 
 --
--- Name: vector_store; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.vector_store (
-    id uuid DEFAULT public.uuid_generate_v4() NOT NULL,
-    content text,
-    metadata jsonb,
-    embedding public.halfvec(3072) NOT NULL
-);
-
-
---
--- Name: TABLE vector_store; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON TABLE public.vector_store IS 'Content snippets and embeddings for use as context in Ask Terraware LLM prompts. This table is used by the Spring AI vector store library, and its structure needs to match what the library expects.';
-
-
---
 -- Name: wcvp_distributions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -8566,6 +8923,37 @@ COMMENT ON TABLE public.wcvp_taxa IS 'World Checklist of Vascular Plants species
 --
 
 COMMENT ON COLUMN public.wcvp_taxa.taxon_id IS 'WCVP-defined ID of the taxon. WCVP taxon IDs are unrelated to the GBIF taxon IDs for the same species.';
+
+
+--
+-- Name: withdrawal_custom_purpose_types; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.withdrawal_custom_purpose_types (
+    id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE withdrawal_custom_purpose_types; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.withdrawal_custom_purpose_types IS '(Enum) Types of withdrawals that use custom purposes.';
+
+
+--
+-- Name: withdrawal_custom_purposes_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.withdrawal_custom_purposes ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.withdrawal_custom_purposes_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
 
 --
@@ -8695,6 +9083,13 @@ COMMENT ON COLUMN seedbank.accessions.number IS 'Displayed as the accession numb
 --
 
 COMMENT ON COLUMN seedbank.accessions.total_viability_percent IS 'Percentage of viable seeds across all tests.';
+
+
+--
+-- Name: COLUMN accessions.species_id; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON COLUMN seedbank.accessions.species_id IS 'When set, the species belongs to the facility''s organization; no separate organization check is needed.';
 
 
 --
@@ -8829,6 +9224,97 @@ CREATE TABLE seedbank.accession_quantity_history_types (
 --
 
 COMMENT ON TABLE seedbank.accession_quantity_history_types IS '(Enum) Types of operations that can result in changes to remaining quantities of accessions.';
+
+
+--
+-- Name: accession_stalled_limits; Type: TABLE; Schema: seedbank; Owner: -
+--
+
+CREATE TABLE seedbank.accession_stalled_limits (
+    organization_id bigint NOT NULL,
+    accession_state_id integer NOT NULL,
+    days integer NOT NULL,
+    CONSTRAINT accession_stalled_limits_days_check CHECK (((days >= 1) AND (days <= 365))),
+    CONSTRAINT accession_stalled_limits_pre_storage_state CHECK ((accession_state_id = ANY (ARRAY[5, 15, 20, 40])))
+);
+
+
+--
+-- Name: TABLE accession_stalled_limits; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON TABLE seedbank.accession_stalled_limits IS 'Organization-specific day limits for pre-storage accession stages. Stages without an override use the application defaults.';
+
+
+--
+-- Name: accession_state_details; Type: TABLE; Schema: seedbank; Owner: -
+--
+
+CREATE TABLE seedbank.accession_state_details (
+    accession_id bigint NOT NULL,
+    accession_state_id integer NOT NULL,
+    total_seconds bigint,
+    visits integer,
+    lower_bound_seconds bigint,
+    lower_bound_visits integer,
+    time_in_state_as_of timestamp with time zone,
+    current_visit_lower_bound boolean,
+    CONSTRAINT accession_state_details_available CHECK ((num_nonnulls(total_seconds, visits, lower_bound_seconds, lower_bound_visits, time_in_state_as_of, current_visit_lower_bound) = ANY (ARRAY[0, 6]))),
+    CONSTRAINT accession_state_details_displayed_state CHECK ((accession_state_id = ANY (ARRAY[5, 15, 20, 40, 60]))),
+    CONSTRAINT accession_state_details_seconds CHECK (((lower_bound_seconds >= 0) AND (lower_bound_seconds <= total_seconds))),
+    CONSTRAINT accession_state_details_visits CHECK (((lower_bound_visits >= 0) AND (lower_bound_visits <= visits)))
+);
+
+
+--
+-- Name: TABLE accession_state_details; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON TABLE seedbank.accession_state_details IS 'A visit is a period longer than 15 minutes that an accession spends in a state. Stays in the same state separated only by stays of 15 minutes or less in other states are merged into one visit, and the time between them counts toward that visit. Stays of 15 minutes or less that are not part of a longer visit are not counted.
+
+One row per displayed state once an accession has been processed, or no rows if it has not been processed yet. Null time and visit values mean Not Available: the history uses legacy states or cannot be replayed. Zero seconds and zero visits for a state other than the current state mean Not Applicable: the accession never had a counted visit in that state.';
+
+
+--
+-- Name: COLUMN accession_state_details.total_seconds; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON COLUMN seedbank.accession_state_details.total_seconds IS 'Total time in finished visits, including lower-bound time but excluding the current visit.';
+
+
+--
+-- Name: COLUMN accession_state_details.visits; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON COLUMN seedbank.accession_state_details.visits IS 'Number of finished visits, excluding the current visit.';
+
+
+--
+-- Name: COLUMN accession_state_details.lower_bound_seconds; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON COLUMN seedbank.accession_state_details.lower_bound_seconds IS 'Seconds known to have elapsed during finished visits whose actual start is unknown, such as when the accession was first recorded already in this state. Exclude this time from species averages.';
+
+
+--
+-- Name: COLUMN accession_state_details.lower_bound_visits; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON COLUMN seedbank.accession_state_details.lower_bound_visits IS 'Number of finished visits with an unknown start time.';
+
+
+--
+-- Name: COLUMN accession_state_details.time_in_state_as_of; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON COLUMN seedbank.accession_state_details.time_in_state_as_of IS 'Start of the current visit, shared by all rows for the accession. On read, add the elapsed time and one visit to the current state once the visit qualifies.';
+
+
+--
+-- Name: COLUMN accession_state_details.current_visit_lower_bound; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON COLUMN seedbank.accession_state_details.current_visit_lower_bound IS 'True if the actual start of the current visit is unknown, so the elapsed time is a lower bound. For example, the accession may have been first recorded in Processing, Drying, or In Storage, or it may have been created as Used Up and later reopened. Only meaningful for the current state.';
 
 
 --
@@ -9180,6 +9666,8 @@ CREATE TABLE seedbank.withdrawals (
     created_by bigint,
     withdrawn_by bigint,
     batch_id bigint,
+    custom_purpose_id bigint,
+    CONSTRAINT custom_purpose_only_for_other CHECK (((custom_purpose_id IS NULL) OR (purpose_id = 6))),
     CONSTRAINT estimated_weight_must_have_units CHECK ((((estimated_weight_quantity IS NOT NULL) AND (estimated_weight_units_id IS NOT NULL)) OR ((estimated_weight_quantity IS NULL) AND (estimated_weight_units_id IS NULL)))),
     CONSTRAINT withdrawals_destination_check CHECK ((destination !~ similar_to_escape(' *'::text))),
     CONSTRAINT withdrawals_notes_check CHECK ((notes !~ similar_to_escape(' *'::text))),
@@ -9194,6 +9682,13 @@ CREATE TABLE seedbank.withdrawals (
 --
 
 COMMENT ON TABLE seedbank.withdrawals IS 'Information about seeds that have been withdrawn from a seed bank. Each time someone withdraws seeds, a new row is inserted here.';
+
+
+--
+-- Name: COLUMN withdrawals.custom_purpose_id; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON COLUMN seedbank.withdrawals.custom_purpose_id IS 'Optional organization-wide custom purpose, only allowed when purpose_id is Other.';
 
 
 --
@@ -9805,10 +10300,9 @@ CREATE TABLE tracking.observation_biomass_species (
     observation_id bigint NOT NULL,
     species_id bigint,
     scientific_name text,
-    common_name text,
-    is_invasive boolean NOT NULL,
-    is_threatened boolean NOT NULL,
-    CONSTRAINT species_identifier CHECK ((((species_id IS NOT NULL) AND (scientific_name IS NULL)) OR ((species_id IS NULL) AND (scientific_name IS NOT NULL))))
+    is_invasive boolean,
+    is_threatened boolean,
+    CONSTRAINT species_identifier CHECK (((species_id IS NULL) OR (scientific_name IS NULL)))
 );
 
 
@@ -9816,7 +10310,7 @@ CREATE TABLE tracking.observation_biomass_species (
 -- Name: TABLE observation_biomass_species; Type: COMMENT; Schema: tracking; Owner: -
 --
 
-COMMENT ON TABLE tracking.observation_biomass_species IS 'Herbaceous and tree species data for a biomass observation. Shared by all the monitoring plots in the observation.';
+COMMENT ON TABLE tracking.observation_biomass_species IS 'Plant species shared by all plots in an observation. A species ID indicates Known, a scientific name indicates Other, and both null indicate the single Unknown species.';
 
 
 --
@@ -9830,14 +10324,21 @@ COMMENT ON COLUMN tracking.observation_biomass_species.species_id IS 'The ID of 
 -- Name: COLUMN observation_biomass_species.scientific_name; Type: COMMENT; Schema: tracking; Owner: -
 --
 
-COMMENT ON COLUMN tracking.observation_biomass_species.scientific_name IS 'The user-supplied scientific name of the plant''s species. Must be provided if ID is null. Null if ID is known.';
+COMMENT ON COLUMN tracking.observation_biomass_species.scientific_name IS 'The user-supplied scientific name for a species without a known ID.';
 
 
 --
--- Name: COLUMN observation_biomass_species.common_name; Type: COMMENT; Schema: tracking; Owner: -
+-- Name: COLUMN observation_biomass_species.is_invasive; Type: COMMENT; Schema: tracking; Owner: -
 --
 
-COMMENT ON COLUMN tracking.observation_biomass_species.common_name IS 'The user-supplied common name of the plant''s species. Null if ID is known.';
+COMMENT ON COLUMN tracking.observation_biomass_species.is_invasive IS 'Whether the species is invasive. Null if not collected.';
+
+
+--
+-- Name: COLUMN observation_biomass_species.is_threatened; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_biomass_species.is_threatened IS 'Whether the species is threatened. Null if not collected.';
 
 
 --
@@ -9996,7 +10497,20 @@ CREATE TABLE tracking.observation_plot_results (
     permanent_live integer NOT NULL,
     survival_rate integer,
     plant_density integer,
-    needs_recalculation boolean DEFAULT false NOT NULL
+    needs_recalculation boolean DEFAULT false NOT NULL,
+    num_trees integer,
+    num_shrubs integer,
+    num_tree_species integer,
+    num_shrub_species integer,
+    num_large_trees integer,
+    trees_per_hectare numeric,
+    shrubs_per_hectare numeric,
+    min_tree_height_m numeric,
+    max_tree_height_m numeric,
+    mean_tree_height_m numeric,
+    min_tree_dbh_cm numeric,
+    max_tree_dbh_cm numeric,
+    mean_tree_dbh_cm numeric
 );
 
 
@@ -10012,6 +10526,97 @@ COMMENT ON TABLE tracking.observation_plot_results IS 'Observation results for a
 --
 
 COMMENT ON COLUMN tracking.observation_plot_results.needs_recalculation IS 'If true, this row and the species totals for the same observation and scope are stale and will be rebuilt by the observation results recalculation job. Existing values are the last computed ones.';
+
+
+--
+-- Name: COLUMN observation_plot_results.num_trees; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.num_trees IS 'Number of live trees in the plot. A multi-stem tree counts as one tree if any of its stems is live. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.num_shrubs; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.num_shrubs IS 'Number of live shrubs in the plot. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.num_tree_species; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.num_tree_species IS 'Number of distinct biomass species among the live trees in the plot. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.num_shrub_species; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.num_shrub_species IS 'Number of distinct biomass species among the live shrubs in the plot. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.num_large_trees; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.num_large_trees IS 'Number of live trees in the plot with diameter at breast height of at least 70 cm. A multi-stem tree counts as one large tree if any of its live stems has diameter at breast height of at least 70 cm. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.trees_per_hectare; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.trees_per_hectare IS 'Number of live trees in the plot divided by the plot''s area in hectares, rounded to 1 decimal place. A multi-stem tree counts as one tree if any of its stems is live. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.shrubs_per_hectare; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.shrubs_per_hectare IS 'Number of live shrubs in the plot divided by the plot''s area in hectares, rounded to 1 decimal place. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.min_tree_height_m; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.min_tree_height_m IS 'Height of the shortest live tree in the plot, in meters, rounded to 1 decimal place. Each stem of a multi-stem tree counts separately. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.max_tree_height_m; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.max_tree_height_m IS 'Height of the tallest live tree in the plot, in meters, rounded to 1 decimal place. Each stem of a multi-stem tree counts separately. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.mean_tree_height_m; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.mean_tree_height_m IS 'Mean height of the live trees in the plot, in meters, rounded to 1 decimal place. Each stem of a multi-stem tree counts separately. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.min_tree_dbh_cm; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.min_tree_dbh_cm IS 'Smallest diameter at breast height of a live tree in the plot, in centimeters, rounded to 1 decimal place. Each stem of a multi-stem tree counts separately. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.max_tree_dbh_cm; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.max_tree_dbh_cm IS 'Largest diameter at breast height of a live tree in the plot, in centimeters, rounded to 1 decimal place. Each stem of a multi-stem tree counts separately. Only set for biomass observations.';
+
+
+--
+-- Name: COLUMN observation_plot_results.mean_tree_dbh_cm; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_plot_results.mean_tree_dbh_cm IS 'Mean diameter at breast height of the live trees in the plot, in centimeters, rounded to 1 decimal place. Each stem of a multi-stem tree counts separately. Only set for biomass observations.';
 
 
 --
@@ -10185,7 +10790,22 @@ CREATE TABLE tracking.observation_stratum_results (
     plant_density_std_dev integer,
     survival_rate_area numeric,
     observed_density integer,
-    needs_recalculation boolean DEFAULT false NOT NULL
+    needs_recalculation boolean DEFAULT false NOT NULL,
+    num_plots_observed integer,
+    num_trees integer,
+    num_shrubs integer,
+    num_tree_species integer,
+    num_shrub_species integer,
+    num_large_trees integer,
+    trees_per_hectare numeric,
+    shrubs_per_hectare numeric,
+    min_tree_height_m numeric,
+    max_tree_height_m numeric,
+    mean_tree_height_m numeric,
+    min_tree_dbh_cm numeric,
+    max_tree_dbh_cm numeric,
+    mean_tree_dbh_cm numeric,
+    mean_herbaceous_cover_percent numeric
 );
 
 
@@ -10215,6 +10835,211 @@ COMMENT ON COLUMN tracking.observation_stratum_results.observed_density IS 'Plan
 --
 
 COMMENT ON COLUMN tracking.observation_stratum_results.needs_recalculation IS 'If true, this row and the species totals for the same observation and scope are stale and will be rebuilt by the observation results recalculation job. Existing values are the last computed ones.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.num_plots_observed; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.num_plots_observed IS 'Number of the stratum''s plots that were observed (completed) in the observation. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.num_trees; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.num_trees IS 'Number of live trees in the stratum''s observed plots. A multi-stem tree counts as one tree if any of its stems is live. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.num_shrubs; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.num_shrubs IS 'Number of live shrubs in the stratum''s observed plots. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.num_tree_species; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.num_tree_species IS 'Number of distinct biomass species among the live trees in the stratum''s observed plots. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.num_shrub_species; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.num_shrub_species IS 'Number of distinct biomass species among the live shrubs in the stratum''s observed plots. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.num_large_trees; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.num_large_trees IS 'Number of live trees in the stratum''s observed plots with diameter at breast height of at least 70 cm. A multi-stem tree counts as one large tree if any of its live stems has diameter at breast height of at least 70 cm. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.trees_per_hectare; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.trees_per_hectare IS 'Mean of the observed plots'' trees per hectare values, including plots with zero, rounded to 1 decimal place. A multi-stem tree counts as one tree if any of its stems is live. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.shrubs_per_hectare; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.shrubs_per_hectare IS 'Mean of the observed plots'' shrubs per hectare values, including plots with zero, rounded to 1 decimal place. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.min_tree_height_m; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.min_tree_height_m IS 'Minimum height in meters of a live tree in the stratum''s observed plots, rounded to 1 decimal place. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.max_tree_height_m; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.max_tree_height_m IS 'Maximum height in meters of a live tree in the stratum''s observed plots, rounded to 1 decimal place. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.mean_tree_height_m; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.mean_tree_height_m IS 'Mean of the observed plots'' mean tree heights in meters, skipping plots with no measured live trees, rounded to 1 decimal place. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.min_tree_dbh_cm; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.min_tree_dbh_cm IS 'Minimum diameter at breast height in centimeters of a live tree in the stratum''s observed plots, rounded to 1 decimal place. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.max_tree_dbh_cm; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.max_tree_dbh_cm IS 'Maximum diameter at breast height in centimeters of a live tree in the stratum''s observed plots, rounded to 1 decimal place. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.mean_tree_dbh_cm; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.mean_tree_dbh_cm IS 'Mean of the observed plots'' mean tree diameters at breast height in centimeters, skipping plots with no measured live trees, rounded to 1 decimal place. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: COLUMN observation_stratum_results.mean_herbaceous_cover_percent; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_results.mean_herbaceous_cover_percent IS 'Mean of the observed plots'' herbaceous cover percentages, skipping plots with no recorded herbaceous cover, rounded to 1 decimal place. Only set for non-ad-hoc biomass observations once the observation is completed or ended.';
+
+
+--
+-- Name: observation_stratum_variability; Type: TABLE; Schema: tracking; Owner: -
+--
+
+CREATE TABLE tracking.observation_stratum_variability (
+    observation_id bigint NOT NULL,
+    stratum_history_id bigint NOT NULL,
+    sampled_plot_count integer NOT NULL,
+    measured_variability double precision,
+    plausible_variability_low double precision,
+    plausible_variability_high double precision,
+    configured_plot_count_at_completion bigint,
+    estimated_plot_count_low bigint,
+    estimated_plot_count_best bigint,
+    estimated_plot_count_high bigint,
+    recommended_plot_count bigint,
+    recommendation_resolution_id integer,
+    resolved_by bigint,
+    resolved_time timestamp with time zone,
+    CONSTRAINT recommendation_resolution_complete CHECK ((((recommendation_resolution_id IS NULL) AND (resolved_by IS NULL) AND (resolved_time IS NULL)) OR ((recommendation_resolution_id IS NOT NULL) AND (resolved_by IS NOT NULL) AND (resolved_time IS NOT NULL))))
+);
+
+
+--
+-- Name: TABLE observation_stratum_variability; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON TABLE tracking.observation_stratum_variability IS 'Measured variability and plot count estimates for a stratum as of completion of a plant monitoring observation.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.sampled_plot_count; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.sampled_plot_count IS 'Number of completed assigned plots included in the measurement, including those with zero live plants.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.measured_variability; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.measured_variability IS 'Sample standard deviation of live plant density divided by its mean, as a percentage. Null for fewer than two measured plots or mean density zero.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.plausible_variability_low; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.plausible_variability_low IS 'Lower endpoint of the 90% interval for true variability, as a percentage.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.plausible_variability_high; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.plausible_variability_high IS 'Upper endpoint of the 90% interval for true variability, as a percentage.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.configured_plot_count_at_completion; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.configured_plot_count_at_completion IS 'Configured permanent plus temporary plot count when the observation completed.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.estimated_plot_count_best; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.estimated_plot_count_best IS 'Deployable plot count estimated from the measured variability.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.recommended_plot_count; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.recommended_plot_count IS 'Recommended deployable plot count, or null if there is no recommendation.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.recommendation_resolution_id; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.recommendation_resolution_id IS 'Resolution of this snapshot recommendation: accepted, dismissed, or cleared by changed settings; null while unresolved.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.resolved_by; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.resolved_by IS 'User who accepted or dismissed the recommendation, or changed its Monitoring settings.';
+
+
+--
+-- Name: COLUMN observation_stratum_variability.resolved_time; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.observation_stratum_variability.resolved_time IS 'Time the recommendation was accepted, dismissed, or cleared by changed Monitoring settings.';
 
 
 --
@@ -10582,6 +11407,23 @@ COMMENT ON COLUMN tracking.observed_substratum_species_totals.survival_rate IS '
 --
 
 COMMENT ON COLUMN tracking.observed_substratum_species_totals.biomass_species_id IS 'Species identity for biomass totals. Null for plant monitoring totals.';
+
+
+--
+-- Name: plant_origins; Type: TABLE; Schema: tracking; Owner: -
+--
+
+CREATE TABLE tracking.plant_origins (
+    id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE plant_origins; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON TABLE tracking.plant_origins IS '(Enum) Origin of a recorded tree or shrub in a biomass observation, e.g., whether it was planted.';
 
 
 --
@@ -10987,6 +11829,65 @@ ALTER TABLE tracking.plantings ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENT
 
 
 --
+-- Name: plot_count_recommendation_resolutions; Type: TABLE; Schema: tracking; Owner: -
+--
+
+CREATE TABLE tracking.plot_count_recommendation_resolutions (
+    id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE plot_count_recommendation_resolutions; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON TABLE tracking.plot_count_recommendation_resolutions IS '(Enum) Ways a plot count recommendation has been resolved.';
+
+
+--
+-- Name: plot_precision_levels; Type: TABLE; Schema: tracking; Owner: -
+--
+
+CREATE TABLE tracking.plot_precision_levels (
+    id integer NOT NULL,
+    name text NOT NULL,
+    target_margin_of_error numeric NOT NULL
+);
+
+
+--
+-- Name: TABLE plot_precision_levels; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON TABLE tracking.plot_precision_levels IS '(Enum) Precision levels for plot selection.';
+
+
+--
+-- Name: COLUMN plot_precision_levels.target_margin_of_error; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.plot_precision_levels.target_margin_of_error IS 'Target margin of error as a percentage for this precision level.';
+
+
+--
+-- Name: plot_selection_modes; Type: TABLE; Schema: tracking; Owner: -
+--
+
+CREATE TABLE tracking.plot_selection_modes (
+    id integer NOT NULL,
+    name text NOT NULL
+);
+
+
+--
+-- Name: TABLE plot_selection_modes; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON TABLE tracking.plot_selection_modes IS '(Enum) Ways to configure plot selection parameters.';
+
+
+--
 -- Name: plot_t0_densities; Type: TABLE; Schema: tracking; Owner: -
 --
 
@@ -11139,8 +12040,8 @@ CREATE TABLE tracking.recorded_trees (
     monitoring_plot_id bigint NOT NULL,
     biomass_species_id bigint NOT NULL,
     tree_number integer NOT NULL,
-    trunk_number integer NOT NULL,
-    tree_growth_form_id integer NOT NULL,
+    stem_number integer NOT NULL,
+    tree_growth_form_id integer,
     is_dead boolean NOT NULL,
     diameter_at_breast_height_cm numeric,
     point_of_measurement_m numeric,
@@ -11150,14 +12051,21 @@ CREATE TABLE tracking.recorded_trees (
     gps_coordinates public.geometry(Point),
     tree_crown_diameter_cm integer,
     bole_height_m numeric,
-    CONSTRAINT growth_form_specific_data CHECK ((((tree_growth_form_id = 1) AND (diameter_at_breast_height_cm IS NOT NULL) AND (point_of_measurement_m IS NOT NULL) AND (shrub_diameter_cm IS NULL) AND (trunk_number = 1)) OR ((tree_growth_form_id = 2) AND (bole_height_m IS NULL) AND (diameter_at_breast_height_cm IS NULL) AND (point_of_measurement_m IS NULL) AND (height_m IS NULL) AND (shrub_diameter_cm IS NOT NULL) AND (trunk_number = 1)) OR ((tree_growth_form_id = 3) AND (diameter_at_breast_height_cm IS NOT NULL) AND (point_of_measurement_m IS NOT NULL) AND (shrub_diameter_cm IS NULL)))),
+    plant_origin_id integer,
+    CONSTRAINT growth_form_specific_data CHECK (
+CASE
+    WHEN (tree_growth_form_id IS NULL) THEN ((gps_coordinates IS NOT NULL) AND (stem_number = 1) AND (plant_origin_id IS NOT NULL) AND ((plant_origin_id = 1) OR ((plant_origin_id = 2) AND (NOT is_dead))) AND (bole_height_m IS NULL) AND (diameter_at_breast_height_cm IS NULL) AND (point_of_measurement_m IS NULL) AND (height_m IS NULL) AND (shrub_diameter_cm IS NULL) AND (tree_crown_diameter_cm IS NULL))
+    WHEN (tree_growth_form_id = ANY (ARRAY[1, 3])) THEN ((diameter_at_breast_height_cm IS NOT NULL) AND (point_of_measurement_m IS NOT NULL) AND (shrub_diameter_cm IS NULL) AND ((tree_growth_form_id = 3) OR (stem_number = 1)))
+    WHEN (tree_growth_form_id = 2) THEN ((bole_height_m IS NULL) AND (diameter_at_breast_height_cm IS NULL) AND (point_of_measurement_m IS NULL) AND (height_m IS NULL) AND (shrub_diameter_cm IS NOT NULL) AND (stem_number = 1))
+    ELSE false
+END),
     CONSTRAINT recorded_trees_bole_height_m_check CHECK ((bole_height_m >= (0)::numeric)),
     CONSTRAINT recorded_trees_diameter_at_breast_height_cm_check CHECK ((diameter_at_breast_height_cm >= (0)::numeric)),
     CONSTRAINT recorded_trees_height_m_check CHECK ((height_m >= (0)::numeric)),
     CONSTRAINT recorded_trees_point_of_measurement_m_check CHECK ((point_of_measurement_m >= (0)::numeric)),
     CONSTRAINT recorded_trees_shrub_diameter_cm_check CHECK ((shrub_diameter_cm >= 0)),
+    CONSTRAINT recorded_trees_stem_number_check CHECK ((stem_number >= 1)),
     CONSTRAINT recorded_trees_tree_number_check CHECK ((tree_number >= 1)),
-    CONSTRAINT recorded_trees_trunk_number_check CHECK ((trunk_number >= 1)),
     CONSTRAINT tree_crown_diameter_positive CHECK ((tree_crown_diameter_cm >= 0)),
     CONSTRAINT tree_crown_diameter_requires_tree CHECK (((tree_growth_form_id = ANY (ARRAY[1, 3])) OR (tree_crown_diameter_cm IS NULL)))
 );
@@ -11167,21 +12075,42 @@ CREATE TABLE tracking.recorded_trees (
 -- Name: TABLE recorded_trees; Type: COMMENT; Schema: tracking; Owner: -
 --
 
-COMMENT ON TABLE tracking.recorded_trees IS 'Recorded trees or shrubs of a biomass observation.';
+COMMENT ON TABLE tracking.recorded_trees IS 'Recorded plants and biomass measurements. Multi-stem trees have one row per stem.';
 
 
 --
 -- Name: COLUMN recorded_trees.tree_number; Type: COMMENT; Schema: tracking; Owner: -
 --
 
-COMMENT ON COLUMN tracking.recorded_trees.tree_number IS 'A unique incremental number per observation plot starting at 1 for accounting trees at a biomass observation.';
+COMMENT ON COLUMN tracking.recorded_trees.tree_number IS 'Plant number within an observation plot, starting at 1. All stems of a tree share the same number.';
 
 
 --
--- Name: COLUMN recorded_trees.trunk_number; Type: COMMENT; Schema: tracking; Owner: -
+-- Name: COLUMN recorded_trees.stem_number; Type: COMMENT; Schema: tracking; Owner: -
 --
 
-COMMENT ON COLUMN tracking.recorded_trees.trunk_number IS 'A unique incremental number starting at 1 for accounting trunks at a biomass observation. Defaults to 1 for Trees/Shrubs.';
+COMMENT ON COLUMN tracking.recorded_trees.stem_number IS 'Stem number within a tree, starting at 1. Always 1 for single-stem trees, shrubs and plant monitoring.';
+
+
+--
+-- Name: COLUMN recorded_trees.tree_growth_form_id; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.recorded_trees.tree_growth_form_id IS 'Growth form for biomass measurements. Null for plant monitoring, which collects no measurements.';
+
+
+--
+-- Name: COLUMN recorded_trees.gps_coordinates; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.recorded_trees.gps_coordinates IS 'Location of the plant. Required for plant monitoring.';
+
+
+--
+-- Name: COLUMN recorded_trees.plant_origin_id; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.recorded_trees.plant_origin_id IS 'Plant monitoring records Live and Dead as Planted and Existing as live PreExisting. Biomass origin is null if not recorded.';
 
 
 --
@@ -11437,9 +12366,12 @@ CREATE TABLE tracking.stratum_plot_selection_parameters (
     error_margin numeric NOT NULL,
     num_permanent_plots integer NOT NULL,
     num_temporary_plots integer NOT NULL,
+    plot_precision_level_id integer,
+    plot_selection_mode_id integer DEFAULT 2 NOT NULL,
     CONSTRAINT must_have_permanent_plots CHECK (((observation_type_id <> 1) OR (num_permanent_plots > 0))),
     CONSTRAINT no_negative_temporary_plots CHECK (((observation_type_id <> 1) OR (num_temporary_plots >= 0))),
-    CONSTRAINT stratum_plot_selection_parameters_check CHECK (((observation_type_id <> 3) OR (num_permanent_plots = 0)))
+    CONSTRAINT stratum_plot_selection_parameters_check CHECK (((observation_type_id <> 3) OR (num_permanent_plots = 0))),
+    CONSTRAINT stratum_plot_selection_parameters_check1 CHECK (((plot_selection_mode_id = 1) = (plot_precision_level_id IS NOT NULL)))
 );
 
 
@@ -11483,6 +12415,20 @@ COMMENT ON COLUMN tracking.stratum_plot_selection_parameters.num_permanent_plots
 --
 
 COMMENT ON COLUMN tracking.stratum_plot_selection_parameters.num_temporary_plots IS 'Number of temporary plots to assign to the next observation. For baseline surveys, includes any permanent plots from the statistical formula.';
+
+
+--
+-- Name: COLUMN stratum_plot_selection_parameters.plot_precision_level_id; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.stratum_plot_selection_parameters.plot_precision_level_id IS 'Precision level for this observation type in Precision Level mode. Null for Custom and Direct modes.';
+
+
+--
+-- Name: COLUMN stratum_plot_selection_parameters.plot_selection_mode_id; Type: COMMENT; Schema: tracking; Owner: -
+--
+
+COMMENT ON COLUMN tracking.stratum_plot_selection_parameters.plot_selection_mode_id IS 'How the plot selection parameters are configured: precision level, custom statistical inputs, or direct plot counts.';
 
 
 --
@@ -11695,9 +12641,9 @@ COPY accelerator.activity_types (id, name) FROM stdin;
 --
 
 COPY accelerator.application_histories (id, application_id, modified_by, modified_time, application_status_id, boundary, internal_comment, feedback) FROM stdin;
-1	1	1	2025-05-13 17:29:18.971757+00	1	\N	\N	\N
-2	1	1	2025-05-13 17:29:45.616878+00	1	0106000020E61000000100000001030000000100000005000000A6057AC8805852C080660827C259FF3F077D6C0D655852C04046D0476297FD3F9A5B3F54D64F52C080C21C33D99AFD3FE09FE036144F52C000E7A7B2E64BFF3FA6057AC8805852C080660827C259FF3F	\N	\N
-3	1	1	2025-05-13 17:30:23.755655+00	3	0106000020E61000000100000001030000000100000005000000A6057AC8805852C080660827C259FF3F077D6C0D655852C04046D0476297FD3F9A5B3F54D64F52C080C21C33D99AFD3FE09FE036144F52C000E7A7B2E64BFF3FA6057AC8805852C080660827C259FF3F	\N	\N
+1	1	1	2025-05-13 10:29:18.971757-07	1	\N	\N	\N
+2	1	1	2025-05-13 10:29:45.616878-07	1	0106000020E61000000100000001030000000100000005000000A6057AC8805852C080660827C259FF3F077D6C0D655852C04046D0476297FD3F9A5B3F54D64F52C080C21C33D99AFD3FE09FE036144F52C000E7A7B2E64BFF3FA6057AC8805852C080660827C259FF3F	\N	\N
+3	1	1	2025-05-13 10:30:23.755655-07	3	0106000020E61000000100000001030000000100000005000000A6057AC8805852C080660827C259FF3F077D6C0D655852C04046D0476297FD3F9A5B3F54D64F52C080C21C33D99AFD3FE09FE036144F52C000E7A7B2E64BFF3FA6057AC8805852C080660827C259FF3F	\N	\N
 \.
 
 
@@ -11746,7 +12692,7 @@ COPY accelerator.application_statuses (id, name) FROM stdin;
 --
 
 COPY accelerator.applications (id, project_id, internal_name, created_by, created_time, modified_by, modified_time, application_status_id, boundary, internal_comment, feedback, country_code) FROM stdin;
-1	1	COL_Terraformation (staging)	1	2025-05-13 17:29:18.971757+00	1	2025-05-13 17:30:23.755655+00	3	0106000020E61000000100000001030000000100000005000000A6057AC8805852C080660827C259FF3F077D6C0D655852C04046D0476297FD3F9A5B3F54D64F52C080C21C33D99AFD3FE09FE036144F52C000E7A7B2E64BFF3FA6057AC8805852C080660827C259FF3F	\N	\N	CO
+1	1	COL_Terraformation (staging)	1	2025-05-13 10:29:18.971757-07	1	2025-05-13 10:30:23.755655-07	3	0106000020E61000000100000001030000000100000005000000A6057AC8805852C080660827C259FF3F077D6C0D655852C04046D0476297FD3F9A5B3F54D64F52C080C21C33D99AFD3FE09FE036144F52C000E7A7B2E64BFF3FA6057AC8805852C080660827C259FF3F	\N	\N	CO
 \.
 
 
@@ -11917,11 +12863,11 @@ COPY accelerator.deliverable_variables (deliverable_id, variable_id, "position")
 --
 
 COPY accelerator.deliverables (id, deliverable_category_id, deliverable_type_id, module_id, "position", created_by, created_time, modified_by, modified_time, name, description_html, is_sensitive, is_required) FROM stdin;
-68	3	1	2	2	1	2025-05-13 17:28:36.446224+00	1	2025-07-10 22:44:13.214764+00	Pre-screen Project Boundary	<p><strong>Where are these planting sites located?</strong></p>\n<p>Please upload a shapefile (including at least the .shp, .shx, and .dbf files) or a kml file of the boundaries of the project area. KML is a file format used to display geographic data in an Earth browser such as Google Earth. The shapefile should be reflective of the areas in which you&#39;d like to plant. The number of hectares given in the shapefile should match (or be reasonably close to) the number of hectares you state in the application. </p>\n<p>If you do not have a shapefile, you can either go back to the previous screen and draw your project boundaries or follow the instructions given in <a target="_blank" href="https://www.loom.com/share/ab4baf6a49704910987ea5f7e1e547a0?sid=7dd0b280-f673-4596-9e75-a9c97ad13661">this video</a> from our GIS team then upload the file here. To upload many files as one, please zip them, then upload the zipped file. </p>	f	t
-102	6	3	2	3	1	2025-05-13 17:28:36.446224+00	1	2025-07-10 22:44:13.214764+00	Pre-screen Questions	<p>Answer the following questions below and then click Save at the bottom of the screen at any time to save your progress. In order to complete the form, please provide answers for all required fields marked with an * . Once completed, you’ll be instructed to submit all requirements to see if you qualify for the Accelerator Program.</p>	f	t
-10001	4	3	1000	4	1	2025-07-09 22:32:15.25527+00	1	2025-07-10 22:44:13.214764+00	Phase 1 Questions	Test Questionnaire for Phase 1	f	t
-10002	4	1	1000	5	1	2025-07-10 18:26:12.655558+00	1	2025-07-10 22:44:13.214764+00	Phase 1 Document	Test Document for Phase 1	f	t
-10003	4	2	1000	6	1	2025-07-10 22:44:13.214764+00	1	2025-07-10 22:44:13.214764+00	Phase 1 Species	Test Species for Phase 1	f	t
+68	3	1	2	2	1	2025-05-13 10:28:36.446224-07	1	2025-07-10 15:44:13.214764-07	Pre-screen Project Boundary	<p><strong>Where are these planting sites located?</strong></p>\n<p>Please upload a shapefile (including at least the .shp, .shx, and .dbf files) or a kml file of the boundaries of the project area. KML is a file format used to display geographic data in an Earth browser such as Google Earth. The shapefile should be reflective of the areas in which you&#39;d like to plant. The number of hectares given in the shapefile should match (or be reasonably close to) the number of hectares you state in the application. </p>\n<p>If you do not have a shapefile, you can either go back to the previous screen and draw your project boundaries or follow the instructions given in <a target="_blank" href="https://www.loom.com/share/ab4baf6a49704910987ea5f7e1e547a0?sid=7dd0b280-f673-4596-9e75-a9c97ad13661">this video</a> from our GIS team then upload the file here. To upload many files as one, please zip them, then upload the zipped file. </p>	f	t
+102	6	3	2	3	1	2025-05-13 10:28:36.446224-07	1	2025-07-10 15:44:13.214764-07	Pre-screen Questions	<p>Answer the following questions below and then click Save at the bottom of the screen at any time to save your progress. In order to complete the form, please provide answers for all required fields marked with an * . Once completed, you’ll be instructed to submit all requirements to see if you qualify for the Accelerator Program.</p>	f	t
+10001	4	3	1000	4	1	2025-07-09 15:32:15.25527-07	1	2025-07-10 15:44:13.214764-07	Phase 1 Questions	Test Questionnaire for Phase 1	f	t
+10002	4	1	1000	5	1	2025-07-10 11:26:12.655558-07	1	2025-07-10 15:44:13.214764-07	Phase 1 Document	Test Document for Phase 1	f	t
+10003	4	2	1000	6	1	2025-07-10 15:44:13.214764-07	1	2025-07-10 15:44:13.214764-07	Phase 1 Species	Test Species for Phase 1	f	t
 \.
 
 
@@ -12053,8 +12999,8 @@ COPY accelerator.internal_interests (id, name) FROM stdin;
 --
 
 COPY accelerator.modules (id, name, created_by, created_time, modified_by, modified_time, overview, preparation_materials, live_session_description, workshop_description, one_on_one_session_description, additional_resources, phase_id, "position", recorded_session_description) FROM stdin;
-2	Pre-screen	1	2025-05-13 17:28:26.861918+00	1	2025-07-09 22:32:05.534626+00	<p>Draw your proposed project site map and complete the Pre-screen questions to determine if you qualify for our Accelerator Program. Here are some of the primary criteria by which we select participants. Please visit our <a target="_blank" href="https://www.terraformation.com/accelerator">website</a> for a more details on criteria and which projects we prioritize.</p>\n<ul>\n<li>3,000 hectares of land in priority countries: Kenya, Ghana, or Colombia</li>\n<li>15,000 ha or more of land in non-priority countries</li>\n<li>Long-term access and rights to reforest land for at least 40 years</li>\n<li>Projects should plant at least 10 native tree species, or 3+ species in the case of mangrove projects (native species preferred)</li>\n</ul>	\N	\N	\N	\N	\N	100	2	\N
-1000	Test Phase 1 Module	1	2025-07-09 22:32:05.534626+00	1	2025-07-09 22:32:05.534626+00	Test Module for Phase 1 Deliverables	\N	\N	\N	\N	\N	1	3	\N
+2	Pre-screen	1	2025-05-13 10:28:26.861918-07	1	2025-07-09 15:32:05.534626-07	<p>Draw your proposed project site map and complete the Pre-screen questions to determine if you qualify for our Accelerator Program. Here are some of the primary criteria by which we select participants. Please visit our <a target="_blank" href="https://www.terraformation.com/accelerator">website</a> for a more details on criteria and which projects we prioritize.</p>\n<ul>\n<li>3,000 hectares of land in priority countries: Kenya, Ghana, or Colombia</li>\n<li>15,000 ha or more of land in non-priority countries</li>\n<li>Long-term access and rights to reforest land for at least 40 years</li>\n<li>Projects should plant at least 10 native tree species, or 3+ species in the case of mangrove projects (native species preferred)</li>\n</ul>	\N	\N	\N	\N	\N	100	2	\N
+1000	Test Phase 1 Module	1	2025-07-09 15:32:05.534626-07	1	2025-07-09 15:32:05.534626-07	Test Module for Phase 1 Deliverables	\N	\N	\N	\N	\N	1	3	\N
 \.
 
 
@@ -12086,6 +13032,22 @@ COPY accelerator.project_accelerator_details (project_id, pipeline_id, deal_stag
 4	\N	\N	\N	30000	6000	30	1000	2000	16	\N	\N	\N	\N	This is the phase 2 project overview.	FileName2	Dropbox2	https://drive.google.com/drive/folders/4	\N	\N	\N	https://example.com/hubspot2	Phase 2 Project Deal	\N	\N	\N
 2	\N	\N	\N	1000	1000	25	100	200	3500	\N	\N	\N	\N	This is the phase 0 project overview.	FileName	DropboxUrl	https://drive.google.com/drive/folders/2	\N	\N	\N	https://example.com/HubSpot	Phase 0 Project Deal	\N	\N	\N
 3	\N	\N	\N	2000	1200	35	110	220	12345	\N	\N	\N	\N	This is the phase 1 project overview.	FileName1	Dropbox1	https://drive.google.com/drive/folders/3	\N	\N	\N	https://example.com/HubSpot1	Phase 1 Project Deal	\N	\N	\N
+\.
+
+
+--
+-- Data for Name: project_auto_calculated_indicators; Type: TABLE DATA; Schema: accelerator; Owner: -
+--
+
+COPY accelerator.project_auto_calculated_indicators (project_id, auto_calculated_indicator_id, ref_id, active, is_publishable, notes, primary_data_source) FROM stdin;
+\.
+
+
+--
+-- Data for Name: project_common_indicators; Type: TABLE DATA; Schema: accelerator; Owner: -
+--
+
+COPY accelerator.project_common_indicators (project_id, common_indicator_id, ref_id, active, is_publishable, notes, primary_data_source) FROM stdin;
 \.
 
 
@@ -12126,7 +13088,7 @@ COPY accelerator.project_overall_scores (project_id, overall_score, summary, det
 -- Data for Name: project_report_configs; Type: TABLE DATA; Schema: accelerator; Owner: -
 --
 
-COPY accelerator.project_report_configs (id, project_id, reporting_start_date, reporting_end_date) FROM stdin;
+COPY accelerator.project_report_configs (id, project_id, reporting_start_date, reporting_end_date, target_planning_method_id) FROM stdin;
 \.
 
 
@@ -12143,9 +13105,9 @@ COPY accelerator.project_scores (project_id, phase_id, score_category_id, score,
 --
 
 COPY accelerator.project_vote_decisions (project_id, phase_id, vote_option_id, modified_time) FROM stdin;
-2	0	\N	2025-05-13 20:46:08.261029+00
-3	1	\N	2025-05-13 20:52:11.312621+00
-4	2	\N	2025-05-13 20:52:31.308639+00
+2	0	\N	2025-05-13 13:46:08.261029-07
+3	1	\N	2025-05-13 13:52:11.312621-07
+4	2	\N	2025-05-13 13:52:31.308639-07
 \.
 
 
@@ -12267,6 +13229,16 @@ COPY accelerator.report_statuses (id, name) FROM stdin;
 
 
 --
+-- Data for Name: report_target_planning_methods; Type: TABLE DATA; Schema: accelerator; Owner: -
+--
+
+COPY accelerator.report_target_planning_methods (id, name) FROM stdin;
+1	End Date
+2	Year by Year
+\.
+
+
+--
 -- Data for Name: reports; Type: TABLE DATA; Schema: accelerator; Owner: -
 --
 
@@ -12330,7 +13302,7 @@ COPY accelerator.submission_statuses (id, name) FROM stdin;
 --
 
 COPY accelerator.submissions (id, project_id, deliverable_id, submission_status_id, created_by, created_time, modified_by, modified_time, internal_comment, feedback) FROM stdin;
-1	1	102	7	1	2025-05-13 17:30:16.176756+00	1	2025-05-13 17:30:16.176756+00	\N	\N
+1	1	102	7	1	2025-05-13 10:30:16.176756-07	1	2025-05-13 10:30:16.176756-07	\N	\N
 \.
 
 
@@ -12986,94 +13958,94 @@ COPY docprod.variable_value_table_rows (id, variable_value_id, table_row_value_i
 --
 
 COPY docprod.variable_values (id, project_id, variable_id, variable_type_id, list_position, created_by, created_time, is_deleted, number_value, text_value, date_value, citation) FROM stdin;
-1	1	47	2	0	2	2025-05-13 17:29:19.289785+00	f	\N	XXX_Terraformation (staging)	\N	\N
-2	1	1	5	0	2	2025-05-13 17:29:46.097009+00	f	\N	\N	\N	\N
-3	1	47	2	0	2	2025-05-13 17:29:46.133749+00	f	\N	COL_Terraformation (staging)	\N	\N
-4	1	3	5	0	1	2025-05-13 17:30:16.225572+00	f	\N	\N	\N	\N
-5	1	7	1	0	1	2025-05-13 17:30:16.246132+00	f	10000	\N	\N	\N
-6	1	8	1	0	1	2025-05-13 17:30:16.248673+00	f	500	\N	\N	\N
-7	1	24	1	0	1	2025-05-13 17:30:16.250363+00	f	15	\N	\N	\N
-8	1	25	5	0	1	2025-05-13 17:30:16.252385+00	f	\N	\N	\N	\N
-9	1	2	1	0	2	2025-05-13 17:30:23.836848+00	f	18647.0	\N	\N	\N
-10	1	6	5	0	2	2025-05-13 17:30:23.845891+00	f	\N	\N	\N	\N
-11	2	47	2	0	2	2025-05-13 20:47:04.840051+00	f	\N	Phase 0 Project Deal	\N	\N
-12	3	47	2	0	2	2025-05-13 20:52:51.144427+00	f	\N	Phase 1 Project Deal	\N	\N
-13	4	47	2	0	2	2025-05-13 20:53:06.014474+00	f	\N	Phase 2 Project Deal	\N	\N
-14	2	1	5	0	2	2025-05-13 20:57:01.304871+00	f	\N	\N	\N	\N
-15	2	41	2	0	2	2025-05-13 20:57:01.316694+00	f	\N	This is the phase 0 project overview.	\N	\N
-16	2	6	5	0	2	2025-05-13 20:57:01.318087+00	f	\N	\N	\N	\N
-17	2	45	1	0	2	2025-05-13 21:00:00.889786+00	f	150	\N	\N	\N
-18	2	34	1	0	2	2025-05-13 21:00:00.892906+00	f	1000	\N	\N	\N
-19	2	37	1	0	2	2025-05-13 21:00:00.894404+00	f	200	\N	\N	\N
-20	2	32	5	0	2	2025-05-13 21:00:00.89633+00	f	\N	\N	\N	\N
-21	2	36	1	0	2	2025-05-13 21:00:00.898769+00	f	100	\N	\N	\N
-22	2	49	1	0	2	2025-05-13 21:00:00.899879+00	f	3000	\N	\N	\N
-23	2	24	1	0	2	2025-05-13 21:00:00.901256+00	f	25	\N	\N	\N
-24	2	35	1	0	2	2025-05-13 21:00:00.902228+00	f	3500	\N	\N	\N
-25	2	30	1	0	2	2025-05-13 21:00:00.90313+00	f	2000	\N	\N	\N
-26	2	31	5	0	2	2025-05-13 21:00:00.90433+00	f	\N	\N	\N	\N
-27	2	26	1	0	2	2025-05-13 21:00:00.905973+00	f	1000	\N	\N	\N
-28	2	33	1	0	2	2025-05-13 21:00:00.907028+00	f	2500	\N	\N	\N
-29	2	53	7	0	2	2025-05-13 21:01:54.978485+00	f	\N	\N	\N	\N
-30	2	51	7	0	2	2025-05-13 21:01:54.994667+00	f	\N	\N	\N	\N
-31	2	9	1	0	2	2025-05-13 21:01:54.996157+00	f	13200	\N	\N	\N
-32	2	7	1	0	2	2025-05-13 21:01:54.997231+00	f	12100	\N	\N	\N
-33	2	52	7	0	2	2025-05-13 21:01:54.998336+00	f	\N	\N	\N	\N
-34	2	50	5	0	2	2025-05-13 21:01:54.999789+00	f	\N	\N	\N	\N
-35	2	54	7	0	2	2025-05-13 21:01:55.012306+00	f	\N	\N	\N	\N
-36	2	46	7	0	2	2025-05-13 21:01:55.013651+00	f	\N	\N	\N	\N
-37	2	6	5	0	2	2025-05-13 21:03:34.435289+00	f	\N	\N	\N	\N
-38	3	45	1	0	2	2025-05-13 21:08:37.623713+00	f	200	\N	\N	\N
-39	3	53	7	0	2	2025-05-13 21:08:37.626385+00	f	\N	\N	\N	\N
-40	3	34	1	0	2	2025-05-13 21:08:37.628978+00	f	2000	\N	\N	\N
-41	3	1	5	0	2	2025-05-13 21:08:37.629803+00	f	\N	\N	\N	\N
-42	3	41	2	0	2	2025-05-13 21:08:37.631293+00	f	\N	This is the phase 1 project overview.	\N	\N
-43	3	51	7	0	2	2025-05-13 21:08:37.632371+00	f	\N	\N	\N	\N
-44	3	6	5	0	2	2025-05-13 21:08:37.633463+00	f	\N	\N	\N	\N
-45	3	15	1	0	2	2025-05-13 21:08:37.637195+00	f	10000	\N	\N	\N
-46	3	13	1	0	2	2025-05-13 21:08:37.638199+00	f	1000	\N	\N	\N
-47	3	37	1	0	2	2025-05-13 21:08:37.63903+00	f	220	\N	\N	\N
-48	3	32	5	0	2	2025-05-13 21:08:37.639828+00	f	\N	\N	\N	\N
-49	3	36	1	0	2	2025-05-13 21:08:37.640982+00	f	110	\N	\N	\N
-50	3	49	1	0	2	2025-05-13 21:08:37.641683+00	f	4000	\N	\N	\N
-51	3	24	1	0	2	2025-05-13 21:08:37.642364+00	f	35	\N	\N	\N
-52	3	35	1	0	2	2025-05-13 21:08:37.643998+00	f	12345	\N	\N	\N
-53	3	30	1	0	2	2025-05-13 21:08:37.645348+00	f	3000	\N	\N	\N
-54	3	52	7	0	2	2025-05-13 21:08:37.646931+00	f	\N	\N	\N	\N
-55	3	50	5	0	2	2025-05-13 21:08:37.648601+00	f	\N	\N	\N	\N
-56	3	54	7	0	2	2025-05-13 21:08:37.65467+00	f	\N	\N	\N	\N
-57	3	31	5	0	2	2025-05-13 21:08:37.656379+00	f	\N	\N	\N	\N
-58	3	26	1	0	2	2025-05-13 21:08:37.657692+00	f	1200	\N	\N	\N
-59	3	33	1	0	2	2025-05-13 21:08:37.658787+00	f	2400	\N	\N	\N
-60	3	46	7	0	2	2025-05-13 21:08:37.659785+00	f	\N	\N	\N	\N
-61	4	45	1	0	2	2025-05-13 21:11:59.33157+00	f	1500	\N	\N	\N
-62	4	53	7	0	2	2025-05-13 21:11:59.335163+00	f	\N	\N	\N	\N
-63	4	34	1	0	2	2025-05-13 21:11:59.336452+00	f	30000	\N	\N	\N
-64	4	1	5	0	2	2025-05-13 21:11:59.337402+00	f	\N	\N	\N	\N
-65	4	41	2	0	2	2025-05-13 21:11:59.339131+00	f	\N	This is the phase 2 project overview.	\N	\N
-66	4	51	7	0	2	2025-05-13 21:11:59.339897+00	f	\N	\N	\N	\N
-67	4	6	5	0	2	2025-05-13 21:11:59.340722+00	f	\N	\N	\N	\N
-68	4	21	1	0	2	2025-05-13 21:11:59.341994+00	f	12	\N	\N	\N
-69	4	19	1	0	2	2025-05-13 21:11:59.342674+00	f	25000	\N	\N	\N
-70	4	37	1	0	2	2025-05-13 21:11:59.343431+00	f	2000	\N	\N	\N
-71	4	32	5	0	2	2025-05-13 21:11:59.344176+00	f	\N	\N	\N	\N
-72	4	36	1	0	2	2025-05-13 21:11:59.345699+00	f	1000	\N	\N	\N
-73	4	49	1	0	2	2025-05-13 21:11:59.346699+00	f	25000	\N	\N	\N
-74	4	24	1	0	2	2025-05-13 21:11:59.347737+00	f	30	\N	\N	\N
-75	4	35	1	0	2	2025-05-13 21:11:59.348549+00	f	16	\N	\N	\N
-76	4	30	1	0	2	2025-05-13 21:11:59.350194+00	f	31000	\N	\N	\N
-77	4	52	7	0	2	2025-05-13 21:11:59.350851+00	f	\N	\N	\N	\N
-78	4	50	5	0	2	2025-05-13 21:11:59.351843+00	f	\N	\N	\N	\N
-79	4	54	7	0	2	2025-05-13 21:11:59.35673+00	f	\N	\N	\N	\N
-80	4	31	5	0	2	2025-05-13 21:11:59.358052+00	f	\N	\N	\N	\N
-81	4	26	1	0	2	2025-05-13 21:11:59.359456+00	f	6000	\N	\N	\N
-82	4	33	1	0	2	2025-05-13 21:11:59.361223+00	f	40	\N	\N	\N
-83	4	46	7	0	2	2025-05-13 21:11:59.362538+00	f	\N	\N	\N	\N
-84	4	48	4	0	1	2025-05-13 21:49:54.40838+00	f	\N	\N	\N	\N
-85	4	55	4	0	1	2025-05-13 21:49:54.408318+00	f	\N	\N	\N	\N
-86	2	55	4	0	1	2025-05-13 21:51:36.17708+00	f	\N	\N	\N	\N
-88	3	48	4	0	1	2025-05-13 21:58:43.225158+00	f	\N	\N	\N	\N
-87	3	55	4	0	1	2025-05-13 21:58:43.225147+00	f	\N	\N	\N	\N
+1	1	47	2	0	2	2025-05-13 10:29:19.289785-07	f	\N	XXX_Terraformation (staging)	\N	\N
+2	1	1	5	0	2	2025-05-13 10:29:46.097009-07	f	\N	\N	\N	\N
+3	1	47	2	0	2	2025-05-13 10:29:46.133749-07	f	\N	COL_Terraformation (staging)	\N	\N
+4	1	3	5	0	1	2025-05-13 10:30:16.225572-07	f	\N	\N	\N	\N
+5	1	7	1	0	1	2025-05-13 10:30:16.246132-07	f	10000	\N	\N	\N
+6	1	8	1	0	1	2025-05-13 10:30:16.248673-07	f	500	\N	\N	\N
+7	1	24	1	0	1	2025-05-13 10:30:16.250363-07	f	15	\N	\N	\N
+8	1	25	5	0	1	2025-05-13 10:30:16.252385-07	f	\N	\N	\N	\N
+9	1	2	1	0	2	2025-05-13 10:30:23.836848-07	f	18647.0	\N	\N	\N
+10	1	6	5	0	2	2025-05-13 10:30:23.845891-07	f	\N	\N	\N	\N
+11	2	47	2	0	2	2025-05-13 13:47:04.840051-07	f	\N	Phase 0 Project Deal	\N	\N
+12	3	47	2	0	2	2025-05-13 13:52:51.144427-07	f	\N	Phase 1 Project Deal	\N	\N
+13	4	47	2	0	2	2025-05-13 13:53:06.014474-07	f	\N	Phase 2 Project Deal	\N	\N
+14	2	1	5	0	2	2025-05-13 13:57:01.304871-07	f	\N	\N	\N	\N
+15	2	41	2	0	2	2025-05-13 13:57:01.316694-07	f	\N	This is the phase 0 project overview.	\N	\N
+16	2	6	5	0	2	2025-05-13 13:57:01.318087-07	f	\N	\N	\N	\N
+17	2	45	1	0	2	2025-05-13 14:00:00.889786-07	f	150	\N	\N	\N
+18	2	34	1	0	2	2025-05-13 14:00:00.892906-07	f	1000	\N	\N	\N
+19	2	37	1	0	2	2025-05-13 14:00:00.894404-07	f	200	\N	\N	\N
+20	2	32	5	0	2	2025-05-13 14:00:00.89633-07	f	\N	\N	\N	\N
+21	2	36	1	0	2	2025-05-13 14:00:00.898769-07	f	100	\N	\N	\N
+22	2	49	1	0	2	2025-05-13 14:00:00.899879-07	f	3000	\N	\N	\N
+23	2	24	1	0	2	2025-05-13 14:00:00.901256-07	f	25	\N	\N	\N
+24	2	35	1	0	2	2025-05-13 14:00:00.902228-07	f	3500	\N	\N	\N
+25	2	30	1	0	2	2025-05-13 14:00:00.90313-07	f	2000	\N	\N	\N
+26	2	31	5	0	2	2025-05-13 14:00:00.90433-07	f	\N	\N	\N	\N
+27	2	26	1	0	2	2025-05-13 14:00:00.905973-07	f	1000	\N	\N	\N
+28	2	33	1	0	2	2025-05-13 14:00:00.907028-07	f	2500	\N	\N	\N
+29	2	53	7	0	2	2025-05-13 14:01:54.978485-07	f	\N	\N	\N	\N
+30	2	51	7	0	2	2025-05-13 14:01:54.994667-07	f	\N	\N	\N	\N
+31	2	9	1	0	2	2025-05-13 14:01:54.996157-07	f	13200	\N	\N	\N
+32	2	7	1	0	2	2025-05-13 14:01:54.997231-07	f	12100	\N	\N	\N
+33	2	52	7	0	2	2025-05-13 14:01:54.998336-07	f	\N	\N	\N	\N
+34	2	50	5	0	2	2025-05-13 14:01:54.999789-07	f	\N	\N	\N	\N
+35	2	54	7	0	2	2025-05-13 14:01:55.012306-07	f	\N	\N	\N	\N
+36	2	46	7	0	2	2025-05-13 14:01:55.013651-07	f	\N	\N	\N	\N
+37	2	6	5	0	2	2025-05-13 14:03:34.435289-07	f	\N	\N	\N	\N
+38	3	45	1	0	2	2025-05-13 14:08:37.623713-07	f	200	\N	\N	\N
+39	3	53	7	0	2	2025-05-13 14:08:37.626385-07	f	\N	\N	\N	\N
+40	3	34	1	0	2	2025-05-13 14:08:37.628978-07	f	2000	\N	\N	\N
+41	3	1	5	0	2	2025-05-13 14:08:37.629803-07	f	\N	\N	\N	\N
+42	3	41	2	0	2	2025-05-13 14:08:37.631293-07	f	\N	This is the phase 1 project overview.	\N	\N
+43	3	51	7	0	2	2025-05-13 14:08:37.632371-07	f	\N	\N	\N	\N
+44	3	6	5	0	2	2025-05-13 14:08:37.633463-07	f	\N	\N	\N	\N
+45	3	15	1	0	2	2025-05-13 14:08:37.637195-07	f	10000	\N	\N	\N
+46	3	13	1	0	2	2025-05-13 14:08:37.638199-07	f	1000	\N	\N	\N
+47	3	37	1	0	2	2025-05-13 14:08:37.63903-07	f	220	\N	\N	\N
+48	3	32	5	0	2	2025-05-13 14:08:37.639828-07	f	\N	\N	\N	\N
+49	3	36	1	0	2	2025-05-13 14:08:37.640982-07	f	110	\N	\N	\N
+50	3	49	1	0	2	2025-05-13 14:08:37.641683-07	f	4000	\N	\N	\N
+51	3	24	1	0	2	2025-05-13 14:08:37.642364-07	f	35	\N	\N	\N
+52	3	35	1	0	2	2025-05-13 14:08:37.643998-07	f	12345	\N	\N	\N
+53	3	30	1	0	2	2025-05-13 14:08:37.645348-07	f	3000	\N	\N	\N
+54	3	52	7	0	2	2025-05-13 14:08:37.646931-07	f	\N	\N	\N	\N
+55	3	50	5	0	2	2025-05-13 14:08:37.648601-07	f	\N	\N	\N	\N
+56	3	54	7	0	2	2025-05-13 14:08:37.65467-07	f	\N	\N	\N	\N
+57	3	31	5	0	2	2025-05-13 14:08:37.656379-07	f	\N	\N	\N	\N
+58	3	26	1	0	2	2025-05-13 14:08:37.657692-07	f	1200	\N	\N	\N
+59	3	33	1	0	2	2025-05-13 14:08:37.658787-07	f	2400	\N	\N	\N
+60	3	46	7	0	2	2025-05-13 14:08:37.659785-07	f	\N	\N	\N	\N
+61	4	45	1	0	2	2025-05-13 14:11:59.33157-07	f	1500	\N	\N	\N
+62	4	53	7	0	2	2025-05-13 14:11:59.335163-07	f	\N	\N	\N	\N
+63	4	34	1	0	2	2025-05-13 14:11:59.336452-07	f	30000	\N	\N	\N
+64	4	1	5	0	2	2025-05-13 14:11:59.337402-07	f	\N	\N	\N	\N
+65	4	41	2	0	2	2025-05-13 14:11:59.339131-07	f	\N	This is the phase 2 project overview.	\N	\N
+66	4	51	7	0	2	2025-05-13 14:11:59.339897-07	f	\N	\N	\N	\N
+67	4	6	5	0	2	2025-05-13 14:11:59.340722-07	f	\N	\N	\N	\N
+68	4	21	1	0	2	2025-05-13 14:11:59.341994-07	f	12	\N	\N	\N
+69	4	19	1	0	2	2025-05-13 14:11:59.342674-07	f	25000	\N	\N	\N
+70	4	37	1	0	2	2025-05-13 14:11:59.343431-07	f	2000	\N	\N	\N
+71	4	32	5	0	2	2025-05-13 14:11:59.344176-07	f	\N	\N	\N	\N
+72	4	36	1	0	2	2025-05-13 14:11:59.345699-07	f	1000	\N	\N	\N
+73	4	49	1	0	2	2025-05-13 14:11:59.346699-07	f	25000	\N	\N	\N
+74	4	24	1	0	2	2025-05-13 14:11:59.347737-07	f	30	\N	\N	\N
+75	4	35	1	0	2	2025-05-13 14:11:59.348549-07	f	16	\N	\N	\N
+76	4	30	1	0	2	2025-05-13 14:11:59.350194-07	f	31000	\N	\N	\N
+77	4	52	7	0	2	2025-05-13 14:11:59.350851-07	f	\N	\N	\N	\N
+78	4	50	5	0	2	2025-05-13 14:11:59.351843-07	f	\N	\N	\N	\N
+79	4	54	7	0	2	2025-05-13 14:11:59.35673-07	f	\N	\N	\N	\N
+80	4	31	5	0	2	2025-05-13 14:11:59.358052-07	f	\N	\N	\N	\N
+81	4	26	1	0	2	2025-05-13 14:11:59.359456-07	f	6000	\N	\N	\N
+82	4	33	1	0	2	2025-05-13 14:11:59.361223-07	f	40	\N	\N	\N
+83	4	46	7	0	2	2025-05-13 14:11:59.362538-07	f	\N	\N	\N	\N
+84	4	48	4	0	1	2025-05-13 14:49:54.40838-07	f	\N	\N	\N	\N
+85	4	55	4	0	1	2025-05-13 14:49:54.408318-07	f	\N	\N	\N	\N
+86	2	55	4	0	1	2025-05-13 14:51:36.17708-07	f	\N	\N	\N	\N
+88	3	48	4	0	1	2025-05-13 14:58:43.225158-07	f	\N	\N	\N	\N
+87	3	55	4	0	1	2025-05-13 14:58:43.225147-07	f	\N	\N	\N	\N
 \.
 
 
@@ -13082,11 +14054,11 @@ COPY docprod.variable_values (id, project_id, variable_id, variable_type_id, lis
 --
 
 COPY docprod.variable_workflow_history (id, project_id, variable_id, max_variable_value_id, created_by, created_time, variable_workflow_status_id, feedback, internal_comment) FROM stdin;
-1	1	3	8	2	2025-05-13 17:30:16.322035+00	2	\N	\N
-2	1	7	8	2	2025-05-13 17:30:16.373204+00	2	\N	\N
-3	1	8	8	2	2025-05-13 17:30:16.377395+00	2	\N	\N
-4	1	24	8	2	2025-05-13 17:30:16.38151+00	2	\N	\N
-5	1	25	8	2	2025-05-13 17:30:16.385038+00	2	\N	\N
+1	1	3	8	2	2025-05-13 10:30:16.322035-07	2	\N	\N
+2	1	7	8	2	2025-05-13 10:30:16.373204-07	2	\N	\N
+3	1	8	8	2	2025-05-13 10:30:16.377395-07	2	\N	\N
+4	1	24	8	2	2025-05-13 10:30:16.38151-07	2	\N	\N
+5	1	25	8	2	2025-05-13 10:30:16.385038-07	2	\N	\N
 \.
 
 
@@ -13196,8 +14168,8 @@ COPY docprod.variables (id, variable_type_id, replaces_variable_id, is_list, sta
 --
 
 COPY funder.funding_entities (id, name, created_by, created_time, modified_by, modified_time) FROM stdin;
-2	Funding Entity to Delete	1	2025-05-21 20:48:02.972643+00	1	2025-05-21 20:48:02.972643+00
-1	Existing Funding Entity	1	2025-05-21 20:42:32.552474+00	1	2025-05-21 22:21:05.497134+00
+2	Funding Entity to Delete	1	2025-05-21 13:48:02.972643-07	1	2025-05-21 13:48:02.972643-07
+1	Existing Funding Entity	1	2025-05-21 13:42:32.552474-07	1	2025-05-21 15:21:05.497134-07
 \.
 
 
@@ -13384,7 +14356,7 @@ COPY funder.published_report_project_indicators (report_id, project_indicator_id
 -- Data for Name: published_reports; Type: TABLE DATA; Schema: funder; Owner: -
 --
 
-COPY funder.published_reports (report_id, project_id, report_quarter_id, start_date, end_date, highlights, published_by, published_time, financial_summaries, additional_comments) FROM stdin;
+COPY funder.published_reports (report_id, project_id, report_quarter_id, start_date, end_date, highlights, published_by, published_time, financial_summaries, additional_comments, target_planning_method_id) FROM stdin;
 \.
 
 
@@ -13393,7 +14365,7 @@ COPY funder.published_reports (report_id, project_id, report_quarter_id, start_d
 --
 
 COPY nursery.batch_details_history (id, batch_id, version, created_by, created_time, notes, ready_by_date, project_id, project_name, substrate_id, substrate_notes, treatment_id, treatment_notes, germination_started_date, seeds_sown_date) FROM stdin;
-1	1	1	1	2025-05-29 18:48:31.338767+00	\N	\N	3	Phase 1 Project	\N	\N	\N	\N	\N	\N
+1	1	1	1	2025-05-29 11:48:31.338767-07	\N	\N	3	Phase 1 Project	\N	\N	\N	\N	\N	\N
 \.
 
 
@@ -13418,9 +14390,9 @@ COPY nursery.batch_photos (id, batch_id, file_id, created_by, created_time, dele
 --
 
 COPY nursery.batch_quantity_history (id, batch_id, history_type_id, created_by, created_time, germinating_quantity, active_growth_quantity, ready_quantity, withdrawal_id, version, hardening_off_quantity, notes, accession_id, effective_time) FROM stdin;
-1	1	1	1	2025-05-29 18:48:31.418448+00	0	0	200	\N	1	0	\N	\N	\N
-2	1	2	1	2025-05-29 18:49:05.998985+00	0	0	100	1	2	0	\N	\N	\N
-3	1	2	1	2025-05-29 18:49:17.954018+00	0	0	0	2	3	0	\N	\N	\N
+1	1	1	1	2025-05-29 11:48:31.418448-07	0	0	200	\N	1	0	\N	\N	\N
+2	1	2	1	2025-05-29 11:49:05.998985-07	0	0	100	1	2	0	\N	\N	\N
+3	1	2	1	2025-05-29 11:49:17.954018-07	0	0	0	2	3	0	\N	\N	\N
 \.
 
 
@@ -13496,7 +14468,7 @@ COPY nursery.batch_withdrawals (batch_id, withdrawal_id, germinating_quantity_wi
 --
 
 COPY nursery.batches (id, version, organization_id, facility_id, species_id, batch_number, added_date, latest_observed_time, created_by, created_time, modified_by, modified_time, notes, ready_by_date, accession_id, project_id, substrate_id, substrate_notes, treatment_id, treatment_notes, germination_rate, loss_rate, initial_batch_id, total_germinated, total_germination_candidates, total_lost, total_loss_candidates, germination_started_date, seeds_sown_date) FROM stdin;
-1	3	1	103	3	26-2-1-001	2026-01-01	2025-05-29 18:48:31.338767+00	1	2026-01-01 20:12:54.827407+00	1	2026-01-01 20:12:54.827407+00	\N	\N	\N	3	\N	\N	\N	\N	\N	0	\N	\N	\N	0	200	\N	\N
+1	3	1	103	3	26-2-1-001	2026-01-01	2025-05-29 11:48:31.338767-07	1	2026-01-01 12:12:54.827407-08	1	2026-01-01 12:12:54.827407-08	\N	\N	\N	3	\N	\N	\N	\N	\N	0	\N	\N	\N	0	200	\N	\N
 \.
 
 
@@ -13525,9 +14497,61 @@ COPY nursery.withdrawal_purposes (id, name) FROM stdin;
 -- Data for Name: withdrawals; Type: TABLE DATA; Schema: nursery; Owner: -
 --
 
-COPY nursery.withdrawals (id, facility_id, purpose_id, withdrawn_date, created_by, created_time, modified_by, modified_time, destination_facility_id, notes, undoes_withdrawal_id, planting_season_id, scheduled_planting_date_request_id) FROM stdin;
-1	103	3	2025-05-29	1	2025-05-29 18:49:05.936727+00	1	2025-05-29 18:49:05.936754+00	\N	\N	\N	\N	\N
-2	103	3	2025-05-29	1	2025-05-29 18:49:17.93405+00	1	2025-05-29 18:49:17.93407+00	\N	\N	\N	\N	\N
+COPY nursery.withdrawals (id, facility_id, purpose_id, withdrawn_date, created_by, created_time, modified_by, modified_time, destination_facility_id, notes, undoes_withdrawal_id, planting_season_id, scheduled_planting_date_request_id, custom_purpose_id) FROM stdin;
+1	103	3	2025-05-29	1	2025-05-29 11:49:05.936727-07	1	2025-05-29 11:49:05.936754-07	\N	\N	\N	\N	\N	\N
+2	103	3	2025-05-29	1	2025-05-29 11:49:17.93405-07	1	2025-05-29 11:49:17.93407-07	\N	\N	\N	\N	\N	\N
+\.
+
+
+--
+-- Data for Name: app_message_action_types; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.app_message_action_types (id, name) FROM stdin;
+1	Update App
+2	Open URL
+\.
+
+
+--
+-- Data for Name: app_message_organizations; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.app_message_organizations (message_id, organization_id) FROM stdin;
+\.
+
+
+--
+-- Data for Name: app_message_platforms; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.app_message_platforms (message_id, platform_id, minimum_app_version, maximum_app_version) FROM stdin;
+\.
+
+
+--
+-- Data for Name: app_message_translations; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.app_message_translations (message_id, locale, title, body, action_text) FROM stdin;
+\.
+
+
+--
+-- Data for Name: app_messages; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.app_messages (id, action_type_id, action_url, start_time, end_time, is_active, created_by, created_time, modified_by, modified_time) FROM stdin;
+\.
+
+
+--
+-- Data for Name: app_platforms; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.app_platforms (id, name) FROM stdin;
+1	iOS
+2	Android
 \.
 
 
@@ -13573,34 +14597,6 @@ COPY public.birdnet_results (file_id, created_by, created_time, asset_status_id,
 --
 
 COPY public.botanical_countries (name, level3_code, level2_code, level1_code, boundary) FROM stdin;
-\.
-
-
---
--- Data for Name: chat_memory_conversations; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.chat_memory_conversations (id, created_by, created_time, modified_time) FROM stdin;
-\.
-
-
---
--- Data for Name: chat_memory_message_types; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.chat_memory_message_types (id, name) FROM stdin;
-1	Assistant
-2	System
-3	ToolResponse
-4	User
-\.
-
-
---
--- Data for Name: chat_memory_messages; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.chat_memory_messages (id, conversation_id, message_type_id, created_time, content) FROM stdin;
 \.
 
 
@@ -14032,142 +15028,161 @@ COPY public.email_notification_categories (id, name) FROM stdin;
 --
 
 COPY public.event_log (id, created_by, created_time, event_class, payload, original_event_class, original_payload) FROM stdin;
-1	1	2021-12-15 17:59:59.072094+00	com.terraformation.backend.customer.event.OrganizationCreatedEventV1	{"name": "Terraformation (staging)", "_historical": true, "organizationId": 1}	\N	\N
-2	1	2025-05-13 17:29:18.930664+00	com.terraformation.backend.customer.event.ProjectCreatedEventV1	{"name": "Application Project", "projectId": 1, "_historical": true, "organizationId": 1}	\N	\N
-3	1	2025-05-13 20:45:13.136161+00	com.terraformation.backend.customer.event.ProjectCreatedEventV1	{"name": "Phase 2 Project", "projectId": 4, "_historical": true, "organizationId": 1}	\N	\N
-4	1	2025-05-13 20:44:57.349541+00	com.terraformation.backend.customer.event.ProjectCreatedEventV1	{"name": "Phase 0 Project", "projectId": 2, "_historical": true, "organizationId": 1}	\N	\N
-5	1	2025-05-13 20:45:07.299677+00	com.terraformation.backend.customer.event.ProjectCreatedEventV1	{"name": "Phase 1 Project", "projectId": 3, "_historical": true, "organizationId": 1}	\N	\N
-6	1	2025-11-05 17:27:54.92998+00	com.terraformation.backend.customer.event.OrganizationCreatedEventV1	{"name": "Empty Organization", "organizationId": 2}	\N	\N
-7	1	2025-05-29 18:50:07.800992+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 1, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5162, "monitoringPlotHistoryId": 1}	\N	\N
-8	1	2025-05-29 18:50:07.916665+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 15, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5176, "monitoringPlotHistoryId": 15}	\N	\N
-9	1	2025-05-29 18:50:07.800992+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 2, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5163, "monitoringPlotHistoryId": 2}	\N	\N
-10	1	2025-05-29 18:50:07.83326+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 26, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5187, "monitoringPlotHistoryId": 26}	\N	\N
-11	1	2025-05-29 18:50:07.800992+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 3, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5164, "monitoringPlotHistoryId": 3}	\N	\N
-12	1	2025-05-29 18:50:07.916665+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 16, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5177, "monitoringPlotHistoryId": 16}	\N	\N
-13	1	2025-05-29 18:50:07.800992+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 4, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5165, "monitoringPlotHistoryId": 4}	\N	\N
-14	1	2025-05-29 18:50:07.800992+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 5, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5166, "monitoringPlotHistoryId": 5}	\N	\N
-15	1	2025-05-29 18:50:08.009903+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 17, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5178, "monitoringPlotHistoryId": 17}	\N	\N
-16	1	2025-05-29 18:50:07.800992+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 6, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5167, "monitoringPlotHistoryId": 6}	\N	\N
-17	1	2025-05-29 18:50:07.83326+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 27, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5188, "monitoringPlotHistoryId": 27}	\N	\N
-18	1	2025-05-29 18:50:07.800992+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 7, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5168, "monitoringPlotHistoryId": 7}	\N	\N
-19	1	2025-05-29 18:50:08.009903+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 18, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5179, "monitoringPlotHistoryId": 18}	\N	\N
-20	1	2025-05-29 18:50:07.800992+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 8, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5169, "monitoringPlotHistoryId": 8}	\N	\N
-21	1	2025-05-29 18:50:07.916665+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 9, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5170, "monitoringPlotHistoryId": 9}	\N	\N
-22	1	2025-05-29 18:50:08.009903+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 19, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5180, "monitoringPlotHistoryId": 19}	\N	\N
-23	1	2025-05-29 18:50:07.916665+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 10, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5171, "monitoringPlotHistoryId": 10}	\N	\N
-24	1	2025-05-29 18:50:07.931507+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 28, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5189, "monitoringPlotHistoryId": 28}	\N	\N
-25	1	2025-05-29 18:50:07.916665+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 11, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5172, "monitoringPlotHistoryId": 11}	\N	\N
-26	1	2025-05-29 18:50:08.009903+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 20, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5181, "monitoringPlotHistoryId": 20}	\N	\N
-27	1	2025-05-29 18:50:07.916665+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 12, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5173, "monitoringPlotHistoryId": 12}	\N	\N
-28	1	2025-05-29 18:50:07.916665+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 13, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5174, "monitoringPlotHistoryId": 13}	\N	\N
-29	1	2025-05-29 18:50:07.931507+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 29, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5190, "monitoringPlotHistoryId": 29}	\N	\N
-30	1	2025-05-29 18:50:07.916665+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 14, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5175, "monitoringPlotHistoryId": 14}	\N	\N
-31	1	2025-05-29 18:50:08.009903+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 21, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5182, "monitoringPlotHistoryId": 21}	\N	\N
-32	1	2025-05-29 18:50:08.009903+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 22, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5183, "monitoringPlotHistoryId": 22}	\N	\N
-33	1	2025-05-29 18:50:07.931507+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 30, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5191, "monitoringPlotHistoryId": 30}	\N	\N
-34	1	2025-05-29 18:50:08.009903+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 23, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5184, "monitoringPlotHistoryId": 23}	\N	\N
-35	1	2025-05-29 18:50:08.009903+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 24, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5185, "monitoringPlotHistoryId": 24}	\N	\N
-36	1	2025-05-29 18:50:07.83326+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 25, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5186, "monitoringPlotHistoryId": 25}	\N	\N
-37	1	2025-05-29 18:50:08.024321+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 31, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5192, "monitoringPlotHistoryId": 31}	\N	\N
-38	1	2025-05-29 18:50:08.024321+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 32, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5193, "monitoringPlotHistoryId": 32}	\N	\N
-39	1	2025-05-29 18:50:08.024321+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 33, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5194, "monitoringPlotHistoryId": 33}	\N	\N
-40	1	2025-06-16 21:44:02.255935+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 1, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5162, "monitoringPlotHistoryId": 1}	\N	\N
-41	1	2025-06-16 21:44:02.255935+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 2, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5163, "monitoringPlotHistoryId": 2}	\N	\N
-42	1	2025-06-16 21:44:02.255935+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 3, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5164, "monitoringPlotHistoryId": 3}	\N	\N
-43	1	2025-06-16 21:44:02.255935+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 4, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5165, "monitoringPlotHistoryId": 4}	\N	\N
-44	1	2025-06-16 21:44:02.255935+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 5, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5166, "monitoringPlotHistoryId": 5}	\N	\N
-45	1	2025-06-16 21:44:02.255935+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 6, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5167, "monitoringPlotHistoryId": 6}	\N	\N
-46	1	2025-06-16 21:44:02.255935+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 7, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5168, "monitoringPlotHistoryId": 7}	\N	\N
-47	1	2025-06-16 21:44:02.255935+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 8, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5169, "monitoringPlotHistoryId": 8}	\N	\N
-48	1	2025-06-16 21:44:02.265322+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 34, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5195, "monitoringPlotHistoryId": 34}	\N	\N
-49	1	2025-06-16 21:44:02.265322+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 35, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5196, "monitoringPlotHistoryId": 35}	\N	\N
-50	1	2025-06-16 21:44:02.265322+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 36, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5197, "monitoringPlotHistoryId": 36}	\N	\N
-51	1	2025-06-16 21:44:02.31157+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 9, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5170, "monitoringPlotHistoryId": 9}	\N	\N
-52	1	2025-06-16 21:44:02.31157+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 10, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5171, "monitoringPlotHistoryId": 10}	\N	\N
-53	1	2025-06-16 21:44:02.31157+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 11, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5172, "monitoringPlotHistoryId": 11}	\N	\N
-54	1	2025-06-16 21:44:02.31157+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 12, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5173, "monitoringPlotHistoryId": 12}	\N	\N
-55	1	2025-06-16 21:44:02.31157+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 13, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5174, "monitoringPlotHistoryId": 13}	\N	\N
-56	1	2025-06-16 21:44:02.31157+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 14, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5175, "monitoringPlotHistoryId": 14}	\N	\N
-57	1	2025-06-16 21:44:02.31157+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 15, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5176, "monitoringPlotHistoryId": 15}	\N	\N
-58	1	2025-06-16 21:44:02.31157+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 16, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5177, "monitoringPlotHistoryId": 16}	\N	\N
-59	1	2025-06-16 21:44:02.317447+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 37, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5198, "monitoringPlotHistoryId": 37}	\N	\N
-60	1	2025-06-16 21:44:02.317447+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 38, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5199, "monitoringPlotHistoryId": 38}	\N	\N
-61	1	2025-06-16 21:44:02.317447+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 39, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5200, "monitoringPlotHistoryId": 39}	\N	\N
-62	1	2025-06-16 21:44:02.368801+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 17, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5178, "monitoringPlotHistoryId": 17}	\N	\N
-63	1	2025-06-16 21:44:02.368801+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 18, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5179, "monitoringPlotHistoryId": 18}	\N	\N
-64	1	2025-06-16 21:44:02.368801+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 19, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5180, "monitoringPlotHistoryId": 19}	\N	\N
-65	1	2025-06-16 21:44:02.368801+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 20, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5181, "monitoringPlotHistoryId": 20}	\N	\N
-66	1	2025-06-16 21:44:02.368801+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 21, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5182, "monitoringPlotHistoryId": 21}	\N	\N
-67	1	2025-06-16 21:44:02.368801+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 22, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5183, "monitoringPlotHistoryId": 22}	\N	\N
-68	1	2025-06-16 21:44:02.368801+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 23, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5184, "monitoringPlotHistoryId": 23}	\N	\N
-69	1	2025-06-16 21:44:02.368801+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 24, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5185, "monitoringPlotHistoryId": 24}	\N	\N
-70	1	2025-06-16 21:44:02.376337+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 40, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5201, "monitoringPlotHistoryId": 40}	\N	\N
-71	1	2025-06-16 21:44:02.376337+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 41, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5202, "monitoringPlotHistoryId": 41}	\N	\N
-72	1	2025-06-16 21:44:02.376337+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 42, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5203, "monitoringPlotHistoryId": 42}	\N	\N
-73	1	2025-06-16 21:44:04.223951+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 1, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5162, "monitoringPlotHistoryId": 1}	\N	\N
-74	1	2025-06-16 21:44:04.223951+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 2, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5163, "monitoringPlotHistoryId": 2}	\N	\N
-75	1	2025-06-16 21:44:04.223951+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 3, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5164, "monitoringPlotHistoryId": 3}	\N	\N
-76	1	2025-06-16 21:44:04.223951+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 4, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5165, "monitoringPlotHistoryId": 4}	\N	\N
-77	1	2025-06-16 21:44:04.223951+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 5, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5166, "monitoringPlotHistoryId": 5}	\N	\N
-78	1	2025-06-16 21:44:04.223951+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 6, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5167, "monitoringPlotHistoryId": 6}	\N	\N
-79	1	2025-06-16 21:44:04.223951+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 7, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5168, "monitoringPlotHistoryId": 7}	\N	\N
-80	1	2025-06-16 21:44:04.223951+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 8, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5169, "monitoringPlotHistoryId": 8}	\N	\N
-81	1	2025-06-16 21:44:04.228911+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 43, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5204, "monitoringPlotHistoryId": 43}	\N	\N
-82	1	2025-06-16 21:44:04.228911+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 44, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5205, "monitoringPlotHistoryId": 44}	\N	\N
-83	1	2025-06-16 21:44:04.228911+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 45, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5206, "monitoringPlotHistoryId": 45}	\N	\N
-84	1	2025-06-16 21:44:04.265433+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 9, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5170, "monitoringPlotHistoryId": 9}	\N	\N
-85	1	2025-06-16 21:44:04.265433+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 10, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5171, "monitoringPlotHistoryId": 10}	\N	\N
-86	1	2025-06-16 21:44:04.265433+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 11, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5172, "monitoringPlotHistoryId": 11}	\N	\N
-87	1	2025-06-16 21:44:04.265433+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 12, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5173, "monitoringPlotHistoryId": 12}	\N	\N
-88	1	2025-06-16 21:44:04.265433+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 13, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5174, "monitoringPlotHistoryId": 13}	\N	\N
-89	1	2025-06-16 21:44:04.265433+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 14, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5175, "monitoringPlotHistoryId": 14}	\N	\N
-90	1	2025-06-16 21:44:04.265433+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 15, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5176, "monitoringPlotHistoryId": 15}	\N	\N
-91	1	2025-06-16 21:44:04.265433+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 16, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5177, "monitoringPlotHistoryId": 16}	\N	\N
-92	1	2025-06-16 21:44:04.270569+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 46, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5207, "monitoringPlotHistoryId": 46}	\N	\N
-93	1	2025-06-16 21:44:04.270569+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 47, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5208, "monitoringPlotHistoryId": 47}	\N	\N
-94	1	2025-06-16 21:44:04.270569+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 48, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5209, "monitoringPlotHistoryId": 48}	\N	\N
-95	1	2025-06-16 21:44:04.304892+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 17, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5178, "monitoringPlotHistoryId": 17}	\N	\N
-96	1	2025-06-16 21:44:04.304892+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 18, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5179, "monitoringPlotHistoryId": 18}	\N	\N
-97	1	2025-06-16 21:44:04.304892+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 19, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5180, "monitoringPlotHistoryId": 19}	\N	\N
-98	1	2025-06-16 21:44:04.304892+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 20, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5181, "monitoringPlotHistoryId": 20}	\N	\N
-99	1	2025-06-16 21:44:04.304892+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 21, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5182, "monitoringPlotHistoryId": 21}	\N	\N
-100	1	2025-06-16 21:44:04.304892+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 22, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5183, "monitoringPlotHistoryId": 22}	\N	\N
-101	1	2025-06-16 21:44:04.304892+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 23, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5184, "monitoringPlotHistoryId": 23}	\N	\N
-102	1	2025-06-16 21:44:04.304892+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 24, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5185, "monitoringPlotHistoryId": 24}	\N	\N
-103	1	2025-06-16 21:44:04.310304+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 49, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5210, "monitoringPlotHistoryId": 49}	\N	\N
-104	1	2025-06-16 21:44:04.310304+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 50, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5211, "monitoringPlotHistoryId": 50}	\N	\N
-105	1	2025-06-16 21:44:04.310304+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 51, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5212, "monitoringPlotHistoryId": 51}	\N	\N
-106	2	2025-11-05 17:26:51.11778+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 52, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5213, "monitoringPlotHistoryId": 52}	\N	\N
-107	2	2025-11-05 17:26:51.11778+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 53, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5214, "monitoringPlotHistoryId": 53}	\N	\N
-108	2	2025-11-05 17:26:51.11778+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 54, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5215, "monitoringPlotHistoryId": 54}	\N	\N
-109	2	2025-11-05 17:26:51.11778+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 55, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5216, "monitoringPlotHistoryId": 55}	\N	\N
-110	2	2025-11-05 17:26:51.11778+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 56, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5217, "monitoringPlotHistoryId": 56}	\N	\N
-111	2	2025-11-05 17:26:51.11778+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 57, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5218, "monitoringPlotHistoryId": 57}	\N	\N
-112	2	2025-11-05 17:26:51.11778+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 58, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5219, "monitoringPlotHistoryId": 58}	\N	\N
-113	2	2025-11-05 17:26:51.11778+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 59, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5220, "monitoringPlotHistoryId": 59}	\N	\N
-114	2	2025-11-05 17:26:51.131168+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 68, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5229, "monitoringPlotHistoryId": 68}	\N	\N
-115	2	2025-11-05 17:26:51.131168+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 69, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5230, "monitoringPlotHistoryId": 69}	\N	\N
-116	2	2025-11-05 17:26:51.131168+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 70, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5231, "monitoringPlotHistoryId": 70}	\N	\N
-117	2	2025-11-05 17:26:51.159853+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 60, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5221, "monitoringPlotHistoryId": 60}	\N	\N
-118	2	2025-11-05 17:26:51.159853+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 61, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5222, "monitoringPlotHistoryId": 61}	\N	\N
-119	2	2025-11-05 17:26:51.159853+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 62, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5223, "monitoringPlotHistoryId": 62}	\N	\N
-120	2	2025-11-05 17:26:51.159853+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 63, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5224, "monitoringPlotHistoryId": 63}	\N	\N
-121	2	2025-11-05 17:26:51.159853+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 64, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5225, "monitoringPlotHistoryId": 64}	\N	\N
-122	2	2025-11-05 17:26:51.159853+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 65, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5226, "monitoringPlotHistoryId": 65}	\N	\N
-123	2	2025-11-05 17:26:51.159853+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 66, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5227, "monitoringPlotHistoryId": 66}	\N	\N
-124	2	2025-11-05 17:26:51.159853+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 67, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5228, "monitoringPlotHistoryId": 67}	\N	\N
-125	2	2025-11-05 17:26:51.163982+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 71, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5232, "monitoringPlotHistoryId": 71}	\N	\N
-126	2	2025-11-05 17:26:51.163982+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 72, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5233, "monitoringPlotHistoryId": 72}	\N	\N
-127	2	2025-11-05 17:26:51.163982+00	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 73, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5234, "monitoringPlotHistoryId": 73}	\N	\N
-128	1	2026-07-16 13:03:01.631384+00	com.terraformation.backend.customer.event.OrganizationCreatedEventV1	{"name": "Onboarding org", "organizationId": 3}	\N	\N
-129	1	2026-01-01 20:12:54.827407+00	com.terraformation.backend.seedbank.event.AccessionCreatedEventV1	{"dataSource": "Web", "facilityId": 101, "_historical": true, "accessionId": 1, "organizationId": 1, "accessionNumber": "26-1-2-001"}	\N	\N
-130	1	2021-01-03 15:31:20+00	com.terraformation.backend.seedbank.event.AccessionCreatedEventV1	{"dataSource": "Seed Collector App", "facilityId": 100, "_historical": true, "accessionId": 1002, "organizationId": 1, "accessionNumber": "AAF4D49R3E"}	\N	\N
-131	1	2021-01-10 13:08:11+00	com.terraformation.backend.seedbank.event.AccessionCreatedEventV1	{"dataSource": "Web", "facilityId": 100, "_historical": true, "accessionId": 1001, "organizationId": 1, "accessionNumber": "ABCDEFG"}	\N	\N
-132	1	2021-01-03 15:31:20+00	com.terraformation.backend.seedbank.event.AccessionCreatedEventV1	{"dataSource": "Web", "facilityId": 100, "_historical": true, "accessionId": 1000, "organizationId": 1, "accessionNumber": "XYZ"}	\N	\N
-133	2	2022-10-25 17:51:45.051912+00	com.terraformation.backend.seedbank.event.AccessionStateChangedEventV1	{"reason": "Accession has been edited", "changedTo": {"state": "Drying"}, "facilityId": 100, "_historical": true, "accessionId": 1000, "changedFrom": {"state": "Processed"}, "organizationId": 1}	\N	\N
-134	2	2022-10-25 17:51:45.114536+00	com.terraformation.backend.seedbank.event.AccessionStateChangedEventV1	{"reason": "Accession has been edited", "changedTo": {"state": "Drying"}, "facilityId": 100, "_historical": true, "accessionId": 1002, "changedFrom": {"state": "Processed"}, "organizationId": 1}	\N	\N
-135	1	2021-02-12 18:36:15.903768+00	com.terraformation.backend.seedbank.event.AccessionPhotoAddedEventV1	{"fileId": 1002, "filename": "accession2.jpg", "facilityId": 100, "_historical": true, "accessionId": 1002, "contentType": "image/jpeg", "organizationId": 1}	\N	\N
-136	1	2021-02-12 18:36:15.842405+00	com.terraformation.backend.seedbank.event.AccessionPhotoAddedEventV1	{"fileId": 1001, "filename": "accession1.jpg", "facilityId": 100, "_historical": true, "accessionId": 1002, "contentType": "image/jpeg", "organizationId": 1}	\N	\N
+1	1	2021-12-15 09:59:59.072094-08	com.terraformation.backend.customer.event.OrganizationCreatedEventV1	{"name": "Terraformation (staging)", "_historical": true, "organizationId": 1}	\N	\N
+2	1	2025-05-13 10:29:18.930664-07	com.terraformation.backend.customer.event.ProjectCreatedEventV1	{"name": "Application Project", "projectId": 1, "_historical": true, "organizationId": 1}	\N	\N
+3	1	2025-05-13 13:45:13.136161-07	com.terraformation.backend.customer.event.ProjectCreatedEventV1	{"name": "Phase 2 Project", "projectId": 4, "_historical": true, "organizationId": 1}	\N	\N
+4	1	2025-05-13 13:44:57.349541-07	com.terraformation.backend.customer.event.ProjectCreatedEventV1	{"name": "Phase 0 Project", "projectId": 2, "_historical": true, "organizationId": 1}	\N	\N
+5	1	2025-05-13 13:45:07.299677-07	com.terraformation.backend.customer.event.ProjectCreatedEventV1	{"name": "Phase 1 Project", "projectId": 3, "_historical": true, "organizationId": 1}	\N	\N
+6	1	2025-11-05 09:27:54.92998-08	com.terraformation.backend.customer.event.OrganizationCreatedEventV1	{"name": "Empty Organization", "organizationId": 2}	\N	\N
+7	1	2025-05-29 11:50:07.800992-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 1, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5162, "monitoringPlotHistoryId": 1}	\N	\N
+8	1	2025-05-29 11:50:07.916665-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 15, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5176, "monitoringPlotHistoryId": 15}	\N	\N
+9	1	2025-05-29 11:50:07.800992-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 2, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5163, "monitoringPlotHistoryId": 2}	\N	\N
+10	1	2025-05-29 11:50:07.83326-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 26, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5187, "monitoringPlotHistoryId": 26}	\N	\N
+11	1	2025-05-29 11:50:07.800992-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 3, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5164, "monitoringPlotHistoryId": 3}	\N	\N
+12	1	2025-05-29 11:50:07.916665-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 16, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5177, "monitoringPlotHistoryId": 16}	\N	\N
+13	1	2025-05-29 11:50:07.800992-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 4, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5165, "monitoringPlotHistoryId": 4}	\N	\N
+14	1	2025-05-29 11:50:07.800992-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 5, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5166, "monitoringPlotHistoryId": 5}	\N	\N
+15	1	2025-05-29 11:50:08.009903-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 17, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5178, "monitoringPlotHistoryId": 17}	\N	\N
+16	1	2025-05-29 11:50:07.800992-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 6, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5167, "monitoringPlotHistoryId": 6}	\N	\N
+17	1	2025-05-29 11:50:07.83326-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 27, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5188, "monitoringPlotHistoryId": 27}	\N	\N
+18	1	2025-05-29 11:50:07.800992-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 7, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5168, "monitoringPlotHistoryId": 7}	\N	\N
+19	1	2025-05-29 11:50:08.009903-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 18, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5179, "monitoringPlotHistoryId": 18}	\N	\N
+20	1	2025-05-29 11:50:07.800992-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 8, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5169, "monitoringPlotHistoryId": 8}	\N	\N
+21	1	2025-05-29 11:50:07.916665-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 9, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5170, "monitoringPlotHistoryId": 9}	\N	\N
+22	1	2025-05-29 11:50:08.009903-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 19, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5180, "monitoringPlotHistoryId": 19}	\N	\N
+23	1	2025-05-29 11:50:07.916665-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 10, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5171, "monitoringPlotHistoryId": 10}	\N	\N
+24	1	2025-05-29 11:50:07.931507-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 28, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5189, "monitoringPlotHistoryId": 28}	\N	\N
+25	1	2025-05-29 11:50:07.916665-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 11, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5172, "monitoringPlotHistoryId": 11}	\N	\N
+26	1	2025-05-29 11:50:08.009903-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 20, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5181, "monitoringPlotHistoryId": 20}	\N	\N
+27	1	2025-05-29 11:50:07.916665-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 12, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5173, "monitoringPlotHistoryId": 12}	\N	\N
+28	1	2025-05-29 11:50:07.916665-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 13, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5174, "monitoringPlotHistoryId": 13}	\N	\N
+29	1	2025-05-29 11:50:07.931507-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 29, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5190, "monitoringPlotHistoryId": 29}	\N	\N
+30	1	2025-05-29 11:50:07.916665-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 14, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5175, "monitoringPlotHistoryId": 14}	\N	\N
+31	1	2025-05-29 11:50:08.009903-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 21, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5182, "monitoringPlotHistoryId": 21}	\N	\N
+32	1	2025-05-29 11:50:08.009903-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 22, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5183, "monitoringPlotHistoryId": 22}	\N	\N
+33	1	2025-05-29 11:50:07.931507-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 30, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5191, "monitoringPlotHistoryId": 30}	\N	\N
+34	1	2025-05-29 11:50:08.009903-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 23, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5184, "monitoringPlotHistoryId": 23}	\N	\N
+35	1	2025-05-29 11:50:08.009903-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 24, "_historical": true, "isPermanent": true, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5185, "monitoringPlotHistoryId": 24}	\N	\N
+36	1	2025-05-29 11:50:07.83326-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 25, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5186, "monitoringPlotHistoryId": 25}	\N	\N
+37	1	2025-05-29 11:50:08.024321-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 31, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5192, "monitoringPlotHistoryId": 31}	\N	\N
+38	1	2025-05-29 11:50:08.024321-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 32, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5193, "monitoringPlotHistoryId": 32}	\N	\N
+39	1	2025-05-29 11:50:08.024321-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 33, "_historical": true, "isPermanent": false, "observationId": 1, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5194, "monitoringPlotHistoryId": 33}	\N	\N
+40	1	2025-06-16 14:44:02.255935-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 1, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5162, "monitoringPlotHistoryId": 1}	\N	\N
+41	1	2025-06-16 14:44:02.255935-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 2, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5163, "monitoringPlotHistoryId": 2}	\N	\N
+42	1	2025-06-16 14:44:02.255935-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 3, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5164, "monitoringPlotHistoryId": 3}	\N	\N
+43	1	2025-06-16 14:44:02.255935-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 4, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5165, "monitoringPlotHistoryId": 4}	\N	\N
+44	1	2025-06-16 14:44:02.255935-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 5, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5166, "monitoringPlotHistoryId": 5}	\N	\N
+45	1	2025-06-16 14:44:02.255935-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 6, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5167, "monitoringPlotHistoryId": 6}	\N	\N
+46	1	2025-06-16 14:44:02.255935-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 7, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5168, "monitoringPlotHistoryId": 7}	\N	\N
+47	1	2025-06-16 14:44:02.255935-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 8, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5169, "monitoringPlotHistoryId": 8}	\N	\N
+48	1	2025-06-16 14:44:02.265322-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 34, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5195, "monitoringPlotHistoryId": 34}	\N	\N
+49	1	2025-06-16 14:44:02.265322-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 35, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5196, "monitoringPlotHistoryId": 35}	\N	\N
+50	1	2025-06-16 14:44:02.265322-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 36, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5197, "monitoringPlotHistoryId": 36}	\N	\N
+51	1	2025-06-16 14:44:02.31157-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 9, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5170, "monitoringPlotHistoryId": 9}	\N	\N
+52	1	2025-06-16 14:44:02.31157-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 10, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5171, "monitoringPlotHistoryId": 10}	\N	\N
+53	1	2025-06-16 14:44:02.31157-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 11, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5172, "monitoringPlotHistoryId": 11}	\N	\N
+54	1	2025-06-16 14:44:02.31157-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 12, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5173, "monitoringPlotHistoryId": 12}	\N	\N
+55	1	2025-06-16 14:44:02.31157-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 13, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5174, "monitoringPlotHistoryId": 13}	\N	\N
+56	1	2025-06-16 14:44:02.31157-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 14, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5175, "monitoringPlotHistoryId": 14}	\N	\N
+57	1	2025-06-16 14:44:02.31157-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 15, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5176, "monitoringPlotHistoryId": 15}	\N	\N
+58	1	2025-06-16 14:44:02.31157-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 16, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5177, "monitoringPlotHistoryId": 16}	\N	\N
+59	1	2025-06-16 14:44:02.317447-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 37, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5198, "monitoringPlotHistoryId": 37}	\N	\N
+60	1	2025-06-16 14:44:02.317447-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 38, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5199, "monitoringPlotHistoryId": 38}	\N	\N
+61	1	2025-06-16 14:44:02.317447-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 39, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5200, "monitoringPlotHistoryId": 39}	\N	\N
+62	1	2025-06-16 14:44:02.368801-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 17, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5178, "monitoringPlotHistoryId": 17}	\N	\N
+63	1	2025-06-16 14:44:02.368801-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 18, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5179, "monitoringPlotHistoryId": 18}	\N	\N
+64	1	2025-06-16 14:44:02.368801-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 19, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5180, "monitoringPlotHistoryId": 19}	\N	\N
+65	1	2025-06-16 14:44:02.368801-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 20, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5181, "monitoringPlotHistoryId": 20}	\N	\N
+66	1	2025-06-16 14:44:02.368801-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 21, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5182, "monitoringPlotHistoryId": 21}	\N	\N
+67	1	2025-06-16 14:44:02.368801-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 22, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5183, "monitoringPlotHistoryId": 22}	\N	\N
+68	1	2025-06-16 14:44:02.368801-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 23, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5184, "monitoringPlotHistoryId": 23}	\N	\N
+69	1	2025-06-16 14:44:02.368801-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 24, "_historical": true, "isPermanent": true, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5185, "monitoringPlotHistoryId": 24}	\N	\N
+70	1	2025-06-16 14:44:02.376337-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 40, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5201, "monitoringPlotHistoryId": 40}	\N	\N
+71	1	2025-06-16 14:44:02.376337-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 41, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5202, "monitoringPlotHistoryId": 41}	\N	\N
+72	1	2025-06-16 14:44:02.376337-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 42, "_historical": true, "isPermanent": false, "observationId": 2, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5203, "monitoringPlotHistoryId": 42}	\N	\N
+73	1	2025-06-16 14:44:04.223951-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 1, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5162, "monitoringPlotHistoryId": 1}	\N	\N
+74	1	2025-06-16 14:44:04.223951-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 2, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5163, "monitoringPlotHistoryId": 2}	\N	\N
+75	1	2025-06-16 14:44:04.223951-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 3, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5164, "monitoringPlotHistoryId": 3}	\N	\N
+76	1	2025-06-16 14:44:04.223951-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 4, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5165, "monitoringPlotHistoryId": 4}	\N	\N
+77	1	2025-06-16 14:44:04.223951-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 5, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5166, "monitoringPlotHistoryId": 5}	\N	\N
+78	1	2025-06-16 14:44:04.223951-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 6, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5167, "monitoringPlotHistoryId": 6}	\N	\N
+79	1	2025-06-16 14:44:04.223951-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 7, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5168, "monitoringPlotHistoryId": 7}	\N	\N
+80	1	2025-06-16 14:44:04.223951-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 8, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5169, "monitoringPlotHistoryId": 8}	\N	\N
+81	1	2025-06-16 14:44:04.228911-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 43, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5204, "monitoringPlotHistoryId": 43}	\N	\N
+82	1	2025-06-16 14:44:04.228911-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 44, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5205, "monitoringPlotHistoryId": 44}	\N	\N
+83	1	2025-06-16 14:44:04.228911-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 45, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5206, "monitoringPlotHistoryId": 45}	\N	\N
+84	1	2025-06-16 14:44:04.265433-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 9, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5170, "monitoringPlotHistoryId": 9}	\N	\N
+85	1	2025-06-16 14:44:04.265433-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 10, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5171, "monitoringPlotHistoryId": 10}	\N	\N
+86	1	2025-06-16 14:44:04.265433-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 11, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5172, "monitoringPlotHistoryId": 11}	\N	\N
+87	1	2025-06-16 14:44:04.265433-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 12, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5173, "monitoringPlotHistoryId": 12}	\N	\N
+88	1	2025-06-16 14:44:04.265433-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 13, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5174, "monitoringPlotHistoryId": 13}	\N	\N
+89	1	2025-06-16 14:44:04.265433-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 14, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5175, "monitoringPlotHistoryId": 14}	\N	\N
+90	1	2025-06-16 14:44:04.265433-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 15, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5176, "monitoringPlotHistoryId": 15}	\N	\N
+91	1	2025-06-16 14:44:04.265433-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 16, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5177, "monitoringPlotHistoryId": 16}	\N	\N
+92	1	2025-06-16 14:44:04.270569-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 46, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5207, "monitoringPlotHistoryId": 46}	\N	\N
+93	1	2025-06-16 14:44:04.270569-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 47, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5208, "monitoringPlotHistoryId": 47}	\N	\N
+94	1	2025-06-16 14:44:04.270569-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 48, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5209, "monitoringPlotHistoryId": 48}	\N	\N
+95	1	2025-06-16 14:44:04.304892-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 17, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5178, "monitoringPlotHistoryId": 17}	\N	\N
+96	1	2025-06-16 14:44:04.304892-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 18, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5179, "monitoringPlotHistoryId": 18}	\N	\N
+97	1	2025-06-16 14:44:04.304892-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 19, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5180, "monitoringPlotHistoryId": 19}	\N	\N
+98	1	2025-06-16 14:44:04.304892-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 20, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5181, "monitoringPlotHistoryId": 20}	\N	\N
+99	1	2025-06-16 14:44:04.304892-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 21, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5182, "monitoringPlotHistoryId": 21}	\N	\N
+100	1	2025-06-16 14:44:04.304892-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 22, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5183, "monitoringPlotHistoryId": 22}	\N	\N
+101	1	2025-06-16 14:44:04.304892-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 23, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5184, "monitoringPlotHistoryId": 23}	\N	\N
+102	1	2025-06-16 14:44:04.304892-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 24, "_historical": true, "isPermanent": true, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5185, "monitoringPlotHistoryId": 24}	\N	\N
+103	1	2025-06-16 14:44:04.310304-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 49, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5210, "monitoringPlotHistoryId": 49}	\N	\N
+104	1	2025-06-16 14:44:04.310304-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 50, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5211, "monitoringPlotHistoryId": 50}	\N	\N
+105	1	2025-06-16 14:44:04.310304-07	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 51, "_historical": true, "isPermanent": false, "observationId": 3, "organizationId": 1, "plantingSiteId": 3, "monitoringPlotId": 5212, "monitoringPlotHistoryId": 51}	\N	\N
+106	2	2025-11-05 09:26:51.11778-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 52, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5213, "monitoringPlotHistoryId": 52}	\N	\N
+107	2	2025-11-05 09:26:51.11778-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 53, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5214, "monitoringPlotHistoryId": 53}	\N	\N
+108	2	2025-11-05 09:26:51.11778-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 54, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5215, "monitoringPlotHistoryId": 54}	\N	\N
+109	2	2025-11-05 09:26:51.11778-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 55, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5216, "monitoringPlotHistoryId": 55}	\N	\N
+110	2	2025-11-05 09:26:51.11778-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 56, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5217, "monitoringPlotHistoryId": 56}	\N	\N
+111	2	2025-11-05 09:26:51.11778-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 57, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5218, "monitoringPlotHistoryId": 57}	\N	\N
+112	2	2025-11-05 09:26:51.11778-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 58, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5219, "monitoringPlotHistoryId": 58}	\N	\N
+113	2	2025-11-05 09:26:51.11778-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 59, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5220, "monitoringPlotHistoryId": 59}	\N	\N
+114	2	2025-11-05 09:26:51.131168-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 68, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5229, "monitoringPlotHistoryId": 68}	\N	\N
+115	2	2025-11-05 09:26:51.131168-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 69, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5230, "monitoringPlotHistoryId": 69}	\N	\N
+116	2	2025-11-05 09:26:51.131168-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 70, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5231, "monitoringPlotHistoryId": 70}	\N	\N
+117	2	2025-11-05 09:26:51.159853-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 60, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5221, "monitoringPlotHistoryId": 60}	\N	\N
+118	2	2025-11-05 09:26:51.159853-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 61, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5222, "monitoringPlotHistoryId": 61}	\N	\N
+119	2	2025-11-05 09:26:51.159853-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 62, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5223, "monitoringPlotHistoryId": 62}	\N	\N
+120	2	2025-11-05 09:26:51.159853-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 63, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5224, "monitoringPlotHistoryId": 63}	\N	\N
+121	2	2025-11-05 09:26:51.159853-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 64, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5225, "monitoringPlotHistoryId": 64}	\N	\N
+122	2	2025-11-05 09:26:51.159853-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 65, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5226, "monitoringPlotHistoryId": 65}	\N	\N
+123	2	2025-11-05 09:26:51.159853-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 66, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5227, "monitoringPlotHistoryId": 66}	\N	\N
+124	2	2025-11-05 09:26:51.159853-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 67, "_historical": true, "isPermanent": true, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5228, "monitoringPlotHistoryId": 67}	\N	\N
+125	2	2025-11-05 09:26:51.163982-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 71, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5232, "monitoringPlotHistoryId": 71}	\N	\N
+126	2	2025-11-05 09:26:51.163982-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 72, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5233, "monitoringPlotHistoryId": 72}	\N	\N
+127	2	2025-11-05 09:26:51.163982-08	com.terraformation.backend.tracking.event.ObservationPlotCreatedEventV1	{"plotNumber": 73, "_historical": true, "isPermanent": false, "observationId": 4, "organizationId": 1, "plantingSiteId": 2, "monitoringPlotId": 5234, "monitoringPlotHistoryId": 73}	\N	\N
+128	1	2026-07-16 06:03:01.631384-07	com.terraformation.backend.customer.event.OrganizationCreatedEventV1	{"name": "Onboarding org", "organizationId": 3}	\N	\N
+129	1	2026-01-01 12:12:54.827407-08	com.terraformation.backend.seedbank.event.AccessionCreatedEventV1	{"dataSource": "Web", "facilityId": 101, "_historical": true, "accessionId": 1, "organizationId": 1, "accessionNumber": "26-1-2-001"}	\N	\N
+130	1	2021-01-03 07:31:20-08	com.terraformation.backend.seedbank.event.AccessionCreatedEventV1	{"dataSource": "Seed Collector App", "facilityId": 100, "_historical": true, "accessionId": 1002, "organizationId": 1, "accessionNumber": "AAF4D49R3E"}	\N	\N
+131	1	2021-01-10 05:08:11-08	com.terraformation.backend.seedbank.event.AccessionCreatedEventV1	{"dataSource": "Web", "facilityId": 100, "_historical": true, "accessionId": 1001, "organizationId": 1, "accessionNumber": "ABCDEFG"}	\N	\N
+132	1	2021-01-03 07:31:20-08	com.terraformation.backend.seedbank.event.AccessionCreatedEventV1	{"dataSource": "Web", "facilityId": 100, "_historical": true, "accessionId": 1000, "organizationId": 1, "accessionNumber": "XYZ"}	\N	\N
+135	1	2021-02-12 10:36:15.903768-08	com.terraformation.backend.seedbank.event.AccessionPhotoAddedEventV1	{"fileId": 1002, "filename": "accession2.jpg", "facilityId": 100, "_historical": true, "accessionId": 1002, "contentType": "image/jpeg", "organizationId": 1}	\N	\N
+136	1	2021-02-12 10:36:15.842405-08	com.terraformation.backend.seedbank.event.AccessionPhotoAddedEventV1	{"fileId": 1001, "filename": "accession1.jpg", "facilityId": 100, "_historical": true, "accessionId": 1002, "contentType": "image/jpeg", "organizationId": 1}	\N	\N
+137	2	2024-03-06 10:56:18.746285-08	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.282, "errorMargin": 100}, "stratumId": 2, "_historical": true, "changedFrom": {}, "stratumName": "East", "organizationId": 1, "plantingSiteId": 1, "observationType": "Monitoring", "numPermanentPlots": 5, "numTemporaryPlots": 2}	\N	\N
+138	2	2024-03-06 10:56:18.746285-08	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.282, "errorMargin": 100}, "stratumId": 2, "_historical": true, "changedFrom": {}, "stratumName": "East", "organizationId": 1, "plantingSiteId": 1, "observationType": "Biomass Measurements", "numPermanentPlots": 5, "numTemporaryPlots": 2}	\N	\N
+139	2	2024-03-06 10:56:18.746285-08	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.282, "errorMargin": 100}, "stratumId": 2, "_historical": true, "changedFrom": {}, "stratumName": "East", "organizationId": 1, "plantingSiteId": 1, "observationType": "Baseline Survey", "numPermanentPlots": 0, "numTemporaryPlots": 7}	\N	\N
+140	2	2024-03-06 10:56:18.746285-08	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.282, "errorMargin": 100}, "stratumId": 1, "_historical": true, "changedFrom": {}, "stratumName": "West", "organizationId": 1, "plantingSiteId": 1, "observationType": "Monitoring", "numPermanentPlots": 5, "numTemporaryPlots": 2}	\N	\N
+141	2	2024-03-06 10:56:18.746285-08	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.282, "errorMargin": 100}, "stratumId": 1, "_historical": true, "changedFrom": {}, "stratumName": "West", "organizationId": 1, "plantingSiteId": 1, "observationType": "Biomass Measurements", "numPermanentPlots": 5, "numTemporaryPlots": 2}	\N	\N
+142	2	2024-03-06 10:56:18.746285-08	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.282, "errorMargin": 100}, "stratumId": 1, "_historical": true, "changedFrom": {}, "stratumName": "West", "organizationId": 1, "plantingSiteId": 1, "observationType": "Baseline Survey", "numPermanentPlots": 0, "numTemporaryPlots": 7}	\N	\N
+143	2	2025-05-29 11:45:59.772576-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 3, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 01", "organizationId": 1, "plantingSiteId": 2, "observationType": "Monitoring", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+144	2	2025-05-29 11:45:59.772576-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 3, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 01", "organizationId": 1, "plantingSiteId": 2, "observationType": "Biomass Measurements", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+145	2	2025-05-29 11:45:59.772576-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 3, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 01", "organizationId": 1, "plantingSiteId": 2, "observationType": "Baseline Survey", "numPermanentPlots": 0, "numTemporaryPlots": 11}	\N	\N
+146	2	2025-05-29 11:45:59.772576-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 4, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 02", "organizationId": 1, "plantingSiteId": 2, "observationType": "Monitoring", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+147	2	2025-05-29 11:45:59.772576-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 4, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 02", "organizationId": 1, "plantingSiteId": 2, "observationType": "Biomass Measurements", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+148	2	2025-05-29 11:45:59.772576-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 4, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 02", "organizationId": 1, "plantingSiteId": 2, "observationType": "Baseline Survey", "numPermanentPlots": 0, "numTemporaryPlots": 11}	\N	\N
+149	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 5, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 01", "organizationId": 1, "plantingSiteId": 3, "observationType": "Monitoring", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+150	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 5, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 01", "organizationId": 1, "plantingSiteId": 3, "observationType": "Biomass Measurements", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+151	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 5, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 01", "organizationId": 1, "plantingSiteId": 3, "observationType": "Baseline Survey", "numPermanentPlots": 0, "numTemporaryPlots": 11}	\N	\N
+152	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 6, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 02", "organizationId": 1, "plantingSiteId": 3, "observationType": "Monitoring", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+153	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 6, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 02", "organizationId": 1, "plantingSiteId": 3, "observationType": "Biomass Measurements", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+154	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 6, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 02", "organizationId": 1, "plantingSiteId": 3, "observationType": "Baseline Survey", "numPermanentPlots": 0, "numTemporaryPlots": 11}	\N	\N
+155	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 7, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 03", "organizationId": 1, "plantingSiteId": 3, "observationType": "Monitoring", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+156	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 7, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 03", "organizationId": 1, "plantingSiteId": 3, "observationType": "Biomass Measurements", "numPermanentPlots": 8, "numTemporaryPlots": 3}	\N	\N
+157	2	2025-05-29 11:47:48.579314-07	com.terraformation.backend.tracking.event.StratumPlotSelectionSettingsChangedEventV1	{"source": "Terraformation", "changedTo": {"mode": "Custom", "variance": 40000, "studentsT": 1.645, "errorMargin": 100}, "stratumId": 7, "_historical": true, "changedFrom": {}, "stratumName": "Stratum 03", "organizationId": 1, "plantingSiteId": 3, "observationType": "Baseline Survey", "numPermanentPlots": 0, "numTemporaryPlots": 11}	\N	\N
 \.
 
 
@@ -14176,7 +15191,7 @@ COPY public.event_log (id, created_by, created_time, event_class, payload, origi
 --
 
 COPY public.external_dataset_imports (external_dataset_type_id, imported_time, last_publication_date) FROM stdin;
-5	2024-07-12 16:22:22+00	2022-06-02
+5	2024-07-12 09:22:22-07	2022-06-02
 \.
 
 
@@ -14198,11 +15213,11 @@ COPY public.external_dataset_types (id, name) FROM stdin;
 --
 
 COPY public.facilities (id, type_id, name, created_time, modified_time, created_by, modified_by, max_idle_minutes, last_timeseries_time, idle_after_time, idle_since_time, description, connection_state_id, organization_id, time_zone, last_notification_date, next_notification_time, build_started_date, build_completed_date, operation_started_date, capacity, facility_number, location) FROM stdin;
-100	1	Seed Bank	2022-02-04 17:48:28.616331+00	2022-02-04 17:48:28.616331+00	1	1	30	\N	\N	2022-01-01 00:00:00+00	\N	1	1	\N	2026-07-16	2026-07-17 00:01:00+00	\N	\N	\N	\N	1	\N
-101	1	garage	2022-02-04 17:48:28.616331+00	2022-02-04 17:48:28.616331+00	1	1	30	\N	\N	2022-01-01 00:00:00+00	\N	1	1	\N	2026-07-16	2026-07-17 00:01:00+00	\N	\N	\N	\N	2	\N
-102	1	Test facility	2022-02-04 17:48:28.616331+00	2022-02-04 17:48:28.616331+00	1	1	30	\N	\N	2022-01-01 00:00:00+00	\N	1	1	\N	2026-07-16	2026-07-17 00:01:00+00	\N	\N	\N	\N	3	\N
-103	4	Nursery	2024-03-05 04:06:31.354789+00	2025-11-05 18:48:37.535292+00	1	1	30	\N	\N	\N	My First Nursery!	1	1	\N	2026-07-16	2026-07-17 00:01:00+00	\N	\N	\N	\N	1	\N
-104	4	Other Nursery	2025-11-05 19:25:56.657615+00	2025-11-05 19:25:56.657631+00	1	1	30	\N	\N	\N	Another nursery	1	1	\N	2026-07-16	2026-07-17 00:01:00+00	\N	\N	\N	\N	2	\N
+100	1	Seed Bank	2022-02-04 09:48:28.616331-08	2022-02-04 09:48:28.616331-08	1	1	30	\N	\N	2021-12-31 16:00:00-08	\N	1	1	\N	2026-12-30	2026-12-30 16:01:00-08	\N	\N	\N	\N	1	\N
+101	1	garage	2022-02-04 09:48:28.616331-08	2022-02-04 09:48:28.616331-08	1	1	30	\N	\N	2021-12-31 16:00:00-08	\N	1	1	\N	2026-12-30	2026-12-30 16:01:00-08	\N	\N	\N	\N	2	\N
+102	1	Test facility	2022-02-04 09:48:28.616331-08	2022-02-04 09:48:28.616331-08	1	1	30	\N	\N	2021-12-31 16:00:00-08	\N	1	1	\N	2026-12-30	2026-12-30 16:01:00-08	\N	\N	\N	\N	3	\N
+103	4	Nursery	2024-03-04 20:06:31.354789-08	2025-11-05 10:48:37.535292-08	1	1	30	\N	\N	\N	My First Nursery!	1	1	\N	2026-12-30	2026-12-30 16:01:00-08	\N	\N	\N	\N	1	\N
+104	4	Other Nursery	2025-11-05 11:25:56.657615-08	2025-11-05 11:25:56.657631-08	1	1	30	\N	\N	\N	Another nursery	1	1	\N	2026-12-30	2026-12-30 16:01:00-08	\N	\N	\N	\N	2	\N
 \.
 
 
@@ -14270,13 +15285,13 @@ COPY public.file_batches (id, batch_status_id, batch_type_id, created_by, create
 --
 
 COPY public.files (id, file_name, content_type, size, created_time, modified_time, created_by, storage_url, modified_by, captured_local_time, geolocation, file_batch_id) FROM stdin;
-1001	accession1.jpg	image/jpeg	6441	2021-02-12 18:36:15.842405+00	2021-02-12 18:36:15.842405+00	1	file:///100/A/A/F/AAF4D49R3E/accession1.jpg	1	\N	\N	\N
-1002	accession2.jpg	image/jpeg	6539	2021-02-12 18:36:15.903768+00	2021-02-12 18:36:15.903768+00	1	file:///100/A/A/F/AAF4D49R3E/accession2.jpg	1	\N	\N	\N
-1003	Map.png	image/png	2445	2025-05-13 21:49:54.388+00	2025-05-13 21:49:54.388009+00	1	file:///test/Map.png	1	\N	\N	\N
-1005	Highlight.png	image/png	3383	2025-05-13 21:51:36.171917+00	2025-05-13 21:51:36.171931+00	1	file:///test/Highlight.png	1	\N	\N	\N
-1004	Highlight.png	image/png	3383	2025-05-13 21:49:54.387965+00	2025-05-13 21:49:54.387996+00	1	file:///test/Highlight1.png	1	\N	\N	\N
-1006	Map.png	image/png	2445	2025-05-13 21:58:43.195973+00	2025-05-13 21:58:43.195995+00	1	file:///test/Map1.png	1	\N	\N	\N
-1007	Highlight.png	image/png	3383	2025-05-13 21:58:43.195952+00	2025-05-13 21:58:43.195978+00	1	file:///test/Highlight2.png	1	\N	\N	\N
+1001	accession1.jpg	image/jpeg	6441	2021-02-12 10:36:15.842405-08	2021-02-12 10:36:15.842405-08	1	file:///100/A/A/F/AAF4D49R3E/accession1.jpg	1	\N	\N	\N
+1002	accession2.jpg	image/jpeg	6539	2021-02-12 10:36:15.903768-08	2021-02-12 10:36:15.903768-08	1	file:///100/A/A/F/AAF4D49R3E/accession2.jpg	1	\N	\N	\N
+1003	Map.png	image/png	2445	2025-05-13 14:49:54.388-07	2025-05-13 14:49:54.388009-07	1	file:///test/Map.png	1	\N	\N	\N
+1005	Highlight.png	image/png	3383	2025-05-13 14:51:36.171917-07	2025-05-13 14:51:36.171931-07	1	file:///test/Highlight.png	1	\N	\N	\N
+1004	Highlight.png	image/png	3383	2025-05-13 14:49:54.387965-07	2025-05-13 14:49:54.387996-07	1	file:///test/Highlight1.png	1	\N	\N	\N
+1006	Map.png	image/png	2445	2025-05-13 14:58:43.195973-07	2025-05-13 14:58:43.195995-07	1	file:///test/Map1.png	1	\N	\N	\N
+1007	Highlight.png	image/png	3383	2025-05-13 14:58:43.195952-07	2025-05-13 14:58:43.195978-07	1	file:///test/Highlight2.png	1	\N	\N	\N
 \.
 
 
@@ -14910,6 +15925,38 @@ COPY public.flyway_schema_history (installed_rank, version, description, type, s
 623	20261116.1913	DropStrataPlotSelectionParameterColumns	SQL	2026/11/V20261116.1913__DropStrataPlotSelectionParameterColumns.sql	-553126984	postgres	2026-11-17 16:35:17.076096	1	t
 624	\N	Comments	SQL	R__Comments.sql	69888732	postgres	2026-11-17 16:35:17.080862	53	t
 625	\N	TypeCodes	SQL	R__TypeCodes.sql	763553015	postgres	2026-11-17 16:35:17.146949	18	t
+626	20261116.2259	SitePlotPrecisionDefault	SQL	2026/11/V20261116.2259__SitePlotPrecisionDefault.sql	1091159106	koreth	2026-12-30 13:21:51.226291	11	t
+627	20261116.2300	PlotSelectionSettings	SQL	2026/11/V20261116.2300__PlotSelectionSettings.sql	985560284	koreth	2026-12-30 13:21:51.246176	7	t
+628	20261116.2311	RestoreCredentials	SQL	2026/11/V20261116.2311__RestoreCredentials.sql	711727339	koreth	2026-12-30 13:21:51.258064	9	t
+629	20261117.2219	DeleteFunderEmailNotificationCategories	SQL	2026/11/V20261117.2219__DeleteFunderEmailNotificationCategories.sql	1055984531	koreth	2026-12-30 13:21:51.27196	1	t
+630	20261117.2332	StratumPlotSelectionSettingsEvents	SQL	2026/11/V20261117.2332__StratumPlotSelectionSettingsEvents.sql	-1598295665	koreth	2026-12-30 13:21:51.277468	8	t
+631	20261119.2124	ObservationStratumVariability	SQL	2026/11/V20261119.2124__ObservationStratumVariability.sql	-937518264	koreth	2026-12-30 13:21:51.290199	3	t
+632	20261119.2231	OptionalIndicatorRefs	SQL	2026/11/V20261119.2231__OptionalIndicatorRefs.sql	-1449613443	koreth	2026-12-30 13:21:51.296954	0	t
+633	20261120.2312	DeletePlantingSeasonSpeciesChangedEvents	SQL	2026/11/V20261120.2312__DeletePlantingSeasonSpeciesChangedEvents.sql	-1581439077	koreth	2026-12-30 13:21:51.300944	0	t
+634	20261121.0055	PlotCountRecommendationResolutions	SQL	2026/11/V20261121.0055__PlotCountRecommendationResolutions.sql	1415782817	koreth	2026-12-30 13:21:51.304922	3	t
+635	20261123.2027	AddProjectIndicatorSettings	SQL	2026/11/V20261123.2027__AddProjectIndicatorSettings.sql	815927484	koreth	2026-12-30 13:21:51.311634	7	t
+636	20261125.1700	WithdrawalCustomPurposes	SQL	2026/11/V20261125.1700__WithdrawalCustomPurposes.sql	908537526	koreth	2026-12-30 13:21:51.322022	14	t
+637	20261125.1701	WithdrawalSummaryCustomPurpose	SQL	2026/11/V20261125.1701__WithdrawalSummaryCustomPurpose.sql	-680011291	koreth	2026-12-30 13:21:51.340063	7	t
+638	20261125.1749	SeedbankWithdrawalCustomPurposes	SQL	2026/11/V20261125.1749__SeedbankWithdrawalCustomPurposes.sql	2047596461	koreth	2026-12-30 13:21:51.351541	1	t
+639	20261130.1007	ObservationResultsBiomassStatistics	SQL	2026/11/V20261130.1007__ObservationResultsBiomassStatistics.sql	-1873532815	koreth	2026-12-30 13:21:51.356276	1	t
+640	20261130.1323	DropAskTerraware	SQL	2026/11/V20261130.1323__DropAskTerraware.sql	1427932532	koreth	2026-12-30 13:21:51.361431	3	t
+641	20261207.2311	ReportTargetPlanningMethods	SQL	2026/12/V20261207.2311__ReportTargetPlanningMethods.sql	-85789768	koreth	2026-12-30 13:21:51.370733	3	t
+642	20261208.1402	DropBiomassCommonName	SQL	2026/12/V20261208.1402__DropBiomassCommonName.sql	769890736	koreth	2026-12-30 13:21:51.378195	0	t
+643	20261208.1711	EventLogOperationIdSequence	SQL	2026/12/V20261208.1711__EventLogOperationIdSequence.sql	1248690257	koreth	2026-12-30 13:21:51.382491	0	t
+644	20261208.2035	UniqueAcceleratorReportQuarters	SQL	2026/12/V20261208.2035__UniqueAcceleratorReportQuarters.sql	-2064839673	koreth	2026-12-30 13:21:51.386862	4	t
+645	20261208.2352	PublishedReportTargetPlanningMethod	SQL	2026/12/V20261208.2352__PublishedReportTargetPlanningMethod.sql	-704133955	koreth	2026-12-30 13:21:51.396469	1	t
+646	20261209.2200	DropPublishedReportTargetPlanningMethodDefault	SQL	2026/12/V20261209.2200__DropPublishedReportTargetPlanningMethodDefault.sql	-80898632	koreth	2026-12-30 13:21:51.402419	0	t
+647	20261214.0922	RenameTrunkToStem	SQL	2026/12/V20261214.0922__RenameTrunkToStem.sql	1030326988	koreth	2026-12-30 13:21:51.40675	0	t
+648	20261214.2245	DeleteObsoleteAccessionStates	SQL	2026/12/V20261214.2245__DeleteObsoleteAccessionStates.sql	-1278919397	koreth	2026-12-30 13:21:51.410941	7	t
+649	20261215.1627	AccessionStateDetails	SQL	2026/12/V20261215.1627__AccessionStateDetails.sql	1235366833	koreth	2026-12-30 13:21:51.422488	2	t
+650	20261215.1628	TreeOrigin	SQL	2026/12/V20261215.1628__TreeOrigin.sql	-904260876	koreth	2026-12-30 13:21:51.428505	2	t
+651	20261217.1635	ConstrainAccessionSpeciesOrganization	SQL	2026/12/V20261217.1635__ConstrainAccessionSpeciesOrganization.sql	-715259552	koreth	2026-12-30 13:21:51.435772	1	t
+652	20261217.2101	AppMessages	SQL	2026/12/V20261217.2101__AppMessages.sql	273165188	koreth	2026-12-30 13:21:51.440814	10	t
+653	20261218.2141	PlantOrigin	SQL	2026/12/V20261218.2141__PlantOrigin.sql	1253221691	koreth	2026-12-30 13:21:51.455001	2	t
+654	20261221.1717	SharedPlantObservationStorage	SQL	2026/12/V20261221.1717__SharedPlantObservationStorage.sql	1792411688	koreth	2026-12-30 13:21:51.462689	3	t
+655	20261222.1910	AccessionStalledLimits	SQL	2026/12/V20261222.1910__AccessionStalledLimits.sql	-571229653	koreth	2026-12-30 13:21:51.472411	3	t
+656	\N	Comments	SQL	R__Comments.sql	711287790	koreth	2026-12-30 13:21:51.480646	49	t
+657	\N	TypeCodes	SQL	R__TypeCodes.sql	-602452695	koreth	2026-12-30 13:21:51.545965	11	t
 \.
 
 
@@ -15019,10 +16066,10 @@ COPY public.identifier_sequences (organization_id, prefix, next_value) FROM stdi
 --
 
 COPY public.internal_tags (id, name, description, is_system, created_by, created_time, modified_by, modified_time) FROM stdin;
-1	Reporter	Organization must submit reports to Terraformation.	t	2	2024-03-05 04:05:06.02364+00	2	2024-03-05 04:05:06.02364+00
-2	Internal	Terraformation-managed internal organization, not a customer.	t	2	2024-03-05 04:05:06.02364+00	2	2024-03-05 04:05:06.02364+00
-3	Testing	Used for internal testing; may contain invalid data.	t	2	2024-03-05 04:05:06.02364+00	2	2024-03-05 04:05:06.02364+00
-4	Virtual Walkthrough	Organization with Virtual Walkthrough enabled.	t	2	2026-06-15 21:44:32.151004+00	2	2026-06-15 21:44:32.151004+00
+1	Reporter	Organization must submit reports to Terraformation.	t	2	2024-03-04 20:05:06.02364-08	2	2024-03-04 20:05:06.02364-08
+2	Internal	Terraformation-managed internal organization, not a customer.	t	2	2024-03-04 20:05:06.02364-08	2	2024-03-04 20:05:06.02364-08
+3	Testing	Used for internal testing; may contain invalid data.	t	2	2024-03-04 20:05:06.02364-08	2	2024-03-04 20:05:06.02364-08
+4	Virtual Walkthrough	Organization with Virtual Walkthrough enabled.	t	2	2026-06-15 14:44:32.151004-07	2	2026-06-15 14:44:32.151004-07
 \.
 
 
@@ -15031,7 +16078,6 @@ COPY public.internal_tags (id, name, description, is_system, created_by, created
 --
 
 COPY public.jobrunr_backgroundjobservers (id, workerpoolsize, pollintervalinseconds, firstheartbeat, lastheartbeat, running, systemtotalmemory, systemfreememory, systemcpuload, processmaxmemory, processfreememory, processallocatedmemory, processcpuload, deletesucceededjobsafter, permanentlydeletejobsafter, name) FROM stdin;
-c065f553-b202-4761-abf2-472b9c3ebf8c	224	15	2026-07-16 12:59:58.348341	2026-07-16 13:03:58.574817	1	8320954368	4480000000	0.00	5368709120	4878140896	490568224	0.00	PT36H	PT72H	25311736edce
 \.
 
 
@@ -15040,52 +16086,45 @@ c065f553-b202-4761-abf2-472b9c3ebf8c	224	15	2026-07-16 12:59:58.348341	2026-07-1
 --
 
 COPY public.jobrunr_jobs (id, version, jobasjson, jobsignature, state, createdat, updatedat, scheduledat, recurringjobid) FROM stdin;
-019f6b04-5777-744f-b2a0-02d981deb907	4	{"id":"019f6b04-5777-744f-b2a0-02d981deb907","version":4,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.487685004Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-16T13:02:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:01:59.510852345Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:02:14.431736337Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:02:14.431736337Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:02:14.441139254Z","latencyDuration":14.920883992,"processDuration":0.009382084,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	SUCCEEDED	2026-07-16 13:01:14.487685	2026-07-16 13:02:14.441139	2026-07-16 13:02:00	FacilityService.scanForIdleFacilities
-019f6b05-41f8-7cef-a297-bc1df7f8b9b5	4	{"id":"019f6b05-41f8-7cef-a297-bc1df7f8b9b5","version":4,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:02:14.520265879Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-16T13:03:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:02:59.550095845Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:03:14.463503421Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:03:14.463503421Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:03:14.469844796Z","latencyDuration":14.913407576,"processDuration":0.006337375,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	SUCCEEDED	2026-07-16 13:02:14.520266	2026-07-16 13:03:14.469845	2026-07-16 13:03:00	RateLimitedEventPublisher.scanPendingEvents
-019f6b04-5777-744f-b2a0-02d981deb906	4	{"id":"019f6b04-5777-744f-b2a0-02d981deb906","version":4,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.487313254Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-16T13:02:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:01:59.510829511Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:02:14.431706337Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:02:14.431706337Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:02:14.442399796Z","latencyDuration":14.920876826,"processDuration":0.010686292,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	SUCCEEDED	2026-07-16 13:01:14.487313	2026-07-16 13:02:14.4424	2026-07-16 13:02:00	RateLimitedEventPublisher.scanPendingEvents
-019f6b05-41f9-7f9a-84b6-95e4005238fe	4	{"id":"019f6b05-41f9-7f9a-84b6-95e4005238fe","version":4,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:02:14.521673337Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-16T13:03:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:02:59.550117470Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:03:14.463518546Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:03:14.463518546Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:03:14.470329004Z","latencyDuration":14.913401076,"processDuration":0.006806458,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	SUCCEEDED	2026-07-16 13:02:14.521673	2026-07-16 13:03:14.470329	2026-07-16 13:03:00	FacilityService.scanForIdleFacilities
-019f6b06-2c7f-7676-ba70-ef0eb7e24725	2	{"id":"019f6b06-2c7f-7676-ba70-ef0eb7e24725","version":2,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:03:14.559035921Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-16T13:04:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:03:59.577038095Z","state":"ENQUEUED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	ENQUEUED	2026-07-16 13:03:14.559036	2026-07-16 13:03:59.577038	2026-07-16 13:04:00	RateLimitedEventPublisher.scanPendingEvents
-019f1f94-4d4c-784f-bcc1-d2921a437289	5	{"id":"019f1f94-4d4c-784f-bcc1-d2921a437289","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler","methodName":"updatePlotElevation","jobParameters":[{"className":"int","actualClassName":"java.lang.Integer","object":50}],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:20.652119469Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)'","scheduledAt":"2026-07-01T21:30:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:29:50.804488469Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:30:05.653416961Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:30:05.653416961Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:30:05.663686045Z","latencyDuration":14.848928492,"processDuration":0.010266709,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502578928Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)","jobSignature":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)","labels":[],"recurringJobId":"MonitoringPlotElevationScheduler"}	com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)	DELETED	2026-07-01 21:27:20.652119	2026-07-16 13:00:59.502579	2026-07-01 21:30:00	MonitoringPlotElevationScheduler
-019f1f96-d277-7b05-b0dd-960b6375f712	5	{"id":"019f1f96-d277-7b05-b0dd-960b6375f712","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.815012128Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:31:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:30:50.848252302Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:31:05.682338461Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:31:05.682338461Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:31:05.692047378Z","latencyDuration":14.834086159,"processDuration":0.009707667,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502592886Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-01 21:30:05.815012	2026-07-16 13:00:59.502593	2026-07-01 21:31:00	RateLimitedEventPublisher.scanPendingEvents
-019f6b06-2c80-761f-9272-1b34383acc24	2	{"id":"019f6b06-2c80-761f-9272-1b34383acc24","version":2,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:03:14.560235379Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-16T13:04:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:03:59.577065803Z","state":"ENQUEUED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	ENQUEUED	2026-07-16 13:03:14.560235	2026-07-16 13:03:59.577066	2026-07-16 13:04:00	FacilityService.scanForIdleFacilities
-019f1f94-881d-7e8c-93c1-e3abe8cbc0b7	5	{"id":"019f1f94-881d-7e8c-93c1-e3abe8cbc0b7","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.NotificationScanner","methodName":"sendNotifications","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:35.709182587Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.NotificationScanner.sendNotifications()'","scheduledAt":"2026-07-01T21:30:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:29:50.804504844Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:30:05.653444920Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:30:05.653444920Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:30:05.663695378Z","latencyDuration":14.848940076,"processDuration":0.010248708,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502581470Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","jobSignature":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","labels":[],"recurringJobId":"NotificationScanner"}	com.terraformation.backend.daily.NotificationScanner.sendNotifications()	DELETED	2026-07-01 21:27:35.709183	2026-07-16 13:00:59.502581	2026-07-01 21:30:00	NotificationScanner
-019f6b04-5778-7694-9a68-f88d2b0825ce	1	{"id":"019f6b04-5778-7694-9a68-f88d2b0825ce","version":1,"jobDetails":{"className":"com.terraformation.backend.device.TimeseriesPruner","methodName":"pruneTimeseriesValues","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488813671Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()'","scheduledAt":"2026-07-16T13:08:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","jobSignature":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","labels":[],"recurringJobId":"pruneTimeseriesValues"}	com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()	SCHEDULED	2026-07-16 13:01:14.488814	2026-07-16 13:01:14.488814	2026-07-16 13:08:00	pruneTimeseriesValues
-019ecd3f-8adf-7069-a57d-18d50a814125	6	{"id":"019ecd3f-8adf-7069-a57d-18d50a814125","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler","methodName":"updatePlotElevation","jobParameters":[{"className":"int","actualClassName":"java.lang.Integer","object":50}],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-06-15T21:45:54.143510298Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)'","scheduledAt":"2026-06-15T22:00:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:27:05.609453545Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:27:20.555402885Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:27:20.555402885Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:27:20.575958844Z","latencyDuration":14.945949340,"processDuration":0.020553375,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502557761Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)","jobSignature":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)","labels":[],"recurringJobId":"MonitoringPlotElevationScheduler"}	com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)	DELETED	2026-06-15 21:45:54.14351	2026-07-16 13:00:59.502558	2026-06-15 22:00:00	MonitoringPlotElevationScheduler
-019f1f94-4d74-7f57-a5fa-7eb24e7054c2	5	{"id":"019f1f94-4d74-7f57-a5fa-7eb24e7054c2","version":5,"jobDetails":{"className":"com.terraformation.backend.device.TimeseriesPruner","methodName":"pruneTimeseriesValues","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:20.692240094Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()'","scheduledAt":"2026-07-01T21:38:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.478472553Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397249046Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397249046Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.421458837Z","latencyDuration":14.918776493,"processDuration":0.024208000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","jobSignature":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","labels":[],"recurringJobId":"pruneTimeseriesValues"}	com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()	SUCCEEDED	2026-07-01 21:27:20.69224	2026-07-16 13:01:14.421459	2026-07-01 21:38:00	pruneTimeseriesValues
-019f1f94-881c-7b65-8247-5b32cd984cb8	5	{"id":"019f1f94-881c-7b65-8247-5b32cd984cb8","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.DailyTaskRunner","methodName":"runDailyTasks","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:35.707981337Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()'","scheduledAt":"2026-07-02T00:01:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479078428Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397258046Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397258046Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.444665587Z","latencyDuration":14.918179618,"processDuration":0.047404958,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","jobSignature":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","labels":[],"recurringJobId":"DailyTaskRunner"}	com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()	SUCCEEDED	2026-07-01 21:27:35.707981	2026-07-16 13:01:14.444666	2026-07-02 00:01:00	DailyTaskRunner
-019f1f95-e7f0-7715-9c38-f60829c2f460	5	{"id":"019f1f95-e7f0-7715-9c38-f60829c2f460","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:29:05.776602462Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:30:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:29:50.804508719Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:30:05.653456920Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:30:05.653456920Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:30:05.668143253Z","latencyDuration":14.848948201,"processDuration":0.014682500,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502586011Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-01 21:29:05.776602	2026-07-16 13:00:59.502586	2026-07-01 21:30:00	FacilityService.scanForIdleFacilities
-019f1f96-d278-76f0-a24e-1c3fb26935af	5	{"id":"019f1f96-d278-76f0-a24e-1c3fb26935af","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler","methodName":"updatePlotElevation","jobParameters":[{"className":"int","actualClassName":"java.lang.Integer","object":50}],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.816463962Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)'","scheduledAt":"2026-07-01T21:45:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479084428Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397260296Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397260296Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.424212754Z","latencyDuration":14.918175868,"processDuration":0.026950875,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)","jobSignature":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)","labels":[],"recurringJobId":"MonitoringPlotElevationScheduler"}	com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)	SUCCEEDED	2026-07-01 21:30:05.816464	2026-07-16 13:01:14.424213	2026-07-01 21:45:00	MonitoringPlotElevationScheduler
-019ecd48-03f5-72c5-8311-e36a9ae617f0	5	{"id":"019ecd48-03f5-72c5-8311-e36a9ae617f0","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-06-15T21:55:09.429579388Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-06-15T21:56:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-06-15T21:55:54.448625006Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:27:05.535139545Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:27:05.535139545Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:27:05.559469836Z","latencyDuration":1380671.086514539,"processDuration":0.024085500,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502533095Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-06-15 21:55:09.429579	2026-07-16 13:00:59.502533	2026-06-15 21:56:00	RateLimitedEventPublisher.scanPendingEvents
-019ecd48-03f6-7f65-8576-68941e716382	5	{"id":"019ecd48-03f6-7f65-8576-68941e716382","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-06-15T21:55:09.430373180Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-06-15T21:56:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-06-15T21:55:54.448646548Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:27:05.535495961Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:27:05.535495961Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:27:05.559757878Z","latencyDuration":1380671.086849413,"processDuration":0.024259667,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502550386Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-06-15 21:55:09.430373	2026-07-16 13:00:59.50255	2026-06-15 21:56:00	FacilityService.scanForIdleFacilities
-019ecd46-2efc-70fc-b96b-a8d7a0d1728c	6	{"id":"019ecd46-2efc-70fc-b96b-a8d7a0d1728c","version":6,"jobDetails":{"className":"com.terraformation.backend.device.TimeseriesPruner","methodName":"pruneTimeseriesValues","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-06-15T21:53:09.372539430Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()'","scheduledAt":"2026-06-15T22:08:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:27:05.609456420Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:27:20.555408635Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:27:20.555408635Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:27:20.573880177Z","latencyDuration":14.945952215,"processDuration":0.018468792,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502554803Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","jobSignature":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","labels":[],"recurringJobId":"pruneTimeseriesValues"}	com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()	DELETED	2026-06-15 21:53:09.372539	2026-07-16 13:00:59.502555	2026-06-15 22:08:00	pruneTimeseriesValues
-019ecd3f-8adf-7069-a57d-18d50a814124	6	{"id":"019ecd3f-8adf-7069-a57d-18d50a814124","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.DailyTaskRunner","methodName":"runDailyTasks","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-06-15T21:45:54.143307756Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()'","scheduledAt":"2026-06-16T00:01:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:27:05.609452170Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:27:20.555400760Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:27:20.555400760Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:27:20.708872802Z","latencyDuration":14.945948590,"processDuration":0.153469417,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502560386Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","jobSignature":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","labels":[],"recurringJobId":"DailyTaskRunner"}	com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()	DELETED	2026-06-15 21:45:54.143308	2026-07-16 13:00:59.50256	2026-06-16 00:01:00	DailyTaskRunner
-019ecd3f-8adf-7069-a57d-18d50a814127	6	{"id":"019ecd3f-8adf-7069-a57d-18d50a814127","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.PlantingSeasonScheduler","methodName":"transitionPlantingSeasons","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-06-15T21:45:54.143935381Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()'","scheduledAt":"2026-06-15T22:00:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:27:05.609455503Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:27:20.555406719Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:27:20.555406719Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:27:20.734109135Z","latencyDuration":14.945951216,"processDuration":0.178700166,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502562720Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","jobSignature":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","labels":[],"recurringJobId":"PlantingSeasonScheduler"}	com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()	DELETED	2026-06-15 21:45:54.143935	2026-07-16 13:00:59.502563	2026-06-15 22:00:00	PlantingSeasonScheduler
-019ecd3f-502f-73c3-80f4-fc44937718b8	6	{"id":"019ecd3f-502f-73c3-80f4-fc44937718b8","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.ObservationScheduler","methodName":"transitionObservations","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-06-15T21:45:39.118989972Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.ObservationScheduler.transitionObservations()'","scheduledAt":"2026-06-15T22:00:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:27:05.609442170Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:27:20.555393969Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:27:20.555393969Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:27:20.738678510Z","latencyDuration":14.945951799,"processDuration":0.183282083,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502565095Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","jobSignature":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","labels":[],"recurringJobId":"ObservationScheduler"}	com.terraformation.backend.daily.ObservationScheduler.transitionObservations()	DELETED	2026-06-15 21:45:39.11899	2026-07-16 13:00:59.502565	2026-06-15 22:00:00	ObservationScheduler
-019ecd3f-8adf-7069-a57d-18d50a814126	6	{"id":"019ecd3f-8adf-7069-a57d-18d50a814126","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.NotificationScanner","methodName":"sendNotifications","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-06-15T21:45:54.143711798Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.NotificationScanner.sendNotifications()'","scheduledAt":"2026-06-15T22:00:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:27:05.609454545Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:27:20.555404802Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:27:20.555404802Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:27:20.740974677Z","latencyDuration":14.945950257,"processDuration":0.185567625,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502567386Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","jobSignature":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","labels":[],"recurringJobId":"NotificationScanner"}	com.terraformation.backend.daily.NotificationScanner.sendNotifications()	DELETED	2026-06-15 21:45:54.143712	2026-07-16 13:00:59.502567	2026-06-15 22:00:00	NotificationScanner
-019f1f94-127f-7d71-bad3-2f149d3331af	5	{"id":"019f1f94-127f-7d71-bad3-2f149d3331af","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:05.599515628Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:28:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:27:50.727947427Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:28:05.582991128Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:28:05.582991128Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:28:05.588119128Z","latencyDuration":14.855043701,"processDuration":0.005124875,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502569720Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-01 21:27:05.599516	2026-07-16 13:00:59.50257	2026-07-01 21:28:00	RateLimitedEventPublisher.scanPendingEvents
-019f1f94-1280-7285-92a5-67d0226510bb	5	{"id":"019f1f94-1280-7285-92a5-67d0226510bb","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:05.600952253Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:28:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:27:50.727956552Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:28:05.582997711Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:28:05.582997711Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:28:05.588389920Z","latencyDuration":14.855041159,"processDuration":0.005390125,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502572011Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-01 21:27:05.600952	2026-07-16 13:00:59.502572	2026-07-01 21:28:00	FacilityService.scanForIdleFacilities
-019f1f94-fd65-75e8-ad79-4af75e679e72	5	{"id":"019f1f94-fd65-75e8-ad79-4af75e679e72","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:28:05.733521378Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:29:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:28:50.764020885Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:29:05.614034211Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:29:05.614034211Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:29:05.620986711Z","latencyDuration":14.850013326,"processDuration":0.006950084,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502574261Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-01 21:28:05.733521	2026-07-16 13:00:59.502574	2026-07-01 21:29:00	RateLimitedEventPublisher.scanPendingEvents
-019f1f94-fd67-75bf-9e5f-0a8d4dc5ae0d	5	{"id":"019f1f94-fd67-75bf-9e5f-0a8d4dc5ae0d","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:28:05.735152253Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:29:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:28:50.764045010Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:29:05.614041836Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:29:05.614041836Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:29:05.621062170Z","latencyDuration":14.849996826,"processDuration":0.007018042,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502576595Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-01 21:28:05.735152	2026-07-16 13:00:59.502577	2026-07-01 21:29:00	FacilityService.scanForIdleFacilities
-019f1f95-e7ef-7e1a-af3e-2aaba7c02fd5	5	{"id":"019f1f95-e7ef-7e1a-af3e-2aaba7c02fd5","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:29:05.775593045Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:30:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:29:50.804507927Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:30:05.653454378Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:30:05.653454378Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:30:05.664973545Z","latencyDuration":14.848946451,"processDuration":0.011515083,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502583761Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-01 21:29:05.775593	2026-07-16 13:00:59.502584	2026-07-01 21:30:00	RateLimitedEventPublisher.scanPendingEvents
-019f1f94-881d-7e8c-93c1-e3abe8cbc0b8	5	{"id":"019f1f94-881d-7e8c-93c1-e3abe8cbc0b8","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.ObservationScheduler","methodName":"transitionObservations","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:35.709879837Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.ObservationScheduler.transitionObservations()'","scheduledAt":"2026-07-01T21:30:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:29:50.804506219Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:30:05.653449170Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:30:05.653449170Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:30:05.696403503Z","latencyDuration":14.848942951,"processDuration":0.042952166,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502588386Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","jobSignature":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","labels":[],"recurringJobId":"ObservationScheduler"}	com.terraformation.backend.daily.ObservationScheduler.transitionObservations()	DELETED	2026-07-01 21:27:35.70988	2026-07-16 13:00:59.502588	2026-07-01 21:30:00	ObservationScheduler
-019f1f94-881e-7782-aa70-84cec53814e8	5	{"id":"019f1f94-881e-7782-aa70-84cec53814e8","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.PlantingSeasonScheduler","methodName":"transitionPlantingSeasons","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:35.710930045Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()'","scheduledAt":"2026-07-01T21:30:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:29:50.804507094Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:30:05.653451836Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:30:05.653451836Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:30:05.697168045Z","latencyDuration":14.848944742,"processDuration":0.043714917,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502590636Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","jobSignature":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","labels":[],"recurringJobId":"PlantingSeasonScheduler"}	com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()	DELETED	2026-07-01 21:27:35.71093	2026-07-16 13:00:59.502591	2026-07-01 21:30:00	PlantingSeasonScheduler
-019f1f96-d277-7b05-b0dd-960b6375f713	5	{"id":"019f1f96-d277-7b05-b0dd-960b6375f713","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.815847545Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:31:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:30:50.848283760Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:31:05.682349628Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:31:05.682349628Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:31:05.692110170Z","latencyDuration":14.834065868,"processDuration":0.009759625,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502595220Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-01 21:30:05.815848	2026-07-16 13:00:59.502595	2026-07-01 21:31:00	FacilityService.scanForIdleFacilities
-019f1f97-bd07-75b2-ab18-a619f4864fdb	5	{"id":"019f1f97-bd07-75b2-ab18-a619f4864fdb","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:31:05.863582170Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:32:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:31:50.888469885Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:32:05.719113420Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:32:05.719113420Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:32:05.724586420Z","latencyDuration":14.830643535,"processDuration":0.005471708,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502634053Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-01 21:31:05.863582	2026-07-16 13:00:59.502634	2026-07-01 21:32:00	RateLimitedEventPublisher.scanPendingEvents
-019f1f97-bd09-7993-87c4-016f6552088d	5	{"id":"019f1f97-bd09-7993-87c4-016f6552088d","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:31:05.865386337Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:32:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:31:50.888486844Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:32:05.719124295Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:32:05.719124295Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:32:05.724899795Z","latencyDuration":14.830637451,"processDuration":0.005774541,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502640511Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-01 21:31:05.865386	2026-07-16 13:00:59.502641	2026-07-01 21:32:00	FacilityService.scanForIdleFacilities
-019f1f98-a78c-732e-b896-28dda76f1f5a	5	{"id":"019f1f98-a78c-732e-b896-28dda76f1f5a","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:32:05.900313337Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:33:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:32:50.932128885Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:33:05.750516670Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:33:05.750516670Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:33:05.757725086Z","latencyDuration":14.818387785,"processDuration":0.007207291,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502642928Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-01 21:32:05.900313	2026-07-16 13:00:59.502643	2026-07-01 21:33:00	RateLimitedEventPublisher.scanPendingEvents
-019f1f98-a78d-717f-91ec-0e24eaac1357	5	{"id":"019f1f98-a78d-717f-91ec-0e24eaac1357","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:32:05.901688920Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:33:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:32:50.932154219Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:33:05.750527336Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:33:05.750527336Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:33:05.757738211Z","latencyDuration":14.818373117,"processDuration":0.007210125,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502645345Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-01 21:32:05.901689	2026-07-16 13:00:59.502645	2026-07-01 21:33:00	FacilityService.scanForIdleFacilities
-019f1f99-9215-792d-ab7b-4eb70d613db5	5	{"id":"019f1f99-9215-792d-ab7b-4eb70d613db5","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:33:05.940862628Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:34:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:33:50.967866510Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:34:05.792900045Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:34:05.792900045Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:34:05.798265295Z","latencyDuration":14.825033535,"processDuration":0.005363875,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502647595Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-01 21:33:05.940863	2026-07-16 13:00:59.502648	2026-07-01 21:34:00	RateLimitedEventPublisher.scanPendingEvents
-019f1f99-9217-7fb7-b8a8-90e3a614d212	5	{"id":"019f1f99-9217-7fb7-b8a8-90e3a614d212","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:33:05.943100753Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:34:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-01T21:33:50.967877844Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-01T21:34:05.792906295Z","serverId":"4fe0ec1a-bb0c-43e9-b806-2acf88bad96e","serverName":"223718dc9d5b","state":"PROCESSING","updatedAt":"2026-07-01T21:34:05.792906295Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-01T21:34:05.798532461Z","latencyDuration":14.825028451,"processDuration":0.005625375,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-07-16T13:00:59.502649803Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-01 21:33:05.943101	2026-07-16 13:00:59.50265	2026-07-01 21:34:00	FacilityService.scanForIdleFacilities
-019f1f96-d279-7e3f-8095-3df396eded31	5	{"id":"019f1f96-d279-7e3f-8095-3df396eded31","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.ObservationScheduler","methodName":"transitionObservations","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.817279337Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.ObservationScheduler.transitionObservations()'","scheduledAt":"2026-07-01T21:45:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479088220Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397264087Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397264087Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.457193087Z","latencyDuration":14.918175867,"processDuration":0.059927334,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","jobSignature":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","labels":[],"recurringJobId":"ObservationScheduler"}	com.terraformation.backend.daily.ObservationScheduler.transitionObservations()	SUCCEEDED	2026-07-01 21:30:05.817279	2026-07-16 13:01:14.457193	2026-07-01 21:45:00	ObservationScheduler
-019f1f96-d279-7e3f-8095-3df396eded32	5	{"id":"019f1f96-d279-7e3f-8095-3df396eded32","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.PlantingSeasonScheduler","methodName":"transitionPlantingSeasons","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.817616462Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()'","scheduledAt":"2026-07-01T21:45:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479089845Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397265921Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397265921Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.459998629Z","latencyDuration":14.918176076,"processDuration":0.062730958,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","jobSignature":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","labels":[],"recurringJobId":"PlantingSeasonScheduler"}	com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()	SUCCEEDED	2026-07-01 21:30:05.817616	2026-07-16 13:01:14.459999	2026-07-01 21:45:00	PlantingSeasonScheduler
-019f1f96-d278-76f0-a24e-1c3fb26935b0	5	{"id":"019f1f96-d278-76f0-a24e-1c3fb26935b0","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.NotificationScanner","methodName":"sendNotifications","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.816896545Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.NotificationScanner.sendNotifications()'","scheduledAt":"2026-07-01T21:45:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479086511Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397262337Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397262337Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.464790879Z","latencyDuration":14.918175826,"processDuration":0.067526875,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","jobSignature":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","labels":[],"recurringJobId":"NotificationScanner"}	com.terraformation.backend.daily.NotificationScanner.sendNotifications()	SUCCEEDED	2026-07-01 21:30:05.816897	2026-07-16 13:01:14.464791	2026-07-01 21:45:00	NotificationScanner
-019f6b04-5778-7694-9a68-f88d2b0825cd	1	{"id":"019f6b04-5778-7694-9a68-f88d2b0825cd","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.PlantingSeasonScheduler","methodName":"transitionPlantingSeasons","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488668629Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()'","scheduledAt":"2026-07-16T13:15:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","jobSignature":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","labels":[],"recurringJobId":"PlantingSeasonScheduler"}	com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()	SCHEDULED	2026-07-16 13:01:14.488669	2026-07-16 13:01:14.488669	2026-07-16 13:15:00	PlantingSeasonScheduler
-019f1f9a-7c97-75ec-b104-0f359dee100b	5	{"id":"019f1f9a-7c97-75ec-b104-0f359dee100b","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:34:05.975357295Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:35:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479091470Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397278671Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397278671Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.421899796Z","latencyDuration":14.918187201,"processDuration":0.024619875,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	SUCCEEDED	2026-07-01 21:34:05.975357	2026-07-16 13:01:14.4219	2026-07-01 21:35:00	RateLimitedEventPublisher.scanPendingEvents
-019f6b04-5777-744f-b2a0-02d981deb908	1	{"id":"019f6b04-5777-744f-b2a0-02d981deb908","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.DailyTaskRunner","methodName":"runDailyTasks","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.487912879Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()'","scheduledAt":"2026-07-17T00:01:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","jobSignature":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","labels":[],"recurringJobId":"DailyTaskRunner"}	com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()	SCHEDULED	2026-07-16 13:01:14.487913	2026-07-16 13:01:14.487913	2026-07-17 00:01:00	DailyTaskRunner
-019f6b04-5778-7694-9a68-f88d2b0825ca	1	{"id":"019f6b04-5778-7694-9a68-f88d2b0825ca","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler","methodName":"updatePlotElevation","jobParameters":[{"className":"int","actualClassName":"java.lang.Integer","object":50}],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488116754Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)'","scheduledAt":"2026-07-16T13:15:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)","jobSignature":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)","labels":[],"recurringJobId":"MonitoringPlotElevationScheduler"}	com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)	SCHEDULED	2026-07-16 13:01:14.488117	2026-07-16 13:01:14.488117	2026-07-16 13:15:00	MonitoringPlotElevationScheduler
-019f6b04-5778-7694-9a68-f88d2b0825cb	1	{"id":"019f6b04-5778-7694-9a68-f88d2b0825cb","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.NotificationScanner","methodName":"sendNotifications","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488339879Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.NotificationScanner.sendNotifications()'","scheduledAt":"2026-07-16T13:15:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","jobSignature":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","labels":[],"recurringJobId":"NotificationScanner"}	com.terraformation.backend.daily.NotificationScanner.sendNotifications()	SCHEDULED	2026-07-16 13:01:14.48834	2026-07-16 13:01:14.48834	2026-07-16 13:15:00	NotificationScanner
-019f6b04-5778-7694-9a68-f88d2b0825cc	1	{"id":"019f6b04-5778-7694-9a68-f88d2b0825cc","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.ObservationScheduler","methodName":"transitionObservations","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488502379Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.ObservationScheduler.transitionObservations()'","scheduledAt":"2026-07-16T13:15:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","jobSignature":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","labels":[],"recurringJobId":"ObservationScheduler"}	com.terraformation.backend.daily.ObservationScheduler.transitionObservations()	SCHEDULED	2026-07-16 13:01:14.488502	2026-07-16 13:01:14.488502	2026-07-16 13:15:00	ObservationScheduler
-019f1f9a-7c98-75a0-a978-f61d83317a15	5	{"id":"019f1f9a-7c98-75a0-a978-f61d83317a15","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:34:05.976589545Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:35:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479093095Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397280754Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397280754Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.421388421Z","latencyDuration":14.918187659,"processDuration":0.024102417,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	SUCCEEDED	2026-07-01 21:34:05.97659	2026-07-16 13:01:14.421388	2026-07-01 21:35:00	FacilityService.scanForIdleFacilities
+01a2c8d5-e4a6-7d8c-89cb-c8133cda3c1f	4	{"id":"01a2c8d5-e4a6-7d8c-89cb-c8133cda3c1f","version":4,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:23:10.630345Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-12-30T21:24:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:23:55.642694Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:24:10.634099Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:24:10.634099Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:24:10.638995Z","latencyDuration":14.991405000,"processDuration":0.004893000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	SUCCEEDED	2026-12-30 21:23:10.630345	2026-12-30 21:24:10.638995	2026-12-30 21:24:00	RateLimitedEventPublisher.scanPendingEvents
+01a2c8d5-e4a6-7d8c-89cb-c8133cda3c20	4	{"id":"01a2c8d5-e4a6-7d8c-89cb-c8133cda3c20","version":4,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:23:10.630914Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-12-30T21:24:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:23:55.642699Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:24:10.634108Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:24:10.634108Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:24:10.638995Z","latencyDuration":14.991409000,"processDuration":0.004884000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	SUCCEEDED	2026-12-30 21:23:10.630914	2026-12-30 21:24:10.638995	2026-12-30 21:24:00	FacilityService.scanForIdleFacilities
+01a2c8d6-cf15-74c2-9c41-f9f964c805fd	4	{"id":"01a2c8d6-cf15-74c2-9c41-f9f964c805fd","version":4,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:24:10.645950Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-12-30T21:25:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:24:55.658684Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:25:10.651902Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:25:10.651902Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:25:10.656250Z","latencyDuration":14.993218000,"processDuration":0.004346000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	SUCCEEDED	2026-12-30 21:24:10.64595	2026-12-30 21:25:10.65625	2026-12-30 21:25:00	RateLimitedEventPublisher.scanPendingEvents
+01a2c8d6-cf16-7fa1-be62-3d907d236756	4	{"id":"01a2c8d6-cf16-7fa1-be62-3d907d236756","version":4,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:24:10.646652Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-12-30T21:25:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:24:55.658685Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:25:10.651906Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:25:10.651906Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:25:10.656250Z","latencyDuration":14.993221000,"processDuration":0.004342000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	SUCCEEDED	2026-12-30 21:24:10.646652	2026-12-30 21:25:10.65625	2026-12-30 21:25:00	FacilityService.scanForIdleFacilities
+01a2c8d7-b985-761d-849a-8e04e37202eb	1	{"id":"01a2c8d7-b985-761d-849a-8e04e37202eb","version":1,"jobDetails":{"className":"com.terraformation.backend.tracking.ObservationResultsRecalculator","methodName":"recalculateFlaggedResults","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:25:10.661662Z","reason":"Ahead of time by recurring job 'ObservationResultsRecalculator.recalculate'","scheduledAt":"2026-12-30T21:30:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"amountOfRetries":0,"jobName":"ObservationResultsRecalculator.recalculate","jobSignature":"com.terraformation.backend.tracking.ObservationResultsRecalculator.recalculateFlaggedResults()","labels":[],"recurringJobId":"ObservationResultsRecalculator.recalculate"}	com.terraformation.backend.tracking.ObservationResultsRecalculator.recalculateFlaggedResults()	SCHEDULED	2026-12-30 21:25:10.661662	2026-12-30 21:25:10.661662	2026-12-30 21:30:00	ObservationResultsRecalculator.recalculate
+01a2c8d7-b986-7b26-af10-08bf60243670	1	{"id":"01a2c8d7-b986-7b26-af10-08bf60243670","version":1,"jobDetails":{"className":"com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner","methodName":"deleteExpiredChallenges","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:25:10.662023Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner.deleteExpiredChallenges()'","scheduledAt":"2026-12-30T21:30:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner.deleteExpiredChallenges()","jobSignature":"com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner.deleteExpiredChallenges()","labels":[],"recurringJobId":"RestoreCredentialChallengeCleaner"}	com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner.deleteExpiredChallenges()	SCHEDULED	2026-12-30 21:25:10.662023	2026-12-30 21:25:10.662023	2026-12-30 21:30:00	RestoreCredentialChallengeCleaner
+01a2c8d7-b986-7b26-af10-08bf60243671	2	{"id":"01a2c8d7-b986-7b26-af10-08bf60243671","version":2,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:25:10.662363Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-12-30T21:26:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:25:55.671380Z","state":"ENQUEUED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	ENQUEUED	2026-12-30 21:25:10.662363	2026-12-30 21:25:55.67138	2026-12-30 21:26:00	FacilityService.scanForIdleFacilities
+01a2c8d7-b985-761d-849a-8e04e37202ea	2	{"id":"01a2c8d7-b985-761d-849a-8e04e37202ea","version":2,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:25:10.661246Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-12-30T21:26:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:25:55.671367Z","state":"ENQUEUED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	ENQUEUED	2026-12-30 21:25:10.661246	2026-12-30 21:25:55.671367	2026-12-30 21:26:00	RateLimitedEventPublisher.scanPendingEvents
+01a2c8d6-1f43-75d2-9373-71f98bac1f76	1	{"id":"01a2c8d6-1f43-75d2-9373-71f98bac1f76","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.DailyTaskRunner","methodName":"runDailyTasks","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:23:25.635702Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()'","scheduledAt":"2026-12-31T00:01:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","jobSignature":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","labels":[],"recurringJobId":"DailyTaskRunner"}	com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()	SCHEDULED	2026-12-30 21:23:25.635702	2026-12-30 21:23:25.635702	2026-12-31 00:01:00	DailyTaskRunner
+01a2c8d6-1f44-7c15-a425-6180353077bb	1	{"id":"01a2c8d6-1f44-7c15-a425-6180353077bb","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.NotificationScanner","methodName":"sendNotifications","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:23:25.636024Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.NotificationScanner.sendNotifications()'","scheduledAt":"2026-12-30T21:30:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","jobSignature":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","labels":[],"recurringJobId":"NotificationScanner"}	com.terraformation.backend.daily.NotificationScanner.sendNotifications()	SCHEDULED	2026-12-30 21:23:25.636024	2026-12-30 21:23:25.636024	2026-12-30 21:30:00	NotificationScanner
+01a2c8d6-1f44-7c15-a425-6180353077bc	1	{"id":"01a2c8d6-1f44-7c15-a425-6180353077bc","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.ObservationScheduler","methodName":"transitionObservations","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:23:25.636249Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.ObservationScheduler.transitionObservations()'","scheduledAt":"2026-12-30T21:30:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","jobSignature":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","labels":[],"recurringJobId":"ObservationScheduler"}	com.terraformation.backend.daily.ObservationScheduler.transitionObservations()	SCHEDULED	2026-12-30 21:23:25.636249	2026-12-30 21:23:25.636249	2026-12-30 21:30:00	ObservationScheduler
+01a2c8d6-1f44-7c15-a425-6180353077bd	1	{"id":"01a2c8d6-1f44-7c15-a425-6180353077bd","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.PlantingSeasonScheduler","methodName":"transitionPlantingSeasons","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:23:25.636435Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()'","scheduledAt":"2026-12-30T21:30:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","jobSignature":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","labels":[],"recurringJobId":"PlantingSeasonScheduler"}	com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()	SCHEDULED	2026-12-30 21:23:25.636435	2026-12-30 21:23:25.636435	2026-12-30 21:30:00	PlantingSeasonScheduler
+019f1f9a-7c97-75ec-b104-0f359dee100b	6	{"id":"019f1f9a-7c97-75ec-b104-0f359dee100b","version":6,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:34:05.975357295Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-01T21:35:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479091470Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397278671Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397278671Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.421899796Z","latencyDuration":14.918187201,"processDuration":0.024619875,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621214Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-01 21:34:05.975357	2026-12-30 21:22:55.621214	2026-07-01 21:35:00	RateLimitedEventPublisher.scanPendingEvents
+019f1f96-d278-76f0-a24e-1c3fb26935b0	6	{"id":"019f1f96-d278-76f0-a24e-1c3fb26935b0","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.NotificationScanner","methodName":"sendNotifications","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.816896545Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.NotificationScanner.sendNotifications()'","scheduledAt":"2026-07-01T21:45:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479086511Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397262337Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397262337Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.464790879Z","latencyDuration":14.918175826,"processDuration":0.067526875,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621230Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","jobSignature":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","labels":[],"recurringJobId":"NotificationScanner"}	com.terraformation.backend.daily.NotificationScanner.sendNotifications()	DELETED	2026-07-01 21:30:05.816897	2026-12-30 21:22:55.62123	2026-07-01 21:45:00	NotificationScanner
+019f6b04-5778-7694-9a68-f88d2b0825cc	5	{"id":"019f6b04-5778-7694-9a68-f88d2b0825cc","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.ObservationScheduler","methodName":"transitionObservations","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488502379Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.ObservationScheduler.transitionObservations()'","scheduledAt":"2026-07-16T13:15:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:22:55.626151Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:23:10.605481Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:23:10.605481Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:23:10.647211Z","latencyDuration":14.979330000,"processDuration":0.041729000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","jobSignature":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","labels":[],"recurringJobId":"ObservationScheduler"}	com.terraformation.backend.daily.ObservationScheduler.transitionObservations()	SUCCEEDED	2026-07-16 13:01:14.488502	2026-12-30 21:23:10.647211	2026-07-16 13:15:00	ObservationScheduler
+019f1f9a-7c98-75a0-a978-f61d83317a15	6	{"id":"019f1f9a-7c98-75a0-a978-f61d83317a15","version":6,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:34:05.976589545Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-01T21:35:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479093095Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397280754Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397280754Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.421388421Z","latencyDuration":14.918187659,"processDuration":0.024102417,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621200Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-01 21:34:05.97659	2026-12-30 21:22:55.6212	2026-07-01 21:35:00	FacilityService.scanForIdleFacilities
+019f6b06-2c7f-7676-ba70-ef0eb7e24725	4	{"id":"019f6b06-2c7f-7676-ba70-ef0eb7e24725","version":4,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:03:14.559035921Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-16T13:04:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:03:59.577038095Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:22:55.588911Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:22:55.588911Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:22:55.614249Z","latencyDuration":14458736.011872905,"processDuration":0.025177000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	SUCCEEDED	2026-07-16 13:03:14.559036	2026-12-30 21:22:55.614249	2026-07-16 13:04:00	RateLimitedEventPublisher.scanPendingEvents
+019f6b04-5778-7694-9a68-f88d2b0825ca	5	{"id":"019f6b04-5778-7694-9a68-f88d2b0825ca","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler","methodName":"updatePlotElevation","jobParameters":[{"className":"int","actualClassName":"java.lang.Integer","object":50}],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488116754Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)'","scheduledAt":"2026-07-16T13:15:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:22:55.626149Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:23:10.605478Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:23:10.605478Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:23:10.621155Z","latencyDuration":14.979329000,"processDuration":0.015675000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)","jobSignature":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)","labels":[],"recurringJobId":"MonitoringPlotElevationScheduler"}	com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)	SUCCEEDED	2026-07-16 13:01:14.488117	2026-12-30 21:23:10.621155	2026-07-16 13:15:00	MonitoringPlotElevationScheduler
+019f6b04-5777-744f-b2a0-02d981deb908	5	{"id":"019f6b04-5777-744f-b2a0-02d981deb908","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.DailyTaskRunner","methodName":"runDailyTasks","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.487912879Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()'","scheduledAt":"2026-07-17T00:01:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:22:55.626145Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:23:10.605471Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:23:10.605471Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:23:10.641711Z","latencyDuration":14.979326000,"processDuration":0.036239000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","jobSignature":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","labels":[],"recurringJobId":"DailyTaskRunner"}	com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()	SUCCEEDED	2026-07-16 13:01:14.487913	2026-12-30 21:23:10.641711	2026-07-17 00:01:00	DailyTaskRunner
+019f6b06-2c80-761f-9272-1b34383acc24	4	{"id":"019f6b06-2c80-761f-9272-1b34383acc24","version":4,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:03:14.560235379Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-16T13:04:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:03:59.577065803Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:22:55.589353Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:22:55.589353Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:22:55.614499Z","latencyDuration":14458736.012287197,"processDuration":0.025145000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	SUCCEEDED	2026-07-16 13:03:14.560235	2026-12-30 21:22:55.614499	2026-07-16 13:04:00	FacilityService.scanForIdleFacilities
+01a2c8d5-e4a7-757b-87f5-f289d3808e81	1	{"id":"01a2c8d5-e4a7-757b-87f5-f289d3808e81","version":1,"jobDetails":{"className":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler","methodName":"updatePlotElevation","jobParameters":[{"className":"int","actualClassName":"java.lang.Integer","object":50}],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:23:10.631722Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)'","scheduledAt":"2026-12-30T21:30:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)","jobSignature":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)","labels":[],"recurringJobId":"MonitoringPlotElevationScheduler"}	com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)	SCHEDULED	2026-12-30 21:23:10.631722	2026-12-30 21:23:10.631722	2026-12-30 21:30:00	MonitoringPlotElevationScheduler
+01a2c8d5-e4a9-722e-827e-05fd5586fddd	1	{"id":"01a2c8d5-e4a9-722e-827e-05fd5586fddd","version":1,"jobDetails":{"className":"com.terraformation.backend.device.TimeseriesPruner","methodName":"pruneTimeseriesValues","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:23:10.633052Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()'","scheduledAt":"2026-12-30T21:38:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","jobSignature":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","labels":[],"recurringJobId":"pruneTimeseriesValues"}	com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()	SCHEDULED	2026-12-30 21:23:10.633052	2026-12-30 21:23:10.633052	2026-12-30 21:38:00	pruneTimeseriesValues
+019f6b04-5778-7694-9a68-f88d2b0825cd	5	{"id":"019f6b04-5778-7694-9a68-f88d2b0825cd","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.PlantingSeasonScheduler","methodName":"transitionPlantingSeasons","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488668629Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()'","scheduledAt":"2026-07-16T13:15:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:22:55.626153Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:23:10.605482Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:23:10.605482Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:23:10.650760Z","latencyDuration":14.979329000,"processDuration":0.045277000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","jobSignature":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","labels":[],"recurringJobId":"PlantingSeasonScheduler"}	com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()	SUCCEEDED	2026-07-16 13:01:14.488669	2026-12-30 21:23:10.65076	2026-07-16 13:15:00	PlantingSeasonScheduler
+01a2c8d5-aa01-7b6b-95b1-fd81ee40a99d	1	{"id":"01a2c8d5-aa01-7b6b-95b1-fd81ee40a99d","version":1,"jobDetails":{"className":"com.terraformation.backend.accelerator.ReportService","methodName":"generateQuarterlyReports","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:22:55.617024Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.accelerator.ReportService.generateQuarterlyReports()'","scheduledAt":"2026-12-31T00:00:00Z","state":"SCHEDULED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap"},"jobName":"com.terraformation.backend.accelerator.ReportService.generateQuarterlyReports()","jobSignature":"com.terraformation.backend.accelerator.ReportService.generateQuarterlyReports()","labels":[],"recurringJobId":"generateQuarterlyReports"}	com.terraformation.backend.accelerator.ReportService.generateQuarterlyReports()	SCHEDULED	2026-12-30 21:22:55.617024	2026-12-30 21:22:55.617024	2026-12-31 00:00:00	generateQuarterlyReports
+01a2c8d5-aa01-7b6b-95b1-fd81ee40a99f	4	{"id":"01a2c8d5-aa01-7b6b-95b1-fd81ee40a99f","version":4,"jobDetails":{"className":"com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner","methodName":"deleteExpiredChallenges","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:22:55.617701Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner.deleteExpiredChallenges()'","scheduledAt":"2026-12-30T21:25:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:24:55.658684Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:25:10.651904Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:25:10.651904Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:25:10.658028Z","latencyDuration":14.993220000,"processDuration":0.006123000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner.deleteExpiredChallenges()","jobSignature":"com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner.deleteExpiredChallenges()","labels":[],"recurringJobId":"RestoreCredentialChallengeCleaner"}	com.terraformation.backend.auth.zerotap.RestoreCredentialChallengeCleaner.deleteExpiredChallenges()	SUCCEEDED	2026-12-30 21:22:55.617701	2026-12-30 21:25:10.658028	2026-12-30 21:25:00	RestoreCredentialChallengeCleaner
+019f6b04-5778-7694-9a68-f88d2b0825cb	5	{"id":"019f6b04-5778-7694-9a68-f88d2b0825cb","version":5,"jobDetails":{"className":"com.terraformation.backend.daily.NotificationScanner","methodName":"sendNotifications","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488339879Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.NotificationScanner.sendNotifications()'","scheduledAt":"2026-07-16T13:15:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:22:55.626150Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:23:10.605480Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:23:10.605480Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:23:10.661020Z","latencyDuration":14.979330000,"processDuration":0.055539000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","jobSignature":"com.terraformation.backend.daily.NotificationScanner.sendNotifications()","labels":[],"recurringJobId":"NotificationScanner"}	com.terraformation.backend.daily.NotificationScanner.sendNotifications()	SUCCEEDED	2026-07-16 13:01:14.48834	2026-12-30 21:23:10.66102	2026-07-16 13:15:00	NotificationScanner
+01a2c8d5-aa01-7b6b-95b1-fd81ee40a99e	4	{"id":"01a2c8d5-aa01-7b6b-95b1-fd81ee40a99e","version":4,"jobDetails":{"className":"com.terraformation.backend.tracking.ObservationResultsRecalculator","methodName":"recalculateFlaggedResults","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:22:55.617381Z","reason":"Ahead of time by recurring job 'ObservationResultsRecalculator.recalculate'","scheduledAt":"2026-12-30T21:25:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:24:55.658680Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:25:10.651897Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:25:10.651897Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:25:10.660161Z","latencyDuration":14.993217000,"processDuration":0.008263000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"ObservationResultsRecalculator.recalculate","jobSignature":"com.terraformation.backend.tracking.ObservationResultsRecalculator.recalculateFlaggedResults()","labels":[],"recurringJobId":"ObservationResultsRecalculator.recalculate"}	com.terraformation.backend.tracking.ObservationResultsRecalculator.recalculateFlaggedResults()	SUCCEEDED	2026-12-30 21:22:55.617381	2026-12-30 21:25:10.660161	2026-12-30 21:25:00	ObservationResultsRecalculator.recalculate
+019f1f94-4d74-7f57-a5fa-7eb24e7054c2	6	{"id":"019f1f94-4d74-7f57-a5fa-7eb24e7054c2","version":6,"jobDetails":{"className":"com.terraformation.backend.device.TimeseriesPruner","methodName":"pruneTimeseriesValues","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:20.692240094Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()'","scheduledAt":"2026-07-01T21:38:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.478472553Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397249046Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397249046Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.421458837Z","latencyDuration":14.918776493,"processDuration":0.024208000,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621210Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","jobSignature":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","labels":[],"recurringJobId":"pruneTimeseriesValues"}	com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()	DELETED	2026-07-01 21:27:20.69224	2026-12-30 21:22:55.62121	2026-07-01 21:38:00	pruneTimeseriesValues
+019f1f96-d278-76f0-a24e-1c3fb26935af	6	{"id":"019f1f96-d278-76f0-a24e-1c3fb26935af","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler","methodName":"updatePlotElevation","jobParameters":[{"className":"int","actualClassName":"java.lang.Integer","object":50}],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.816463962Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)'","scheduledAt":"2026-07-01T21:45:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479084428Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397260296Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397260296Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.424212754Z","latencyDuration":14.918175868,"processDuration":0.026950875,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621216Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(50)","jobSignature":"com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)","labels":[],"recurringJobId":"MonitoringPlotElevationScheduler"}	com.terraformation.backend.daily.MonitoringPlotElevationScheduler.updatePlotElevation(int)	DELETED	2026-07-01 21:30:05.816464	2026-12-30 21:22:55.621216	2026-07-01 21:45:00	MonitoringPlotElevationScheduler
+019f1f94-881c-7b65-8247-5b32cd984cb8	6	{"id":"019f1f94-881c-7b65-8247-5b32cd984cb8","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.DailyTaskRunner","methodName":"runDailyTasks","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:27:35.707981337Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()'","scheduledAt":"2026-07-02T00:01:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479078428Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397258046Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397258046Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.444665587Z","latencyDuration":14.918179618,"processDuration":0.047404958,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621218Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","jobSignature":"com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()","labels":[],"recurringJobId":"DailyTaskRunner"}	com.terraformation.backend.daily.DailyTaskRunner.runDailyTasks()	DELETED	2026-07-01 21:27:35.707981	2026-12-30 21:22:55.621218	2026-07-02 00:01:00	DailyTaskRunner
+019f1f96-d279-7e3f-8095-3df396eded31	6	{"id":"019f1f96-d279-7e3f-8095-3df396eded31","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.ObservationScheduler","methodName":"transitionObservations","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.817279337Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.ObservationScheduler.transitionObservations()'","scheduledAt":"2026-07-01T21:45:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479088220Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397264087Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397264087Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.457193087Z","latencyDuration":14.918175867,"processDuration":0.059927334,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621225Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","jobSignature":"com.terraformation.backend.daily.ObservationScheduler.transitionObservations()","labels":[],"recurringJobId":"ObservationScheduler"}	com.terraformation.backend.daily.ObservationScheduler.transitionObservations()	DELETED	2026-07-01 21:30:05.817279	2026-12-30 21:22:55.621225	2026-07-01 21:45:00	ObservationScheduler
+019f1f96-d279-7e3f-8095-3df396eded32	6	{"id":"019f1f96-d279-7e3f-8095-3df396eded32","version":6,"jobDetails":{"className":"com.terraformation.backend.daily.PlantingSeasonScheduler","methodName":"transitionPlantingSeasons","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-01T21:30:05.817616462Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()'","scheduledAt":"2026-07-01T21:45:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:00:59.479089845Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:01:14.397265921Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:01:14.397265921Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:01:14.459998629Z","latencyDuration":14.918176076,"processDuration":0.062730958,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621227Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","jobSignature":"com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()","labels":[],"recurringJobId":"PlantingSeasonScheduler"}	com.terraformation.backend.daily.PlantingSeasonScheduler.transitionPlantingSeasons()	DELETED	2026-07-01 21:30:05.817616	2026-12-30 21:22:55.621227	2026-07-01 21:45:00	PlantingSeasonScheduler
+019f6b04-5777-744f-b2a0-02d981deb907	5	{"id":"019f6b04-5777-744f-b2a0-02d981deb907","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.487685004Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-16T13:02:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:01:59.510852345Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:02:14.431736337Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:02:14.431736337Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:02:14.441139254Z","latencyDuration":14.920883992,"processDuration":0.009382084,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621233Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-16 13:01:14.487685	2026-12-30 21:22:55.621233	2026-07-16 13:02:00	FacilityService.scanForIdleFacilities
+019f6b04-5777-744f-b2a0-02d981deb906	5	{"id":"019f6b04-5777-744f-b2a0-02d981deb906","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.487313254Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-16T13:02:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:01:59.510829511Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:02:14.431706337Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:02:14.431706337Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:02:14.442399796Z","latencyDuration":14.920876826,"processDuration":0.010686292,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621235Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-16 13:01:14.487313	2026-12-30 21:22:55.621235	2026-07-16 13:02:00	RateLimitedEventPublisher.scanPendingEvents
+019f6b05-41f8-7cef-a297-bc1df7f8b9b5	5	{"id":"019f6b05-41f8-7cef-a297-bc1df7f8b9b5","version":5,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:02:14.520265879Z","reason":"Ahead of time by recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-07-16T13:03:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:02:59.550095845Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:03:14.463503421Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:03:14.463503421Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:03:14.469844796Z","latencyDuration":14.913407576,"processDuration":0.006337375,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621237Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	DELETED	2026-07-16 13:02:14.520266	2026-12-30 21:22:55.621237	2026-07-16 13:03:00	RateLimitedEventPublisher.scanPendingEvents
+019f6b05-41f9-7f9a-84b6-95e4005238fe	5	{"id":"019f6b05-41f9-7f9a-84b6-95e4005238fe","version":5,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:02:14.521673337Z","reason":"Ahead of time by recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-07-16T13:03:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-07-16T13:02:59.550117470Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-07-16T13:03:14.463518546Z","serverId":"c065f553-b202-4761-abf2-472b9c3ebf8c","serverName":"25311736edce","state":"PROCESSING","updatedAt":"2026-07-16T13:03:14.463518546Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-07-16T13:03:14.470329004Z","latencyDuration":14.913401076,"processDuration":0.006806458,"state":"SUCCEEDED"},{"@class":"org.jobrunr.jobs.states.DeletedState","createdAt":"2026-12-30T21:22:55.621239Z","reason":"JobRunr maintenance - deleting succeeded job","state":"DELETED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	DELETED	2026-07-16 13:02:14.521673	2026-12-30 21:22:55.621239	2026-07-16 13:03:00	FacilityService.scanForIdleFacilities
+01a2c8d5-a9ff-7c1c-9315-4e512ee33244	4	{"id":"01a2c8d5-a9ff-7c1c-9315-4e512ee33244","version":4,"jobDetails":{"className":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl","methodName":"scanPendingEvents","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:22:55.615408Z","reason":"By recurring job 'RateLimitedEventPublisher.scanPendingEvents'","scheduledAt":"2026-12-30T21:23:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:22:55.626155Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:23:10.605484Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:23:10.605484Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:23:10.613523Z","latencyDuration":14.979329000,"processDuration":0.008032000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"RateLimitedEventPublisher.scanPendingEvents","jobSignature":"com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()","labels":[],"recurringJobId":"RateLimitedEventPublisher.scanPendingEvents"}	com.terraformation.backend.ratelimit.RateLimitedEventPublisherImpl.scanPendingEvents()	SUCCEEDED	2026-12-30 21:22:55.615408	2026-12-30 21:23:10.613523	2026-12-30 21:23:00	RateLimitedEventPublisher.scanPendingEvents
+01a2c8d5-aa02-7869-bdc0-e93ff105bfe6	4	{"id":"01a2c8d5-aa02-7869-bdc0-e93ff105bfe6","version":4,"jobDetails":{"className":"com.terraformation.backend.customer.FacilityService","methodName":"scanForIdleFacilities","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-12-30T21:22:55.618147Z","reason":"By recurring job 'FacilityService.scanForIdleFacilities'","scheduledAt":"2026-12-30T21:23:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:22:55.626156Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:23:10.605484Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:23:10.605484Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:23:10.613996Z","latencyDuration":14.979328000,"processDuration":0.008510000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"amountOfRetries":0,"jobName":"FacilityService.scanForIdleFacilities","jobSignature":"com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()","labels":[],"recurringJobId":"FacilityService.scanForIdleFacilities"}	com.terraformation.backend.customer.FacilityService.scanForIdleFacilities()	SUCCEEDED	2026-12-30 21:22:55.618147	2026-12-30 21:23:10.613996	2026-12-30 21:23:00	FacilityService.scanForIdleFacilities
+019f6b04-5778-7694-9a68-f88d2b0825ce	5	{"id":"019f6b04-5778-7694-9a68-f88d2b0825ce","version":5,"jobDetails":{"className":"com.terraformation.backend.device.TimeseriesPruner","methodName":"pruneTimeseriesValues","jobParameters":[],"cacheable":true},"jobHistory":[{"@class":"org.jobrunr.jobs.states.ScheduledState","createdAt":"2026-07-16T13:01:14.488813671Z","reason":"Ahead of time by recurring job 'com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()'","scheduledAt":"2026-07-16T13:08:00Z","state":"SCHEDULED"},{"@class":"org.jobrunr.jobs.states.EnqueuedState","createdAt":"2026-12-30T21:22:55.626154Z","state":"ENQUEUED"},{"@class":"org.jobrunr.jobs.states.ProcessingState","createdAt":"2026-12-30T21:23:10.605483Z","serverId":"6f0f0761-3955-4337-bfd7-aff9ec2fcc02","serverName":"pippin.home.midwinter.com","state":"PROCESSING","updatedAt":"2026-12-30T21:23:10.605483Z"},{"@class":"org.jobrunr.jobs.states.SucceededState","createdAt":"2026-12-30T21:23:10.617868Z","latencyDuration":14.979329000,"processDuration":0.012384000,"state":"SUCCEEDED"}],"metadata":{"@class":"java.util.concurrent.ConcurrentHashMap","jobRunrDashboardLog-3":{"@class":"org.jobrunr.jobs.context.JobDashboardLogger$JobDashboardLogLines","logLines":[]}},"jobName":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","jobSignature":"com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()","labels":[],"recurringJobId":"pruneTimeseriesValues"}	com.terraformation.backend.device.TimeseriesPruner.pruneTimeseriesValues()	SUCCEEDED	2026-07-16 13:01:14.488814	2026-12-30 21:23:10.617868	2026-07-16 13:08:00	pruneTimeseriesValues
 \.
 
 
@@ -15214,6 +16253,9 @@ COPY public.notification_types (id, name, notification_criticality_id) FROM stdi
 36	Splat Generation Completed	1
 37	Splat Generation Failed	1
 38	Splat Marked Needs Attention	1
+39	Partner Project Indicator Added	1
+40	Partner Project Indicator Updated	1
+41	Partner Report Settings Updated	1
 \.
 
 
@@ -15279,12 +16321,12 @@ COPY public.organization_types (id, name) FROM stdin;
 --
 
 COPY public.organization_users (user_id, organization_id, role_id, created_time, modified_time, created_by, modified_by) FROM stdin;
-1	1	4	2021-12-15 17:59:59.072725+00	2021-12-15 17:59:59.072725+00	1	1
-5	1	1	2025-07-11 21:45:26.877431+00	2025-07-11 21:45:26.877446+00	1	1
-6	1	2	2025-07-11 23:00:24.178082+00	2025-07-11 23:00:24.178098+00	1	1
-1	2	4	2025-11-05 17:27:54.917881+00	2025-11-05 17:27:54.917912+00	1	1
-1	3	4	2026-07-16 13:03:01.626639+00	2026-07-16 13:03:01.626658+00	1	1
-6	2	2	2025-11-05 17:27:54.917881+00	2025-11-05 17:27:54.917912+00	1	1
+1	1	4	2021-12-15 09:59:59.072725-08	2021-12-15 09:59:59.072725-08	1	1
+5	1	1	2025-07-11 14:45:26.877431-07	2025-07-11 14:45:26.877446-07	1	1
+6	1	2	2025-07-11 16:00:24.178082-07	2025-07-11 16:00:24.178098-07	1	1
+1	2	4	2025-11-05 09:27:54.917881-08	2025-11-05 09:27:54.917912-08	1	1
+1	3	4	2026-07-16 06:03:01.626639-07	2026-07-16 06:03:01.626658-07	1	1
+6	2	2	2025-11-05 09:27:54.917881-08	2025-11-05 09:27:54.917912-08	1	1
 \.
 
 
@@ -15293,9 +16335,9 @@ COPY public.organization_users (user_id, organization_id, role_id, created_time,
 --
 
 COPY public.organizations (id, name, created_time, modified_time, disabled_time, country_code, country_subdivision_code, description, created_by, modified_by, time_zone, organization_type_id, organization_type_details, website, botanical_country_code) FROM stdin;
-1	Terraformation (staging)	2021-12-15 17:59:59.072094+00	2024-03-05 04:06:31.931678+00	\N	\N	\N	\N	1	1	Etc/UTC	\N	\N	\N	\N
-2	Empty Organization	2025-11-05 17:27:54.907925+00	2025-11-05 17:27:54.907949+00	\N	US	US-CA	An organization with nothing in it	1	1	America/Los_Angeles	4	\N	example.com	\N
-3	Onboarding org	2026-07-16 13:03:01.609442+00	2026-07-16 13:03:01.609458+00	\N	BE	\N	\N	1	1	Europe/Prague	5	\N	\N	\N
+1	Terraformation (staging)	2021-12-15 09:59:59.072094-08	2024-03-04 20:06:31.931678-08	\N	\N	\N	\N	1	1	Etc/UTC	\N	\N	\N	\N
+2	Empty Organization	2025-11-05 09:27:54.907925-08	2025-11-05 09:27:54.907949-08	\N	US	US-CA	An organization with nothing in it	1	1	America/Los_Angeles	4	\N	example.com	\N
+3	Onboarding org	2026-07-16 06:03:01.609442-07	2026-07-16 06:03:01.609458-07	\N	BE	\N	\N	1	1	Europe/Prague	5	\N	\N	\N
 \.
 
 
@@ -15378,10 +16420,10 @@ COPY public.project_species (organization_id, project_id, species_id, calculated
 --
 
 COPY public.projects (id, created_by, created_time, modified_by, modified_time, organization_id, name, description, country_code, phase_id, botanical_country_code) FROM stdin;
-1	1	2025-05-13 17:29:18.930664+00	2	2025-05-13 17:30:23.803872+00	1	Application Project	\N	CO	\N	\N
-4	1	2025-05-13 20:45:13.136161+00	1	2025-05-13 21:49:54.324154+00	1	Phase 2 Project	\N	GT	2	\N
-2	1	2025-05-13 20:44:57.349541+00	1	2025-05-13 21:51:36.173602+00	1	Phase 0 Project	\N	AF	0	\N
-3	1	2025-05-13 20:45:07.299677+00	1	2025-05-13 21:58:43.175471+00	1	Phase 1 Project	\N	AR	1	\N
+1	1	2025-05-13 10:29:18.930664-07	2	2025-05-13 10:30:23.803872-07	1	Application Project	\N	CO	\N	\N
+4	1	2025-05-13 13:45:13.136161-07	1	2025-05-13 14:49:54.324154-07	1	Phase 2 Project	\N	GT	2	\N
+2	1	2025-05-13 13:44:57.349541-07	1	2025-05-13 14:51:36.173602-07	1	Phase 0 Project	\N	AF	0	\N
+3	1	2025-05-13 13:45:07.299677-07	1	2025-05-13 14:58:43.175471-07	1	Phase 1 Project	\N	AR	1	\N
 \.
 
 
@@ -15407,6 +16449,22 @@ COPY public.regions (id, name) FROM stdin;
 7	Oceania
 8	South Asia
 9	Sub-Saharan Africa
+\.
+
+
+--
+-- Data for Name: restore_credential_challenges; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.restore_credential_challenges (challenge, user_id, expires_time) FROM stdin;
+\.
+
+
+--
+-- Data for Name: restore_credentials; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.restore_credentials (id, user_id, credential_id, attested_credential_data, sign_count, created_time) FROM stdin;
 \.
 
 
@@ -15515,10 +16573,10 @@ COPY public.spatial_ref_sys (srid, auth_name, auth_srid, srtext, proj4text) FROM
 --
 
 COPY public.species (id, organization_id, scientific_name, common_name, family_name, rare, seed_storage_behavior_id, created_by, created_time, modified_by, modified_time, deleted_by, deleted_time, checked_time, initial_scientific_name, conservation_category_id, ecological_role_known, dbh_source, height_at_maturity_source, local_uses_known, native_ecosystem, other_facts, average_wood_density, height_at_maturity_value, dbh_value, wood_density_level_id, common_name_dataset_type_id, common_name_dataset_date, family_name_dataset_type_id, family_name_dataset_date) FROM stdin;
-1	1	Kousa Dogwood	Kousa Dogwood	\N	\N	\N	1	2021-12-15 17:59:59.135505+00	1	2021-12-15 17:59:59.135505+00	\N	\N	\N	Kousa Dogwood	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
-2	1	Other Dogwood	Other Dogwood	\N	\N	\N	1	2021-12-15 17:59:59.135505+00	1	2021-12-15 17:59:59.135505+00	\N	\N	\N	Other Dogwood	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
-3	1	Banana	\N	\N	\N	\N	1	2024-03-05 04:05:13.747334+00	1	2024-03-05 04:05:13.747346+00	\N	\N	2024-03-05 04:05:13.927163+00	Banana	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
-4	1	Coconut	\N	\N	\N	\N	1	2024-03-05 04:05:13.990217+00	1	2024-03-05 04:05:13.990226+00	\N	\N	2024-03-05 04:05:14.016589+00	Coconut	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	1	Kousa Dogwood	Kousa Dogwood	\N	\N	\N	1	2021-12-15 09:59:59.135505-08	1	2021-12-15 09:59:59.135505-08	\N	\N	\N	Kousa Dogwood	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+2	1	Other Dogwood	Other Dogwood	\N	\N	\N	1	2021-12-15 09:59:59.135505-08	1	2021-12-15 09:59:59.135505-08	\N	\N	\N	Other Dogwood	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+3	1	Banana	\N	\N	\N	\N	1	2024-03-04 20:05:13.747334-08	1	2024-03-04 20:05:13.747346-08	\N	\N	2024-03-04 20:05:13.927163-08	Banana	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+4	1	Coconut	\N	\N	\N	\N	1	2024-03-04 20:05:13.990217-08	1	2024-03-04 20:05:13.990226-08	\N	\N	2024-03-04 20:05:14.016589-08	Coconut	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
 \.
 
 
@@ -15593,8 +16651,8 @@ COPY public.species_problem_types (id, name) FROM stdin;
 --
 
 COPY public.species_problems (id, species_id, field_id, type_id, created_time, suggested_value) FROM stdin;
-1	3	1	2	2024-03-05 04:05:13.890832+00	\N
-2	4	1	2	2024-03-05 04:05:14.00616+00	\N
+1	3	1	2	2024-03-04 20:05:13.890832-08	\N
+2	4	1	2	2024-03-04 20:05:14.00616-08	\N
 \.
 
 
@@ -15646,8 +16704,7 @@ COPY public.spring_session (primary_id, session_id, creation_time, last_access_t
 b57978b9-873d-4ea2-88c2-391fcdee5470	b9b00dda-c789-40cd-8c02-7ef21025c4d8	1747863920486	1747863989388	315360000	3000000000000	157cf509-d3e6-4bde-9e0d-d4ac07e2b721
 b3a1fd73-8ec2-4770-9a16-905a11fe1320	bd4cf519-8b47-4826-9f66-b9fdb9c025b8	1752270502225	1752270514426	315360000	3000000000000	2cd6d1dd-3135-4ef8-a817-fc6f207d1ab1
 04331063-4630-49b3-ba5c-8a4b2644ad28	4dbadd1e-771d-4ca6-bbab-6318abbca9c0	1752274911258	1752275099760	315360000	3000000000000	38256d2c-c181-46a3-84fe-2add28c6c57a
-d28a7871-8c07-46e6-be9e-1867767cd275	b8303d2c-3590-4e6d-9dd6-0cea8f8ffa1b	1784206813829	1784206904439	1800	1784208704439	\N
-b84131c0-7bee-4363-827e-291becc06698	276714ad-ab0a-48aa-8ef8-db65ec2e950a	1632267607787	1784206988237	315360000	2099566988237	0d04525c-7933-4cec-9647-7b6ac2642838
+b84131c0-7bee-4363-827e-291becc06698	276714ad-ab0a-48aa-8ef8-db65ec2e950a	1632267607787	1798665895600	315360000	2114025895600	0d04525c-7933-4cec-9647-7b6ac2642838
 \.
 
 
@@ -15660,8 +16717,7 @@ b84131c0-7bee-4363-827e-291becc06698	SPRING_SECURITY_CONTEXT	\\xaced00057372003d
 b57978b9-873d-4ea2-88c2-391fcdee5470	SPRING_SECURITY_CONTEXT	\\xaced00057372003d6f72672e737072696e676672616d65776f726b2e73656375726974792e636f72652e636f6e746578742e5365637572697479436f6e74657874496d706c000000000000026c0200014c000e61757468656e7469636174696f6e7400324c6f72672f737072696e676672616d65776f726b2f73656375726974792f636f72652f41757468656e7469636174696f6e3b7870737200536f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636c69656e742e61757468656e7469636174696f6e2e4f417574683241757468656e7469636174696f6e546f6b656e000000000000026c0200024c001e617574686f72697a6564436c69656e74526567697374726174696f6e49647400124c6a6176612f6c616e672f537472696e673b4c00097072696e636970616c74003a4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f757365722f4f4175746832557365723b787200476f72672e737072696e676672616d65776f726b2e73656375726974792e61757468656e7469636174696f6e2e416273747261637441757468656e7469636174696f6e546f6b656ed3aa287e6e47640e0200035a000d61757468656e746963617465644c000b617574686f7269746965737400164c6a6176612f7574696c2f436f6c6c656374696f6e3b4c000764657461696c737400124c6a6176612f6c616e672f4f626a6563743b787001737200266a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c654c697374fc0f2531b5ec8e100200014c00046c6973747400104c6a6176612f7574696c2f4c6973743b7872002c6a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c65436f6c6c656374696f6e19420080cb5ef71e0200014c00016371007e00077870737200136a6176612e7574696c2e41727261794c6973747881d21d99c7619d03000149000473697a65787000000004770400000004737200446f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e757365722e4f69646355736572417574686f72697479bf1bfc64318edb4b0200024c00076964546f6b656e74003b4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f6f6964632f4f6964634964546f6b656e3b4c000875736572496e666f74003c4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f6f6964632f4f69646355736572496e666f3b787200416f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e757365722e4f417574683255736572417574686f72697479000000000000026c0200034c000a6174747269627574657374000f4c6a6176612f7574696c2f4d61703b4c0009617574686f7269747971007e00044c0015757365724e616d654174747269627574654e616d6571007e00047870737200256a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c654d6170f1a5a8fe74f507420200014c00016d71007e00147870737200176a6176612e7574696c2e4c696e6b6564486173684d617034c04e5c106cc0fb0200015a000b6163636573734f72646572787200116a6176612e7574696c2e486173684d61700507dac1c31660d103000246000a6c6f6164466163746f724900097468726573686f6c6478703f400000000000187708000000200000001474000761745f686173687400165f614365455357644136586c39364958745a7966515174000373756274002431353763663530392d643365362d346264652d396530642d64346163303765326237323174000e656d61696c5f7665726966696564737200116a6176612e6c616e672e426f6f6c65616ecd207280d59cfaee0200015a000576616c75657870017400036973737372000c6a6176612e6e65742e55524c962537361afce47203000749000868617368436f6465490004706f72744c0009617574686f7269747971007e00044c000466696c6571007e00044c0004686f737471007e00044c000870726f746f636f6c71007e00044c000372656671007e00047870ffffffffffffffff740019617574682e73746167696e672e7465727261776172652e696f7400112f7265616c6d732f74657272617761726571007e00257400056874747073707874000374797074000249447400127072656665727265645f757365726e616d6574001966756e646572407465727261666f726d6174696f6e2e636f6d7400066c6f63616c65740002656e74000a676976656e5f6e616d65740004546573747400056e6f6e636574002b4f586c65774266313765485767576a524546786e68584f345f4b59685f49766565427559734b474a614c4d74000373696474002435626236616366622d656435382d343636332d386631362d3236343331383764353839307400036175647371007e000e000000017704000000017400146465762d7465727261776172652d73657276657278740003617a707400146465762d7465727261776172652d736572766572740009617574685f74696d657372000d6a6176612e74696d652e536572955d84ba1b2248b20c00007870770d0200000000682e497600000000787400046e616d6574000b546573742046756e6465727400036578707371007e003a770d0200000000682ed616000000007874000d73657373696f6e5f737461746574002435626236616366622d656435382d343636332d386631362d32363433313837643538393074000b66616d696c795f6e616d6574000646756e6465727400036961747371007e003a770d0200000000682e49760000000078740005656d61696c74001966756e646572407465727261666f726d6174696f6e2e636f6d7400036a746974002439383233366161302d393666662d346631332d616437312d64656363666563636539376278007400094f4944435f5553455271007e001d737200396f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e4f6964634964546f6b656ee674656352681bac0200014c0006636c61696d7371007e00147872003c6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e41627374726163744f4175746832546f6b656e000000000000026c0200034c00096578706972657341747400134c6a6176612f74696d652f496e7374616e743b4c0008697373756564417471007e004d4c000a746f6b656e56616c756571007e0004787071007e003f71007e004574052a65794a68624763694f694a53557a49314e694973496e5235634349674f694169536c64554969776961326c6b4969413649434a4c6357647564544e5862556b31635868474d3052736432316e536d3946646e4e50656c7056546a42754f444179563141335156644664554e56496e302e65794a6c654841694f6a45334e4463344f546b354d6a5973496d6c68644349364d5463304e7a67324d7a6b794e69776959585630614639306157316c496a6f784e7a51334f44597a4f5449324c434a7164476b694f6949354f44497a4e6d46684d4330354e6d5a6d4c54526d4d544d74595751334d53316b5a574e6a5a6d566a593255354e3249694c434a7063334d694f694a6f64485277637a6f764c32463164476775633352685a326c755a7935305a584a7959586468636d557561573876636d56686247317a4c33526c636e4a68643246795a534973496d46315a434936496d526c646931305a584a7959586468636d557463325679646d56794969776963335669496a6f694d545533593259314d446b745a444e6c4e693030596d526c4c546c6c4d4751745a445268597a41335a544a694e7a49784969776964486c77496a6f69535551694c434a68656e41694f694a6b5a58597464475679636d463359584a6c4c584e6c636e5a6c63694973496d3576626d4e6c496a6f69543168735a5864435a6a45335a5568585a316471556b56476547356f574538305830745a6146394a646d566c516e565a63307448536d464d54534973496e4e6c63334e706232356663335268644755694f694931596d493259574e6d5969316c5a4455344c5451324e6a4d744f4759784e6930794e6a517a4d5467335a4455344f5441694c434a686446396f59584e6f496a6f69583246445a555654563252424e6c68734f545a4a5748526165575a5255534973496e4e705a434936496a5669596a5a6859325a694c57566b4e5467744e4459324d7930345a6a45324c5449324e444d784f44646b4e5467354d434973496d567459576c7358335a6c636d6c6d6157566b496a7030636e566c4c434a755957316c496a6f695647567a644342476457356b5a5849694c434a77636d566d5a584a795a57526664584e6c636d3568625755694f694a6d6457356b5a584a4164475679636d466d62334a74595852706232347559323974496977696247396a5957786c496a6f695a5734694c434a6e61585a6c626c39755957316c496a6f695647567a64434973496d5a6862576c73655639755957316c496a6f69526e56755a475679496977695a573168615777694f694a6d6457356b5a584a4164475679636d466d62334a74595852706232347559323974496e302e4965422d3064425876585872364f443343574b4d37555f66394978747941756a365f757153434877463847474648733042556739556f704e7258665f4c6b6c514d2d72496148376a32414235744945776d7233414e5750547471684e576d5a467a636f7a786130466c384c58475975514d7a71776e5f674161622d44764d797a55754d4f4b746f68566f637742454249366361482d3351587047533033556950577072575536755a54414c6c736e46643655585a6e6c6c42655f6c44534e65593738304c6b624e626752625a6f463171794c314250665846677a344f39572d465a374a6f4e554934745a4e45486e61517662585679506e4637727a536c2d336556497458436243715a715375697341673665314642776f546865336665777a33734c53726d334b544b5264444c534d446c6463504b43515031634a3130506e6a3962522d79746f495a356c373276666c5150426575517371007e00167371007e00183f400000000000187708000000200000001471007e001b71007e001c71007e001d71007e001e74000e656d61696c5f766572696669656471007e002171007e002271007e002471007e002871007e00297400127072656665727265645f757365726e616d6571007e002b7400066c6f63616c6571007e002d74000a676976656e5f6e616d6571007e002f71007e003071007e003171007e003271007e003371007e003471007e003571007e003771007e003871007e003971007e003b7400046e616d6571007e003d71007e003e71007e003f71007e004071007e004171007e004471007e004574000b66616d696c795f6e616d6571007e004371007e004871007e0049740005656d61696c71007e004778007372003a6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e4f69646355736572496e666f000000000000026c0200014c0006636c61696d7371007e001478707371007e00167371007e00183f4000000000000c7708000000100000000871007e001d74002431353763663530392d643365362d346264652d396530642d64346163303765326237323171007e001f71007e002171007e003c74000b546573742046756e64657271007e002a74001966756e646572407465727261666f726d6174696f6e2e636f6d71007e002c740002656e71007e002e7400045465737471007e004274000646756e64657271007e004674001966756e646572407465727261666f726d6174696f6e2e636f6d7800737200426f72672e737072696e676672616d65776f726b2e73656375726974792e636f72652e617574686f726974792e53696d706c654772616e746564417574686f72697479000000000000026c0200014c0004726f6c6571007e0004787074000b53434f50455f656d61696c7371007e006474000c53434f50455f6f70656e69647371007e006474000d53434f50455f70726f66696c657871007e000f737200486f72672e737072696e676672616d65776f726b2e73656375726974792e7765622e61757468656e7469636174696f6e2e57656241757468656e7469636174696f6e44657461696c73000000000000026c0200024c000d72656d6f74654164647265737371007e00044c000973657373696f6e496471007e0004787074000c3139322e3136382e36352e3174002464356435336131302d633037362d343232642d616236622d3933656166383230393062327400086b6579636c6f616b737200426f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e757365722e44656661756c744f69646355736572defdfadcaf6849fe0200024c00076964546f6b656e71007e00114c000875736572496e666f71007e00127872003f6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e757365722e44656661756c744f417574683255736572000000000000026c0200034c000a6174747269627574657371007e00144c000b617574686f72697469657374000f4c6a6176612f7574696c2f5365743b4c00106e616d654174747269627574654b657971007e000478707371007e00167371007e00183f400000000000187708000000200000001471007e001b71007e001c71007e001d71007e001e71007e001f71007e002171007e002271007e002471007e002871007e002971007e002a71007e002b71007e002c71007e002d71007e002e71007e002f71007e003071007e003171007e003271007e003371007e003471007e003571007e003771007e003871007e003971007e003b71007e003c71007e003d71007e003e71007e003f71007e004071007e004171007e004271007e004371007e004471007e004571007e004671007e004771007e004871007e00497800737200256a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c65536574801d92d18f9b80550200007871007e000c737200176a6176612e7574696c2e4c696e6b656448617368536574d86cd75a95dd2a1e020000787200116a6176612e7574696c2e48617368536574ba44859596b8b7340300007870770c000000103f4000000000000471007e001571007e006571007e006771007e00697871007e001d71007e004e71007e005a
 b3a1fd73-8ec2-4770-9a16-905a11fe1320	SPRING_SECURITY_CONTEXT	\\xaced00057372003d6f72672e737072696e676672616d65776f726b2e73656375726974792e636f72652e636f6e746578742e5365637572697479436f6e74657874496d706c000000000000026c0200014c000e61757468656e7469636174696f6e7400324c6f72672f737072696e676672616d65776f726b2f73656375726974792f636f72652f41757468656e7469636174696f6e3b7870737200536f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636c69656e742e61757468656e7469636174696f6e2e4f417574683241757468656e7469636174696f6e546f6b656e000000000000026c0200024c001e617574686f72697a6564436c69656e74526567697374726174696f6e49647400124c6a6176612f6c616e672f537472696e673b4c00097072696e636970616c74003a4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f757365722f4f4175746832557365723b787200476f72672e737072696e676672616d65776f726b2e73656375726974792e61757468656e7469636174696f6e2e416273747261637441757468656e7469636174696f6e546f6b656ed3aa287e6e47640e0200035a000d61757468656e746963617465644c000b617574686f7269746965737400164c6a6176612f7574696c2f436f6c6c656374696f6e3b4c000764657461696c737400124c6a6176612f6c616e672f4f626a6563743b787001737200266a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c654c697374fc0f2531b5ec8e100200014c00046c6973747400104c6a6176612f7574696c2f4c6973743b7872002c6a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c65436f6c6c656374696f6e19420080cb5ef71e0200014c00016371007e00077870737200136a6176612e7574696c2e41727261794c6973747881d21d99c7619d03000149000473697a65787000000004770400000004737200446f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e757365722e4f69646355736572417574686f72697479bf1bfc64318edb4b0200024c00076964546f6b656e74003b4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f6f6964632f4f6964634964546f6b656e3b4c000875736572496e666f74003c4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f6f6964632f4f69646355736572496e666f3b787200416f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e757365722e4f417574683255736572417574686f72697479000000000000026c0200034c000a6174747269627574657374000f4c6a6176612f7574696c2f4d61703b4c0009617574686f7269747971007e00044c0015757365724e616d654174747269627574654e616d6571007e00047870737200256a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c654d6170f1a5a8fe74f507420200014c00016d71007e00147870737200176a6176612e7574696c2e4c696e6b6564486173684d617034c04e5c106cc0fb0200015a000b6163636573734f72646572787200116a6176612e7574696c2e486173684d61700507dac1c31660d103000246000a6c6f6164466163746f724900097468726573686f6c6478703f400000000000187708000000200000001474000761745f6861736874001678494279446d5a6d747033434c32454a2d4e6864464174000373756274002432636436643164642d333133352d346566382d613831372d66633666323037643161623174000e656d61696c5f7665726966696564737200116a6176612e6c616e672e426f6f6c65616ecd207280d59cfaee0200015a000576616c75657870017400036973737372000c6a6176612e6e65742e55524c962537361afce47203000749000868617368436f6465490004706f72744c0009617574686f7269747971007e00044c000466696c6571007e00044c0004686f737471007e00044c000870726f746f636f6c71007e00044c000372656671007e00047870ffffffffffffffff740019617574682e73746167696e672e7465727261776172652e696f7400112f7265616c6d732f74657272617761726571007e00257400056874747073707874000374797074000249447400127072656665727265645f757365726e616d6574001e636f6e7472696275746f72407465727261666f726d6174696f6e2e636f6d7400066c6f63616c65740002656e74000a676976656e5f6e616d6574000b436f6e7472696275746f727400056e6f6e636574002b35327a7437554f674f5f78772d37436f484f5f55547258497a695a4e586e7735472d7061616d614f70345174000373696474002465343539633766642d373131362d343365652d626234362d6165653066363535333731637400036175647371007e000e000000017704000000017400146465762d7465727261776172652d73657276657278740003617a707400146465762d7465727261776172652d736572766572740009617574685f74696d657372000d6a6176612e74696d652e536572955d84ba1b2248b20c00007870770d0200000000687186b000000000787400046e616d65740012436f6e7472696275746f72205465737465727400036578707371007e003a770d020000000068721350000000007874000d73657373696f6e5f737461746574002465343539633766642d373131362d343365652d626234362d61656530663635353337316374000b66616d696c795f6e616d657400065465737465727400036961747371007e003a770d0200000000687186b00000000078740005656d61696c74001e636f6e7472696275746f72407465727261666f726d6174696f6e2e636f6d7400036a746974002435663864366435612d373239632d343837352d396661332d65393533663131306364313078007400094f4944435f5553455271007e001d737200396f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e4f6964634964546f6b656ee674656352681bac0200014c0006636c61696d7371007e00147872003c6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e41627374726163744f4175746832546f6b656e000000000000026c0200034c00096578706972657341747400134c6a6176612f74696d652f496e7374616e743b4c0008697373756564417471007e004d4c000a746f6b656e56616c756571007e0004787071007e003f71007e004574054a65794a68624763694f694a53557a49314e694973496e5235634349674f694169536c64554969776961326c6b4969413649434a4c6357647564544e5862556b31635868474d3052736432316e536d3946646e4e50656c7056546a42754f444179563141335156644664554e56496e302e65794a6c654841694f6a45334e54497a4d4459314d544973496d6c68644349364d5463314d6a49334d4455784d69776959585630614639306157316c496a6f784e7a55794d6a63774e5445794c434a7164476b694f6949315a6a686b4e6d5131595330334d6a6c6a4c5451344e7a55744f575a684d79316c4f54557a5a6a45784d474e6b4d5441694c434a7063334d694f694a6f64485277637a6f764c32463164476775633352685a326c755a7935305a584a7959586468636d557561573876636d56686247317a4c33526c636e4a68643246795a534973496d46315a434936496d526c646931305a584a7959586468636d557463325679646d56794969776963335669496a6f694d6d4e6b4e6d51785a4751744d7a457a4e5330305a5759344c5745344d5463745a6d4d325a6a49774e325178595749784969776964486c77496a6f69535551694c434a68656e41694f694a6b5a58597464475679636d463359584a6c4c584e6c636e5a6c63694973496d3576626d4e6c496a6f694e544a366444645654326450583368334c5464446230685058315655636c684a656d6c61546c6875647a56484c584268595731685433413055534973496e4e6c63334e706232356663335268644755694f694a6c4e445535597a646d5a4330334d5445324c54517a5a575574596d49304e6931685a5755775a6a59314e544d334d574d694c434a686446396f59584e6f496a6f6965456c4365555274576d313063444e4454444a465369314f6147524751534973496e4e705a434936496d55304e546c6a4e325a6b4c5463784d5459744e444e6c5a533169596a51324c57466c5a54426d4e6a55314d7a637859794973496d567459576c7358335a6c636d6c6d6157566b496a7030636e566c4c434a755957316c496a6f695132397564484a70596e5630623349675647567a644756794969776963484a6c5a6d5679636d566b5833567a5a584a755957316c496a6f695932397564484a70596e563062334a4164475679636d466d62334a74595852706232347559323974496977696247396a5957786c496a6f695a5734694c434a6e61585a6c626c39755957316c496a6f695132397564484a70596e5630623349694c434a6d5957317062486c66626d46745a534936496c526c6333526c63694973496d567459576c73496a6f695932397564484a70596e563062334a4164475679636d466d62334a74595852706232347559323974496e302e4d57654d6f4944566349354e38476c315a323745634f666231674f315561597230753579583134544563666561577641584868573544633170436472645f3644794d397a516e62706450344734484d346e686b485a5f37526d6c326e465a4354305872527774324f62725349492d75614371726a694f5077505075436d55322d30454673366f714a39516b4d6347766264725044574a304b336573434843676c2d61617a56696279593939645a4c46556b5378492d4a6d52546a4370754435496f6c574a337675332d784477324f52334e625f6342545a436d46505442777955514b58684755586f6c73556a4d6d576534794368534b6b6e576b624e5854452d324e6a4857423776307a597945314b74566962315479646c4250356f416b6a4e316837785750507a724c4d2d7042637a2d6c78797037567a5f44357a75793134466430575650354f7732345549625663574d4c5648417371007e00167371007e00183f400000000000187708000000200000001471007e001b71007e001c71007e001d71007e001e74000e656d61696c5f766572696669656471007e002171007e002271007e002471007e002871007e00297400127072656665727265645f757365726e616d6571007e002b7400066c6f63616c6571007e002d74000a676976656e5f6e616d6571007e002f71007e003071007e003171007e003271007e003371007e003471007e003571007e003771007e003871007e003971007e003b7400046e616d6571007e003d71007e003e71007e003f71007e004071007e004171007e004471007e004574000b66616d696c795f6e616d6571007e004371007e004871007e0049740005656d61696c71007e004778007372003a6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e4f69646355736572496e666f000000000000026c0200014c0006636c61696d7371007e001478707371007e00167371007e00183f4000000000000c7708000000100000000871007e001d74002432636436643164642d333133352d346566382d613831372d66633666323037643161623171007e001f71007e002171007e003c740012436f6e7472696275746f722054657374657271007e002a74001e636f6e7472696275746f72407465727261666f726d6174696f6e2e636f6d71007e002c740002656e71007e002e74000b436f6e7472696275746f7271007e004274000654657374657271007e004674001e636f6e7472696275746f72407465727261666f726d6174696f6e2e636f6d7800737200426f72672e737072696e676672616d65776f726b2e73656375726974792e636f72652e617574686f726974792e53696d706c654772616e746564417574686f72697479000000000000026c0200014c0004726f6c6571007e0004787074000b53434f50455f656d61696c7371007e006474000c53434f50455f6f70656e69647371007e006474000d53434f50455f70726f66696c657871007e000f737200486f72672e737072696e676672616d65776f726b2e73656375726974792e7765622e61757468656e7469636174696f6e2e57656241757468656e7469636174696f6e44657461696c73000000000000026c0200024c000d72656d6f74654164647265737371007e00044c000973657373696f6e496471007e0004787074000c3139322e3136382e36352e3174002461326134646366362d383432372d343864642d386639362d3533383934333634613263617400086b6579636c6f616b737200426f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e757365722e44656661756c744f69646355736572defdfadcaf6849fe0200024c00076964546f6b656e71007e00114c000875736572496e666f71007e00127872003f6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e757365722e44656661756c744f417574683255736572000000000000026c0200034c000a6174747269627574657371007e00144c000b617574686f72697469657374000f4c6a6176612f7574696c2f5365743b4c00106e616d654174747269627574654b657971007e000478707371007e00167371007e00183f400000000000187708000000200000001471007e001b71007e001c71007e001d71007e001e71007e001f71007e002171007e002271007e002471007e002871007e002971007e002a71007e002b71007e002c71007e002d71007e002e71007e002f71007e003071007e003171007e003271007e003371007e003471007e003571007e003771007e003871007e003971007e003b71007e003c71007e003d71007e003e71007e003f71007e004071007e004171007e004271007e004371007e004471007e004571007e004671007e004771007e004871007e00497800737200256a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c65536574801d92d18f9b80550200007871007e000c737200176a6176612e7574696c2e4c696e6b656448617368536574d86cd75a95dd2a1e020000787200116a6176612e7574696c2e48617368536574ba44859596b8b7340300007870770c000000103f4000000000000471007e001571007e006571007e006771007e00697871007e001d71007e004e71007e005a
 04331063-4630-49b3-ba5c-8a4b2644ad28	SPRING_SECURITY_CONTEXT	\\xaced00057372003d6f72672e737072696e676672616d65776f726b2e73656375726974792e636f72652e636f6e746578742e5365637572697479436f6e74657874496d706c000000000000026c0200014c000e61757468656e7469636174696f6e7400324c6f72672f737072696e676672616d65776f726b2f73656375726974792f636f72652f41757468656e7469636174696f6e3b7870737200536f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636c69656e742e61757468656e7469636174696f6e2e4f417574683241757468656e7469636174696f6e546f6b656e000000000000026c0200024c001e617574686f72697a6564436c69656e74526567697374726174696f6e49647400124c6a6176612f6c616e672f537472696e673b4c00097072696e636970616c74003a4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f757365722f4f4175746832557365723b787200476f72672e737072696e676672616d65776f726b2e73656375726974792e61757468656e7469636174696f6e2e416273747261637441757468656e7469636174696f6e546f6b656ed3aa287e6e47640e0200035a000d61757468656e746963617465644c000b617574686f7269746965737400164c6a6176612f7574696c2f436f6c6c656374696f6e3b4c000764657461696c737400124c6a6176612f6c616e672f4f626a6563743b787001737200266a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c654c697374fc0f2531b5ec8e100200014c00046c6973747400104c6a6176612f7574696c2f4c6973743b7872002c6a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c65436f6c6c656374696f6e19420080cb5ef71e0200014c00016371007e00077870737200136a6176612e7574696c2e41727261794c6973747881d21d99c7619d03000149000473697a65787000000004770400000004737200446f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e757365722e4f69646355736572417574686f72697479bf1bfc64318edb4b0200024c00076964546f6b656e74003b4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f6f6964632f4f6964634964546f6b656e3b4c000875736572496e666f74003c4c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f6f6964632f4f69646355736572496e666f3b787200416f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e757365722e4f417574683255736572417574686f72697479000000000000026c0200034c000a6174747269627574657374000f4c6a6176612f7574696c2f4d61703b4c0009617574686f7269747971007e00044c0015757365724e616d654174747269627574654e616d6571007e00047870737200256a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c654d6170f1a5a8fe74f507420200014c00016d71007e00147870737200176a6176612e7574696c2e4c696e6b6564486173684d617034c04e5c106cc0fb0200015a000b6163636573734f72646572787200116a6176612e7574696c2e486173684d61700507dac1c31660d103000246000a6c6f6164466163746f724900097468726573686f6c6478703f400000000000187708000000200000001474000761745f68617368740016654a4e65396462425a375f744e30336152777263434174000373756274002433383235366432632d633138312d343661332d383466652d32616464323863366335376174000e656d61696c5f7665726966696564737200116a6176612e6c616e672e426f6f6c65616ecd207280d59cfaee0200015a000576616c75657870017400036973737372000c6a6176612e6e65742e55524c962537361afce47203000749000868617368436f6465490004706f72744c0009617574686f7269747971007e00044c000466696c6571007e00044c0004686f737471007e00044c000870726f746f636f6c71007e00044c000372656671007e00047870ffffffffffffffff740019617574682e73746167696e672e7465727261776172652e696f7400112f7265616c6d732f74657272617761726571007e00257400056874747073707874000374797074000249447400127072656665727265645f757365726e616d6574001b726561646f6e6c79407465727261666f726d6174696f6e2e636f6d7400066c6f63616c65740002656e74000a676976656e5f6e616d65740004526561647400056e6f6e636574002b4877534c735061526d33366d63554b646f334d746f763151396f6d57346979366d72456c445f5a735a515574000373696474002431303964636634662d636638362d346539352d386230372d3538366533326539323262357400036175647371007e000e000000017704000000017400146465762d7465727261776172652d73657276657278740003617a707400146465762d7465727261776172652d736572766572740009617574685f74696d657372000d6a6176612e74696d652e536572955d84ba1b2248b20c00007870770d0200000000687197e600000000787400046e616d6574000952656164204f6e6c797400036578707371007e003a770d020000000068722486000000007874000d73657373696f6e5f737461746574002431303964636634662d636638362d346539352d386230372d35383665333265393232623574000b66616d696c795f6e616d657400044f6e6c797400036961747371007e003a770d0200000000687197e60000000078740005656d61696c74001b726561646f6e6c79407465727261666f726d6174696f6e2e636f6d7400036a746974002438663939326665322d393231382d343064322d383239662d62323334353032306632643378007400094f4944435f5553455271007e001d737200396f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e4f6964634964546f6b656ee674656352681bac0200014c0006636c61696d7371007e00147872003c6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e41627374726163744f4175746832546f6b656e000000000000026c0200034c00096578706972657341747400134c6a6176612f74696d652f496e7374616e743b4c0008697373756564417471007e004d4c000a746f6b656e56616c756571007e0004787071007e003f71007e004574052a65794a68624763694f694a53557a49314e694973496e5235634349674f694169536c64554969776961326c6b4969413649434a4c6357647564544e5862556b31635868474d3052736432316e536d3946646e4e50656c7056546a42754f444179563141335156644664554e56496e302e65794a6c654841694f6a45334e54497a4d5441354d546773496d6c68644349364d5463314d6a49334e446b784f43776959585630614639306157316c496a6f784e7a55794d6a63304f5445344c434a7164476b694f6949345a6a6b354d6d5a6c4d6930354d6a45344c5451775a4449744f4449355a6931694d6a4d304e5441794d4759795a444d694c434a7063334d694f694a6f64485277637a6f764c32463164476775633352685a326c755a7935305a584a7959586468636d557561573876636d56686247317a4c33526c636e4a68643246795a534973496d46315a434936496d526c646931305a584a7959586468636d557463325679646d56794969776963335669496a6f694d7a67794e545a6b4d6d4d74597a45344d5330304e6d457a4c5467305a6d55744d6d466b5a444934597a5a6a4e5464684969776964486c77496a6f69535551694c434a68656e41694f694a6b5a58597464475679636d463359584a6c4c584e6c636e5a6c63694973496d3576626d4e6c496a6f695348645454484e5159564a744d7a5a745931564c5a47387a54585276646a46524f573974567a527065545a74636b5673524639616331705256534973496e4e6c63334e706232356663335268644755694f6949784d446c6b593259305a69316a5a6a67324c54526c4f5455744f4749774e7930314f445a6c4d7a4a6c4f544979596a55694c434a686446396f59584e6f496a6f695a55704f5a546c6b596b4a614e313930546a417a59564a33636d4e4451534973496e4e705a434936496a45774f57526a5a6a526d4c574e6d4f4459744e4755354e533034596a41334c5455344e6d557a4d6d55354d6a4a694e534973496d567459576c7358335a6c636d6c6d6157566b496a7030636e566c4c434a755957316c496a6f69556d56685a434250626d78354969776963484a6c5a6d5679636d566b5833567a5a584a755957316c496a6f69636d56685a47397562486c4164475679636d466d62334a74595852706232347559323974496977696247396a5957786c496a6f695a5734694c434a6e61585a6c626c39755957316c496a6f69556d56685a434973496d5a6862576c73655639755957316c496a6f695432357365534973496d567459576c73496a6f69636d56685a47397562486c4164475679636d466d62334a74595852706232347559323974496e302e6b31495977376262334d646a71786d763670394c5f634246336f5444745768307068504157464b4b726d4a6a7942426f2d415a424d375f38647650323641724d54436732366b5235634d304e3265354962763961505267376a495351396b4b2d6b486c66376657456634687975565352526b64576c595f76304350796f696e505455394f6e784748552d452d4b6d436f616a4d63464833704455616f795a5a466232375a47396e4d576b676e3252524b2d7163385572683750617547393141733768574f66516b5648486d6f3155676334744865456e77385439326234584a41574e55346745644a7731454a4b36615a634c716e514e373633654d464c626b68346c6d635a47753173414d496d37685f716c2d69465f53314b337642554572384b5151562d584e4870486473347654634b655a3562425971355f5a574537574748317a4c6e75766f494a5042464877485755465849777371007e00167371007e00183f400000000000187708000000200000001471007e001b71007e001c71007e001d71007e001e74000e656d61696c5f766572696669656471007e002171007e002271007e002471007e002871007e00297400127072656665727265645f757365726e616d6571007e002b7400066c6f63616c6571007e002d74000a676976656e5f6e616d6571007e002f71007e003071007e003171007e003271007e003371007e003471007e003571007e003771007e003871007e003971007e003b7400046e616d6571007e003d71007e003e71007e003f71007e004071007e004171007e004471007e004574000b66616d696c795f6e616d6571007e004371007e004871007e0049740005656d61696c71007e004778007372003a6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e4f69646355736572496e666f000000000000026c0200014c0006636c61696d7371007e001478707371007e00167371007e00183f4000000000000c7708000000100000000871007e001d74002433383235366432632d633138312d343661332d383466652d32616464323863366335376171007e001f71007e002171007e003c74000952656164204f6e6c7971007e002a74001b726561646f6e6c79407465727261666f726d6174696f6e2e636f6d71007e002c740002656e71007e002e7400045265616471007e00427400044f6e6c7971007e004674001b726561646f6e6c79407465727261666f726d6174696f6e2e636f6d7800737200426f72672e737072696e676672616d65776f726b2e73656375726974792e636f72652e617574686f726974792e53696d706c654772616e746564417574686f72697479000000000000026c0200014c0004726f6c6571007e0004787074000b53434f50455f656d61696c7371007e006474000c53434f50455f6f70656e69647371007e006474000d53434f50455f70726f66696c657871007e000f737200486f72672e737072696e676672616d65776f726b2e73656375726974792e7765622e61757468656e7469636174696f6e2e57656241757468656e7469636174696f6e44657461696c73000000000000026c0200024c000d72656d6f74654164647265737371007e00044c000973657373696f6e496471007e0004787074000c3139322e3136382e36352e3174002431636339373461332d643463652d343738352d393563362d6262616236323064626239647400086b6579636c6f616b737200426f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e6f6964632e757365722e44656661756c744f69646355736572defdfadcaf6849fe0200024c00076964546f6b656e71007e00114c000875736572496e666f71007e00127872003f6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e757365722e44656661756c744f417574683255736572000000000000026c0200034c000a6174747269627574657371007e00144c000b617574686f72697469657374000f4c6a6176612f7574696c2f5365743b4c00106e616d654174747269627574654b657971007e000478707371007e00167371007e00183f400000000000187708000000200000001471007e001b71007e001c71007e001d71007e001e71007e001f71007e002171007e002271007e002471007e002871007e002971007e002a71007e002b71007e002c71007e002d71007e002e71007e002f71007e003071007e003171007e003271007e003371007e003471007e003571007e003771007e003871007e003971007e003b71007e003c71007e003d71007e003e71007e003f71007e004071007e004171007e004271007e004371007e004471007e004571007e004671007e004771007e004871007e00497800737200256a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c65536574801d92d18f9b80550200007871007e000c737200176a6176612e7574696c2e4c696e6b656448617368536574d86cd75a95dd2a1e020000787200116a6176612e7574696c2e48617368536574ba44859596b8b7340300007870770c000000103f4000000000000471007e001571007e006571007e006771007e00697871007e001d71007e004e71007e005a
-d28a7871-8c07-46e6-be9e-1867767cd275	SPRING_SECURITY_SAVED_REQUEST	\\xaced0005737200416f72672e737072696e676672616d65776f726b2e73656375726974792e7765622e7361766564726571756573742e44656661756c74536176656452657175657374000000000000026c02000f49000a736572766572506f72744c000b636f6e74657874506174687400124c6a6176612f6c616e672f537472696e673b4c0007636f6f6b6965737400154c6a6176612f7574696c2f41727261794c6973743b4c00076865616465727374000f4c6a6176612f7574696c2f4d61703b4c00076c6f63616c657371007e00024c001c6d61746368696e6752657175657374506172616d657465724e616d6571007e00014c00066d6574686f6471007e00014c000a706172616d657465727371007e00034c000870617468496e666f71007e00014c000b7175657279537472696e6771007e00014c000a7265717565737455524971007e00014c000a7265717565737455524c71007e00014c0006736368656d6571007e00014c000a7365727665724e616d6571007e00014c000b736572766c65745061746871007e0001787000000bb8740000737200136a6176612e7574696c2e41727261794c6973747881d21d99c7619d03000149000473697a65787000000003770400000003737200396f72672e737072696e676672616d65776f726b2e73656375726974792e7765622e7361766564726571756573742e5361766564436f6f6b6965000000000000026c0200084900066d61784167655a000673656375726549000776657273696f6e4c0007636f6d6d656e7471007e00014c0006646f6d61696e71007e00014c00046e616d6571007e00014c00047061746871007e00014c000576616c756571007e00017870ffffffff000000000070707400076d757844617461707400a13d756e646566696e6564266d75785f7669657765725f69643d37363330353830342d363865342d346362362d396436622d373562336163363763376334266d736e3d302e38373135393037333439333733393938267369643d37663836313964642d336264342d343036352d623466632d326166616230326266353764267373743d31373736373737313634313537267365783d313737363737383739383934327371007e0008ffffffff0000000000707074000753455353494f4e70740030596a677a4d444e6b4d6d4d744d7a55354d4330305a545a6b4c546c6b5a4459744d474e6c5954686d4f475a6d595446697371007e0008ffffffff0000000000707074002c6d705f31383966386131363439346466313335663532303761343333323133663730385f6d697870616e656c7074022425374225323264697374696e63745f696425323225334125323038382532432532322532346465766963655f69642532322533412532302532323139663432343066653666333038652d3063613762336530343766626462382d31363532353633312d3164373363302d313966343234306665366633303865253232253243253232253234696e697469616c5f7265666572726572253232253341253230253232253234646972656374253232253243253232253234696e697469616c5f726566657272696e675f646f6d61696e2532322533412532302532322532346469726563742532322532432532325f5f6d70732532322533412532302537422537442532432532325f5f6d70736f253232253341253230253742253232253234696e697469616c5f7265666572726572253232253341253230253232253234646972656374253232253243253232253234696e697469616c5f726566657272696e675f646f6d61696e2532322533412532302532322532346469726563742532322537442532432532325f5f6d7075732532322533412532302537422537442532432532325f5f6d70612532322533412532302537422537442532432532325f5f6d70752532322533412532302537422537442532432532325f5f6d70722532322533412532302535422535442532432532325f5f6d706170253232253341253230253542253544253243253232253234757365725f6964253232253341253230383825374478737200116a6176612e7574696c2e547265654d61700cc1f63e2d256ae60300014c000a636f6d70617261746f727400164c6a6176612f7574696c2f436f6d70617261746f723b78707372002a6a6176612e6c616e672e537472696e672443617365496e73656e736974697665436f6d70617261746f7277035c7d5c50e5ce02000078707704000000137400066163636570747371007e000600000001770400000001740087746578742f68746d6c2c6170706c69636174696f6e2f7868746d6c2b786d6c2c6170706c69636174696f6e2f786d6c3b713d302e392c696d6167652f617669662c696d6167652f776562702c696d6167652f61706e672c2a2f2a3b713d302e382c6170706c69636174696f6e2f7369676e65642d65786368616e67653b763d62333b713d302e377874000f6163636570742d656e636f64696e677371007e000600000001770400000001740017677a69702c206465666c6174652c2062722c207a7374647874000f6163636570742d6c616e67756167657371007e00060000000177040000000174000e656e2d55532c656e3b713d302e397874000a636f6e6e656374696f6e7371007e00060000000177040000000174000a6b6565702d616c69766578740006636f6f6b69657371007e0006000000017704000000017403366d7578446174613d3d756e646566696e6564266d75785f7669657765725f69643d37363330353830342d363865342d346362362d396436622d373562336163363763376334266d736e3d302e38373135393037333439333733393938267369643d37663836313964642d336264342d343036352d623466632d326166616230326266353764267373743d31373736373737313634313537267365783d313737363737383739383934323b2053455353494f4e3d596a677a4d444e6b4d6d4d744d7a55354d4330305a545a6b4c546c6b5a4459744d474e6c5954686d4f475a6d595446693b206d705f31383966386131363439346466313335663532303761343333323133663730385f6d697870616e656c3d25374225323264697374696e63745f696425323225334125323038382532432532322532346465766963655f69642532322533412532302532323139663432343066653666333038652d3063613762336530343766626462382d31363532353633312d3164373363302d313966343234306665366633303865253232253243253232253234696e697469616c5f7265666572726572253232253341253230253232253234646972656374253232253243253232253234696e697469616c5f726566657272696e675f646f6d61696e2532322533412532302532322532346469726563742532322532432532325f5f6d70732532322533412532302537422537442532432532325f5f6d70736f253232253341253230253742253232253234696e697469616c5f7265666572726572253232253341253230253232253234646972656374253232253243253232253234696e697469616c5f726566657272696e675f646f6d61696e2532322533412532302532322532346469726563742532322537442532432532325f5f6d7075732532322533412532302537422537442532432532325f5f6d70612532322533412532302537422537442532432532325f5f6d70752532322533412532302537422537442532432532325f5f6d70722532322533412532302535422535442532432532325f5f6d706170253232253341253230253542253544253243253232253234757365725f6964253232253341253230383825374478740004686f73747371007e00060000000177040000000174000e6c6f63616c686f73743a3330303078740007726566657265727371007e000600000001770400000001740016687474703a2f2f6c6f63616c686f73743a333030302f787400097365632d63682d75617371007e00060000000177040000000174004122476f6f676c65204368726f6d65223b763d22313439222c20224368726f6d69756d223b763d22313439222c20224e6f7429413b4272616e64223b763d22323422787400107365632d63682d75612d6d6f62696c657371007e0006000000017704000000017400023f30787400127365632d63682d75612d706c6174666f726d7371007e000600000001770400000001740007226d61634f53227874000e7365632d66657463682d646573747371007e000600000001770400000001740008646f63756d656e747874000e7365632d66657463682d6d6f64657371007e0006000000017704000000017400086e617669676174657874000e7365632d66657463682d736974657371007e00060000000177040000000174000b73616d652d6f726967696e78740019757067726164652d696e7365637572652d72657175657374737371007e000600000001770400000001740001317874000a757365722d6167656e747371007e0006000000017704000000017400754d6f7a696c6c612f352e3020284d6163696e746f73683b20496e74656c204d6163204f5320582031305f31355f3729204170706c655765624b69742f3533372e333620284b48544d4c2c206c696b65204765636b6f29204368726f6d652f3134392e302e302e30205361666172692f3533372e33367874000f782d666f727761726465642d666f727371007e0006000000017704000000017400093132372e302e302e3178740010782d666f727761726465642d686f73747371007e00060000000177040000000174000e6c6f63616c686f73743a3330303078740010782d666f727761726465642d706f72747371007e0006000000017704000000017400043330303078740011782d666f727761726465642d70726f746f7371007e0006000000017704000000017400046874747078787371007e000600000002770400000002737200106a6176612e7574696c2e4c6f63616c657ef811609c30f9ec03000649000868617368636f64654c0007636f756e74727971007e00014c000a657874656e73696f6e7371007e00014c00086c616e677561676571007e00014c000673637269707471007e00014c000776617269616e7471007e00017870ffffffff740002555371007e0005740002656e71007e000571007e0005787371007e0051ffffffff71007e000571007e000571007e005471007e000571007e00057878740008636f6e74696e75657400034745547371007e0012707704000000017400087265646972656374757200135b4c6a6176612e6c616e672e537472696e673badd256e7e91d7b47020000787000000001740016687474703a2f2f6c6f63616c686f73743a333030302f787074002972656469726563743d687474702533412532462532466c6f63616c686f73742533413330303025324674000d2f6170692f76312f6c6f67696e740022687474703a2f2f6c6f63616c686f73743a333030302f6170692f76312f6c6f67696e740004687474707400096c6f63616c686f737474000d2f6170692f76312f6c6f67696e
-d28a7871-8c07-46e6-be9e-1867767cd275	org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizationRequestRepository.AUTHORIZATION_REQUEST	\\xaced00057372004c6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e656e64706f696e742e4f4175746832417574686f72697a6174696f6e52657175657374000000000000026c02000a4c00146164646974696f6e616c506172616d657465727374000f4c6a6176612f7574696c2f4d61703b4c000a6174747269627574657371007e00014c0016617574686f72697a6174696f6e4772616e74547970657400414c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f417574686f72697a6174696f6e4772616e74547970653b4c0017617574686f72697a6174696f6e526571756573745572697400124c6a6176612f6c616e672f537472696e673b4c0010617574686f72697a6174696f6e55726971007e00034c0008636c69656e74496471007e00034c000b726564697265637455726971007e00034c000c726573706f6e7365547970657400534c6f72672f737072696e676672616d65776f726b2f73656375726974792f6f61757468322f636f72652f656e64706f696e742f4f4175746832417574686f72697a6174696f6e526573706f6e7365547970653b4c000673636f70657374000f4c6a6176612f7574696c2f5365743b4c0005737461746571007e00037870737200256a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c654d6170f1a5a8fe74f507420200014c00016d71007e00017870737200176a6176612e7574696c2e4c696e6b6564486173684d617034c04e5c106cc0fb0200015a000b6163636573734f72646572787200116a6176612e7574696c2e486173684d61700507dac1c31660d103000246000a6c6f6164466163746f724900097468726573686f6c6478703f40000000000001770800000002000000017400056e6f6e636574002b32632d3775626154486a664454486a6c7551656a64386c5f3063494945554d3979516666656c495936693078007371007e00077371007e00093f400000000000037708000000040000000274000f726567697374726174696f6e5f69647400086b6579636c6f616b71007e000c7400806756446e765956365f673750576f397671584a452d6b5a3275324577537542576b6c545275684178417933794f5836594a7455626d6a34344237686a674b35683558493878706c4165395f785430323768336b6b4e6d774e716f715734324b4f594d5443636b6e7879722d7564426934634c3454424a7a4e3930563535336b4378007372003f6f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e417574686f72697a6174696f6e4772616e7454797065000000000000026c0200014c000576616c756571007e00037870740012617574686f72697a6174696f6e5f636f646574014368747470733a2f2f617574682e73746167696e672e7465727261776172652e696f2f7265616c6d732f7465727261776172652f70726f746f636f6c2f6f70656e69642d636f6e6e6563742f617574683f726573706f6e73655f747970653d636f646526636c69656e745f69643d6465762d7465727261776172652d7365727665722673636f70653d6f70656e696425323070726f66696c65253230656d61696c2673746174653d576b415f6e36384965624936634c6451646b7258723168335734534b685047776879667250754c4c5939492533442672656469726563745f7572693d687474703a2f2f6c6f63616c686f73743a333030302f6170692f6f61757468322f636f64652f6b6579636c6f616b266e6f6e63653d32632d3775626154486a664454486a6c7551656a64386c5f3063494945554d3979516666656c495936693074004f68747470733a2f2f617574682e73746167696e672e7465727261776172652e696f2f7265616c6d732f7465727261776172652f70726f746f636f6c2f6f70656e69642d636f6e6e6563742f617574687400146465762d7465727261776172652d73657276657274002e687474703a2f2f6c6f63616c686f73743a333030302f6170692f6f61757468322f636f64652f6b6579636c6f616b737200516f72672e737072696e676672616d65776f726b2e73656375726974792e6f61757468322e636f72652e656e64706f696e742e4f4175746832417574686f72697a6174696f6e526573706f6e736554797065000000000000026c0200014c000576616c756571007e00037870740004636f6465737200256a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c65536574801d92d18f9b80550200007872002c6a6176612e7574696c2e436f6c6c656374696f6e7324556e6d6f6469666961626c65436f6c6c656374696f6e19420080cb5ef71e0200014c0001637400164c6a6176612f7574696c2f436f6c6c656374696f6e3b7870737200176a6176612e7574696c2e4c696e6b656448617368536574d86cd75a95dd2a1e020000787200116a6176612e7574696c2e48617368536574ba44859596b8b7340300007870770c000000103f400000000000037400066f70656e696474000770726f66696c65740005656d61696c7874002c576b415f6e36384965624936634c6451646b7258723168335734534b685047776879667250754c4c5939493d
+b84131c0-7bee-4363-827e-291becc06698	org.springframework.web.servlet.support.SessionFlashMapManager.FLASH_MAPS	\\xaced0005737200296a6176612e7574696c2e636f6e63757272656e742e436f70794f6e577269746541727261794c697374785d9fd546ab90c30300007870770400000001737200286f72672e737072696e676672616d65776f726b2e7765622e736572766c65742e466c6173684d61703a3487c188b3c9e20200034a000e65787069726174696f6e54696d654c001374617267657452657175657374506172616d737400284c6f72672f737072696e676672616d65776f726b2f7574696c2f4d756c746956616c75654d61703b4c001174617267657452657175657374506174687400124c6a6176612f6c616e672f537472696e673b787200116a6176612e7574696c2e486173684d61700507dac1c31660d103000246000a6c6f6164466163746f724900097468726573686f6c6478703f400000000000017708000000020000000174000e737563636573734d657373616765740013436f70696564203337313320706c616e74732e78000001a2c8da3e997372002c6f72672e737072696e676672616d65776f726b2e7574696c2e4c696e6b65644d756c746956616c75654d617034c04e5c106cc0fb0200007872002d6f72672e737072696e676672616d65776f726b2e7574696c2e4d756c746956616c75654d617041646170746572143d4d27cf263b210200014c00097461726765744d617074000f4c6a6176612f7574696c2f4d61703b7870737200176a6176612e7574696c2e4c696e6b6564486173684d617034c04e5c106cc0fb0200015a000b6163636573734f726465727871007e00053f400000000000047708000000040000000078007400072f61646d696e2f78
 \.
 
 
@@ -15670,10 +16726,10 @@ d28a7871-8c07-46e6-be9e-1867767cd275	org.springframework.security.oauth2.client.
 --
 
 COPY public.sub_locations (id, facility_id, name, created_time, modified_time, created_by, modified_by) FROM stdin;
-1000	100	Refrigerator 1	2022-10-25 17:51:42.255377+00	2022-10-25 17:51:42.255377+00	1	1
-1001	100	Freezer 1	2022-10-25 17:51:42.255377+00	2022-10-25 17:51:42.255377+00	1	1
-1002	100	Freezer 2	2022-10-25 17:51:42.255377+00	2022-10-25 17:51:42.255377+00	1	1
-1003	103	Nursery Garage	2025-11-05 18:48:37.592147+00	2025-11-05 18:48:37.592155+00	1	1
+1000	100	Refrigerator 1	2022-10-25 10:51:42.255377-07	2022-10-25 10:51:42.255377-07	1	1
+1001	100	Freezer 1	2022-10-25 10:51:42.255377-07	2022-10-25 10:51:42.255377-07	1	1
+1002	100	Freezer 2	2022-10-25 10:51:42.255377-07	2022-10-25 10:51:42.255377-07	1	1
+1003	103	Nursery Garage	2025-11-05 10:48:37.592147-08	2025-11-05 10:48:37.592155-08	1	1
 \.
 
 
@@ -15694,7 +16750,7 @@ COPY public.successional_groups (id, name) FROM stdin;
 --
 
 COPY public.test_clock (fake_time, real_time) FROM stdin;
-2021-12-15 17:59:42.568389+00	2021-12-15 17:59:42.568389+00
+2021-12-15 09:59:42.568389-08	2021-12-15 09:59:42.568389-08
 \.
 
 
@@ -16459,21 +17515,13 @@ COPY public.user_types (id, name) FROM stdin;
 --
 
 COPY public.users (id, auth_id, email, first_name, last_name, created_time, modified_time, user_type_id, last_activity_time, email_notifications_enabled, deleted_time, time_zone, locale, country_code, cookies_consented, cookies_consented_time) FROM stdin;
-2	DISABLED	system	Terraware	System	2022-10-25 17:51:42.24661+00	2022-10-25 17:51:42.24661+00	4	\N	f	\N	\N	\N	\N	t	2026-01-01 20:12:54.827407+00
-3	\N	pending@terraformation.com	\N	\N	2025-05-21 21:42:18.239617+00	2025-05-21 21:42:18.23963+00	5	\N	f	\N	\N	\N	\N	t	2026-01-01 20:12:54.827407+00
-4	157cf509-d3e6-4bde-9e0d-d4ac07e2b721	funder@terraformation.com	Test	Funder	2025-05-21 21:42:25.83028+00	2025-05-21 21:45:27.385204+00	5	2025-05-21 21:46:29.411+00	f	\N	America/Los_Angeles	\N	\N	t	2026-01-01 20:12:54.827407+00
-5	2cd6d1dd-3135-4ef8-a817-fc6f207d1ab1	contributor@terraformation.com	Contributor	User	2025-07-11 21:45:26.864778+00	2025-07-11 21:48:32.894439+00	1	2025-07-11 21:48:35.525+00	f	\N	America/Los_Angeles	\N	\N	t	2026-01-01 20:12:54.827407+00
-6	38256d2c-c181-46a3-84fe-2add28c6c57a	readonly@terraformation.com	Read	Only	2025-07-11 23:00:24.169033+00	2025-07-11 23:01:58.394435+00	1	2025-07-11 23:04:59.783+00	f	\N	America/Los_Angeles	\N	\N	t	2026-01-01 20:12:54.827407+00
-8	deleted:8	deleted:8	Deleted	User	2026-07-01 21:33:40.777281+00	2026-07-01 21:33:40.777291+00	1	2026-07-01 21:33:40.795+00	f	2026-07-01 21:34:06.976018+00	\N	\N	\N	t	2026-01-01 20:12:54.827407+00
-1	0d04525c-7933-4cec-9647-7b6ac2642838	superadmin@terraformation.com	Super	Admin	2021-12-15 17:59:59.069723+00	2021-12-15 17:59:59.069723+00	1	2026-07-16 13:03:08.248+00	f	\N	Etc/UTC	\N	\N	t	2026-01-01 20:12:54.827407+00
-\.
-
-
---
--- Data for Name: vector_store; Type: TABLE DATA; Schema: public; Owner: -
---
-
-COPY public.vector_store (id, content, metadata, embedding) FROM stdin;
+2	DISABLED	system	Terraware	System	2022-10-25 10:51:42.24661-07	2022-10-25 10:51:42.24661-07	4	\N	f	\N	\N	\N	\N	t	2026-01-01 12:12:54.827407-08
+3	\N	pending@terraformation.com	\N	\N	2025-05-21 14:42:18.239617-07	2025-05-21 14:42:18.23963-07	5	\N	f	\N	\N	\N	\N	t	2026-01-01 12:12:54.827407-08
+4	157cf509-d3e6-4bde-9e0d-d4ac07e2b721	funder@terraformation.com	Test	Funder	2025-05-21 14:42:25.83028-07	2025-05-21 14:45:27.385204-07	5	2025-05-21 14:46:29.411-07	f	\N	America/Los_Angeles	\N	\N	t	2026-01-01 12:12:54.827407-08
+5	2cd6d1dd-3135-4ef8-a817-fc6f207d1ab1	contributor@terraformation.com	Contributor	User	2025-07-11 14:45:26.864778-07	2025-07-11 14:48:32.894439-07	1	2025-07-11 14:48:35.525-07	f	\N	America/Los_Angeles	\N	\N	t	2026-01-01 12:12:54.827407-08
+6	38256d2c-c181-46a3-84fe-2add28c6c57a	readonly@terraformation.com	Read	Only	2025-07-11 16:00:24.169033-07	2025-07-11 16:01:58.394435-07	1	2025-07-11 16:04:59.783-07	f	\N	America/Los_Angeles	\N	\N	t	2026-01-01 12:12:54.827407-08
+8	deleted:8	deleted:8	Deleted	User	2026-07-01 14:33:40.777281-07	2026-07-01 14:33:40.777291-07	1	2026-07-01 14:33:40.795-07	f	2026-07-01 14:34:06.976018-07	\N	\N	\N	t	2026-01-01 12:12:54.827407-08
+1	0d04525c-7933-4cec-9647-7b6ac2642838	superadmin@terraformation.com	Super	Admin	2021-12-15 09:59:59.069723-08	2021-12-15 09:59:59.069723-08	1	2026-12-30 13:24:55.806-08	f	\N	Etc/UTC	\N	\N	t	2026-01-01 12:12:54.827407-08
 \.
 
 
@@ -16490,6 +17538,24 @@ COPY public.wcvp_distributions (taxon_id, level3_code, establishment_means, occu
 --
 
 COPY public.wcvp_taxa (taxon_id, accepted_name_usage_id, family, genus, infraspecific_epithet, nomenclatural_status, original_name_usage_id, parent_name_usage_id, scientific_name, specific_epithet, taxon_rank, taxonomic_status) FROM stdin;
+\.
+
+
+--
+-- Data for Name: withdrawal_custom_purpose_types; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.withdrawal_custom_purpose_types (id, name) FROM stdin;
+1	Nursery
+2	SeedBank
+\.
+
+
+--
+-- Data for Name: withdrawal_custom_purposes; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.withdrawal_custom_purposes (id, organization_id, type_id, is_archived, name, created_by, created_time, modified_by, modified_time) FROM stdin;
 \.
 
 
@@ -16527,7 +17593,7 @@ COPY seedbank.accession_photos (accession_id, file_id) FROM stdin;
 --
 
 COPY seedbank.accession_quantity_history (id, accession_id, history_type_id, created_by, created_time, remaining_quantity, remaining_units_id, notes) FROM stdin;
-1	1	1	1	2025-11-05 20:13:35.622314+00	500	2	\N
+1	1	1	1	2025-11-05 12:13:35.622314-08	500	2	\N
 \.
 
 
@@ -16542,13 +17608,27 @@ COPY seedbank.accession_quantity_history_types (id, name) FROM stdin;
 
 
 --
+-- Data for Name: accession_stalled_limits; Type: TABLE DATA; Schema: seedbank; Owner: -
+--
+
+COPY seedbank.accession_stalled_limits (organization_id, accession_state_id, days) FROM stdin;
+\.
+
+
+--
+-- Data for Name: accession_state_details; Type: TABLE DATA; Schema: seedbank; Owner: -
+--
+
+COPY seedbank.accession_state_details (accession_id, accession_state_id, total_seconds, visits, lower_bound_seconds, lower_bound_visits, time_in_state_as_of, current_visit_lower_bound) FROM stdin;
+\.
+
+
+--
 -- Data for Name: accession_state_history; Type: TABLE DATA; Schema: seedbank; Owner: -
 --
 
 COPY seedbank.accession_state_history (accession_id, updated_time, old_state_id, new_state_id, reason, updated_by) FROM stdin;
-1000	2022-10-25 17:51:45.051912+00	30	40	Accession has been edited	2
-1002	2022-10-25 17:51:45.114536+00	30	40	Accession has been edited	2
-1	2025-11-05 20:12:54.834567+00	\N	5	Accession created	1
+1	2025-11-05 12:12:54.834567-08	\N	5	Accession created	1
 \.
 
 
@@ -16558,16 +17638,11 @@ COPY seedbank.accession_state_history (accession_id, updated_time, old_state_id,
 
 COPY seedbank.accession_states (id, name, active) FROM stdin;
 5	Awaiting Check-In	t
-10	Pending	t
 15	Awaiting Processing	t
 20	Processing	t
-30	Processed	t
 40	Drying	t
-50	Dried	t
 60	In Storage	t
-70	Withdrawn	f
 75	Used Up	f
-80	Nursery	f
 \.
 
 
@@ -16576,10 +17651,10 @@ COPY seedbank.accession_states (id, name, active) FROM stdin;
 --
 
 COPY seedbank.accessions (id, facility_id, number, collected_date, received_date, state_id, founder_id, trees_collected_from, subset_weight, subset_count, est_seed_count, drying_end_date, processing_notes, sub_location_id, created_time, collection_site_name, collection_site_landowner, total_viability_percent, remaining_grams, remaining_quantity, remaining_units_id, subset_weight_grams, subset_weight_quantity, subset_weight_units_id, modified_time, created_by, modified_by, species_id, collection_site_city, collection_site_country_code, collection_site_country_subdivision, collection_site_notes, collection_source_id, data_source_id, latest_observed_quantity, latest_observed_units_id, latest_observed_time, est_weight_grams, est_weight_quantity, est_weight_units_id, total_withdrawn_count, total_withdrawn_weight_grams, total_withdrawn_weight_quantity, total_withdrawn_weight_units_id, project_id, collected_time) FROM stdin;
-1	101	26-1-2-001	2026-01-01	2026-01-01	5	\N	\N	\N	10	500	\N	\N	\N	2026-01-01 20:12:54.827407+00	\N	\N	\N	500	500	2	10	10	2	2026-01-01 20:12:54.827407+00	1	1	1	\N	\N	\N	\N	\N	1	500	2	2025-11-05 20:13:35.620915+00	500	500	2	\N	\N	\N	\N	\N	2026-01-01 00:00:00+00
-1002	100	AAF4D49R3E	\N	\N	40	\N	1	\N	\N	\N	\N	\N	\N	2021-01-03 15:31:20+00	\N	\N	\N	\N	\N	\N	\N	\N	\N	2022-10-25 17:51:45.115307+00	1	2	1	\N	\N	\N	\N	\N	2	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
-1001	100	ABCDEFG	\N	\N	20	\N	2	\N	\N	\N	\N	\N	\N	2021-01-10 13:08:11+00	\N	\N	\N	\N	\N	\N	\N	\N	\N	2022-10-25 17:51:45.090985+00	1	2	2	\N	\N	\N	\N	\N	1	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
-1000	100	XYZ	\N	\N	40	\N	1	\N	\N	\N	\N	\N	\N	2021-01-03 15:31:20+00	\N	\N	\N	\N	\N	\N	\N	\N	\N	2022-10-25 17:51:45.063084+00	1	2	1	\N	\N	\N	\N	\N	1	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	101	26-1-2-001	2026-01-01	2026-01-01	5	\N	\N	\N	10	500	\N	\N	\N	2026-01-01 12:12:54.827407-08	\N	\N	\N	500	500	2	10	10	2	2026-01-01 12:12:54.827407-08	1	1	1	\N	\N	\N	\N	\N	1	500	2	2025-11-05 12:13:35.620915-08	500	500	2	\N	\N	\N	\N	\N	2025-12-31 16:00:00-08
+1002	100	AAF4D49R3E	\N	\N	40	\N	1	\N	\N	\N	\N	\N	\N	2021-01-03 07:31:20-08	\N	\N	\N	\N	\N	\N	\N	\N	\N	2022-10-25 10:51:45.115307-07	1	2	1	\N	\N	\N	\N	\N	2	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1001	100	ABCDEFG	\N	\N	20	\N	2	\N	\N	\N	\N	\N	\N	2021-01-10 05:08:11-08	\N	\N	\N	\N	\N	\N	\N	\N	\N	2022-10-25 10:51:45.090985-07	1	2	2	\N	\N	\N	\N	\N	1	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1000	100	XYZ	\N	\N	40	\N	1	\N	\N	\N	\N	\N	\N	2021-01-03 07:31:20-08	\N	\N	\N	\N	\N	\N	\N	\N	\N	2022-10-25 10:51:45.063084-07	1	2	1	\N	\N	\N	\N	\N	1	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
 \.
 
 
@@ -16621,7 +17696,7 @@ COPY seedbank.data_sources (id, name) FROM stdin;
 --
 
 COPY seedbank.geolocations (id, accession_id, created_time, latitude, longitude, gps_accuracy) FROM stdin;
-1001	1002	2021-02-12 17:21:33.62729+00	9.0300000	-79.5300000	\N
+1001	1002	2021-02-12 09:21:33.62729-08	9.0300000	-79.5300000	\N
 \.
 
 
@@ -16710,7 +17785,7 @@ COPY seedbank.withdrawal_purposes (id, name) FROM stdin;
 -- Data for Name: withdrawals; Type: TABLE DATA; Schema: seedbank; Owner: -
 --
 
-COPY seedbank.withdrawals (id, accession_id, date, purpose_id, destination, staff_responsible, created_time, updated_time, notes, viability_test_id, withdrawn_grams, withdrawn_quantity, withdrawn_units_id, estimated_count, estimated_weight_quantity, estimated_weight_units_id, created_by, withdrawn_by, batch_id) FROM stdin;
+COPY seedbank.withdrawals (id, accession_id, date, purpose_id, destination, staff_responsible, created_time, updated_time, notes, viability_test_id, withdrawn_grams, withdrawn_quantity, withdrawn_units_id, estimated_count, estimated_weight_quantity, estimated_weight_units_id, created_by, withdrawn_by, batch_id, custom_purpose_id) FROM stdin;
 \.
 
 
@@ -16777,8 +17852,8 @@ COPY tracking.biomass_forest_types (id, name) FROM stdin;
 --
 
 COPY tracking.deliveries (id, withdrawal_id, planting_site_id, created_by, created_time, modified_by, modified_time, reassigned_by, reassigned_time, reassigned_from_delivery_id) FROM stdin;
-1	1	2	1	2025-05-29 18:49:06.017294+00	1	2025-05-29 18:49:06.017294+00	\N	\N	\N
-2	2	3	1	2025-05-29 18:49:17.969801+00	1	2025-05-29 18:49:17.969801+00	\N	\N	\N
+1	1	2	1	2025-05-29 11:49:06.017294-07	1	2025-05-29 11:49:06.017294-07	\N	\N	\N
+2	2	3	1	2025-05-29 11:49:17.969801-07	1	2025-05-29 11:49:17.969801-07	\N	\N	\N
 \.
 
 
@@ -16831,79 +17906,79 @@ COPY tracking.mangrove_tides (id, name) FROM stdin;
 --
 
 COPY tracking.monitoring_plot_histories (id, monitoring_plot_id, substratum_id, planting_site_id, substratum_history_id, planting_site_history_id, created_by, created_time) FROM stdin;
-1	5162	7	3	7	3	1	2025-05-29 18:50:07.453112+00
-2	5163	7	3	7	3	1	2025-05-29 18:50:07.479146+00
-3	5164	7	3	7	3	1	2025-05-29 18:50:07.483888+00
-4	5165	7	3	7	3	1	2025-05-29 18:50:07.487967+00
-5	5166	7	3	7	3	1	2025-05-29 18:50:07.491594+00
-6	5167	7	3	7	3	1	2025-05-29 18:50:07.495625+00
-7	5168	7	3	7	3	1	2025-05-29 18:50:07.499319+00
-8	5169	7	3	7	3	1	2025-05-29 18:50:07.502742+00
-9	5170	8	3	8	3	1	2025-05-29 18:50:07.525231+00
-10	5171	8	3	8	3	1	2025-05-29 18:50:07.531902+00
-11	5172	8	3	8	3	1	2025-05-29 18:50:07.537179+00
-12	5173	8	3	8	3	1	2025-05-29 18:50:07.542573+00
-13	5174	8	3	8	3	1	2025-05-29 18:50:07.549173+00
-14	5175	8	3	8	3	1	2025-05-29 18:50:07.555824+00
-15	5176	8	3	8	3	1	2025-05-29 18:50:07.561879+00
-16	5177	8	3	8	3	1	2025-05-29 18:50:07.569794+00
-17	5178	9	3	9	3	1	2025-05-29 18:50:07.595451+00
-18	5179	9	3	9	3	1	2025-05-29 18:50:07.659034+00
-19	5180	9	3	9	3	1	2025-05-29 18:50:07.664713+00
-20	5181	9	3	9	3	1	2025-05-29 18:50:07.67013+00
-21	5182	9	3	9	3	1	2025-05-29 18:50:07.674458+00
-22	5183	9	3	9	3	1	2025-05-29 18:50:07.679145+00
-23	5184	9	3	9	3	1	2025-05-29 18:50:07.683523+00
-24	5185	9	3	9	3	1	2025-05-29 18:50:07.687943+00
-25	5186	7	3	7	3	1	2025-05-29 18:50:07.743795+00
-26	5187	7	3	7	3	1	2025-05-29 18:50:07.764124+00
-27	5188	7	3	7	3	1	2025-05-29 18:50:07.786189+00
-28	5189	8	3	8	3	1	2025-05-29 18:50:07.868623+00
-29	5190	8	3	8	3	1	2025-05-29 18:50:07.889255+00
-30	5191	8	3	8	3	1	2025-05-29 18:50:07.908185+00
-31	5192	9	3	9	3	1	2025-05-29 18:50:07.957077+00
-32	5193	9	3	9	3	1	2025-05-29 18:50:07.975396+00
-33	5194	9	3	9	3	1	2025-05-29 18:50:08.002837+00
-34	5195	7	3	7	3	1	2025-06-16 21:44:02.21858+00
-35	5196	7	3	7	3	1	2025-06-16 21:44:02.237017+00
-36	5197	7	3	7	3	1	2025-06-16 21:44:02.248099+00
-37	5198	8	3	8	3	1	2025-06-16 21:44:02.287353+00
-38	5199	8	3	8	3	1	2025-06-16 21:44:02.29822+00
-39	5200	8	3	8	3	1	2025-06-16 21:44:02.308233+00
-40	5201	9	3	9	3	1	2025-06-16 21:44:02.339132+00
-41	5202	9	3	9	3	1	2025-06-16 21:44:02.351778+00
-42	5203	9	3	9	3	1	2025-06-16 21:44:02.364665+00
-43	5204	7	3	7	3	1	2025-06-16 21:44:04.201923+00
-44	5205	7	3	7	3	1	2025-06-16 21:44:04.211919+00
-45	5206	7	3	7	3	1	2025-06-16 21:44:04.220568+00
-46	5207	8	3	8	3	1	2025-06-16 21:44:04.245542+00
-47	5208	8	3	8	3	1	2025-06-16 21:44:04.254634+00
-48	5209	8	3	8	3	1	2025-06-16 21:44:04.262575+00
-49	5210	9	3	9	3	1	2025-06-16 21:44:04.285352+00
-50	5211	9	3	9	3	1	2025-06-16 21:44:04.293898+00
-51	5212	9	3	9	3	1	2025-06-16 21:44:04.301864+00
-52	5213	5	2	5	2	2	2025-11-05 17:26:51.01276+00
-53	5214	5	2	5	2	2	2025-11-05 17:26:51.030483+00
-54	5215	5	2	5	2	2	2025-11-05 17:26:51.033646+00
-55	5216	5	2	5	2	2	2025-11-05 17:26:51.036801+00
-56	5217	5	2	5	2	2	2025-11-05 17:26:51.039852+00
-57	5218	5	2	5	2	2	2025-11-05 17:26:51.042497+00
-58	5219	5	2	5	2	2	2025-11-05 17:26:51.044689+00
-59	5220	5	2	5	2	2	2025-11-05 17:26:51.046778+00
-60	5221	6	2	6	2	2	2025-11-05 17:26:51.055311+00
-61	5222	6	2	6	2	2	2025-11-05 17:26:51.057648+00
-62	5223	6	2	6	2	2	2025-11-05 17:26:51.060961+00
-63	5224	6	2	6	2	2	2025-11-05 17:26:51.062862+00
-64	5225	6	2	6	2	2	2025-11-05 17:26:51.065103+00
-65	5226	6	2	6	2	2	2025-11-05 17:26:51.066956+00
-66	5227	6	2	6	2	2	2025-11-05 17:26:51.068909+00
-67	5228	6	2	6	2	2	2025-11-05 17:26:51.070754+00
-68	5229	5	2	5	2	2	2025-11-05 17:26:51.094537+00
-69	5230	5	2	5	2	2	2025-11-05 17:26:51.103333+00
-70	5231	5	2	5	2	2	2025-11-05 17:26:51.112915+00
-71	5232	6	2	6	2	2	2025-11-05 17:26:51.144467+00
-72	5233	6	2	6	2	2	2025-11-05 17:26:51.151729+00
-73	5234	6	2	6	2	2	2025-11-05 17:26:51.157905+00
+1	5162	7	3	7	3	1	2025-05-29 11:50:07.453112-07
+2	5163	7	3	7	3	1	2025-05-29 11:50:07.479146-07
+3	5164	7	3	7	3	1	2025-05-29 11:50:07.483888-07
+4	5165	7	3	7	3	1	2025-05-29 11:50:07.487967-07
+5	5166	7	3	7	3	1	2025-05-29 11:50:07.491594-07
+6	5167	7	3	7	3	1	2025-05-29 11:50:07.495625-07
+7	5168	7	3	7	3	1	2025-05-29 11:50:07.499319-07
+8	5169	7	3	7	3	1	2025-05-29 11:50:07.502742-07
+9	5170	8	3	8	3	1	2025-05-29 11:50:07.525231-07
+10	5171	8	3	8	3	1	2025-05-29 11:50:07.531902-07
+11	5172	8	3	8	3	1	2025-05-29 11:50:07.537179-07
+12	5173	8	3	8	3	1	2025-05-29 11:50:07.542573-07
+13	5174	8	3	8	3	1	2025-05-29 11:50:07.549173-07
+14	5175	8	3	8	3	1	2025-05-29 11:50:07.555824-07
+15	5176	8	3	8	3	1	2025-05-29 11:50:07.561879-07
+16	5177	8	3	8	3	1	2025-05-29 11:50:07.569794-07
+17	5178	9	3	9	3	1	2025-05-29 11:50:07.595451-07
+18	5179	9	3	9	3	1	2025-05-29 11:50:07.659034-07
+19	5180	9	3	9	3	1	2025-05-29 11:50:07.664713-07
+20	5181	9	3	9	3	1	2025-05-29 11:50:07.67013-07
+21	5182	9	3	9	3	1	2025-05-29 11:50:07.674458-07
+22	5183	9	3	9	3	1	2025-05-29 11:50:07.679145-07
+23	5184	9	3	9	3	1	2025-05-29 11:50:07.683523-07
+24	5185	9	3	9	3	1	2025-05-29 11:50:07.687943-07
+25	5186	7	3	7	3	1	2025-05-29 11:50:07.743795-07
+26	5187	7	3	7	3	1	2025-05-29 11:50:07.764124-07
+27	5188	7	3	7	3	1	2025-05-29 11:50:07.786189-07
+28	5189	8	3	8	3	1	2025-05-29 11:50:07.868623-07
+29	5190	8	3	8	3	1	2025-05-29 11:50:07.889255-07
+30	5191	8	3	8	3	1	2025-05-29 11:50:07.908185-07
+31	5192	9	3	9	3	1	2025-05-29 11:50:07.957077-07
+32	5193	9	3	9	3	1	2025-05-29 11:50:07.975396-07
+33	5194	9	3	9	3	1	2025-05-29 11:50:08.002837-07
+34	5195	7	3	7	3	1	2025-06-16 14:44:02.21858-07
+35	5196	7	3	7	3	1	2025-06-16 14:44:02.237017-07
+36	5197	7	3	7	3	1	2025-06-16 14:44:02.248099-07
+37	5198	8	3	8	3	1	2025-06-16 14:44:02.287353-07
+38	5199	8	3	8	3	1	2025-06-16 14:44:02.29822-07
+39	5200	8	3	8	3	1	2025-06-16 14:44:02.308233-07
+40	5201	9	3	9	3	1	2025-06-16 14:44:02.339132-07
+41	5202	9	3	9	3	1	2025-06-16 14:44:02.351778-07
+42	5203	9	3	9	3	1	2025-06-16 14:44:02.364665-07
+43	5204	7	3	7	3	1	2025-06-16 14:44:04.201923-07
+44	5205	7	3	7	3	1	2025-06-16 14:44:04.211919-07
+45	5206	7	3	7	3	1	2025-06-16 14:44:04.220568-07
+46	5207	8	3	8	3	1	2025-06-16 14:44:04.245542-07
+47	5208	8	3	8	3	1	2025-06-16 14:44:04.254634-07
+48	5209	8	3	8	3	1	2025-06-16 14:44:04.262575-07
+49	5210	9	3	9	3	1	2025-06-16 14:44:04.285352-07
+50	5211	9	3	9	3	1	2025-06-16 14:44:04.293898-07
+51	5212	9	3	9	3	1	2025-06-16 14:44:04.301864-07
+52	5213	5	2	5	2	2	2025-11-05 09:26:51.01276-08
+53	5214	5	2	5	2	2	2025-11-05 09:26:51.030483-08
+54	5215	5	2	5	2	2	2025-11-05 09:26:51.033646-08
+55	5216	5	2	5	2	2	2025-11-05 09:26:51.036801-08
+56	5217	5	2	5	2	2	2025-11-05 09:26:51.039852-08
+57	5218	5	2	5	2	2	2025-11-05 09:26:51.042497-08
+58	5219	5	2	5	2	2	2025-11-05 09:26:51.044689-08
+59	5220	5	2	5	2	2	2025-11-05 09:26:51.046778-08
+60	5221	6	2	6	2	2	2025-11-05 09:26:51.055311-08
+61	5222	6	2	6	2	2	2025-11-05 09:26:51.057648-08
+62	5223	6	2	6	2	2	2025-11-05 09:26:51.060961-08
+63	5224	6	2	6	2	2	2025-11-05 09:26:51.062862-08
+64	5225	6	2	6	2	2	2025-11-05 09:26:51.065103-08
+65	5226	6	2	6	2	2	2025-11-05 09:26:51.066956-08
+66	5227	6	2	6	2	2	2025-11-05 09:26:51.068909-08
+67	5228	6	2	6	2	2	2025-11-05 09:26:51.070754-08
+68	5229	5	2	5	2	2	2025-11-05 09:26:51.094537-08
+69	5230	5	2	5	2	2	2025-11-05 09:26:51.103333-08
+70	5231	5	2	5	2	2	2025-11-05 09:26:51.112915-08
+71	5232	6	2	6	2	2	2025-11-05 09:26:51.144467-08
+72	5233	6	2	6	2	2	2025-11-05 09:26:51.151729-08
+73	5234	6	2	6	2	2	2025-11-05 09:26:51.157905-08
 \.
 
 
@@ -16920,79 +17995,79 @@ COPY tracking.monitoring_plot_overlaps (monitoring_plot_id, overlaps_plot_id) FR
 --
 
 COPY tracking.monitoring_plots (id, substratum_id, created_by, created_time, modified_by, modified_time, boundary, permanent_index, is_available, size_meters, planting_site_id, is_ad_hoc, organization_id, plot_number, elevation_meters) FROM stdin;
-5212	9	1	2025-06-16 21:44:04.295093+00	1	2025-06-16 21:44:04.295093+00	0103000020E6100000010000000500000098B5A005B1384340B1453E9B35532F40AB3EEB30BA384340B1453E9B35532F40AB3EEB30BA384340FA30432459532F4098B5A005B1384340FA30432459532F4098B5A005B1384340B1453E9B35532F40	\N	t	30	3	f	1	51	1049.4
-5211	9	1	2025-06-16 21:44:04.286711+00	1	2025-06-16 21:44:04.286711+00	0103000020E61000000100000005000000BEBBE2F64F3D43401253F70AD85A2F4016DE5822593D43401253F70AD85A2F4016DE5822593D43409A13F993FB5A2F40BEBBE2F64F3D43409A13F993FB5A2F40BEBBE2F64F3D43401253F70AD85A2F40	\N	t	30	3	f	1	50	1672.8
-5210	9	1	2025-06-16 21:44:04.276925+00	1	2025-06-16 21:44:04.276925+00	0103000020E61000000100000005000000D58F3D8CAF36434029F4FED7444C2F40B18060B7B836434029F4FED7444C2F40B18060B7B8364340E2BF0661684C2F40D58F3D8CAF364340E2BF0661684C2F40D58F3D8CAF36434029F4FED7444C2F40	\N	t	30	3	f	1	49	1409.7
-5209	8	1	2025-06-16 21:44:04.255848+00	1	2025-06-16 21:44:04.255848+00	0103000020E610000001000000050000002338ABFEA73843409F6CE0BF716D2F4087C58B2AB13843409F6CE0BF716D2F4087C58B2AB1384340FE72DA48956D2F402338ABFEA7384340FE72DA48956D2F402338ABFEA73843409F6CE0BF716D2F40	\N	t	30	3	f	1	48	1208.6
-5208	8	1	2025-06-16 21:44:04.247058+00	1	2025-06-16 21:44:04.247058+00	0103000020E6100000010000000500000070CCD3B83A394340142D3830396B2F4030A1A7E443394340142D3830396B2F4030A1A7E443394340DD1F33B95C6B2F4070CCD3B83A394340DD1F33B95C6B2F4070CCD3B83A394340142D3830396B2F40	\N	t	30	3	f	1	47	1252.6
-5207	8	1	2025-06-16 21:44:04.237485+00	1	2025-06-16 21:44:04.237485+00	0103000020E61000000100000005000000F549787155384340E2032E42806B2F40BCB54D9D5E384340E2032E42806B2F40BCB54D9D5E3843401FD928CBA36B2F40F5497871553843401FD928CBA36B2F40F549787155384340E2032E42806B2F40	\N	t	30	3	f	1	46	1311.4
-5206	7	1	2025-06-16 21:44:04.213343+00	1	2025-06-16 21:44:04.213343+00	0103000020E61000000100000005000000BDE30E40323A4340AEE80D97F3602F40B8EFA76B3B3A4340AEE80D97F3602F40B8EFA76B3B3A43401E200D2017612F40BDE30E40323A43401E200D2017612F40BDE30E40323A4340AEE80D97F3602F40	\N	t	30	3	f	1	45	1709.0
-5205	7	1	2025-06-16 21:44:04.203697+00	1	2025-06-16 21:44:04.203697+00	0103000020E610000001000000050000009C952CB230384340868E0B12ED5C2F40039EAEDD39384340868E0B12ED5C2F40039EAEDD39384340D2710C9B105D2F409C952CB230384340D2710C9B105D2F409C952CB230384340868E0B12ED5C2F40	\N	t	30	3	f	1	44	1492.1
-5204	7	1	2025-06-16 21:44:04.192841+00	1	2025-06-16 21:44:04.192841+00	0103000020E61000000100000005000000BA8CC677B9374340AFE1AE0EF5562F40797B26A3C2374340AFE1AE0EF5562F40797B26A3C23743400D3FB29718572F40BA8CC677B93743400D3FB29718572F40BA8CC677B9374340AFE1AE0EF5562F40	\N	t	30	3	f	1	43	1287.9
-5203	9	1	2025-06-16 21:44:02.35374+00	1	2025-06-16 21:44:02.35374+00	0103000020E6100000010000000500000052EFCFA367384340A0DD2C0E1A4D2F4001A0F7CE70384340A0DD2C0E1A4D2F4001A0F7CE70384340FE5034973D4D2F4052EFCFA367384340FE5034973D4D2F4052EFCFA367384340A0DD2C0E1A4D2F40	\N	t	30	3	f	1	42	1197.4
-5202	9	1	2025-06-16 21:44:02.340894+00	1	2025-06-16 21:44:02.340894+00	0103000020E61000000100000005000000E737AEA1603B4340A0DD2C0E1A4D2F4096E8D5CC693B4340A0DD2C0E1A4D2F4096E8D5CC693B4340FE5034973D4D2F40E737AEA1603B4340FE5034973D4D2F40E737AEA1603B4340A0DD2C0E1A4D2F40	\N	t	30	3	f	1	41	1379.2
-5201	9	1	2025-06-16 21:44:02.328271+00	1	2025-06-16 21:44:02.328271+00	0103000020E610000001000000050000007C7E89C28D3A4340CA524A32A84D2F40CB59B4ED963A4340CA524A32A84D2F40CB59B4ED963A4340468B51BBCB4D2F407C7E89C28D3A4340468B51BBCB4D2F407C7E89C28D3A4340CA524A32A84D2F40	\N	t	30	3	f	1	40	1183.6
-5200	8	1	2025-06-16 21:44:02.29991+00	1	2025-06-16 21:44:02.29991+00	0103000020E610000001000000050000001DC250F8A738434080398517DD682F40CC131724B138434080398517DD682F40CC131724B1384340672781A000692F401DC250F8A7384340672781A000692F401DC250F8A738434080398517DD682F40	\N	t	30	3	f	1	39	1493.5
-5199	8	1	2025-06-16 21:44:02.289268+00	1	2025-06-16 21:44:02.289268+00	0103000020E61000000100000005000000FFF8E61743384340B28467D6D5692F40DDDAB2434C384340B28467D6D5692F40DDDAB2434C384340360B635FF9692F40FFF8E61743384340360B635FF9692F40FFF8E61743384340B28467D6D5692F40	\N	t	30	3	f	1	38	1360.6
-5198	8	1	2025-06-16 21:44:02.277437+00	1	2025-06-16 21:44:02.277437+00	0103000020E610000001000000050000008ED809BA3A39434045571EDDEA6B2F40E6A6E1E54339434045571EDDEA6B2F40E6A6E1E5433943402E0019660E6C2F408ED809BA3A3943402E0019660E6C2F408ED809BA3A39434045571EDDEA6B2F40	\N	t	30	3	f	1	37	1217.9
-5197	7	1	2025-06-16 21:44:02.238697+00	1	2025-06-16 21:44:02.238697+00	0103000020E610000001000000050000004D100895E93A434033B3ED5D265A2F407D3B7AC0F23A434033B3ED5D265A2F407D3B7AC0F23A434077BDEFE6495A2F404D100895E93A434077BDEFE6495A2F404D100895E93A434033B3ED5D265A2F40	\N	t	30	3	f	1	36	1805.0
-5196	7	1	2025-06-16 21:44:02.227247+00	1	2025-06-16 21:44:02.227247+00	0103000020E6100000010000000500000091820D5EB33B4340327911E32C5E2F4009AF9689BC3B4340327911E32C5E2F4009AF9689BC3B4340BED7116C505E2F4091820D5EB33B4340BED7116C505E2F4091820D5EB33B4340327911E32C5E2F40	\N	t	30	3	f	1	35	1799.3
-5195	7	1	2025-06-16 21:44:02.166928+00	1	2025-06-16 21:44:02.166928+00	0103000020E61000000100000005000000EB23FD28973A43406BCDE6808F642F40D5D4AA54A03A43406BCDE6808F642F40D5D4AA54A03A43401C85E409B3642F40EB23FD28973A43401C85E409B3642F40EB23FD28973A43406BCDE6808F642F40	\N	t	30	3	f	1	34	1614.1
-5194	9	1	2025-05-29 18:50:07.978125+00	1	2025-05-29 18:50:07.978125+00	0103000020E6100000010000000500000005B5BBAD7A39434039EB9C6B9A4A2F40A826D5D88339434039EB9C6B9A4A2F40A826D5D8833943409A67A5F4BD4A2F4005B5BBAD7A3943409A67A5F4BD4A2F4005B5BBAD7A39434039EB9C6B9A4A2F40	\N	t	30	3	f	1	33	995.3
-5193	9	1	2025-05-29 18:50:07.959631+00	1	2025-05-29 18:50:07.959631+00	0103000020E61000000100000005000000B56B073A0B3743407457FAC81A482F40959F1265143743407457FAC81A482F40959F126514374340C2DC03523E482F40B56B073A0B374340C2DC03523E482F40B56B073A0B3743407457FAC81A482F40	\N	t	30	3	f	1	32	1446.9
-5192	9	1	2025-05-29 18:50:07.941462+00	1	2025-05-29 18:50:07.941462+00	0103000020E6100000010000000500000017746DF3AC3F43408494ED9320512F40431BAC1EB63F43408494ED9320512F40431BAC1EB63F4340CA5CF31C44512F4017746DF3AC3F4340CA5CF31C44512F4017746DF3AC3F43408494ED9320512F40	\N	t	30	3	f	1	31	1898.0
-5191	8	1	2025-05-29 18:50:07.892117+00	1	2025-05-29 18:50:07.892117+00	0103000020E610000001000000050000005F470ECE9E384340370B635FF9692F40B5F4DAF9A7384340370B635FF9692F40B5F4DAF9A7384340F6825EE81C6A2F405F470ECE9E384340F6825EE81C6A2F405F470ECE9E384340370B635FF9692F40	\N	t	30	3	f	1	30	1426.0
-5190	8	1	2025-05-29 18:50:07.872472+00	1	2025-05-29 18:50:07.872472+00	0103000020E610000001000000050000000D73AA2FE83843402E0019660E6C2F40EC0C835BF13843402E0019660E6C2F40EC0C835BF1384340549A13EF316C2F400D73AA2FE8384340549A13EF316C2F400D73AA2FE83843402E0019660E6C2F40	\N	t	30	3	f	1	29	1276.3
-5189	8	1	2025-05-29 18:50:07.842821+00	1	2025-05-29 18:50:07.842821+00	0103000020E6100000010000000500000088B47CDDCB3743405D318D0596682F40576F4109D53743405D318D0596682F40576F4109D5374340D13C898EB9682F4088B47CDDCB374340D13C898EB9682F4088B47CDDCB3743405D318D0596682F40	\N	t	30	3	f	1	28	1572.6
-5188	7	1	2025-05-29 18:50:07.767445+00	1	2025-05-29 18:50:07.767445+00	0103000020E610000001000000050000003F068ED043394340EB19124FD75F2F40A2B820FC4C394340EB19124FD75F2F40A2B820FC4C39434068C711D8FA5F2F403F068ED04339434068C711D8FA5F2F403F068ED043394340EB19124FD75F2F40	\N	t	30	3	f	1	27	1762.8
-5187	7	1	2025-05-29 18:50:07.747218+00	1	2025-05-29 18:50:07.747218+00	0103000020E61000000100000005000000F4D9A239153843405682BE87A4662F4016755C651E3843405682BE87A4662F4016755C651E3843408B5CBB10C8662F40F4D9A239153843408B5CBB10C8662F40F4D9A239153843405682BE87A4662F40	\N	t	30	3	f	1	26	1599.6
-5186	7	1	2025-05-29 18:50:07.725735+00	1	2025-05-29 18:50:07.725735+00	0103000020E610000001000000050000005B606645423743406E72E94BDF592F4082F5D6704B3743406E72E94BDF592F4082F5D6704B374340329AEBD4025A2F405B60664542374340329AEBD4025A2F405B606645423743406E72E94BDF592F40	\N	t	30	3	f	1	25	1683.1
-5185	9	1	2025-05-29 18:50:07.571168+00	1	2025-05-29 18:50:07.571168+00	0103000020E610000001000000050000003FE47254853B4340E0F08F8C0B4F2F4067AAA57F8E3B4340E0F08F8C0B4F2F4067AAA57F8E3B4340189696152F4F2F403FE47254853B4340189696152F4F2F403FE47254853B4340E0F08F8C0B4F2F40	8	t	30	3	f	1	24	1566.9
-5184	9	1	2025-05-29 18:50:07.571168+00	1	2025-05-29 18:50:07.571168+00	0103000020E61000000100000005000000FE77721FA737434081807507E0542F403B83C64AB037434081807507E0542F403B83C64AB0374340F4BA799003552F40FE77721FA7374340F4BA799003552F40FE77721FA737434081807507E0542F40	7	t	30	3	f	1	23	1181.8
-5183	9	1	2025-05-29 18:50:07.571168+00	1	2025-05-29 18:50:07.571168+00	0103000020E61000000100000005000000E7E8B53E453B4340AC8DB5203C572F40856D176A4E3B4340AC8DB5203C572F40856D176A4E3B43408CCDB8A95F572F40E7E8B53E453B43408CCDB8A95F572F40E7E8B53E453B4340AC8DB5203C572F40	6	t	30	3	f	1	22	1643.4
-5182	9	1	2025-05-29 18:50:07.571168+00	1	2025-05-29 18:50:07.571168+00	0103000020E61000000100000005000000585CC7EB183D4340F33FE02751592F407AC53417223D4340F33FE02751592F407AC53417223D4340B0A2E2B074592F40585CC7EB183D4340B0A2E2B074592F40585CC7EB183D4340F33FE02751592F40	5	t	30	3	f	1	21	1658.6
-5181	9	1	2025-05-29 18:50:07.571168+00	1	2025-05-29 18:50:07.571168+00	0103000020E6100000010000000500000080E8D9AAB43D434023C1FE2E8B512F40FBEF1AD6BD3D434023C1FE2E8B512F40FBEF1AD6BD3D4340335D04B8AE512F4080E8D9AAB43D4340335D04B8AE512F4080E8D9AAB43D434023C1FE2E8B512F40	4	t	30	3	f	1	20	1777.2
-5180	9	1	2025-05-29 18:50:07.571168+00	1	2025-05-29 18:50:07.571168+00	0103000020E610000001000000050000007D33C37182374340580364E351542F404713149D8B374340580364E351542F404713149D8B374340BF78686C75542F407D33C37182374340BF78686C75542F407D33C37182374340580364E351542F40	3	t	30	3	f	1	19	1221.4
-5179	9	1	2025-05-29 18:50:07.571168+00	1	2025-05-29 18:50:07.571168+00	0103000020E6100000010000000500000075FC1B86063D43401F028E3DB5552F40FEC874B10F3D43401F028E3DB5552F40FEC874B10F3D434026E491C6D8552F4075FC1B86063D434026E491C6D8552F4075FC1B86063D43401F028E3DB5552F40	2	t	30	3	f	1	18	1704.3
-5178	9	1	2025-05-29 18:50:07.571168+00	1	2025-05-29 18:50:07.571168+00	0103000020E61000000100000005000000E458B6081F39434022E0D56F92502F400AD5F1332839434022E0D56F92502F400AD5F1332839434053E3DBF8B5502F40E458B6081F39434053E3DBF8B5502F40E458B6081F39434022E0D56F92502F40	1	t	30	3	f	1	17	1034.3
-5177	8	1	2025-05-29 18:50:07.503738+00	1	2025-05-29 18:50:07.503738+00	0103000020E61000000100000005000000C6EA931584394340EBEB5971406A2F40102F62418D394340EBEB5971406A2F40102F62418D3943401F4655FA636A2F40C6EA9315843943401F4655FA636A2F40C6EA931584394340EBEB5971406A2F40	8	t	30	3	f	1	16	1261.3
-5176	8	1	2025-05-29 18:50:07.503738+00	1	2025-05-29 18:50:07.503738+00	0103000020E61000000100000005000000CD4B026E9639434034CE4B0CAB6A2F408DF2D2999F39434034CE4B0CAB6A2F408DF2D2999F39434013FC4695CE6A2F40CD4B026E9639434013FC4695CE6A2F40CD4B026E9639434034CE4B0CAB6A2F40	7	t	30	3	f	1	15	1222.2
-5175	8	1	2025-05-29 18:50:07.503738+00	1	2025-05-29 18:50:07.503738+00	0103000020E6100000010000000500000091DF85BA3A394340529A13EF316C2F40F9445FE643394340529A13EF316C2F40F9445FE643394340B1250E78556C2F4091DF85BA3A394340B1250E78556C2F4091DF85BA3A394340529A13EF316C2F40	6	t	30	3	f	1	14	1210.1
-5174	8	1	2025-05-29 18:50:07.503738+00	1	2025-05-29 18:50:07.503738+00	0103000020E6100000010000000500000065A3D685B93743402417917C72682F40C5929AB1C23743402417917C72682F40C5929AB1C23743405F318D0596682F4065A3D685B93743405F318D0596682F4065A3D685B93743402417917C72682F40	5	t	30	3	f	1	13	1580.0
-5173	8	1	2025-05-29 18:50:07.503738+00	1	2025-05-29 18:50:07.503738+00	0103000020E61000000100000005000000A772044B83384340EBEB5971406A2F40F1B6D2768C384340EBEB5971406A2F40F1B6D2768C3843401F4655FA636A2F40A772044B833843401F4655FA636A2F40A772044B83384340EBEB5971406A2F40	4	t	30	3	f	1	12	1419.8
-5172	8	1	2025-05-29 18:50:07.503738+00	1	2025-05-29 18:50:07.503738+00	0103000020E61000000100000005000000BD808CDECB374340B28467D6D5692F409B62580AD5374340B28467D6D5692F409B62580AD5374340360B635FF9692F40BD808CDECB374340360B635FF9692F40BD808CDECB374340B28467D6D5692F40	3	t	30	3	f	1	11	1433.1
-5171	8	1	2025-05-29 18:50:07.503738+00	1	2025-05-29 18:50:07.503738+00	0103000020E610000001000000050000004D513D98273843407957E6364E6D2F4020131DC4303843407957E6364E6D2F4020131DC4303843409F6CE0BF716D2F404D513D98273843409F6CE0BF716D2F404D513D98273843407957E6364E6D2F40	2	t	30	3	f	1	10	1237.4
-5170	8	1	2025-05-29 18:50:07.503738+00	1	2025-05-29 18:50:07.503738+00	0103000020E61000000100000005000000B56D2DAECC3843409F6CE0BF716D2F4019FB0DDAD53843409F6CE0BF716D2F4019FB0DDAD5384340FE72DA48956D2F40B56D2DAECC384340FE72DA48956D2F40B56D2DAECC3843409F6CE0BF716D2F40	1	t	30	3	f	1	9	1207.2
-5169	7	1	2025-05-29 18:50:07.377632+00	1	2025-05-29 18:50:07.377632+00	0103000020E61000000100000005000000B9D07C8C173B43406BCDE6808F642F40A3812AB8203B43406BCDE6808F642F40A3812AB8203B43401C85E409B3642F40B9D07C8C173B43401C85E409B3642F40B9D07C8C173B43406BCDE6808F642F40	8	t	30	3	f	1	8	1660.5
-5168	7	1	2025-05-29 18:50:07.377632+00	1	2025-05-29 18:50:07.377632+00	0103000020E610000001000000050000004542D03F0B3743408ECDB8A95F572F40D391326B143743408ECDB8A95F572F40D391326B14374340B4FEBB3283572F404542D03F0B374340B4FEBB3283572F404542D03F0B3743408ECDB8A95F572F40	7	t	30	3	f	1	7	1551.2
-5167	7	1	2025-05-29 18:50:07.377632+00	1	2025-05-29 18:50:07.377632+00	0103000020E610000001000000050000005B2D543EE13B4340256611611E602F401E76E869EA3B4340256611611E602F401E76E869EA3B43401EF610EA41602F405B2D543EE13B43401EF610EA41602F405B2D543EE13B4340256611611E602F40	6	t	30	3	f	1	6	1754.3
-5166	7	1	2025-05-29 18:50:07.377632+00	1	2025-05-29 18:50:07.377632+00	0103000020E6100000010000000500000009B776DEE8394340D29A1207BB5E2F401410030AF2394340D29A1207BB5E2F401410030AF239434056BE1290DE5E2F4009B776DEE839434056BE1290DE5E2F4009B776DEE8394340D29A1207BB5E2F40	5	t	30	3	f	1	5	1754.6
-5165	7	1	2025-05-29 18:50:07.377632+00	1	2025-05-29 18:50:07.377632+00	0103000020E61000000100000005000000E0178735053B43401A85E409B3642F401C9435610E3B43401A85E409B3642F401C9435610E3B4340072EE292D6642F40E0178735053B4340072EE292D6642F40E0178735053B43401A85E409B3642F40	4	t	30	3	f	1	4	1657.2
-5164	7	1	2025-05-29 18:50:07.377632+00	1	2025-05-29 18:50:07.377632+00	0103000020E6100000010000000500000044969A3E4F3C43405F460D24345D2F40E1341E6A583C43405F460D24345D2F40E1341E6A583C43402D0C0EAD575D2F4044969A3E4F3C43402D0C0EAD575D2F4044969A3E4F3C43405F460D24345D2F40	3	t	30	3	f	1	3	1803.1
-5163	7	1	2025-05-29 18:50:07.377632+00	1	2025-05-29 18:50:07.377632+00	0103000020E61000000100000005000000213FD4BD4D3A434058BE1290DE5E2F40536361E9563A434058BE1290DE5E2F40536361E9563A43401DD31219025F2F40213FD4BD4D3A43401DD31219025F2F40213FD4BD4D3A434058BE1290DE5E2F40	2	t	30	3	f	1	2	1764.6
-5162	7	1	2025-05-29 18:50:07.377632+00	1	2025-05-29 18:50:07.377632+00	0103000020E6100000010000000500000006648944833843402BD0DA2D41652F40940D3B708C3843402BD0DA2D41652F40940D3B708C384340053ED8B664652F400664894483384340053ED8B664652F4006648944833843402BD0DA2D41652F40	1	t	30	3	f	1	1	1585.9
-5213	5	2	2025-11-05 17:26:50.428064+00	2	2025-11-05 17:26:50.428064+00	0103000020E61000000100000005000000858446BF245043406AEF313563612F40D40EE2EA2D5043406AEF313563612F40D40EE2EA2D50434081F830BE86612F40858446BF2450434081F830BE86612F40858446BF245043406AEF313563612F40	1	t	30	2	f	1	52	1487.8
-5214	5	2	2025-11-05 17:26:50.428064+00	2	2025-11-05 17:26:50.428064+00	0103000020E610000001000000050000001F57D364A6524340801DB9C9DD552F402C0B2D90AF524340801DB9C9DD552F402C0B2D90AF524340B2EEBC5201562F401F57D364A6524340B2EEBC5201562F401F57D364A6524340801DB9C9DD552F40	2	t	30	2	f	1	53	1671.2
-5215	5	2	2025-11-05 17:26:50.428064+00	2	2025-11-05 17:26:50.428064+00	0103000020E6100000010000000500000069CC7B71F7504340E364C46448562F402DE1D79C00514340E364C46448562F402DE1D79C00514340E109C8ED6B562F4069CC7B71F7504340E109C8ED6B562F4069CC7B71F7504340E364C46448562F40	3	t	30	2	f	1	54	1794.2
-5216	5	2	2025-11-05 17:26:50.428064+00	2	2025-11-05 17:26:50.428064+00	0103000020E6100000010000000500000005A1385D025343409F7B349AF8602F40AAC9D1880B5343409F7B349AF8602F40AAC9D1880B534340FCB033231C612F4005A1385D02534340FCB033231C612F4005A1385D025343409F7B349AF8602F40	4	t	30	2	f	1	55	1562.7
-5217	5	2	2025-11-05 17:26:50.428064+00	2	2025-11-05 17:26:50.428064+00	0103000020E6100000010000000500000049715606C94F4340789337ED46602F40E6A1EB31D24F4340789337ED46602F40E6A1EB31D24F43409C1237766A602F4049715606C94F43409C1237766A602F4049715606C94F4340789337ED46602F40	5	t	30	2	f	1	56	1460.6
-5218	5	2	2025-11-05 17:26:50.428064+00	2	2025-11-05 17:26:50.428064+00	0103000020E61000000100000005000000F9E8F1384B524340D20D347B5A6C2F40A136CC6454524340D20D347B5A6C2F40A136CC645452434053882E047E6C2F40F9E8F1384B52434053882E047E6C2F40F9E8F1384B524340D20D347B5A6C2F40	6	t	30	2	f	1	57	1707.4
-5219	5	2	2025-11-05 17:26:50.428064+00	2	2025-11-05 17:26:50.428064+00	0103000020E61000000100000005000000D45929F9765043409E3F0F0E02512F40D6526724805043409E3F0F0E02512F40D6526724805043408B14159725512F40D45929F9765043408B14159725512F40D45929F9765043409E3F0F0E02512F40	7	t	30	2	f	1	58	1540.2
-5220	5	2	2025-11-05 17:26:50.428064+00	2	2025-11-05 17:26:50.428064+00	0103000020E6100000010000000500000083E25438DF5443409F7B349AF8602F40280BEE63E85443409F7B349AF8602F40280BEE63E8544340FCB033231C612F4083E25438DF544340FCB033231C612F4083E25438DF5443409F7B349AF8602F40	8	t	30	2	f	1	59	1559.6
-5221	6	2	2025-11-05 17:26:51.047328+00	2	2025-11-05 17:26:51.047328+00	0103000020E6100000010000000500000040564DB16B4D4340FF50E947CF572F404723B2DC744D4340FF50E947CF572F404723B2DC744D4340D653ECD0F2572F4040564DB16B4D4340D653ECD0F2572F4040564DB16B4D4340FF50E947CF572F40	1	t	30	2	f	1	60	1643.1
-5222	6	2	2025-11-05 17:26:51.047328+00	2	2025-11-05 17:26:51.047328+00	0103000020E610000001000000050000004B64E7420F4C4340C65702190F592F401254536E184C4340C65702190F592F401254536E184C4340EED504A232592F404B64E7420F4C4340EED504A232592F404B64E7420F4C4340C65702190F592F40	2	t	30	2	f	1	61	1825.6
-5223	6	2	2025-11-05 17:26:51.047328+00	2	2025-11-05 17:26:51.047328+00	0103000020E6100000010000000500000082CB164A334B434026FF9150B7692F409BFEE1753C4B434026FF9150B7692F409BFEE1753C4B43405A928DD9DA692F4082CB164A334B43405A928DD9DA692F4082CB164A334B434026FF9150B7692F40	3	t	30	2	f	1	62	1453.2
-5224	6	2	2025-11-05 17:26:51.047328+00	2	2025-11-05 17:26:51.047328+00	0103000020E6100000010000000500000048BD9A52054B43407651AD2E73552F40A710F27D0E4B43407651AD2E73552F40A710F27D0E4B4340E14EB1B796552F4048BD9A52054B4340E14EB1B796552F4048BD9A52054B43407651AD2E73552F40	4	t	30	2	f	1	63	2045.0
-5225	6	2	2025-11-05 17:26:51.047328+00	2	2025-11-05 17:26:51.047328+00	0103000020E610000001000000050000003F50BB13D94C434081F830BE86612F40C9A5573FE24C434081F830BE86612F40C9A5573FE24C4340DAF22F47AA612F403F50BB13D94C4340DAF22F47AA612F403F50BB13D94C434081F830BE86612F40	5	t	30	2	f	1	64	1462.5
-5226	6	2	2025-11-05 17:26:51.047328+00	2	2025-11-05 17:26:51.047328+00	0103000020E6100000010000000500000064C1B17E214C43408AE41E52264C2F403504D4A92A4C43408AE41E52264C2F403504D4A92A4C4340E6BC26DB494C2F4064C1B17E214C4340E6BC26DB494C2F4064C1B17E214C43408AE41E52264C2F40	6	t	30	2	f	1	65	2011.9
-5227	6	2	2025-11-05 17:26:51.047328+00	2	2025-11-05 17:26:51.047328+00	0103000020E6100000010000000500000071E397C98F4C43406EAC9A3E70692F409E7F61F5984C43406EAC9A3E70692F409E7F61F5984C43402D5D96C793692F4071E397C98F4C43402D5D96C793692F4071E397C98F4C43406EAC9A3E70692F40	7	t	30	2	f	1	66	1549.1
-5228	6	2	2025-11-05 17:26:51.047328+00	2	2025-11-05 17:26:51.047328+00	0103000020E610000001000000050000002CF3963C054B434022DC77B2C3452F408FD194670E4B434022DC77B2C3452F408FD194670E4B43408359823BE7452F402CF3963C054B43408359823BE7452F402CF3963C054B434022DC77B2C3452F40	8	t	30	2	f	1	67	2048.6
-5229	5	2	2025-11-05 17:26:51.085497+00	2	2025-11-05 17:26:51.085497+00	0103000020E6100000010000000500000043BD9206EF5143409E27CFFFB2562F40C732F131F85143409E27CFFFB2562F40C732F131F851434063A0D288D6562F4043BD9206EF51434063A0D288D6562F4043BD9206EF5143409E27CFFFB2562F40	\N	t	30	2	f	1	68	1704.3
-5230	5	2	2025-11-05 17:26:51.096062+00	2	2025-11-05 17:26:51.096062+00	0103000020E610000001000000050000000E76DD2F09504340DF1E39819C5E2F409A20695B12504340DF1E39819C5E2F409A20695B12504340114F390AC05E2F400E76DD2F09504340114F390AC05E2F400E76DD2F09504340DF1E39819C5E2F40	\N	t	30	2	f	1	69	1490.2
-5231	5	2	2025-11-05 17:26:51.104047+00	2	2025-11-05 17:26:51.104047+00	0103000020E61000000100000005000000CBACD2A5315543402F8A3539805D2F4048FE57D13A5543402F8A3539805D2F4048FE57D13A5543406B3036C2A35D2F40CBACD2A5315543406B3036C2A35D2F40CBACD2A5315543402F8A3539805D2F40	\N	t	30	2	f	1	70	1668.1
-5232	6	2	2025-11-05 17:26:51.137567+00	2	2025-11-05 17:26:51.137567+00	0103000020E61000000100000005000000B0E0B0524F4C4340D643BCE57B4A2F4053A4C97D584C4340D643BCE57B4A2F4053A4C97D584C4340DCCCC46E9F4A2F40B0E0B0524F4C4340DCCCC46E9F4A2F40B0E0B0524F4C4340D643BCE57B4A2F40	\N	t	30	2	f	1	71	2083.6
-5233	6	2	2025-11-05 17:26:51.14512+00	2	2025-11-05 17:26:51.14512+00	0103000020E61000000100000005000000F763F99AAC4E4340DF09C8ED6B562F40A54356C6B54E4340DF09C8ED6B562F40A54356C6B54E43401DA0CB768F562F40F763F99AAC4E43401DA0CB768F562F40F763F99AAC4E4340DF09C8ED6B562F40	\N	t	30	2	f	1	72	1499.2
-5234	6	2	2025-11-05 17:26:51.152427+00	2	2025-11-05 17:26:51.152427+00	0103000020E61000000100000005000000F3C018632B4D4340A6ED3D76B44C2F40492E3E8E344D4340A6ED3D76B44C2F40492E3E8E344D4340208B45FFD74C2F40F3C018632B4D4340208B45FFD74C2F40F3C018632B4D4340A6ED3D76B44C2F40	\N	t	30	2	f	1	73	1809.5
+5212	9	1	2025-06-16 14:44:04.295093-07	1	2025-06-16 14:44:04.295093-07	0103000020E6100000010000000500000098B5A005B1384340B1453E9B35532F40AB3EEB30BA384340B1453E9B35532F40AB3EEB30BA384340FA30432459532F4098B5A005B1384340FA30432459532F4098B5A005B1384340B1453E9B35532F40	\N	t	30	3	f	1	51	1049.4
+5211	9	1	2025-06-16 14:44:04.286711-07	1	2025-06-16 14:44:04.286711-07	0103000020E61000000100000005000000BEBBE2F64F3D43401253F70AD85A2F4016DE5822593D43401253F70AD85A2F4016DE5822593D43409A13F993FB5A2F40BEBBE2F64F3D43409A13F993FB5A2F40BEBBE2F64F3D43401253F70AD85A2F40	\N	t	30	3	f	1	50	1672.8
+5210	9	1	2025-06-16 14:44:04.276925-07	1	2025-06-16 14:44:04.276925-07	0103000020E61000000100000005000000D58F3D8CAF36434029F4FED7444C2F40B18060B7B836434029F4FED7444C2F40B18060B7B8364340E2BF0661684C2F40D58F3D8CAF364340E2BF0661684C2F40D58F3D8CAF36434029F4FED7444C2F40	\N	t	30	3	f	1	49	1409.7
+5209	8	1	2025-06-16 14:44:04.255848-07	1	2025-06-16 14:44:04.255848-07	0103000020E610000001000000050000002338ABFEA73843409F6CE0BF716D2F4087C58B2AB13843409F6CE0BF716D2F4087C58B2AB1384340FE72DA48956D2F402338ABFEA7384340FE72DA48956D2F402338ABFEA73843409F6CE0BF716D2F40	\N	t	30	3	f	1	48	1208.6
+5208	8	1	2025-06-16 14:44:04.247058-07	1	2025-06-16 14:44:04.247058-07	0103000020E6100000010000000500000070CCD3B83A394340142D3830396B2F4030A1A7E443394340142D3830396B2F4030A1A7E443394340DD1F33B95C6B2F4070CCD3B83A394340DD1F33B95C6B2F4070CCD3B83A394340142D3830396B2F40	\N	t	30	3	f	1	47	1252.6
+5207	8	1	2025-06-16 14:44:04.237485-07	1	2025-06-16 14:44:04.237485-07	0103000020E61000000100000005000000F549787155384340E2032E42806B2F40BCB54D9D5E384340E2032E42806B2F40BCB54D9D5E3843401FD928CBA36B2F40F5497871553843401FD928CBA36B2F40F549787155384340E2032E42806B2F40	\N	t	30	3	f	1	46	1311.4
+5206	7	1	2025-06-16 14:44:04.213343-07	1	2025-06-16 14:44:04.213343-07	0103000020E61000000100000005000000BDE30E40323A4340AEE80D97F3602F40B8EFA76B3B3A4340AEE80D97F3602F40B8EFA76B3B3A43401E200D2017612F40BDE30E40323A43401E200D2017612F40BDE30E40323A4340AEE80D97F3602F40	\N	t	30	3	f	1	45	1709.0
+5205	7	1	2025-06-16 14:44:04.203697-07	1	2025-06-16 14:44:04.203697-07	0103000020E610000001000000050000009C952CB230384340868E0B12ED5C2F40039EAEDD39384340868E0B12ED5C2F40039EAEDD39384340D2710C9B105D2F409C952CB230384340D2710C9B105D2F409C952CB230384340868E0B12ED5C2F40	\N	t	30	3	f	1	44	1492.1
+5204	7	1	2025-06-16 14:44:04.192841-07	1	2025-06-16 14:44:04.192841-07	0103000020E61000000100000005000000BA8CC677B9374340AFE1AE0EF5562F40797B26A3C2374340AFE1AE0EF5562F40797B26A3C23743400D3FB29718572F40BA8CC677B93743400D3FB29718572F40BA8CC677B9374340AFE1AE0EF5562F40	\N	t	30	3	f	1	43	1287.9
+5203	9	1	2025-06-16 14:44:02.35374-07	1	2025-06-16 14:44:02.35374-07	0103000020E6100000010000000500000052EFCFA367384340A0DD2C0E1A4D2F4001A0F7CE70384340A0DD2C0E1A4D2F4001A0F7CE70384340FE5034973D4D2F4052EFCFA367384340FE5034973D4D2F4052EFCFA367384340A0DD2C0E1A4D2F40	\N	t	30	3	f	1	42	1197.4
+5202	9	1	2025-06-16 14:44:02.340894-07	1	2025-06-16 14:44:02.340894-07	0103000020E61000000100000005000000E737AEA1603B4340A0DD2C0E1A4D2F4096E8D5CC693B4340A0DD2C0E1A4D2F4096E8D5CC693B4340FE5034973D4D2F40E737AEA1603B4340FE5034973D4D2F40E737AEA1603B4340A0DD2C0E1A4D2F40	\N	t	30	3	f	1	41	1379.2
+5201	9	1	2025-06-16 14:44:02.328271-07	1	2025-06-16 14:44:02.328271-07	0103000020E610000001000000050000007C7E89C28D3A4340CA524A32A84D2F40CB59B4ED963A4340CA524A32A84D2F40CB59B4ED963A4340468B51BBCB4D2F407C7E89C28D3A4340468B51BBCB4D2F407C7E89C28D3A4340CA524A32A84D2F40	\N	t	30	3	f	1	40	1183.6
+5200	8	1	2025-06-16 14:44:02.29991-07	1	2025-06-16 14:44:02.29991-07	0103000020E610000001000000050000001DC250F8A738434080398517DD682F40CC131724B138434080398517DD682F40CC131724B1384340672781A000692F401DC250F8A7384340672781A000692F401DC250F8A738434080398517DD682F40	\N	t	30	3	f	1	39	1493.5
+5199	8	1	2025-06-16 14:44:02.289268-07	1	2025-06-16 14:44:02.289268-07	0103000020E61000000100000005000000FFF8E61743384340B28467D6D5692F40DDDAB2434C384340B28467D6D5692F40DDDAB2434C384340360B635FF9692F40FFF8E61743384340360B635FF9692F40FFF8E61743384340B28467D6D5692F40	\N	t	30	3	f	1	38	1360.6
+5198	8	1	2025-06-16 14:44:02.277437-07	1	2025-06-16 14:44:02.277437-07	0103000020E610000001000000050000008ED809BA3A39434045571EDDEA6B2F40E6A6E1E54339434045571EDDEA6B2F40E6A6E1E5433943402E0019660E6C2F408ED809BA3A3943402E0019660E6C2F408ED809BA3A39434045571EDDEA6B2F40	\N	t	30	3	f	1	37	1217.9
+5197	7	1	2025-06-16 14:44:02.238697-07	1	2025-06-16 14:44:02.238697-07	0103000020E610000001000000050000004D100895E93A434033B3ED5D265A2F407D3B7AC0F23A434033B3ED5D265A2F407D3B7AC0F23A434077BDEFE6495A2F404D100895E93A434077BDEFE6495A2F404D100895E93A434033B3ED5D265A2F40	\N	t	30	3	f	1	36	1805.0
+5196	7	1	2025-06-16 14:44:02.227247-07	1	2025-06-16 14:44:02.227247-07	0103000020E6100000010000000500000091820D5EB33B4340327911E32C5E2F4009AF9689BC3B4340327911E32C5E2F4009AF9689BC3B4340BED7116C505E2F4091820D5EB33B4340BED7116C505E2F4091820D5EB33B4340327911E32C5E2F40	\N	t	30	3	f	1	35	1799.3
+5195	7	1	2025-06-16 14:44:02.166928-07	1	2025-06-16 14:44:02.166928-07	0103000020E61000000100000005000000EB23FD28973A43406BCDE6808F642F40D5D4AA54A03A43406BCDE6808F642F40D5D4AA54A03A43401C85E409B3642F40EB23FD28973A43401C85E409B3642F40EB23FD28973A43406BCDE6808F642F40	\N	t	30	3	f	1	34	1614.1
+5194	9	1	2025-05-29 11:50:07.978125-07	1	2025-05-29 11:50:07.978125-07	0103000020E6100000010000000500000005B5BBAD7A39434039EB9C6B9A4A2F40A826D5D88339434039EB9C6B9A4A2F40A826D5D8833943409A67A5F4BD4A2F4005B5BBAD7A3943409A67A5F4BD4A2F4005B5BBAD7A39434039EB9C6B9A4A2F40	\N	t	30	3	f	1	33	995.3
+5193	9	1	2025-05-29 11:50:07.959631-07	1	2025-05-29 11:50:07.959631-07	0103000020E61000000100000005000000B56B073A0B3743407457FAC81A482F40959F1265143743407457FAC81A482F40959F126514374340C2DC03523E482F40B56B073A0B374340C2DC03523E482F40B56B073A0B3743407457FAC81A482F40	\N	t	30	3	f	1	32	1446.9
+5192	9	1	2025-05-29 11:50:07.941462-07	1	2025-05-29 11:50:07.941462-07	0103000020E6100000010000000500000017746DF3AC3F43408494ED9320512F40431BAC1EB63F43408494ED9320512F40431BAC1EB63F4340CA5CF31C44512F4017746DF3AC3F4340CA5CF31C44512F4017746DF3AC3F43408494ED9320512F40	\N	t	30	3	f	1	31	1898.0
+5191	8	1	2025-05-29 11:50:07.892117-07	1	2025-05-29 11:50:07.892117-07	0103000020E610000001000000050000005F470ECE9E384340370B635FF9692F40B5F4DAF9A7384340370B635FF9692F40B5F4DAF9A7384340F6825EE81C6A2F405F470ECE9E384340F6825EE81C6A2F405F470ECE9E384340370B635FF9692F40	\N	t	30	3	f	1	30	1426.0
+5190	8	1	2025-05-29 11:50:07.872472-07	1	2025-05-29 11:50:07.872472-07	0103000020E610000001000000050000000D73AA2FE83843402E0019660E6C2F40EC0C835BF13843402E0019660E6C2F40EC0C835BF1384340549A13EF316C2F400D73AA2FE8384340549A13EF316C2F400D73AA2FE83843402E0019660E6C2F40	\N	t	30	3	f	1	29	1276.3
+5189	8	1	2025-05-29 11:50:07.842821-07	1	2025-05-29 11:50:07.842821-07	0103000020E6100000010000000500000088B47CDDCB3743405D318D0596682F40576F4109D53743405D318D0596682F40576F4109D5374340D13C898EB9682F4088B47CDDCB374340D13C898EB9682F4088B47CDDCB3743405D318D0596682F40	\N	t	30	3	f	1	28	1572.6
+5188	7	1	2025-05-29 11:50:07.767445-07	1	2025-05-29 11:50:07.767445-07	0103000020E610000001000000050000003F068ED043394340EB19124FD75F2F40A2B820FC4C394340EB19124FD75F2F40A2B820FC4C39434068C711D8FA5F2F403F068ED04339434068C711D8FA5F2F403F068ED043394340EB19124FD75F2F40	\N	t	30	3	f	1	27	1762.8
+5187	7	1	2025-05-29 11:50:07.747218-07	1	2025-05-29 11:50:07.747218-07	0103000020E61000000100000005000000F4D9A239153843405682BE87A4662F4016755C651E3843405682BE87A4662F4016755C651E3843408B5CBB10C8662F40F4D9A239153843408B5CBB10C8662F40F4D9A239153843405682BE87A4662F40	\N	t	30	3	f	1	26	1599.6
+5186	7	1	2025-05-29 11:50:07.725735-07	1	2025-05-29 11:50:07.725735-07	0103000020E610000001000000050000005B606645423743406E72E94BDF592F4082F5D6704B3743406E72E94BDF592F4082F5D6704B374340329AEBD4025A2F405B60664542374340329AEBD4025A2F405B606645423743406E72E94BDF592F40	\N	t	30	3	f	1	25	1683.1
+5185	9	1	2025-05-29 11:50:07.571168-07	1	2025-05-29 11:50:07.571168-07	0103000020E610000001000000050000003FE47254853B4340E0F08F8C0B4F2F4067AAA57F8E3B4340E0F08F8C0B4F2F4067AAA57F8E3B4340189696152F4F2F403FE47254853B4340189696152F4F2F403FE47254853B4340E0F08F8C0B4F2F40	8	t	30	3	f	1	24	1566.9
+5184	9	1	2025-05-29 11:50:07.571168-07	1	2025-05-29 11:50:07.571168-07	0103000020E61000000100000005000000FE77721FA737434081807507E0542F403B83C64AB037434081807507E0542F403B83C64AB0374340F4BA799003552F40FE77721FA7374340F4BA799003552F40FE77721FA737434081807507E0542F40	7	t	30	3	f	1	23	1181.8
+5183	9	1	2025-05-29 11:50:07.571168-07	1	2025-05-29 11:50:07.571168-07	0103000020E61000000100000005000000E7E8B53E453B4340AC8DB5203C572F40856D176A4E3B4340AC8DB5203C572F40856D176A4E3B43408CCDB8A95F572F40E7E8B53E453B43408CCDB8A95F572F40E7E8B53E453B4340AC8DB5203C572F40	6	t	30	3	f	1	22	1643.4
+5182	9	1	2025-05-29 11:50:07.571168-07	1	2025-05-29 11:50:07.571168-07	0103000020E61000000100000005000000585CC7EB183D4340F33FE02751592F407AC53417223D4340F33FE02751592F407AC53417223D4340B0A2E2B074592F40585CC7EB183D4340B0A2E2B074592F40585CC7EB183D4340F33FE02751592F40	5	t	30	3	f	1	21	1658.6
+5181	9	1	2025-05-29 11:50:07.571168-07	1	2025-05-29 11:50:07.571168-07	0103000020E6100000010000000500000080E8D9AAB43D434023C1FE2E8B512F40FBEF1AD6BD3D434023C1FE2E8B512F40FBEF1AD6BD3D4340335D04B8AE512F4080E8D9AAB43D4340335D04B8AE512F4080E8D9AAB43D434023C1FE2E8B512F40	4	t	30	3	f	1	20	1777.2
+5180	9	1	2025-05-29 11:50:07.571168-07	1	2025-05-29 11:50:07.571168-07	0103000020E610000001000000050000007D33C37182374340580364E351542F404713149D8B374340580364E351542F404713149D8B374340BF78686C75542F407D33C37182374340BF78686C75542F407D33C37182374340580364E351542F40	3	t	30	3	f	1	19	1221.4
+5179	9	1	2025-05-29 11:50:07.571168-07	1	2025-05-29 11:50:07.571168-07	0103000020E6100000010000000500000075FC1B86063D43401F028E3DB5552F40FEC874B10F3D43401F028E3DB5552F40FEC874B10F3D434026E491C6D8552F4075FC1B86063D434026E491C6D8552F4075FC1B86063D43401F028E3DB5552F40	2	t	30	3	f	1	18	1704.3
+5178	9	1	2025-05-29 11:50:07.571168-07	1	2025-05-29 11:50:07.571168-07	0103000020E61000000100000005000000E458B6081F39434022E0D56F92502F400AD5F1332839434022E0D56F92502F400AD5F1332839434053E3DBF8B5502F40E458B6081F39434053E3DBF8B5502F40E458B6081F39434022E0D56F92502F40	1	t	30	3	f	1	17	1034.3
+5177	8	1	2025-05-29 11:50:07.503738-07	1	2025-05-29 11:50:07.503738-07	0103000020E61000000100000005000000C6EA931584394340EBEB5971406A2F40102F62418D394340EBEB5971406A2F40102F62418D3943401F4655FA636A2F40C6EA9315843943401F4655FA636A2F40C6EA931584394340EBEB5971406A2F40	8	t	30	3	f	1	16	1261.3
+5176	8	1	2025-05-29 11:50:07.503738-07	1	2025-05-29 11:50:07.503738-07	0103000020E61000000100000005000000CD4B026E9639434034CE4B0CAB6A2F408DF2D2999F39434034CE4B0CAB6A2F408DF2D2999F39434013FC4695CE6A2F40CD4B026E9639434013FC4695CE6A2F40CD4B026E9639434034CE4B0CAB6A2F40	7	t	30	3	f	1	15	1222.2
+5175	8	1	2025-05-29 11:50:07.503738-07	1	2025-05-29 11:50:07.503738-07	0103000020E6100000010000000500000091DF85BA3A394340529A13EF316C2F40F9445FE643394340529A13EF316C2F40F9445FE643394340B1250E78556C2F4091DF85BA3A394340B1250E78556C2F4091DF85BA3A394340529A13EF316C2F40	6	t	30	3	f	1	14	1210.1
+5174	8	1	2025-05-29 11:50:07.503738-07	1	2025-05-29 11:50:07.503738-07	0103000020E6100000010000000500000065A3D685B93743402417917C72682F40C5929AB1C23743402417917C72682F40C5929AB1C23743405F318D0596682F4065A3D685B93743405F318D0596682F4065A3D685B93743402417917C72682F40	5	t	30	3	f	1	13	1580.0
+5173	8	1	2025-05-29 11:50:07.503738-07	1	2025-05-29 11:50:07.503738-07	0103000020E61000000100000005000000A772044B83384340EBEB5971406A2F40F1B6D2768C384340EBEB5971406A2F40F1B6D2768C3843401F4655FA636A2F40A772044B833843401F4655FA636A2F40A772044B83384340EBEB5971406A2F40	4	t	30	3	f	1	12	1419.8
+5172	8	1	2025-05-29 11:50:07.503738-07	1	2025-05-29 11:50:07.503738-07	0103000020E61000000100000005000000BD808CDECB374340B28467D6D5692F409B62580AD5374340B28467D6D5692F409B62580AD5374340360B635FF9692F40BD808CDECB374340360B635FF9692F40BD808CDECB374340B28467D6D5692F40	3	t	30	3	f	1	11	1433.1
+5171	8	1	2025-05-29 11:50:07.503738-07	1	2025-05-29 11:50:07.503738-07	0103000020E610000001000000050000004D513D98273843407957E6364E6D2F4020131DC4303843407957E6364E6D2F4020131DC4303843409F6CE0BF716D2F404D513D98273843409F6CE0BF716D2F404D513D98273843407957E6364E6D2F40	2	t	30	3	f	1	10	1237.4
+5170	8	1	2025-05-29 11:50:07.503738-07	1	2025-05-29 11:50:07.503738-07	0103000020E61000000100000005000000B56D2DAECC3843409F6CE0BF716D2F4019FB0DDAD53843409F6CE0BF716D2F4019FB0DDAD5384340FE72DA48956D2F40B56D2DAECC384340FE72DA48956D2F40B56D2DAECC3843409F6CE0BF716D2F40	1	t	30	3	f	1	9	1207.2
+5169	7	1	2025-05-29 11:50:07.377632-07	1	2025-05-29 11:50:07.377632-07	0103000020E61000000100000005000000B9D07C8C173B43406BCDE6808F642F40A3812AB8203B43406BCDE6808F642F40A3812AB8203B43401C85E409B3642F40B9D07C8C173B43401C85E409B3642F40B9D07C8C173B43406BCDE6808F642F40	8	t	30	3	f	1	8	1660.5
+5168	7	1	2025-05-29 11:50:07.377632-07	1	2025-05-29 11:50:07.377632-07	0103000020E610000001000000050000004542D03F0B3743408ECDB8A95F572F40D391326B143743408ECDB8A95F572F40D391326B14374340B4FEBB3283572F404542D03F0B374340B4FEBB3283572F404542D03F0B3743408ECDB8A95F572F40	7	t	30	3	f	1	7	1551.2
+5167	7	1	2025-05-29 11:50:07.377632-07	1	2025-05-29 11:50:07.377632-07	0103000020E610000001000000050000005B2D543EE13B4340256611611E602F401E76E869EA3B4340256611611E602F401E76E869EA3B43401EF610EA41602F405B2D543EE13B43401EF610EA41602F405B2D543EE13B4340256611611E602F40	6	t	30	3	f	1	6	1754.3
+5166	7	1	2025-05-29 11:50:07.377632-07	1	2025-05-29 11:50:07.377632-07	0103000020E6100000010000000500000009B776DEE8394340D29A1207BB5E2F401410030AF2394340D29A1207BB5E2F401410030AF239434056BE1290DE5E2F4009B776DEE839434056BE1290DE5E2F4009B776DEE8394340D29A1207BB5E2F40	5	t	30	3	f	1	5	1754.6
+5165	7	1	2025-05-29 11:50:07.377632-07	1	2025-05-29 11:50:07.377632-07	0103000020E61000000100000005000000E0178735053B43401A85E409B3642F401C9435610E3B43401A85E409B3642F401C9435610E3B4340072EE292D6642F40E0178735053B4340072EE292D6642F40E0178735053B43401A85E409B3642F40	4	t	30	3	f	1	4	1657.2
+5164	7	1	2025-05-29 11:50:07.377632-07	1	2025-05-29 11:50:07.377632-07	0103000020E6100000010000000500000044969A3E4F3C43405F460D24345D2F40E1341E6A583C43405F460D24345D2F40E1341E6A583C43402D0C0EAD575D2F4044969A3E4F3C43402D0C0EAD575D2F4044969A3E4F3C43405F460D24345D2F40	3	t	30	3	f	1	3	1803.1
+5163	7	1	2025-05-29 11:50:07.377632-07	1	2025-05-29 11:50:07.377632-07	0103000020E61000000100000005000000213FD4BD4D3A434058BE1290DE5E2F40536361E9563A434058BE1290DE5E2F40536361E9563A43401DD31219025F2F40213FD4BD4D3A43401DD31219025F2F40213FD4BD4D3A434058BE1290DE5E2F40	2	t	30	3	f	1	2	1764.6
+5162	7	1	2025-05-29 11:50:07.377632-07	1	2025-05-29 11:50:07.377632-07	0103000020E6100000010000000500000006648944833843402BD0DA2D41652F40940D3B708C3843402BD0DA2D41652F40940D3B708C384340053ED8B664652F400664894483384340053ED8B664652F4006648944833843402BD0DA2D41652F40	1	t	30	3	f	1	1	1585.9
+5213	5	2	2025-11-05 09:26:50.428064-08	2	2025-11-05 09:26:50.428064-08	0103000020E61000000100000005000000858446BF245043406AEF313563612F40D40EE2EA2D5043406AEF313563612F40D40EE2EA2D50434081F830BE86612F40858446BF2450434081F830BE86612F40858446BF245043406AEF313563612F40	1	t	30	2	f	1	52	1487.8
+5214	5	2	2025-11-05 09:26:50.428064-08	2	2025-11-05 09:26:50.428064-08	0103000020E610000001000000050000001F57D364A6524340801DB9C9DD552F402C0B2D90AF524340801DB9C9DD552F402C0B2D90AF524340B2EEBC5201562F401F57D364A6524340B2EEBC5201562F401F57D364A6524340801DB9C9DD552F40	2	t	30	2	f	1	53	1671.2
+5215	5	2	2025-11-05 09:26:50.428064-08	2	2025-11-05 09:26:50.428064-08	0103000020E6100000010000000500000069CC7B71F7504340E364C46448562F402DE1D79C00514340E364C46448562F402DE1D79C00514340E109C8ED6B562F4069CC7B71F7504340E109C8ED6B562F4069CC7B71F7504340E364C46448562F40	3	t	30	2	f	1	54	1794.2
+5216	5	2	2025-11-05 09:26:50.428064-08	2	2025-11-05 09:26:50.428064-08	0103000020E6100000010000000500000005A1385D025343409F7B349AF8602F40AAC9D1880B5343409F7B349AF8602F40AAC9D1880B534340FCB033231C612F4005A1385D02534340FCB033231C612F4005A1385D025343409F7B349AF8602F40	4	t	30	2	f	1	55	1562.7
+5217	5	2	2025-11-05 09:26:50.428064-08	2	2025-11-05 09:26:50.428064-08	0103000020E6100000010000000500000049715606C94F4340789337ED46602F40E6A1EB31D24F4340789337ED46602F40E6A1EB31D24F43409C1237766A602F4049715606C94F43409C1237766A602F4049715606C94F4340789337ED46602F40	5	t	30	2	f	1	56	1460.6
+5218	5	2	2025-11-05 09:26:50.428064-08	2	2025-11-05 09:26:50.428064-08	0103000020E61000000100000005000000F9E8F1384B524340D20D347B5A6C2F40A136CC6454524340D20D347B5A6C2F40A136CC645452434053882E047E6C2F40F9E8F1384B52434053882E047E6C2F40F9E8F1384B524340D20D347B5A6C2F40	6	t	30	2	f	1	57	1707.4
+5219	5	2	2025-11-05 09:26:50.428064-08	2	2025-11-05 09:26:50.428064-08	0103000020E61000000100000005000000D45929F9765043409E3F0F0E02512F40D6526724805043409E3F0F0E02512F40D6526724805043408B14159725512F40D45929F9765043408B14159725512F40D45929F9765043409E3F0F0E02512F40	7	t	30	2	f	1	58	1540.2
+5220	5	2	2025-11-05 09:26:50.428064-08	2	2025-11-05 09:26:50.428064-08	0103000020E6100000010000000500000083E25438DF5443409F7B349AF8602F40280BEE63E85443409F7B349AF8602F40280BEE63E8544340FCB033231C612F4083E25438DF544340FCB033231C612F4083E25438DF5443409F7B349AF8602F40	8	t	30	2	f	1	59	1559.6
+5221	6	2	2025-11-05 09:26:51.047328-08	2	2025-11-05 09:26:51.047328-08	0103000020E6100000010000000500000040564DB16B4D4340FF50E947CF572F404723B2DC744D4340FF50E947CF572F404723B2DC744D4340D653ECD0F2572F4040564DB16B4D4340D653ECD0F2572F4040564DB16B4D4340FF50E947CF572F40	1	t	30	2	f	1	60	1643.1
+5222	6	2	2025-11-05 09:26:51.047328-08	2	2025-11-05 09:26:51.047328-08	0103000020E610000001000000050000004B64E7420F4C4340C65702190F592F401254536E184C4340C65702190F592F401254536E184C4340EED504A232592F404B64E7420F4C4340EED504A232592F404B64E7420F4C4340C65702190F592F40	2	t	30	2	f	1	61	1825.6
+5223	6	2	2025-11-05 09:26:51.047328-08	2	2025-11-05 09:26:51.047328-08	0103000020E6100000010000000500000082CB164A334B434026FF9150B7692F409BFEE1753C4B434026FF9150B7692F409BFEE1753C4B43405A928DD9DA692F4082CB164A334B43405A928DD9DA692F4082CB164A334B434026FF9150B7692F40	3	t	30	2	f	1	62	1453.2
+5224	6	2	2025-11-05 09:26:51.047328-08	2	2025-11-05 09:26:51.047328-08	0103000020E6100000010000000500000048BD9A52054B43407651AD2E73552F40A710F27D0E4B43407651AD2E73552F40A710F27D0E4B4340E14EB1B796552F4048BD9A52054B4340E14EB1B796552F4048BD9A52054B43407651AD2E73552F40	4	t	30	2	f	1	63	2045.0
+5225	6	2	2025-11-05 09:26:51.047328-08	2	2025-11-05 09:26:51.047328-08	0103000020E610000001000000050000003F50BB13D94C434081F830BE86612F40C9A5573FE24C434081F830BE86612F40C9A5573FE24C4340DAF22F47AA612F403F50BB13D94C4340DAF22F47AA612F403F50BB13D94C434081F830BE86612F40	5	t	30	2	f	1	64	1462.5
+5226	6	2	2025-11-05 09:26:51.047328-08	2	2025-11-05 09:26:51.047328-08	0103000020E6100000010000000500000064C1B17E214C43408AE41E52264C2F403504D4A92A4C43408AE41E52264C2F403504D4A92A4C4340E6BC26DB494C2F4064C1B17E214C4340E6BC26DB494C2F4064C1B17E214C43408AE41E52264C2F40	6	t	30	2	f	1	65	2011.9
+5227	6	2	2025-11-05 09:26:51.047328-08	2	2025-11-05 09:26:51.047328-08	0103000020E6100000010000000500000071E397C98F4C43406EAC9A3E70692F409E7F61F5984C43406EAC9A3E70692F409E7F61F5984C43402D5D96C793692F4071E397C98F4C43402D5D96C793692F4071E397C98F4C43406EAC9A3E70692F40	7	t	30	2	f	1	66	1549.1
+5228	6	2	2025-11-05 09:26:51.047328-08	2	2025-11-05 09:26:51.047328-08	0103000020E610000001000000050000002CF3963C054B434022DC77B2C3452F408FD194670E4B434022DC77B2C3452F408FD194670E4B43408359823BE7452F402CF3963C054B43408359823BE7452F402CF3963C054B434022DC77B2C3452F40	8	t	30	2	f	1	67	2048.6
+5229	5	2	2025-11-05 09:26:51.085497-08	2	2025-11-05 09:26:51.085497-08	0103000020E6100000010000000500000043BD9206EF5143409E27CFFFB2562F40C732F131F85143409E27CFFFB2562F40C732F131F851434063A0D288D6562F4043BD9206EF51434063A0D288D6562F4043BD9206EF5143409E27CFFFB2562F40	\N	t	30	2	f	1	68	1704.3
+5230	5	2	2025-11-05 09:26:51.096062-08	2	2025-11-05 09:26:51.096062-08	0103000020E610000001000000050000000E76DD2F09504340DF1E39819C5E2F409A20695B12504340DF1E39819C5E2F409A20695B12504340114F390AC05E2F400E76DD2F09504340114F390AC05E2F400E76DD2F09504340DF1E39819C5E2F40	\N	t	30	2	f	1	69	1490.2
+5231	5	2	2025-11-05 09:26:51.104047-08	2	2025-11-05 09:26:51.104047-08	0103000020E61000000100000005000000CBACD2A5315543402F8A3539805D2F4048FE57D13A5543402F8A3539805D2F4048FE57D13A5543406B3036C2A35D2F40CBACD2A5315543406B3036C2A35D2F40CBACD2A5315543402F8A3539805D2F40	\N	t	30	2	f	1	70	1668.1
+5232	6	2	2025-11-05 09:26:51.137567-08	2	2025-11-05 09:26:51.137567-08	0103000020E61000000100000005000000B0E0B0524F4C4340D643BCE57B4A2F4053A4C97D584C4340D643BCE57B4A2F4053A4C97D584C4340DCCCC46E9F4A2F40B0E0B0524F4C4340DCCCC46E9F4A2F40B0E0B0524F4C4340D643BCE57B4A2F40	\N	t	30	2	f	1	71	2083.6
+5233	6	2	2025-11-05 09:26:51.14512-08	2	2025-11-05 09:26:51.14512-08	0103000020E61000000100000005000000F763F99AAC4E4340DF09C8ED6B562F40A54356C6B54E4340DF09C8ED6B562F40A54356C6B54E43401DA0CB768F562F40F763F99AAC4E43401DA0CB768F562F40F763F99AAC4E4340DF09C8ED6B562F40	\N	t	30	2	f	1	72	1499.2
+5234	6	2	2025-11-05 09:26:51.152427-08	2	2025-11-05 09:26:51.152427-08	0103000020E61000000100000005000000F3C018632B4D4340A6ED3D76B44C2F40492E3E8E344D4340A6ED3D76B44C2F40492E3E8E344D4340208B45FFD74C2F40F3C018632B4D4340208B45FFD74C2F40F3C018632B4D4340A6ED3D76B44C2F40	\N	t	30	2	f	1	73	1809.5
 \.
 
 
@@ -17059,7 +18134,17 @@ COPY tracking.observation_biomass_quadrat_species (observation_id, monitoring_pl
 -- Data for Name: observation_biomass_species; Type: TABLE DATA; Schema: tracking; Owner: -
 --
 
-COPY tracking.observation_biomass_species (id, observation_id, species_id, scientific_name, common_name, is_invasive, is_threatened) FROM stdin;
+COPY tracking.observation_biomass_species (id, observation_id, species_id, scientific_name, is_invasive, is_threatened) FROM stdin;
+1	1	\N	\N	\N	\N
+2	1	4	\N	\N	\N
+3	1	\N	Other 1	\N	\N
+4	1	1	\N	\N	\N
+5	1	\N	Other 4	\N	\N
+6	1	\N	Other 5	\N	\N
+7	1	\N	Other 3	\N	\N
+8	1	3	\N	\N	\N
+9	1	2	\N	\N	\N
+10	1	\N	Other 2	\N	\N
 \.
 
 
@@ -17118,40 +18203,40 @@ COPY tracking.observation_plot_positions (id, name) FROM stdin;
 -- Data for Name: observation_plot_results; Type: TABLE DATA; Schema: tracking; Owner: -
 --
 
-COPY tracking.observation_plot_results (observation_id, monitoring_plot_id, monitoring_plot_history_id, total_live, total_dead, total_existing, permanent_live, survival_rate, plant_density, needs_recalculation) FROM stdin;
-1	5181	20	152	25	16	152	\N	1689	f
-1	5194	33	50	3	4	0	\N	556	f
-1	5166	5	25	5	2	25	\N	278	f
-1	5170	9	90	8	11	90	\N	1000	f
-1	5162	1	68	10	7	68	\N	756	f
-1	5184	23	109	21	9	109	\N	1211	f
-1	5168	7	101	16	19	101	\N	1122	f
-1	5164	3	43	4	7	43	\N	478	f
-1	5165	4	158	14	24	158	\N	1756	f
-1	5183	22	132	16	17	132	\N	1467	f
-1	5174	13	49	5	5	49	\N	544	f
-1	5193	32	149	22	10	0	\N	1656	f
-1	5178	17	146	11	14	146	\N	1622	f
-1	5175	14	68	8	10	68	\N	756	f
-1	5190	29	131	11	21	0	\N	1456	f
-1	5172	11	110	9	13	110	\N	1222	f
-1	5189	28	59	4	10	0	\N	656	f
-1	5186	25	25	2	1	0	\N	278	f
-1	5192	31	52	6	10	0	\N	578	f
-1	5188	27	55	8	5	0	\N	611	f
-1	5187	26	80	11	9	0	\N	889	f
-1	5163	2	101	5	10	101	\N	1122	f
-1	5177	16	157	16	16	157	\N	1744	f
-1	5169	8	35	4	7	35	\N	389	f
-1	5171	10	107	15	15	107	\N	1189	f
-1	5173	12	66	3	13	66	\N	733	f
-1	5167	6	152	22	18	152	\N	1689	f
-1	5179	18	52	4	6	52	\N	578	f
-1	5176	15	32	7	4	32	\N	356	f
-1	5182	21	158	11	15	158	\N	1756	f
-1	5180	19	131	13	17	131	\N	1456	f
-1	5191	30	57	7	2	0	\N	633	f
-1	5185	24	112	14	14	112	\N	1244	f
+COPY tracking.observation_plot_results (observation_id, monitoring_plot_id, monitoring_plot_history_id, total_live, total_dead, total_existing, permanent_live, survival_rate, plant_density, needs_recalculation, num_trees, num_shrubs, num_tree_species, num_shrub_species, num_large_trees, trees_per_hectare, shrubs_per_hectare, min_tree_height_m, max_tree_height_m, mean_tree_height_m, min_tree_dbh_cm, max_tree_dbh_cm, mean_tree_dbh_cm) FROM stdin;
+1	5181	20	152	25	16	152	\N	1689	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5194	33	50	3	4	0	\N	556	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5166	5	25	5	2	25	\N	278	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5170	9	90	8	11	90	\N	1000	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5162	1	68	10	7	68	\N	756	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5184	23	109	21	9	109	\N	1211	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5168	7	101	16	19	101	\N	1122	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5164	3	43	4	7	43	\N	478	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5165	4	158	14	24	158	\N	1756	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5183	22	132	16	17	132	\N	1467	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5174	13	49	5	5	49	\N	544	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5193	32	149	22	10	0	\N	1656	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5178	17	146	11	14	146	\N	1622	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5175	14	68	8	10	68	\N	756	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5190	29	131	11	21	0	\N	1456	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5172	11	110	9	13	110	\N	1222	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5189	28	59	4	10	0	\N	656	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5186	25	25	2	1	0	\N	278	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5192	31	52	6	10	0	\N	578	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5188	27	55	8	5	0	\N	611	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5187	26	80	11	9	0	\N	889	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5163	2	101	5	10	101	\N	1122	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5177	16	157	16	16	157	\N	1744	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5169	8	35	4	7	35	\N	389	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5171	10	107	15	15	107	\N	1189	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5173	12	66	3	13	66	\N	733	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5167	6	152	22	18	152	\N	1689	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5179	18	52	4	6	52	\N	578	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5176	15	32	7	4	32	\N	356	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5182	21	158	11	15	158	\N	1756	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5180	19	131	13	17	131	\N	1456	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5191	30	57	7	2	0	\N	633	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	5185	24	112	14	14	112	\N	1244	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
 \.
 
 
@@ -17172,127 +18257,127 @@ COPY tracking.observation_plot_statuses (id, name) FROM stdin;
 --
 
 COPY tracking.observation_plots (observation_id, monitoring_plot_id, claimed_by, claimed_time, completed_by, completed_time, created_by, created_time, is_permanent, modified_by, modified_time, observed_time, notes, status_id, monitoring_plot_history_id) FROM stdin;
-1	5162	1	2025-05-29 18:50:21.438088+00	1	2025-05-29 18:50:21.980998+00	1	2025-05-29 18:50:07.800992+00	t	1	2025-05-29 18:50:07.800992+00	2025-05-29 18:50:21+00	Notes for plot 5162	3	1
-1	5176	1	2025-05-29 18:50:25.400224+00	1	2025-05-29 18:50:25.536528+00	1	2025-05-29 18:50:07.916665+00	t	1	2025-05-29 18:50:07.916665+00	2025-05-29 18:50:25+00	Notes for plot 5176	3	15
-1	5163	1	2025-05-29 18:50:22.012068+00	1	2025-05-29 18:50:22.379399+00	1	2025-05-29 18:50:07.800992+00	t	1	2025-05-29 18:50:07.800992+00	2025-05-29 18:50:21+00	Notes for plot 5163	3	2
-1	5187	1	2025-05-29 18:50:28.08228+00	1	2025-05-29 18:50:28.245736+00	1	2025-05-29 18:50:07.83326+00	f	1	2025-05-29 18:50:07.83326+00	2025-05-29 18:50:28+00	Notes for plot 5187	3	26
-1	5164	1	2025-05-29 18:50:22.401065+00	1	2025-05-29 18:50:22.62732+00	1	2025-05-29 18:50:07.800992+00	t	1	2025-05-29 18:50:07.800992+00	2025-05-29 18:50:22+00	Notes for plot 5164	3	3
-1	5177	1	2025-05-29 18:50:25.557083+00	1	2025-05-29 18:50:25.876968+00	1	2025-05-29 18:50:07.916665+00	t	1	2025-05-29 18:50:07.916665+00	2025-05-29 18:50:25+00	Notes for plot 5177	3	16
-1	5165	1	2025-05-29 18:50:22.650766+00	1	2025-05-29 18:50:23.027168+00	1	2025-05-29 18:50:07.800992+00	t	1	2025-05-29 18:50:07.800992+00	2025-05-29 18:50:22+00	Notes for plot 5165	3	4
-1	5166	1	2025-05-29 18:50:23.048321+00	1	2025-05-29 18:50:23.16745+00	1	2025-05-29 18:50:07.800992+00	t	1	2025-05-29 18:50:07.800992+00	2025-05-29 18:50:23+00	Notes for plot 5166	3	5
-1	5178	1	2025-05-29 18:50:25.899348+00	1	2025-05-29 18:50:26.169584+00	1	2025-05-29 18:50:08.009903+00	t	1	2025-05-29 18:50:08.009903+00	2025-05-29 18:50:25+00	Notes for plot 5178	3	17
-1	5167	1	2025-05-29 18:50:23.191633+00	1	2025-05-29 18:50:23.600872+00	1	2025-05-29 18:50:07.800992+00	t	1	2025-05-29 18:50:07.800992+00	2025-05-29 18:50:23+00	Notes for plot 5167	3	6
-1	5188	1	2025-05-29 18:50:28.264594+00	1	2025-05-29 18:50:28.378951+00	1	2025-05-29 18:50:07.83326+00	f	1	2025-05-29 18:50:07.83326+00	2025-05-29 18:50:28+00	Notes for plot 5188	3	27
-1	5168	1	2025-05-29 18:50:23.638452+00	1	2025-05-29 18:50:23.915694+00	1	2025-05-29 18:50:07.800992+00	t	1	2025-05-29 18:50:07.800992+00	2025-05-29 18:50:23+00	Notes for plot 5168	3	7
-1	5179	1	2025-05-29 18:50:26.190544+00	1	2025-05-29 18:50:26.345946+00	1	2025-05-29 18:50:08.009903+00	t	1	2025-05-29 18:50:08.009903+00	2025-05-29 18:50:26+00	Notes for plot 5179	3	18
-1	5169	1	2025-05-29 18:50:23.936794+00	1	2025-05-29 18:50:24.079529+00	1	2025-05-29 18:50:07.800992+00	t	1	2025-05-29 18:50:07.800992+00	2025-05-29 18:50:23+00	Notes for plot 5169	3	8
-1	5170	1	2025-05-29 18:50:24.10296+00	1	2025-05-29 18:50:24.287407+00	1	2025-05-29 18:50:07.916665+00	t	1	2025-05-29 18:50:07.916665+00	2025-05-29 18:50:24+00	Notes for plot 5170	3	9
-1	5180	1	2025-05-29 18:50:26.365404+00	1	2025-05-29 18:50:26.624017+00	1	2025-05-29 18:50:08.009903+00	t	1	2025-05-29 18:50:08.009903+00	2025-05-29 18:50:26+00	Notes for plot 5180	3	19
-1	5171	1	2025-05-29 18:50:24.307833+00	1	2025-05-29 18:50:24.55938+00	1	2025-05-29 18:50:07.916665+00	t	1	2025-05-29 18:50:07.916665+00	2025-05-29 18:50:24+00	Notes for plot 5171	3	10
-1	5189	1	2025-05-29 18:50:28.39784+00	1	2025-05-29 18:50:28.527832+00	1	2025-05-29 18:50:07.931507+00	f	1	2025-05-29 18:50:07.931507+00	2025-05-29 18:50:28+00	Notes for plot 5189	3	28
-1	5172	1	2025-05-29 18:50:24.579509+00	1	2025-05-29 18:50:24.767302+00	1	2025-05-29 18:50:07.916665+00	t	1	2025-05-29 18:50:07.916665+00	2025-05-29 18:50:24+00	Notes for plot 5172	3	11
-1	5181	1	2025-05-29 18:50:26.644098+00	1	2025-05-29 18:50:26.924512+00	1	2025-05-29 18:50:08.009903+00	t	1	2025-05-29 18:50:08.009903+00	2025-05-29 18:50:26+00	Notes for plot 5181	3	20
-1	5173	1	2025-05-29 18:50:24.786596+00	1	2025-05-29 18:50:24.972195+00	1	2025-05-29 18:50:07.916665+00	t	1	2025-05-29 18:50:07.916665+00	2025-05-29 18:50:24+00	Notes for plot 5173	3	12
-1	5174	1	2025-05-29 18:50:24.99114+00	1	2025-05-29 18:50:25.150482+00	1	2025-05-29 18:50:07.916665+00	t	1	2025-05-29 18:50:07.916665+00	2025-05-29 18:50:24+00	Notes for plot 5174	3	13
-1	5190	1	2025-05-29 18:50:28.54975+00	1	2025-05-29 18:50:28.748804+00	1	2025-05-29 18:50:07.931507+00	f	1	2025-05-29 18:50:07.931507+00	2025-05-29 18:50:28+00	Notes for plot 5190	3	29
-1	5175	1	2025-05-29 18:50:25.171058+00	1	2025-05-29 18:50:25.377991+00	1	2025-05-29 18:50:07.916665+00	t	1	2025-05-29 18:50:07.916665+00	2025-05-29 18:50:25+00	Notes for plot 5175	3	14
-1	5182	1	2025-05-29 18:50:26.944145+00	1	2025-05-29 18:50:27.21994+00	1	2025-05-29 18:50:08.009903+00	t	1	2025-05-29 18:50:08.009903+00	2025-05-29 18:50:26+00	Notes for plot 5182	3	21
-1	5183	1	2025-05-29 18:50:27.23968+00	1	2025-05-29 18:50:27.462219+00	1	2025-05-29 18:50:08.009903+00	t	1	2025-05-29 18:50:08.009903+00	2025-05-29 18:50:27+00	Notes for plot 5183	3	22
-1	5191	1	2025-05-29 18:50:28.768513+00	1	2025-05-29 18:50:28.878519+00	1	2025-05-29 18:50:07.931507+00	f	1	2025-05-29 18:50:07.931507+00	2025-05-29 18:50:28+00	Notes for plot 5191	3	30
-1	5184	1	2025-05-29 18:50:27.482098+00	1	2025-05-29 18:50:27.711742+00	1	2025-05-29 18:50:08.009903+00	t	1	2025-05-29 18:50:08.009903+00	2025-05-29 18:50:27+00	Notes for plot 5184	3	23
-1	5185	1	2025-05-29 18:50:27.730399+00	1	2025-05-29 18:50:27.944181+00	1	2025-05-29 18:50:08.009903+00	t	1	2025-05-29 18:50:08.009903+00	2025-05-29 18:50:27+00	Notes for plot 5185	3	24
-1	5186	1	2025-05-29 18:50:27.964418+00	1	2025-05-29 18:50:28.063844+00	1	2025-05-29 18:50:07.83326+00	f	1	2025-05-29 18:50:07.83326+00	2025-05-29 18:50:27+00	Notes for plot 5186	3	25
-1	5192	1	2025-05-29 18:50:28.89741+00	1	2025-05-29 18:50:28.997598+00	1	2025-05-29 18:50:08.024321+00	f	1	2025-05-29 18:50:08.024321+00	2025-05-29 18:50:28+00	Notes for plot 5192	3	31
-1	5193	1	2025-05-29 18:50:29.017594+00	1	2025-05-29 18:50:29.25423+00	1	2025-05-29 18:50:08.024321+00	f	1	2025-05-29 18:50:08.024321+00	2025-05-29 18:50:29+00	Notes for plot 5193	3	32
-1	5194	1	2025-05-29 18:50:29.27518+00	1	2025-05-29 18:50:29.365383+00	1	2025-05-29 18:50:08.024321+00	f	1	2025-05-29 18:50:08.024321+00	2025-05-29 18:50:29+00	Notes for plot 5194	3	33
-2	5162	\N	\N	\N	\N	1	2025-06-16 21:44:02.255935+00	t	1	2025-06-16 21:44:02.255935+00	\N	\N	1	1
-2	5163	\N	\N	\N	\N	1	2025-06-16 21:44:02.255935+00	t	1	2025-06-16 21:44:02.255935+00	\N	\N	1	2
-2	5164	\N	\N	\N	\N	1	2025-06-16 21:44:02.255935+00	t	1	2025-06-16 21:44:02.255935+00	\N	\N	1	3
-2	5165	\N	\N	\N	\N	1	2025-06-16 21:44:02.255935+00	t	1	2025-06-16 21:44:02.255935+00	\N	\N	1	4
-2	5166	\N	\N	\N	\N	1	2025-06-16 21:44:02.255935+00	t	1	2025-06-16 21:44:02.255935+00	\N	\N	1	5
-2	5167	\N	\N	\N	\N	1	2025-06-16 21:44:02.255935+00	t	1	2025-06-16 21:44:02.255935+00	\N	\N	1	6
-2	5168	\N	\N	\N	\N	1	2025-06-16 21:44:02.255935+00	t	1	2025-06-16 21:44:02.255935+00	\N	\N	1	7
-2	5169	\N	\N	\N	\N	1	2025-06-16 21:44:02.255935+00	t	1	2025-06-16 21:44:02.255935+00	\N	\N	1	8
-2	5195	\N	\N	\N	\N	1	2025-06-16 21:44:02.265322+00	f	1	2025-06-16 21:44:02.265322+00	\N	\N	1	34
-2	5196	\N	\N	\N	\N	1	2025-06-16 21:44:02.265322+00	f	1	2025-06-16 21:44:02.265322+00	\N	\N	1	35
-2	5197	\N	\N	\N	\N	1	2025-06-16 21:44:02.265322+00	f	1	2025-06-16 21:44:02.265322+00	\N	\N	1	36
-2	5170	\N	\N	\N	\N	1	2025-06-16 21:44:02.31157+00	t	1	2025-06-16 21:44:02.31157+00	\N	\N	1	9
-2	5171	\N	\N	\N	\N	1	2025-06-16 21:44:02.31157+00	t	1	2025-06-16 21:44:02.31157+00	\N	\N	1	10
-2	5172	\N	\N	\N	\N	1	2025-06-16 21:44:02.31157+00	t	1	2025-06-16 21:44:02.31157+00	\N	\N	1	11
-2	5173	\N	\N	\N	\N	1	2025-06-16 21:44:02.31157+00	t	1	2025-06-16 21:44:02.31157+00	\N	\N	1	12
-2	5174	\N	\N	\N	\N	1	2025-06-16 21:44:02.31157+00	t	1	2025-06-16 21:44:02.31157+00	\N	\N	1	13
-2	5175	\N	\N	\N	\N	1	2025-06-16 21:44:02.31157+00	t	1	2025-06-16 21:44:02.31157+00	\N	\N	1	14
-2	5176	\N	\N	\N	\N	1	2025-06-16 21:44:02.31157+00	t	1	2025-06-16 21:44:02.31157+00	\N	\N	1	15
-2	5177	\N	\N	\N	\N	1	2025-06-16 21:44:02.31157+00	t	1	2025-06-16 21:44:02.31157+00	\N	\N	1	16
-2	5198	\N	\N	\N	\N	1	2025-06-16 21:44:02.317447+00	f	1	2025-06-16 21:44:02.317447+00	\N	\N	1	37
-2	5199	\N	\N	\N	\N	1	2025-06-16 21:44:02.317447+00	f	1	2025-06-16 21:44:02.317447+00	\N	\N	1	38
-2	5200	\N	\N	\N	\N	1	2025-06-16 21:44:02.317447+00	f	1	2025-06-16 21:44:02.317447+00	\N	\N	1	39
-2	5178	\N	\N	\N	\N	1	2025-06-16 21:44:02.368801+00	t	1	2025-06-16 21:44:02.368801+00	\N	\N	1	17
-2	5179	\N	\N	\N	\N	1	2025-06-16 21:44:02.368801+00	t	1	2025-06-16 21:44:02.368801+00	\N	\N	1	18
-2	5180	\N	\N	\N	\N	1	2025-06-16 21:44:02.368801+00	t	1	2025-06-16 21:44:02.368801+00	\N	\N	1	19
-2	5181	\N	\N	\N	\N	1	2025-06-16 21:44:02.368801+00	t	1	2025-06-16 21:44:02.368801+00	\N	\N	1	20
-2	5182	\N	\N	\N	\N	1	2025-06-16 21:44:02.368801+00	t	1	2025-06-16 21:44:02.368801+00	\N	\N	1	21
-2	5183	\N	\N	\N	\N	1	2025-06-16 21:44:02.368801+00	t	1	2025-06-16 21:44:02.368801+00	\N	\N	1	22
-2	5184	\N	\N	\N	\N	1	2025-06-16 21:44:02.368801+00	t	1	2025-06-16 21:44:02.368801+00	\N	\N	1	23
-2	5185	\N	\N	\N	\N	1	2025-06-16 21:44:02.368801+00	t	1	2025-06-16 21:44:02.368801+00	\N	\N	1	24
-2	5201	\N	\N	\N	\N	1	2025-06-16 21:44:02.376337+00	f	1	2025-06-16 21:44:02.376337+00	\N	\N	1	40
-2	5202	\N	\N	\N	\N	1	2025-06-16 21:44:02.376337+00	f	1	2025-06-16 21:44:02.376337+00	\N	\N	1	41
-2	5203	\N	\N	\N	\N	1	2025-06-16 21:44:02.376337+00	f	1	2025-06-16 21:44:02.376337+00	\N	\N	1	42
-3	5162	\N	\N	\N	\N	1	2025-06-16 21:44:04.223951+00	t	1	2025-06-16 21:44:04.223951+00	\N	\N	1	1
-3	5163	\N	\N	\N	\N	1	2025-06-16 21:44:04.223951+00	t	1	2025-06-16 21:44:04.223951+00	\N	\N	1	2
-3	5164	\N	\N	\N	\N	1	2025-06-16 21:44:04.223951+00	t	1	2025-06-16 21:44:04.223951+00	\N	\N	1	3
-3	5165	\N	\N	\N	\N	1	2025-06-16 21:44:04.223951+00	t	1	2025-06-16 21:44:04.223951+00	\N	\N	1	4
-3	5166	\N	\N	\N	\N	1	2025-06-16 21:44:04.223951+00	t	1	2025-06-16 21:44:04.223951+00	\N	\N	1	5
-3	5167	\N	\N	\N	\N	1	2025-06-16 21:44:04.223951+00	t	1	2025-06-16 21:44:04.223951+00	\N	\N	1	6
-3	5168	\N	\N	\N	\N	1	2025-06-16 21:44:04.223951+00	t	1	2025-06-16 21:44:04.223951+00	\N	\N	1	7
-3	5169	\N	\N	\N	\N	1	2025-06-16 21:44:04.223951+00	t	1	2025-06-16 21:44:04.223951+00	\N	\N	1	8
-3	5204	\N	\N	\N	\N	1	2025-06-16 21:44:04.228911+00	f	1	2025-06-16 21:44:04.228911+00	\N	\N	1	43
-3	5205	\N	\N	\N	\N	1	2025-06-16 21:44:04.228911+00	f	1	2025-06-16 21:44:04.228911+00	\N	\N	1	44
-3	5206	\N	\N	\N	\N	1	2025-06-16 21:44:04.228911+00	f	1	2025-06-16 21:44:04.228911+00	\N	\N	1	45
-3	5170	\N	\N	\N	\N	1	2025-06-16 21:44:04.265433+00	t	1	2025-06-16 21:44:04.265433+00	\N	\N	1	9
-3	5171	\N	\N	\N	\N	1	2025-06-16 21:44:04.265433+00	t	1	2025-06-16 21:44:04.265433+00	\N	\N	1	10
-3	5172	\N	\N	\N	\N	1	2025-06-16 21:44:04.265433+00	t	1	2025-06-16 21:44:04.265433+00	\N	\N	1	11
-3	5173	\N	\N	\N	\N	1	2025-06-16 21:44:04.265433+00	t	1	2025-06-16 21:44:04.265433+00	\N	\N	1	12
-3	5174	\N	\N	\N	\N	1	2025-06-16 21:44:04.265433+00	t	1	2025-06-16 21:44:04.265433+00	\N	\N	1	13
-3	5175	\N	\N	\N	\N	1	2025-06-16 21:44:04.265433+00	t	1	2025-06-16 21:44:04.265433+00	\N	\N	1	14
-3	5176	\N	\N	\N	\N	1	2025-06-16 21:44:04.265433+00	t	1	2025-06-16 21:44:04.265433+00	\N	\N	1	15
-3	5177	\N	\N	\N	\N	1	2025-06-16 21:44:04.265433+00	t	1	2025-06-16 21:44:04.265433+00	\N	\N	1	16
-3	5207	\N	\N	\N	\N	1	2025-06-16 21:44:04.270569+00	f	1	2025-06-16 21:44:04.270569+00	\N	\N	1	46
-3	5208	\N	\N	\N	\N	1	2025-06-16 21:44:04.270569+00	f	1	2025-06-16 21:44:04.270569+00	\N	\N	1	47
-3	5209	\N	\N	\N	\N	1	2025-06-16 21:44:04.270569+00	f	1	2025-06-16 21:44:04.270569+00	\N	\N	1	48
-3	5178	\N	\N	\N	\N	1	2025-06-16 21:44:04.304892+00	t	1	2025-06-16 21:44:04.304892+00	\N	\N	1	17
-3	5179	\N	\N	\N	\N	1	2025-06-16 21:44:04.304892+00	t	1	2025-06-16 21:44:04.304892+00	\N	\N	1	18
-3	5180	\N	\N	\N	\N	1	2025-06-16 21:44:04.304892+00	t	1	2025-06-16 21:44:04.304892+00	\N	\N	1	19
-3	5181	\N	\N	\N	\N	1	2025-06-16 21:44:04.304892+00	t	1	2025-06-16 21:44:04.304892+00	\N	\N	1	20
-3	5182	\N	\N	\N	\N	1	2025-06-16 21:44:04.304892+00	t	1	2025-06-16 21:44:04.304892+00	\N	\N	1	21
-3	5183	\N	\N	\N	\N	1	2025-06-16 21:44:04.304892+00	t	1	2025-06-16 21:44:04.304892+00	\N	\N	1	22
-3	5184	\N	\N	\N	\N	1	2025-06-16 21:44:04.304892+00	t	1	2025-06-16 21:44:04.304892+00	\N	\N	1	23
-3	5185	\N	\N	\N	\N	1	2025-06-16 21:44:04.304892+00	t	1	2025-06-16 21:44:04.304892+00	\N	\N	1	24
-3	5210	\N	\N	\N	\N	1	2025-06-16 21:44:04.310304+00	f	1	2025-06-16 21:44:04.310304+00	\N	\N	1	49
-3	5211	\N	\N	\N	\N	1	2025-06-16 21:44:04.310304+00	f	1	2025-06-16 21:44:04.310304+00	\N	\N	1	50
-3	5212	\N	\N	\N	\N	1	2025-06-16 21:44:04.310304+00	f	1	2025-06-16 21:44:04.310304+00	\N	\N	1	51
-4	5213	\N	\N	\N	\N	2	2025-11-05 17:26:51.11778+00	t	2	2025-11-05 17:26:51.11778+00	\N	\N	1	52
-4	5214	\N	\N	\N	\N	2	2025-11-05 17:26:51.11778+00	t	2	2025-11-05 17:26:51.11778+00	\N	\N	1	53
-4	5215	\N	\N	\N	\N	2	2025-11-05 17:26:51.11778+00	t	2	2025-11-05 17:26:51.11778+00	\N	\N	1	54
-4	5216	\N	\N	\N	\N	2	2025-11-05 17:26:51.11778+00	t	2	2025-11-05 17:26:51.11778+00	\N	\N	1	55
-4	5217	\N	\N	\N	\N	2	2025-11-05 17:26:51.11778+00	t	2	2025-11-05 17:26:51.11778+00	\N	\N	1	56
-4	5218	\N	\N	\N	\N	2	2025-11-05 17:26:51.11778+00	t	2	2025-11-05 17:26:51.11778+00	\N	\N	1	57
-4	5219	\N	\N	\N	\N	2	2025-11-05 17:26:51.11778+00	t	2	2025-11-05 17:26:51.11778+00	\N	\N	1	58
-4	5220	\N	\N	\N	\N	2	2025-11-05 17:26:51.11778+00	t	2	2025-11-05 17:26:51.11778+00	\N	\N	1	59
-4	5229	\N	\N	\N	\N	2	2025-11-05 17:26:51.131168+00	f	2	2025-11-05 17:26:51.131168+00	\N	\N	1	68
-4	5230	\N	\N	\N	\N	2	2025-11-05 17:26:51.131168+00	f	2	2025-11-05 17:26:51.131168+00	\N	\N	1	69
-4	5231	\N	\N	\N	\N	2	2025-11-05 17:26:51.131168+00	f	2	2025-11-05 17:26:51.131168+00	\N	\N	1	70
-4	5221	\N	\N	\N	\N	2	2025-11-05 17:26:51.159853+00	t	2	2025-11-05 17:26:51.159853+00	\N	\N	1	60
-4	5222	\N	\N	\N	\N	2	2025-11-05 17:26:51.159853+00	t	2	2025-11-05 17:26:51.159853+00	\N	\N	1	61
-4	5223	\N	\N	\N	\N	2	2025-11-05 17:26:51.159853+00	t	2	2025-11-05 17:26:51.159853+00	\N	\N	1	62
-4	5224	\N	\N	\N	\N	2	2025-11-05 17:26:51.159853+00	t	2	2025-11-05 17:26:51.159853+00	\N	\N	1	63
-4	5225	\N	\N	\N	\N	2	2025-11-05 17:26:51.159853+00	t	2	2025-11-05 17:26:51.159853+00	\N	\N	1	64
-4	5226	\N	\N	\N	\N	2	2025-11-05 17:26:51.159853+00	t	2	2025-11-05 17:26:51.159853+00	\N	\N	1	65
-4	5227	\N	\N	\N	\N	2	2025-11-05 17:26:51.159853+00	t	2	2025-11-05 17:26:51.159853+00	\N	\N	1	66
-4	5228	\N	\N	\N	\N	2	2025-11-05 17:26:51.159853+00	t	2	2025-11-05 17:26:51.159853+00	\N	\N	1	67
-4	5232	\N	\N	\N	\N	2	2025-11-05 17:26:51.163982+00	f	2	2025-11-05 17:26:51.163982+00	\N	\N	1	71
-4	5233	\N	\N	\N	\N	2	2025-11-05 17:26:51.163982+00	f	2	2025-11-05 17:26:51.163982+00	\N	\N	1	72
-4	5234	\N	\N	\N	\N	2	2025-11-05 17:26:51.163982+00	f	2	2025-11-05 17:26:51.163982+00	\N	\N	1	73
+1	5162	1	2025-05-29 11:50:21.438088-07	1	2025-05-29 11:50:21.980998-07	1	2025-05-29 11:50:07.800992-07	t	1	2025-05-29 11:50:07.800992-07	2025-05-29 11:50:21-07	Notes for plot 5162	3	1
+1	5176	1	2025-05-29 11:50:25.400224-07	1	2025-05-29 11:50:25.536528-07	1	2025-05-29 11:50:07.916665-07	t	1	2025-05-29 11:50:07.916665-07	2025-05-29 11:50:25-07	Notes for plot 5176	3	15
+1	5163	1	2025-05-29 11:50:22.012068-07	1	2025-05-29 11:50:22.379399-07	1	2025-05-29 11:50:07.800992-07	t	1	2025-05-29 11:50:07.800992-07	2025-05-29 11:50:21-07	Notes for plot 5163	3	2
+1	5187	1	2025-05-29 11:50:28.08228-07	1	2025-05-29 11:50:28.245736-07	1	2025-05-29 11:50:07.83326-07	f	1	2025-05-29 11:50:07.83326-07	2025-05-29 11:50:28-07	Notes for plot 5187	3	26
+1	5164	1	2025-05-29 11:50:22.401065-07	1	2025-05-29 11:50:22.62732-07	1	2025-05-29 11:50:07.800992-07	t	1	2025-05-29 11:50:07.800992-07	2025-05-29 11:50:22-07	Notes for plot 5164	3	3
+1	5177	1	2025-05-29 11:50:25.557083-07	1	2025-05-29 11:50:25.876968-07	1	2025-05-29 11:50:07.916665-07	t	1	2025-05-29 11:50:07.916665-07	2025-05-29 11:50:25-07	Notes for plot 5177	3	16
+1	5165	1	2025-05-29 11:50:22.650766-07	1	2025-05-29 11:50:23.027168-07	1	2025-05-29 11:50:07.800992-07	t	1	2025-05-29 11:50:07.800992-07	2025-05-29 11:50:22-07	Notes for plot 5165	3	4
+1	5166	1	2025-05-29 11:50:23.048321-07	1	2025-05-29 11:50:23.16745-07	1	2025-05-29 11:50:07.800992-07	t	1	2025-05-29 11:50:07.800992-07	2025-05-29 11:50:23-07	Notes for plot 5166	3	5
+1	5178	1	2025-05-29 11:50:25.899348-07	1	2025-05-29 11:50:26.169584-07	1	2025-05-29 11:50:08.009903-07	t	1	2025-05-29 11:50:08.009903-07	2025-05-29 11:50:25-07	Notes for plot 5178	3	17
+1	5167	1	2025-05-29 11:50:23.191633-07	1	2025-05-29 11:50:23.600872-07	1	2025-05-29 11:50:07.800992-07	t	1	2025-05-29 11:50:07.800992-07	2025-05-29 11:50:23-07	Notes for plot 5167	3	6
+1	5188	1	2025-05-29 11:50:28.264594-07	1	2025-05-29 11:50:28.378951-07	1	2025-05-29 11:50:07.83326-07	f	1	2025-05-29 11:50:07.83326-07	2025-05-29 11:50:28-07	Notes for plot 5188	3	27
+1	5168	1	2025-05-29 11:50:23.638452-07	1	2025-05-29 11:50:23.915694-07	1	2025-05-29 11:50:07.800992-07	t	1	2025-05-29 11:50:07.800992-07	2025-05-29 11:50:23-07	Notes for plot 5168	3	7
+1	5179	1	2025-05-29 11:50:26.190544-07	1	2025-05-29 11:50:26.345946-07	1	2025-05-29 11:50:08.009903-07	t	1	2025-05-29 11:50:08.009903-07	2025-05-29 11:50:26-07	Notes for plot 5179	3	18
+1	5169	1	2025-05-29 11:50:23.936794-07	1	2025-05-29 11:50:24.079529-07	1	2025-05-29 11:50:07.800992-07	t	1	2025-05-29 11:50:07.800992-07	2025-05-29 11:50:23-07	Notes for plot 5169	3	8
+1	5170	1	2025-05-29 11:50:24.10296-07	1	2025-05-29 11:50:24.287407-07	1	2025-05-29 11:50:07.916665-07	t	1	2025-05-29 11:50:07.916665-07	2025-05-29 11:50:24-07	Notes for plot 5170	3	9
+1	5180	1	2025-05-29 11:50:26.365404-07	1	2025-05-29 11:50:26.624017-07	1	2025-05-29 11:50:08.009903-07	t	1	2025-05-29 11:50:08.009903-07	2025-05-29 11:50:26-07	Notes for plot 5180	3	19
+1	5171	1	2025-05-29 11:50:24.307833-07	1	2025-05-29 11:50:24.55938-07	1	2025-05-29 11:50:07.916665-07	t	1	2025-05-29 11:50:07.916665-07	2025-05-29 11:50:24-07	Notes for plot 5171	3	10
+1	5189	1	2025-05-29 11:50:28.39784-07	1	2025-05-29 11:50:28.527832-07	1	2025-05-29 11:50:07.931507-07	f	1	2025-05-29 11:50:07.931507-07	2025-05-29 11:50:28-07	Notes for plot 5189	3	28
+1	5172	1	2025-05-29 11:50:24.579509-07	1	2025-05-29 11:50:24.767302-07	1	2025-05-29 11:50:07.916665-07	t	1	2025-05-29 11:50:07.916665-07	2025-05-29 11:50:24-07	Notes for plot 5172	3	11
+1	5181	1	2025-05-29 11:50:26.644098-07	1	2025-05-29 11:50:26.924512-07	1	2025-05-29 11:50:08.009903-07	t	1	2025-05-29 11:50:08.009903-07	2025-05-29 11:50:26-07	Notes for plot 5181	3	20
+1	5173	1	2025-05-29 11:50:24.786596-07	1	2025-05-29 11:50:24.972195-07	1	2025-05-29 11:50:07.916665-07	t	1	2025-05-29 11:50:07.916665-07	2025-05-29 11:50:24-07	Notes for plot 5173	3	12
+1	5174	1	2025-05-29 11:50:24.99114-07	1	2025-05-29 11:50:25.150482-07	1	2025-05-29 11:50:07.916665-07	t	1	2025-05-29 11:50:07.916665-07	2025-05-29 11:50:24-07	Notes for plot 5174	3	13
+1	5190	1	2025-05-29 11:50:28.54975-07	1	2025-05-29 11:50:28.748804-07	1	2025-05-29 11:50:07.931507-07	f	1	2025-05-29 11:50:07.931507-07	2025-05-29 11:50:28-07	Notes for plot 5190	3	29
+1	5175	1	2025-05-29 11:50:25.171058-07	1	2025-05-29 11:50:25.377991-07	1	2025-05-29 11:50:07.916665-07	t	1	2025-05-29 11:50:07.916665-07	2025-05-29 11:50:25-07	Notes for plot 5175	3	14
+1	5182	1	2025-05-29 11:50:26.944145-07	1	2025-05-29 11:50:27.21994-07	1	2025-05-29 11:50:08.009903-07	t	1	2025-05-29 11:50:08.009903-07	2025-05-29 11:50:26-07	Notes for plot 5182	3	21
+1	5183	1	2025-05-29 11:50:27.23968-07	1	2025-05-29 11:50:27.462219-07	1	2025-05-29 11:50:08.009903-07	t	1	2025-05-29 11:50:08.009903-07	2025-05-29 11:50:27-07	Notes for plot 5183	3	22
+1	5191	1	2025-05-29 11:50:28.768513-07	1	2025-05-29 11:50:28.878519-07	1	2025-05-29 11:50:07.931507-07	f	1	2025-05-29 11:50:07.931507-07	2025-05-29 11:50:28-07	Notes for plot 5191	3	30
+1	5184	1	2025-05-29 11:50:27.482098-07	1	2025-05-29 11:50:27.711742-07	1	2025-05-29 11:50:08.009903-07	t	1	2025-05-29 11:50:08.009903-07	2025-05-29 11:50:27-07	Notes for plot 5184	3	23
+1	5185	1	2025-05-29 11:50:27.730399-07	1	2025-05-29 11:50:27.944181-07	1	2025-05-29 11:50:08.009903-07	t	1	2025-05-29 11:50:08.009903-07	2025-05-29 11:50:27-07	Notes for plot 5185	3	24
+1	5186	1	2025-05-29 11:50:27.964418-07	1	2025-05-29 11:50:28.063844-07	1	2025-05-29 11:50:07.83326-07	f	1	2025-05-29 11:50:07.83326-07	2025-05-29 11:50:27-07	Notes for plot 5186	3	25
+1	5192	1	2025-05-29 11:50:28.89741-07	1	2025-05-29 11:50:28.997598-07	1	2025-05-29 11:50:08.024321-07	f	1	2025-05-29 11:50:08.024321-07	2025-05-29 11:50:28-07	Notes for plot 5192	3	31
+1	5193	1	2025-05-29 11:50:29.017594-07	1	2025-05-29 11:50:29.25423-07	1	2025-05-29 11:50:08.024321-07	f	1	2025-05-29 11:50:08.024321-07	2025-05-29 11:50:29-07	Notes for plot 5193	3	32
+1	5194	1	2025-05-29 11:50:29.27518-07	1	2025-05-29 11:50:29.365383-07	1	2025-05-29 11:50:08.024321-07	f	1	2025-05-29 11:50:08.024321-07	2025-05-29 11:50:29-07	Notes for plot 5194	3	33
+2	5162	\N	\N	\N	\N	1	2025-06-16 14:44:02.255935-07	t	1	2025-06-16 14:44:02.255935-07	\N	\N	1	1
+2	5163	\N	\N	\N	\N	1	2025-06-16 14:44:02.255935-07	t	1	2025-06-16 14:44:02.255935-07	\N	\N	1	2
+2	5164	\N	\N	\N	\N	1	2025-06-16 14:44:02.255935-07	t	1	2025-06-16 14:44:02.255935-07	\N	\N	1	3
+2	5165	\N	\N	\N	\N	1	2025-06-16 14:44:02.255935-07	t	1	2025-06-16 14:44:02.255935-07	\N	\N	1	4
+2	5166	\N	\N	\N	\N	1	2025-06-16 14:44:02.255935-07	t	1	2025-06-16 14:44:02.255935-07	\N	\N	1	5
+2	5167	\N	\N	\N	\N	1	2025-06-16 14:44:02.255935-07	t	1	2025-06-16 14:44:02.255935-07	\N	\N	1	6
+2	5168	\N	\N	\N	\N	1	2025-06-16 14:44:02.255935-07	t	1	2025-06-16 14:44:02.255935-07	\N	\N	1	7
+2	5169	\N	\N	\N	\N	1	2025-06-16 14:44:02.255935-07	t	1	2025-06-16 14:44:02.255935-07	\N	\N	1	8
+2	5195	\N	\N	\N	\N	1	2025-06-16 14:44:02.265322-07	f	1	2025-06-16 14:44:02.265322-07	\N	\N	1	34
+2	5196	\N	\N	\N	\N	1	2025-06-16 14:44:02.265322-07	f	1	2025-06-16 14:44:02.265322-07	\N	\N	1	35
+2	5197	\N	\N	\N	\N	1	2025-06-16 14:44:02.265322-07	f	1	2025-06-16 14:44:02.265322-07	\N	\N	1	36
+2	5170	\N	\N	\N	\N	1	2025-06-16 14:44:02.31157-07	t	1	2025-06-16 14:44:02.31157-07	\N	\N	1	9
+2	5171	\N	\N	\N	\N	1	2025-06-16 14:44:02.31157-07	t	1	2025-06-16 14:44:02.31157-07	\N	\N	1	10
+2	5172	\N	\N	\N	\N	1	2025-06-16 14:44:02.31157-07	t	1	2025-06-16 14:44:02.31157-07	\N	\N	1	11
+2	5173	\N	\N	\N	\N	1	2025-06-16 14:44:02.31157-07	t	1	2025-06-16 14:44:02.31157-07	\N	\N	1	12
+2	5174	\N	\N	\N	\N	1	2025-06-16 14:44:02.31157-07	t	1	2025-06-16 14:44:02.31157-07	\N	\N	1	13
+2	5175	\N	\N	\N	\N	1	2025-06-16 14:44:02.31157-07	t	1	2025-06-16 14:44:02.31157-07	\N	\N	1	14
+2	5176	\N	\N	\N	\N	1	2025-06-16 14:44:02.31157-07	t	1	2025-06-16 14:44:02.31157-07	\N	\N	1	15
+2	5177	\N	\N	\N	\N	1	2025-06-16 14:44:02.31157-07	t	1	2025-06-16 14:44:02.31157-07	\N	\N	1	16
+2	5198	\N	\N	\N	\N	1	2025-06-16 14:44:02.317447-07	f	1	2025-06-16 14:44:02.317447-07	\N	\N	1	37
+2	5199	\N	\N	\N	\N	1	2025-06-16 14:44:02.317447-07	f	1	2025-06-16 14:44:02.317447-07	\N	\N	1	38
+2	5200	\N	\N	\N	\N	1	2025-06-16 14:44:02.317447-07	f	1	2025-06-16 14:44:02.317447-07	\N	\N	1	39
+2	5178	\N	\N	\N	\N	1	2025-06-16 14:44:02.368801-07	t	1	2025-06-16 14:44:02.368801-07	\N	\N	1	17
+2	5179	\N	\N	\N	\N	1	2025-06-16 14:44:02.368801-07	t	1	2025-06-16 14:44:02.368801-07	\N	\N	1	18
+2	5180	\N	\N	\N	\N	1	2025-06-16 14:44:02.368801-07	t	1	2025-06-16 14:44:02.368801-07	\N	\N	1	19
+2	5181	\N	\N	\N	\N	1	2025-06-16 14:44:02.368801-07	t	1	2025-06-16 14:44:02.368801-07	\N	\N	1	20
+2	5182	\N	\N	\N	\N	1	2025-06-16 14:44:02.368801-07	t	1	2025-06-16 14:44:02.368801-07	\N	\N	1	21
+2	5183	\N	\N	\N	\N	1	2025-06-16 14:44:02.368801-07	t	1	2025-06-16 14:44:02.368801-07	\N	\N	1	22
+2	5184	\N	\N	\N	\N	1	2025-06-16 14:44:02.368801-07	t	1	2025-06-16 14:44:02.368801-07	\N	\N	1	23
+2	5185	\N	\N	\N	\N	1	2025-06-16 14:44:02.368801-07	t	1	2025-06-16 14:44:02.368801-07	\N	\N	1	24
+2	5201	\N	\N	\N	\N	1	2025-06-16 14:44:02.376337-07	f	1	2025-06-16 14:44:02.376337-07	\N	\N	1	40
+2	5202	\N	\N	\N	\N	1	2025-06-16 14:44:02.376337-07	f	1	2025-06-16 14:44:02.376337-07	\N	\N	1	41
+2	5203	\N	\N	\N	\N	1	2025-06-16 14:44:02.376337-07	f	1	2025-06-16 14:44:02.376337-07	\N	\N	1	42
+3	5162	\N	\N	\N	\N	1	2025-06-16 14:44:04.223951-07	t	1	2025-06-16 14:44:04.223951-07	\N	\N	1	1
+3	5163	\N	\N	\N	\N	1	2025-06-16 14:44:04.223951-07	t	1	2025-06-16 14:44:04.223951-07	\N	\N	1	2
+3	5164	\N	\N	\N	\N	1	2025-06-16 14:44:04.223951-07	t	1	2025-06-16 14:44:04.223951-07	\N	\N	1	3
+3	5165	\N	\N	\N	\N	1	2025-06-16 14:44:04.223951-07	t	1	2025-06-16 14:44:04.223951-07	\N	\N	1	4
+3	5166	\N	\N	\N	\N	1	2025-06-16 14:44:04.223951-07	t	1	2025-06-16 14:44:04.223951-07	\N	\N	1	5
+3	5167	\N	\N	\N	\N	1	2025-06-16 14:44:04.223951-07	t	1	2025-06-16 14:44:04.223951-07	\N	\N	1	6
+3	5168	\N	\N	\N	\N	1	2025-06-16 14:44:04.223951-07	t	1	2025-06-16 14:44:04.223951-07	\N	\N	1	7
+3	5169	\N	\N	\N	\N	1	2025-06-16 14:44:04.223951-07	t	1	2025-06-16 14:44:04.223951-07	\N	\N	1	8
+3	5204	\N	\N	\N	\N	1	2025-06-16 14:44:04.228911-07	f	1	2025-06-16 14:44:04.228911-07	\N	\N	1	43
+3	5205	\N	\N	\N	\N	1	2025-06-16 14:44:04.228911-07	f	1	2025-06-16 14:44:04.228911-07	\N	\N	1	44
+3	5206	\N	\N	\N	\N	1	2025-06-16 14:44:04.228911-07	f	1	2025-06-16 14:44:04.228911-07	\N	\N	1	45
+3	5170	\N	\N	\N	\N	1	2025-06-16 14:44:04.265433-07	t	1	2025-06-16 14:44:04.265433-07	\N	\N	1	9
+3	5171	\N	\N	\N	\N	1	2025-06-16 14:44:04.265433-07	t	1	2025-06-16 14:44:04.265433-07	\N	\N	1	10
+3	5172	\N	\N	\N	\N	1	2025-06-16 14:44:04.265433-07	t	1	2025-06-16 14:44:04.265433-07	\N	\N	1	11
+3	5173	\N	\N	\N	\N	1	2025-06-16 14:44:04.265433-07	t	1	2025-06-16 14:44:04.265433-07	\N	\N	1	12
+3	5174	\N	\N	\N	\N	1	2025-06-16 14:44:04.265433-07	t	1	2025-06-16 14:44:04.265433-07	\N	\N	1	13
+3	5175	\N	\N	\N	\N	1	2025-06-16 14:44:04.265433-07	t	1	2025-06-16 14:44:04.265433-07	\N	\N	1	14
+3	5176	\N	\N	\N	\N	1	2025-06-16 14:44:04.265433-07	t	1	2025-06-16 14:44:04.265433-07	\N	\N	1	15
+3	5177	\N	\N	\N	\N	1	2025-06-16 14:44:04.265433-07	t	1	2025-06-16 14:44:04.265433-07	\N	\N	1	16
+3	5207	\N	\N	\N	\N	1	2025-06-16 14:44:04.270569-07	f	1	2025-06-16 14:44:04.270569-07	\N	\N	1	46
+3	5208	\N	\N	\N	\N	1	2025-06-16 14:44:04.270569-07	f	1	2025-06-16 14:44:04.270569-07	\N	\N	1	47
+3	5209	\N	\N	\N	\N	1	2025-06-16 14:44:04.270569-07	f	1	2025-06-16 14:44:04.270569-07	\N	\N	1	48
+3	5178	\N	\N	\N	\N	1	2025-06-16 14:44:04.304892-07	t	1	2025-06-16 14:44:04.304892-07	\N	\N	1	17
+3	5179	\N	\N	\N	\N	1	2025-06-16 14:44:04.304892-07	t	1	2025-06-16 14:44:04.304892-07	\N	\N	1	18
+3	5180	\N	\N	\N	\N	1	2025-06-16 14:44:04.304892-07	t	1	2025-06-16 14:44:04.304892-07	\N	\N	1	19
+3	5181	\N	\N	\N	\N	1	2025-06-16 14:44:04.304892-07	t	1	2025-06-16 14:44:04.304892-07	\N	\N	1	20
+3	5182	\N	\N	\N	\N	1	2025-06-16 14:44:04.304892-07	t	1	2025-06-16 14:44:04.304892-07	\N	\N	1	21
+3	5183	\N	\N	\N	\N	1	2025-06-16 14:44:04.304892-07	t	1	2025-06-16 14:44:04.304892-07	\N	\N	1	22
+3	5184	\N	\N	\N	\N	1	2025-06-16 14:44:04.304892-07	t	1	2025-06-16 14:44:04.304892-07	\N	\N	1	23
+3	5185	\N	\N	\N	\N	1	2025-06-16 14:44:04.304892-07	t	1	2025-06-16 14:44:04.304892-07	\N	\N	1	24
+3	5210	\N	\N	\N	\N	1	2025-06-16 14:44:04.310304-07	f	1	2025-06-16 14:44:04.310304-07	\N	\N	1	49
+3	5211	\N	\N	\N	\N	1	2025-06-16 14:44:04.310304-07	f	1	2025-06-16 14:44:04.310304-07	\N	\N	1	50
+3	5212	\N	\N	\N	\N	1	2025-06-16 14:44:04.310304-07	f	1	2025-06-16 14:44:04.310304-07	\N	\N	1	51
+4	5213	\N	\N	\N	\N	2	2025-11-05 09:26:51.11778-08	t	2	2025-11-05 09:26:51.11778-08	\N	\N	1	52
+4	5214	\N	\N	\N	\N	2	2025-11-05 09:26:51.11778-08	t	2	2025-11-05 09:26:51.11778-08	\N	\N	1	53
+4	5215	\N	\N	\N	\N	2	2025-11-05 09:26:51.11778-08	t	2	2025-11-05 09:26:51.11778-08	\N	\N	1	54
+4	5216	\N	\N	\N	\N	2	2025-11-05 09:26:51.11778-08	t	2	2025-11-05 09:26:51.11778-08	\N	\N	1	55
+4	5217	\N	\N	\N	\N	2	2025-11-05 09:26:51.11778-08	t	2	2025-11-05 09:26:51.11778-08	\N	\N	1	56
+4	5218	\N	\N	\N	\N	2	2025-11-05 09:26:51.11778-08	t	2	2025-11-05 09:26:51.11778-08	\N	\N	1	57
+4	5219	\N	\N	\N	\N	2	2025-11-05 09:26:51.11778-08	t	2	2025-11-05 09:26:51.11778-08	\N	\N	1	58
+4	5220	\N	\N	\N	\N	2	2025-11-05 09:26:51.11778-08	t	2	2025-11-05 09:26:51.11778-08	\N	\N	1	59
+4	5229	\N	\N	\N	\N	2	2025-11-05 09:26:51.131168-08	f	2	2025-11-05 09:26:51.131168-08	\N	\N	1	68
+4	5230	\N	\N	\N	\N	2	2025-11-05 09:26:51.131168-08	f	2	2025-11-05 09:26:51.131168-08	\N	\N	1	69
+4	5231	\N	\N	\N	\N	2	2025-11-05 09:26:51.131168-08	f	2	2025-11-05 09:26:51.131168-08	\N	\N	1	70
+4	5221	\N	\N	\N	\N	2	2025-11-05 09:26:51.159853-08	t	2	2025-11-05 09:26:51.159853-08	\N	\N	1	60
+4	5222	\N	\N	\N	\N	2	2025-11-05 09:26:51.159853-08	t	2	2025-11-05 09:26:51.159853-08	\N	\N	1	61
+4	5223	\N	\N	\N	\N	2	2025-11-05 09:26:51.159853-08	t	2	2025-11-05 09:26:51.159853-08	\N	\N	1	62
+4	5224	\N	\N	\N	\N	2	2025-11-05 09:26:51.159853-08	t	2	2025-11-05 09:26:51.159853-08	\N	\N	1	63
+4	5225	\N	\N	\N	\N	2	2025-11-05 09:26:51.159853-08	t	2	2025-11-05 09:26:51.159853-08	\N	\N	1	64
+4	5226	\N	\N	\N	\N	2	2025-11-05 09:26:51.159853-08	t	2	2025-11-05 09:26:51.159853-08	\N	\N	1	65
+4	5227	\N	\N	\N	\N	2	2025-11-05 09:26:51.159853-08	t	2	2025-11-05 09:26:51.159853-08	\N	\N	1	66
+4	5228	\N	\N	\N	\N	2	2025-11-05 09:26:51.159853-08	t	2	2025-11-05 09:26:51.159853-08	\N	\N	1	67
+4	5232	\N	\N	\N	\N	2	2025-11-05 09:26:51.163982-08	f	2	2025-11-05 09:26:51.163982-08	\N	\N	1	71
+4	5233	\N	\N	\N	\N	2	2025-11-05 09:26:51.163982-08	f	2	2025-11-05 09:26:51.163982-08	\N	\N	1	72
+4	5234	\N	\N	\N	\N	2	2025-11-05 09:26:51.163982-08	f	2	2025-11-05 09:26:51.163982-08	\N	\N	1	73
 \.
 
 
@@ -17341,10 +18426,18 @@ COPY tracking.observation_states (id, name) FROM stdin;
 -- Data for Name: observation_stratum_results; Type: TABLE DATA; Schema: tracking; Owner: -
 --
 
-COPY tracking.observation_stratum_results (observation_id, stratum_id, stratum_history_id, total_live, total_dead, total_existing, permanent_live, survival_rate, survival_rate_std_dev, plant_density, plant_density_std_dev, survival_rate_area, observed_density, needs_recalculation) FROM stdin;
-1	5	5	843	101	109	683	\N	\N	852	524	\N	852	f
-1	6	6	926	93	120	679	\N	\N	935	425	\N	935	f
-1	7	7	1243	146	132	992	\N	\N	1256	472	\N	1256	f
+COPY tracking.observation_stratum_results (observation_id, stratum_id, stratum_history_id, total_live, total_dead, total_existing, permanent_live, survival_rate, survival_rate_std_dev, plant_density, plant_density_std_dev, survival_rate_area, observed_density, needs_recalculation, num_plots_observed, num_trees, num_shrubs, num_tree_species, num_shrub_species, num_large_trees, trees_per_hectare, shrubs_per_hectare, min_tree_height_m, max_tree_height_m, mean_tree_height_m, min_tree_dbh_cm, max_tree_dbh_cm, mean_tree_dbh_cm, mean_herbaceous_cover_percent) FROM stdin;
+1	5	5	843	101	109	683	\N	\N	852	524	\N	852	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	6	6	926	93	120	679	\N	\N	935	425	\N	935	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+1	7	7	1243	146	132	992	\N	\N	1256	472	\N	1256	f	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N	\N
+\.
+
+
+--
+-- Data for Name: observation_stratum_variability; Type: TABLE DATA; Schema: tracking; Owner: -
+--
+
+COPY tracking.observation_stratum_variability (observation_id, stratum_history_id, sampled_plot_count, measured_variability, plausible_variability_low, plausible_variability_high, configured_plot_count_at_completion, estimated_plot_count_low, estimated_plot_count_best, estimated_plot_count_high, recommended_plot_count, recommendation_resolution_id, resolved_by, resolved_time) FROM stdin;
 \.
 
 
@@ -17375,10 +18468,10 @@ COPY tracking.observation_types (id, name) FROM stdin;
 --
 
 COPY tracking.observations (id, planting_site_id, created_time, start_date, end_date, completed_time, state_id, upcoming_notification_sent_time, planting_site_history_id, observation_type_id, is_ad_hoc) FROM stdin;
-1	3	2025-05-29 18:49:46.313164+00	2025-05-29	2025-05-31	2025-05-29 18:50:29.365383+00	3	\N	3	1	f
-2	3	2025-06-16 21:43:40.947422+00	2025-01-01	2025-02-01	\N	4	\N	3	1	f
-3	3	2025-06-16 21:43:56.140711+00	2025-04-01	2025-05-01	\N	4	\N	3	1	f
-4	2	2025-06-16 21:47:18.147489+00	2025-06-16	2025-07-16	\N	4	\N	2	1	f
+1	3	2025-05-29 11:49:46.313164-07	2025-05-29	2025-05-31	2025-05-29 11:50:29.365383-07	3	\N	3	1	f
+2	3	2025-06-16 14:43:40.947422-07	2025-01-01	2025-02-01	\N	4	\N	3	1	f
+3	3	2025-06-16 14:43:56.140711-07	2025-04-01	2025-05-01	\N	4	\N	3	1	f
+4	2	2025-06-16 14:47:18.147489-07	2025-06-16	2025-07-16	\N	4	\N	2	1	f
 \.
 
 
@@ -18095,6 +19188,18 @@ COPY tracking.observed_substratum_species_totals (observation_id, substratum_id,
 
 
 --
+-- Data for Name: plant_origins; Type: TABLE DATA; Schema: tracking; Owner: -
+--
+
+COPY tracking.plant_origins (id, name) FROM stdin;
+1	Planted
+2	PreExisting
+3	NaturallyRegenerated
+4	Unknown
+\.
+
+
+--
 -- Data for Name: planting_date_request_species; Type: TABLE DATA; Schema: tracking; Owner: -
 --
 
@@ -18182,9 +19287,9 @@ COPY tracking.planting_seasons (id, planting_site_id, name, start_date, end_date
 --
 
 COPY tracking.planting_site_histories (id, planting_site_id, created_by, created_time, boundary, grid_origin, exclusion, area_ha) FROM stdin;
-1	1	1	2024-03-06 18:56:18.746285+00	0106000020E6100000010000000103000000010000000A0000009AA10A279D5E52C02623D2801A2E3540B0A2E4BF7E5E52C01720C558172F35400D257257055E52C0E83555C52230354051849A399B5D52C03437BAEA1E303540ADEFC023285D52C000AB47E68B2F35405D68E789F35C52C075DDE42FF62D3540893021FA325D52C01631D195552C3540525064146B5E52C025E929772C2C354069731F55925E52C0C5C49FB6642C35409AA10A279D5E52C02623D2801A2E3540	0101000020E61000009AA10A279D5E52C025E929772C2C3540	0106000020E6100000140000000103000000010000004F000000883021FA325D52C01E31D195552C354013982916395D52C0CF5E68C46A2C354079FC35FF3F5D52C0A5A3E28A842C354039BBDD50445D52C0A1D2268AA12C3540969AB179465D52C07E526589BE2C354040401611495D52C0523638FAE12C3540E6E57AA84B5D52C023D334400A2D3540B7382DF44C5D52C011DBC0E9302D3540A6A422FA4F5D52C0394F72685C2D35400384F622525D52C0292C8C67792D35407A7C0D06565D52C0C68C5FADA12D35402422729D585D52C0CEA2A373BB2D3540FDF95CA95E5D52C0276D72ABDB2D35401A98D823655D52C04167E538F22D35403736549E6B5D52C0E8AD7E9B0D2E354083811DCD705D52C088014DC5252E35401793776A765D52C0326217EF3D2E35401B18B02A7B5D52C0B264678A5C2E35404D4A369F7E5D52C082ECDB096B2E35408901F5D3865D52C0A14CE6DD8C2E3540AA9F704E8D5D52C0336401A4A62E3540F2EA397D925D52C0B70AD0BFB62E3540057AE3BDA05D52C004D50E3EE22E35401184543EAA5D52C0680A1B04FC2E3540A195AEDBAF5D52C0D9D340BC0D2F3540F565B0CAB95D52C0C410E6C8322F3540B7A990DCC25D52C09B7A84F24A2F35404BBBEA79C85D52C0ABA1E171592F3540B5A42F23D45D52C0D3AB9770762F354033227FC6DC5D52C01DDF0DC5892F354058453301E85D52C03567E0B59E2F354097812AF6F45D52C08E502A18BA2F3540BCA4DE30005E52C09E9CB241D22F3540F25B9D65085E52C02FB8BEF9E32F3540FAE0D5250D5E52C0BEF99407EC2F3540A1D09BCD145E52C03AF7D5B600303540ED679216105E52C0D3A388190B3035406D54B4480C5E52C09A54E286FA2F3540EED664A5035E52C0BEF99407EC2F3540FCE536DFFB5D52C055D5894FDA2F3540230E4CD3F55D52C021AB976CCD2F3540A590FC2FED5D52C0252D6DDFB62F35409A868BAFE35D52C089A95B27A52F35405ECFCC7ADB5D52C035EF05A8962F354028180E46D35D52C0FD8EF0EF842F3540F2604F11CB5D52C0180FD937732F35404436B2B9C35D52C0756FBF7F612F3540F8EAE88ABE5D52C099126300532F354006FABAC4B65D52C096E725733C2F3540E95B3F4AB05D52C07DFA25902F2F3540F76A1184A85D52C0A3FBA33B1C2F35404A40742CA15D52C03EEFFD11042F35402DA2F8B19A5D52C04B21F34BEA2E354054CA0DA6945D52C0FC1368F7D62E35404B45D5E58F5D52C06721FE77C82E354000FA0BB78A5D52C0C1D4ABEAB12E354070E8B119855D52C021403E6BA32E3540DBD6577C7F5D52C089EEA916902E35404AC5FDDE795D52C061084F89792E3540B7B3A341745D52C02C142CC35F2E35403EBB8C5E705D52C0D65E2CD24A2E3540C3C2757B6C5D52C00646010C312E354033B11BDE665D52C040CA34E2182E35401613A063605D52C05434B8620A2E3540820146C65A5D52C05B582CF2E62D354036B67C97555D52C0A6C053C8CE2D354090101800535D52C0CEA2A373BB2D354000FFBD624D5D52C0B0A37B83892D35408406A77F495D52C04BF39A4B692D35401193C85C4A5D52C06ADF4D77472D3540969AB179465D52C0964296F81B2D354039BBDD50445D52C0DB7E3724FA2C3540DBDB0928425D52C08AAE0425DD2C354079FC35FF3F5D52C027A230B4B92C354047CAAF8A3C5D52C09FF089189B2C354013982916395D52C0579BB1C3872C35403BC03E0A335D52C0835075E07A2C35400E8333D02E5D52C0A687F1ED702C3540883021FA325D52C01E31D195552C35400103000000010000000B000000F0FA48EC595E52C0073835051C2E3540B4215CCF585E52C0AD090C8A1C2E35402AF3343A595E52C0F25092C5192E354059F8ECB0595E52C01E61EF85172E3540B0025D9E5A5E52C0CA059472152E3540F145640E5C5E52C02867A906132E354098F029965D5E52C02843A0E90F2E3540D3C916B35E5E52C0115D06C7102E35402FF385D15D5E52C0CF2DBDED142E3540AAE35D6D5C5E52C0B5FD36B2172E3540F0FA48EC595E52C0073835051C2E35400103000000010000000A00000053DCA3DA4C5E52C0336B9498692E35406A6423944D5E52C03191A1916C2E35403525B0A64D5E52C0AD741FBB6E2E3540D4A6C9CB4D5E52C013F58B3E722E354004E63CB94D5E52C0B7182807762E3540229D30ED4C5E52C0C741B7D6762E3540CF117EE94B5E52C052C30968742E354060CFD7B14B5E52C058802CB4712E3540A1D20AFC4B5E52C01C4ED1D66C2E354053DCA3DA4C5E52C0336B9498692E3540010300000001000000090000002AEB5951335E52C0FC0E3450CB2D354083BB1361345E52C056066413C22D3540B0A3F0E8345E52C056066413C22D3540922E179E355E52C0F0544EBCC22D3540325C8780365E52C0EAA23865C32D3540ECFED0AD365E52C075845FFEC92D3540BF16F425365E52C0599CB145CF2D3540B0A3F0E8345E52C0599CB145CF2D35402AEB5951335E52C0FC0E3450CB2D35400103000000010000001700000071F933B2255E52C0751B816A222F354018297AA2245E52C065953AE1152F3540C7C9EDC1265E52C0F263973D132F3540D93CF1FE275E52C05E3180E6132F35404280AE4B2A5E52C0B1C6C5EB112F3540E2AD1E2E2B5E52C0CFDC50F60D2F354051F3B1882B5E52C072250AAF082F35404BF1DB7A2D5E52C091B4062BFA2E354095BFBF7C305E52C037BDA54AEE2E3540A732C3B9315E52C0B5E6A208E72E354083BB1361345E52C04CDB15BCE32E35405F446408375E52C0E2E5B95FE62E35405F446408375E52C004A26045F02E3540BF16F425365E52C06D57D63AF42E3540C1A79C04315E52C01888D87CFB2E3540B33499C72F5E52C0F73DC367032F35403FEF056D2F5E52C01C8322480F2F3540130729E52E5E52C005D480281B2F3540C33845E32B5E52C0A4D223502C2F354067F75DA4275E52C01BEB0B3B342F3540D1CBC3CF245E52C03F993AE9322F354009B67665235E52C06C3FAF9C2F2F354071F933B2255E52C0751B816A222F35400103000000010000000F0000005C7F3F1A225E52C011E1B27E3F2D3540AB0AF21D235E52C0B16A8C8C392D3540A5DB7DA3245E52C02F9C4DA13A2D3540F66630A7255E52C07337CB77382D35403999D76B245E52C0DFA4F669342D354069D84A59245E52C073BCCF772E2D3540A0AC0929265E52C0332A4D4E2C2D35402B3BEF76275E52C08A6A9F322E2D3540BCC9D4C4285E52C0A5187993362D3540D151547E295E52C0F74F1D5C3A2D3540551C7A6F2A5E52C0772B35A8412D3540F5CC070F295E52C050651CAF482D354092B9D551275E52C0CF1FEC69482D3540F66630A7255E52C04B4E5B9A472D35405C7F3F1A225E52C011E1B27E3F2D35400103000000010000000A0000001F43DEE92D5E52C016F07C39492D3540EF036BFC2D5E52C0A64DF6BC422D3540B1D1C3372F5E52C0D0BC9532422D354062DB5C16305E52C0BB4300103D2D354017E5F5F4305E52C0F74F1D5C3A2D3540AB379B9F325E52C049626F403C2D35407AF827B2325E52C0A64DF6BC422D354050E8283F315E52C05935AD7E492D354073CE90ED2E5E52C0DCD1CE1D4B2D35401F43DEE92D5E52C016F07C39492D35400103000000010000000A0000008EC966303D5E52C01A9D6F1A182D3540D5B6624D3D5E52C010497F80102D3540E36B52C13D5E52C0C72E346F0B2D3540926519573F5E52C0C04ACDF1052D35407497EC95405E52C0FB908EE6082D3540814CDC09415E52C094862C3C0F2D354034AAF078405E52C0C80C54AE172D3540144011913F5E52C00F8D5FB41F2D35408EC966303D5E52C0B22E83531C2D35408EC966303D5E52C01A9D6F1A182D354001030000000100000009000000AC6E3481675E52C0162B1DDC152D35400C41C49E665E52C04F781206062D35400C41C49E665E52C04FD8E26CFF2C35405B0FA8A0695E52C0A3AAF7C3FE2C35407DF5AE1A6C5E52C0BC878F10022D3540440BFC846D5E52C0F3CC419F0C2D3540500DD2926B5E52C001949FD1192D3540BBE137BE685E52C0DDCA4B751C2D3540AC6E3481675E52C0162B1DDC152D354001030000000100000007000000419ACE556A5E52C026AFA003C82D35408EF95A36685E52C0793C0DB7C42D3540BBE137BE685E52C0C0668FC1C02D3540FB3C18836A5E52C07B202723BC2D3540C25265ED6B5E52C0DC7511CCBC2D35405F80D5CF6C5E52C025C4BA6FBF2D3540419ACE556A5E52C026AFA003C82D3540010300000001000000080000002AB69DE9655E52C0D6D24492D22D3540958A0315635E52C0AFD313CFDB2D35402D4746C8605E52C060F6D7DED52D35402D4746C8605E52C0EE587040D12D3540C874B6AA615E52C021531EF9CB2D3540214570BA625E52C026CA49A7CA2D3540B7700A8F655E52C0EE587040D12D35402AB69DE9655E52C0D6D24492D22D354001030000000100000008000000BE72E09C635E52C08D1B6828BA2D3540552F2350615E52C037CA3C7ABB2D354073A4FC9A605E52C037CA3C7ABB2D35407AA6D2A85E5E52C0DA4215E1B42D35407AA6D2A85E5E52C055C46B3DB22D35400ED26C7D615E52C0AF3B2E4DAC2D354007D0966F635E52C07C9DAC42B02D3540BE72E09C635E52C08D1B6828BA2D354001030000000100000008000000E358E716665E52C005435C10A32D35404E2D4D42635E52C04EE89C15A12D3540214570BA625E52C0A386DD1A9F2D3540214570BA625E52C05733747C9A2D3540DCE7B9E7625E52C0DFAE603A932D3540A3FD0652645E52C002334BE3932D3540E358E716665E52C05733747C9A2D3540E358E716665E52C005435C10A32D3540010300000001000000090000006B33CF6B5D5E52C07FB6358C942D3540F8ED3B115D5E52C05A1E1E209D2D3540CB055F895C5E52C0955C87BEA12D3540D60735975A5E52C06F263162A42D35409AAC54D2585E52C04EE89C15A12D3540534F9EFF585E52C03B3CCAD8972D35408FAA7EC45A5E52C0DFAE603A932D3540F8ED3B115D5E52C0022A7691922D35406B33CF6B5D5E52C07FB6358C942D3540010300000001000000590000001CE51A5EEA5D52C0DAA0646C3D2C35400E92C21CEA5D52C0040E7627502C35408D753C8FE95D52C096898F9E5F2C35408D753C8FE95D52C0DB184A45752C35401D04DB52EC5D52C0BD0B7FAC822C35407B2FDB20F25D52C00578832B932C35401A699E35F85D52C055B5B592A02C3540B669552FFD5D52C073C8C609B02C3540546A0C29025E52C0A93DD680BF2C3540A423F4C0055E52C0843BA317D32C3540FADCDB58095E52C083D7871DF52C35403AEB9E9F095E52C0C7BB4DB4082D35405CDC245F045E52C08F41BD72212D3540BEA2614AFE5D52C01B5204CA2C2D3540FA125593F15D52C0781B7A92252D35400E92C21CEA5D52C01D0AB8FB112D354085D76C91DC5D52C09160F364FE2C35409E56DA1AD55D52C0504ED274002D35400A2A6C59C55D52C0EA9F6423172D354026E2E5FDBE5D52C09FF8AFF1312D354087A822E9B85D52C01B7F5C07562D3540297D221BB35D52C0791D8BDD712D3540830A53EBAB5D52C06F04C6AB8C2D35409050B459A35D52C0867416FB962D354019DCBF3C8D5D52C03C4E8654812D3540E1A1452E825D52C0F5137D6E632D3540FD59BFD27B5D52C0BD943929392D3540544CB385805D52C06352751B162D3540F985769A865D52C07E6B1455FC2C3540E1A1452E825D52C0739B0067DD2C3540268451AD775D52C031BB5641B72C3540BBE638A96F5D52C04EA7245B992C3540AA3B14586C5D52C0FAA6BD8C7E2C354021E681AF6A5D52C0C01C80A6602C35403DFA3090695D52C06B4BBA644E2C3540376A989E6C5D52C04143A5FD4D2C3540F9BBEFD46E5D52C0B372C6056D2C3540C11F45C4705D52C0ED5240CC862C3540CE915DFA725D52C070E4633B952C3540E6758E66775D52C0376946CAA72C35407E7645607C5D52C0FCB14649B82C3540544CB385805D52C0A32345C8C82C3540B13EA738855D52C0334EF06EDE2C3540B877B353865D52C060FD7DA6E52C354001F88ED0885D52C061C2C17C012D354079A2FC27875D52C051460BD40C2D354022B00875825D52C06E06CE6A202D354086AF517B7D5D52C060715B19372D3540DA683913815D52C03DBE4B98472D3540EA135E64845D52C08F5A4B0F572D3540C822D8A4895D52C05E8D159E692D35405EEA82838D5D52C0791D8BDD712D3540F3B12D62915D52C0ED9A1115792D354054163A4B985D52C03C4E8654812D3540733377D29D5D52C0A97B4074852D3540D45E77A0A35D52C0CA8BFA93892D3540A5FBD8AAA65D52C0CA8BFA93892D3540F6B4C042AA5D52C038BE974C802D3540CA51224DAD5D52C03515BFC56E2D3540A2609C8DB25D52C022FFA0E7512D3540806F16CEB75D52C0BDB017393B2D3540D528FE65BB5D52C01B5204CA2C2D35402D1BF218C05D52C06CC321431B2D354003F15F3EC45D52C068A4FADB0D2D3540611C600CCA5D52C04FD8E26CFF2C35408DABB5C9D15D52C04AC1A80DF32C3540237360A8D55D52C04AC1A80DF32C35405874CE9BDF5D52C04AC1A80DF32C3540B79FCE69E55D52C0D9ED453DF92C3540DCF5170CEC5D52C0B3139094042D3540F3D94878F05D52C0EC5AD9EB0F2D35400ABE79E4F45D52C0A2EB532B182D354021A2AA50F95D52C099C9DE621F2D35407D949E03FE5D52C06E06CE6A202D3540CE4D869B015E52C059354333192D354097B1DB8A035E52C0BA842CC40A2D35405CDC245F045E52C0E46E3545FA2C3540DCBF9ED1035E52C0BD1E2CCEEA2C35408706B739005E52C069BE4147D92C3540364DCFA1FC5D52C0B0D024D8CA2C35401A699E35F85D52C0E9992659BA2C3540BC3D9E67F25D52C028CCB611B12C354016CBCE37EB5D52C00E3F66BAA52C3540F1748595E45D52C0F2175443962C35408B1079ACDD5D52C0F25C9E9C802C3540B201FF6BD85D52C09DF5D5FD6B2C35409E56DA1AD55D52C04DF0EB6E592C354065BF3287D25D52C0C5A27490402C35401CE51A5EEA5D52C0DAA0646C3D2C35400103000000010000000C0000007F1978A7435D52C0866C0B347E2E3540F83E806D435D52C0EA17D41C712E3540C30674C4435D52C0DAC5696C6F2E3540C30674C4435D52C0FFB12A5B6A2E35406183B033495D52C00E1910EF692E354008C887554A5D52C0B6ABEE88712E3540E9F95A944B5D52C0CD2E7DDE772E3540FAAE4A084C5D52C05BC4146D822E3540C0DA8B384A5D52C03A19918F8C2E3540A9384703455D52C06F1727DF8A2E35407F1978A7435D52C06EF4E8CD852E35407F1978A7435D52C0866C0B347E2E35400103000000010000000D00000078B8E398855D52C037BB655D472F3540FD01230F825D52C03A4D4E06482F3540E38C49C4825D52C08F0D96C93E2F3540D88A73B6845D52C039E0C535362F354054413440885D52C000E3DD4A2E2F3540859A3EF78B5D52C00D9352BC232F35400051FF808F5D52C0FF48AFD6192F354008C22CB0925D52C0F263973D132F3540E04A7D57955D52C018CA5138152F35403F1D0D75945D52C0E2A0AF18212F35402D39DC08905D52C01D213BA72B2F3540859A3EF78B5D52C0F639DD8C352F354078B8E398855D52C037BB655D472F35400103000000010000000E0000001306CF2A7E5D52C09D191BDC572F3540427F5491795D52C080075C65642F354093DEE071775D52C096ED11A26D2F3540538300AD755D52C00C1ECB9C6F2F3540DDCC3F23725D52C0DEC9253B742F3540AFE4629B715D52C03DA96C40722F35404F12D37D725D52C0AF8629F96C2F354071F8D9F7745D52C098B0A26A622F3540C6C89307765D52C06983767A5C2F3540BCC6BDF9775D52C02B194A8A562F354051F257CE7A5D52C0BC4C7BF64D2F35402C7BA8757D5D52C059DE36AF482F354095BE65C27F5D52C07C8DF0A94A2F35401306CF2A7E5D52C09D191BDC572F35400103000000010000000D000000B2750B7A6C5D52C037AA6882792F3540CBEAE4C46B5D52C09B3E1DBF822F354062A72778695D52C045E247AF882F35408C1ED7D0665D52C0F848729F8E2F3540F7F23CFC635D52C080729C8F942F35404E549FEA5F5D52C04B2667239D2F35400486BBE85C5D52C05E0EF06FA02F35409140288E5C5D52C04B2667239D2F3540A82459FA605D52C06E461343912F3540AC958629645D52C045E247AF882F35405F36FA48665D52C08D26D6B9842F354062A72778695D52C0D4B2DA777D2F3540B2750B7A6C5D52C037AA6882792F35400103000000010000000D0000005B0F4B404F5D52C0914600DDBD2F35400F474B124C5D52C044D424CDB92F3540C5DBFEB14D5D52C0857672FEAA2F35400137DF764F5D52C0B6801960A62F35404092BF3B515D52C0FD65C0C1A12F3540B84880C5545D52C0698537759E2F3540071764C7575D52C04B2667239D2F3540168A6704595D52C029564FCC9D2F3540CF2CB131595D52C0C1CAE9B1A72F354094D1D06C575D52C0B2965AA7AB2F3540E5305D4D555D52C08847CB9CAF2F3540EB32335B535D52C017DD3B92B32F35405B0F4B404F5D52C0914600DDBD2F3540	358.1
-2	2	1	2025-05-29 18:45:59.772576+00	0106000020E61000000100000001030000000100000005000000D0381DA8C3484340889607A5E6662F4004177F2C4C4A4340C837B10F44432F40B81F8361AB564340F815919EAA592F400038BABB2B514340F83E6571B5722F40D0381DA8C3484340889607A5E6662F40	0101000020E6100000D0381DA8C3484340C837B10F44432F40	\N	6788.4
-3	3	1	2025-05-29 18:47:48.579314+00	0106000020E6100000010000000103000000010000000500000084021CDBBE374340E0B4497C6D742F40D4F9485E6F3643409002C09245472F40C83EA43D20414340301B61F209502F405C1AD258783B434020F4AE18F6632F4084021CDBBE374340E0B4497C6D742F40	0101000020E6100000D4F9485E6F3643409002C09245472F40	\N	4091.0
+1	1	1	2024-03-06 10:56:18.746285-08	0106000020E6100000010000000103000000010000000A0000009AA10A279D5E52C02623D2801A2E3540B0A2E4BF7E5E52C01720C558172F35400D257257055E52C0E83555C52230354051849A399B5D52C03437BAEA1E303540ADEFC023285D52C000AB47E68B2F35405D68E789F35C52C075DDE42FF62D3540893021FA325D52C01631D195552C3540525064146B5E52C025E929772C2C354069731F55925E52C0C5C49FB6642C35409AA10A279D5E52C02623D2801A2E3540	0101000020E61000009AA10A279D5E52C025E929772C2C3540	0106000020E6100000140000000103000000010000004F000000883021FA325D52C01E31D195552C354013982916395D52C0CF5E68C46A2C354079FC35FF3F5D52C0A5A3E28A842C354039BBDD50445D52C0A1D2268AA12C3540969AB179465D52C07E526589BE2C354040401611495D52C0523638FAE12C3540E6E57AA84B5D52C023D334400A2D3540B7382DF44C5D52C011DBC0E9302D3540A6A422FA4F5D52C0394F72685C2D35400384F622525D52C0292C8C67792D35407A7C0D06565D52C0C68C5FADA12D35402422729D585D52C0CEA2A373BB2D3540FDF95CA95E5D52C0276D72ABDB2D35401A98D823655D52C04167E538F22D35403736549E6B5D52C0E8AD7E9B0D2E354083811DCD705D52C088014DC5252E35401793776A765D52C0326217EF3D2E35401B18B02A7B5D52C0B264678A5C2E35404D4A369F7E5D52C082ECDB096B2E35408901F5D3865D52C0A14CE6DD8C2E3540AA9F704E8D5D52C0336401A4A62E3540F2EA397D925D52C0B70AD0BFB62E3540057AE3BDA05D52C004D50E3EE22E35401184543EAA5D52C0680A1B04FC2E3540A195AEDBAF5D52C0D9D340BC0D2F3540F565B0CAB95D52C0C410E6C8322F3540B7A990DCC25D52C09B7A84F24A2F35404BBBEA79C85D52C0ABA1E171592F3540B5A42F23D45D52C0D3AB9770762F354033227FC6DC5D52C01DDF0DC5892F354058453301E85D52C03567E0B59E2F354097812AF6F45D52C08E502A18BA2F3540BCA4DE30005E52C09E9CB241D22F3540F25B9D65085E52C02FB8BEF9E32F3540FAE0D5250D5E52C0BEF99407EC2F3540A1D09BCD145E52C03AF7D5B600303540ED679216105E52C0D3A388190B3035406D54B4480C5E52C09A54E286FA2F3540EED664A5035E52C0BEF99407EC2F3540FCE536DFFB5D52C055D5894FDA2F3540230E4CD3F55D52C021AB976CCD2F3540A590FC2FED5D52C0252D6DDFB62F35409A868BAFE35D52C089A95B27A52F35405ECFCC7ADB5D52C035EF05A8962F354028180E46D35D52C0FD8EF0EF842F3540F2604F11CB5D52C0180FD937732F35404436B2B9C35D52C0756FBF7F612F3540F8EAE88ABE5D52C099126300532F354006FABAC4B65D52C096E725733C2F3540E95B3F4AB05D52C07DFA25902F2F3540F76A1184A85D52C0A3FBA33B1C2F35404A40742CA15D52C03EEFFD11042F35402DA2F8B19A5D52C04B21F34BEA2E354054CA0DA6945D52C0FC1368F7D62E35404B45D5E58F5D52C06721FE77C82E354000FA0BB78A5D52C0C1D4ABEAB12E354070E8B119855D52C021403E6BA32E3540DBD6577C7F5D52C089EEA916902E35404AC5FDDE795D52C061084F89792E3540B7B3A341745D52C02C142CC35F2E35403EBB8C5E705D52C0D65E2CD24A2E3540C3C2757B6C5D52C00646010C312E354033B11BDE665D52C040CA34E2182E35401613A063605D52C05434B8620A2E3540820146C65A5D52C05B582CF2E62D354036B67C97555D52C0A6C053C8CE2D354090101800535D52C0CEA2A373BB2D354000FFBD624D5D52C0B0A37B83892D35408406A77F495D52C04BF39A4B692D35401193C85C4A5D52C06ADF4D77472D3540969AB179465D52C0964296F81B2D354039BBDD50445D52C0DB7E3724FA2C3540DBDB0928425D52C08AAE0425DD2C354079FC35FF3F5D52C027A230B4B92C354047CAAF8A3C5D52C09FF089189B2C354013982916395D52C0579BB1C3872C35403BC03E0A335D52C0835075E07A2C35400E8333D02E5D52C0A687F1ED702C3540883021FA325D52C01E31D195552C35400103000000010000000B000000F0FA48EC595E52C0073835051C2E3540B4215CCF585E52C0AD090C8A1C2E35402AF3343A595E52C0F25092C5192E354059F8ECB0595E52C01E61EF85172E3540B0025D9E5A5E52C0CA059472152E3540F145640E5C5E52C02867A906132E354098F029965D5E52C02843A0E90F2E3540D3C916B35E5E52C0115D06C7102E35402FF385D15D5E52C0CF2DBDED142E3540AAE35D6D5C5E52C0B5FD36B2172E3540F0FA48EC595E52C0073835051C2E35400103000000010000000A00000053DCA3DA4C5E52C0336B9498692E35406A6423944D5E52C03191A1916C2E35403525B0A64D5E52C0AD741FBB6E2E3540D4A6C9CB4D5E52C013F58B3E722E354004E63CB94D5E52C0B7182807762E3540229D30ED4C5E52C0C741B7D6762E3540CF117EE94B5E52C052C30968742E354060CFD7B14B5E52C058802CB4712E3540A1D20AFC4B5E52C01C4ED1D66C2E354053DCA3DA4C5E52C0336B9498692E3540010300000001000000090000002AEB5951335E52C0FC0E3450CB2D354083BB1361345E52C056066413C22D3540B0A3F0E8345E52C056066413C22D3540922E179E355E52C0F0544EBCC22D3540325C8780365E52C0EAA23865C32D3540ECFED0AD365E52C075845FFEC92D3540BF16F425365E52C0599CB145CF2D3540B0A3F0E8345E52C0599CB145CF2D35402AEB5951335E52C0FC0E3450CB2D35400103000000010000001700000071F933B2255E52C0751B816A222F354018297AA2245E52C065953AE1152F3540C7C9EDC1265E52C0F263973D132F3540D93CF1FE275E52C05E3180E6132F35404280AE4B2A5E52C0B1C6C5EB112F3540E2AD1E2E2B5E52C0CFDC50F60D2F354051F3B1882B5E52C072250AAF082F35404BF1DB7A2D5E52C091B4062BFA2E354095BFBF7C305E52C037BDA54AEE2E3540A732C3B9315E52C0B5E6A208E72E354083BB1361345E52C04CDB15BCE32E35405F446408375E52C0E2E5B95FE62E35405F446408375E52C004A26045F02E3540BF16F425365E52C06D57D63AF42E3540C1A79C04315E52C01888D87CFB2E3540B33499C72F5E52C0F73DC367032F35403FEF056D2F5E52C01C8322480F2F3540130729E52E5E52C005D480281B2F3540C33845E32B5E52C0A4D223502C2F354067F75DA4275E52C01BEB0B3B342F3540D1CBC3CF245E52C03F993AE9322F354009B67665235E52C06C3FAF9C2F2F354071F933B2255E52C0751B816A222F35400103000000010000000F0000005C7F3F1A225E52C011E1B27E3F2D3540AB0AF21D235E52C0B16A8C8C392D3540A5DB7DA3245E52C02F9C4DA13A2D3540F66630A7255E52C07337CB77382D35403999D76B245E52C0DFA4F669342D354069D84A59245E52C073BCCF772E2D3540A0AC0929265E52C0332A4D4E2C2D35402B3BEF76275E52C08A6A9F322E2D3540BCC9D4C4285E52C0A5187993362D3540D151547E295E52C0F74F1D5C3A2D3540551C7A6F2A5E52C0772B35A8412D3540F5CC070F295E52C050651CAF482D354092B9D551275E52C0CF1FEC69482D3540F66630A7255E52C04B4E5B9A472D35405C7F3F1A225E52C011E1B27E3F2D35400103000000010000000A0000001F43DEE92D5E52C016F07C39492D3540EF036BFC2D5E52C0A64DF6BC422D3540B1D1C3372F5E52C0D0BC9532422D354062DB5C16305E52C0BB4300103D2D354017E5F5F4305E52C0F74F1D5C3A2D3540AB379B9F325E52C049626F403C2D35407AF827B2325E52C0A64DF6BC422D354050E8283F315E52C05935AD7E492D354073CE90ED2E5E52C0DCD1CE1D4B2D35401F43DEE92D5E52C016F07C39492D35400103000000010000000A0000008EC966303D5E52C01A9D6F1A182D3540D5B6624D3D5E52C010497F80102D3540E36B52C13D5E52C0C72E346F0B2D3540926519573F5E52C0C04ACDF1052D35407497EC95405E52C0FB908EE6082D3540814CDC09415E52C094862C3C0F2D354034AAF078405E52C0C80C54AE172D3540144011913F5E52C00F8D5FB41F2D35408EC966303D5E52C0B22E83531C2D35408EC966303D5E52C01A9D6F1A182D354001030000000100000009000000AC6E3481675E52C0162B1DDC152D35400C41C49E665E52C04F781206062D35400C41C49E665E52C04FD8E26CFF2C35405B0FA8A0695E52C0A3AAF7C3FE2C35407DF5AE1A6C5E52C0BC878F10022D3540440BFC846D5E52C0F3CC419F0C2D3540500DD2926B5E52C001949FD1192D3540BBE137BE685E52C0DDCA4B751C2D3540AC6E3481675E52C0162B1DDC152D354001030000000100000007000000419ACE556A5E52C026AFA003C82D35408EF95A36685E52C0793C0DB7C42D3540BBE137BE685E52C0C0668FC1C02D3540FB3C18836A5E52C07B202723BC2D3540C25265ED6B5E52C0DC7511CCBC2D35405F80D5CF6C5E52C025C4BA6FBF2D3540419ACE556A5E52C026AFA003C82D3540010300000001000000080000002AB69DE9655E52C0D6D24492D22D3540958A0315635E52C0AFD313CFDB2D35402D4746C8605E52C060F6D7DED52D35402D4746C8605E52C0EE587040D12D3540C874B6AA615E52C021531EF9CB2D3540214570BA625E52C026CA49A7CA2D3540B7700A8F655E52C0EE587040D12D35402AB69DE9655E52C0D6D24492D22D354001030000000100000008000000BE72E09C635E52C08D1B6828BA2D3540552F2350615E52C037CA3C7ABB2D354073A4FC9A605E52C037CA3C7ABB2D35407AA6D2A85E5E52C0DA4215E1B42D35407AA6D2A85E5E52C055C46B3DB22D35400ED26C7D615E52C0AF3B2E4DAC2D354007D0966F635E52C07C9DAC42B02D3540BE72E09C635E52C08D1B6828BA2D354001030000000100000008000000E358E716665E52C005435C10A32D35404E2D4D42635E52C04EE89C15A12D3540214570BA625E52C0A386DD1A9F2D3540214570BA625E52C05733747C9A2D3540DCE7B9E7625E52C0DFAE603A932D3540A3FD0652645E52C002334BE3932D3540E358E716665E52C05733747C9A2D3540E358E716665E52C005435C10A32D3540010300000001000000090000006B33CF6B5D5E52C07FB6358C942D3540F8ED3B115D5E52C05A1E1E209D2D3540CB055F895C5E52C0955C87BEA12D3540D60735975A5E52C06F263162A42D35409AAC54D2585E52C04EE89C15A12D3540534F9EFF585E52C03B3CCAD8972D35408FAA7EC45A5E52C0DFAE603A932D3540F8ED3B115D5E52C0022A7691922D35406B33CF6B5D5E52C07FB6358C942D3540010300000001000000590000001CE51A5EEA5D52C0DAA0646C3D2C35400E92C21CEA5D52C0040E7627502C35408D753C8FE95D52C096898F9E5F2C35408D753C8FE95D52C0DB184A45752C35401D04DB52EC5D52C0BD0B7FAC822C35407B2FDB20F25D52C00578832B932C35401A699E35F85D52C055B5B592A02C3540B669552FFD5D52C073C8C609B02C3540546A0C29025E52C0A93DD680BF2C3540A423F4C0055E52C0843BA317D32C3540FADCDB58095E52C083D7871DF52C35403AEB9E9F095E52C0C7BB4DB4082D35405CDC245F045E52C08F41BD72212D3540BEA2614AFE5D52C01B5204CA2C2D3540FA125593F15D52C0781B7A92252D35400E92C21CEA5D52C01D0AB8FB112D354085D76C91DC5D52C09160F364FE2C35409E56DA1AD55D52C0504ED274002D35400A2A6C59C55D52C0EA9F6423172D354026E2E5FDBE5D52C09FF8AFF1312D354087A822E9B85D52C01B7F5C07562D3540297D221BB35D52C0791D8BDD712D3540830A53EBAB5D52C06F04C6AB8C2D35409050B459A35D52C0867416FB962D354019DCBF3C8D5D52C03C4E8654812D3540E1A1452E825D52C0F5137D6E632D3540FD59BFD27B5D52C0BD943929392D3540544CB385805D52C06352751B162D3540F985769A865D52C07E6B1455FC2C3540E1A1452E825D52C0739B0067DD2C3540268451AD775D52C031BB5641B72C3540BBE638A96F5D52C04EA7245B992C3540AA3B14586C5D52C0FAA6BD8C7E2C354021E681AF6A5D52C0C01C80A6602C35403DFA3090695D52C06B4BBA644E2C3540376A989E6C5D52C04143A5FD4D2C3540F9BBEFD46E5D52C0B372C6056D2C3540C11F45C4705D52C0ED5240CC862C3540CE915DFA725D52C070E4633B952C3540E6758E66775D52C0376946CAA72C35407E7645607C5D52C0FCB14649B82C3540544CB385805D52C0A32345C8C82C3540B13EA738855D52C0334EF06EDE2C3540B877B353865D52C060FD7DA6E52C354001F88ED0885D52C061C2C17C012D354079A2FC27875D52C051460BD40C2D354022B00875825D52C06E06CE6A202D354086AF517B7D5D52C060715B19372D3540DA683913815D52C03DBE4B98472D3540EA135E64845D52C08F5A4B0F572D3540C822D8A4895D52C05E8D159E692D35405EEA82838D5D52C0791D8BDD712D3540F3B12D62915D52C0ED9A1115792D354054163A4B985D52C03C4E8654812D3540733377D29D5D52C0A97B4074852D3540D45E77A0A35D52C0CA8BFA93892D3540A5FBD8AAA65D52C0CA8BFA93892D3540F6B4C042AA5D52C038BE974C802D3540CA51224DAD5D52C03515BFC56E2D3540A2609C8DB25D52C022FFA0E7512D3540806F16CEB75D52C0BDB017393B2D3540D528FE65BB5D52C01B5204CA2C2D35402D1BF218C05D52C06CC321431B2D354003F15F3EC45D52C068A4FADB0D2D3540611C600CCA5D52C04FD8E26CFF2C35408DABB5C9D15D52C04AC1A80DF32C3540237360A8D55D52C04AC1A80DF32C35405874CE9BDF5D52C04AC1A80DF32C3540B79FCE69E55D52C0D9ED453DF92C3540DCF5170CEC5D52C0B3139094042D3540F3D94878F05D52C0EC5AD9EB0F2D35400ABE79E4F45D52C0A2EB532B182D354021A2AA50F95D52C099C9DE621F2D35407D949E03FE5D52C06E06CE6A202D3540CE4D869B015E52C059354333192D354097B1DB8A035E52C0BA842CC40A2D35405CDC245F045E52C0E46E3545FA2C3540DCBF9ED1035E52C0BD1E2CCEEA2C35408706B739005E52C069BE4147D92C3540364DCFA1FC5D52C0B0D024D8CA2C35401A699E35F85D52C0E9992659BA2C3540BC3D9E67F25D52C028CCB611B12C354016CBCE37EB5D52C00E3F66BAA52C3540F1748595E45D52C0F2175443962C35408B1079ACDD5D52C0F25C9E9C802C3540B201FF6BD85D52C09DF5D5FD6B2C35409E56DA1AD55D52C04DF0EB6E592C354065BF3287D25D52C0C5A27490402C35401CE51A5EEA5D52C0DAA0646C3D2C35400103000000010000000C0000007F1978A7435D52C0866C0B347E2E3540F83E806D435D52C0EA17D41C712E3540C30674C4435D52C0DAC5696C6F2E3540C30674C4435D52C0FFB12A5B6A2E35406183B033495D52C00E1910EF692E354008C887554A5D52C0B6ABEE88712E3540E9F95A944B5D52C0CD2E7DDE772E3540FAAE4A084C5D52C05BC4146D822E3540C0DA8B384A5D52C03A19918F8C2E3540A9384703455D52C06F1727DF8A2E35407F1978A7435D52C06EF4E8CD852E35407F1978A7435D52C0866C0B347E2E35400103000000010000000D00000078B8E398855D52C037BB655D472F3540FD01230F825D52C03A4D4E06482F3540E38C49C4825D52C08F0D96C93E2F3540D88A73B6845D52C039E0C535362F354054413440885D52C000E3DD4A2E2F3540859A3EF78B5D52C00D9352BC232F35400051FF808F5D52C0FF48AFD6192F354008C22CB0925D52C0F263973D132F3540E04A7D57955D52C018CA5138152F35403F1D0D75945D52C0E2A0AF18212F35402D39DC08905D52C01D213BA72B2F3540859A3EF78B5D52C0F639DD8C352F354078B8E398855D52C037BB655D472F35400103000000010000000E0000001306CF2A7E5D52C09D191BDC572F3540427F5491795D52C080075C65642F354093DEE071775D52C096ED11A26D2F3540538300AD755D52C00C1ECB9C6F2F3540DDCC3F23725D52C0DEC9253B742F3540AFE4629B715D52C03DA96C40722F35404F12D37D725D52C0AF8629F96C2F354071F8D9F7745D52C098B0A26A622F3540C6C89307765D52C06983767A5C2F3540BCC6BDF9775D52C02B194A8A562F354051F257CE7A5D52C0BC4C7BF64D2F35402C7BA8757D5D52C059DE36AF482F354095BE65C27F5D52C07C8DF0A94A2F35401306CF2A7E5D52C09D191BDC572F35400103000000010000000D000000B2750B7A6C5D52C037AA6882792F3540CBEAE4C46B5D52C09B3E1DBF822F354062A72778695D52C045E247AF882F35408C1ED7D0665D52C0F848729F8E2F3540F7F23CFC635D52C080729C8F942F35404E549FEA5F5D52C04B2667239D2F35400486BBE85C5D52C05E0EF06FA02F35409140288E5C5D52C04B2667239D2F3540A82459FA605D52C06E461343912F3540AC958629645D52C045E247AF882F35405F36FA48665D52C08D26D6B9842F354062A72778695D52C0D4B2DA777D2F3540B2750B7A6C5D52C037AA6882792F35400103000000010000000D0000005B0F4B404F5D52C0914600DDBD2F35400F474B124C5D52C044D424CDB92F3540C5DBFEB14D5D52C0857672FEAA2F35400137DF764F5D52C0B6801960A62F35404092BF3B515D52C0FD65C0C1A12F3540B84880C5545D52C0698537759E2F3540071764C7575D52C04B2667239D2F3540168A6704595D52C029564FCC9D2F3540CF2CB131595D52C0C1CAE9B1A72F354094D1D06C575D52C0B2965AA7AB2F3540E5305D4D555D52C08847CB9CAF2F3540EB32335B535D52C017DD3B92B32F35405B0F4B404F5D52C0914600DDBD2F3540	358.1
+2	2	1	2025-05-29 11:45:59.772576-07	0106000020E61000000100000001030000000100000005000000D0381DA8C3484340889607A5E6662F4004177F2C4C4A4340C837B10F44432F40B81F8361AB564340F815919EAA592F400038BABB2B514340F83E6571B5722F40D0381DA8C3484340889607A5E6662F40	0101000020E6100000D0381DA8C3484340C837B10F44432F40	\N	6788.4
+3	3	1	2025-05-29 11:47:48.579314-07	0106000020E6100000010000000103000000010000000500000084021CDBBE374340E0B4497C6D742F40D4F9485E6F3643409002C09245472F40C83EA43D20414340301B61F209502F405C1AD258783B434020F4AE18F6632F4084021CDBBE374340E0B4497C6D742F40	0101000020E6100000D4F9485E6F3643409002C09245472F40	\N	4091.0
 \.
 
 
@@ -18193,16 +19298,16 @@ COPY tracking.planting_site_histories (id, planting_site_id, created_by, created
 --
 
 COPY tracking.planting_site_notifications (id, planting_site_id, notification_type_id, notification_number, sent_time) FROM stdin;
-1	1	23	1	2024-03-06 18:59:51.272857+00
-2	1	23	2	2024-06-11 22:00:00.182883+00
-3	1	24	2	2025-05-13 20:45:12.95997+00
-4	2	23	1	2025-06-16 21:46:26.60773+00
-5	3	23	1	2025-06-16 21:46:26.648404+00
-6	2	19	1	2025-06-16 21:46:26.654357+00
-7	2	24	2	2025-11-05 17:26:50.346788+00
-8	3	24	2	2025-11-05 17:26:51.240847+00
-9	2	23	2	2025-11-05 17:26:51.246581+00
-10	3	23	2	2025-11-05 17:26:51.255475+00
+1	1	23	1	2024-03-06 10:59:51.272857-08
+2	1	23	2	2024-06-11 15:00:00.182883-07
+3	1	24	2	2025-05-13 13:45:12.95997-07
+4	2	23	1	2025-06-16 14:46:26.60773-07
+5	3	23	1	2025-06-16 14:46:26.648404-07
+6	2	19	1	2025-06-16 14:46:26.654357-07
+7	2	24	2	2025-11-05 09:26:50.346788-08
+8	3	24	2	2025-11-05 09:26:51.240847-08
+9	2	23	2	2025-11-05 09:26:51.246581-08
+10	3	23	2	2025-11-05 09:26:51.255475-08
 \.
 
 
@@ -18228,10 +19333,10 @@ COPY tracking.planting_site_species_targets (planting_site_id, species_id, targe
 -- Data for Name: planting_sites; Type: TABLE DATA; Schema: tracking; Owner: -
 --
 
-COPY tracking.planting_sites (id, organization_id, name, description, boundary, created_by, created_time, modified_by, modified_time, time_zone, area_ha, project_id, exclusion, grid_origin, country_code, survival_rate_includes_temp_plots) FROM stdin;
-2	1	PS1	\N	0106000020E61000000100000001030000000100000005000000D0381DA8C3484340889607A5E6662F4004177F2C4C4A4340C837B10F44432F40B81F8361AB564340F815919EAA592F400038BABB2B514340F83E6571B5722F40D0381DA8C3484340889607A5E6662F40	1	2025-05-29 18:45:59.772576+00	1	2025-05-29 20:34:23.36261+00	\N	6793.500	3	\N	0101000020E6100000D0381DA8C3484340C837B10F44432F40	ER	f
-3	1	PS2	\N	0106000020E6100000010000000103000000010000000500000084021CDBBE374340E0B4497C6D742F40D4F9485E6F3643409002C09245472F40C83EA43D20414340301B61F209502F405C1AD258783B434020F4AE18F6632F4084021CDBBE374340E0B4497C6D742F40	1	2025-05-29 18:47:48.579314+00	1	2025-05-29 20:34:32.772807+00	\N	4093.942	3	\N	0101000020E6100000D4F9485E6F3643409002C09245472F40	ER	f
-1	1	Planting Site	\N	0106000020E6100000010000000103000000010000000A0000009AA10A279D5E52C02623D2801A2E3540B0A2E4BF7E5E52C01720C558172F35400D257257055E52C0E83555C52230354051849A399B5D52C03437BAEA1E303540ADEFC023285D52C000AB47E68B2F35405D68E789F35C52C075DDE42FF62D3540893021FA325D52C01631D195552C3540525064146B5E52C025E929772C2C354069731F55925E52C0C5C49FB6642C35409AA10A279D5E52C02623D2801A2E3540	1	2024-03-06 18:56:18.746285+00	1	2024-03-06 18:56:18.746285+00	\N	358.113	\N	0106000020E6100000140000000103000000010000004F000000883021FA325D52C01E31D195552C354013982916395D52C0CF5E68C46A2C354079FC35FF3F5D52C0A5A3E28A842C354039BBDD50445D52C0A1D2268AA12C3540969AB179465D52C07E526589BE2C354040401611495D52C0523638FAE12C3540E6E57AA84B5D52C023D334400A2D3540B7382DF44C5D52C011DBC0E9302D3540A6A422FA4F5D52C0394F72685C2D35400384F622525D52C0292C8C67792D35407A7C0D06565D52C0C68C5FADA12D35402422729D585D52C0CEA2A373BB2D3540FDF95CA95E5D52C0276D72ABDB2D35401A98D823655D52C04167E538F22D35403736549E6B5D52C0E8AD7E9B0D2E354083811DCD705D52C088014DC5252E35401793776A765D52C0326217EF3D2E35401B18B02A7B5D52C0B264678A5C2E35404D4A369F7E5D52C082ECDB096B2E35408901F5D3865D52C0A14CE6DD8C2E3540AA9F704E8D5D52C0336401A4A62E3540F2EA397D925D52C0B70AD0BFB62E3540057AE3BDA05D52C004D50E3EE22E35401184543EAA5D52C0680A1B04FC2E3540A195AEDBAF5D52C0D9D340BC0D2F3540F565B0CAB95D52C0C410E6C8322F3540B7A990DCC25D52C09B7A84F24A2F35404BBBEA79C85D52C0ABA1E171592F3540B5A42F23D45D52C0D3AB9770762F354033227FC6DC5D52C01DDF0DC5892F354058453301E85D52C03567E0B59E2F354097812AF6F45D52C08E502A18BA2F3540BCA4DE30005E52C09E9CB241D22F3540F25B9D65085E52C02FB8BEF9E32F3540FAE0D5250D5E52C0BEF99407EC2F3540A1D09BCD145E52C03AF7D5B600303540ED679216105E52C0D3A388190B3035406D54B4480C5E52C09A54E286FA2F3540EED664A5035E52C0BEF99407EC2F3540FCE536DFFB5D52C055D5894FDA2F3540230E4CD3F55D52C021AB976CCD2F3540A590FC2FED5D52C0252D6DDFB62F35409A868BAFE35D52C089A95B27A52F35405ECFCC7ADB5D52C035EF05A8962F354028180E46D35D52C0FD8EF0EF842F3540F2604F11CB5D52C0180FD937732F35404436B2B9C35D52C0756FBF7F612F3540F8EAE88ABE5D52C099126300532F354006FABAC4B65D52C096E725733C2F3540E95B3F4AB05D52C07DFA25902F2F3540F76A1184A85D52C0A3FBA33B1C2F35404A40742CA15D52C03EEFFD11042F35402DA2F8B19A5D52C04B21F34BEA2E354054CA0DA6945D52C0FC1368F7D62E35404B45D5E58F5D52C06721FE77C82E354000FA0BB78A5D52C0C1D4ABEAB12E354070E8B119855D52C021403E6BA32E3540DBD6577C7F5D52C089EEA916902E35404AC5FDDE795D52C061084F89792E3540B7B3A341745D52C02C142CC35F2E35403EBB8C5E705D52C0D65E2CD24A2E3540C3C2757B6C5D52C00646010C312E354033B11BDE665D52C040CA34E2182E35401613A063605D52C05434B8620A2E3540820146C65A5D52C05B582CF2E62D354036B67C97555D52C0A6C053C8CE2D354090101800535D52C0CEA2A373BB2D354000FFBD624D5D52C0B0A37B83892D35408406A77F495D52C04BF39A4B692D35401193C85C4A5D52C06ADF4D77472D3540969AB179465D52C0964296F81B2D354039BBDD50445D52C0DB7E3724FA2C3540DBDB0928425D52C08AAE0425DD2C354079FC35FF3F5D52C027A230B4B92C354047CAAF8A3C5D52C09FF089189B2C354013982916395D52C0579BB1C3872C35403BC03E0A335D52C0835075E07A2C35400E8333D02E5D52C0A687F1ED702C3540883021FA325D52C01E31D195552C35400103000000010000000B000000F0FA48EC595E52C0073835051C2E3540B4215CCF585E52C0AD090C8A1C2E35402AF3343A595E52C0F25092C5192E354059F8ECB0595E52C01E61EF85172E3540B0025D9E5A5E52C0CA059472152E3540F145640E5C5E52C02867A906132E354098F029965D5E52C02843A0E90F2E3540D3C916B35E5E52C0115D06C7102E35402FF385D15D5E52C0CF2DBDED142E3540AAE35D6D5C5E52C0B5FD36B2172E3540F0FA48EC595E52C0073835051C2E35400103000000010000000A00000053DCA3DA4C5E52C0336B9498692E35406A6423944D5E52C03191A1916C2E35403525B0A64D5E52C0AD741FBB6E2E3540D4A6C9CB4D5E52C013F58B3E722E354004E63CB94D5E52C0B7182807762E3540229D30ED4C5E52C0C741B7D6762E3540CF117EE94B5E52C052C30968742E354060CFD7B14B5E52C058802CB4712E3540A1D20AFC4B5E52C01C4ED1D66C2E354053DCA3DA4C5E52C0336B9498692E3540010300000001000000090000002AEB5951335E52C0FC0E3450CB2D354083BB1361345E52C056066413C22D3540B0A3F0E8345E52C056066413C22D3540922E179E355E52C0F0544EBCC22D3540325C8780365E52C0EAA23865C32D3540ECFED0AD365E52C075845FFEC92D3540BF16F425365E52C0599CB145CF2D3540B0A3F0E8345E52C0599CB145CF2D35402AEB5951335E52C0FC0E3450CB2D35400103000000010000001700000071F933B2255E52C0751B816A222F354018297AA2245E52C065953AE1152F3540C7C9EDC1265E52C0F263973D132F3540D93CF1FE275E52C05E3180E6132F35404280AE4B2A5E52C0B1C6C5EB112F3540E2AD1E2E2B5E52C0CFDC50F60D2F354051F3B1882B5E52C072250AAF082F35404BF1DB7A2D5E52C091B4062BFA2E354095BFBF7C305E52C037BDA54AEE2E3540A732C3B9315E52C0B5E6A208E72E354083BB1361345E52C04CDB15BCE32E35405F446408375E52C0E2E5B95FE62E35405F446408375E52C004A26045F02E3540BF16F425365E52C06D57D63AF42E3540C1A79C04315E52C01888D87CFB2E3540B33499C72F5E52C0F73DC367032F35403FEF056D2F5E52C01C8322480F2F3540130729E52E5E52C005D480281B2F3540C33845E32B5E52C0A4D223502C2F354067F75DA4275E52C01BEB0B3B342F3540D1CBC3CF245E52C03F993AE9322F354009B67665235E52C06C3FAF9C2F2F354071F933B2255E52C0751B816A222F35400103000000010000000F0000005C7F3F1A225E52C011E1B27E3F2D3540AB0AF21D235E52C0B16A8C8C392D3540A5DB7DA3245E52C02F9C4DA13A2D3540F66630A7255E52C07337CB77382D35403999D76B245E52C0DFA4F669342D354069D84A59245E52C073BCCF772E2D3540A0AC0929265E52C0332A4D4E2C2D35402B3BEF76275E52C08A6A9F322E2D3540BCC9D4C4285E52C0A5187993362D3540D151547E295E52C0F74F1D5C3A2D3540551C7A6F2A5E52C0772B35A8412D3540F5CC070F295E52C050651CAF482D354092B9D551275E52C0CF1FEC69482D3540F66630A7255E52C04B4E5B9A472D35405C7F3F1A225E52C011E1B27E3F2D35400103000000010000000A0000001F43DEE92D5E52C016F07C39492D3540EF036BFC2D5E52C0A64DF6BC422D3540B1D1C3372F5E52C0D0BC9532422D354062DB5C16305E52C0BB4300103D2D354017E5F5F4305E52C0F74F1D5C3A2D3540AB379B9F325E52C049626F403C2D35407AF827B2325E52C0A64DF6BC422D354050E8283F315E52C05935AD7E492D354073CE90ED2E5E52C0DCD1CE1D4B2D35401F43DEE92D5E52C016F07C39492D35400103000000010000000A0000008EC966303D5E52C01A9D6F1A182D3540D5B6624D3D5E52C010497F80102D3540E36B52C13D5E52C0C72E346F0B2D3540926519573F5E52C0C04ACDF1052D35407497EC95405E52C0FB908EE6082D3540814CDC09415E52C094862C3C0F2D354034AAF078405E52C0C80C54AE172D3540144011913F5E52C00F8D5FB41F2D35408EC966303D5E52C0B22E83531C2D35408EC966303D5E52C01A9D6F1A182D354001030000000100000009000000AC6E3481675E52C0162B1DDC152D35400C41C49E665E52C04F781206062D35400C41C49E665E52C04FD8E26CFF2C35405B0FA8A0695E52C0A3AAF7C3FE2C35407DF5AE1A6C5E52C0BC878F10022D3540440BFC846D5E52C0F3CC419F0C2D3540500DD2926B5E52C001949FD1192D3540BBE137BE685E52C0DDCA4B751C2D3540AC6E3481675E52C0162B1DDC152D354001030000000100000007000000419ACE556A5E52C026AFA003C82D35408EF95A36685E52C0793C0DB7C42D3540BBE137BE685E52C0C0668FC1C02D3540FB3C18836A5E52C07B202723BC2D3540C25265ED6B5E52C0DC7511CCBC2D35405F80D5CF6C5E52C025C4BA6FBF2D3540419ACE556A5E52C026AFA003C82D3540010300000001000000080000002AB69DE9655E52C0D6D24492D22D3540958A0315635E52C0AFD313CFDB2D35402D4746C8605E52C060F6D7DED52D35402D4746C8605E52C0EE587040D12D3540C874B6AA615E52C021531EF9CB2D3540214570BA625E52C026CA49A7CA2D3540B7700A8F655E52C0EE587040D12D35402AB69DE9655E52C0D6D24492D22D354001030000000100000008000000BE72E09C635E52C08D1B6828BA2D3540552F2350615E52C037CA3C7ABB2D354073A4FC9A605E52C037CA3C7ABB2D35407AA6D2A85E5E52C0DA4215E1B42D35407AA6D2A85E5E52C055C46B3DB22D35400ED26C7D615E52C0AF3B2E4DAC2D354007D0966F635E52C07C9DAC42B02D3540BE72E09C635E52C08D1B6828BA2D354001030000000100000008000000E358E716665E52C005435C10A32D35404E2D4D42635E52C04EE89C15A12D3540214570BA625E52C0A386DD1A9F2D3540214570BA625E52C05733747C9A2D3540DCE7B9E7625E52C0DFAE603A932D3540A3FD0652645E52C002334BE3932D3540E358E716665E52C05733747C9A2D3540E358E716665E52C005435C10A32D3540010300000001000000090000006B33CF6B5D5E52C07FB6358C942D3540F8ED3B115D5E52C05A1E1E209D2D3540CB055F895C5E52C0955C87BEA12D3540D60735975A5E52C06F263162A42D35409AAC54D2585E52C04EE89C15A12D3540534F9EFF585E52C03B3CCAD8972D35408FAA7EC45A5E52C0DFAE603A932D3540F8ED3B115D5E52C0022A7691922D35406B33CF6B5D5E52C07FB6358C942D3540010300000001000000590000001CE51A5EEA5D52C0DAA0646C3D2C35400E92C21CEA5D52C0040E7627502C35408D753C8FE95D52C096898F9E5F2C35408D753C8FE95D52C0DB184A45752C35401D04DB52EC5D52C0BD0B7FAC822C35407B2FDB20F25D52C00578832B932C35401A699E35F85D52C055B5B592A02C3540B669552FFD5D52C073C8C609B02C3540546A0C29025E52C0A93DD680BF2C3540A423F4C0055E52C0843BA317D32C3540FADCDB58095E52C083D7871DF52C35403AEB9E9F095E52C0C7BB4DB4082D35405CDC245F045E52C08F41BD72212D3540BEA2614AFE5D52C01B5204CA2C2D3540FA125593F15D52C0781B7A92252D35400E92C21CEA5D52C01D0AB8FB112D354085D76C91DC5D52C09160F364FE2C35409E56DA1AD55D52C0504ED274002D35400A2A6C59C55D52C0EA9F6423172D354026E2E5FDBE5D52C09FF8AFF1312D354087A822E9B85D52C01B7F5C07562D3540297D221BB35D52C0791D8BDD712D3540830A53EBAB5D52C06F04C6AB8C2D35409050B459A35D52C0867416FB962D354019DCBF3C8D5D52C03C4E8654812D3540E1A1452E825D52C0F5137D6E632D3540FD59BFD27B5D52C0BD943929392D3540544CB385805D52C06352751B162D3540F985769A865D52C07E6B1455FC2C3540E1A1452E825D52C0739B0067DD2C3540268451AD775D52C031BB5641B72C3540BBE638A96F5D52C04EA7245B992C3540AA3B14586C5D52C0FAA6BD8C7E2C354021E681AF6A5D52C0C01C80A6602C35403DFA3090695D52C06B4BBA644E2C3540376A989E6C5D52C04143A5FD4D2C3540F9BBEFD46E5D52C0B372C6056D2C3540C11F45C4705D52C0ED5240CC862C3540CE915DFA725D52C070E4633B952C3540E6758E66775D52C0376946CAA72C35407E7645607C5D52C0FCB14649B82C3540544CB385805D52C0A32345C8C82C3540B13EA738855D52C0334EF06EDE2C3540B877B353865D52C060FD7DA6E52C354001F88ED0885D52C061C2C17C012D354079A2FC27875D52C051460BD40C2D354022B00875825D52C06E06CE6A202D354086AF517B7D5D52C060715B19372D3540DA683913815D52C03DBE4B98472D3540EA135E64845D52C08F5A4B0F572D3540C822D8A4895D52C05E8D159E692D35405EEA82838D5D52C0791D8BDD712D3540F3B12D62915D52C0ED9A1115792D354054163A4B985D52C03C4E8654812D3540733377D29D5D52C0A97B4074852D3540D45E77A0A35D52C0CA8BFA93892D3540A5FBD8AAA65D52C0CA8BFA93892D3540F6B4C042AA5D52C038BE974C802D3540CA51224DAD5D52C03515BFC56E2D3540A2609C8DB25D52C022FFA0E7512D3540806F16CEB75D52C0BDB017393B2D3540D528FE65BB5D52C01B5204CA2C2D35402D1BF218C05D52C06CC321431B2D354003F15F3EC45D52C068A4FADB0D2D3540611C600CCA5D52C04FD8E26CFF2C35408DABB5C9D15D52C04AC1A80DF32C3540237360A8D55D52C04AC1A80DF32C35405874CE9BDF5D52C04AC1A80DF32C3540B79FCE69E55D52C0D9ED453DF92C3540DCF5170CEC5D52C0B3139094042D3540F3D94878F05D52C0EC5AD9EB0F2D35400ABE79E4F45D52C0A2EB532B182D354021A2AA50F95D52C099C9DE621F2D35407D949E03FE5D52C06E06CE6A202D3540CE4D869B015E52C059354333192D354097B1DB8A035E52C0BA842CC40A2D35405CDC245F045E52C0E46E3545FA2C3540DCBF9ED1035E52C0BD1E2CCEEA2C35408706B739005E52C069BE4147D92C3540364DCFA1FC5D52C0B0D024D8CA2C35401A699E35F85D52C0E9992659BA2C3540BC3D9E67F25D52C028CCB611B12C354016CBCE37EB5D52C00E3F66BAA52C3540F1748595E45D52C0F2175443962C35408B1079ACDD5D52C0F25C9E9C802C3540B201FF6BD85D52C09DF5D5FD6B2C35409E56DA1AD55D52C04DF0EB6E592C354065BF3287D25D52C0C5A27490402C35401CE51A5EEA5D52C0DAA0646C3D2C35400103000000010000000C0000007F1978A7435D52C0866C0B347E2E3540F83E806D435D52C0EA17D41C712E3540C30674C4435D52C0DAC5696C6F2E3540C30674C4435D52C0FFB12A5B6A2E35406183B033495D52C00E1910EF692E354008C887554A5D52C0B6ABEE88712E3540E9F95A944B5D52C0CD2E7DDE772E3540FAAE4A084C5D52C05BC4146D822E3540C0DA8B384A5D52C03A19918F8C2E3540A9384703455D52C06F1727DF8A2E35407F1978A7435D52C06EF4E8CD852E35407F1978A7435D52C0866C0B347E2E35400103000000010000000D00000078B8E398855D52C037BB655D472F3540FD01230F825D52C03A4D4E06482F3540E38C49C4825D52C08F0D96C93E2F3540D88A73B6845D52C039E0C535362F354054413440885D52C000E3DD4A2E2F3540859A3EF78B5D52C00D9352BC232F35400051FF808F5D52C0FF48AFD6192F354008C22CB0925D52C0F263973D132F3540E04A7D57955D52C018CA5138152F35403F1D0D75945D52C0E2A0AF18212F35402D39DC08905D52C01D213BA72B2F3540859A3EF78B5D52C0F639DD8C352F354078B8E398855D52C037BB655D472F35400103000000010000000E0000001306CF2A7E5D52C09D191BDC572F3540427F5491795D52C080075C65642F354093DEE071775D52C096ED11A26D2F3540538300AD755D52C00C1ECB9C6F2F3540DDCC3F23725D52C0DEC9253B742F3540AFE4629B715D52C03DA96C40722F35404F12D37D725D52C0AF8629F96C2F354071F8D9F7745D52C098B0A26A622F3540C6C89307765D52C06983767A5C2F3540BCC6BDF9775D52C02B194A8A562F354051F257CE7A5D52C0BC4C7BF64D2F35402C7BA8757D5D52C059DE36AF482F354095BE65C27F5D52C07C8DF0A94A2F35401306CF2A7E5D52C09D191BDC572F35400103000000010000000D000000B2750B7A6C5D52C037AA6882792F3540CBEAE4C46B5D52C09B3E1DBF822F354062A72778695D52C045E247AF882F35408C1ED7D0665D52C0F848729F8E2F3540F7F23CFC635D52C080729C8F942F35404E549FEA5F5D52C04B2667239D2F35400486BBE85C5D52C05E0EF06FA02F35409140288E5C5D52C04B2667239D2F3540A82459FA605D52C06E461343912F3540AC958629645D52C045E247AF882F35405F36FA48665D52C08D26D6B9842F354062A72778695D52C0D4B2DA777D2F3540B2750B7A6C5D52C037AA6882792F35400103000000010000000D0000005B0F4B404F5D52C0914600DDBD2F35400F474B124C5D52C044D424CDB92F3540C5DBFEB14D5D52C0857672FEAA2F35400137DF764F5D52C0B6801960A62F35404092BF3B515D52C0FD65C0C1A12F3540B84880C5545D52C0698537759E2F3540071764C7575D52C04B2667239D2F3540168A6704595D52C029564FCC9D2F3540CF2CB131595D52C0C1CAE9B1A72F354094D1D06C575D52C0B2965AA7AB2F3540E5305D4D555D52C08847CB9CAF2F3540EB32335B535D52C017DD3B92B32F35405B0F4B404F5D52C0914600DDBD2F3540	0101000020E61000009AA10A279D5E52C025E929772C2C3540	\N	f
+COPY tracking.planting_sites (id, organization_id, name, description, boundary, created_by, created_time, modified_by, modified_time, time_zone, area_ha, project_id, exclusion, grid_origin, country_code, survival_rate_includes_temp_plots, default_plot_precision_level_id) FROM stdin;
+2	1	PS1	\N	0106000020E61000000100000001030000000100000005000000D0381DA8C3484340889607A5E6662F4004177F2C4C4A4340C837B10F44432F40B81F8361AB564340F815919EAA592F400038BABB2B514340F83E6571B5722F40D0381DA8C3484340889607A5E6662F40	1	2025-05-29 11:45:59.772576-07	1	2025-05-29 13:34:23.36261-07	\N	6793.500	3	\N	0101000020E6100000D0381DA8C3484340C837B10F44432F40	ER	f	3
+3	1	PS2	\N	0106000020E6100000010000000103000000010000000500000084021CDBBE374340E0B4497C6D742F40D4F9485E6F3643409002C09245472F40C83EA43D20414340301B61F209502F405C1AD258783B434020F4AE18F6632F4084021CDBBE374340E0B4497C6D742F40	1	2025-05-29 11:47:48.579314-07	1	2025-05-29 13:34:32.772807-07	\N	4093.942	3	\N	0101000020E6100000D4F9485E6F3643409002C09245472F40	ER	f	3
+1	1	Planting Site	\N	0106000020E6100000010000000103000000010000000A0000009AA10A279D5E52C02623D2801A2E3540B0A2E4BF7E5E52C01720C558172F35400D257257055E52C0E83555C52230354051849A399B5D52C03437BAEA1E303540ADEFC023285D52C000AB47E68B2F35405D68E789F35C52C075DDE42FF62D3540893021FA325D52C01631D195552C3540525064146B5E52C025E929772C2C354069731F55925E52C0C5C49FB6642C35409AA10A279D5E52C02623D2801A2E3540	1	2024-03-06 10:56:18.746285-08	1	2024-03-06 10:56:18.746285-08	\N	358.113	\N	0106000020E6100000140000000103000000010000004F000000883021FA325D52C01E31D195552C354013982916395D52C0CF5E68C46A2C354079FC35FF3F5D52C0A5A3E28A842C354039BBDD50445D52C0A1D2268AA12C3540969AB179465D52C07E526589BE2C354040401611495D52C0523638FAE12C3540E6E57AA84B5D52C023D334400A2D3540B7382DF44C5D52C011DBC0E9302D3540A6A422FA4F5D52C0394F72685C2D35400384F622525D52C0292C8C67792D35407A7C0D06565D52C0C68C5FADA12D35402422729D585D52C0CEA2A373BB2D3540FDF95CA95E5D52C0276D72ABDB2D35401A98D823655D52C04167E538F22D35403736549E6B5D52C0E8AD7E9B0D2E354083811DCD705D52C088014DC5252E35401793776A765D52C0326217EF3D2E35401B18B02A7B5D52C0B264678A5C2E35404D4A369F7E5D52C082ECDB096B2E35408901F5D3865D52C0A14CE6DD8C2E3540AA9F704E8D5D52C0336401A4A62E3540F2EA397D925D52C0B70AD0BFB62E3540057AE3BDA05D52C004D50E3EE22E35401184543EAA5D52C0680A1B04FC2E3540A195AEDBAF5D52C0D9D340BC0D2F3540F565B0CAB95D52C0C410E6C8322F3540B7A990DCC25D52C09B7A84F24A2F35404BBBEA79C85D52C0ABA1E171592F3540B5A42F23D45D52C0D3AB9770762F354033227FC6DC5D52C01DDF0DC5892F354058453301E85D52C03567E0B59E2F354097812AF6F45D52C08E502A18BA2F3540BCA4DE30005E52C09E9CB241D22F3540F25B9D65085E52C02FB8BEF9E32F3540FAE0D5250D5E52C0BEF99407EC2F3540A1D09BCD145E52C03AF7D5B600303540ED679216105E52C0D3A388190B3035406D54B4480C5E52C09A54E286FA2F3540EED664A5035E52C0BEF99407EC2F3540FCE536DFFB5D52C055D5894FDA2F3540230E4CD3F55D52C021AB976CCD2F3540A590FC2FED5D52C0252D6DDFB62F35409A868BAFE35D52C089A95B27A52F35405ECFCC7ADB5D52C035EF05A8962F354028180E46D35D52C0FD8EF0EF842F3540F2604F11CB5D52C0180FD937732F35404436B2B9C35D52C0756FBF7F612F3540F8EAE88ABE5D52C099126300532F354006FABAC4B65D52C096E725733C2F3540E95B3F4AB05D52C07DFA25902F2F3540F76A1184A85D52C0A3FBA33B1C2F35404A40742CA15D52C03EEFFD11042F35402DA2F8B19A5D52C04B21F34BEA2E354054CA0DA6945D52C0FC1368F7D62E35404B45D5E58F5D52C06721FE77C82E354000FA0BB78A5D52C0C1D4ABEAB12E354070E8B119855D52C021403E6BA32E3540DBD6577C7F5D52C089EEA916902E35404AC5FDDE795D52C061084F89792E3540B7B3A341745D52C02C142CC35F2E35403EBB8C5E705D52C0D65E2CD24A2E3540C3C2757B6C5D52C00646010C312E354033B11BDE665D52C040CA34E2182E35401613A063605D52C05434B8620A2E3540820146C65A5D52C05B582CF2E62D354036B67C97555D52C0A6C053C8CE2D354090101800535D52C0CEA2A373BB2D354000FFBD624D5D52C0B0A37B83892D35408406A77F495D52C04BF39A4B692D35401193C85C4A5D52C06ADF4D77472D3540969AB179465D52C0964296F81B2D354039BBDD50445D52C0DB7E3724FA2C3540DBDB0928425D52C08AAE0425DD2C354079FC35FF3F5D52C027A230B4B92C354047CAAF8A3C5D52C09FF089189B2C354013982916395D52C0579BB1C3872C35403BC03E0A335D52C0835075E07A2C35400E8333D02E5D52C0A687F1ED702C3540883021FA325D52C01E31D195552C35400103000000010000000B000000F0FA48EC595E52C0073835051C2E3540B4215CCF585E52C0AD090C8A1C2E35402AF3343A595E52C0F25092C5192E354059F8ECB0595E52C01E61EF85172E3540B0025D9E5A5E52C0CA059472152E3540F145640E5C5E52C02867A906132E354098F029965D5E52C02843A0E90F2E3540D3C916B35E5E52C0115D06C7102E35402FF385D15D5E52C0CF2DBDED142E3540AAE35D6D5C5E52C0B5FD36B2172E3540F0FA48EC595E52C0073835051C2E35400103000000010000000A00000053DCA3DA4C5E52C0336B9498692E35406A6423944D5E52C03191A1916C2E35403525B0A64D5E52C0AD741FBB6E2E3540D4A6C9CB4D5E52C013F58B3E722E354004E63CB94D5E52C0B7182807762E3540229D30ED4C5E52C0C741B7D6762E3540CF117EE94B5E52C052C30968742E354060CFD7B14B5E52C058802CB4712E3540A1D20AFC4B5E52C01C4ED1D66C2E354053DCA3DA4C5E52C0336B9498692E3540010300000001000000090000002AEB5951335E52C0FC0E3450CB2D354083BB1361345E52C056066413C22D3540B0A3F0E8345E52C056066413C22D3540922E179E355E52C0F0544EBCC22D3540325C8780365E52C0EAA23865C32D3540ECFED0AD365E52C075845FFEC92D3540BF16F425365E52C0599CB145CF2D3540B0A3F0E8345E52C0599CB145CF2D35402AEB5951335E52C0FC0E3450CB2D35400103000000010000001700000071F933B2255E52C0751B816A222F354018297AA2245E52C065953AE1152F3540C7C9EDC1265E52C0F263973D132F3540D93CF1FE275E52C05E3180E6132F35404280AE4B2A5E52C0B1C6C5EB112F3540E2AD1E2E2B5E52C0CFDC50F60D2F354051F3B1882B5E52C072250AAF082F35404BF1DB7A2D5E52C091B4062BFA2E354095BFBF7C305E52C037BDA54AEE2E3540A732C3B9315E52C0B5E6A208E72E354083BB1361345E52C04CDB15BCE32E35405F446408375E52C0E2E5B95FE62E35405F446408375E52C004A26045F02E3540BF16F425365E52C06D57D63AF42E3540C1A79C04315E52C01888D87CFB2E3540B33499C72F5E52C0F73DC367032F35403FEF056D2F5E52C01C8322480F2F3540130729E52E5E52C005D480281B2F3540C33845E32B5E52C0A4D223502C2F354067F75DA4275E52C01BEB0B3B342F3540D1CBC3CF245E52C03F993AE9322F354009B67665235E52C06C3FAF9C2F2F354071F933B2255E52C0751B816A222F35400103000000010000000F0000005C7F3F1A225E52C011E1B27E3F2D3540AB0AF21D235E52C0B16A8C8C392D3540A5DB7DA3245E52C02F9C4DA13A2D3540F66630A7255E52C07337CB77382D35403999D76B245E52C0DFA4F669342D354069D84A59245E52C073BCCF772E2D3540A0AC0929265E52C0332A4D4E2C2D35402B3BEF76275E52C08A6A9F322E2D3540BCC9D4C4285E52C0A5187993362D3540D151547E295E52C0F74F1D5C3A2D3540551C7A6F2A5E52C0772B35A8412D3540F5CC070F295E52C050651CAF482D354092B9D551275E52C0CF1FEC69482D3540F66630A7255E52C04B4E5B9A472D35405C7F3F1A225E52C011E1B27E3F2D35400103000000010000000A0000001F43DEE92D5E52C016F07C39492D3540EF036BFC2D5E52C0A64DF6BC422D3540B1D1C3372F5E52C0D0BC9532422D354062DB5C16305E52C0BB4300103D2D354017E5F5F4305E52C0F74F1D5C3A2D3540AB379B9F325E52C049626F403C2D35407AF827B2325E52C0A64DF6BC422D354050E8283F315E52C05935AD7E492D354073CE90ED2E5E52C0DCD1CE1D4B2D35401F43DEE92D5E52C016F07C39492D35400103000000010000000A0000008EC966303D5E52C01A9D6F1A182D3540D5B6624D3D5E52C010497F80102D3540E36B52C13D5E52C0C72E346F0B2D3540926519573F5E52C0C04ACDF1052D35407497EC95405E52C0FB908EE6082D3540814CDC09415E52C094862C3C0F2D354034AAF078405E52C0C80C54AE172D3540144011913F5E52C00F8D5FB41F2D35408EC966303D5E52C0B22E83531C2D35408EC966303D5E52C01A9D6F1A182D354001030000000100000009000000AC6E3481675E52C0162B1DDC152D35400C41C49E665E52C04F781206062D35400C41C49E665E52C04FD8E26CFF2C35405B0FA8A0695E52C0A3AAF7C3FE2C35407DF5AE1A6C5E52C0BC878F10022D3540440BFC846D5E52C0F3CC419F0C2D3540500DD2926B5E52C001949FD1192D3540BBE137BE685E52C0DDCA4B751C2D3540AC6E3481675E52C0162B1DDC152D354001030000000100000007000000419ACE556A5E52C026AFA003C82D35408EF95A36685E52C0793C0DB7C42D3540BBE137BE685E52C0C0668FC1C02D3540FB3C18836A5E52C07B202723BC2D3540C25265ED6B5E52C0DC7511CCBC2D35405F80D5CF6C5E52C025C4BA6FBF2D3540419ACE556A5E52C026AFA003C82D3540010300000001000000080000002AB69DE9655E52C0D6D24492D22D3540958A0315635E52C0AFD313CFDB2D35402D4746C8605E52C060F6D7DED52D35402D4746C8605E52C0EE587040D12D3540C874B6AA615E52C021531EF9CB2D3540214570BA625E52C026CA49A7CA2D3540B7700A8F655E52C0EE587040D12D35402AB69DE9655E52C0D6D24492D22D354001030000000100000008000000BE72E09C635E52C08D1B6828BA2D3540552F2350615E52C037CA3C7ABB2D354073A4FC9A605E52C037CA3C7ABB2D35407AA6D2A85E5E52C0DA4215E1B42D35407AA6D2A85E5E52C055C46B3DB22D35400ED26C7D615E52C0AF3B2E4DAC2D354007D0966F635E52C07C9DAC42B02D3540BE72E09C635E52C08D1B6828BA2D354001030000000100000008000000E358E716665E52C005435C10A32D35404E2D4D42635E52C04EE89C15A12D3540214570BA625E52C0A386DD1A9F2D3540214570BA625E52C05733747C9A2D3540DCE7B9E7625E52C0DFAE603A932D3540A3FD0652645E52C002334BE3932D3540E358E716665E52C05733747C9A2D3540E358E716665E52C005435C10A32D3540010300000001000000090000006B33CF6B5D5E52C07FB6358C942D3540F8ED3B115D5E52C05A1E1E209D2D3540CB055F895C5E52C0955C87BEA12D3540D60735975A5E52C06F263162A42D35409AAC54D2585E52C04EE89C15A12D3540534F9EFF585E52C03B3CCAD8972D35408FAA7EC45A5E52C0DFAE603A932D3540F8ED3B115D5E52C0022A7691922D35406B33CF6B5D5E52C07FB6358C942D3540010300000001000000590000001CE51A5EEA5D52C0DAA0646C3D2C35400E92C21CEA5D52C0040E7627502C35408D753C8FE95D52C096898F9E5F2C35408D753C8FE95D52C0DB184A45752C35401D04DB52EC5D52C0BD0B7FAC822C35407B2FDB20F25D52C00578832B932C35401A699E35F85D52C055B5B592A02C3540B669552FFD5D52C073C8C609B02C3540546A0C29025E52C0A93DD680BF2C3540A423F4C0055E52C0843BA317D32C3540FADCDB58095E52C083D7871DF52C35403AEB9E9F095E52C0C7BB4DB4082D35405CDC245F045E52C08F41BD72212D3540BEA2614AFE5D52C01B5204CA2C2D3540FA125593F15D52C0781B7A92252D35400E92C21CEA5D52C01D0AB8FB112D354085D76C91DC5D52C09160F364FE2C35409E56DA1AD55D52C0504ED274002D35400A2A6C59C55D52C0EA9F6423172D354026E2E5FDBE5D52C09FF8AFF1312D354087A822E9B85D52C01B7F5C07562D3540297D221BB35D52C0791D8BDD712D3540830A53EBAB5D52C06F04C6AB8C2D35409050B459A35D52C0867416FB962D354019DCBF3C8D5D52C03C4E8654812D3540E1A1452E825D52C0F5137D6E632D3540FD59BFD27B5D52C0BD943929392D3540544CB385805D52C06352751B162D3540F985769A865D52C07E6B1455FC2C3540E1A1452E825D52C0739B0067DD2C3540268451AD775D52C031BB5641B72C3540BBE638A96F5D52C04EA7245B992C3540AA3B14586C5D52C0FAA6BD8C7E2C354021E681AF6A5D52C0C01C80A6602C35403DFA3090695D52C06B4BBA644E2C3540376A989E6C5D52C04143A5FD4D2C3540F9BBEFD46E5D52C0B372C6056D2C3540C11F45C4705D52C0ED5240CC862C3540CE915DFA725D52C070E4633B952C3540E6758E66775D52C0376946CAA72C35407E7645607C5D52C0FCB14649B82C3540544CB385805D52C0A32345C8C82C3540B13EA738855D52C0334EF06EDE2C3540B877B353865D52C060FD7DA6E52C354001F88ED0885D52C061C2C17C012D354079A2FC27875D52C051460BD40C2D354022B00875825D52C06E06CE6A202D354086AF517B7D5D52C060715B19372D3540DA683913815D52C03DBE4B98472D3540EA135E64845D52C08F5A4B0F572D3540C822D8A4895D52C05E8D159E692D35405EEA82838D5D52C0791D8BDD712D3540F3B12D62915D52C0ED9A1115792D354054163A4B985D52C03C4E8654812D3540733377D29D5D52C0A97B4074852D3540D45E77A0A35D52C0CA8BFA93892D3540A5FBD8AAA65D52C0CA8BFA93892D3540F6B4C042AA5D52C038BE974C802D3540CA51224DAD5D52C03515BFC56E2D3540A2609C8DB25D52C022FFA0E7512D3540806F16CEB75D52C0BDB017393B2D3540D528FE65BB5D52C01B5204CA2C2D35402D1BF218C05D52C06CC321431B2D354003F15F3EC45D52C068A4FADB0D2D3540611C600CCA5D52C04FD8E26CFF2C35408DABB5C9D15D52C04AC1A80DF32C3540237360A8D55D52C04AC1A80DF32C35405874CE9BDF5D52C04AC1A80DF32C3540B79FCE69E55D52C0D9ED453DF92C3540DCF5170CEC5D52C0B3139094042D3540F3D94878F05D52C0EC5AD9EB0F2D35400ABE79E4F45D52C0A2EB532B182D354021A2AA50F95D52C099C9DE621F2D35407D949E03FE5D52C06E06CE6A202D3540CE4D869B015E52C059354333192D354097B1DB8A035E52C0BA842CC40A2D35405CDC245F045E52C0E46E3545FA2C3540DCBF9ED1035E52C0BD1E2CCEEA2C35408706B739005E52C069BE4147D92C3540364DCFA1FC5D52C0B0D024D8CA2C35401A699E35F85D52C0E9992659BA2C3540BC3D9E67F25D52C028CCB611B12C354016CBCE37EB5D52C00E3F66BAA52C3540F1748595E45D52C0F2175443962C35408B1079ACDD5D52C0F25C9E9C802C3540B201FF6BD85D52C09DF5D5FD6B2C35409E56DA1AD55D52C04DF0EB6E592C354065BF3287D25D52C0C5A27490402C35401CE51A5EEA5D52C0DAA0646C3D2C35400103000000010000000C0000007F1978A7435D52C0866C0B347E2E3540F83E806D435D52C0EA17D41C712E3540C30674C4435D52C0DAC5696C6F2E3540C30674C4435D52C0FFB12A5B6A2E35406183B033495D52C00E1910EF692E354008C887554A5D52C0B6ABEE88712E3540E9F95A944B5D52C0CD2E7DDE772E3540FAAE4A084C5D52C05BC4146D822E3540C0DA8B384A5D52C03A19918F8C2E3540A9384703455D52C06F1727DF8A2E35407F1978A7435D52C06EF4E8CD852E35407F1978A7435D52C0866C0B347E2E35400103000000010000000D00000078B8E398855D52C037BB655D472F3540FD01230F825D52C03A4D4E06482F3540E38C49C4825D52C08F0D96C93E2F3540D88A73B6845D52C039E0C535362F354054413440885D52C000E3DD4A2E2F3540859A3EF78B5D52C00D9352BC232F35400051FF808F5D52C0FF48AFD6192F354008C22CB0925D52C0F263973D132F3540E04A7D57955D52C018CA5138152F35403F1D0D75945D52C0E2A0AF18212F35402D39DC08905D52C01D213BA72B2F3540859A3EF78B5D52C0F639DD8C352F354078B8E398855D52C037BB655D472F35400103000000010000000E0000001306CF2A7E5D52C09D191BDC572F3540427F5491795D52C080075C65642F354093DEE071775D52C096ED11A26D2F3540538300AD755D52C00C1ECB9C6F2F3540DDCC3F23725D52C0DEC9253B742F3540AFE4629B715D52C03DA96C40722F35404F12D37D725D52C0AF8629F96C2F354071F8D9F7745D52C098B0A26A622F3540C6C89307765D52C06983767A5C2F3540BCC6BDF9775D52C02B194A8A562F354051F257CE7A5D52C0BC4C7BF64D2F35402C7BA8757D5D52C059DE36AF482F354095BE65C27F5D52C07C8DF0A94A2F35401306CF2A7E5D52C09D191BDC572F35400103000000010000000D000000B2750B7A6C5D52C037AA6882792F3540CBEAE4C46B5D52C09B3E1DBF822F354062A72778695D52C045E247AF882F35408C1ED7D0665D52C0F848729F8E2F3540F7F23CFC635D52C080729C8F942F35404E549FEA5F5D52C04B2667239D2F35400486BBE85C5D52C05E0EF06FA02F35409140288E5C5D52C04B2667239D2F3540A82459FA605D52C06E461343912F3540AC958629645D52C045E247AF882F35405F36FA48665D52C08D26D6B9842F354062A72778695D52C0D4B2DA777D2F3540B2750B7A6C5D52C037AA6882792F35400103000000010000000D0000005B0F4B404F5D52C0914600DDBD2F35400F474B124C5D52C044D424CDB92F3540C5DBFEB14D5D52C0857672FEAA2F35400137DF764F5D52C0B6801960A62F35404092BF3B515D52C0FD65C0C1A12F3540B84880C5545D52C0698537759E2F3540071764C7575D52C04B2667239D2F3540168A6704595D52C029564FCC9D2F3540CF2CB131595D52C0C1CAE9B1A72F354094D1D06C575D52C0B2965AA7AB2F3540E5305D4D555D52C08847CB9CAF2F3540EB32335B535D52C017DD3B92B32F35405B0F4B404F5D52C0914600DDBD2F3540	0101000020E61000009AA10A279D5E52C025E929772C2C3540	\N	f	3
 \.
 
 
@@ -18252,8 +19357,43 @@ COPY tracking.planting_types (id, name) FROM stdin;
 --
 
 COPY tracking.plantings (id, delivery_id, planting_type_id, planting_site_id, substratum_id, species_id, created_by, created_time, num_plants, notes) FROM stdin;
-1	1	1	2	5	3	1	2025-05-29 18:49:06.017294+00	100	\N
-2	2	1	3	7	3	1	2025-05-29 18:49:17.969801+00	100	\N
+1	1	1	2	5	3	1	2025-05-29 11:49:06.017294-07	100	\N
+2	2	1	3	7	3	1	2025-05-29 11:49:17.969801-07	100	\N
+\.
+
+
+--
+-- Data for Name: plot_count_recommendation_resolutions; Type: TABLE DATA; Schema: tracking; Owner: -
+--
+
+COPY tracking.plot_count_recommendation_resolutions (id, name) FROM stdin;
+1	Accepted
+2	Dismissed
+3	Settings Changed
+\.
+
+
+--
+-- Data for Name: plot_precision_levels; Type: TABLE DATA; Schema: tracking; Owner: -
+--
+
+COPY tracking.plot_precision_levels (id, name, target_margin_of_error) FROM stdin;
+1	Very Low	22.5
+2	Low	20
+3	Medium	15
+4	High	10
+5	Very High	7
+\.
+
+
+--
+-- Data for Name: plot_selection_modes; Type: TABLE DATA; Schema: tracking; Owner: -
+--
+
+COPY tracking.plot_selection_modes (id, name) FROM stdin;
+1	Precision Level
+2	Custom
+3	Direct
 \.
 
 
@@ -22020,7 +23160,3720 @@ COPY tracking.recorded_species_certainties (id, name) FROM stdin;
 -- Data for Name: recorded_trees; Type: TABLE DATA; Schema: tracking; Owner: -
 --
 
-COPY tracking.recorded_trees (id, observation_id, monitoring_plot_id, biomass_species_id, tree_number, trunk_number, tree_growth_form_id, is_dead, diameter_at_breast_height_cm, point_of_measurement_m, height_m, shrub_diameter_cm, description, gps_coordinates, tree_crown_diameter_cm, bole_height_m) FROM stdin;
+COPY tracking.recorded_trees (id, observation_id, monitoring_plot_id, biomass_species_id, tree_number, stem_number, tree_growth_form_id, is_dead, diameter_at_breast_height_cm, point_of_measurement_m, height_m, shrub_diameter_cm, description, gps_coordinates, tree_crown_diameter_cm, bole_height_m, plant_origin_id) FROM stdin;
+1	1	5162	2	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2	1	5162	9	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3	1	5162	9	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+4	1	5162	8	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+5	1	5162	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+6	1	5162	4	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+7	1	5162	2	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+8	1	5162	9	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+9	1	5162	7	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+10	1	5162	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+11	1	5162	9	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+12	1	5162	3	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+13	1	5162	8	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+14	1	5162	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+15	1	5162	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+16	1	5162	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+17	1	5162	9	17	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+18	1	5162	8	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+19	1	5162	3	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+20	1	5162	4	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+21	1	5162	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+22	1	5162	8	22	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+23	1	5162	2	23	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+24	1	5162	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+25	1	5162	2	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+26	1	5162	8	26	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+27	1	5162	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+28	1	5162	8	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+29	1	5162	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+30	1	5162	8	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+31	1	5162	4	31	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+32	1	5162	2	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+33	1	5162	8	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+34	1	5162	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+35	1	5162	4	35	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+36	1	5162	4	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+37	1	5162	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+38	1	5162	9	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+39	1	5162	4	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+40	1	5162	2	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+41	1	5162	9	41	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+42	1	5162	2	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+43	1	5162	9	43	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+44	1	5162	1	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+45	1	5162	1	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+46	1	5162	8	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+47	1	5162	4	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+48	1	5162	9	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+49	1	5162	2	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+50	1	5162	1	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+51	1	5162	9	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+52	1	5162	3	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+53	1	5162	8	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+54	1	5162	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+55	1	5162	9	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+56	1	5162	1	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+57	1	5162	4	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+58	1	5162	2	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+59	1	5162	4	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+60	1	5162	8	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+61	1	5162	2	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+62	1	5162	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+63	1	5162	8	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+64	1	5162	8	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+65	1	5162	2	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+66	1	5162	10	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+67	1	5162	4	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+68	1	5162	2	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+69	1	5162	1	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+70	1	5162	9	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+71	1	5162	4	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+72	1	5162	9	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+73	1	5162	4	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+74	1	5162	8	74	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+75	1	5162	4	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+76	1	5162	2	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+77	1	5162	4	77	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+78	1	5162	9	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+79	1	5162	8	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+80	1	5162	1	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+81	1	5162	2	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+82	1	5162	9	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+83	1	5162	4	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+84	1	5162	4	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+85	1	5162	9	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+86	1	5163	2	1	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+87	1	5163	4	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+88	1	5163	8	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+89	1	5163	8	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+90	1	5163	4	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+91	1	5163	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+92	1	5163	8	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+93	1	5163	8	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+94	1	5163	10	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+95	1	5163	3	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+96	1	5163	8	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+97	1	5163	2	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+98	1	5163	8	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+99	1	5163	4	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+100	1	5163	9	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+101	1	5163	2	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+102	1	5163	4	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+103	1	5163	8	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+104	1	5163	8	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+105	1	5163	9	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+106	1	5163	2	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+107	1	5163	4	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+108	1	5163	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+109	1	5163	4	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+110	1	5163	4	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+111	1	5163	1	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+112	1	5163	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+113	1	5163	4	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+114	1	5163	4	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+115	1	5163	9	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+116	1	5163	2	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+117	1	5163	8	32	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+118	1	5163	2	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+119	1	5163	9	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+120	1	5163	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+121	1	5163	2	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+122	1	5163	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+123	1	5163	2	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+124	1	5163	4	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+125	1	5163	8	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+126	1	5163	2	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+127	1	5163	2	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+128	1	5163	3	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+129	1	5163	8	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+130	1	5163	2	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+131	1	5163	4	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+132	1	5163	9	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+133	1	5163	8	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+134	1	5163	9	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+135	1	5163	4	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+136	1	5163	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+137	1	5163	8	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+138	1	5163	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+139	1	5163	4	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+140	1	5163	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+141	1	5163	9	56	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+142	1	5163	9	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+143	1	5163	2	58	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+144	1	5163	2	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+145	1	5163	10	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+146	1	5163	9	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+147	1	5163	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+148	1	5163	2	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+149	1	5163	8	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+150	1	5163	9	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+151	1	5163	9	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+152	1	5163	2	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+153	1	5163	1	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+154	1	5163	9	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+155	1	5163	9	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+156	1	5163	1	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+157	1	5163	4	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+158	1	5163	2	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+159	1	5163	8	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+160	1	5163	4	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+161	1	5163	4	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+162	1	5163	4	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+163	1	5163	4	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+164	1	5163	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+165	1	5163	2	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+166	1	5163	8	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+167	1	5163	8	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+168	1	5163	9	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+169	1	5163	4	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+170	1	5163	2	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+171	1	5163	4	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+172	1	5163	4	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+173	1	5163	4	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+174	1	5163	8	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+175	1	5163	8	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+176	1	5163	9	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+177	1	5163	8	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+178	1	5163	2	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+179	1	5163	2	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+180	1	5163	9	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+181	1	5163	9	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+182	1	5163	4	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+183	1	5163	8	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+184	1	5163	4	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+185	1	5163	2	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+186	1	5163	2	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+187	1	5163	6	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+188	1	5163	2	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+189	1	5163	4	104	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+190	1	5163	2	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+191	1	5163	2	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+192	1	5163	2	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+193	1	5163	2	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+194	1	5163	2	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+195	1	5163	8	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+196	1	5163	9	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+197	1	5163	9	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+198	1	5163	9	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+199	1	5163	8	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+200	1	5163	4	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+201	1	5163	2	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+202	1	5164	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+203	1	5164	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+204	1	5164	1	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+205	1	5164	8	4	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+206	1	5164	2	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+207	1	5164	2	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+208	1	5164	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+209	1	5164	9	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+210	1	5164	8	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+211	1	5164	9	10	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+212	1	5164	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+213	1	5164	8	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+214	1	5164	2	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+215	1	5164	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+216	1	5164	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+217	1	5164	9	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+218	1	5164	9	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+219	1	5164	9	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+220	1	5164	1	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+221	1	5164	8	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+222	1	5164	4	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+223	1	5164	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+224	1	5164	9	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+225	1	5164	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+226	1	5164	4	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+227	1	5164	4	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+228	1	5164	8	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+229	1	5164	9	28	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+230	1	5164	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+231	1	5164	8	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+232	1	5164	2	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+233	1	5164	10	32	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+234	1	5164	9	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+235	1	5164	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+236	1	5164	9	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+237	1	5164	4	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+238	1	5164	2	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+239	1	5164	1	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+240	1	5164	7	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+241	1	5164	8	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+242	1	5164	4	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+243	1	5164	8	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+244	1	5164	9	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+245	1	5164	2	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+246	1	5164	2	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+247	1	5164	3	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+248	1	5164	8	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+249	1	5164	9	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+250	1	5164	4	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+251	1	5164	8	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+252	1	5164	8	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+253	1	5164	2	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+254	1	5164	8	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+255	1	5164	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+256	1	5165	9	1	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+257	1	5165	4	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+258	1	5165	8	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+259	1	5165	8	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+260	1	5165	4	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+261	1	5165	2	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+262	1	5165	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+263	1	5165	8	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+264	1	5165	9	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+265	1	5165	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+266	1	5165	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+267	1	5165	8	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+268	1	5165	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+269	1	5165	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+270	1	5165	9	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+271	1	5165	2	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+272	1	5165	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+273	1	5165	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+274	1	5165	2	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+275	1	5165	8	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+276	1	5165	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+277	1	5165	2	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+278	1	5165	9	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+279	1	5165	4	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+280	1	5165	1	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+281	1	5165	6	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+282	1	5165	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+283	1	5165	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+284	1	5165	4	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+285	1	5165	9	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+286	1	5165	4	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+287	1	5165	8	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+288	1	5165	4	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+289	1	5165	9	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+290	1	5165	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+291	1	5165	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+292	1	5165	4	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+293	1	5165	8	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+294	1	5165	4	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+295	1	5165	4	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+296	1	5165	9	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+297	1	5165	8	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+298	1	5165	4	43	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+299	1	5165	1	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+300	1	5165	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+301	1	5165	2	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+302	1	5165	8	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+303	1	5165	1	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+304	1	5165	8	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+305	1	5165	9	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+306	1	5165	9	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+307	1	5165	4	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+308	1	5165	9	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+309	1	5165	4	54	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+310	1	5165	9	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+311	1	5165	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+312	1	5165	2	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+313	1	5165	9	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+314	1	5165	1	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+315	1	5165	8	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+316	1	5165	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+317	1	5165	2	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+318	1	5165	9	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+319	1	5165	2	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+320	1	5165	2	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+321	1	5165	4	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+322	1	5165	1	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+323	1	5165	8	68	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+324	1	5165	8	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+325	1	5165	4	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+326	1	5165	2	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+327	1	5165	9	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+328	1	5165	9	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+329	1	5165	9	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+330	1	5165	4	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+331	1	5165	2	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+332	1	5165	4	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+333	1	5165	4	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+334	1	5165	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+335	1	5165	4	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+336	1	5165	1	81	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+337	1	5165	9	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+338	1	5165	4	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+339	1	5165	4	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+340	1	5165	2	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+341	1	5165	9	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+342	1	5165	9	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+343	1	5165	8	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+344	1	5165	2	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+345	1	5165	5	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+346	1	5165	9	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+347	1	5165	8	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+348	1	5165	9	93	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+349	1	5165	9	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+350	1	5165	4	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+351	1	5165	10	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+352	1	5165	8	97	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+353	1	5165	2	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+354	1	5165	1	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+355	1	5165	9	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+356	1	5165	9	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+357	1	5165	4	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+358	1	5165	9	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+359	1	5165	8	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+360	1	5165	9	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+361	1	5165	9	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+362	1	5165	8	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+363	1	5165	8	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+364	1	5165	8	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+365	1	5165	8	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+366	1	5165	8	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+367	1	5165	1	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+368	1	5165	8	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+369	1	5165	4	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+370	1	5165	9	115	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+371	1	5165	9	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+372	1	5165	2	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+373	1	5165	8	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+374	1	5165	2	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+375	1	5165	2	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+376	1	5165	2	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+377	1	5165	8	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+378	1	5165	2	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+379	1	5165	4	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+380	1	5165	2	125	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+381	1	5165	2	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+382	1	5165	9	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+383	1	5165	2	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+384	1	5165	8	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+385	1	5165	8	130	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+386	1	5165	4	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+387	1	5165	4	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+388	1	5165	9	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+389	1	5165	9	134	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+390	1	5165	9	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+391	1	5165	2	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+392	1	5165	2	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+393	1	5165	2	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+394	1	5165	8	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+395	1	5165	9	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+396	1	5165	8	141	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+397	1	5165	4	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+398	1	5165	8	143	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+399	1	5165	2	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+400	1	5165	4	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+401	1	5165	2	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+402	1	5165	4	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+403	1	5165	4	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+404	1	5165	2	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+405	1	5165	4	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+406	1	5165	4	151	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+407	1	5165	9	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+408	1	5165	9	153	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+409	1	5165	9	154	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+410	1	5165	6	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+411	1	5165	8	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+412	1	5165	4	157	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+413	1	5165	4	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+414	1	5165	2	159	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+415	1	5165	3	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+416	1	5165	9	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+417	1	5165	7	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+418	1	5165	9	163	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+419	1	5165	9	164	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+420	1	5165	9	165	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+421	1	5165	2	166	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+422	1	5165	9	167	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+423	1	5165	2	168	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+424	1	5165	9	169	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+425	1	5165	9	170	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+426	1	5165	9	171	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+427	1	5165	4	172	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+428	1	5165	4	173	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+429	1	5165	9	174	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+430	1	5165	9	175	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+431	1	5165	9	176	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+432	1	5165	4	177	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+433	1	5165	9	178	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+434	1	5165	2	179	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+435	1	5165	8	180	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+436	1	5165	2	181	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+437	1	5165	6	182	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+438	1	5165	10	183	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+439	1	5165	2	184	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+440	1	5165	9	185	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+441	1	5165	8	186	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+442	1	5165	2	187	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+443	1	5165	2	188	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+444	1	5165	5	189	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+445	1	5165	8	190	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+446	1	5165	8	191	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+447	1	5165	1	192	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+448	1	5165	1	193	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+449	1	5165	2	194	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+450	1	5165	9	195	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+451	1	5165	8	196	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+452	1	5166	3	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+453	1	5166	2	2	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+454	1	5166	8	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+455	1	5166	2	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+456	1	5166	2	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+457	1	5166	2	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+458	1	5166	2	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+459	1	5166	2	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+460	1	5166	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+461	1	5166	2	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+462	1	5166	2	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+463	1	5166	9	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+464	1	5166	8	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+465	1	5166	8	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+466	1	5166	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+467	1	5166	4	16	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+468	1	5166	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+469	1	5166	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+470	1	5166	9	19	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+471	1	5166	4	20	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+472	1	5166	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+473	1	5166	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+474	1	5166	8	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+475	1	5166	3	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+476	1	5166	8	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+477	1	5166	4	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+478	1	5166	8	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+479	1	5166	9	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+480	1	5166	9	29	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+481	1	5166	4	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+482	1	5166	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+483	1	5166	8	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+484	1	5167	4	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+485	1	5167	9	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+486	1	5167	8	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+487	1	5167	2	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+488	1	5167	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+489	1	5167	2	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+490	1	5167	9	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+491	1	5167	8	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+492	1	5167	9	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+493	1	5167	9	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+494	1	5167	1	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+495	1	5167	9	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+496	1	5167	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+497	1	5167	8	14	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+498	1	5167	3	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+499	1	5167	4	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+500	1	5167	2	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+501	1	5167	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+502	1	5167	1	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+503	1	5167	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+504	1	5167	2	21	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+505	1	5167	2	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+506	1	5167	4	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+507	1	5167	9	24	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+508	1	5167	9	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+509	1	5167	2	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+510	1	5167	5	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+511	1	5167	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+512	1	5167	8	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+513	1	5167	9	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+514	1	5167	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+515	1	5167	4	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+516	1	5167	9	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+517	1	5167	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+518	1	5167	9	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+519	1	5167	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+520	1	5167	8	37	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+521	1	5167	4	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+522	1	5167	2	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+523	1	5167	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+524	1	5167	5	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+525	1	5167	2	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+526	1	5167	4	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+527	1	5167	1	44	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+528	1	5167	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+529	1	5167	4	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+530	1	5167	2	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+531	1	5167	9	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+532	1	5167	8	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+533	1	5167	8	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+534	1	5167	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+535	1	5167	9	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+536	1	5167	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+537	1	5167	4	54	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+538	1	5167	9	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+539	1	5167	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+540	1	5167	4	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+541	1	5167	1	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+542	1	5167	9	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+543	1	5167	4	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+544	1	5167	4	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+545	1	5167	8	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+546	1	5167	9	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+547	1	5167	2	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+548	1	5167	9	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+549	1	5167	9	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+550	1	5167	1	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+551	1	5167	4	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+552	1	5167	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+553	1	5167	4	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+554	1	5167	5	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+555	1	5167	8	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+556	1	5167	9	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+557	1	5167	8	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+558	1	5167	8	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+559	1	5167	6	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+560	1	5167	2	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+561	1	5167	8	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+562	1	5167	8	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+563	1	5167	4	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+564	1	5167	2	81	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+565	1	5167	2	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+566	1	5167	3	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+567	1	5167	10	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+568	1	5167	8	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+569	1	5167	9	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+570	1	5167	10	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+571	1	5167	9	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+572	1	5167	4	89	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+573	1	5167	9	90	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+574	1	5167	8	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+575	1	5167	7	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+576	1	5167	1	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+577	1	5167	4	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+578	1	5167	9	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+579	1	5167	9	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+580	1	5167	1	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+581	1	5167	2	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+582	1	5167	9	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+583	1	5167	8	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+584	1	5167	4	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+585	1	5167	2	102	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+586	1	5167	4	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+587	1	5167	1	104	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+588	1	5167	8	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+589	1	5167	4	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+590	1	5167	1	107	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+591	1	5167	9	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+592	1	5167	4	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+593	1	5167	2	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+594	1	5167	2	111	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+595	1	5167	4	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+596	1	5167	4	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+597	1	5167	9	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+598	1	5167	2	115	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+599	1	5167	9	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+600	1	5167	6	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+601	1	5167	4	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+602	1	5167	8	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+603	1	5167	2	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+604	1	5167	2	121	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+605	1	5167	2	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+606	1	5167	2	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+607	1	5167	4	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+608	1	5167	2	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+609	1	5167	4	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+610	1	5167	2	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+611	1	5167	2	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+612	1	5167	2	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+613	1	5167	2	130	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+614	1	5167	8	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+615	1	5167	8	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+616	1	5167	2	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+617	1	5167	2	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+618	1	5167	4	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+619	1	5167	9	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+620	1	5167	4	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+621	1	5167	4	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+622	1	5167	9	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+623	1	5167	8	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+624	1	5167	8	141	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+625	1	5167	4	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+626	1	5167	4	143	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+627	1	5167	2	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+628	1	5167	2	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+629	1	5167	2	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+630	1	5167	9	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+631	1	5167	2	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+632	1	5167	2	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+633	1	5167	8	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+634	1	5167	2	151	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+635	1	5167	4	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+636	1	5167	9	153	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+637	1	5167	9	154	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+638	1	5167	9	155	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+639	1	5167	4	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+640	1	5167	2	157	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+641	1	5167	8	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+642	1	5167	9	159	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+643	1	5167	2	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+644	1	5167	1	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+645	1	5167	4	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+646	1	5167	9	163	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+647	1	5167	8	164	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+648	1	5167	2	165	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+649	1	5167	2	166	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+650	1	5167	2	167	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+651	1	5167	10	168	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+652	1	5167	2	169	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+653	1	5167	2	170	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+654	1	5167	1	171	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+655	1	5167	8	172	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+656	1	5167	2	173	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+657	1	5167	2	174	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+658	1	5167	2	175	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+659	1	5167	9	176	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+660	1	5167	9	177	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+661	1	5167	8	178	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+662	1	5167	8	179	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+663	1	5167	2	180	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+664	1	5167	9	181	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+665	1	5167	2	182	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+666	1	5167	9	183	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+667	1	5167	9	184	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+668	1	5167	8	185	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+669	1	5167	9	186	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+670	1	5167	8	187	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+671	1	5167	1	188	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+672	1	5167	2	189	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+673	1	5167	8	190	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+674	1	5167	2	191	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+675	1	5167	4	192	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+676	1	5168	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+677	1	5168	4	2	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+678	1	5168	10	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+679	1	5168	9	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+680	1	5168	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+681	1	5168	4	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+682	1	5168	2	7	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+683	1	5168	4	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+684	1	5168	8	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+685	1	5168	2	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+686	1	5168	8	11	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+687	1	5168	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+688	1	5168	2	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+689	1	5168	4	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+690	1	5168	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+691	1	5168	7	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+692	1	5168	2	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+693	1	5168	9	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+694	1	5168	9	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+695	1	5168	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+696	1	5168	9	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+697	1	5168	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+698	1	5168	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+699	1	5168	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+700	1	5168	9	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+701	1	5168	8	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+702	1	5168	2	27	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+703	1	5168	9	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+704	1	5168	9	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+705	1	5168	5	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+706	1	5168	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+707	1	5168	4	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+708	1	5168	4	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+709	1	5168	6	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+710	1	5168	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+711	1	5168	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+712	1	5168	8	37	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+713	1	5168	8	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+714	1	5168	8	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+715	1	5168	1	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+716	1	5168	9	41	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+717	1	5168	4	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+718	1	5168	4	43	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+719	1	5168	8	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+720	1	5168	1	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+721	1	5168	8	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+722	1	5168	2	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+723	1	5168	8	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+724	1	5168	9	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+725	1	5168	4	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+726	1	5168	8	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+727	1	5168	2	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+728	1	5168	4	53	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+729	1	5168	4	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+730	1	5168	4	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+731	1	5168	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+732	1	5168	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+733	1	5168	2	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+734	1	5168	4	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+735	1	5168	8	60	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+736	1	5168	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+737	1	5168	2	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+738	1	5168	4	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+739	1	5168	9	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+740	1	5168	4	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+741	1	5168	2	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+742	1	5168	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+743	1	5168	4	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+744	1	5168	7	69	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+745	1	5168	9	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+746	1	5168	9	71	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+747	1	5168	2	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+748	1	5168	4	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+749	1	5168	6	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+750	1	5168	2	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+751	1	5168	4	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+752	1	5168	9	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+753	1	5168	2	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+754	1	5168	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+755	1	5168	8	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+756	1	5168	4	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+757	1	5168	9	82	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+758	1	5168	4	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+759	1	5168	4	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+760	1	5168	8	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+761	1	5168	8	86	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+762	1	5168	4	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+763	1	5168	9	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+764	1	5168	4	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+765	1	5168	2	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+766	1	5168	2	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+767	1	5168	9	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+768	1	5168	8	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+769	1	5168	1	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+770	1	5168	2	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+771	1	5168	4	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+772	1	5168	8	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+773	1	5168	4	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+774	1	5168	8	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+775	1	5168	4	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+776	1	5168	9	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+777	1	5168	4	102	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+778	1	5168	8	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+779	1	5168	4	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+780	1	5168	8	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+781	1	5168	4	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+782	1	5168	8	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+783	1	5168	1	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+784	1	5168	2	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+785	1	5168	2	110	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+786	1	5168	8	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+787	1	5168	9	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+788	1	5168	5	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+789	1	5168	9	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+790	1	5168	1	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+791	1	5168	4	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+792	1	5168	2	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+793	1	5168	8	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+794	1	5168	2	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+795	1	5168	5	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+796	1	5168	9	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+797	1	5168	9	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+798	1	5168	2	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+799	1	5168	2	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+800	1	5168	1	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+801	1	5168	9	126	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+802	1	5168	9	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+803	1	5168	4	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+804	1	5168	2	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+805	1	5168	2	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+806	1	5168	4	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+807	1	5168	9	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+808	1	5168	2	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+809	1	5168	2	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+810	1	5168	9	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+811	1	5168	2	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+812	1	5169	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+813	1	5169	4	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+814	1	5169	2	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+815	1	5169	9	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+816	1	5169	4	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+817	1	5169	2	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+818	1	5169	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+819	1	5169	9	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+820	1	5169	5	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+821	1	5169	1	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+822	1	5169	1	11	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+823	1	5169	9	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+824	1	5169	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+825	1	5169	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+826	1	5169	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+827	1	5169	4	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+828	1	5169	4	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+829	1	5169	8	18	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+830	1	5169	8	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+831	1	5169	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+832	1	5169	6	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+833	1	5169	4	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+834	1	5169	4	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+835	1	5169	1	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+836	1	5169	8	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+837	1	5169	2	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+838	1	5169	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+839	1	5169	10	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+840	1	5169	8	29	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+841	1	5169	9	30	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+842	1	5169	4	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+843	1	5169	9	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+844	1	5169	4	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+845	1	5169	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+846	1	5169	9	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+847	1	5169	2	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+848	1	5169	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+849	1	5169	2	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+850	1	5169	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+851	1	5169	2	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+852	1	5169	8	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+853	1	5169	9	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+854	1	5169	4	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+855	1	5169	8	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+856	1	5169	9	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+857	1	5169	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+858	1	5170	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+859	1	5170	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+860	1	5170	2	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+861	1	5170	1	4	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+862	1	5170	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+863	1	5170	4	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+864	1	5170	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+865	1	5170	2	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+866	1	5170	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+867	1	5170	1	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+868	1	5170	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+869	1	5170	2	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+870	1	5170	2	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+871	1	5170	2	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+872	1	5170	9	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+873	1	5170	1	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+874	1	5170	8	17	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+875	1	5170	8	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+876	1	5170	8	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+877	1	5170	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+878	1	5170	3	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+879	1	5170	2	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+880	1	5170	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+881	1	5170	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+882	1	5170	8	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+883	1	5170	8	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+884	1	5170	8	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+885	1	5170	8	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+886	1	5170	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+887	1	5170	4	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+888	1	5170	8	31	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+889	1	5170	8	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+890	1	5170	2	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+891	1	5170	1	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+892	1	5170	8	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+893	1	5170	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+894	1	5170	8	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+895	1	5170	9	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+896	1	5170	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+897	1	5170	8	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+898	1	5170	9	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+899	1	5170	8	42	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+900	1	5170	8	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+901	1	5170	8	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+902	1	5170	4	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+903	1	5170	2	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+904	1	5170	2	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+905	1	5170	4	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+906	1	5170	9	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+907	1	5170	4	50	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+908	1	5170	1	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+909	1	5170	2	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+910	1	5170	9	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+911	1	5170	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+912	1	5170	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+913	1	5170	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+914	1	5170	9	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+915	1	5170	9	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+916	1	5170	9	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+917	1	5170	8	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+918	1	5170	9	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+919	1	5170	2	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+920	1	5170	9	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+921	1	5170	2	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+922	1	5170	9	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+923	1	5170	2	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+924	1	5170	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+925	1	5170	4	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+926	1	5170	9	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+927	1	5170	1	70	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+928	1	5170	4	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+929	1	5170	2	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+930	1	5170	8	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+931	1	5170	4	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+932	1	5170	2	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+933	1	5170	9	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+934	1	5170	4	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+935	1	5170	9	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+936	1	5170	2	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+937	1	5170	8	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+938	1	5170	9	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+939	1	5170	4	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+940	1	5170	8	83	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+941	1	5170	4	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+942	1	5170	9	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+943	1	5170	8	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+944	1	5170	2	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+945	1	5170	9	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+946	1	5170	7	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+947	1	5170	9	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+948	1	5170	9	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+949	1	5170	4	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+950	1	5170	8	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+951	1	5170	8	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+952	1	5170	9	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+953	1	5170	9	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+954	1	5170	4	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+955	1	5170	2	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+956	1	5170	9	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+957	1	5170	4	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+958	1	5170	8	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+959	1	5170	8	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+960	1	5170	9	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+961	1	5170	2	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+962	1	5170	1	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+963	1	5170	9	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+964	1	5170	4	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+965	1	5170	2	108	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+966	1	5170	9	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+967	1	5171	2	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+968	1	5171	4	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+969	1	5171	4	3	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+970	1	5171	9	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+971	1	5171	3	5	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+972	1	5171	10	6	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+973	1	5171	2	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+974	1	5171	9	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+975	1	5171	1	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+976	1	5171	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+977	1	5171	2	11	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+978	1	5171	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+979	1	5171	1	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+980	1	5171	2	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+981	1	5171	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+982	1	5171	3	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+983	1	5171	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+984	1	5171	9	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+985	1	5171	4	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+986	1	5171	8	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+987	1	5171	2	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+988	1	5171	2	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+989	1	5171	8	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+990	1	5171	8	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+991	1	5171	4	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+992	1	5171	8	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+993	1	5171	8	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+994	1	5171	9	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+995	1	5171	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+996	1	5171	8	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+997	1	5171	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+998	1	5171	8	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+999	1	5171	2	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1000	1	5171	8	34	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1001	1	5171	8	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1002	1	5171	9	36	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1003	1	5171	2	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1004	1	5171	4	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1005	1	5171	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1006	1	5171	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1007	1	5171	2	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1008	1	5171	2	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1009	1	5171	9	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1010	1	5171	2	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1011	1	5171	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1012	1	5171	4	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1013	1	5171	4	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1014	1	5171	2	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1015	1	5171	8	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1016	1	5171	2	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1017	1	5171	9	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1018	1	5171	9	52	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1019	1	5171	1	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1020	1	5171	1	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1021	1	5171	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1022	1	5171	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1023	1	5171	4	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1024	1	5171	1	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1025	1	5171	4	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1026	1	5171	1	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1027	1	5171	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1028	1	5171	9	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1029	1	5171	4	63	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1030	1	5171	2	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1031	1	5171	8	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1032	1	5171	9	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1033	1	5171	2	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1034	1	5171	2	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1035	1	5171	2	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1036	1	5171	8	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1037	1	5171	9	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1038	1	5171	1	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1039	1	5171	4	73	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1040	1	5171	4	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1041	1	5171	2	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1042	1	5171	9	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1043	1	5171	4	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1044	1	5171	8	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1045	1	5171	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1046	1	5171	8	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1047	1	5171	8	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1048	1	5171	9	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1049	1	5171	9	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1050	1	5171	8	84	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1051	1	5171	4	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1052	1	5171	8	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1053	1	5171	7	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1054	1	5171	4	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1055	1	5171	4	89	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1056	1	5171	2	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1057	1	5171	2	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1058	1	5171	8	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1059	1	5171	9	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1060	1	5171	2	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1061	1	5171	2	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1062	1	5171	9	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1063	1	5171	9	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1064	1	5171	8	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1065	1	5171	8	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1066	1	5171	4	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1067	1	5171	4	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1068	1	5171	8	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1069	1	5171	1	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1070	1	5171	8	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1071	1	5171	4	105	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1072	1	5171	2	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1073	1	5171	4	107	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1074	1	5171	8	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1075	1	5171	2	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1076	1	5171	2	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1077	1	5171	10	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1078	1	5171	8	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1079	1	5171	8	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1080	1	5171	8	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1081	1	5171	4	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1082	1	5171	2	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1083	1	5171	3	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1084	1	5171	4	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1085	1	5171	4	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1086	1	5171	2	120	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1087	1	5171	2	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1088	1	5171	4	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1089	1	5171	4	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1090	1	5171	8	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1091	1	5171	9	125	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1092	1	5171	8	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1093	1	5171	4	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1094	1	5171	2	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1095	1	5171	9	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1096	1	5171	9	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1097	1	5171	8	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1098	1	5171	9	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1099	1	5171	2	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1100	1	5171	4	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1101	1	5171	8	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1102	1	5171	2	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1103	1	5171	8	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1104	1	5172	4	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1105	1	5172	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1106	1	5172	1	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1107	1	5172	8	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1108	1	5172	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1109	1	5172	10	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1110	1	5172	9	7	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1111	1	5172	9	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1112	1	5172	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1113	1	5172	8	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1114	1	5172	8	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1115	1	5172	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1116	1	5172	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1117	1	5172	2	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1118	1	5172	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1119	1	5172	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1120	1	5172	9	17	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1121	1	5172	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1122	1	5172	8	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1123	1	5172	4	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1124	1	5172	1	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1125	1	5172	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1126	1	5172	4	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1127	1	5172	4	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1128	1	5172	4	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1129	1	5172	9	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1130	1	5172	1	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1131	1	5172	1	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1132	1	5172	4	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1133	1	5172	9	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1134	1	5172	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1135	1	5172	8	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1136	1	5172	2	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1137	1	5172	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1138	1	5172	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1139	1	5172	9	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1140	1	5172	2	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1141	1	5172	9	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1142	1	5172	2	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1143	1	5172	4	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1144	1	5172	4	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1145	1	5172	2	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1146	1	5172	4	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1147	1	5172	2	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1148	1	5172	9	45	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1149	1	5172	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1150	1	5172	8	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1151	1	5172	8	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1152	1	5172	2	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1153	1	5172	4	50	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1154	1	5172	4	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1155	1	5172	8	52	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1156	1	5172	8	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1157	1	5172	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1158	1	5172	4	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1159	1	5172	2	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1160	1	5172	4	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1161	1	5172	5	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1162	1	5172	8	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1163	1	5172	4	60	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1164	1	5172	2	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1165	1	5172	2	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1166	1	5172	2	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1167	1	5172	9	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1168	1	5172	1	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1169	1	5172	2	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1170	1	5172	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1171	1	5172	2	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1172	1	5172	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1173	1	5172	9	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1174	1	5172	9	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1175	1	5172	4	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1176	1	5172	4	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1177	1	5172	4	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1178	1	5172	8	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1179	1	5172	4	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1180	1	5172	8	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1181	1	5172	9	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1182	1	5172	8	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1183	1	5172	5	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1184	1	5172	2	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1185	1	5172	1	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1186	1	5172	8	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1187	1	5172	9	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1188	1	5172	4	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1189	1	5172	2	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1190	1	5172	4	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1191	1	5172	9	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1192	1	5172	8	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1193	1	5172	2	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1194	1	5172	4	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1195	1	5172	8	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1196	1	5172	4	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1197	1	5172	9	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1198	1	5172	9	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1199	1	5172	9	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1200	1	5172	9	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1201	1	5172	2	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1202	1	5172	4	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1203	1	5172	8	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1204	1	5172	9	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1205	1	5172	8	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1206	1	5172	4	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1207	1	5172	8	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1208	1	5172	4	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1209	1	5172	4	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1210	1	5172	4	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1211	1	5172	4	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1212	1	5172	2	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1213	1	5172	4	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1214	1	5172	9	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1215	1	5172	9	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1216	1	5172	9	113	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1217	1	5172	4	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1218	1	5172	8	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1219	1	5172	2	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1220	1	5172	8	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1221	1	5172	8	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1222	1	5172	9	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1223	1	5172	8	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1224	1	5172	4	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1225	1	5172	8	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1226	1	5172	9	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1227	1	5172	1	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1228	1	5172	2	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1229	1	5172	9	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1230	1	5172	8	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1231	1	5172	9	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1232	1	5172	1	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1233	1	5172	8	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1234	1	5172	1	131	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1235	1	5172	8	132	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1236	1	5173	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1237	1	5173	9	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1238	1	5173	2	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1239	1	5173	4	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1240	1	5173	4	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1241	1	5173	2	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1242	1	5173	2	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1243	1	5173	8	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1244	1	5173	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1245	1	5173	2	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1246	1	5173	2	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1247	1	5173	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1248	1	5173	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1249	1	5173	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1250	1	5173	4	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1251	1	5173	4	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1252	1	5173	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1253	1	5173	8	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1254	1	5173	8	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1255	1	5173	9	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1256	1	5173	2	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1257	1	5173	9	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1258	1	5173	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1259	1	5173	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1260	1	5173	8	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1261	1	5173	4	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1262	1	5173	4	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1263	1	5173	7	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1264	1	5173	4	29	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1265	1	5173	9	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1266	1	5173	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1267	1	5173	2	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1268	1	5173	7	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1269	1	5173	2	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1270	1	5173	2	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1271	1	5173	2	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1272	1	5173	2	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1273	1	5173	8	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1274	1	5173	8	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1275	1	5173	8	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1276	1	5173	8	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1277	1	5173	4	42	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1278	1	5173	4	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1279	1	5173	1	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1280	1	5173	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1281	1	5173	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1282	1	5173	9	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1283	1	5173	8	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1284	1	5173	2	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1285	1	5173	10	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1286	1	5173	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1287	1	5173	8	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1288	1	5173	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1289	1	5173	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1290	1	5173	9	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1291	1	5173	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1292	1	5173	4	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1293	1	5173	4	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1294	1	5173	8	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1295	1	5173	4	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1296	1	5173	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1297	1	5173	8	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1298	1	5173	2	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1299	1	5173	9	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1300	1	5173	8	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1301	1	5173	8	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1302	1	5173	1	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1303	1	5173	2	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1304	1	5173	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1305	1	5173	8	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1306	1	5173	4	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1307	1	5173	2	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1308	1	5173	4	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1309	1	5173	2	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1310	1	5173	2	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1311	1	5173	4	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1312	1	5173	9	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1313	1	5173	2	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1314	1	5173	8	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1315	1	5173	4	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1316	1	5173	2	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1317	1	5173	8	82	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1318	1	5174	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1319	1	5174	4	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1320	1	5174	9	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1321	1	5174	5	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1322	1	5174	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1323	1	5174	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1324	1	5174	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1325	1	5174	7	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1326	1	5174	8	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1327	1	5174	2	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1328	1	5174	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1329	1	5174	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1330	1	5174	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1331	1	5174	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1332	1	5174	3	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1333	1	5174	4	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1334	1	5174	1	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1335	1	5174	1	18	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1336	1	5174	9	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1337	1	5174	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1338	1	5174	1	21	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1339	1	5174	2	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1340	1	5174	8	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1341	1	5174	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1342	1	5174	5	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1343	1	5174	8	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1344	1	5174	9	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1345	1	5174	8	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1346	1	5174	9	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1347	1	5174	8	30	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1348	1	5174	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1349	1	5174	4	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1350	1	5174	4	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1351	1	5174	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1352	1	5174	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1353	1	5174	4	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1354	1	5174	4	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1355	1	5174	4	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1356	1	5174	2	39	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1357	1	5174	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1358	1	5174	9	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1359	1	5174	4	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1360	1	5174	8	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1361	1	5174	9	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1362	1	5174	1	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1363	1	5174	8	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1364	1	5174	9	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1365	1	5174	1	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1366	1	5174	7	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1367	1	5174	9	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1368	1	5174	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1369	1	5174	10	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1370	1	5174	4	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1371	1	5174	8	54	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1372	1	5174	4	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1373	1	5174	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1374	1	5174	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1375	1	5174	2	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1376	1	5174	8	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1377	1	5175	7	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1378	1	5175	9	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1379	1	5175	4	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1380	1	5175	9	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1381	1	5175	8	5	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1382	1	5175	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1383	1	5175	2	7	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1384	1	5175	8	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1385	1	5175	8	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1386	1	5175	2	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1387	1	5175	1	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1388	1	5175	4	12	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1389	1	5175	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1390	1	5175	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1391	1	5175	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1392	1	5175	9	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1393	1	5175	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1394	1	5175	4	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1395	1	5175	4	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1396	1	5175	4	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1397	1	5175	2	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1398	1	5175	3	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1399	1	5175	8	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1400	1	5175	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1401	1	5175	9	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1402	1	5175	8	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1403	1	5175	9	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1404	1	5175	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1405	1	5175	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1406	1	5175	2	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1407	1	5175	4	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1408	1	5175	2	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1409	1	5175	9	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1410	1	5175	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1411	1	5175	8	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1412	1	5175	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1413	1	5175	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1414	1	5175	8	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1415	1	5175	2	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1416	1	5175	4	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1417	1	5175	9	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1418	1	5175	9	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1419	1	5175	9	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1420	1	5175	9	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1421	1	5175	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1422	1	5175	9	46	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1423	1	5175	2	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1424	1	5175	4	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1425	1	5175	10	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1426	1	5175	2	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1427	1	5175	8	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1428	1	5175	3	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1429	1	5175	4	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1430	1	5175	2	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1431	1	5175	4	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1432	1	5175	2	56	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1433	1	5175	9	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1434	1	5175	9	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1435	1	5175	8	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1436	1	5175	10	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1437	1	5175	2	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1438	1	5175	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1439	1	5175	9	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1440	1	5175	4	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1441	1	5175	4	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1442	1	5175	8	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1443	1	5175	8	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1444	1	5175	4	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1445	1	5175	9	69	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1446	1	5175	9	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1447	1	5175	6	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1448	1	5175	8	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1449	1	5175	8	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1450	1	5175	2	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1451	1	5175	9	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1452	1	5175	2	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1453	1	5175	4	77	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1454	1	5175	8	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1455	1	5175	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1456	1	5175	6	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1457	1	5175	4	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1458	1	5175	9	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1459	1	5175	4	83	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1460	1	5175	8	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1461	1	5175	9	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1462	1	5175	4	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1463	1	5176	2	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1464	1	5176	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1465	1	5176	9	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1466	1	5176	8	4	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1467	1	5176	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1468	1	5176	5	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1469	1	5176	7	7	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1470	1	5176	8	8	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1471	1	5176	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1472	1	5176	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1473	1	5176	1	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1474	1	5176	2	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1475	1	5176	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1476	1	5176	2	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1477	1	5176	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1478	1	5176	4	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1479	1	5176	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1480	1	5176	8	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1481	1	5176	8	19	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1482	1	5176	4	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1483	1	5176	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1484	1	5176	4	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1485	1	5176	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1486	1	5176	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1487	1	5176	8	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1488	1	5176	2	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1489	1	5176	9	27	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1490	1	5176	9	28	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1491	1	5176	8	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1492	1	5176	8	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1493	1	5176	1	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1494	1	5176	2	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1495	1	5176	8	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1496	1	5176	4	34	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1497	1	5176	8	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1498	1	5176	9	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1499	1	5176	4	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1500	1	5176	9	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1501	1	5176	8	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1502	1	5176	4	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1503	1	5176	3	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1504	1	5176	8	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1505	1	5176	2	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1506	1	5177	2	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1507	1	5177	4	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1508	1	5177	8	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1509	1	5177	8	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1510	1	5177	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1511	1	5177	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1512	1	5177	9	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1513	1	5177	8	8	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1514	1	5177	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1515	1	5177	8	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1516	1	5177	9	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1517	1	5177	8	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1518	1	5177	2	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1519	1	5177	8	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1520	1	5177	9	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1521	1	5177	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1522	1	5177	9	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1523	1	5177	9	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1524	1	5177	4	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1525	1	5177	9	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1526	1	5177	9	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1527	1	5177	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1528	1	5177	1	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1529	1	5177	8	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1530	1	5177	8	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1531	1	5177	4	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1532	1	5177	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1533	1	5177	1	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1534	1	5177	6	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1535	1	5177	4	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1536	1	5177	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1537	1	5177	2	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1538	1	5177	2	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1539	1	5177	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1540	1	5177	2	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1541	1	5177	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1542	1	5177	4	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1543	1	5177	8	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1544	1	5177	1	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1545	1	5177	4	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1546	1	5177	8	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1547	1	5177	2	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1548	1	5177	2	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1549	1	5177	4	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1550	1	5177	4	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1551	1	5177	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1552	1	5177	4	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1553	1	5177	2	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1554	1	5177	9	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1555	1	5177	9	50	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1556	1	5177	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1557	1	5177	2	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1558	1	5177	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1559	1	5177	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1560	1	5177	2	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1561	1	5177	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1562	1	5177	9	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1563	1	5177	8	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1564	1	5177	9	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1565	1	5177	2	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1566	1	5177	2	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1567	1	5177	8	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1568	1	5177	8	63	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1569	1	5177	9	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1570	1	5177	4	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1571	1	5177	9	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1572	1	5177	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1573	1	5177	2	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1574	1	5177	9	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1575	1	5177	4	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1576	1	5177	4	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1577	1	5177	8	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1578	1	5177	4	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1579	1	5177	9	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1580	1	5177	7	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1581	1	5177	8	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1582	1	5177	9	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1583	1	5177	9	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1584	1	5177	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1585	1	5177	2	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1586	1	5177	6	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1587	1	5177	4	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1588	1	5177	8	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1589	1	5177	4	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1590	1	5177	8	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1591	1	5177	9	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1592	1	5177	2	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1593	1	5177	2	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1594	1	5177	2	89	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1595	1	5177	9	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1596	1	5177	9	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1597	1	5177	2	92	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1598	1	5177	2	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1599	1	5177	8	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1600	1	5177	9	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1601	1	5177	8	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1602	1	5177	8	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1603	1	5177	5	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1604	1	5177	2	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1605	1	5177	9	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1606	1	5177	4	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1607	1	5177	8	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1608	1	5177	4	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1609	1	5177	8	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1610	1	5177	2	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1611	1	5177	4	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1612	1	5177	8	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1613	1	5177	9	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1614	1	5177	4	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1615	1	5177	4	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1616	1	5177	5	111	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1617	1	5177	6	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1618	1	5177	8	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1619	1	5177	9	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1620	1	5177	4	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1621	1	5177	1	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1622	1	5177	9	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1623	1	5177	8	118	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1624	1	5177	9	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1625	1	5177	8	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1626	1	5177	9	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1627	1	5177	4	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1628	1	5177	2	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1629	1	5177	2	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1630	1	5177	6	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1631	1	5177	9	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1632	1	5177	9	127	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1633	1	5177	4	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1634	1	5177	1	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1635	1	5177	2	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1636	1	5177	3	131	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1637	1	5177	4	132	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1638	1	5177	2	133	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1639	1	5177	6	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1640	1	5177	8	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1641	1	5177	9	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1642	1	5177	6	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1643	1	5177	9	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1644	1	5177	9	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1645	1	5177	1	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1646	1	5177	8	141	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1647	1	5177	2	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1648	1	5177	9	143	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1649	1	5177	2	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1650	1	5177	2	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1651	1	5177	4	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1652	1	5177	2	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1653	1	5177	8	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1654	1	5177	8	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1655	1	5177	9	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1656	1	5177	9	151	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1657	1	5177	4	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1658	1	5177	4	153	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1659	1	5177	4	154	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1660	1	5177	9	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1661	1	5177	1	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1662	1	5177	8	157	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1663	1	5177	8	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1664	1	5177	6	159	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1665	1	5177	4	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1666	1	5177	1	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1667	1	5177	8	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1668	1	5177	2	163	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1669	1	5177	8	164	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1670	1	5177	2	165	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1671	1	5177	7	166	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1672	1	5177	1	167	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1673	1	5177	9	168	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1674	1	5177	9	169	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1675	1	5177	2	170	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1676	1	5177	2	171	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1677	1	5177	8	172	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1678	1	5177	4	173	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1679	1	5177	2	174	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1680	1	5177	9	175	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1681	1	5177	2	176	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1682	1	5177	2	177	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1683	1	5177	2	178	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1684	1	5177	8	179	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1685	1	5177	8	180	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1686	1	5177	10	181	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1687	1	5177	1	182	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1688	1	5177	8	183	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1689	1	5177	2	184	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1690	1	5177	4	185	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1691	1	5177	2	186	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1692	1	5177	2	187	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1693	1	5177	9	188	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1694	1	5177	4	189	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1695	1	5178	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1696	1	5178	4	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1697	1	5178	9	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1698	1	5178	1	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1699	1	5178	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1700	1	5178	4	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1701	1	5178	8	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1702	1	5178	4	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1703	1	5178	4	9	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1704	1	5178	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1705	1	5178	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1706	1	5178	8	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1707	1	5178	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1708	1	5178	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1709	1	5178	4	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1710	1	5178	2	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1711	1	5178	3	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1712	1	5178	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1713	1	5178	8	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1714	1	5178	9	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1715	1	5178	2	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1716	1	5178	4	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1717	1	5178	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1718	1	5178	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1719	1	5178	9	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1720	1	5178	4	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1721	1	5178	9	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1722	1	5178	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1723	1	5178	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1724	1	5178	4	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1725	1	5178	4	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1726	1	5178	4	32	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1727	1	5178	2	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1728	1	5178	9	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1729	1	5178	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1730	1	5178	2	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1731	1	5178	4	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1732	1	5178	4	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1733	1	5178	2	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1734	1	5178	8	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1735	1	5178	4	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1736	1	5178	9	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1737	1	5178	2	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1738	1	5178	8	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1739	1	5178	2	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1740	1	5178	8	46	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1741	1	5178	9	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1742	1	5178	1	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1743	1	5178	2	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1744	1	5178	2	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1745	1	5178	1	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1746	1	5178	2	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1747	1	5178	8	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1748	1	5178	4	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1749	1	5178	4	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1750	1	5178	3	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1751	1	5178	9	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1752	1	5178	2	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1753	1	5178	8	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1754	1	5178	4	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1755	1	5178	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1756	1	5178	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1757	1	5178	2	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1758	1	5178	2	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1759	1	5178	9	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1760	1	5178	9	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1761	1	5178	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1762	1	5178	2	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1763	1	5178	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1764	1	5178	9	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1765	1	5178	2	71	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1766	1	5178	9	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1767	1	5178	4	73	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1768	1	5178	8	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1769	1	5178	4	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1770	1	5178	8	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1771	1	5178	4	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1772	1	5178	4	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1773	1	5178	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1774	1	5178	4	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1775	1	5178	2	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1776	1	5178	9	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1777	1	5178	8	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1778	1	5178	2	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1779	1	5178	9	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1780	1	5178	4	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1781	1	5178	4	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1782	1	5178	9	88	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1783	1	5178	8	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1784	1	5178	8	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1785	1	5178	4	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1786	1	5178	9	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1787	1	5178	2	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1788	1	5178	9	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1789	1	5178	8	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1790	1	5178	8	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1791	1	5178	8	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1792	1	5178	2	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1793	1	5178	4	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1794	1	5178	6	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1795	1	5178	4	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1796	1	5178	4	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1797	1	5178	8	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1798	1	5178	2	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1799	1	5178	8	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1800	1	5178	2	106	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1801	1	5178	9	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1802	1	5178	8	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1803	1	5178	4	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1804	1	5178	8	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1805	1	5178	9	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1806	1	5178	8	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1807	1	5178	2	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1808	1	5178	8	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1809	1	5178	9	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1810	1	5178	9	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1811	1	5178	4	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1812	1	5178	2	118	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1813	1	5178	2	119	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1814	1	5178	4	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1815	1	5178	4	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1816	1	5178	1	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1817	1	5178	8	123	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1818	1	5178	8	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1819	1	5178	2	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1820	1	5178	2	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1821	1	5178	9	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1822	1	5178	8	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1823	1	5178	8	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1824	1	5178	7	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1825	1	5178	2	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1826	1	5178	4	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1827	1	5178	2	133	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1828	1	5178	9	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1829	1	5178	5	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1830	1	5178	1	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1831	1	5178	4	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1832	1	5178	8	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1833	1	5178	2	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1834	1	5178	8	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1835	1	5178	2	141	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1836	1	5178	4	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1837	1	5178	2	143	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1838	1	5178	8	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1839	1	5178	4	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1840	1	5178	9	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1841	1	5178	2	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1842	1	5178	4	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1843	1	5178	4	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1844	1	5178	8	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1845	1	5178	2	151	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1846	1	5178	1	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1847	1	5178	9	153	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1848	1	5178	2	154	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1849	1	5178	4	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1850	1	5178	2	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1851	1	5178	1	157	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1852	1	5178	4	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1853	1	5178	9	159	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1854	1	5178	9	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1855	1	5178	9	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1856	1	5178	4	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1857	1	5178	9	163	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1858	1	5178	9	164	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1859	1	5178	8	165	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1860	1	5178	3	166	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1861	1	5178	9	167	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1862	1	5178	2	168	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1863	1	5178	8	169	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1864	1	5178	9	170	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1865	1	5178	7	171	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1866	1	5179	8	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1867	1	5179	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1868	1	5179	4	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1869	1	5179	2	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1870	1	5179	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1871	1	5179	2	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1872	1	5179	1	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1873	1	5179	2	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1874	1	5179	1	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1875	1	5179	8	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1876	1	5179	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1877	1	5179	8	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1878	1	5179	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1879	1	5179	4	14	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1880	1	5179	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1881	1	5179	3	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1882	1	5179	9	17	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1883	1	5179	4	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1884	1	5179	9	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1885	1	5179	8	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1886	1	5179	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1887	1	5179	4	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1888	1	5179	4	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1889	1	5179	8	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1890	1	5179	2	25	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1891	1	5179	9	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1892	1	5179	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1893	1	5179	8	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1894	1	5179	1	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1895	1	5179	2	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1896	1	5179	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1897	1	5179	4	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1898	1	5179	2	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1899	1	5179	9	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1900	1	5179	9	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1901	1	5179	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1902	1	5179	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1903	1	5179	9	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1904	1	5179	8	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1905	1	5179	2	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1906	1	5179	4	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1907	1	5179	8	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1908	1	5179	4	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1909	1	5179	8	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1910	1	5179	4	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1911	1	5179	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1912	1	5179	8	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1913	1	5179	9	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1914	1	5179	2	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1915	1	5179	9	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1916	1	5179	4	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1917	1	5179	2	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1918	1	5179	4	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1919	1	5179	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1920	1	5179	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1921	1	5179	8	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1922	1	5179	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1923	1	5179	9	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1924	1	5179	8	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1925	1	5179	9	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1926	1	5179	9	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1927	1	5179	8	62	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1928	1	5180	4	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1929	1	5180	9	2	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1930	1	5180	4	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1931	1	5180	1	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1932	1	5180	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1933	1	5180	4	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1934	1	5180	2	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1935	1	5180	2	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1936	1	5180	8	9	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1937	1	5180	8	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1938	1	5180	8	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1939	1	5180	9	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1940	1	5180	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1941	1	5180	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1942	1	5180	4	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1943	1	5180	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1944	1	5180	2	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1945	1	5180	9	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1946	1	5180	4	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1947	1	5180	1	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1948	1	5180	9	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1949	1	5180	9	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1950	1	5180	8	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1951	1	5180	4	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1952	1	5180	9	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1953	1	5180	4	26	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1954	1	5180	1	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1955	1	5180	9	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1956	1	5180	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1957	1	5180	2	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1958	1	5180	4	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1959	1	5180	4	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1960	1	5180	9	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1961	1	5180	1	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1962	1	5180	9	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1963	1	5180	5	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1964	1	5180	8	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1965	1	5180	9	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1966	1	5180	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1967	1	5180	8	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1968	1	5180	2	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1969	1	5180	9	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1970	1	5180	8	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1971	1	5180	1	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1972	1	5180	4	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1973	1	5180	4	46	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1974	1	5180	9	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1975	1	5180	2	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1976	1	5180	4	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1977	1	5180	1	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1978	1	5180	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1979	1	5180	9	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1980	1	5180	8	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1981	1	5180	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1982	1	5180	4	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1983	1	5180	1	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1984	1	5180	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1985	1	5180	2	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1986	1	5180	8	59	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1987	1	5180	8	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1988	1	5180	4	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1989	1	5180	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1990	1	5180	4	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1991	1	5180	1	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1992	1	5180	1	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1993	1	5180	4	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1994	1	5180	4	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1995	1	5180	2	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1996	1	5180	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1997	1	5180	9	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+1998	1	5180	9	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+1999	1	5180	8	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2000	1	5180	4	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2001	1	5180	2	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2002	1	5180	1	75	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2003	1	5180	4	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2004	1	5180	9	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2005	1	5180	1	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2006	1	5180	9	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2007	1	5180	4	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2008	1	5180	8	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2009	1	5180	4	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2010	1	5180	8	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2011	1	5180	1	84	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2012	1	5180	9	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2013	1	5180	9	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2014	1	5180	9	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2015	1	5180	5	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2016	1	5180	9	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2017	1	5180	4	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2018	1	5180	4	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2019	1	5180	2	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2020	1	5180	1	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2021	1	5180	2	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2022	1	5180	6	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2023	1	5180	8	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2024	1	5180	2	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2025	1	5180	2	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2026	1	5180	2	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2027	1	5180	9	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2028	1	5180	9	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2029	1	5180	9	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2030	1	5180	9	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2031	1	5180	9	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2032	1	5180	2	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2033	1	5180	4	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2034	1	5180	2	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2035	1	5180	9	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2036	1	5180	9	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2037	1	5180	8	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2038	1	5180	4	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2039	1	5180	8	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2040	1	5180	5	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2041	1	5180	2	114	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2042	1	5180	2	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2043	1	5180	2	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2044	1	5180	8	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2045	1	5180	9	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2046	1	5180	4	119	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2047	1	5180	8	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2048	1	5180	8	121	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2049	1	5180	9	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2050	1	5180	4	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2051	1	5180	2	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2052	1	5180	1	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2053	1	5180	1	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2054	1	5180	8	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2055	1	5180	2	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2056	1	5180	9	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2057	1	5180	9	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2058	1	5180	8	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2059	1	5180	9	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2060	1	5180	2	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2061	1	5180	2	134	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2062	1	5180	4	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2063	1	5180	8	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2064	1	5180	9	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2065	1	5180	2	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2066	1	5180	1	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2067	1	5180	4	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2068	1	5180	8	141	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2069	1	5180	7	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2070	1	5180	9	143	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2071	1	5180	4	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2072	1	5180	1	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2073	1	5180	2	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2074	1	5180	4	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2075	1	5180	4	148	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2076	1	5180	8	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2077	1	5180	2	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2078	1	5180	2	151	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2079	1	5180	2	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2080	1	5180	9	153	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2081	1	5180	8	154	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2082	1	5180	4	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2083	1	5180	8	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2084	1	5180	2	157	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2085	1	5180	2	158	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2086	1	5180	4	159	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2087	1	5180	8	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2088	1	5180	2	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2089	1	5181	8	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2090	1	5181	8	2	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2091	1	5181	2	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2092	1	5181	2	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2093	1	5181	2	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2094	1	5181	9	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2095	1	5181	9	7	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2096	1	5181	4	8	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2097	1	5181	4	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2098	1	5181	2	10	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2099	1	5181	8	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2100	1	5181	2	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2101	1	5181	2	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2102	1	5181	2	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2103	1	5181	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2104	1	5181	2	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2105	1	5181	2	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2106	1	5181	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2107	1	5181	4	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2108	1	5181	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2109	1	5181	9	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2110	1	5181	4	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2111	1	5181	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2112	1	5181	1	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2113	1	5181	2	25	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2114	1	5181	5	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2115	1	5181	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2116	1	5181	8	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2117	1	5181	2	29	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2118	1	5181	4	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2119	1	5181	4	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2120	1	5181	2	32	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2121	1	5181	4	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2122	1	5181	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2123	1	5181	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2124	1	5181	7	36	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2125	1	5181	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2126	1	5181	4	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2127	1	5181	2	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2128	1	5181	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2129	1	5181	4	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2130	1	5181	4	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2131	1	5181	2	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2132	1	5181	4	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2133	1	5181	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2134	1	5181	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2135	1	5181	2	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2136	1	5181	2	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2137	1	5181	9	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2138	1	5181	8	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2139	1	5181	8	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2140	1	5181	8	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2141	1	5181	8	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2142	1	5181	4	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2143	1	5181	9	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2144	1	5181	2	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2145	1	5181	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2146	1	5181	9	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2147	1	5181	2	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2148	1	5181	9	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2149	1	5181	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2150	1	5181	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2151	1	5181	4	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2152	1	5181	2	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2153	1	5181	9	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2154	1	5181	2	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2155	1	5181	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2156	1	5181	9	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2157	1	5181	9	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2158	1	5181	4	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2159	1	5181	2	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2160	1	5181	8	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2161	1	5181	9	73	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2162	1	5181	9	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2163	1	5181	4	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2164	1	5181	2	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2165	1	5181	2	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2166	1	5181	4	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2167	1	5181	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2168	1	5181	8	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2169	1	5181	8	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2170	1	5181	7	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2171	1	5181	8	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2172	1	5181	9	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2173	1	5181	1	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2174	1	5181	8	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2175	1	5181	9	87	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2176	1	5181	2	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2177	1	5181	2	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2178	1	5181	4	90	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2179	1	5181	8	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2180	1	5181	9	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2181	1	5181	10	93	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2182	1	5181	4	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2183	1	5181	8	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2184	1	5181	8	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2185	1	5181	4	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2186	1	5181	8	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2187	1	5181	9	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2188	1	5181	2	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2189	1	5181	4	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2190	1	5181	2	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2191	1	5181	4	103	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2192	1	5181	2	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2193	1	5181	6	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2194	1	5181	9	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2195	1	5181	4	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2196	1	5181	6	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2197	1	5181	4	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2198	1	5181	8	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2199	1	5181	2	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2200	1	5181	9	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2201	1	5181	8	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2202	1	5181	8	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2203	1	5181	9	115	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2204	1	5181	4	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2205	1	5181	1	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2206	1	5181	4	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2207	1	5181	2	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2208	1	5181	2	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2209	1	5181	4	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2210	1	5181	2	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2211	1	5181	8	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2212	1	5181	2	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2213	1	5181	1	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2214	1	5181	8	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2215	1	5181	4	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2216	1	5181	9	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2217	1	5181	4	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2218	1	5181	8	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2219	1	5181	4	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2220	1	5181	4	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2221	1	5181	4	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2222	1	5181	8	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2223	1	5181	4	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2224	1	5181	2	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2225	1	5181	8	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2226	1	5181	9	138	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2227	1	5181	6	139	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2228	1	5181	5	140	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2229	1	5181	4	141	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2230	1	5181	9	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2231	1	5181	4	143	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2232	1	5181	4	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2233	1	5181	4	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2234	1	5181	8	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2235	1	5181	4	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2236	1	5181	9	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2237	1	5181	4	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2238	1	5181	8	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2239	1	5181	2	151	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2240	1	5181	2	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2241	1	5181	2	153	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2242	1	5181	9	154	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2243	1	5181	4	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2244	1	5181	2	156	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2245	1	5181	2	157	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2246	1	5181	8	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2247	1	5181	8	159	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2248	1	5181	2	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2249	1	5181	2	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2250	1	5181	9	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2251	1	5181	2	163	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2252	1	5181	8	164	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2253	1	5181	2	165	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2254	1	5181	4	166	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2255	1	5181	9	167	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2256	1	5181	4	168	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2257	1	5181	9	169	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2258	1	5181	8	170	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2259	1	5181	4	171	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2260	1	5181	8	172	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2261	1	5181	8	173	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2262	1	5181	4	174	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2263	1	5181	8	175	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2264	1	5181	2	176	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2265	1	5181	9	177	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2266	1	5181	8	178	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2267	1	5181	4	179	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2268	1	5181	4	180	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2269	1	5181	4	181	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2270	1	5181	9	182	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2271	1	5181	4	183	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2272	1	5181	6	184	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2273	1	5181	1	185	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2274	1	5181	2	186	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2275	1	5181	4	187	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2276	1	5181	1	188	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2277	1	5181	8	189	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2278	1	5181	10	190	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2279	1	5181	2	191	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2280	1	5181	4	192	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2281	1	5181	4	193	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2282	1	5182	8	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2283	1	5182	9	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2284	1	5182	4	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2285	1	5182	2	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2286	1	5182	4	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2287	1	5182	9	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2288	1	5182	9	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2289	1	5182	4	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2290	1	5182	1	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2291	1	5182	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2292	1	5182	8	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2293	1	5182	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2294	1	5182	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2295	1	5182	2	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2296	1	5182	2	15	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2297	1	5182	1	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2298	1	5182	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2299	1	5182	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2300	1	5182	2	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2301	1	5182	4	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2302	1	5182	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2303	1	5182	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2304	1	5182	9	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2305	1	5182	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2306	1	5182	4	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2307	1	5182	9	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2308	1	5182	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2309	1	5182	8	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2310	1	5182	4	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2311	1	5182	9	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2312	1	5182	2	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2313	1	5182	8	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2314	1	5182	2	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2315	1	5182	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2316	1	5182	8	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2317	1	5182	4	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2318	1	5182	8	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2319	1	5182	8	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2320	1	5182	5	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2321	1	5182	8	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2322	1	5182	4	41	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2323	1	5182	2	42	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2324	1	5182	5	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2325	1	5182	4	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2326	1	5182	2	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2327	1	5182	5	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2328	1	5182	5	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2329	1	5182	9	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2330	1	5182	4	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2331	1	5182	8	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2332	1	5182	4	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2333	1	5182	2	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2334	1	5182	9	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2335	1	5182	2	54	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2336	1	5182	2	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2337	1	5182	4	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2338	1	5182	2	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2339	1	5182	2	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2340	1	5182	4	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2341	1	5182	8	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2342	1	5182	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2343	1	5182	8	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2344	1	5182	7	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2345	1	5182	1	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2346	1	5182	9	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2347	1	5182	9	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2348	1	5182	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2349	1	5182	4	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2350	1	5182	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2351	1	5182	8	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2352	1	5182	4	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2353	1	5182	5	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2354	1	5182	4	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2355	1	5182	4	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2356	1	5182	2	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2357	1	5182	9	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2358	1	5182	8	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2359	1	5182	9	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2360	1	5182	2	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2361	1	5182	6	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2362	1	5182	10	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2363	1	5182	4	82	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2364	1	5182	9	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2365	1	5182	4	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2366	1	5182	4	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2367	1	5182	2	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2368	1	5182	2	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2369	1	5182	9	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2370	1	5182	4	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2371	1	5182	4	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2372	1	5182	9	91	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2373	1	5182	8	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2374	1	5182	2	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2375	1	5182	4	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2376	1	5182	4	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2377	1	5182	9	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2378	1	5182	8	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2379	1	5182	4	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2380	1	5182	9	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2381	1	5182	4	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2382	1	5182	8	101	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2383	1	5182	2	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2384	1	5182	9	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2385	1	5182	2	104	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2386	1	5182	2	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2387	1	5182	8	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2388	1	5182	2	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2389	1	5182	8	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2390	1	5182	8	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2391	1	5182	9	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2392	1	5182	4	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2393	1	5182	8	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2394	1	5182	8	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2395	1	5182	9	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2396	1	5182	9	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2397	1	5182	2	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2398	1	5182	2	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2399	1	5182	2	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2400	1	5182	2	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2401	1	5182	2	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2402	1	5182	7	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2403	1	5182	4	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2404	1	5182	8	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2405	1	5182	9	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2406	1	5182	8	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2407	1	5182	2	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2408	1	5182	2	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2409	1	5182	9	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2410	1	5182	9	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2411	1	5182	9	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2412	1	5182	2	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2413	1	5182	3	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2414	1	5182	5	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2415	1	5182	9	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2416	1	5182	1	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2417	1	5182	2	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2418	1	5182	8	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2419	1	5182	8	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2420	1	5182	2	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2421	1	5182	1	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2422	1	5182	9	141	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2423	1	5182	8	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2424	1	5182	9	143	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2425	1	5182	2	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2426	1	5182	4	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2427	1	5182	8	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2428	1	5182	4	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2429	1	5182	8	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2430	1	5182	8	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2431	1	5182	9	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2432	1	5182	5	151	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2433	1	5182	9	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2434	1	5182	8	153	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2435	1	5182	2	154	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2436	1	5182	2	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2437	1	5182	8	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2438	1	5182	9	157	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2439	1	5182	2	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2440	1	5182	2	159	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2441	1	5182	3	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2442	1	5182	8	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2443	1	5182	8	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2444	1	5182	9	163	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2445	1	5182	4	164	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2446	1	5182	2	165	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2447	1	5182	8	166	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2448	1	5182	4	167	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2449	1	5182	1	168	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2450	1	5182	2	169	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2451	1	5182	3	170	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2452	1	5182	2	171	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2453	1	5182	2	172	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2454	1	5182	4	173	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2455	1	5182	2	174	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2456	1	5182	9	175	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2457	1	5182	9	176	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2458	1	5182	8	177	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2459	1	5182	2	178	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2460	1	5182	2	179	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2461	1	5182	9	180	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2462	1	5182	10	181	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2463	1	5182	9	182	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2464	1	5182	1	183	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2465	1	5182	9	184	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2466	1	5183	2	1	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2467	1	5183	9	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2468	1	5183	9	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2469	1	5183	4	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2470	1	5183	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2471	1	5183	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2472	1	5183	2	7	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2473	1	5183	4	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2474	1	5183	4	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2475	1	5183	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2476	1	5183	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2477	1	5183	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2478	1	5183	2	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2479	1	5183	1	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2480	1	5183	2	15	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2481	1	5183	2	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2482	1	5183	2	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2483	1	5183	4	18	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2484	1	5183	9	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2485	1	5183	8	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2486	1	5183	2	21	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2487	1	5183	7	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2488	1	5183	8	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2489	1	5183	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2490	1	5183	2	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2491	1	5183	5	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2492	1	5183	9	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2493	1	5183	1	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2494	1	5183	1	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2495	1	5183	5	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2496	1	5183	2	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2497	1	5183	2	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2498	1	5183	4	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2499	1	5183	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2500	1	5183	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2501	1	5183	2	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2502	1	5183	1	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2503	1	5183	1	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2504	1	5183	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2505	1	5183	2	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2506	1	5183	2	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2507	1	5183	9	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2508	1	5183	8	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2509	1	5183	2	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2510	1	5183	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2511	1	5183	9	46	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2512	1	5183	4	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2513	1	5183	2	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2514	1	5183	9	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2515	1	5183	9	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2516	1	5183	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2517	1	5183	9	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2518	1	5183	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2519	1	5183	2	54	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2520	1	5183	8	55	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2521	1	5183	2	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2522	1	5183	2	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2523	1	5183	8	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2524	1	5183	8	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2525	1	5183	4	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2526	1	5183	4	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2527	1	5183	2	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2528	1	5183	8	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2529	1	5183	2	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2530	1	5183	2	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2531	1	5183	4	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2532	1	5183	8	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2533	1	5183	2	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2534	1	5183	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2535	1	5183	8	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2536	1	5183	8	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2537	1	5183	4	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2538	1	5183	8	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2539	1	5183	8	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2540	1	5183	4	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2541	1	5183	8	76	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2542	1	5183	2	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2543	1	5183	2	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2544	1	5183	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2545	1	5183	9	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2546	1	5183	8	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2547	1	5183	9	82	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2548	1	5183	9	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2549	1	5183	8	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2550	1	5183	2	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2551	1	5183	9	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2552	1	5183	5	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2553	1	5183	4	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2554	1	5183	9	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2555	1	5183	4	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2556	1	5183	2	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2557	1	5183	9	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2558	1	5183	2	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2559	1	5183	8	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2560	1	5183	4	95	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2561	1	5183	8	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2562	1	5183	8	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2563	1	5183	2	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2564	1	5183	1	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2565	1	5183	8	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2566	1	5183	5	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2567	1	5183	9	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2568	1	5183	2	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2569	1	5183	4	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2570	1	5183	9	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2571	1	5183	9	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2572	1	5183	4	107	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2573	1	5183	2	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2574	1	5183	2	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2575	1	5183	8	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2576	1	5183	8	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2577	1	5183	4	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2578	1	5183	2	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2579	1	5183	4	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2580	1	5183	8	115	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2581	1	5183	8	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2582	1	5183	8	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2583	1	5183	8	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2584	1	5183	1	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2585	1	5183	2	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2586	1	5183	4	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2587	1	5183	9	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2588	1	5183	9	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2589	1	5183	8	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2590	1	5183	9	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2591	1	5183	2	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2592	1	5183	4	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2593	1	5183	4	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2594	1	5183	4	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2595	1	5183	9	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2596	1	5183	9	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2597	1	5183	4	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2598	1	5183	9	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2599	1	5183	1	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2600	1	5183	9	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2601	1	5183	2	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2602	1	5183	4	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2603	1	5183	2	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2604	1	5183	8	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2605	1	5183	9	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2606	1	5183	2	141	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2607	1	5183	1	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2608	1	5183	2	143	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2609	1	5183	8	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2610	1	5183	4	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2611	1	5183	4	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2612	1	5183	8	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2613	1	5183	4	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2614	1	5183	9	149	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2615	1	5183	4	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2616	1	5183	2	151	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2617	1	5183	1	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2618	1	5183	4	153	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2619	1	5183	8	154	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2620	1	5183	9	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2621	1	5183	9	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2622	1	5183	2	157	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2623	1	5183	2	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2624	1	5183	9	159	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2625	1	5183	9	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2626	1	5183	9	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2627	1	5183	9	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2628	1	5183	4	163	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2629	1	5183	1	164	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2630	1	5183	4	165	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2631	1	5184	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2632	1	5184	2	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2633	1	5184	9	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2634	1	5184	4	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2635	1	5184	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2636	1	5184	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2637	1	5184	2	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2638	1	5184	2	8	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2639	1	5184	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2640	1	5184	2	10	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2641	1	5184	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2642	1	5184	5	12	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2643	1	5184	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2644	1	5184	8	14	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2645	1	5184	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2646	1	5184	9	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2647	1	5184	8	17	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2648	1	5184	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2649	1	5184	10	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2650	1	5184	4	20	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2651	1	5184	3	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2652	1	5184	4	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2653	1	5184	1	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2654	1	5184	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2655	1	5184	8	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2656	1	5184	8	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2657	1	5184	4	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2658	1	5184	9	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2659	1	5184	1	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2660	1	5184	4	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2661	1	5184	4	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2662	1	5184	4	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2663	1	5184	8	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2664	1	5184	2	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2665	1	5184	8	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2666	1	5184	9	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2667	1	5184	6	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2668	1	5184	4	38	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2669	1	5184	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2670	1	5184	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2671	1	5184	9	41	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2672	1	5184	2	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2673	1	5184	2	43	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2674	1	5184	8	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2675	1	5184	9	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2676	1	5184	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2677	1	5184	4	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2678	1	5184	2	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2679	1	5184	2	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2680	1	5184	2	50	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2681	1	5184	9	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2682	1	5184	8	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2683	1	5184	9	53	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2684	1	5184	9	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2685	1	5184	2	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2686	1	5184	4	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2687	1	5184	9	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2688	1	5184	4	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2689	1	5184	2	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2690	1	5184	2	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2691	1	5184	4	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2692	1	5184	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2693	1	5184	8	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2694	1	5184	8	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2695	1	5184	4	65	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2696	1	5184	2	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2697	1	5184	2	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2698	1	5184	8	68	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2699	1	5184	9	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2700	1	5184	2	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2701	1	5184	9	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2702	1	5184	1	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2703	1	5184	2	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2704	1	5184	8	74	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2705	1	5184	4	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2706	1	5184	8	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2707	1	5184	8	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2708	1	5184	8	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2709	1	5184	9	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2710	1	5184	9	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2711	1	5184	8	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2712	1	5184	4	82	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2713	1	5184	4	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2714	1	5184	8	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2715	1	5184	1	85	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2716	1	5184	2	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2717	1	5184	2	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2718	1	5184	8	88	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2719	1	5184	9	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2720	1	5184	9	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2721	1	5184	2	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2722	1	5184	4	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2723	1	5184	9	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2724	1	5184	2	94	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2725	1	5184	9	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2726	1	5184	4	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2727	1	5184	9	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2728	1	5184	9	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2729	1	5184	9	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2730	1	5184	2	100	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2731	1	5184	4	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2732	1	5184	8	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2733	1	5184	4	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2734	1	5184	8	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2735	1	5184	9	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2736	1	5184	1	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2737	1	5184	9	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2738	1	5184	8	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2739	1	5184	2	109	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2740	1	5184	8	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2741	1	5184	8	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2742	1	5184	1	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2743	1	5184	4	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2744	1	5184	4	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2745	1	5184	7	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2746	1	5184	9	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2747	1	5184	8	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2748	1	5184	9	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2749	1	5184	9	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2750	1	5184	2	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2751	1	5184	9	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2752	1	5184	2	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2753	1	5184	8	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2754	1	5184	2	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2755	1	5184	8	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2756	1	5184	2	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2757	1	5184	2	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2758	1	5184	9	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2759	1	5184	9	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2760	1	5184	9	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2761	1	5184	8	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2762	1	5184	4	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2763	1	5184	4	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2764	1	5184	2	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2765	1	5184	8	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2766	1	5184	2	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2767	1	5184	2	137	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2768	1	5184	4	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2769	1	5184	4	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2770	1	5185	8	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2771	1	5185	4	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2772	1	5185	2	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2773	1	5185	9	4	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2774	1	5185	4	5	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2775	1	5185	4	6	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2776	1	5185	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2777	1	5185	4	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2778	1	5185	9	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2779	1	5185	2	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2780	1	5185	4	11	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2781	1	5185	2	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2782	1	5185	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2783	1	5185	4	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2784	1	5185	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2785	1	5185	4	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2786	1	5185	4	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2787	1	5185	6	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2788	1	5185	2	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2789	1	5185	5	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2790	1	5185	3	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2791	1	5185	4	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2792	1	5185	9	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2793	1	5185	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2794	1	5185	8	25	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2795	1	5185	4	26	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2796	1	5185	9	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2797	1	5185	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2798	1	5185	9	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2799	1	5185	9	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2800	1	5185	9	31	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2801	1	5185	5	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2802	1	5185	1	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2803	1	5185	9	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2804	1	5185	9	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2805	1	5185	4	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2806	1	5185	2	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2807	1	5185	8	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2808	1	5185	8	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2809	1	5185	9	40	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2810	1	5185	2	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2811	1	5185	4	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2812	1	5185	6	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2813	1	5185	4	44	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2814	1	5185	1	45	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2815	1	5185	7	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2816	1	5185	4	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2817	1	5185	4	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2818	1	5185	2	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2819	1	5185	2	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2820	1	5185	4	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2821	1	5185	8	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2822	1	5185	9	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2823	1	5185	4	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2824	1	5185	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2825	1	5185	8	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2826	1	5185	9	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2827	1	5185	2	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2828	1	5185	2	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2829	1	5185	2	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2830	1	5185	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2831	1	5185	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2832	1	5185	4	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2833	1	5185	8	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2834	1	5185	9	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2835	1	5185	4	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2836	1	5185	2	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2837	1	5185	9	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2838	1	5185	2	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2839	1	5185	2	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2840	1	5185	4	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2841	1	5185	8	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2842	1	5185	9	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2843	1	5185	4	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2844	1	5185	8	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2845	1	5185	8	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2846	1	5185	2	77	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2847	1	5185	2	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2848	1	5185	4	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2849	1	5185	7	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2850	1	5185	2	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2851	1	5185	9	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2852	1	5185	9	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2853	1	5185	9	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2854	1	5185	9	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2855	1	5185	9	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2856	1	5185	4	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2857	1	5185	2	88	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2858	1	5185	4	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2859	1	5185	8	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2860	1	5185	9	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2861	1	5185	4	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2862	1	5185	9	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2863	1	5185	8	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2864	1	5185	4	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2865	1	5185	2	96	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2866	1	5185	9	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2867	1	5185	9	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2868	1	5185	8	99	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2869	1	5185	5	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2870	1	5185	4	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2871	1	5185	2	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2872	1	5185	4	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2873	1	5185	8	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2874	1	5185	9	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2875	1	5185	4	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2876	1	5185	2	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2877	1	5185	8	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2878	1	5185	2	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2879	1	5185	4	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2880	1	5185	8	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2881	1	5185	2	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2882	1	5185	2	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2883	1	5185	8	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2884	1	5185	4	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2885	1	5185	7	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2886	1	5185	4	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2887	1	5185	4	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2888	1	5185	2	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2889	1	5185	4	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2890	1	5185	4	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2891	1	5185	9	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2892	1	5185	8	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2893	1	5185	9	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2894	1	5185	4	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2895	1	5185	8	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2896	1	5185	4	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2897	1	5185	2	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2898	1	5185	4	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2899	1	5185	4	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2900	1	5185	3	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2901	1	5185	2	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2902	1	5185	4	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2903	1	5185	9	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2904	1	5185	1	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2905	1	5185	8	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2906	1	5185	2	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2907	1	5185	8	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2908	1	5185	9	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2909	1	5185	2	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2910	1	5186	8	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2911	1	5186	2	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2912	1	5186	2	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2913	1	5186	3	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2914	1	5186	2	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2915	1	5186	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2916	1	5186	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2917	1	5186	2	8	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2918	1	5186	9	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2919	1	5186	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2920	1	5186	2	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2921	1	5186	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2922	1	5186	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2923	1	5186	4	14	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2924	1	5186	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2925	1	5186	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2926	1	5186	1	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2927	1	5186	8	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2928	1	5186	2	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2929	1	5186	4	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2930	1	5186	4	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2931	1	5186	2	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2932	1	5186	4	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2933	1	5186	4	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2934	1	5186	9	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2935	1	5186	2	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2936	1	5186	8	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2937	1	5186	8	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2938	1	5187	4	1	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2939	1	5187	2	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2940	1	5187	2	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2941	1	5187	8	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2942	1	5187	4	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2943	1	5187	9	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2944	1	5187	8	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2945	1	5187	9	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2946	1	5187	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2947	1	5187	8	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2948	1	5187	4	11	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2949	1	5187	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2950	1	5187	10	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2951	1	5187	2	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2952	1	5187	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2953	1	5187	9	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2954	1	5187	2	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2955	1	5187	4	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2956	1	5187	4	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2957	1	5187	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2958	1	5187	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2959	1	5187	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2960	1	5187	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2961	1	5187	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2962	1	5187	5	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2963	1	5187	2	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2964	1	5187	9	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2965	1	5187	4	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2966	1	5187	8	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2967	1	5187	2	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2968	1	5187	1	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2969	1	5187	8	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2970	1	5187	9	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2971	1	5187	9	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2972	1	5187	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2973	1	5187	4	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2974	1	5187	10	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2975	1	5187	6	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2976	1	5187	4	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2977	1	5187	2	40	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2978	1	5187	8	41	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2979	1	5187	9	42	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2980	1	5187	4	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2981	1	5187	9	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2982	1	5187	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2983	1	5187	8	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2984	1	5187	4	47	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2985	1	5187	4	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2986	1	5187	4	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2987	1	5187	3	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2988	1	5187	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2989	1	5187	9	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+2990	1	5187	8	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2991	1	5187	9	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2992	1	5187	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2993	1	5187	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2994	1	5187	9	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2995	1	5187	7	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2996	1	5187	1	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2997	1	5187	2	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2998	1	5187	9	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+2999	1	5187	2	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3000	1	5187	8	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3001	1	5187	4	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3002	1	5187	8	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3003	1	5187	4	66	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3004	1	5187	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3005	1	5187	9	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3006	1	5187	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3007	1	5187	2	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3008	1	5187	9	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3009	1	5187	9	72	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3010	1	5187	9	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3011	1	5187	8	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3012	1	5187	4	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3013	1	5187	2	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3014	1	5187	2	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3015	1	5187	8	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3016	1	5187	8	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3017	1	5187	2	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3018	1	5187	1	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3019	1	5187	2	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3020	1	5187	8	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3021	1	5187	4	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3022	1	5187	10	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3023	1	5187	4	86	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3024	1	5187	9	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3025	1	5187	2	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3026	1	5187	4	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3027	1	5187	9	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3028	1	5187	9	91	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3029	1	5187	8	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3030	1	5187	2	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3031	1	5187	2	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3032	1	5187	2	95	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3033	1	5187	9	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3034	1	5187	8	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3035	1	5187	8	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3036	1	5187	9	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3037	1	5187	2	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3038	1	5188	4	1	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3039	1	5188	2	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3040	1	5188	2	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3041	1	5188	9	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3042	1	5188	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3043	1	5188	4	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3044	1	5188	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3045	1	5188	8	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3046	1	5188	2	9	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3047	1	5188	9	10	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3048	1	5188	2	11	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3049	1	5188	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3050	1	5188	5	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3051	1	5188	5	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3052	1	5188	4	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3053	1	5188	4	16	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3054	1	5188	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3055	1	5188	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3056	1	5188	2	19	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3057	1	5188	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3058	1	5188	4	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3059	1	5188	6	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3060	1	5188	6	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3061	1	5188	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3062	1	5188	4	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3063	1	5188	9	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3064	1	5188	8	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3065	1	5188	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3066	1	5188	9	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3067	1	5188	8	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3068	1	5188	2	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3069	1	5188	2	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3070	1	5188	9	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3071	1	5188	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3072	1	5188	9	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3073	1	5188	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3074	1	5188	8	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3075	1	5188	2	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3076	1	5188	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3077	1	5188	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3078	1	5188	2	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3079	1	5188	5	42	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3080	1	5188	9	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3081	1	5188	4	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3082	1	5188	2	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3083	1	5188	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3084	1	5188	9	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3085	1	5188	9	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3086	1	5188	9	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3087	1	5188	2	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3088	1	5188	8	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3089	1	5188	8	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3090	1	5188	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3091	1	5188	1	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3092	1	5188	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3093	1	5188	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3094	1	5188	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3095	1	5188	9	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3096	1	5188	9	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3097	1	5188	4	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3098	1	5188	4	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3099	1	5188	6	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3100	1	5188	4	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3101	1	5188	9	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3102	1	5188	4	65	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3103	1	5188	9	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3104	1	5188	1	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3105	1	5188	4	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3106	1	5189	8	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3107	1	5189	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3108	1	5189	8	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3109	1	5189	8	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3110	1	5189	4	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3111	1	5189	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3112	1	5189	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3113	1	5189	9	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3114	1	5189	8	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3115	1	5189	9	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3116	1	5189	8	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3117	1	5189	8	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3118	1	5189	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3119	1	5189	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3120	1	5189	4	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3121	1	5189	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3122	1	5189	1	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3123	1	5189	4	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3124	1	5189	8	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3125	1	5189	9	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3126	1	5189	9	21	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3127	1	5189	2	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3128	1	5189	10	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3129	1	5189	4	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3130	1	5189	8	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3131	1	5189	4	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3132	1	5189	4	27	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3133	1	5189	4	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3134	1	5189	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3135	1	5189	5	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3136	1	5189	2	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3137	1	5189	9	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3138	1	5189	6	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3139	1	5189	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3140	1	5189	8	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3141	1	5189	1	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3142	1	5189	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3143	1	5189	2	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3144	1	5189	2	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3145	1	5189	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3146	1	5189	2	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3147	1	5189	4	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3148	1	5189	2	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3149	1	5189	1	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3150	1	5189	9	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3151	1	5189	8	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3152	1	5189	4	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3153	1	5189	4	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3154	1	5189	9	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3155	1	5189	4	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3156	1	5189	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3157	1	5189	8	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3158	1	5189	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3159	1	5189	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3160	1	5189	4	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3161	1	5189	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3162	1	5189	4	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3163	1	5189	2	58	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3164	1	5189	1	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3165	1	5189	2	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3166	1	5189	8	61	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3167	1	5189	4	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3168	1	5189	2	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3169	1	5189	9	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3170	1	5189	4	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3171	1	5189	8	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3172	1	5189	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3173	1	5189	10	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3174	1	5189	4	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3175	1	5189	8	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3176	1	5189	4	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3177	1	5189	8	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3178	1	5189	1	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3179	1	5190	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3180	1	5190	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3181	1	5190	2	3	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3182	1	5190	6	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3183	1	5190	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3184	1	5190	1	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3185	1	5190	9	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3186	1	5190	8	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3187	1	5190	9	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3188	1	5190	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3189	1	5190	6	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3190	1	5190	4	12	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3191	1	5190	9	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3192	1	5190	2	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3193	1	5190	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3194	1	5190	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3195	1	5190	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3196	1	5190	4	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3197	1	5190	2	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3198	1	5190	8	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3199	1	5190	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3200	1	5190	9	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3201	1	5190	4	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3202	1	5190	4	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3203	1	5190	4	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3204	1	5190	4	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3205	1	5190	4	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3206	1	5190	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3207	1	5190	2	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3208	1	5190	2	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3209	1	5190	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3210	1	5190	9	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3211	1	5190	4	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3212	1	5190	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3213	1	5190	1	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3214	1	5190	9	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3215	1	5190	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3216	1	5190	4	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3217	1	5190	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3218	1	5190	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3219	1	5190	1	41	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3220	1	5190	2	42	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3221	1	5190	2	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3222	1	5190	9	44	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3223	1	5190	8	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3224	1	5190	8	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3225	1	5190	4	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3226	1	5190	9	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3227	1	5190	4	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3228	1	5190	8	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3229	1	5190	4	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3230	1	5190	9	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3231	1	5190	9	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3232	1	5190	1	54	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3233	1	5190	4	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3234	1	5190	4	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3235	1	5190	4	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3236	1	5190	5	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3237	1	5190	2	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3238	1	5190	2	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3239	1	5190	9	61	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3240	1	5190	9	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3241	1	5190	2	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3242	1	5190	4	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3243	1	5190	2	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3244	1	5190	2	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3245	1	5190	2	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3246	1	5190	8	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3247	1	5190	8	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3248	1	5190	4	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3249	1	5190	4	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3250	1	5190	2	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3251	1	5190	9	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3252	1	5190	4	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3253	1	5190	9	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3254	1	5190	9	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3255	1	5190	9	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3256	1	5190	4	78	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3257	1	5190	8	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3258	1	5190	8	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3259	1	5190	2	81	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3260	1	5190	1	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3261	1	5190	2	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3262	1	5190	8	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3263	1	5190	9	85	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3264	1	5190	4	86	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3265	1	5190	2	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3266	1	5190	8	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3267	1	5190	4	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3268	1	5190	9	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3269	1	5190	8	91	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3270	1	5190	1	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3271	1	5190	4	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3272	1	5190	8	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3273	1	5190	2	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3274	1	5190	4	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3275	1	5190	2	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3276	1	5190	9	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3277	1	5190	9	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3278	1	5190	8	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3279	1	5190	4	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3280	1	5190	9	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3281	1	5190	9	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3282	1	5190	9	104	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3283	1	5190	9	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3284	1	5190	8	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3285	1	5190	8	107	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3286	1	5190	2	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3287	1	5190	2	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3288	1	5190	9	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3289	1	5190	4	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3290	1	5190	2	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3291	1	5190	4	113	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3292	1	5190	9	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3293	1	5190	2	115	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3294	1	5190	2	116	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3295	1	5190	2	117	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3296	1	5190	4	118	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3297	1	5190	10	119	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3298	1	5190	8	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3299	1	5190	2	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3300	1	5190	7	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3301	1	5190	8	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3302	1	5190	8	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3303	1	5190	2	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3304	1	5190	4	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3305	1	5190	1	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3306	1	5190	4	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3307	1	5190	8	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3308	1	5190	8	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3309	1	5190	7	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3310	1	5190	8	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3311	1	5190	9	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3312	1	5190	2	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3313	1	5190	8	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3314	1	5190	8	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3315	1	5190	2	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3316	1	5190	4	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3317	1	5190	4	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3318	1	5190	8	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3319	1	5190	2	141	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3320	1	5190	9	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3321	1	5190	4	143	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3322	1	5190	8	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3323	1	5190	9	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3324	1	5190	2	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3325	1	5190	2	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3326	1	5190	6	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3327	1	5190	8	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3328	1	5190	8	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3329	1	5190	8	151	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3330	1	5190	8	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3331	1	5190	9	153	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3332	1	5190	9	154	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3333	1	5190	4	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3334	1	5190	9	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3335	1	5190	9	157	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3336	1	5190	4	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3337	1	5190	2	159	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3338	1	5190	9	160	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3339	1	5190	4	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3340	1	5190	2	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3341	1	5190	8	163	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3342	1	5191	4	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3343	1	5191	8	2	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3344	1	5191	8	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3345	1	5191	9	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3346	1	5191	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3347	1	5191	8	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3348	1	5191	2	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3349	1	5191	4	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3350	1	5191	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3351	1	5191	4	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3352	1	5191	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3353	1	5191	2	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3354	1	5191	8	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3355	1	5191	8	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3356	1	5191	2	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3357	1	5191	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3358	1	5191	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3359	1	5191	4	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3360	1	5191	4	19	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3361	1	5191	4	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3362	1	5191	8	21	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3363	1	5191	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3364	1	5191	2	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3365	1	5191	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3366	1	5191	2	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3367	1	5191	2	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3368	1	5191	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3369	1	5191	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3370	1	5191	4	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3371	1	5191	4	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3372	1	5191	9	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3373	1	5191	9	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3374	1	5191	8	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3375	1	5191	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3376	1	5191	4	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3377	1	5191	9	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3378	1	5191	10	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3379	1	5191	1	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3380	1	5191	9	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3381	1	5191	2	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3382	1	5191	2	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3383	1	5191	8	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3384	1	5191	4	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3385	1	5191	8	44	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3386	1	5191	4	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3387	1	5191	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3388	1	5191	2	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3389	1	5191	8	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3390	1	5191	8	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3391	1	5191	4	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3392	1	5191	4	51	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3393	1	5191	7	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3394	1	5191	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3395	1	5191	8	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3396	1	5191	1	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3397	1	5191	9	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3398	1	5191	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3399	1	5191	9	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3400	1	5191	8	59	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3401	1	5191	8	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3402	1	5191	8	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3403	1	5191	8	62	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3404	1	5191	2	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3405	1	5191	4	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3406	1	5191	4	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3407	1	5191	2	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3408	1	5192	8	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3409	1	5192	2	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3410	1	5192	8	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3411	1	5192	2	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3412	1	5192	4	5	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3413	1	5192	4	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3414	1	5192	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3415	1	5192	2	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3416	1	5192	8	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3417	1	5192	9	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3418	1	5192	4	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3419	1	5192	2	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3420	1	5192	4	13	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3421	1	5192	9	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3422	1	5192	1	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3423	1	5192	8	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3424	1	5192	2	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3425	1	5192	4	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3426	1	5192	2	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3427	1	5192	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3428	1	5192	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3429	1	5192	8	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3430	1	5192	9	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3431	1	5192	4	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3432	1	5192	2	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3433	1	5192	2	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3434	1	5192	9	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3435	1	5192	9	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3436	1	5192	8	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3437	1	5192	6	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3438	1	5192	9	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3439	1	5192	4	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3440	1	5192	8	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3441	1	5192	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3442	1	5192	9	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3443	1	5192	9	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3444	1	5192	4	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3445	1	5192	4	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3446	1	5192	2	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3447	1	5192	9	40	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3448	1	5192	9	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3449	1	5192	1	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3450	1	5192	4	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3451	1	5192	2	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3452	1	5192	4	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3453	1	5192	9	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3454	1	5192	2	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3455	1	5192	2	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3456	1	5192	4	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3457	1	5192	9	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3458	1	5192	4	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3459	1	5192	4	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3460	1	5192	3	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3461	1	5192	4	54	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3462	1	5192	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3463	1	5192	8	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3464	1	5192	2	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3465	1	5192	8	58	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3466	1	5192	9	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3467	1	5192	4	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3468	1	5192	2	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3469	1	5192	2	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3470	1	5192	2	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3471	1	5192	2	64	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3472	1	5192	8	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3473	1	5192	4	66	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3474	1	5192	8	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3475	1	5192	8	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3476	1	5193	9	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3477	1	5193	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3478	1	5193	1	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3479	1	5193	8	4	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3480	1	5193	8	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3481	1	5193	9	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3482	1	5193	2	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3483	1	5193	4	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3484	1	5193	8	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3485	1	5193	9	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3486	1	5193	9	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3487	1	5193	2	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3488	1	5193	8	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3489	1	5193	4	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3490	1	5193	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3491	1	5193	4	16	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3492	1	5193	9	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3493	1	5193	4	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3494	1	5193	4	19	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3495	1	5193	8	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3496	1	5193	8	21	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3497	1	5193	9	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3498	1	5193	9	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3499	1	5193	9	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3500	1	5193	9	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3501	1	5193	6	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3502	1	5193	2	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3503	1	5193	8	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3504	1	5193	1	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3505	1	5193	2	30	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3506	1	5193	8	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3507	1	5193	1	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3508	1	5193	1	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3509	1	5193	8	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3510	1	5193	2	35	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3511	1	5193	9	36	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3512	1	5193	4	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3513	1	5193	9	38	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3514	1	5193	2	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3515	1	5193	9	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3516	1	5193	9	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3517	1	5193	7	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3518	1	5193	2	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3519	1	5193	5	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3520	1	5193	4	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3521	1	5193	6	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3522	1	5193	1	47	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3523	1	5193	4	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3524	1	5193	8	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3525	1	5193	8	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3526	1	5193	2	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3527	1	5193	9	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3528	1	5193	2	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3529	1	5193	4	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3530	1	5193	2	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3531	1	5193	8	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3532	1	5193	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3533	1	5193	4	58	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3534	1	5193	2	59	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3535	1	5193	4	60	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3536	1	5193	1	61	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3537	1	5193	8	62	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3538	1	5193	9	63	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3539	1	5193	1	64	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3540	1	5193	9	65	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3541	1	5193	3	66	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3542	1	5193	9	67	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3543	1	5193	9	68	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3544	1	5193	6	69	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3545	1	5193	8	70	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3546	1	5193	2	71	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3547	1	5193	4	72	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3548	1	5193	4	73	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3549	1	5193	2	74	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3550	1	5193	2	75	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3551	1	5193	4	76	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3552	1	5193	9	77	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3553	1	5193	8	78	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3554	1	5193	9	79	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3555	1	5193	2	80	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3556	1	5193	4	81	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3557	1	5193	1	82	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3558	1	5193	2	83	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3559	1	5193	9	84	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3560	1	5193	4	85	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3561	1	5193	4	86	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3562	1	5193	2	87	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3563	1	5193	4	88	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3564	1	5193	7	89	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3565	1	5193	9	90	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3566	1	5193	9	91	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3567	1	5193	9	92	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3568	1	5193	4	93	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3569	1	5193	8	94	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3570	1	5193	9	95	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3571	1	5193	2	96	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3572	1	5193	9	97	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3573	1	5193	4	98	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3574	1	5193	8	99	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3575	1	5193	6	100	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3576	1	5193	8	101	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3577	1	5193	9	102	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3578	1	5193	4	103	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3579	1	5193	9	104	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3580	1	5193	9	105	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3581	1	5193	2	106	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3582	1	5193	9	107	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3583	1	5193	9	108	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3584	1	5193	7	109	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3585	1	5193	9	110	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3586	1	5193	1	111	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3587	1	5193	8	112	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3588	1	5193	8	113	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3589	1	5193	9	114	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3590	1	5193	4	115	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3591	1	5193	8	116	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3592	1	5193	9	117	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3593	1	5193	9	118	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3594	1	5193	9	119	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3595	1	5193	2	120	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3596	1	5193	4	121	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3597	1	5193	1	122	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3598	1	5193	8	123	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3599	1	5193	9	124	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3600	1	5193	8	125	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3601	1	5193	9	126	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3602	1	5193	4	127	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3603	1	5193	8	128	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3604	1	5193	9	129	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3605	1	5193	2	130	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3606	1	5193	2	131	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3607	1	5193	2	132	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3608	1	5193	2	133	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3609	1	5193	4	134	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3610	1	5193	4	135	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3611	1	5193	8	136	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3612	1	5193	8	137	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3613	1	5193	9	138	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3614	1	5193	8	139	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3615	1	5193	8	140	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3616	1	5193	9	141	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3617	1	5193	2	142	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3618	1	5193	4	143	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3619	1	5193	2	144	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3620	1	5193	8	145	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3621	1	5193	9	146	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3622	1	5193	10	147	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3623	1	5193	9	148	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3624	1	5193	4	149	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3625	1	5193	8	150	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3626	1	5193	9	151	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3627	1	5193	2	152	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3628	1	5193	2	153	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3629	1	5193	4	154	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3630	1	5193	2	155	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3631	1	5193	9	156	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3632	1	5193	2	157	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3633	1	5193	8	158	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3634	1	5193	1	159	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3635	1	5193	8	160	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3636	1	5193	8	161	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3637	1	5193	9	162	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3638	1	5193	1	163	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3639	1	5193	9	164	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3640	1	5193	4	165	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3641	1	5193	2	166	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3642	1	5193	2	167	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3643	1	5193	8	168	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3644	1	5193	8	169	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3645	1	5193	4	170	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3646	1	5193	9	171	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3647	1	5193	2	172	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3648	1	5193	2	173	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3649	1	5193	4	174	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3650	1	5193	4	175	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3651	1	5193	4	176	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3652	1	5193	9	177	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3653	1	5193	2	178	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3654	1	5193	4	179	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3655	1	5193	8	180	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3656	1	5193	2	181	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3657	1	5194	4	1	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3658	1	5194	8	2	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3659	1	5194	9	3	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3660	1	5194	9	4	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3661	1	5194	9	5	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3662	1	5194	4	6	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3663	1	5194	4	7	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3664	1	5194	4	8	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3665	1	5194	2	9	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3666	1	5194	9	10	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3667	1	5194	8	11	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3668	1	5194	4	12	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3669	1	5194	4	13	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3670	1	5194	4	14	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3671	1	5194	8	15	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3672	1	5194	1	16	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3673	1	5194	8	17	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3674	1	5194	2	18	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3675	1	5194	2	19	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3676	1	5194	2	20	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3677	1	5194	1	21	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3678	1	5194	2	22	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3679	1	5194	4	23	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3680	1	5194	2	24	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3681	1	5194	9	25	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3682	1	5194	2	26	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3683	1	5194	8	27	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3684	1	5194	2	28	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3685	1	5194	4	29	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3686	1	5194	4	30	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3687	1	5194	4	31	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3688	1	5194	8	32	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3689	1	5194	8	33	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3690	1	5194	4	34	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3691	1	5194	2	35	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3692	1	5194	8	36	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3693	1	5194	9	37	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3694	1	5194	8	38	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3695	1	5194	4	39	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3696	1	5194	8	40	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3697	1	5194	4	41	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3698	1	5194	2	42	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3699	1	5194	1	43	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3700	1	5194	8	44	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3701	1	5194	4	45	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3702	1	5194	2	46	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3703	1	5194	8	47	1	\N	t	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3704	1	5194	9	48	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3705	1	5194	1	49	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3706	1	5194	9	50	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	2
+3707	1	5194	8	51	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3708	1	5194	9	52	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3709	1	5194	4	53	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3710	1	5194	9	54	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3711	1	5194	8	55	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3712	1	5194	8	56	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
+3713	1	5194	8	57	1	\N	f	\N	\N	\N	\N	\N	0101000020E61000000000000000000040000000000000F03F	\N	\N	1
 \.
 
 
@@ -22114,13 +26967,13 @@ COPY tracking.soil_types (id, name) FROM stdin;
 --
 
 COPY tracking.strata (id, planting_site_id, name, boundary, created_by, created_time, modified_by, modified_time, area_ha, initial_planting_density, boundary_modified_by, boundary_modified_time, stable_id, target_plant_density) FROM stdin;
-2	1	East	0106000020E6100000010000000103000000010000000B000000388944C34E5D52C058B3843DBD2F3540BD6C9823285D52C07E8CD4E58B2F354081EEBD89F35C52C0B8BD712FF62D35409AADF8F9325D52C015105E95552C3540AD01FC90515E52C0345791D42F2C3540E27EDC12245E52C0EC026540E62C354003B7331CF95D52C0E3DA2A467D2D35409DDA30D8E85D52C0F5CB937E102E35404B198252C95D52C07F0F598BA52E3540F954E2B7815D52C07962B3344C2F3540388944C34E5D52C058B3843DBD2F3540	1	2024-03-06 18:56:18.746285+00	1	2024-03-06 18:56:18.746285+00	182.243	1500	1	2024-03-06 18:56:18.746285+00	East	\N
-1	1	West	0106000020E6100000010000000103000000010000000E000000EFF06FC34E5D52C0180ADB3DBD2F3540E9D70AB8815D52C0248126354C2F35403A9CAA52C95D52C0B42ECC8BA52E354079545AD8E85D52C094EB067F102E3540DE305D1CF95D52C0F6FA9D467D2D3540BFF80513245E52C07423D840E62C3540576B4291515E52C023258AD42F2C354061CD3B146B5E52C003C8B6762C2C354079F0F654925E52C0D0A32CB6642C3540BD27E1269D5E52C08F035F801A2E3540C11FBCBF7E5E52C03B015258172F35401EA24957055E52C0E417E2C422303540610172399B5D52C02D1947EA1E303540EFF06FC34E5D52C0180ADB3DBD2F3540	1	2024-03-06 18:56:18.746285+00	1	2024-03-06 18:56:18.746285+00	175.871	1500	1	2024-03-06 18:56:18.746285+00	West	\N
-3	2	Stratum 01	0106000020E61000000200000001030000000100000007000000D0381DA8C3484340889607A5E6662F40A4E10EBBC44843407ECCFDAECD662F40042F4ACD6D4C434068F110B2E46B2F409816629A1650434074E65B27C04D2F40B81F8361AB564340F815919EAA592F400038BABB2B514340F83E6571B5722F40D0381DA8C3484340889607A5E6662F40010300000001000000040000008756D5DBCC4843400E9433C710662F4004177F2C4C4A4340C837B10F44432F40E8A9E623524A43400E9D37DD4E432F408756D5DBCC4843400E9433C710662F40	1	2025-05-29 18:45:59.772576+00	1	2025-05-29 18:45:59.772576+00	3626.978	1500	1	2025-05-29 18:45:59.772576+00	Stratum 01	\N
-4	2	Stratum 02	0106000020E61000000100000001030000000100000006000000A4E10EBBC44843407ECCFDAECD662F408756D5DBCC4843400E9433C710662F40E8A9E623524A43400E9D37DD4E432F409816629A1650434074E65B27C04D2F40042F4ACD6D4C434068F110B2E46B2F40A4E10EBBC44843407ECCFDAECD662F40	1	2025-05-29 18:45:59.772576+00	1	2025-05-29 18:45:59.772576+00	3166.965	1500	1	2025-05-29 18:45:59.772576+00	Stratum 02	\N
-5	3	Stratum 01	0106000020E61000000200000001030000000100000004000000D4F9485E6F3643409002C09245472F40ACB08F477436434098ADC79949472F40BF0284C7A5364340F2D8EB6A984E2F40D4F9485E6F3643409002C09245472F400103000000010000000B0000003FBE32D2D5364340882D38CB0F552F40183F57FAA23D4340908DBDCE3E5C2F40974FB1EB1A414340752F839505502F40C83EA43D20414340301B61F209502F405C1AD258783B434020F4AE18F6632F401F0145248139434047A107C5A66C2F4004CCF01B1A3A434098F168D6F1692F40ACC5CA905D374340B0ECFA7B22672F40D1679A57C5374340AE793CCF50742F4084021CDBBE374340E0B4497C6D742F403FBE32D2D5364340882D38CB0F552F40	1	2025-05-29 18:47:48.579314+00	1	2025-05-29 18:47:48.579314+00	1500.028	1500	1	2025-05-29 18:47:48.579314+00	Stratum 01	\N
-6	3	Stratum 02	0106000020E61000000100000001030000000100000005000000ACC5CA905D374340B0ECFA7B22672F4004CCF01B1A3A434098F168D6F1692F401F0145248139434047A107C5A66C2F40D1679A57C5374340AE793CCF50742F40ACC5CA905D374340B0ECFA7B22672F40	1	2025-05-29 18:47:48.579314+00	1	2025-05-29 18:47:48.579314+00	317.111	1500	1	2025-05-29 18:47:48.579314+00	Stratum 02	\N
-7	3	Stratum 03	0106000020E61000000100000001030000000100000006000000ACB08F477436434098ADC79949472F40974FB1EB1A414340752F839505502F40183F57FAA23D4340908DBDCE3E5C2F403FBE32D2D5364340882D38CB0F552F40BF0284C7A5364340F2D8EB6A984E2F40ACB08F477436434098ADC79949472F40	1	2025-05-29 18:47:48.579314+00	1	2025-05-29 18:47:48.579314+00	2276.724	1500	1	2025-05-29 18:47:48.579314+00	Stratum 03	\N
+2	1	East	0106000020E6100000010000000103000000010000000B000000388944C34E5D52C058B3843DBD2F3540BD6C9823285D52C07E8CD4E58B2F354081EEBD89F35C52C0B8BD712FF62D35409AADF8F9325D52C015105E95552C3540AD01FC90515E52C0345791D42F2C3540E27EDC12245E52C0EC026540E62C354003B7331CF95D52C0E3DA2A467D2D35409DDA30D8E85D52C0F5CB937E102E35404B198252C95D52C07F0F598BA52E3540F954E2B7815D52C07962B3344C2F3540388944C34E5D52C058B3843DBD2F3540	1	2024-03-06 10:56:18.746285-08	1	2024-03-06 10:56:18.746285-08	182.243	1500	1	2024-03-06 10:56:18.746285-08	East	\N
+1	1	West	0106000020E6100000010000000103000000010000000E000000EFF06FC34E5D52C0180ADB3DBD2F3540E9D70AB8815D52C0248126354C2F35403A9CAA52C95D52C0B42ECC8BA52E354079545AD8E85D52C094EB067F102E3540DE305D1CF95D52C0F6FA9D467D2D3540BFF80513245E52C07423D840E62C3540576B4291515E52C023258AD42F2C354061CD3B146B5E52C003C8B6762C2C354079F0F654925E52C0D0A32CB6642C3540BD27E1269D5E52C08F035F801A2E3540C11FBCBF7E5E52C03B015258172F35401EA24957055E52C0E417E2C422303540610172399B5D52C02D1947EA1E303540EFF06FC34E5D52C0180ADB3DBD2F3540	1	2024-03-06 10:56:18.746285-08	1	2024-03-06 10:56:18.746285-08	175.871	1500	1	2024-03-06 10:56:18.746285-08	West	\N
+3	2	Stratum 01	0106000020E61000000200000001030000000100000007000000D0381DA8C3484340889607A5E6662F40A4E10EBBC44843407ECCFDAECD662F40042F4ACD6D4C434068F110B2E46B2F409816629A1650434074E65B27C04D2F40B81F8361AB564340F815919EAA592F400038BABB2B514340F83E6571B5722F40D0381DA8C3484340889607A5E6662F40010300000001000000040000008756D5DBCC4843400E9433C710662F4004177F2C4C4A4340C837B10F44432F40E8A9E623524A43400E9D37DD4E432F408756D5DBCC4843400E9433C710662F40	1	2025-05-29 11:45:59.772576-07	1	2025-05-29 11:45:59.772576-07	3626.978	1500	1	2025-05-29 11:45:59.772576-07	Stratum 01	\N
+4	2	Stratum 02	0106000020E61000000100000001030000000100000006000000A4E10EBBC44843407ECCFDAECD662F408756D5DBCC4843400E9433C710662F40E8A9E623524A43400E9D37DD4E432F409816629A1650434074E65B27C04D2F40042F4ACD6D4C434068F110B2E46B2F40A4E10EBBC44843407ECCFDAECD662F40	1	2025-05-29 11:45:59.772576-07	1	2025-05-29 11:45:59.772576-07	3166.965	1500	1	2025-05-29 11:45:59.772576-07	Stratum 02	\N
+5	3	Stratum 01	0106000020E61000000200000001030000000100000004000000D4F9485E6F3643409002C09245472F40ACB08F477436434098ADC79949472F40BF0284C7A5364340F2D8EB6A984E2F40D4F9485E6F3643409002C09245472F400103000000010000000B0000003FBE32D2D5364340882D38CB0F552F40183F57FAA23D4340908DBDCE3E5C2F40974FB1EB1A414340752F839505502F40C83EA43D20414340301B61F209502F405C1AD258783B434020F4AE18F6632F401F0145248139434047A107C5A66C2F4004CCF01B1A3A434098F168D6F1692F40ACC5CA905D374340B0ECFA7B22672F40D1679A57C5374340AE793CCF50742F4084021CDBBE374340E0B4497C6D742F403FBE32D2D5364340882D38CB0F552F40	1	2025-05-29 11:47:48.579314-07	1	2025-05-29 11:47:48.579314-07	1500.028	1500	1	2025-05-29 11:47:48.579314-07	Stratum 01	\N
+6	3	Stratum 02	0106000020E61000000100000001030000000100000005000000ACC5CA905D374340B0ECFA7B22672F4004CCF01B1A3A434098F168D6F1692F401F0145248139434047A107C5A66C2F40D1679A57C5374340AE793CCF50742F40ACC5CA905D374340B0ECFA7B22672F40	1	2025-05-29 11:47:48.579314-07	1	2025-05-29 11:47:48.579314-07	317.111	1500	1	2025-05-29 11:47:48.579314-07	Stratum 02	\N
+7	3	Stratum 03	0106000020E61000000100000001030000000100000006000000ACB08F477436434098ADC79949472F40974FB1EB1A414340752F839505502F40183F57FAA23D4340908DBDCE3E5C2F403FBE32D2D5364340882D38CB0F552F40BF0284C7A5364340F2D8EB6A984E2F40ACB08F477436434098ADC79949472F40	1	2025-05-29 11:47:48.579314-07	1	2025-05-29 11:47:48.579314-07	2276.724	1500	1	2025-05-29 11:47:48.579314-07	Stratum 03	\N
 \.
 
 
@@ -22143,28 +26996,28 @@ COPY tracking.stratum_histories (id, planting_site_history_id, stratum_id, name,
 -- Data for Name: stratum_plot_selection_parameters; Type: TABLE DATA; Schema: tracking; Owner: -
 --
 
-COPY tracking.stratum_plot_selection_parameters (stratum_id, observation_type_id, variance, students_t, error_margin, num_permanent_plots, num_temporary_plots) FROM stdin;
-2	1	40000	1.282	100	5	2
-2	2	40000	1.282	100	5	2
-2	3	40000	1.282	100	0	7
-1	1	40000	1.282	100	5	2
-1	2	40000	1.282	100	5	2
-1	3	40000	1.282	100	0	7
-3	1	40000	1.645	100	8	3
-3	2	40000	1.645	100	8	3
-3	3	40000	1.645	100	0	11
-4	1	40000	1.645	100	8	3
-4	2	40000	1.645	100	8	3
-4	3	40000	1.645	100	0	11
-5	1	40000	1.645	100	8	3
-5	2	40000	1.645	100	8	3
-5	3	40000	1.645	100	0	11
-6	1	40000	1.645	100	8	3
-6	2	40000	1.645	100	8	3
-6	3	40000	1.645	100	0	11
-7	1	40000	1.645	100	8	3
-7	2	40000	1.645	100	8	3
-7	3	40000	1.645	100	0	11
+COPY tracking.stratum_plot_selection_parameters (stratum_id, observation_type_id, variance, students_t, error_margin, num_permanent_plots, num_temporary_plots, plot_precision_level_id, plot_selection_mode_id) FROM stdin;
+2	1	40000	1.282	100	5	2	\N	2
+2	2	40000	1.282	100	5	2	\N	2
+2	3	40000	1.282	100	0	7	\N	2
+1	1	40000	1.282	100	5	2	\N	2
+1	2	40000	1.282	100	5	2	\N	2
+1	3	40000	1.282	100	0	7	\N	2
+3	1	40000	1.645	100	8	3	\N	2
+3	2	40000	1.645	100	8	3	\N	2
+3	3	40000	1.645	100	0	11	\N	2
+4	1	40000	1.645	100	8	3	\N	2
+4	2	40000	1.645	100	8	3	\N	2
+4	3	40000	1.645	100	0	11	\N	2
+5	1	40000	1.645	100	8	3	\N	2
+5	2	40000	1.645	100	8	3	\N	2
+5	3	40000	1.645	100	0	11	\N	2
+6	1	40000	1.645	100	8	3	\N	2
+6	2	40000	1.645	100	8	3	\N	2
+6	3	40000	1.645	100	0	11	\N	2
+7	1	40000	1.645	100	8	3	\N	2
+7	2	40000	1.645	100	8	3	\N	2
+7	3	40000	1.645	100	0	11	\N	2
 \.
 
 
@@ -22199,15 +27052,15 @@ COPY tracking.stratum_t0_temp_densities (stratum_id, species_id, stratum_density
 --
 
 COPY tracking.substrata (id, stratum_id, name, full_name, boundary, created_by, created_time, modified_by, modified_time, planting_site_id, area_ha, planting_completed_time, observed_time, stable_id) FROM stdin;
-3	2	North	East-North	0106000020E610000001000000010300000001000000090000009B4E09D8E85D52C04CAC207E102E35405B6A720CE55D52C0213F4670222E35406E9F5852C95D52C053F0E58AA52E35400BD2B9B7815D52C0C84340344C2F354048061CC34E5D52C0FE94113DBD2F35402CA39223285D52C02E2FA2E58B2F354081EEBD89F35C52C0B8BD712FF62D354014392081115D52C0999CAA66312D35409B4E09D8E85D52C04CAC207E102E3540	1	2024-03-06 18:56:18.746285+00	1	2024-03-06 18:56:18.746285+00	1	92.823	\N	\N	East-North
-4	2	South	East-South	0106000020E61000000100000001030000000100000008000000BED4DFD7E85D52C0AC8CAD7D102E354057DE2981115D52C06ADA6966312D35409AADF8F9325D52C015105E95552C354013A1B490515E52C051229CD42F2C3540F3FBB312245E52C064E2F13FE62C354013340B1CF95D52C0D2BAB7457D2D3540753C0BD8E85D52C061160B7E102E3540BED4DFD7E85D52C0AC8CAD7D102E3540	1	2024-03-06 18:56:18.746285+00	1	2024-03-06 18:56:18.746285+00	1	89.419	\N	\N	East-South
-1	1	North	West-North	0106000020E6100000010000000103000000010000000A0000008AD131D8E85D52C0F5CB937E102E35401B54328D855E52C09424EFC5DE2E3540C11FBCBF7E5E52C03B015258172F35401EA24957055E52C0E417E2C422303540610172399B5D52C02D1947EA1E303540006E47C34E5D52C0C6EB673DBD2F3540F954E2B7815D52C07962B3344C2F35404B198252C95D52C07F0F598BA52E35404AED9A0CE55D52C0BC5EB970222E35408AD131D8E85D52C0F5CB937E102E3540	1	2024-03-06 18:56:18.746285+00	1	2024-03-06 18:56:18.746285+00	1	91.347	\N	\N	West-North
-2	1	South	West-South	0106000020E6100000010000000103000000010000000B00000069E81991515E52C00D0417D42F2C3540724A13146B5E52C0EAA643762C2C354029B23E146B5E52C0BFFF99762C2C35408A6DCE54925E52C0E382B9B5642C3540CDA4B8269D5E52C0EEE3EB7F1A2E35402CD1098D855E52C08B057CC5DE2E35403FAD35D8E85D52C015396C7E102E354003B7331CF95D52C0E3DA2A467D2D3540E27EDC12245E52C0EC026540E62C3540AD01FC90515E52C0345791D42F2C354069E81991515E52C00D0417D42F2C3540	1	2024-03-06 18:56:18.746285+00	1	2024-03-06 18:56:18.746285+00	1	84.525	\N	\N	West-South
-5	3	Substratum A	Stratum 01-Substratum A	0106000020E61000000200000001030000000100000007000000D0381DA8C3484340889607A5E6662F40A4E10EBBC44843407ECCFDAECD662F40042F4ACD6D4C434068F110B2E46B2F409816629A1650434074E65B27C04D2F40B81F8361AB564340F815919EAA592F400038BABB2B514340F83E6571B5722F40D0381DA8C3484340889607A5E6662F40010300000001000000040000008756D5DBCC4843400E9433C710662F4004177F2C4C4A4340C837B10F44432F40E8A9E623524A43400E9D37DD4E432F408756D5DBCC4843400E9433C710662F40	1	2025-05-29 18:45:59.772576+00	1	2025-05-29 18:45:59.772576+00	2	3626.978	\N	\N	Stratum 01-Substratum A
-6	4	Substratum A	Stratum 02-Substratum A	0106000020E61000000100000001030000000100000006000000A4E10EBBC44843407ECCFDAECD662F408756D5DBCC4843400E9433C710662F40E8A9E623524A43400E9D37DD4E432F409816629A1650434074E65B27C04D2F40042F4ACD6D4C434068F110B2E46B2F40A4E10EBBC44843407ECCFDAECD662F40	1	2025-05-29 18:45:59.772576+00	1	2025-05-29 18:45:59.772576+00	2	3166.965	\N	\N	Stratum 02-Substratum A
-7	5	Substratum A	Stratum 01-Substratum A	0106000020E61000000200000001030000000100000004000000D4F9485E6F3643409002C09245472F40ACB08F477436434098ADC79949472F40BF0284C7A5364340F2D8EB6A984E2F40D4F9485E6F3643409002C09245472F400103000000010000000B0000003FBE32D2D5364340882D38CB0F552F40183F57FAA23D4340908DBDCE3E5C2F40974FB1EB1A414340752F839505502F40C83EA43D20414340301B61F209502F405C1AD258783B434020F4AE18F6632F401F0145248139434047A107C5A66C2F4004CCF01B1A3A434098F168D6F1692F40ACC5CA905D374340B0ECFA7B22672F40D1679A57C5374340AE793CCF50742F4084021CDBBE374340E0B4497C6D742F403FBE32D2D5364340882D38CB0F552F40	1	2025-05-29 18:47:48.579314+00	1	2025-05-29 18:50:28.246998+00	3	1500.028	\N	2025-05-29 18:50:28+00	Stratum 01-Substratum A
-8	6	Substratum A	Stratum 02-Substratum A	0106000020E61000000100000001030000000100000005000000ACC5CA905D374340B0ECFA7B22672F4004CCF01B1A3A434098F168D6F1692F401F0145248139434047A107C5A66C2F40D1679A57C5374340AE793CCF50742F40ACC5CA905D374340B0ECFA7B22672F40	1	2025-05-29 18:47:48.579314+00	1	2025-05-29 18:50:28.529262+00	3	317.111	\N	2025-05-29 18:50:28+00	Stratum 02-Substratum A
-9	7	Substratum A	Stratum 03-Substratum A	0106000020E61000000100000001030000000100000006000000ACB08F477436434098ADC79949472F40974FB1EB1A414340752F839505502F40183F57FAA23D4340908DBDCE3E5C2F403FBE32D2D5364340882D38CB0F552F40BF0284C7A5364340F2D8EB6A984E2F40ACB08F477436434098ADC79949472F40	1	2025-05-29 18:47:48.579314+00	1	2025-05-29 18:50:29.255691+00	3	2276.724	\N	2025-05-29 18:50:29+00	Stratum 03-Substratum A
+3	2	North	East-North	0106000020E610000001000000010300000001000000090000009B4E09D8E85D52C04CAC207E102E35405B6A720CE55D52C0213F4670222E35406E9F5852C95D52C053F0E58AA52E35400BD2B9B7815D52C0C84340344C2F354048061CC34E5D52C0FE94113DBD2F35402CA39223285D52C02E2FA2E58B2F354081EEBD89F35C52C0B8BD712FF62D354014392081115D52C0999CAA66312D35409B4E09D8E85D52C04CAC207E102E3540	1	2024-03-06 10:56:18.746285-08	1	2024-03-06 10:56:18.746285-08	1	92.823	\N	\N	East-North
+4	2	South	East-South	0106000020E61000000100000001030000000100000008000000BED4DFD7E85D52C0AC8CAD7D102E354057DE2981115D52C06ADA6966312D35409AADF8F9325D52C015105E95552C354013A1B490515E52C051229CD42F2C3540F3FBB312245E52C064E2F13FE62C354013340B1CF95D52C0D2BAB7457D2D3540753C0BD8E85D52C061160B7E102E3540BED4DFD7E85D52C0AC8CAD7D102E3540	1	2024-03-06 10:56:18.746285-08	1	2024-03-06 10:56:18.746285-08	1	89.419	\N	\N	East-South
+1	1	North	West-North	0106000020E6100000010000000103000000010000000A0000008AD131D8E85D52C0F5CB937E102E35401B54328D855E52C09424EFC5DE2E3540C11FBCBF7E5E52C03B015258172F35401EA24957055E52C0E417E2C422303540610172399B5D52C02D1947EA1E303540006E47C34E5D52C0C6EB673DBD2F3540F954E2B7815D52C07962B3344C2F35404B198252C95D52C07F0F598BA52E35404AED9A0CE55D52C0BC5EB970222E35408AD131D8E85D52C0F5CB937E102E3540	1	2024-03-06 10:56:18.746285-08	1	2024-03-06 10:56:18.746285-08	1	91.347	\N	\N	West-North
+2	1	South	West-South	0106000020E6100000010000000103000000010000000B00000069E81991515E52C00D0417D42F2C3540724A13146B5E52C0EAA643762C2C354029B23E146B5E52C0BFFF99762C2C35408A6DCE54925E52C0E382B9B5642C3540CDA4B8269D5E52C0EEE3EB7F1A2E35402CD1098D855E52C08B057CC5DE2E35403FAD35D8E85D52C015396C7E102E354003B7331CF95D52C0E3DA2A467D2D3540E27EDC12245E52C0EC026540E62C3540AD01FC90515E52C0345791D42F2C354069E81991515E52C00D0417D42F2C3540	1	2024-03-06 10:56:18.746285-08	1	2024-03-06 10:56:18.746285-08	1	84.525	\N	\N	West-South
+5	3	Substratum A	Stratum 01-Substratum A	0106000020E61000000200000001030000000100000007000000D0381DA8C3484340889607A5E6662F40A4E10EBBC44843407ECCFDAECD662F40042F4ACD6D4C434068F110B2E46B2F409816629A1650434074E65B27C04D2F40B81F8361AB564340F815919EAA592F400038BABB2B514340F83E6571B5722F40D0381DA8C3484340889607A5E6662F40010300000001000000040000008756D5DBCC4843400E9433C710662F4004177F2C4C4A4340C837B10F44432F40E8A9E623524A43400E9D37DD4E432F408756D5DBCC4843400E9433C710662F40	1	2025-05-29 11:45:59.772576-07	1	2025-05-29 11:45:59.772576-07	2	3626.978	\N	\N	Stratum 01-Substratum A
+6	4	Substratum A	Stratum 02-Substratum A	0106000020E61000000100000001030000000100000006000000A4E10EBBC44843407ECCFDAECD662F408756D5DBCC4843400E9433C710662F40E8A9E623524A43400E9D37DD4E432F409816629A1650434074E65B27C04D2F40042F4ACD6D4C434068F110B2E46B2F40A4E10EBBC44843407ECCFDAECD662F40	1	2025-05-29 11:45:59.772576-07	1	2025-05-29 11:45:59.772576-07	2	3166.965	\N	\N	Stratum 02-Substratum A
+7	5	Substratum A	Stratum 01-Substratum A	0106000020E61000000200000001030000000100000004000000D4F9485E6F3643409002C09245472F40ACB08F477436434098ADC79949472F40BF0284C7A5364340F2D8EB6A984E2F40D4F9485E6F3643409002C09245472F400103000000010000000B0000003FBE32D2D5364340882D38CB0F552F40183F57FAA23D4340908DBDCE3E5C2F40974FB1EB1A414340752F839505502F40C83EA43D20414340301B61F209502F405C1AD258783B434020F4AE18F6632F401F0145248139434047A107C5A66C2F4004CCF01B1A3A434098F168D6F1692F40ACC5CA905D374340B0ECFA7B22672F40D1679A57C5374340AE793CCF50742F4084021CDBBE374340E0B4497C6D742F403FBE32D2D5364340882D38CB0F552F40	1	2025-05-29 11:47:48.579314-07	1	2025-05-29 11:50:28.246998-07	3	1500.028	\N	2025-05-29 11:50:28-07	Stratum 01-Substratum A
+8	6	Substratum A	Stratum 02-Substratum A	0106000020E61000000100000001030000000100000005000000ACC5CA905D374340B0ECFA7B22672F4004CCF01B1A3A434098F168D6F1692F401F0145248139434047A107C5A66C2F40D1679A57C5374340AE793CCF50742F40ACC5CA905D374340B0ECFA7B22672F40	1	2025-05-29 11:47:48.579314-07	1	2025-05-29 11:50:28.529262-07	3	317.111	\N	2025-05-29 11:50:28-07	Stratum 02-Substratum A
+9	7	Substratum A	Stratum 03-Substratum A	0106000020E61000000100000001030000000100000006000000ACB08F477436434098ADC79949472F40974FB1EB1A414340752F839505502F40183F57FAA23D4340908DBDCE3E5C2F403FBE32D2D5364340882D38CB0F552F40BF0284C7A5364340F2D8EB6A984E2F40ACB08F477436434098ADC79949472F40	1	2025-05-29 11:47:48.579314-07	1	2025-05-29 11:50:29.255691-07	3	2276.724	\N	2025-05-29 11:50:29-07	Stratum 03-Substratum A
 \.
 
 
@@ -22245,7 +27098,7 @@ COPY tracking.substratum_populations (substratum_id, species_id, total_plants) F
 COPY tracking.tree_growth_forms (id, name) FROM stdin;
 1	Tree
 2	Shrub
-3	Trunk
+3	Stem
 \.
 
 
@@ -22467,17 +27320,17 @@ SELECT pg_catalog.setval('nursery.withdrawals_id_seq', 2, true);
 
 
 --
+-- Name: app_messages_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.app_messages_id_seq', 1, false);
+
+
+--
 -- Name: automations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
 SELECT pg_catalog.setval('public.automations_id_seq', 1, false);
-
-
---
--- Name: chat_memory_messages_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.chat_memory_messages_id_seq', 1, false);
 
 
 --
@@ -22512,7 +27365,14 @@ SELECT pg_catalog.setval('public.disclaimers_id_seq', 1, false);
 -- Name: event_log_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.event_log_id_seq', 136, true);
+SELECT pg_catalog.setval('public.event_log_id_seq', 157, true);
+
+
+--
+-- Name: event_log_operation_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.event_log_operation_id_seq', 1, false);
 
 
 --
@@ -22583,6 +27443,13 @@ SELECT pg_catalog.setval('public.projects_id_seq', 4, true);
 --
 
 SELECT pg_catalog.setval('public.reports_id_seq', 1, false);
+
+
+--
+-- Name: restore_credentials_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.restore_credentials_id_seq', 1, false);
 
 
 --
@@ -22659,7 +27526,14 @@ SELECT pg_catalog.setval('public.uploads_id_seq', 1, false);
 -- Name: users_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.users_id_seq', 10, true);
+SELECT pg_catalog.setval('public.users_id_seq', 11, true);
+
+
+--
+-- Name: withdrawal_custom_purposes_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.withdrawal_custom_purposes_id_seq', 1, false);
 
 
 --
@@ -22785,7 +27659,7 @@ SELECT pg_catalog.setval('tracking.monitoring_plots_id_seq', 5234, true);
 -- Name: observation_biomass_species_id_seq; Type: SEQUENCE SET; Schema: tracking; Owner: -
 --
 
-SELECT pg_catalog.setval('tracking.observation_biomass_species_id_seq', 1, false);
+SELECT pg_catalog.setval('tracking.observation_biomass_species_id_seq', 10, true);
 
 
 --
@@ -22855,7 +27729,7 @@ SELECT pg_catalog.setval('tracking.recorded_plants_id_seq', 3713, true);
 -- Name: recorded_trees_id_seq; Type: SEQUENCE SET; Schema: tracking; Owner: -
 --
 
-SELECT pg_catalog.setval('tracking.recorded_trees_id_seq', 1, false);
+SELECT pg_catalog.setval('tracking.recorded_trees_id_seq', 3713, true);
 
 
 --
@@ -23391,6 +28265,22 @@ ALTER TABLE ONLY accelerator.project_accelerator_details
 
 
 --
+-- Name: project_auto_calculated_indicators project_auto_calculated_indicators_pkey; Type: CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.project_auto_calculated_indicators
+    ADD CONSTRAINT project_auto_calculated_indicators_pkey PRIMARY KEY (project_id, auto_calculated_indicator_id);
+
+
+--
+-- Name: project_common_indicators project_common_indicators_pkey; Type: CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.project_common_indicators
+    ADD CONSTRAINT project_common_indicators_pkey PRIMARY KEY (project_id, common_indicator_id);
+
+
+--
 -- Name: project_indicator_targets project_indicator_targets_pkey; Type: CONSTRAINT; Schema: accelerator; Owner: -
 --
 
@@ -23588,6 +28478,22 @@ ALTER TABLE ONLY accelerator.report_statuses
 
 ALTER TABLE ONLY accelerator.report_statuses
     ADD CONSTRAINT report_statuses_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: report_target_planning_methods report_target_planning_methods_name_key; Type: CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.report_target_planning_methods
+    ADD CONSTRAINT report_target_planning_methods_name_key UNIQUE (name);
+
+
+--
+-- Name: report_target_planning_methods report_target_planning_methods_pkey; Type: CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.report_target_planning_methods
+    ADD CONSTRAINT report_target_planning_methods_pkey PRIMARY KEY (id);
 
 
 --
@@ -24503,6 +29409,54 @@ ALTER TABLE ONLY nursery.withdrawals
 
 
 --
+-- Name: app_message_action_types app_message_action_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_action_types
+    ADD CONSTRAINT app_message_action_types_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: app_message_organizations app_message_organizations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_organizations
+    ADD CONSTRAINT app_message_organizations_pkey PRIMARY KEY (message_id, organization_id);
+
+
+--
+-- Name: app_message_platforms app_message_platforms_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_platforms
+    ADD CONSTRAINT app_message_platforms_pkey PRIMARY KEY (message_id, platform_id);
+
+
+--
+-- Name: app_message_translations app_message_translations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_translations
+    ADD CONSTRAINT app_message_translations_pkey PRIMARY KEY (message_id, locale);
+
+
+--
+-- Name: app_messages app_messages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_messages
+    ADD CONSTRAINT app_messages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: app_platforms app_platforms_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_platforms
+    ADD CONSTRAINT app_platforms_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: app_versions app_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -24548,38 +29502,6 @@ ALTER TABLE ONLY public.birdnet_results
 
 ALTER TABLE ONLY public.botanical_countries
     ADD CONSTRAINT botanical_countries_pkey PRIMARY KEY (level3_code);
-
-
---
--- Name: chat_memory_conversations chat_memory_conversations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.chat_memory_conversations
-    ADD CONSTRAINT chat_memory_conversations_pkey PRIMARY KEY (id);
-
-
---
--- Name: chat_memory_message_types chat_memory_message_types_name_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.chat_memory_message_types
-    ADD CONSTRAINT chat_memory_message_types_name_key UNIQUE (name);
-
-
---
--- Name: chat_memory_message_types chat_memory_message_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.chat_memory_message_types
-    ADD CONSTRAINT chat_memory_message_types_pkey PRIMARY KEY (id);
-
-
---
--- Name: chat_memory_messages chat_memory_messages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.chat_memory_messages
-    ADD CONSTRAINT chat_memory_messages_pkey PRIMARY KEY (id);
 
 
 --
@@ -25255,6 +30177,30 @@ ALTER TABLE ONLY public.seed_fund_reports
 
 
 --
+-- Name: restore_credential_challenges restore_credential_challenges_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.restore_credential_challenges
+    ADD CONSTRAINT restore_credential_challenges_pkey PRIMARY KEY (challenge);
+
+
+--
+-- Name: restore_credentials restore_credentials_credential_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.restore_credentials
+    ADD CONSTRAINT restore_credentials_credential_id_key UNIQUE (credential_id);
+
+
+--
+-- Name: restore_credentials restore_credentials_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.restore_credentials
+    ADD CONSTRAINT restore_credentials_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: roles roles_name_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25671,14 +30617,6 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: vector_store vector_store_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.vector_store
-    ADD CONSTRAINT vector_store_pkey PRIMARY KEY (id);
-
-
---
 -- Name: wcvp_distributions wcvp_distributions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25692,6 +30630,30 @@ ALTER TABLE ONLY public.wcvp_distributions
 
 ALTER TABLE ONLY public.wcvp_taxa
     ADD CONSTRAINT wcvp_taxa_pkey PRIMARY KEY (taxon_id);
+
+
+--
+-- Name: withdrawal_custom_purpose_types withdrawal_custom_purpose_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.withdrawal_custom_purpose_types
+    ADD CONSTRAINT withdrawal_custom_purpose_types_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: withdrawal_custom_purposes withdrawal_custom_purposes_organization_id_type_id_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.withdrawal_custom_purposes
+    ADD CONSTRAINT withdrawal_custom_purposes_organization_id_type_id_name_key UNIQUE (organization_id, type_id, name);
+
+
+--
+-- Name: withdrawal_custom_purposes withdrawal_custom_purposes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.withdrawal_custom_purposes
+    ADD CONSTRAINT withdrawal_custom_purposes_pkey PRIMARY KEY (id);
 
 
 --
@@ -25748,6 +30710,37 @@ ALTER TABLE ONLY seedbank.accession_quantity_history
 
 ALTER TABLE ONLY seedbank.accession_quantity_history_types
     ADD CONSTRAINT accession_quantity_history_types_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: accessions accession_species_matches_facility; Type: CHECK CONSTRAINT; Schema: seedbank; Owner: -
+--
+
+ALTER TABLE seedbank.accessions
+    ADD CONSTRAINT accession_species_matches_facility CHECK (((species_id IS NULL) OR ((public.organization_id_of('public.species'::regclass, species_id) = public.organization_id_of('public.facilities'::regclass, facility_id)) IS TRUE))) NOT VALID;
+
+
+--
+-- Name: CONSTRAINT accession_species_matches_facility ON accessions; Type: COMMENT; Schema: seedbank; Owner: -
+--
+
+COMMENT ON CONSTRAINT accession_species_matches_facility ON seedbank.accessions IS 'Requires the species, if set, to share the facility''s organization via `organization_id_of`. Facilities and species never change organizations.';
+
+
+--
+-- Name: accession_stalled_limits accession_stalled_limits_pkey; Type: CONSTRAINT; Schema: seedbank; Owner: -
+--
+
+ALTER TABLE ONLY seedbank.accession_stalled_limits
+    ADD CONSTRAINT accession_stalled_limits_pkey PRIMARY KEY (organization_id, accession_state_id);
+
+
+--
+-- Name: accession_state_details accession_state_details_pkey; Type: CONSTRAINT; Schema: seedbank; Owner: -
+--
+
+ALTER TABLE ONLY seedbank.accession_state_details
+    ADD CONSTRAINT accession_state_details_pkey PRIMARY KEY (accession_id, accession_state_id);
 
 
 --
@@ -26207,6 +31200,14 @@ ALTER TABLE ONLY tracking.observation_stratum_results
 
 
 --
+-- Name: observation_stratum_variability observation_stratum_variability_pkey; Type: CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.observation_stratum_variability
+    ADD CONSTRAINT observation_stratum_variability_pkey PRIMARY KEY (observation_id, stratum_history_id);
+
+
+--
 -- Name: observation_substratum_results observation_substratum_results_pkey; Type: CONSTRAINT; Schema: tracking; Owner: -
 --
 
@@ -26252,6 +31253,14 @@ ALTER TABLE ONLY tracking.observed_plot_coordinates
 
 ALTER TABLE ONLY tracking.observed_plot_coordinates
     ADD CONSTRAINT one_point_per_position UNIQUE (observation_id, monitoring_plot_id, position_id);
+
+
+--
+-- Name: plant_origins plant_origins_pkey; Type: CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.plant_origins
+    ADD CONSTRAINT plant_origins_pkey PRIMARY KEY (id);
 
 
 --
@@ -26439,6 +31448,54 @@ ALTER TABLE ONLY tracking.plantings
 
 
 --
+-- Name: plot_count_recommendation_resolutions plot_count_recommendation_resolutions_name_key; Type: CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.plot_count_recommendation_resolutions
+    ADD CONSTRAINT plot_count_recommendation_resolutions_name_key UNIQUE (name);
+
+
+--
+-- Name: plot_count_recommendation_resolutions plot_count_recommendation_resolutions_pkey; Type: CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.plot_count_recommendation_resolutions
+    ADD CONSTRAINT plot_count_recommendation_resolutions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: plot_precision_levels plot_precision_levels_name_key; Type: CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.plot_precision_levels
+    ADD CONSTRAINT plot_precision_levels_name_key UNIQUE (name);
+
+
+--
+-- Name: plot_precision_levels plot_precision_levels_pkey; Type: CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.plot_precision_levels
+    ADD CONSTRAINT plot_precision_levels_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: plot_selection_modes plot_selection_modes_name_key; Type: CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.plot_selection_modes
+    ADD CONSTRAINT plot_selection_modes_name_key UNIQUE (name);
+
+
+--
+-- Name: plot_selection_modes plot_selection_modes_pkey; Type: CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.plot_selection_modes
+    ADD CONSTRAINT plot_selection_modes_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: plot_t0_densities plot_t0_densities_pkey; Type: CONSTRAINT; Schema: tracking; Owner: -
 --
 
@@ -26495,11 +31552,11 @@ ALTER TABLE ONLY tracking.recorded_species_certainties
 
 
 --
--- Name: recorded_trees recorded_trees_observation_plot_tree_trunk_key; Type: CONSTRAINT; Schema: tracking; Owner: -
+-- Name: recorded_trees recorded_trees_observation_plot_tree_stem_key; Type: CONSTRAINT; Schema: tracking; Owner: -
 --
 
 ALTER TABLE ONLY tracking.recorded_trees
-    ADD CONSTRAINT recorded_trees_observation_plot_tree_trunk_key UNIQUE (observation_id, monitoring_plot_id, tree_number, trunk_number);
+    ADD CONSTRAINT recorded_trees_observation_plot_tree_stem_key UNIQUE (observation_id, monitoring_plot_id, tree_number, stem_number);
 
 
 --
@@ -26805,6 +31862,13 @@ CREATE UNIQUE INDEX hubspot_token_expr_idx ON accelerator.hubspot_token USING bt
 
 
 --
+-- Name: one_accelerator_report_per_config_quarter; Type: INDEX; Schema: accelerator; Owner: -
+--
+
+CREATE UNIQUE INDEX one_accelerator_report_per_config_quarter ON accelerator.reports USING btree (config_id, date_trunc('quarter'::text, (start_date)::timestamp without time zone));
+
+
+--
 -- Name: one_cover_per_activity; Type: INDEX; Schema: accelerator; Owner: -
 --
 
@@ -26816,6 +31880,20 @@ CREATE UNIQUE INDEX one_cover_per_activity ON accelerator.activity_media_files U
 --
 
 CREATE INDEX participant_project_species_species_id_idx ON accelerator.participant_project_species USING btree (species_id);
+
+
+--
+-- Name: project_auto_calculated_indica_auto_calculated_indicator_id_idx; Type: INDEX; Schema: accelerator; Owner: -
+--
+
+CREATE INDEX project_auto_calculated_indica_auto_calculated_indicator_id_idx ON accelerator.project_auto_calculated_indicators USING btree (auto_calculated_indicator_id);
+
+
+--
+-- Name: project_common_indicators_common_indicator_id_idx; Type: INDEX; Schema: accelerator; Owner: -
+--
+
+CREATE INDEX project_common_indicators_common_indicator_id_idx ON accelerator.project_common_indicators USING btree (common_indicator_id);
 
 
 --
@@ -27169,6 +32247,13 @@ CREATE INDEX published_reports_project_id_idx ON funder.published_reports USING 
 
 
 --
+-- Name: published_reports_target_planning_method_id_idx; Type: INDEX; Schema: funder; Owner: -
+--
+
+CREATE INDEX published_reports_target_planning_method_id_idx ON funder.published_reports USING btree (target_planning_method_id);
+
+
+--
 -- Name: batch_details_history_created_by_idx; Type: INDEX; Schema: nursery; Owner: -
 --
 
@@ -27288,6 +32373,20 @@ CREATE INDEX withdrawals_facility_id_idx ON nursery.withdrawals USING btree (fac
 
 
 --
+-- Name: app_message_organizations_organization_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX app_message_organizations_organization_id_idx ON public.app_message_organizations USING btree (organization_id);
+
+
+--
+-- Name: app_message_platforms_platform_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX app_message_platforms_platform_id_idx ON public.app_message_platforms USING btree (platform_id);
+
+
+--
 -- Name: automations_device_id_timeseries_name_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -27299,13 +32398,6 @@ CREATE INDEX automations_device_id_timeseries_name_idx ON public.automations USI
 --
 
 CREATE INDEX automations_facility_id_name_idx ON public.automations USING btree (facility_id, name);
-
-
---
--- Name: chat_memory_messages_conversation_id_idx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX chat_memory_messages_conversation_id_idx ON public.chat_memory_messages USING btree (conversation_id);
 
 
 --
@@ -27460,6 +32552,13 @@ CREATE INDEX event_log_scheduledplantingdateid_idx ON public.event_log USING btr
 --
 
 CREATE INDEX event_log_speciesid_idx ON public.event_log USING btree ((((payload ->> 'speciesId'::text))::bigint), event_class) WHERE ((payload ->> 'speciesId'::text) IS NOT NULL);
+
+
+--
+-- Name: event_log_stratumid_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX event_log_stratumid_idx ON public.event_log USING btree ((((payload ->> 'stratumId'::text))::bigint), event_class) WHERE ((payload ->> 'stratumId'::text) IS NOT NULL);
 
 
 --
@@ -27736,6 +32835,27 @@ CREATE INDEX reports_project_id_idx ON public.seed_fund_reports USING btree (pro
 
 
 --
+-- Name: restore_credential_challenges_expires_time_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX restore_credential_challenges_expires_time_idx ON public.restore_credential_challenges USING btree (expires_time);
+
+
+--
+-- Name: restore_credential_challenges_user_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX restore_credential_challenges_user_id_idx ON public.restore_credential_challenges USING btree (user_id);
+
+
+--
+-- Name: restore_credentials_user_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX restore_credentials_user_id_idx ON public.restore_credentials USING btree (user_id);
+
+
+--
 -- Name: saved_table_views_organization_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -27873,20 +32993,6 @@ CREATE UNIQUE INDEX user_preferences_user_id_idx ON public.user_preferences USIN
 --
 
 CREATE UNIQUE INDEX user_preferences_user_id_organization_id_idx ON public.user_preferences USING btree (user_id, organization_id) WHERE (organization_id IS NOT NULL);
-
-
---
--- Name: vector_store_embedding_idx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX vector_store_embedding_idx ON public.vector_store USING hnsw (embedding public.halfvec_cosine_ops);
-
-
---
--- Name: vector_store_expr_idx; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX vector_store_expr_idx ON public.vector_store USING btree (((metadata ->> 'projectId'::text)));
 
 
 --
@@ -28170,6 +33276,13 @@ CREATE UNIQUE INDEX observation_biomass_species_observation_id_species_id_idx ON
 
 
 --
+-- Name: observation_biomass_species_unknown_idx; Type: INDEX; Schema: tracking; Owner: -
+--
+
+CREATE UNIQUE INDEX observation_biomass_species_unknown_idx ON tracking.observation_biomass_species USING btree (observation_id) WHERE ((species_id IS NULL) AND (scientific_name IS NULL));
+
+
+--
 -- Name: observation_dependent_substra_depends_on_observation_id_dep_idx; Type: INDEX; Schema: tracking; Owner: -
 --
 
@@ -28265,6 +33378,20 @@ CREATE INDEX observation_stratum_results_observation_id_idx ON tracking.observat
 --
 
 CREATE INDEX observation_stratum_results_stratum_id_idx ON tracking.observation_stratum_results USING btree (stratum_id);
+
+
+--
+-- Name: observation_stratum_variability_resolved_by_idx; Type: INDEX; Schema: tracking; Owner: -
+--
+
+CREATE INDEX observation_stratum_variability_resolved_by_idx ON tracking.observation_stratum_variability USING btree (resolved_by);
+
+
+--
+-- Name: observation_stratum_variability_stratum_history_id_idx; Type: INDEX; Schema: tracking; Owner: -
+--
+
+CREATE INDEX observation_stratum_variability_stratum_history_id_idx ON tracking.observation_stratum_variability USING btree (stratum_history_id);
 
 
 --
@@ -28590,6 +33717,13 @@ CREATE INDEX planting_site_species_targets_species_id_idx ON tracking.planting_s
 
 
 --
+-- Name: planting_sites_default_plot_precision_level_id_idx; Type: INDEX; Schema: tracking; Owner: -
+--
+
+CREATE INDEX planting_sites_default_plot_precision_level_id_idx ON tracking.planting_sites USING btree (default_plot_precision_level_id);
+
+
+--
 -- Name: planting_sites_project_id_idx; Type: INDEX; Schema: tracking; Owner: -
 --
 
@@ -28678,6 +33812,20 @@ CREATE INDEX stratum_histories_stratum_id_idx ON tracking.stratum_histories USIN
 --
 
 CREATE INDEX stratum_plot_selection_parameters_observation_type_id_idx ON tracking.stratum_plot_selection_parameters USING btree (observation_type_id);
+
+
+--
+-- Name: stratum_plot_selection_parameters_plot_precision_level_id_idx; Type: INDEX; Schema: tracking; Owner: -
+--
+
+CREATE INDEX stratum_plot_selection_parameters_plot_precision_level_id_idx ON tracking.stratum_plot_selection_parameters USING btree (plot_precision_level_id);
+
+
+--
+-- Name: stratum_plot_selection_parameters_plot_selection_mode_id_idx; Type: INDEX; Schema: tracking; Owner: -
+--
+
+CREATE INDEX stratum_plot_selection_parameters_plot_selection_mode_id_idx ON tracking.stratum_plot_selection_parameters USING btree (plot_selection_mode_id);
 
 
 --
@@ -29307,6 +34455,38 @@ ALTER TABLE ONLY accelerator.project_accelerator_details
 
 
 --
+-- Name: project_auto_calculated_indicators project_auto_calculated_indic_auto_calculated_indicator_id_fkey; Type: FK CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.project_auto_calculated_indicators
+    ADD CONSTRAINT project_auto_calculated_indic_auto_calculated_indicator_id_fkey FOREIGN KEY (auto_calculated_indicator_id) REFERENCES accelerator.auto_calculated_indicators(id) ON DELETE CASCADE;
+
+
+--
+-- Name: project_auto_calculated_indicators project_auto_calculated_indicators_project_id_fkey; Type: FK CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.project_auto_calculated_indicators
+    ADD CONSTRAINT project_auto_calculated_indicators_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.projects(id) ON DELETE CASCADE;
+
+
+--
+-- Name: project_common_indicators project_common_indicators_common_indicator_id_fkey; Type: FK CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.project_common_indicators
+    ADD CONSTRAINT project_common_indicators_common_indicator_id_fkey FOREIGN KEY (common_indicator_id) REFERENCES accelerator.common_indicators(id) ON DELETE CASCADE;
+
+
+--
+-- Name: project_common_indicators project_common_indicators_project_id_fkey; Type: FK CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.project_common_indicators
+    ADD CONSTRAINT project_common_indicators_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.projects(id) ON DELETE CASCADE;
+
+
+--
 -- Name: project_indicator_targets project_indicator_targets_project_id_fkey; Type: FK CONSTRAINT; Schema: accelerator; Owner: -
 --
 
@@ -29408,6 +34588,14 @@ ALTER TABLE ONLY accelerator.project_overall_scores
 
 ALTER TABLE ONLY accelerator.project_report_configs
     ADD CONSTRAINT project_report_configs_project_id_fkey FOREIGN KEY (project_id) REFERENCES public.projects(id) ON DELETE CASCADE;
+
+
+--
+-- Name: project_report_configs project_report_configs_target_planning_method_id_fkey; Type: FK CONSTRAINT; Schema: accelerator; Owner: -
+--
+
+ALTER TABLE ONLY accelerator.project_report_configs
+    ADD CONSTRAINT project_report_configs_target_planning_method_id_fkey FOREIGN KEY (target_planning_method_id) REFERENCES accelerator.report_target_planning_methods(id);
 
 
 --
@@ -31091,6 +36279,14 @@ ALTER TABLE ONLY funder.published_reports
 
 
 --
+-- Name: published_reports published_reports_target_planning_method_id_fkey; Type: FK CONSTRAINT; Schema: funder; Owner: -
+--
+
+ALTER TABLE ONLY funder.published_reports
+    ADD CONSTRAINT published_reports_target_planning_method_id_fkey FOREIGN KEY (target_planning_method_id) REFERENCES accelerator.report_target_planning_methods(id);
+
+
+--
 -- Name: batch_details_history batch_details_history_batch_id_fkey; Type: FK CONSTRAINT; Schema: nursery; Owner: -
 --
 
@@ -31403,6 +36599,14 @@ ALTER TABLE ONLY nursery.withdrawals
 
 
 --
+-- Name: withdrawals withdrawals_custom_purpose_id_fkey; Type: FK CONSTRAINT; Schema: nursery; Owner: -
+--
+
+ALTER TABLE ONLY nursery.withdrawals
+    ADD CONSTRAINT withdrawals_custom_purpose_id_fkey FOREIGN KEY (custom_purpose_id) REFERENCES public.withdrawal_custom_purposes(id);
+
+
+--
 -- Name: withdrawals withdrawals_destination_facility_id_fkey; Type: FK CONSTRAINT; Schema: nursery; Owner: -
 --
 
@@ -31459,6 +36663,70 @@ ALTER TABLE ONLY nursery.withdrawals
 
 
 --
+-- Name: app_message_organizations app_message_organizations_message_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_organizations
+    ADD CONSTRAINT app_message_organizations_message_id_fkey FOREIGN KEY (message_id) REFERENCES public.app_messages(id) ON DELETE CASCADE;
+
+
+--
+-- Name: app_message_organizations app_message_organizations_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_organizations
+    ADD CONSTRAINT app_message_organizations_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: app_message_platforms app_message_platforms_message_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_platforms
+    ADD CONSTRAINT app_message_platforms_message_id_fkey FOREIGN KEY (message_id) REFERENCES public.app_messages(id) ON DELETE CASCADE;
+
+
+--
+-- Name: app_message_platforms app_message_platforms_platform_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_platforms
+    ADD CONSTRAINT app_message_platforms_platform_id_fkey FOREIGN KEY (platform_id) REFERENCES public.app_platforms(id);
+
+
+--
+-- Name: app_message_translations app_message_translations_message_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_message_translations
+    ADD CONSTRAINT app_message_translations_message_id_fkey FOREIGN KEY (message_id) REFERENCES public.app_messages(id) ON DELETE CASCADE;
+
+
+--
+-- Name: app_messages app_messages_action_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_messages
+    ADD CONSTRAINT app_messages_action_type_id_fkey FOREIGN KEY (action_type_id) REFERENCES public.app_message_action_types(id);
+
+
+--
+-- Name: app_messages app_messages_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_messages
+    ADD CONSTRAINT app_messages_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: app_messages app_messages_modified_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_messages
+    ADD CONSTRAINT app_messages_modified_by_fkey FOREIGN KEY (modified_by) REFERENCES public.users(id);
+
+
+--
 -- Name: automations automations_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -31512,30 +36780,6 @@ ALTER TABLE ONLY public.birdnet_results
 
 ALTER TABLE ONLY public.birdnet_results
     ADD CONSTRAINT birdnet_results_file_id_fkey FOREIGN KEY (file_id) REFERENCES public.files(id);
-
-
---
--- Name: chat_memory_conversations chat_memory_conversations_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.chat_memory_conversations
-    ADD CONSTRAINT chat_memory_conversations_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.users(id);
-
-
---
--- Name: chat_memory_messages chat_memory_messages_conversation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.chat_memory_messages
-    ADD CONSTRAINT chat_memory_messages_conversation_id_fkey FOREIGN KEY (conversation_id) REFERENCES public.chat_memory_conversations(id) ON DELETE CASCADE;
-
-
---
--- Name: chat_memory_messages chat_memory_messages_message_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.chat_memory_messages
-    ADD CONSTRAINT chat_memory_messages_message_type_id_fkey FOREIGN KEY (message_type_id) REFERENCES public.chat_memory_message_types(id);
 
 
 --
@@ -32283,6 +37527,22 @@ ALTER TABLE ONLY public.seed_fund_reports
 
 
 --
+-- Name: restore_credential_challenges restore_credential_challenges_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.restore_credential_challenges
+    ADD CONSTRAINT restore_credential_challenges_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: restore_credentials restore_credentials_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.restore_credentials
+    ADD CONSTRAINT restore_credentials_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
 -- Name: saved_table_views saved_table_views_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -32811,6 +38071,38 @@ ALTER TABLE ONLY public.wcvp_distributions
 
 
 --
+-- Name: withdrawal_custom_purposes withdrawal_custom_purposes_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.withdrawal_custom_purposes
+    ADD CONSTRAINT withdrawal_custom_purposes_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: withdrawal_custom_purposes withdrawal_custom_purposes_modified_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.withdrawal_custom_purposes
+    ADD CONSTRAINT withdrawal_custom_purposes_modified_by_fkey FOREIGN KEY (modified_by) REFERENCES public.users(id);
+
+
+--
+-- Name: withdrawal_custom_purposes withdrawal_custom_purposes_organization_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.withdrawal_custom_purposes
+    ADD CONSTRAINT withdrawal_custom_purposes_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: withdrawal_custom_purposes withdrawal_custom_purposes_type_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.withdrawal_custom_purposes
+    ADD CONSTRAINT withdrawal_custom_purposes_type_id_fkey FOREIGN KEY (type_id) REFERENCES public.withdrawal_custom_purpose_types(id);
+
+
+--
 -- Name: accession_collectors accession_collectors_accession_id_fkey; Type: FK CONSTRAINT; Schema: seedbank; Owner: -
 --
 
@@ -32880,6 +38172,38 @@ ALTER TABLE ONLY seedbank.accession_quantity_history
 
 ALTER TABLE ONLY seedbank.accessions
     ADD CONSTRAINT accession_remaining_units_id_fkey FOREIGN KEY (remaining_units_id) REFERENCES seedbank.seed_quantity_units(id);
+
+
+--
+-- Name: accession_stalled_limits accession_stalled_limits_accession_state_id_fkey; Type: FK CONSTRAINT; Schema: seedbank; Owner: -
+--
+
+ALTER TABLE ONLY seedbank.accession_stalled_limits
+    ADD CONSTRAINT accession_stalled_limits_accession_state_id_fkey FOREIGN KEY (accession_state_id) REFERENCES seedbank.accession_states(id);
+
+
+--
+-- Name: accession_stalled_limits accession_stalled_limits_organization_id_fkey; Type: FK CONSTRAINT; Schema: seedbank; Owner: -
+--
+
+ALTER TABLE ONLY seedbank.accession_stalled_limits
+    ADD CONSTRAINT accession_stalled_limits_organization_id_fkey FOREIGN KEY (organization_id) REFERENCES public.organizations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: accession_state_details accession_state_details_accession_id_fkey; Type: FK CONSTRAINT; Schema: seedbank; Owner: -
+--
+
+ALTER TABLE ONLY seedbank.accession_state_details
+    ADD CONSTRAINT accession_state_details_accession_id_fkey FOREIGN KEY (accession_id) REFERENCES seedbank.accessions(id) ON DELETE CASCADE;
+
+
+--
+-- Name: accession_state_details accession_state_details_accession_state_id_fkey; Type: FK CONSTRAINT; Schema: seedbank; Owner: -
+--
+
+ALTER TABLE ONLY seedbank.accession_state_details
+    ADD CONSTRAINT accession_state_details_accession_state_id_fkey FOREIGN KEY (accession_state_id) REFERENCES seedbank.accession_states(id) ON DELETE CASCADE;
 
 
 --
@@ -33128,6 +38452,14 @@ ALTER TABLE ONLY seedbank.withdrawals
 
 ALTER TABLE ONLY seedbank.withdrawals
     ADD CONSTRAINT withdrawals_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: withdrawals withdrawals_custom_purpose_id_fkey; Type: FK CONSTRAINT; Schema: seedbank; Owner: -
+--
+
+ALTER TABLE ONLY seedbank.withdrawals
+    ADD CONSTRAINT withdrawals_custom_purpose_id_fkey FOREIGN KEY (custom_purpose_id) REFERENCES public.withdrawal_custom_purposes(id) ON DELETE SET NULL;
 
 
 --
@@ -33827,6 +39159,38 @@ ALTER TABLE ONLY tracking.observation_stratum_results
 
 
 --
+-- Name: observation_stratum_variability observation_stratum_variabili_recommendation_resolution_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.observation_stratum_variability
+    ADD CONSTRAINT observation_stratum_variabili_recommendation_resolution_id_fkey FOREIGN KEY (recommendation_resolution_id) REFERENCES tracking.plot_count_recommendation_resolutions(id);
+
+
+--
+-- Name: observation_stratum_variability observation_stratum_variability_observation_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.observation_stratum_variability
+    ADD CONSTRAINT observation_stratum_variability_observation_id_fkey FOREIGN KEY (observation_id) REFERENCES tracking.observations(id) ON DELETE CASCADE;
+
+
+--
+-- Name: observation_stratum_variability observation_stratum_variability_resolved_by_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.observation_stratum_variability
+    ADD CONSTRAINT observation_stratum_variability_resolved_by_fkey FOREIGN KEY (resolved_by) REFERENCES public.users(id);
+
+
+--
+-- Name: observation_stratum_variability observation_stratum_variability_stratum_history_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.observation_stratum_variability
+    ADD CONSTRAINT observation_stratum_variability_stratum_history_id_fkey FOREIGN KEY (stratum_history_id) REFERENCES tracking.stratum_histories(id) ON DELETE CASCADE;
+
+
+--
 -- Name: observation_substratum_results observation_substratum_results_observation_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
 --
 
@@ -34371,6 +39735,14 @@ ALTER TABLE ONLY tracking.planting_sites
 
 
 --
+-- Name: planting_sites planting_sites_default_plot_precision_level_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.planting_sites
+    ADD CONSTRAINT planting_sites_default_plot_precision_level_id_fkey FOREIGN KEY (default_plot_precision_level_id) REFERENCES tracking.plot_precision_levels(id);
+
+
+--
 -- Name: planting_sites planting_sites_modified_by_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
 --
 
@@ -34627,6 +39999,22 @@ ALTER TABLE ONLY tracking.recorded_trees
 
 
 --
+-- Name: recorded_trees recorded_trees_observation_id_monitoring_plot_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.recorded_trees
+    ADD CONSTRAINT recorded_trees_observation_id_monitoring_plot_id_fkey FOREIGN KEY (observation_id, monitoring_plot_id) REFERENCES tracking.observation_plots(observation_id, monitoring_plot_id) ON DELETE CASCADE;
+
+
+--
+-- Name: recorded_trees recorded_trees_plant_origin_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.recorded_trees
+    ADD CONSTRAINT recorded_trees_plant_origin_id_fkey FOREIGN KEY (plant_origin_id) REFERENCES tracking.plant_origins(id);
+
+
+--
 -- Name: recorded_trees recorded_trees_tree_growth_form_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
 --
 
@@ -34803,6 +40191,22 @@ ALTER TABLE ONLY tracking.stratum_plot_selection_parameters
 
 
 --
+-- Name: stratum_plot_selection_parameters stratum_plot_selection_parameters_plot_precision_level_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.stratum_plot_selection_parameters
+    ADD CONSTRAINT stratum_plot_selection_parameters_plot_precision_level_id_fkey FOREIGN KEY (plot_precision_level_id) REFERENCES tracking.plot_precision_levels(id);
+
+
+--
+-- Name: stratum_plot_selection_parameters stratum_plot_selection_parameters_plot_selection_mode_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
+--
+
+ALTER TABLE ONLY tracking.stratum_plot_selection_parameters
+    ADD CONSTRAINT stratum_plot_selection_parameters_plot_selection_mode_id_fkey FOREIGN KEY (plot_selection_mode_id) REFERENCES tracking.plot_selection_modes(id);
+
+
+--
 -- Name: stratum_plot_selection_parameters stratum_plot_selection_parameters_stratum_id_fkey; Type: FK CONSTRAINT; Schema: tracking; Owner: -
 --
 
@@ -34957,4 +40361,6 @@ ALTER TABLE ONLY tracking.substratum_populations
 --
 -- PostgreSQL database dump complete
 --
+
+\unrestrict p68P8LCqNX3MBJM4hzst9WAlT6pd7aW9WrYRHC5bQ7njYZNmVCxTwxnMkskuqKY
 
