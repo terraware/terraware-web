@@ -50,6 +50,8 @@ ACHIEVEMENT,Réussite,3677a25c
 ACHIEVEMENTS,Réalisations,e1e95bcf
 ACHIEVEMENTS_TOOLTIP,"Réalisations spécifiques de ce trimestre, telles que les étapes atteintes, les activités menées ou les partenariats établis.",202fe25e
 ACROSS_ACTIVE_ACCESSIONS,Pour l’ensemble des accessions actives,04c61d22
+ACROSS_X_TESTED_ACCESSION,Pour {0} accession testée,be4658e1
+ACROSS_X_TESTED_ACCESSIONS,Pour {0} accessions testées,32f3da06
 ACTIVE,Actif,514d5311
 ACTIVE_ACCESSIONS,Accessions actives,4d901ef3
 ACTIVE_GROWTH,Croissance active,b160aa44
@@ -270,6 +272,8 @@ AVAILABLE_TO_SCHEDULE,Disponible à planifier,00da4780
 AVAILABLE_TO_SCHEDULE_TOOLTIP,"Nombre de plants de cette espèce attribués par la pépinière, moins le nombre de plants programmés dans les Dates de plantation, y compris cette date.",800ad9f3
 AVERAGE_PROJECT_STRATA_SURVIVAL_RATE,Taux moyen de survie des strates du projet,eba4d7ea
 AVERAGE_STRATA_SURVIVAL_RATE,Taux moyen de survie des strates,1aab76e2
+AVERAGE_VIABILITY,Viabilité moyenne,d7dc4d3d
+AVERAGE_VIABILITY_TOOLTIP,Moyenne des résultats du dernier test de chaque accession stockée ayant été testée. Les accessions non testées ne sont pas incluses.,22634ae5
 AVERAGE_WOOD_DENSITY,Densité moyenne du bois (kb/m3),b413c9a9
 AWAITING_CHECK_IN,En attente d’enregistrement,11dee61b
 AWAITING_PROCESSING,En attente de traitement,802b73ca
@@ -1030,6 +1034,7 @@ HIDE_ON_MAP,Masquer sur la carte,089ea8d7
 HIDE_TITLE_BAR,Masquer la barre de titre,e9b3ee43
 HIGH,Haute,cb1efe60
 HIGHEST,Le plus élevé,5c2f89d6
+HIGHEST_VIABILITY_SPECIES,Espèces présentant la viabilité la plus élevée,27b03a8d
 HIGHLIGHTED_ACTIVITY,Activité mise en avant,483c0ed0
 HIGHLIGHTS,Points forts,a76b6c49
 HIGHLIGHTS_TOOLTIP,Un court résumé des faits les plus importants survenus ce trimestre.,a5d37f54
@@ -1277,6 +1282,7 @@ LONGITUDE,Longitude,bec9ea21
 LOSS_RATE,Taux de perte,544aa2af
 LOW,Basse,ddedeca3
 LOWEST,Les plus faibles,b651e8a7
+LOWEST_VIABILITY_SPECIES,Espèces présentant la viabilité la plus faible,3f9c135d
 MAIN_PHOTO,Photo principale,8dedf85a
 MAKE_HIGHLIGHT,Créer une mise en avant,c3fda88f
 MANAGE_COLUMNS,Gérer les colonnes,1dba3733
@@ -2659,6 +2665,7 @@ SPECIES_TO_PLANT,Espèces à planter,ad7f9878
 SPECIES_TOOLTIP,Espèces dont les densités de plantation seront utilisées pour calculer les taux de survie des parcelles et des espèces.,6e5f03ec
 SPECIES_USAGE,Utilisation des espèces,0669cb85
 SPECIES_VALUE_CHANGED_FROM_TO,La valeur {1} de l'espèce {0} a été modifiée de {2} à {3},e3330648
+SPECIES_VIABILITY_RANKING_TOOLTIP,Classement selon la moyenne des résultats du dernier test des accessions stockées et testées de chaque espèce.,16f5c4c8
 SPECIES_WITH_TARGETS_IN_SEASON_DESCRIPTION,Espèces avec des objectifs dans la saison et le stratum/substratum sélectionnés,466cff52
 SPLIT,Diviser,9184c603
 SPLIT_BY_DASHED_LINES,"délimitées par des lignes pointillées, chacune de 10 ha maximum",2780389f
@@ -2694,6 +2701,7 @@ STATUS_WITH_STATUS,Statut : {0},67587035
 STAY_ON_PAGE,Rester sur la page,ad2ae684
 STEEP_SLOPE,Pente raide,5bde8271
 STORED,Stocké,f74eae19
+STORED_ACCESSIONS_VIABILITY_NOTE,Basé sur les accessions stockées ayant fait l’objet d’un test de viabilité,b0ca96f2
 STRATA,Strates,3149f6f8
 STRATA_LABEL,Strate,3149f6f8
 STRATA_SIMILAR_LAND,"Les {0} sont des zones où le terrain présente des caractéristiques similaires, comme le type de sol, le degré d’humidité ou le type de forêt.",6404800e
@@ -3319,6 +3327,8 @@ X_STALLED_AFTER,Blocage à l’étape {0} après (jours),bf17ad1f
 X_STILL_IN_THIS_STAGE,{0} toujours à cette étape,6e034985
 X_STRATA_WERE_UPDATED,{0} strates ont été mises à jour,cf7aede4
 X_TARGET,Objectif {0},d8170b6e
+X_TESTED_ACCESSION,{0} accession testée,2ef31db1
+X_TESTED_ACCESSIONS,{0} accessions testées,ed76c75d
 X_THIS_QUARTER,{0} ce trimestre,6391f6a0
 X_WILL_BE_ASSIGNED_FOR_THE_SELECTED_AREAS,{0} seront attribuées aux zones sélectionnées.,cc3acd77
 X_WITHDRAWN,{0} retirés,d3f3ea43

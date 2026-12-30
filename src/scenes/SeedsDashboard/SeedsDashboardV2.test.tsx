@@ -76,6 +76,7 @@ const setup = ({
   mockGet('/api/v1/projects', { projects: [{ id: 3, name: 'Reforestation' }] });
   mockGet('/api/v1/seedbank/dashboard/speciesInventory', { totalSpecies: 0, species: [] });
   mockGet('/api/v1/seedbank/dashboard/activity', { months: [] });
+  mockGet('/api/v1/seedbank/dashboard/viability', { hasData: false });
   const points = withCoordinates
     ? [
         { accessionId: 42, latitude: 19.71, longitude: -155 },
@@ -313,6 +314,7 @@ it.each(['manual creation', 'CSV import'])('refreshes the first accession after 
   mockGet('/api/v1/seedbank/dashboard/collectionSites', { hasData: false, points: [] });
   mockGet('/api/v1/seedbank/dashboard/speciesInventory', { totalSpecies: 0, species: [] });
   mockGet('/api/v1/seedbank/dashboard/activity', { months: [] });
+  mockGet('/api/v1/seedbank/dashboard/viability', { hasData: false });
   mockGet('/api/v1/projects', { projects: [] });
   mockGet(PREFERENCES, { preferences: {} });
   mockPost('/api/v2/seedbank/accessions', { accession: { id: 1 } });
