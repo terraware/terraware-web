@@ -66,6 +66,7 @@ export default function ViabilityTestingDatabase(props: ViabilityTestingDatabase
           columns={isMobile ? mobileColumns : columns}
           rows={viabilityTests || []}
           orderBy='id'
+          order='desc'
           Renderer={TableCellRenderer}
           onSelect={(test: ViabilityTest) => onSelectViabilityTest(test)}
         />
