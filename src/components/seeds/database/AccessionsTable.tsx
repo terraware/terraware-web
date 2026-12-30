@@ -48,6 +48,8 @@ import useQuery from 'src/utils/useQuery';
 import useStateLocation, { getLocation } from 'src/utils/useStateLocation';
 import { useLocationTimeZone } from 'src/utils/useTimeZoneUtils';
 
+import { getAccessionDrilldown } from './accessionDrilldown';
+
 const SPECIES_COLUMNS = new Set(['speciesName', 'species_commonName', 'species_familyName']);
 
 const normalizeDateBounds = normalizeDateFilterBounds('collectedTime', 'receivedDate');
@@ -163,6 +165,9 @@ const unavailableTooltip = (row: SearchResponseElementWithId): string => {
 
 export default function AccessionsTable(props: AccessionsTableProps): JSX.Element {
   const { speciesId } = useParams<{ speciesId: string }>();
+  const query = useQuery();
+  const { criteria } = getAccessionDrilldown(query);
+  const isDrilldown = !props.speciesView && Object.keys(criteria).length > 0;
   const tableDefinition = props.speciesView
     ? {
         ...TABLES.accessionsForSpecies,
@@ -172,7 +177,14 @@ export default function AccessionsTable(props: AccessionsTableProps): JSX.Elemen
       }
     : TABLES.accessions;
 
-  return <AccessionsTableContent key={tableDefinition.storageKey} {...props} tableDefinition={tableDefinition} />;
+  return (
+    <AccessionsTableContent
+      key={isDrilldown ? JSON.stringify(criteria) : tableDefinition.storageKey}
+      {...props}
+      isDrilldown={isDrilldown}
+      tableDefinition={tableDefinition}
+    />
+  );
 }
 
 const AccessionsTableContent = ({
@@ -181,8 +193,9 @@ const AccessionsTableContent = ({
   projects,
   reloadData,
   speciesView,
+  isDrilldown,
   tableDefinition,
-}: AccessionsTableProps & { tableDefinition: TableDefinition }): JSX.Element => {
+}: AccessionsTableProps & { isDrilldown: boolean; tableDefinition: TableDefinition }): JSX.Element => {
   const isSpeciesView = !!speciesView;
   const { accessionLink, includeUsedUp } = speciesView ?? {};
   const searchResults = useMemo(
@@ -310,15 +323,15 @@ const AccessionsTableContent = ({
     defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
     defaultSorting: [{ id: 'accessionNumber', desc: false }],
     persistedMultiSelectColumnIds: ['facility_name', 'project_name', 'state', 'subLocation_name', 'speciesName'],
-    persistFilters: true,
+    persistFilters: !isDrilldown,
     persistGlobalFilter: isSpeciesView,
     normalizeColumnFilters,
     persistSorting: true,
-    persistPageIndex: { isLoading: isFetching || !searchResults },
+    persistPageIndex: isDrilldown ? undefined : { isLoading: isFetching || !searchResults },
   });
 
   useEffect(() => {
-    if (isSpeciesView) {
+    if (isSpeciesView || isDrilldown) {
       return;
     }
     const facilityId = query.get('facilityId');
@@ -362,7 +375,16 @@ const AccessionsTableContent = ({
       setShowColumnFilters(true);
       navigate(getLocation(location.pathname, location, query.toString()), { replace: true });
     }
-  }, [isSpeciesView, location, navigate, query, selectedOrganization, setColumnFilters, setShowColumnFilters]);
+  }, [
+    isDrilldown,
+    isSpeciesView,
+    location,
+    navigate,
+    query,
+    selectedOrganization,
+    setColumnFilters,
+    setShowColumnFilters,
+  ]);
 
   useEffect(() => {
     setColumnFilters((prev) => {
@@ -845,14 +867,16 @@ const AccessionsTableContent = ({
             showFullScreenButton
           />
         )}
-        renderTopToolbarCustomActions={({ table }) => (
-          <CurrentView
-            defaultSettings={defaultViewSettings}
-            organizationId={selectedOrganization?.id}
-            table={table}
-            tableDefinition={tableDefinition}
-          />
-        )}
+        renderTopToolbarCustomActions={({ table }) =>
+          !isDrilldown && (
+            <CurrentView
+              defaultSettings={defaultViewSettings}
+              organizationId={selectedOrganization?.id}
+              table={table}
+              tableDefinition={tableDefinition}
+            />
+          )
+        }
         muiTableBodyCellProps={({ row, column, table }) => {
           const visualIndex = table.getSortedRowModel().rows.findIndex((r) => r.id === row.id);
           return { id: `row${visualIndex + 1}-${column.id}` };
@@ -861,7 +885,7 @@ const AccessionsTableContent = ({
           autoResetPageIndex,
           defaultColumn: DEFAULT_COLUMN_OPTIONS,
           state: {
-            isLoading: isLoadingPage,
+            isLoading: isDrilldown ? isFetching : isLoadingPage,
             sorting,
             columnOrder,
             columnVisibility,

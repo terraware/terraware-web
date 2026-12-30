@@ -160,6 +160,7 @@ AGE_VALUE_1_MONTH,1 mois,05cde70b
 AGE_VALUE_LESS_THAN_1_MONTH,<1 mois,1526ec10
 AGE_VALUE_MONTHS,{0} mois,61fd27f1
 AGE_YEARS,Âge (an),20890365
+AGING,Vieillissement,92b70dad
 AGROFORESTRY,Agroforesterie,0bd9987c
 ALL_ACCESSIONS_CHECKED_IN,Toutes les accessions ont été enregistrées avec succès !,cbdf5c0a
 ALL_COLLECTION_SITES,Tous les sites de collecte,4f727338
@@ -1352,6 +1353,7 @@ MIN_PROJECT_AREA,Zone minimum du projet,9ab0d5c8
 MIN_PROJECT_AREA_DESCRIPTION,"Superficie minimale nécessaire pour assurer la viabilité financière, selon le modèle financier, le potentiel carbone et les coûts.",4f08d601
 MIN_PROJECT_AREA_HA,Surface minimale du projet (ha),a33875fa
 MINING,Exploitation minière,91d68563
+MISSING_SPECIES,Espèces manquantes,3587daf0
 MISSING_SUBSET_WEIGHT_ERROR_COUNT,Vous devez saisir le poids d'un sous-ensemble pour effectuer un prélèvement par comptage.,00a1e50c
 MISSING_SUBSET_WEIGHT_ERROR_NURSERY,Vous devez entrer le poids d'un sous-ensemble pour pouvoir le retirer dans une pépinière. Ceci peut être fait en éditant la quantité de cette accession.,abddc79b
 MISSING_SUBSET_WEIGHT_ERROR_VIABILITY_TEST,Vous devez entrer un poids de sous-ensemble pour créer un test de viabilité. Vous pouvez le faire en éditant la quantité de cet accès.,5ffd97b6
@@ -2632,6 +2634,7 @@ SPLIT,Diviser,9184c603
 SPLIT_BY_DASHED_LINES,"délimitées par des lignes pointillées, chacune de 10 ha maximum",2780389f
 STAFF,Personnel,6b242686
 STAKEHOLDERS_AND_COMMUNITY_IMPACT,Parties prenantes et impact communautaire,a0af66ae
+STALLED,En attente,a3a8dc3c
 STANDARD,Norme,88d7d08c
 STANDARD_DEVIATION,Écart type,f2864fab
 START,Début,85c0e4d4
@@ -2987,6 +2990,7 @@ UNABLE_TO_ADD_PERSON,Impossible d'ajouter une personne,7d19ff74
 UNABLE_TO_LOAD_NOTIFICATIONS,Impossible de charger les notifications. Réessayez plus tard.,c6aeba80
 UNASSIGNED,Non assigné·e,9acb5519
 UNCLAIMED,Non réclamé,a4964181
+UNCOUNTED,Non dénombré,7fb6db8f
 UNDO,Annuler,5f150050
 UNDO_NEEDS_ATTENTION,Annuler le signalement « Nécessite une attention »,686596c0
 UNDO_PLANTING_COMPLETE,Annuler la plantation terminée,05a90be7

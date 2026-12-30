@@ -1,6 +1,7 @@
 import { type JSX, useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 
-import { Container, Grid, useTheme } from '@mui/material';
+import { Alert, Chip, Container, Grid, Stack, useTheme } from '@mui/material';
 import { DropdownItem, Message, Tabs } from '@terraware/web-components';
 
 import Page from 'src/components/Page';
@@ -16,6 +17,7 @@ import { useProjects } from 'src/hooks/useProjects';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization, useOrganization, useUser } from 'src/providers/hooks';
 import { useLazyGetAccessionsListUploadTemplateQuery } from 'src/queries/generated/accessionsV2';
+import { useGetAccessionStalledLimitsQuery } from 'src/queries/generated/seedBankStalledLimits';
 import {
   ALL_ACCESSION_FIELDS,
   useLazyGetPendingAccessionsQuery,
@@ -23,6 +25,7 @@ import {
 } from 'src/queries/search/accessions';
 import SelectSeedBankModal from 'src/scenes/SeedBanksRouter/SelectSeedBankModal';
 import strings from 'src/strings';
+import { stateName } from 'src/types/Accession';
 import { Facility } from 'src/types/Facility';
 import { SearchResponseElementWithId } from 'src/types/Search';
 import { isAdmin } from 'src/utils/organization';
@@ -32,6 +35,7 @@ import useStickyTabs from 'src/utils/useStickyTabs';
 import AccessionsBySpeciesTable from './AccessionsBySpeciesTable';
 import AccessionsTable from './AccessionsTable';
 import ImportAccessionsModal from './ImportAccessionsModal';
+import { getAccessionDrilldown } from './accessionDrilldown';
 
 const PREF_DISMISSED_CHECKIN_IDS = 'dismissedCheckInAccessionIds';
 
@@ -53,20 +57,34 @@ export default function Database(props: DatabaseProps): JSX.Element {
   const navigate = useSyncNavigate();
   const { goToNewAccession } = useNavigateTo();
   const { availableProjects: projects } = useProjects();
+  const [params, setParams] = useSearchParams();
+  const { criteria, projectId, noProject, stage, attention, facilityId } = useMemo(
+    () => getAccessionDrilldown(params),
+    [params]
+  );
+  const { currentData: limits, isError: limitsFailed } = useGetAccessionStalledLimitsQuery(
+    selectedOrganization?.id ?? 0,
+    { skip: attention !== 'stalled' || !selectedOrganization }
+  );
 
   const [selectedFacility, setSelectedFacility] = useState<Facility | undefined>();
   const [selectSeedBankForImportModalOpen, setSelectSeedBankForImportModalOpen] = useState(false);
   const [openImportModal, setOpenImportModal] = useState(false);
 
   const [fetchAccessions, searchAccessionsResult] = useLazySearchAccessionsQuery();
-  useEffect(() => {
+  const reloadAccessions = useCallback(() => {
     if (selectedOrganization) {
-      void fetchAccessions({ organizationId: selectedOrganization.id, fields: ALL_ACCESSION_FIELDS });
+      void fetchAccessions({
+        organizationId: selectedOrganization.id,
+        fields: ALL_ACCESSION_FIELDS,
+        searchCriteria: criteria,
+      });
     }
-  }, [fetchAccessions, selectedOrganization]);
+  }, [criteria, fetchAccessions, selectedOrganization]);
+  useEffect(reloadAccessions, [reloadAccessions]);
   const searchResults: SearchResponseElementWithId[] | null | undefined = searchAccessionsResult.isError
     ? null
-    : (searchAccessionsResult.data as SearchResponseElementWithId[] | undefined);
+    : (searchAccessionsResult.currentData as SearchResponseElementWithId[] | undefined);
 
   const [fetchPendingAccessions, pendingAccessionsResult] = useLazyGetPendingAccessionsQuery();
   useEffect(() => {
@@ -81,6 +99,7 @@ export default function Database(props: DatabaseProps): JSX.Element {
   const [fetchAccessionsListUploadTemplate] = useLazyGetAccessionsListUploadTemplateQuery();
 
   const isOnboarded = hasSeedBanks && hasSpecies;
+  const hasDrilldown = stage !== undefined || attention !== undefined || projectId !== undefined || noProject;
 
   const handleViewCollections = () => {
     navigate(APP_PATHS.CHECKIN);
@@ -98,10 +117,10 @@ export default function Database(props: DatabaseProps): JSX.Element {
 
   const dismissCheckInBanner = useCallback(() => {
     const knownIds = new Set((searchResults ?? []).map((a) => a.id));
-    const prunedExisting = dismissedCheckInIds.filter((id) => knownIds.has(id));
+    const prunedExisting = hasDrilldown ? dismissedCheckInIds : dismissedCheckInIds.filter((id) => knownIds.has(id));
     const newIds = Array.from(new Set([...prunedExisting, ...(pendingAccessions ?? []).map((a) => a.id)]));
     void updateUserPreferences({ ...userPreferences, [PREF_DISMISSED_CHECKIN_IDS]: newIds });
-  }, [dismissedCheckInIds, pendingAccessions, searchResults, updateUserPreferences, userPreferences]);
+  }, [dismissedCheckInIds, hasDrilldown, pendingAccessions, searchResults, updateUserPreferences, userPreferences]);
 
   const onSeedBankForImportSelected = (selectedFacilityOnModal: Facility | undefined) => {
     setSelectSeedBankForImportModalOpen(false);
@@ -169,12 +188,6 @@ export default function Database(props: DatabaseProps): JSX.Element {
     width: '800px',
   };
 
-  const reloadAccessions = useCallback(() => {
-    if (selectedOrganization) {
-      void fetchAccessions({ organizationId: selectedOrganization.id, fields: ALL_ACCESSION_FIELDS });
-    }
-  }, [fetchAccessions, selectedOrganization]);
-
   const tabs = useMemo(() => {
     if (!activeLocale) {
       return [];
@@ -213,6 +226,39 @@ export default function Database(props: DatabaseProps): JSX.Element {
       </TfMain>
     );
   }
+
+  const filterLabels = {
+    facility:
+      facilityId && (selectedOrganization.facilities?.find(({ id }) => String(id) === facilityId)?.name ?? facilityId),
+    project: noProject
+      ? strings.NO_PROJECT
+      : projectId && (projects?.find(({ id }) => String(id) === projectId)?.name ?? projectId),
+    stage: stage && stateName(stage),
+    attention:
+      attention &&
+      {
+        stalled: strings.STALLED,
+        aging: strings.AGING,
+        uncounted: strings.UNCOUNTED,
+        missingSpecies: strings.MISSING_SPECIES,
+      }[attention],
+  };
+  const activeFilters = Object.entries(filterLabels).filter(([, label]) => label);
+  const clearDrilldown = () => {
+    const next = new URLSearchParams(params);
+    ['projectId', 'noProject', 'stage', 'attention', 'facilityId'].forEach((key) => next.delete(key));
+    void setParams(next);
+  };
+  const stalledLimitLabels = limits
+    ? [
+        [strings.AWAITING_CHECK_IN, limits.awaitingCheckInDays],
+        [strings.AWAITING_PROCESSING, limits.awaitingProcessingDays],
+        [strings.PROCESSING, limits.processingDays],
+        [strings.DRYING, limits.dryingDays],
+      ]
+        .map(([label, days]) => `${label}: ${strings.formatString(strings.X_DAYS, days).toString()}`)
+        .join(' · ')
+    : undefined;
 
   return (
     <>
@@ -275,7 +321,20 @@ export default function Database(props: DatabaseProps): JSX.Element {
           </Grid>
         )}
         <Container maxWidth={false} disableGutters sx={{ padding: 0 }}>
-          {isOnboarded ? (
+          {activeFilters.length > 0 && (
+            <Stack direction='row' alignItems='center' flexWrap='wrap' gap={1} mb={2}>
+              {activeFilters.map(([key, label]) => (
+                <Chip key={key} label={label} />
+              ))}
+              <Button label={strings.CLEAR_ALL_FILTERS} onClick={clearDrilldown} type='passive' size='small' />
+            </Stack>
+          )}
+          {attention === 'stalled' && (
+            <Alert severity={limitsFailed ? 'error' : 'info'} sx={{ mb: 2 }}>
+              {limitsFailed ? strings.GENERIC_ERROR : (stalledLimitLabels ?? strings.LOADING)}
+            </Alert>
+          )}
+          {isOnboarded || (hasSeedBanks && hasDrilldown) ? (
             <Tabs activeTab={activeTab} onChangeTab={onChangeTab} tabs={tabs} />
           ) : isAdmin(selectedOrganization) ? (
             <Container maxWidth={false} sx={{ padding: '32px 0' }}>
