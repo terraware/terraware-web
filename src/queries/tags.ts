@@ -11,6 +11,7 @@ export enum QueryTagTypes {
   AcceleratorProjects = 'AcceleratorProjects',
   AcceleratorReport = 'AcceleratorReport',
   AcceleratorReportMedia = 'AcceleratorReportMedia',
+  AccessionPhotos = 'AccessionPhotos',
   AccessionWithdrawals = 'AccessionWithdrawals',
   AutoCalculatedIndicators = 'AutoCalculatedIndicators',
   Accessions = 'Accessions',
@@ -90,6 +91,11 @@ export enum QueryTagTypes {
 }
 
 export const QUERY_TAGS = Object.values(QueryTagTypes);
+
+export const accessionPhotoListTag = (accessionId: number) => ({
+  type: QueryTagTypes.AccessionPhotos,
+  id: accessionId,
+});
 
 export const acceleratorReportTag = (reportId: number) => ({ type: QueryTagTypes.AcceleratorReport, id: reportId });
 
