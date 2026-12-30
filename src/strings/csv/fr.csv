@@ -1456,6 +1456,7 @@ NATIVE_NON_NATIVE,Indigène/non-indigène,4ce0ad21
 NATIVE_SPECIES_TO_BE_PLANTED,Espèces indigènes à planter,7a13ce14
 NATIVE_STATUS,Statut autochtone,a3b2178c
 NATURAL_REGENERATION_WOODY,Régénération naturelle ligneuse,26fe4ab1
+NATURALLY_REGENERATED,Régénéré naturellement,fa1b83d1
 NE_CORNER,Coin NE,db9232a3
 NEEDS_ATTENTION,Nécessite une attention,95ec1cac
 NEEDS_TRANSLATION,Nécessite une traduction,ce38bfa9
@@ -1548,6 +1549,7 @@ NO_VOTERS_FOR_PROJECT,Il n'y a pas de votants pour ce projet. Contactez un admin
 NO_WATER,Pas d'eau,18e0714e
 NO_WITHDRAWABLE_QUANTITIES_FOUND,Aucune quantité retirable n'a été trouvée,ab95517f
 NON_NATIVE,Non-autochtone,572d9365
+NON_PLANTED_UNKNOWN_ORIGIN,Non planté - origine inconnue,974c661a
 NONE,Aucun,8cff1f65
 NONE_SELECTED,Aucun·e sélectionné·e,61621b35
 NORTHEAST_CORNER_FIELD_LATITUDE,Latitude du coin nord-est du champ,8ac09e53
@@ -1809,6 +1811,8 @@ PLANT_MATERIAL_SOURCING_METHOD_TOOLTIP_VEGETATIVE_PROPAGATION,"Propagation vég�
 PLANT_MATERIAL_SOURCING_METHOD_TOOLTIP_WILDLING_HARVEST,Récolte de sauvageons : plantules récoltées dans les forêts naturelles et replantées par la suite.,c1168454
 PLANT_MONITORING,Surveillance des végétaux,21ade0c5
 PLANT_MONITORING_OBSERVATION_FILENAME_PREFIX,Observation-Suivi-Plantes,4f76f296
+PLANT_ORIGIN,Origine du plant,08da345c
+PLANTED,Planté,3e112026
 PLANTED_PLANTS,Plantes semées,c3ba4493
 PLANTED_SPECIES,Espèces plantées,0dd1f725
 PLANTED_SPECIES_TOOLTIP,La rubrique « Espèces plantées » indique les pourcentages de chacune des espèces plantées. Les quatre premières espèces sont nommées et les autres sont incluses dans la rubrique « Autres espèces ».,f4a01a11
@@ -1947,6 +1951,7 @@ POM_M,PDM (m),279348dc
 POPUP_BLOCKED,Votre navigateur a bloqué la fenêtre contextuelle.,1e5e31ea
 POSITION,Position,3eb30313
 POUNDS,Livres,d760b127
+PRE_EXISTING,Préexistant,01184541
 PRECISION,Précision,1196a341
 PRECISION_CONTROLS_HOW_MANY_MONITORING_PLOTS,La précision détermine le nombre de placettes de suivi nécessaires pour chaque strate. Une précision plus élevée signifie plus de placettes et des résultats plus proches de la valeur réelle. Les modifications s’appliquent uniquement aux observations qui n’ont pas encore commencé. Les observations en cours ne sont pas affectées.,74d9d373
 PRECISION_FORMULA_WITH_90_PERCENT_CONFIDENCE,"Précision = t × variabilité ÷ √(nombre de parcelles), où t est un facteur statistique pour une confiance de 90 %. Avec peu de parcelles, t est plus élevé, ce qui explique pourquoi la précision diminue rapidement avec un faible nombre de parcelles.",4ebba247
