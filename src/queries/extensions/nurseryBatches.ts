@@ -63,6 +63,7 @@ api.enhanceEndpoints({
       keepUnusedDataFor: Infinity,
     },
     getSeedlingBatchesListUploadStatus: {
+      providesTags: (_result, _error, id) => [{ type: QueryTagTypes.UploadStatus, id }],
       onQueryStarted: async (_uploadId, lifecycle) => {
         const previousStatus = lifecycle.getCacheEntry().data?.details.status;
         const { data } = await lifecycle.queryFulfilled.catch(() => ({ data: undefined }));

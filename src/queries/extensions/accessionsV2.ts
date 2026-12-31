@@ -70,9 +70,14 @@ api.enhanceEndpoints({
       },
     },
     resolveAccessionsListUpload: {
-      invalidatesTags: [{ type: QueryTagTypes.Accessions, id: 'LIST' }, QueryTagTypes.SeedbankSummary],
+      invalidatesTags: (_result, _error, { uploadId }) => [
+        { type: QueryTagTypes.Accessions, id: 'LIST' },
+        QueryTagTypes.SeedbankSummary,
+        { type: QueryTagTypes.UploadStatus, id: uploadId },
+      ],
     },
     getAccessionsListUploadStatus: {
+      providesTags: (_result, _error, id) => [{ type: QueryTagTypes.UploadStatus, id }],
       onQueryStarted: async (_uploadId, lifecycle) => {
         const previousStatus = lifecycle.getCacheEntry().data?.details.status;
         const result = await lifecycle.queryFulfilled.catch(() => undefined);
