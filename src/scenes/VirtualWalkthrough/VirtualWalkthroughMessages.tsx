@@ -6,7 +6,8 @@ import { Message } from '@terraware/web-components';
 import Link from 'src/components/common/Link';
 import { useDocLinks } from 'src/docLinks';
 import { useUser } from 'src/providers';
-import { useGenerateOrganizationSplatMutation } from 'src/queries/generated/organizationSplats';
+import { withSplatObservationContext } from 'src/queries/extensions/splats';
+import { useGenerateSplatMutation } from 'src/queries/generated/splats';
 import { useSearchVirtualWalkthroughsQuery } from 'src/queries/search/virtualWalkthroughs';
 import CreateVirtualWalkthroughStep1Modal from 'src/scenes/Home/TerrawareHomeView/CreateVirtualWalkthroughStep1Modal';
 import strings from 'src/strings';
@@ -30,7 +31,7 @@ const VirtualWalkthroughMessages = ({
 
   const { userPreferences, updateUserPreferences } = useUser();
   const { data: mediaFiles } = useSearchVirtualWalkthroughsQuery(organizationId);
-  const [generateSplat] = useGenerateOrganizationSplatMutation();
+  const [generateSplat] = useGenerateSplatMutation();
 
   const processingFiles = useMemo(() => mediaFiles?.filter((f) => f.splatStatus === 'Preparing') ?? [], [mediaFiles]);
   const processingCount = processingFiles.length;
@@ -74,9 +75,14 @@ const VirtualWalkthroughMessages = ({
 
   const handleRetryUpload = useCallback(() => {
     if (lastErroredFile) {
-      void generateSplat({ organizationId, generateSplatRequestPayload: { fileId: lastErroredFile.fileId } });
+      void generateSplat(
+        withSplatObservationContext(
+          { generateSplatRequestPayload: { fileId: lastErroredFile.fileId } },
+          lastErroredFile.observationId
+        )
+      );
     }
-  }, [generateSplat, lastErroredFile, organizationId]);
+  }, [generateSplat, lastErroredFile]);
 
   const handleDismissUploadFailed = useCallback(() => {
     const newIds = [...dismissedUploadFailedIds, ...uploadFailedFiles.map((f) => f.fileId)];

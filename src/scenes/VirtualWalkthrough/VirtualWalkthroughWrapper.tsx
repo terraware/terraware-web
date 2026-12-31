@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import {
   AnnotationIconType,
@@ -8,14 +8,7 @@ import {
 
 import { API_PATHS } from 'src/constants';
 import { useUser } from 'src/providers';
-import {
-  useLazyListSplatDetailsQuery,
-  useSetObservationSplatAnnotationsMutation,
-} from 'src/queries/generated/observationSplats';
-import {
-  useLazyGetOrganizationSplatInfoQuery,
-  useSetOrganizationSplatAnnotationsMutation,
-} from 'src/queries/generated/organizationSplats';
+import { useGetSplatInfoQuery, useSetSplatAnnotationsMutation } from 'src/queries/generated/splats';
 
 const PLACEHOLDER_IMAGE_URLS = [
   'https://images.unsplash.com/photo-1722444366501-6e5de9e768d1?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8cG9ydHJhaXQlMjBsYW5kc2NhcGV8ZW58MHx8MHx8fDA%3D',
@@ -27,8 +20,6 @@ const PLACEHOLDER_IMAGE_URLS = [
 
 export type VirtualWalkthroughViewerProps = {
   fileId: number;
-  observationId?: number;
-  organizationId?: number;
   editable?: boolean;
   isFullScreen?: boolean;
   onToggleFullScreen?: () => void;
@@ -36,8 +27,6 @@ export type VirtualWalkthroughViewerProps = {
 
 const VirtualWalkthroughWrapper = ({
   fileId,
-  observationId,
-  organizationId,
   editable = false,
   isFullScreen = false,
   onToggleFullScreen,
@@ -45,31 +34,9 @@ const VirtualWalkthroughWrapper = ({
   const { isAllowed } = useUser();
   const isSuperAdmin = isAllowed('FREE_FLY_VIRTUAL_WALKTHROUGH');
 
-  const [getOrgSplatInfo, { data: orgData }] = useLazyGetOrganizationSplatInfoQuery();
-  const [getObsSplatInfo, { data: obsData }] = useLazyListSplatDetailsQuery();
-  const [saveObservationAnnotations] = useSetObservationSplatAnnotationsMutation();
-  const [saveOrganizationAnnotations] = useSetOrganizationSplatAnnotationsMutation();
-
-  useEffect(() => {
-    if (observationId !== undefined) {
-      void getObsSplatInfo({ observationId, fileId });
-    } else if (organizationId !== undefined) {
-      void getOrgSplatInfo({ organizationId, fileId });
-    }
-  }, [fileId, getObsSplatInfo, getOrgSplatInfo, observationId, organizationId]);
-
-  const data = observationId !== undefined ? obsData : orgData;
-
-  const splatSrc =
-    observationId !== undefined
-      ? API_PATHS.OBSERVATION_SPLAT.replace('{observationId}', String(observationId)).replace(
-          '{fileId}',
-          String(fileId)
-        )
-      : API_PATHS.ORGANIZATION_SPLAT.replace('{organizationId}', String(organizationId)).replace(
-          '{fileId}',
-          String(fileId)
-        );
+  const { currentData: data } = useGetSplatInfoQuery({ fileId });
+  const [saveAnnotations] = useSetSplatAnnotationsMutation();
+  const splatSrc = API_PATHS.SPLAT.replace('{fileId}', String(fileId));
 
   const originPosition = data?.originPosition;
   const dataCameraPosition = data?.cameraPosition;
@@ -149,21 +116,12 @@ const VirtualWalkthroughWrapper = ({
           : undefined,
       }));
 
-      if (observationId !== undefined) {
-        await saveObservationAnnotations({
-          observationId,
-          fileId,
-          setSplatAnnotationsRequestPayload: { annotations: annotationsPayload },
-        });
-      } else if (organizationId !== undefined) {
-        await saveOrganizationAnnotations({
-          organizationId,
-          fileId,
-          setSplatAnnotationsRequestPayload: { annotations: annotationsPayload },
-        });
-      }
+      await saveAnnotations({
+        fileId,
+        setSplatAnnotationsRequestPayload: { annotations: annotationsPayload },
+      });
     },
-    [observationId, organizationId, fileId, saveObservationAnnotations, saveOrganizationAnnotations]
+    [fileId, saveAnnotations]
   );
 
   return (

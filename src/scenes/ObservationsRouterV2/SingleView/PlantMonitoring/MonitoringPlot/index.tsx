@@ -242,7 +242,6 @@ const MonitoringPlotDetails = (): JSX.Element => {
     <Page crumbs={crumbs} title={title} hierarchicalCrumbs={false}>
       {virtualWalkthroughFileId && monitoringPlot && results && (
         <VirtualWalkthroughModal
-          observationId={observationId}
           fileId={virtualWalkthroughFileId}
           editable={true}
           onClose={handleCloseVirtualWalkthroughModal}

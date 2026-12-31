@@ -102,8 +102,6 @@ export default function VirtualWalkthroughsView(): JSX.Element {
       {virtualWalkthroughModalFile && (
         <VirtualWalkthroughModal
           fileId={virtualWalkthroughModalFile.fileId}
-          observationId={virtualWalkthroughModalFile.observationId}
-          organizationId={selectedOrganization?.id}
           onClose={handleCloseVirtualWalkthroughModal}
           editable={true}
           belowComponent={virtualPlotBelowComponent}

@@ -148,12 +148,14 @@ const config: ConfigFile = {
     './src/queries/generated/organizationMedia.ts': {
       filterEndpoints: (_, operation) => operation.path.startsWith('/api/v1/organizations/{organizationId}/media'),
     },
-    './src/queries/generated/organizationSplats.ts': {
-      filterEndpoints: (_, operation) => operation.path.startsWith('/api/v1/organizations/{organizationId}/splats'),
-    },
     './src/queries/generated/observationSplats.ts': {
       filterEndpoints: (_, operation) =>
-        operation.path.startsWith('/api/v1/tracking/observations/{observationId}/splats'),
+        operation.path === '/api/v1/tracking/observations/{observationId}/splats' && operation.verb === 'get',
+    },
+    './src/queries/generated/splats.ts': {
+      filterEndpoints: (_, operation) =>
+        operation.path === '/api/v1/splats' || operation.path.startsWith('/api/v1/splats/'),
+      flattenArg: false,
     },
     './src/queries/generated/plantingSites.ts': {
       filterEndpoints: (_, operation) =>

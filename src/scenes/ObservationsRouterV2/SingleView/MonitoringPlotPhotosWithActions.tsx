@@ -8,10 +8,9 @@ import MediaItem, { MediaFile } from 'src/components/common/MediaItem';
 import { API_PATHS } from 'src/constants';
 import useOrganizationFeatures from 'src/hooks/useOrganizationFeatures';
 import { useLocalization } from 'src/providers/hooks';
-import {
-  useGenerateObservationSplatFileMutation,
-  useListObservationSplatsQuery,
-} from 'src/queries/generated/observationSplats';
+import { withSplatObservationContext } from 'src/queries/extensions/splats';
+import { useListObservationSplatsQuery } from 'src/queries/generated/observationSplats';
+import { useGenerateSplatMutation } from 'src/queries/generated/splats';
 import {
   ObservationMonitoringPlotPhoto,
   getExplanationPhotoLabel,
@@ -39,7 +38,7 @@ export default function MonitoringPlotPhotosWithActions({
   const theme = useTheme();
   const orgFeatures = useOrganizationFeatures();
   const [lightboxFileId, setLightboxFileId] = useState<number | undefined>(undefined);
-  const [generateObservationSplatFile] = useGenerateObservationSplatFileMutation();
+  const [generateSplat] = useGenerateSplatMutation();
   const snackbar = useSnackbar();
   const { data } = useListObservationSplatsQuery({ observationId });
   const observationSplats = useMemo(() => data?.splats || [], [data]);
@@ -114,17 +113,16 @@ export default function MonitoringPlotPhotosWithActions({
   const createVirtualPlot = useCallback(
     (fileId: number) => () => {
       void (async () => {
-        const response = await generateObservationSplatFile({
-          observationId,
-          generateSplatRequestPayload: { fileId },
-        });
+        const response = await generateSplat(
+          withSplatObservationContext({ generateSplatRequestPayload: { fileId } }, observationId)
+        );
 
         if ('error' in response) {
           snackbar.toastError();
         }
       })();
     },
-    [observationId, generateObservationSplatFile, snackbar]
+    [observationId, generateSplat, snackbar]
   );
 
   return (
