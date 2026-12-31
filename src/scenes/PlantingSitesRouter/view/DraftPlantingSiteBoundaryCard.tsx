@@ -117,10 +117,10 @@ export default function DraftPlantingSiteBoundaryCard({
           }}
         >
           <Icon name='iconMap' size='large' fillColor={theme.palette.TwClrIcnSecondary} />
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 600, lineHeight: '24px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600, lineHeight: '24px' }}>
             {strings.NO_SITE_BOUNDARY_YET}
           </Typography>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', lineHeight: '24px', textAlign: 'center' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', lineHeight: '24px', textAlign: 'center' }}>
             {strings.NO_SITE_BOUNDARY_YET_DESCRIPTION}
           </Typography>
         </Box>

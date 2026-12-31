@@ -127,8 +127,11 @@ const PlantingDatesTab = ({ plantingSeason, plantingSite }: PlantingDatesTabProp
               }}
             >
               <Typography
-                color={theme.palette.TwClrTxtSecondary}
-                sx={{ fontSize: isMobile ? '16px' : '14px', lineHeight: isMobile ? '24px' : undefined }}
+                sx={{
+                  color: theme.palette.TwClrTxtSecondary,
+                  fontSize: isMobile ? '16px' : '14px',
+                  lineHeight: isMobile ? '24px' : undefined,
+                }}
               >
                 {strings.PLANTING_DATES_TAB_DESCRIPTION}
               </Typography>
@@ -203,10 +206,10 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean 
   if (isMobile) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: theme.spacing(3) }}>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px', lineHeight: '24px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', lineHeight: '24px' }}>
           {localizedStrings.PLANTING_DATES_TAB_DESCRIPTION}
         </Typography>
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px' }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px' }}>
           {localizedStrings.NO_PLANTING_DATES_SCHEDULED}
         </Typography>
         {!readOnly && (
@@ -236,7 +239,7 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () => void; readOnly: boolean 
       }}
     >
       <Box component='img' src='/assets/calendar.svg' alt='' sx={{ width: 64, height: 64 }} />
-      <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px' }}>
+      <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px' }}>
         {localizedStrings.NO_PLANTING_DATES_SCHEDULED}
       </Typography>
       {!readOnly && <Button icon='plus' label={localizedStrings.ADD_PLANTING_DATE} onClick={onAdd} size='medium' />}
@@ -328,7 +331,7 @@ const PlantingDateListItem = ({
 
     if (!twoColumn) {
       return names.map((name) => (
-        <Typography key={name} color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 600 }}>
+        <Typography key={name} sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600 }}>
           {name}
         </Typography>
       ));
@@ -343,8 +346,7 @@ const PlantingDateListItem = ({
               {pair.map((name) => (
                 <Typography
                   key={name}
-                  color={theme.palette.TwClrTxtSecondary}
-                  sx={{ fontSize: '14px', fontWeight: 600 }}
+                  sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600 }}
                 >
                   {name}
                 </Typography>
@@ -378,7 +380,7 @@ const PlantingDateListItem = ({
             </Box>
           )}
         </Box>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}>
           {strings.formatString(strings.X_SPECIES_Y_PLANTS, distinctSpecies, totalPlants).toString()}
         </Typography>
       </Box>
@@ -391,7 +393,7 @@ const PlantingDateListItem = ({
           gap: isMobile ? theme.spacing(0.75) : theme.spacing(2),
         }}
       >
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
           {strings.STRATA_LABEL}
         </Typography>
         <Box>{locationNamesList(strataNames)}</Box>
@@ -405,7 +407,7 @@ const PlantingDateListItem = ({
           gap: isMobile ? theme.spacing(0.75) : theme.spacing(2),
         }}
       >
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
           {strings.SUBSTRATA_LABEL}
         </Typography>
         <Box>{locationNamesList(substrataNames, !isMobile)}</Box>
@@ -864,7 +866,7 @@ const PlantingDateForm = ({
           marginTop: theme.spacing(2),
         }}
       >
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
           {strings.formatString(strings.X_SPECIES_Y_PLANTS, draftSpeciesCount, draftTotalPlants).toString()}
         </Typography>
         <Box
@@ -998,8 +1000,7 @@ const StratumDraftSection = ({
   return (
     <Box sx={{ marginBottom: theme.spacing(2) }}>
       <Typography
-        color={theme.palette.TwClrTxt}
-        sx={{ fontSize: '16px', fontWeight: 600, marginBottom: theme.spacing(1) }}
+        sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600, marginBottom: theme.spacing(1) }}
       >
         {stratum.name}
       </Typography>
@@ -1132,7 +1133,7 @@ const SubstratumDraftSection = ({
           onChange={(e) => onToggleSubstratum(substratum.id, e.target.checked)}
           sx={{ padding: 0 }}
         />
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 500 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 500 }}>
           {substratum.name}
         </Typography>
       </Box>
@@ -1535,7 +1536,7 @@ const SpeciesRow = ({
           {speciesInfo?.scientificName ?? `#${draft.speciesId}`}
         </Typography>
         {speciesInfo?.commonName && (
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
             {speciesInfo.commonName}
           </Typography>
         )}
@@ -1607,7 +1608,7 @@ const NoAllocationWarning = (): JSX.Element => {
     <>
       <Box sx={{ display: 'flex', gap: theme.spacing(0.5), width: '100%', alignItems: 'flex-start' }}>
         <Icon name='warning' size='small' fillColor={theme.palette.TwClrIcnWarning} />
-        <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontSize: '14px' }}>
           {localizedStrings.formatString(
             localizedStrings.NO_PLANTS_ALLOCATED_TO_SEASON,
             <Link

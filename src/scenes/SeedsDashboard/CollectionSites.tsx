@@ -126,15 +126,15 @@ const CollectionSites = ({ data, organizationId }: Props) => {
   }, [bounds]);
 
   return (
-    <Stack height='100%'>
-      <Stack direction='row' alignItems='baseline' flexWrap='wrap' columnGap={1} mb={2}>
-        <Stack direction='row' alignItems='center'>
-          <Typography component='h2' fontSize={20} fontWeight={600}>
+    <Stack sx={{ height: '100%' }}>
+      <Stack direction='row' sx={{ alignItems: 'baseline', flexWrap: 'wrap', columnGap: 1, mb: 2 }}>
+        <Stack direction='row' sx={{ alignItems: 'center' }}>
+          <Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}>
             {strings.COLLECTION_SITES}
           </Typography>
           <IconTooltip title={strings.COLLECTION_SITES_TOOLTIP} disableRightMargin />
         </Stack>
-        <Typography variant='body2' color={palette.TwClrTxtSecondary}>
+        <Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}>
           {strings.formatString(
             strings.X_OF_Y_ACCESSIONS_HAVE_COORDINATES,
             <FormattedNumber value={accessionsWithCoordinates} />,
@@ -144,7 +144,7 @@ const CollectionSites = ({ data, organizationId }: Props) => {
         </Typography>
       </Stack>
       <Card radius='8px' style={{ display: 'flex', flex: 1 }}>
-        <Box display='flex' flex='1' minHeight={{ xs: 280, lg: 300 }} minWidth={0}>
+        <Box sx={{ display: 'flex', flex: '1', minHeight: { xs: 280, lg: 300 }, minWidth: 0 }}>
           {token && (
             <MapComponent
               containerStyle={{ height: 'auto', maxHeight: 'none', width: '100%' }}
@@ -172,9 +172,7 @@ const CollectionSites = ({ data, organizationId }: Props) => {
           paper: { role: 'dialog', 'aria-label': strings.SELECT_AN_ACCESSION, sx: { p: 2, maxHeight: 320 } },
         }}
       >
-        <Typography fontWeight={600} mb={1}>
-          {strings.SELECT_AN_ACCESSION}
-        </Typography>
+        <Typography sx={{ fontWeight: 600, mb: 1 }}>{strings.SELECT_AN_ACCESSION}</Typography>
         {isFetching && !accessions ? (
           <Typography role='status'>{strings.LOADING}</Typography>
         ) : (
@@ -193,7 +191,7 @@ const CollectionSites = ({ data, organizationId }: Props) => {
                     {strings.formatString(strings.ACCESSION_ID_LABEL, accessionNumber ?? id)}
                   </Link>
                   {speciesName && (
-                    <Typography variant='body2' color='text.secondary'>
+                    <Typography variant='body2' sx={{ color: 'text.secondary' }}>
                       {speciesName}
                     </Typography>
                   )}

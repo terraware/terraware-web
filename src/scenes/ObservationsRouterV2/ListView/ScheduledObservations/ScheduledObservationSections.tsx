@@ -99,8 +99,12 @@ const ScheduledObservationSections = ({
                   <>
                     <Divider />
                     <Typography
-                      color={theme.palette.TwClrTxtSecondary}
-                      sx={{ fontSize: '14px', lineHeight: '20px', padding: theme.spacing(2, paddingX) }}
+                      sx={{
+                        color: theme.palette.TwClrTxtSecondary,
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                        padding: theme.spacing(2, paddingX),
+                      }}
                     >
                       {strings.NONE}
                     </Typography>

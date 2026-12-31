@@ -74,7 +74,7 @@ export default function HelpSupportHome(): JSX.Element {
             sx={{ paddingBottom: theme.spacing(2), borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}` }}
           >
             <Grid size={12} sx={{ marginBottom: theme.spacing(1), display: 'flex', alignItems: 'center' }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
                 {strings.THANK_YOU_FOR_USING_TERRAWARE}
               </Typography>
             </Grid>
@@ -111,7 +111,7 @@ export default function HelpSupportHome(): JSX.Element {
                   }}
                 >
                   {item.icon && <Icon size='medium' name={item.icon} />}
-                  <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
                     &nbsp;{item.title}
                   </Typography>
                 </Box>

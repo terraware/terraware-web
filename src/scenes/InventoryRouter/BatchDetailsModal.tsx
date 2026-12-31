@@ -548,9 +548,7 @@ export default function BatchDetailsModal({ batch, onClose }: BatchDetailsModalP
         </Grid>
 
         <Grid size={12} sx={{ padding: theme.spacing(2, 0, 0, 2) }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-            {strings.PHOTOS}
-          </Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{strings.PHOTOS}</Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row' }}>
             {photos.map((photo, index) => {
               return (

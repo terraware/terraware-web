@@ -57,12 +57,12 @@ export default function MatchSpeciesModal(props: MatchSpeciesModalProps): JSX.El
       </Box>
       <Grid container spacing={1} sx={{ textAlign: 'left' }}>
         <Grid sx={{ marginTop: theme.spacing(2), paddingRight: 1 }} size={6}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
             {strings.UNRECOGNIZED_SPECIES}
           </Typography>
         </Grid>
         <Grid sx={{ marginTop: theme.spacing(2), paddingLeft: 1 }} size={6}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
             {strings.SCIENTIFIC_NAME}
           </Typography>
         </Grid>

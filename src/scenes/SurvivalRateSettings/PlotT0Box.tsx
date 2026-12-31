@@ -95,7 +95,7 @@ const PlotT0Box = ({ plot, t0Plot, withdrawnSpeciesPlot }: PlotT0BoxProps) => {
           {t0Plot && (t0Plot.observationId || (!t0Plot.observationId && !someWithdrawnSpeciesMissing)) ? (
             <Box>
               <Box sx={{ display: 'flex', paddingBottom: 3 }}>
-                <Typography color={theme.palette.TwClrTxtSuccess} sx={{ fontWeight: 500, paddingRight: 2 }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSuccess, fontWeight: 500, paddingRight: 2 }}>
                   {strings.T0_DATA_IS_SET}
                 </Typography>
                 {t0Plot.observationId ? (
@@ -159,7 +159,7 @@ const PlotT0Box = ({ plot, t0Plot, withdrawnSpeciesPlot }: PlotT0BoxProps) => {
               )}
             </Box>
           ) : (
-            <Typography color={theme.palette.TwClrTxtWarning} sx={{ padding: 1, fontWeight: 500 }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtWarning, padding: 1, fontWeight: 500 }}>
               {strings.NOT_SET}
             </Typography>
           )}

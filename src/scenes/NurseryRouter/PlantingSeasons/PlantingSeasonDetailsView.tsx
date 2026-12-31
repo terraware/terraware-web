@@ -195,8 +195,8 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
         ]}
       >
         <Typography
-          color={theme.palette.TwClrTxt}
           sx={[
+            { color: theme.palette.TwClrTxt },
             {
               fontSize: '14px',
               fontWeight: 500,
@@ -236,8 +236,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
       names.map((name) => (
         <Typography
           key={name}
-          color={theme.palette.TwClrTxtSecondary}
-          sx={{ fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}
+          sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}
         >
           {name}
         </Typography>
@@ -252,8 +251,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
         {names.map((name) => (
           <Typography
             key={name}
-            color={theme.palette.TwClrTxtSecondary}
-            sx={{ fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}
+            sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}
           >
             {name}
           </Typography>
@@ -266,8 +264,13 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
   const mobileNamesSection = (label: string, names: string[]) => (
     <Box>
       <Typography
-        color={theme.palette.TwClrTxtSecondary}
-        sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px', marginBottom: theme.spacing(0.75) }}
+        sx={{
+          color: theme.palette.TwClrTxtSecondary,
+          fontSize: '14px',
+          fontWeight: 400,
+          lineHeight: '20px',
+          marginBottom: theme.spacing(0.75),
+        }}
       >
         {label}
       </Typography>
@@ -347,7 +350,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
           <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1), flexWrap: 'wrap', minWidth: 0 }}>
               <Icon name='iconCalendar' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
                 {season.name}
               </Typography>
               <PlantingSeasonStatusBadge status={season.status} />
@@ -362,8 +365,8 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                 marginTop: theme.spacing(1),
               }}
             >
-              <Typography color={theme.palette.TwClrTxtSecondary}>{plantingSite.name}</Typography>
-              <Typography color={theme.palette.TwClrTxt}>{dateRange}</Typography>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary }}>{plantingSite.name}</Typography>
+              <Typography sx={{ color: theme.palette.TwClrTxt }}>{dateRange}</Typography>
             </Box>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(2), marginTop: theme.spacing(2) }}>
               {mobileNamesSection(strings.STRATA, strataNames)}
@@ -407,7 +410,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                   marginBottom: theme.spacing(0.5),
                 }}
               >
-                <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 400 }}>
                   {strings.PLANTING_PROGRESS}
                 </Typography>
                 <Tooltip title={strings.PLANTING_PROGRESS_TOOLTIP}>
@@ -423,7 +426,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
           <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1), flexWrap: 'wrap' }}>
               <Icon name='iconCalendar' size='small' fillColor={theme.palette.TwClrIcnSecondary} />
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', lineHeight: '24px', fontWeight: 600 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', lineHeight: '24px', fontWeight: 600 }}>
                 {season.name}
               </Typography>
               <PlantingSeasonStatusBadge status={season.status} />
@@ -437,10 +440,10 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                 flexWrap: 'wrap',
               }}
             >
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', lineHeight: '20px' }}>
                 {plantingSite.name}
               </Typography>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', lineHeight: '20px' }}>
                 {dateRange}
               </Typography>
             </Box>
@@ -454,13 +457,13 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
               }}
             >
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(0.75) }}>
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', lineHeight: '20px' }}>
                   {strings.STRATA}
                 </Typography>
                 <Box>{namesList(strataNames)}</Box>
               </Box>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(0.75) }}>
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', lineHeight: '20px' }}>
                   {strings.SUBSTRATA}
                 </Typography>
                 {twoColumnNamesList(substrataNames)}
@@ -504,7 +507,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                   marginBottom: theme.spacing(0.5),
                 }}
               >
-                <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 400 }}>
                   {strings.PLANTING_PROGRESS}
                 </Typography>
                 <Tooltip title={strings.PLANTING_PROGRESS_TOOLTIP}>
@@ -534,9 +537,9 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                 <PlantingSeasonStatusBadge status={season.status} />
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(2), marginTop: theme.spacing(1) }}>
-                <Typography color={theme.palette.TwClrTxtSecondary}>{plantingSite.name}</Typography>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary }}>{plantingSite.name}</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }}>
-                  <Typography color={theme.palette.TwClrTxt}>{dateRange}</Typography>
+                  <Typography sx={{ color: theme.palette.TwClrTxt }}>{dateRange}</Typography>
                   {canEdit && (
                     <Button
                       icon='iconEdit'
@@ -557,7 +560,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                     marginBottom: theme.spacing(0.5),
                   }}
                 >
-                  <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 400 }}>
                     {strings.PLANTING_PROGRESS}
                   </Typography>
                   <Tooltip title={strings.PLANTING_PROGRESS_TOOLTIP}>
@@ -570,7 +573,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
               </Box>
               <Box sx={{ display: 'flex', gap: theme.spacing(6), flexWrap: 'wrap' }}>
                 <Box sx={{ display: 'flex', gap: theme.spacing(2) }}>
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
                     {strings.STRATA}
                   </Typography>
                   <Box>
@@ -578,8 +581,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                       strataNames.map((name) => (
                         <Typography
                           key={name}
-                          color={theme.palette.TwClrTxtSecondary}
-                          sx={{ fontSize: '14px', fontWeight: 600 }}
+                          sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600 }}
                         >
                           {name}
                         </Typography>
@@ -590,7 +592,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                   </Box>
                 </Box>
                 <Box sx={{ display: 'flex', gap: theme.spacing(2) }}>
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
                     {strings.SUBSTRATA}
                   </Typography>
                   <Box>
@@ -603,8 +605,7 @@ const PlantingSeasonDetailsView = (): JSX.Element => {
                               {pair.map((name) => (
                                 <Typography
                                   key={name}
-                                  color={theme.palette.TwClrTxtSecondary}
-                                  sx={{ fontSize: '14px', fontWeight: 600 }}
+                                  sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600 }}
                                 >
                                   {name}
                                 </Typography>

@@ -99,7 +99,7 @@ function InternalComment({ entity, update, disabled, onEditedChange, hidden, bus
           value={entity.internalComment}
         />
       ) : (
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontStyle: 'italic' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontStyle: 'italic' }}>
           {strings.NO_COMMENTS_ADDED}
         </Typography>
       )}

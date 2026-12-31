@@ -553,11 +553,9 @@ const WithdrawSeedsForm = ({
             padding: theme.spacing(2),
           }}
         >
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-            {strings.SPECIES}
-          </Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{strings.SPECIES}</Typography>
           <Typography sx={{ fontSize: '14px' }}>{speciesName}</Typography>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
             {strings
               .formatString(
                 activeAccessions.length === 1 ? strings.X_ACCESSION : strings.X_ACCESSIONS,

@@ -118,7 +118,7 @@ const SeedsWithdrawalDetailsView = (): JSX.Element => {
             style={{ marginLeft: 0, marginTop: theme.spacing(2) }}
           />
           <Box sx={{ padding: isMobile ? theme.spacing(3, 0, 4, 0) : theme.spacing(3) }}>
-            <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '24px', lineHeight: '32px', fontWeight: 600 }}>
+            <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '24px', lineHeight: '32px', fontWeight: 600 }}>
               {anchor?.date ?? ''}
             </Typography>
           </Box>

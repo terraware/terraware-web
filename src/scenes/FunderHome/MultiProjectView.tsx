@@ -45,8 +45,7 @@ const MultiProjectView = ({ projects, selectProject }: MultiProjectViewProps) =>
                 }}
               >
                 <Typography
-                  color={theme.palette.TwClrTxt}
-                  sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}
+                  sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}
                 >
                   {project.dealName?.replace(DEAL_NAME_COUNTRY_CODE_REGEX, '')}
                 </Typography>

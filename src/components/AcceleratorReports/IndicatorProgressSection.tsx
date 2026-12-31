@@ -87,9 +87,7 @@ export const IndicatorProgressSectionContent = ({
               <Box key={entry.label} sx={{ alignItems: 'center', columnGap: theme.spacing(0.5), display: 'flex' }}>
                 <Icon fillColor={entry.iconColor} name={entry.icon} size='small' />
 
-                <Typography color={entry.labelColor} sx={{ fontSize: '14px' }}>
-                  {entry.label}
-                </Typography>
+                <Typography sx={{ color: entry.labelColor, fontSize: '14px' }}>{entry.label}</Typography>
               </Box>
             ))}
           </Box>

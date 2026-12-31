@@ -60,9 +60,7 @@ const RequestedSpeciesDrawer = ({
       >
         <Box>
           <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.VIEW_SPECIES_QUANTITIES}</Typography>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-            {subtitle}
-          </Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{subtitle}</Typography>
         </Box>
         <IconButton onClick={onClose} size='small' aria-label={strings.CLOSE}>
           <Icon name='close' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />

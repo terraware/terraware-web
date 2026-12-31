@@ -205,8 +205,13 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
           {strings.BEST_MONTHS_FOR_OBSERVATIONS}
         </Typography>
         <Typography
-          color={theme.palette.TwClrTxtSecondary}
-          sx={{ fontSize: '14px', fontWeight: 400, marginTop: theme.spacing(0.5), maxWidth: '800px' }}
+          sx={{
+            color: theme.palette.TwClrTxtSecondary,
+            fontSize: '14px',
+            fontWeight: 400,
+            marginTop: theme.spacing(0.5),
+            maxWidth: '800px',
+          }}
         >
           {strings.BEST_MONTHS_FOR_OBSERVATIONS_INSTRUCTIONS}
         </Typography>
@@ -268,8 +273,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
         />
         {editable && (
           <Typography
-            color={theme.palette.TwClrTxtSecondary}
-            sx={{ fontSize: '14px', fontWeight: 400, marginTop: theme.spacing(0.5) }}
+            sx={{
+              color: theme.palette.TwClrTxtSecondary,
+              fontSize: '14px',
+              fontWeight: 400,
+              marginTop: theme.spacing(0.5),
+            }}
           >
             {`${strings.WORDS}: ${numWords(projectSummary)}`}
           </Typography>
@@ -311,7 +320,7 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
       </Grid>
       <Grid ref={divRef} size={12}>
         <input type='file' ref={inputRef} value='' onChange={onFileChosen} style={{ display: 'none' }} />
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
           {strings.BUDGET_DOCUMENT_XLS}
         </Typography>
         <Button
@@ -409,8 +418,12 @@ export default function ReportFormAnnual(props: ReportFormAnnualProps): JSX.Elem
                 />
                 {editable && (
                   <Typography
-                    color={theme.palette.TwClrTxtSecondary}
-                    sx={{ fontSize: '14px', fontWeight: 400, margin: theme.spacing(0.5, 0, 0, 0.5) }}
+                    sx={{
+                      color: theme.palette.TwClrTxtSecondary,
+                      fontSize: '14px',
+                      fontWeight: 400,
+                      margin: theme.spacing(0.5, 0, 0, 0.5),
+                    }}
                   >
                     {strings.REQUIRED}
                   </Typography>

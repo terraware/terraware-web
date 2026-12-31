@@ -366,7 +366,7 @@ export default function PlantingProgressMap({ plantingSiteId }: PlantingProgress
 
   if (!sites.length) {
     return (
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 400, textAlign: 'center' }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 400, textAlign: 'center' }}>
         {strings.NO_MAP_DATA}
       </Typography>
     );

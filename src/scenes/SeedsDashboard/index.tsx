@@ -183,8 +183,12 @@ function SeedSummary(): JSX.Element {
                     <Box sx={{ display: 'flex', alignContent: 'center', alignItems: 'center' }}>
                       <Icon fillColor={theme.palette.TwClrIcnSecondary} name='futures' size='medium' />
                       <Typography
-                        color={theme.palette.TwClrTxt}
-                        sx={{ fontSize: '20px', fontWeight: 600, paddingLeft: theme.spacing(1) }}
+                        sx={{
+                          color: theme.palette.TwClrTxt,
+                          fontSize: '20px',
+                          fontWeight: 600,
+                          paddingLeft: theme.spacing(1),
+                        }}
                       >
                         {strings.ACCESSION_BY_STATUS}
                       </Typography>

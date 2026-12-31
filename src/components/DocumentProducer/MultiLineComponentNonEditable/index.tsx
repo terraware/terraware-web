@@ -141,8 +141,13 @@ export default function MultiLineComponentNonEditable({
           <Box className='actions-hover' sx={{ 'align-items': 'center' }}>
             {ownedByName && (
               <Typography
-                color={theme.palette.TwClrTxtSecondary}
-                sx={{ fontSize: '14px', fontWeight: 400, fontStyle: 'italic', lineHeight: '20px' }}
+                sx={{
+                  color: theme.palette.TwClrTxtSecondary,
+                  fontSize: '14px',
+                  fontWeight: 400,
+                  fontStyle: 'italic',
+                  lineHeight: '20px',
+                }}
               >{`${strings.OWNER}: ${ownedByName}`}</Typography>
             )}
             <Box sx={{ padding: '0 8px' }}>
@@ -157,7 +162,7 @@ export default function MultiLineComponentNonEditable({
           </Box>
         </Box>
         <Box sx={{ paddingTop: theme.spacing(1) }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
             {description}
           </Typography>
         </Box>

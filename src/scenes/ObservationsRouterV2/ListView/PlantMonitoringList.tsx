@@ -231,7 +231,7 @@ const PlantMonitoringList = ({ plantingSiteId }: PlantMonitoringListProps) => {
             {showSelectObservation && <SelectObservationButton observationId={row.observationId} />}
           </Box>
           {showSiteName && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
               {row.plantingSiteName}
             </Typography>
           )}

@@ -51,7 +51,7 @@ export default function Card({
             marginBottom: theme.spacing(2),
           }}
         >
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}>
             {title || ''}
           </Typography>
           {rightComponent}

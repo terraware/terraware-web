@@ -75,9 +75,7 @@ const RequestedSpeciesModal = ({
         ]}
       >
         <Box sx={{ textAlign: 'left', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-            {subtitle}
-          </Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{subtitle}</Typography>
 
           <Box sx={{ marginTop: theme.spacing(2), display: 'flex', flexDirection: 'column', minHeight: 0 }}>
             <RequestedSpeciesTable

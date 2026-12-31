@@ -193,7 +193,7 @@ const PlantingDateRequestsTabContent = (): JSX.Element => {
 
   return (
     <Card flushMobile radius='8px'>
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginBottom: theme.spacing(2) }}>
+      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', marginBottom: theme.spacing(2) }}>
         {strings.REVIEW_PENDING_REQUESTS_DESCRIPTION}
       </Typography>
 
@@ -247,9 +247,7 @@ const PlantingDateRequestsTabContent = (): JSX.Element => {
       <Divider />
       {emptyStateMessage ? (
         <Box sx={{ padding: theme.spacing(4, 2), textAlign: 'center' }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-            {emptyStateMessage}
-          </Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{emptyStateMessage}</Typography>
         </Box>
       ) : (
         rows.map((row) => (
@@ -321,7 +319,7 @@ const PlantingDateRequestListItem = ({
 
   const dateAndSeason = (
     <>
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 600 }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600 }}>
         {getMediumDate(row.date, activeLocale)}
       </Typography>
       <Link
@@ -334,9 +332,7 @@ const PlantingDateRequestListItem = ({
   );
 
   const siteName = (
-    <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}>
-      {row.plantingSiteName}
-    </Typography>
+    <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}>{row.plantingSiteName}</Typography>
   );
 
   const statusBadge = <PlantingDateRequestFulfillmentBadge status={row.status} />;
@@ -401,9 +397,8 @@ const PlantingDateRequestListItem = ({
         )}
         <Box sx={{ marginTop: theme.spacing(1) }}>
           <Typography
-            color={theme.palette.TwClrTxtSecondary}
             component='span'
-            sx={{ fontSize: '16px', fontStyle: 'italic' }}
+            sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', fontStyle: 'italic' }}
           >
             {speciesText}
           </Typography>
@@ -480,9 +475,7 @@ const NumberColumn = ({
         justifyContent: 'space-between',
       }}
     >
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-        {label}
-      </Typography>
+      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{label}</Typography>
       {to ? (
         <Link
           fontSize='20px'

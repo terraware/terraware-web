@@ -91,21 +91,17 @@ const StatusDetailsModal = ({
             botanicalCountryName={botanicalCountryName}
           />
         </Box>
-        {speciesName && (
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
-            {speciesName}
-          </Typography>
-        )}
+        {speciesName && <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>{speciesName}</Typography>}
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <SpeciesNativityBadge nativity={nativity} />
         </Box>
         {justification && (
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
             {strings.formatString(strings.SPECIES_OVERRIDE_JUSTIFICATION, justification)}
           </Typography>
         )}
         {overriddenBy && overriddenOn && (
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
             {strings.formatString(strings.SPECIES_OVERRIDE_BY, overriddenBy, overriddenOn)}
           </Typography>
         )}

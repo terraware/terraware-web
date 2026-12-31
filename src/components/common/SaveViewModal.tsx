@@ -140,7 +140,7 @@ const SaveViewModal = ({
               </Box>
             </Box>
           )}
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginTop: theme.spacing(2) }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', marginTop: theme.spacing(2) }}>
             {strings.SAVED_VIEWS_PRIVATE}
           </Typography>
         </Box>

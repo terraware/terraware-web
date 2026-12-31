@@ -48,11 +48,11 @@ export default function SeedlingsByStage({ summary, loading, error }: Props): JS
               ) : loading ? (
                 <CircularProgress aria-label={stage.label} />
               ) : (
-                <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '36px', fontWeight: 600 }}>
+                <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '36px', fontWeight: 600 }}>
                   {numberFormatter.format(stage.quantity)}
                 </Typography>
               )}
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 500 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 500 }}>
                 {stage.label}
               </Typography>
             </Box>

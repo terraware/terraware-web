@@ -95,7 +95,7 @@ const HighlightsBox = (props: ReportBoxProps) => {
     >
       <Grid size={12}>
         {!isEditing && !highlights ? (
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontStyle: 'italic' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontStyle: 'italic' }}>
             {strings.NO_HIGHLIGHTS_ADDED}
           </Typography>
         ) : (

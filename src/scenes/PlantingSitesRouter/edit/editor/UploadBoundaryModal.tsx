@@ -239,8 +239,13 @@ export default function UploadBoundaryModal({ onClose, onSuccess }: UploadBounda
           </Box>
         )}
         <Typography
-          color={theme.palette.TwClrTxtSecondary}
-          sx={{ fontSize: '12px', fontWeight: 400, lineHeight: '18px', margin: theme.spacing(2, 0, 1) }}
+          sx={{
+            color: theme.palette.TwClrTxtSecondary,
+            fontSize: '12px',
+            fontWeight: 400,
+            lineHeight: '18px',
+            margin: theme.spacing(2, 0, 1),
+          }}
         >
           {strings.UPLOAD_SITE_BOUNDARY_ACCEPTED_FORMATS}
         </Typography>

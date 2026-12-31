@@ -177,7 +177,7 @@ const ScheduledObservationsMenu = ({
         <Typography sx={{ fontSize: '18px', fontWeight: 600, lineHeight: '26px' }}>
           {strings.SCHEDULED_OBSERVATIONS}
         </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', lineHeight: '20px' }}>
           {subtitle}
         </Typography>
       </Box>

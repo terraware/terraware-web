@@ -216,8 +216,12 @@ export default function LocationSection(props: LocationSectionProps): JSX.Elemen
 
         {editable && (
           <Typography
-            color={theme.palette.TwClrTxtSecondary}
-            sx={{ fontSize: '14px', fontWeight: 400, marginTop: theme.spacing(0.5) }}
+            sx={{
+              color: theme.palette.TwClrTxtSecondary,
+              fontSize: '14px',
+              fontWeight: 400,
+              marginTop: theme.spacing(0.5),
+            }}
           >
             {strings.NOTE_ANY_ISSUES}
           </Typography>

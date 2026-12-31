@@ -66,9 +66,7 @@ const RequestedSpeciesBottomSheet = ({
       >
         <Box>
           <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.VIEW_SPECIES_QUANTITIES}</Typography>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-            {subtitle}
-          </Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{subtitle}</Typography>
         </Box>
         <IconButton onClick={onClose} aria-label={strings.CLOSE} sx={{ minWidth: '44px', minHeight: '44px' }}>
           <Icon name='close' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
@@ -98,7 +96,7 @@ const RequestedSpeciesBottomSheet = ({
           {' · '}
           {strings.formatString(strings.X_WITHDRAWN, <b>{format(request.withdrawnPlants)}</b>)}
           {remainingPlants > 0 && (
-            <Typography component='span' color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px' }}>
+            <Typography component='span' sx={{ color: theme.palette.TwClrTxtWarning, fontSize: '14px' }}>
               {' \u00b7 '}
               {strings.formatString(strings.X_LEFT, <b>{format(remainingPlants)}</b>)}
             </Typography>
@@ -126,14 +124,14 @@ const SpeciesEntry = ({ species }: { species: PlantingDateRequestSpeciesDetail }
         />
       </Box>
       <Box sx={{ display: 'flex', gap: theme.spacing(2), marginTop: theme.spacing(0.5), flexWrap: 'wrap' }}>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
           {strings.formatString(strings.REQUESTED_X, <b>{format(species.requestedQuantity)}</b>)}
         </Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
           {strings.formatString(strings.WITHDRAWN_X, <b>{format(species.withdrawnQuantity)}</b>)}
         </Typography>
         {remaining > 0 && species.withdrawnQuantity > 0 && (
-          <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontSize: '14px' }}>
             {strings.formatString(strings.X_LEFT, format(remaining))}
           </Typography>
         )}

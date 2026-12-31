@@ -211,7 +211,7 @@ export const RequestedSpeciesTable = ({
           ]}
         >
           {remainingPlants !== undefined && remainingPlants > 0 && (
-            <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px', whiteSpace: 'nowrap' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontSize: '14px', whiteSpace: 'nowrap' }}>
               {strings.formatString(strings.X_LEFT, format(remainingPlants))}
             </Typography>
           )}
@@ -256,7 +256,7 @@ const SpeciesRow = ({
       </Typography>
       <Box sx={{ ...cell, justifyContent: 'flex-end', gap: theme.spacing(1) }}>
         {showRemaining && remaining > 0 && species.withdrawnQuantity > 0 && (
-          <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px', whiteSpace: 'nowrap' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontSize: '14px', whiteSpace: 'nowrap' }}>
             {strings.formatString(strings.X_LEFT, format(remaining))}
           </Typography>
         )}

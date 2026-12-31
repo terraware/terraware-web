@@ -99,12 +99,12 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
         />
       )}
 
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginBottom: theme.spacing(2) }}>
+      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', marginBottom: theme.spacing(2) }}>
         {strings.SELECT_SPECIES_TO_PLANT_DESCRIPTION}
       </Typography>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1), marginBottom: theme.spacing(2) }}>
         <Icon name='iconMyLocation' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 600, flex: 1 }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 600, flex: 1 }}>
           {strings.SPECIES_TO_PLANT}
         </Typography>
         <PlantingPlanPlantsChip plants={totalPlants} />
@@ -115,7 +115,7 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
             padding: theme.spacing(0.5, 1.5),
           }}
         >
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 500, whiteSpace: 'nowrap' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 500, whiteSpace: 'nowrap' }}>
             {strings.formatString(strings.X_SPECIES, numberFormatter.format(targets.length)).toString()}
           </Typography>
         </Box>
@@ -169,9 +169,7 @@ const PlantingPlanSpeciesSection = ({ plantingSite, canEdit }: PlantingPlanSpeci
 
           {!canEdit && targets.length === 0 && (
             <Box sx={{ padding: theme.spacing(1.5, 2) }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
-                {PLACEHOLDER}
-              </Typography>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>{PLACEHOLDER}</Typography>
             </Box>
           )}
         </Box>
@@ -235,8 +233,8 @@ const SpeciesRow = ({
     >
       <Box sx={{ flex: 1, minWidth: 0, marginRight: isMobile ? theme.spacing(1) : 0 }}>
         <Typography
-          color={theme.palette.TwClrTxt}
           sx={[
+            { color: theme.palette.TwClrTxt },
             {
               fontSize: '16px',
               fontWeight: 600,
@@ -248,8 +246,8 @@ const SpeciesRow = ({
         </Typography>
         {commonName && (
           <Typography
-            color={theme.palette.TwClrTxt}
             sx={[
+              { color: theme.palette.TwClrTxt },
               {
                 fontSize: '14px',
               },
@@ -290,7 +288,7 @@ const SpeciesRow = ({
           />
         ) : (
           <>
-            <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
               {target.targetPlants === undefined ? PLACEHOLDER : numberFormatter.format(target.targetPlants)}
             </Typography>
             {canEdit && (
@@ -325,9 +323,7 @@ const SpeciesRow = ({
           canEdit ? (
             <Link onClick={onAssignStrata}>{strings.ASSIGN_STRATA}</Link>
           ) : (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-              {PLACEHOLDER}
-            </Typography>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{PLACEHOLDER}</Typography>
           )
         ) : (
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: isMobile ? 'flex-start' : 'flex-end' }}>
@@ -339,8 +335,7 @@ const SpeciesRow = ({
               ) : (
                 <Typography
                   key={stratumId}
-                  color={theme.palette.TwClrTxtSecondary}
-                  sx={{ fontSize: '14px', fontWeight: 400 }}
+                  sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}
                 >
                   {stratumName(stratumId) ?? `#${stratumId}`}
                 </Typography>

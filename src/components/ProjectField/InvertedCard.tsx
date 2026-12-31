@@ -31,8 +31,7 @@ const InvertedCard = ({ label, md, value, backgroundColor, units, rightLabel }: 
           {rightLabel && (
             <Grid size={6} sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end' }}>
               <Typography
-                color={theme.palette.TwClrTxtSecondary}
-                sx={{ fontSize: '16px', lineHeight: '24px', fontWeight: 400 }}
+                sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', lineHeight: '24px', fontWeight: 400 }}
               >
                 {rightLabel}
               </Typography>

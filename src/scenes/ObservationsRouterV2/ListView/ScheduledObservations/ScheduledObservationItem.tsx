@@ -129,7 +129,7 @@ const ScheduledObservationItem = ({
         <InlineRescheduleForm observation={observation} onClose={onRescheduleEnd} plantingSite={plantingSite} />
       )}
       {showSiteName && !showRescheduleForm && (
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', lineHeight: '20px' }}>
           {dateRange}
         </Typography>
       )}

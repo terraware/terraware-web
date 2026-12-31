@@ -628,7 +628,7 @@ export default function SpeciesDetailView({ initialEditing = false, reloadData }
             {showOrgNativity && (
               <GridItemWrapper>
                 <Box>
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
                     {strings.STATUS}
                   </Typography>
                   <Box

@@ -88,7 +88,7 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
           {t0Stratum && !someWithdrawnSpeciesMissing ? (
             <Box>
               <Box sx={{ display: 'flex', paddingBottom: 3 }}>
-                <Typography color={theme.palette.TwClrTxtSuccess} sx={{ fontWeight: 500, paddingRight: 2 }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSuccess, fontWeight: 500, paddingRight: 2 }}>
                   {strings.T0_DATA_IS_SET}
                 </Typography>
               </Box>
@@ -137,7 +137,7 @@ const StratumT0Box = ({ plotsWithObservations, withdrawnSpeciesPlot, t0Stratum }
               )}
             </Box>
           ) : (
-            <Typography color={theme.palette.TwClrTxtWarning} sx={{ padding: 1, fontWeight: 500 }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtWarning, padding: 1, fontWeight: 500 }}>
               {strings.NOT_SET}
             </Typography>
           )}

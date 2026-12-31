@@ -87,28 +87,24 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
             }}
           >
             <Typography
-              color={theme.palette.TwClrBaseBlack}
-              sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
+              sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
             >
               {initialGoalLabel}
             </Typography>
             <Typography
-              color={theme.palette.TwClrTxtSecondary}
-              sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
+              sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
             >
               {strings.BY_INITIAL_PLANTING_DENSITY}
             </Typography>
           </Box>
           <Box sx={{ flex: 1, minWidth: '200px', padding: theme.spacing(1.5, 2) }}>
             <Typography
-              color={theme.palette.TwClrBaseBlack}
-              sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
+              sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
             >
               {strings.formatString(strings.X_PLANTS, numberFormatter.format(totalPlantingTarget)).toString()}
             </Typography>
             <Typography
-              color={theme.palette.TwClrTxtSecondary}
-              sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
+              sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
             >
               {strings.BY_PLANTING_SEASON_TARGETS}
             </Typography>
@@ -132,7 +128,7 @@ const PlantingPlanSeasons = ({ plantingSite }: PlantingPlanSeasonsProps): JSX.El
               }}
             >
               <Box component='img' src='/assets/calendar.svg' alt='' sx={{ height: 64, width: 64 }} />
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}>
                 {strings.NO_PLANTING_SEASONS_HAVE_BEEN_CREATED}
               </Typography>
             </Box>

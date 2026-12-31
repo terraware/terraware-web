@@ -687,8 +687,8 @@ const MapBox = (props: MapBoxProps): JSX.Element | null => {
             }}
           >
             <Typography
-              color={theme.palette.TwClrBaseBlack}
               sx={{
+                color: theme.palette.TwClrBaseBlack,
                 fontSize: isName ? '16px' : '12px',
                 fontWeight: isName ? 400 : 600,
                 lineHeight: isName ? '24px' : '16px',

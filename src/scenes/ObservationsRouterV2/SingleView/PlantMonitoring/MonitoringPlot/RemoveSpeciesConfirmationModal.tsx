@@ -62,9 +62,7 @@ const RemoveSpeciesConfirmationModal = ({
         }}
       >
         <Typography sx={{ fontSize: '16px', fontWeight: 600 }}>{speciesName}</Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-          {countsSummary}
-        </Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{countsSummary}</Typography>
       </Box>
     </DialogBox>
   );

@@ -129,18 +129,20 @@ const StalledLimitsDialog = ({ scope, limits, limitsFailed, onClose }: Props) =>
         return (
           <Box
             key={stage}
-            display='grid'
-            gridTemplateColumns={{ xs: 'minmax(0, 1fr) auto', sm: 'minmax(0, 1fr) minmax(0, 1fr) auto' }}
-            gap={1.5}
-            alignItems='center'
-            borderTop={1}
-            borderColor={palette.TwClrBrdrTertiary}
-            mt={2}
-            pt={2}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: 'minmax(0, 1fr) auto', sm: 'minmax(0, 1fr) minmax(0, 1fr) auto' },
+              gap: 1.5,
+              alignItems: 'center',
+              borderTop: 1,
+              borderColor: palette.TwClrBrdrTertiary,
+              mt: 2,
+              pt: 2,
+            }}
           >
-            <Box gridColumn={{ xs: '1 / -1', sm: 'auto' }}>
-              <Typography fontWeight={600}>{label}</Typography>
-              <Typography variant='body2' color={palette.TwClrTxtSecondary}>
+            <Box sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}>
+              <Typography sx={{ fontWeight: 600 }}>{label}</Typography>
+              <Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}>
                 {strings.formatString(strings.DEFAULT_X_DAYS, defaultDays)}
               </Typography>
             </Box>
@@ -156,11 +158,13 @@ const StalledLimitsDialog = ({ scope, limits, limitsFailed, onClose }: Props) =>
               disabled={saving}
               errorText={days === undefined ? strings.STALLED_LIMIT_VALIDATION : undefined}
             />
-            <Box textAlign='right'>
-              <Typography variant='body2' color={palette.TwClrTxtSecondary}>
+            <Box sx={{ textAlign: 'right' }}>
+              <Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}>
                 {strings.STALLED_NOW}
               </Typography>
-              <Typography fontWeight={600}>{count === undefined ? '–' : <FormattedNumber value={count} />}</Typography>
+              <Typography sx={{ fontWeight: 600 }}>
+                {count === undefined ? '–' : <FormattedNumber value={count} />}
+              </Typography>
             </Box>
           </Box>
         );

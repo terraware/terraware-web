@@ -94,8 +94,13 @@ const CurrentTimeline = ({ steps, currentIndex }: CurrentTimelineProps): JSX.Ele
                       >
                         {isActivePhase && (
                           <Typography
-                            color={theme.palette.TwClrBaseWhite}
-                            sx={{ fontWeight: 600, fontSize: '12px', lineHeight: '16px', textAlign: 'center' }}
+                            sx={{
+                              color: theme.palette.TwClrBaseWhite,
+                              fontWeight: 600,
+                              fontSize: '12px',
+                              lineHeight: '16px',
+                              textAlign: 'center',
+                            }}
                           >
                             {strings.YOU_ARE_HERE}
                           </Typography>

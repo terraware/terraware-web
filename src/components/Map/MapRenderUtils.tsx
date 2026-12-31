@@ -82,8 +82,13 @@ export function MapTooltip({ title, properties, subtitle, subtitleColor }: MapTo
         )}
         {subtitle && (
           <Typography
-            color={subtitleColor || theme.palette.TwClrBasePink500}
-            sx={{ fontSize: '16px', fontWeight: 500, marginBottom: 0, textAlign: 'left' }}
+            sx={{
+              color: subtitleColor || theme.palette.TwClrBasePink500,
+              fontSize: '16px',
+              fontWeight: 500,
+              marginBottom: 0,
+              textAlign: 'left',
+            }}
           >
             {subtitle}
           </Typography>
@@ -144,9 +149,7 @@ export const MapTooltipDialog = (props: MapTooltipDialogProps): JSX.Element => {
           backgroundColor: theme.palette.TwClrBgSecondary,
         }}
       >
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
-          {title}
-        </Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>{title}</Typography>
         <IconButton onClick={onClose} size='small'>
           <Icon name='close' className='icon-close' />
         </IconButton>

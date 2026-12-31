@@ -41,7 +41,7 @@ const PlantingPlansView = (): JSX.Element => {
               padding: theme.spacing(6),
             }}
           >
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}>
               {strings.THERE_ARE_NO_PLANTING_PLANS}
             </Typography>
           </Box>

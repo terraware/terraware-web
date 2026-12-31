@@ -83,9 +83,7 @@ const QuantitiesStep = ({
   return (
     <Box sx={{ textAlign: 'left' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, marginBottom: theme.spacing(2) }}>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-          {strings.WITHDRAW_BY}
-        </Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{strings.WITHDRAW_BY}</Typography>
         <RadioGroup row name='withdraw-by' value={withdrawByWeight ? 'weight' : 'count'} onChange={onChangeMode}>
           <FormControlLabel value='count' control={<Radio />} label={strings.SEED_COUNT} />
           <FormControlLabel value='weight' control={<Radio />} label={strings.SEED_WEIGHT} />

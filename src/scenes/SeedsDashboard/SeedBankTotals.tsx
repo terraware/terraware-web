@@ -44,7 +44,7 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
 
   return (
     <>
-      <Typography component='h2' fontSize={20} fontWeight={600} mb={2}>
+      <Typography component='h2' sx={{ fontSize: 20, fontWeight: 600, mb: 2 }}>
         {strings.SEED_BANK_TOTALS}
       </Typography>
       <Card>
@@ -63,23 +63,23 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
           spacing={2}
         >
           {metrics.map(({ label, count, suffix, note, tooltip }) => (
-            <Box key={label} flex={1}>
-              <Stack direction='row' spacing={0.5} alignItems='center'>
-                <Typography fontWeight={600}>{label}</Typography>
+            <Box key={label} sx={{ flex: 1 }}>
+              <Stack direction='row' spacing={0.5} sx={{ alignItems: 'center' }}>
+                <Typography sx={{ fontWeight: 600 }}>{label}</Typography>
                 {tooltip && (
                   <Tooltip title={tooltip}>
-                    <Box display='flex' tabIndex={0}>
+                    <Box sx={{ display: 'flex' }} tabIndex={0}>
                       <Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' />
                     </Box>
                   </Tooltip>
                 )}
               </Stack>
-              <Typography fontSize={24} fontWeight={600}>
+              <Typography sx={{ fontSize: 24, fontWeight: 600 }}>
                 <FormattedNumber value={count} />
                 {suffix}
               </Typography>
               {note && (
-                <Typography variant='body2' color={theme.palette.TwClrTxtSecondary}>
+                <Typography variant='body2' sx={{ color: theme.palette.TwClrTxtSecondary }}>
                   {note}
                 </Typography>
               )}
@@ -87,11 +87,11 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
           ))}
         </Stack>
         <Divider sx={{ my: 2, borderColor: theme.palette.TwClrBrdrTertiary }} />
-        <Stack direction='row' flexWrap='wrap' columnGap={1} alignItems='baseline' mb={2}>
-          <Typography component='h3' fontWeight={600}>
+        <Stack direction='row' sx={{ flexWrap: 'wrap', columnGap: 1, alignItems: 'baseline', mb: 2 }}>
+          <Typography component='h3' sx={{ fontWeight: 600 }}>
             {strings.ACCESSIONS_BY_STAGE}
           </Typography>
-          <Typography variant='body2' color={theme.palette.TwClrTxtSecondary}>
+          <Typography variant='body2' sx={{ color: theme.palette.TwClrTxtSecondary }}>
             {strings.formatString(
               strings.X_ACTIVE_IN_PROCESSING_ORDER,
               <FormattedNumber value={summary.activeAccessions} />
@@ -99,22 +99,24 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) => {
           </Typography>
         </Stack>
         <Box
-          display='grid'
-          gridTemplateColumns={{
-            xs: 'repeat(2, minmax(0, 1fr))',
-            sm: 'repeat(3, minmax(0, 1fr))',
-            lg: 'repeat(6, minmax(0, 1fr))',
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'repeat(2, minmax(0, 1fr))',
+              sm: 'repeat(3, minmax(0, 1fr))',
+              lg: 'repeat(6, minmax(0, 1fr))',
+            },
+            gap: 2,
           }}
-          gap={2}
         >
           {ACCESSION_2_STATES.map((stage, index) => {
             const count = summary.accessionsByState[stage] ?? 0;
             const stageCount = (
               <>
-                <Typography component='span' display='block' color={theme.palette.TwClrTxt}>
+                <Typography component='span' sx={{ display: 'block', color: theme.palette.TwClrTxt }}>
                   {stateName(stage)}
                 </Typography>
-                <Typography component='span' display='block' fontSize={20} fontWeight={600}>
+                <Typography component='span' sx={{ display: 'block', fontSize: 20, fontWeight: 600 }}>
                   <FormattedNumber value={count} />
                 </Typography>
               </>

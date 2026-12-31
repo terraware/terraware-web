@@ -108,7 +108,7 @@ export type ChangedValueColors = {
 };
 
 const renderChangedValue = (strings: Strings, color: string, values?: string[]): JSX.Element => (
-  <Typography color={color} sx={{ display: 'inline', fontWeight: 600 }}>
+  <Typography sx={{ color, display: 'inline', fontWeight: 600 }}>
     {values?.join(strings.LIST_SEPARATOR) || strings.NONE}
   </Typography>
 );

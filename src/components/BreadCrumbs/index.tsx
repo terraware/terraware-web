@@ -40,9 +40,15 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
         <Box key={index} sx={{ display: 'inline-flex', alignItems: 'center' }}>
           {disabled ? (
             <Typography
-              color={theme.palette.TwClrTxtBrand}
               id={`crumb_${index}`}
-              sx={{ alignItems: 'center', display: 'flex', fontSize: '14px', fontWeight: 500, lineHeight: '21px' }}
+              sx={{
+                color: theme.palette.TwClrTxtBrand,
+                alignItems: 'center',
+                display: 'flex',
+                fontSize: '14px',
+                fontWeight: 500,
+                lineHeight: '21px',
+              }}
             >
               {index === 0 && (
                 <Icon
@@ -68,8 +74,7 @@ export default function BreadCrumbs({ hierarchical, crumbs, disabled }: BreadCru
           )}
           {index + 1 !== breadCrumbs.length && (
             <Typography
-              color={theme.palette.TwClrTxtTertiary}
-              sx={{ fontSize: '16px', fontWeight: 500, lineHeight: '24px' }}
+              sx={{ color: theme.palette.TwClrTxtTertiary, fontSize: '16px', fontWeight: 500, lineHeight: '24px' }}
             >
               &nbsp;/&nbsp;
             </Typography>

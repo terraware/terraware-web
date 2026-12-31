@@ -139,9 +139,12 @@ export default function AddIndicatorModal({
       >
         <Box sx={{ textAlign: 'left' }}>
           <Typography
-            color={theme.palette.TwClrTxtSecondary}
             id='indicatorKindLabel'
-            sx={{ fontSize: '14px', display: isParticipant ? 'none' : undefined }}
+            sx={{
+              color: theme.palette.TwClrTxtSecondary,
+              fontSize: '14px',
+              display: isParticipant ? 'none' : undefined,
+            }}
           >
             {`${strings.INDICATOR_TYPE} *`}
           </Typography>
@@ -159,7 +162,7 @@ export default function AddIndicatorModal({
                   label={
                     <>
                       <Typography>{strings.PROJECT_SPECIFIC}</Typography>
-                      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                         {strings.formatString(strings.ONLY_FOR_X, projectName)}
                       </Typography>
                     </>
@@ -173,7 +176,7 @@ export default function AddIndicatorModal({
                   label={
                     <>
                       <Typography>{strings.COMMON}</Typography>
-                      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                         {strings.ADDED_TO_ALL_PROJECTS}
                       </Typography>
                     </>
@@ -364,7 +367,7 @@ export default function AddIndicatorModal({
           </Box>
 
           {isCommon && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingTop: theme.spacing(2) }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingTop: theme.spacing(2) }}>
               {strings.COMMON_INDICATOR_PROJECT_DEFAULTS_MESSAGE}
             </Typography>
           )}

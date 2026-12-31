@@ -151,8 +151,11 @@ export default function EditableSectionContainer({
       <>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography
-            color={section.renderHeading ? theme.palette.TwClrTxt : theme.palette.TwClrTxtSecondary}
-            sx={{ fontWeight: section.renderHeading ? 600 : 400, fontStyle: section.renderHeading ? '' : 'italic' }}
+            sx={{
+              color: section.renderHeading ? theme.palette.TwClrTxt : theme.palette.TwClrTxtSecondary,
+              fontWeight: section.renderHeading ? 600 : 400,
+              fontStyle: section.renderHeading ? '' : 'italic',
+            }}
           >
             {section.name}
           </Typography>

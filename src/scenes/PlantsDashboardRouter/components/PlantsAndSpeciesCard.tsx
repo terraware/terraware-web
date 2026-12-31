@@ -156,8 +156,13 @@ export default function PlantsAndSpeciesCard({
                 {strings.TOTAL_PLANTED_COMPLETE}
               </Typography>
               <Typography
-                color={theme.palette.TwClrTxtSecondary}
-                sx={{ fontSize: '14px', fontWeight: 400, marginTop: 1, textAlign: 'right' }}
+                sx={{
+                  color: theme.palette.TwClrTxtSecondary,
+                  fontSize: '14px',
+                  fontWeight: 400,
+                  marginTop: 1,
+                  textAlign: 'right',
+                }}
               >
                 {strings.formatString(
                   strings.TARGET_HECTARES_PLANTED,

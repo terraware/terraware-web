@@ -89,7 +89,7 @@ const SpeciesTargetsTab = ({ plantingSeason, plantingSite }: SpeciesTargetsTabPr
             borderTopRightRadius: '8px',
           }}
         >
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
             {strings.SET_SPECIES_TARGETS_DESCRIPTION}
           </Typography>
         </Box>
@@ -185,16 +185,16 @@ const StratumSection = ({
           gap: theme.spacing(1),
         }}
       >
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 600 }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 600 }}>
           {stratum.name}
         </Typography>
         {(stratumTotal || 0) > 0 && (
-          <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '14px', fontWeight: 400 }}>
             {`${stratumTotal.toLocaleString()} ${strings.TARGET_PLANTS}`}
           </Typography>
         )}
         {saveStatusText && (
-          <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '14px', fontWeight: 400 }}>
             {saveStatusText}
           </Typography>
         )}
@@ -272,11 +272,11 @@ const SubstratumSection = ({
           gap: theme.spacing(1),
         }}
       >
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px', fontWeight: 500 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', fontWeight: 500 }}>
           {substratum.name}
         </Typography>
         {substratumTotal > 0 && (
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
             {`${substratumTotal.toLocaleString()} ${strings.TARGET_PLANTS}`}
           </Typography>
         )}
@@ -296,10 +296,10 @@ const SubstratumSection = ({
               borderBottom: `2px solid ${theme.palette.TwClrBrdrSecondary}`,
             }}
           >
-            <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}>
+            <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}>
               {strings.SPECIES}
             </Typography>
-            <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}>
+            <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}>
               {strings.TARGET_QUANTITY}
             </Typography>
             {!readOnly && <Box />}
@@ -445,11 +445,11 @@ const SpeciesTargetRow = ({
       }}
     >
       <Box sx={{ minWidth: 0 }}>
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 400 }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 400 }}>
           {speciesInfo?.scientificName ?? `#${target.speciesId}`}
         </Typography>
         {speciesInfo?.commonName && (
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
             {speciesInfo.commonName}
           </Typography>
         )}

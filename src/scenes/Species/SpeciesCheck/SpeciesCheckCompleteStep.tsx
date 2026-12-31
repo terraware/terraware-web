@@ -49,12 +49,8 @@ const SpeciesCheckCompleteStep = ({
         padding: theme.spacing(2),
       }}
     >
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 600 }}>
-        {label}
-      </Typography>
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}>
-        {value}
-      </Typography>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600 }}>{label}</Typography>
+      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}>{value}</Typography>
     </Box>
   );
 
@@ -82,10 +78,10 @@ const SpeciesCheckCompleteStep = ({
       >
         <Icon name='checkmark' size='large' fillColor={theme.palette.TwClrIcnSuccess} />
       </Box>
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
         {strings.SPECIES_CHECK_COMPLETE}
       </Typography>
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px', marginTop: theme.spacing(1) }}>
+      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', marginTop: theme.spacing(1) }}>
         {strings.SPECIES_CHECK_COMPLETE_MESSAGE}
       </Typography>
       {rows.length > 0 && (

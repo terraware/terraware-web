@@ -669,7 +669,7 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
                   borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
                 }}
               >
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                   {strings.NURSERY}
                 </Typography>
                 <Typography sx={{ fontSize: '14px' }}>{selectedNurseryName}</Typography>
@@ -691,10 +691,10 @@ const BatchWithdrawModal = ({ open, onClose, batchIds }: BatchWithdrawModalProps
                 }}
               >
                 <Box>
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingBottom: 1 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingBottom: 1 }}>
                     {strings.SPECIES}
                   </Typography>
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                     {strings
                       .formatString(
                         s.batchNumbers.length === 1 ? strings.X_BATCH : strings.X_BATCHES,

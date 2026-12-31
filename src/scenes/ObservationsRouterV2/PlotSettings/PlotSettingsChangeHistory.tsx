@@ -40,10 +40,10 @@ const HistoryDetails = ({
         key={label}
         sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, maxWidth: '100%', width: widths[index] }}
       >
-        <Typography component='dt' color='TwClrTxtSecondary' sx={{ fontSize: 14, lineHeight: '20px' }}>
+        <Typography component='dt' sx={{ color: 'TwClrTxtSecondary', fontSize: 14, lineHeight: '20px' }}>
           {label}
         </Typography>
-        <Typography component='dd' color='TwClrTxt' sx={{ fontSize: 16, lineHeight: '24px', margin: 0 }}>
+        <Typography component='dd' sx={{ color: 'TwClrTxt', fontSize: 16, lineHeight: '24px', margin: 0 }}>
           {value ?? '—'}
         </Typography>
       </Box>
@@ -98,7 +98,7 @@ const RecommendationDetails = ({
 type Props = { organizationId: number; plantingSiteId: number; refreshVersion: number; timeZone?: string };
 
 const HistoryHeading = ({ children }: { children: ReactNode }) => (
-  <Typography component='h3' color='black' sx={{ fontSize: 16, lineHeight: '24px', overflowWrap: 'anywhere' }}>
+  <Typography component='h3' sx={{ color: 'black', fontSize: 16, lineHeight: '24px', overflowWrap: 'anywhere' }}>
     {children}
   </Typography>
 );
@@ -119,8 +119,7 @@ const HistoryHeader = ({
   >
     <Typography
       component='div'
-      color='TwClrTxtSecondary'
-      sx={{ fontSize: 16, lineHeight: '24px', display: 'flex', gap: 1, minWidth: 0 }}
+      sx={{ color: 'TwClrTxtSecondary', fontSize: 16, lineHeight: '24px', display: 'flex', gap: 1, minWidth: 0 }}
     >
       <Box component='span' sx={{ whiteSpace: 'nowrap' }}>
         {getDateDisplayValue(timestamp)}
@@ -170,7 +169,7 @@ const PlotSettingsChangeHistory = ({ organizationId, plantingSiteId, refreshVers
   return (
     <Box>
       <Box sx={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-        <Typography color='TwClrTxtSecondary' variant='body2'>
+        <Typography sx={{ color: 'TwClrTxtSecondary' }} variant='body2'>
           {strings.formatString(strings.LAST_MODIFIED_ON_BY, getDateDisplayValue(latest.timestamp), author(latest))}
         </Typography>
         <Button

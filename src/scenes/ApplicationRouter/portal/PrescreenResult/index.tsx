@@ -113,8 +113,7 @@ const PrescreenResultView = ({ result, feedback }: ResultViewProp) => {
         <Box sx={{ alignItems: 'center', marginTop: theme.spacing(4) }}>
           <Typography
             align={'center'}
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
+            sx={{ color: theme.palette.TwClrTxt, fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
           >
             {isFailure ? strings.APPLICATION_PRESCREEN_FAILURE_TITLE : strings.APPLICATION_PRESCREEN_SUCCESS_TITLE}
           </Typography>
@@ -122,8 +121,7 @@ const PrescreenResultView = ({ result, feedback }: ResultViewProp) => {
         <Box sx={{ alignItems: 'center', marginTop: theme.spacing(4) }}>
           <Typography
             align={'center'}
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '16px', fontWeight: 400, lineHeight: '24px' }}
+            sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 400, lineHeight: '24px' }}
           >
             {isFailure
               ? strings.APPLICATION_PRESCREEN_FAILURE_SUBTITLE

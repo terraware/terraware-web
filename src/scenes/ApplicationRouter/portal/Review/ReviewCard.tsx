@@ -35,8 +35,11 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
 
   const statusText = (status: 'Incomplete' | 'Complete') => (
     <Typography
-      color={status === 'Incomplete' ? theme.palette.TwClrTxtDanger : theme.palette.TwClrTxtSuccess}
-      sx={{ display: 'inline', fontWeight: 'bold' }}
+      sx={{
+        color: status === 'Incomplete' ? theme.palette.TwClrTxtDanger : theme.palette.TwClrTxtSuccess,
+        display: 'inline',
+        fontWeight: 'bold',
+      }}
     >
       {status}
     </Typography>
@@ -85,8 +88,7 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
         >
           <Typography
             align={'center'}
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '16px', fontWeight: 400, lineHeight: '24px' }}
+            sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 400, lineHeight: '24px' }}
           >
             {strings.formatString(
               strings.REVIEW_APPLICATION_STATUS_TEXT,
@@ -98,8 +100,8 @@ const ReviewCard = ({ sections }: ReviewCardProps): JSX.Element => {
       ))}
       <Typography
         align={'center'}
-        color={theme.palette.TwClrTxt}
         sx={{
+          color: theme.palette.TwClrTxt,
           fontSize: '16px',
           fontWeight: 400,
           lineHeight: '24px',

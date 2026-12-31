@@ -258,10 +258,10 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
                     <Typography sx={{ display: 'inline', textTransform: 'capitalize' }}>
                       {event.action.fieldName}
                     </Typography>,
-                    <Typography color={theme.palette.TwClrTxtWarning} sx={{ display: 'inline', fontWeight: 600 }}>
+                    <Typography sx={{ color: theme.palette.TwClrTxtWarning, display: 'inline', fontWeight: 600 }}>
                       {event.action.changedFrom?.toString() || strings.NONE}
                     </Typography>,
-                    <Typography color={theme.palette.TwClrTxtSuccess} sx={{ display: 'inline', fontWeight: 600 }}>
+                    <Typography sx={{ color: theme.palette.TwClrTxtSuccess, display: 'inline', fontWeight: 600 }}>
                       {event.action.changedTo?.toString() || strings.NONE}
                     </Typography>
                   )
@@ -280,10 +280,10 @@ const EventLog = ({ observationId, plotId, isBiomass }: EventLogProps) => {
                             }`
                           : event.action.fieldName}
                     </Typography>,
-                    <Typography color={theme.palette.TwClrTxtWarning} sx={{ display: 'inline', fontWeight: 600 }}>
+                    <Typography sx={{ color: theme.palette.TwClrTxtWarning, display: 'inline', fontWeight: 600 }}>
                       {event.action.changedFrom?.toString() || strings.NONE}
                     </Typography>,
-                    <Typography color={theme.palette.TwClrTxtSuccess} sx={{ display: 'inline', fontWeight: 600 }}>
+                    <Typography sx={{ color: theme.palette.TwClrTxtSuccess, display: 'inline', fontWeight: 600 }}>
                       {event.action.changedTo?.toString() || strings.NONE}
                     </Typography>
                   ))}

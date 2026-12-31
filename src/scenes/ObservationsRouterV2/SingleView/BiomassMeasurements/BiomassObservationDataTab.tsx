@@ -220,8 +220,7 @@ const BiomassObservationDataTab = () => {
       <ObservationDataNumbers items={items} isCompleted={!!monitoringPlot?.completedTime} />
       <Box sx={{ display: 'flex', paddingBottom: 2, paddingTop: 3, alignItems: 'center' }}>
         <Typography
-          color={theme.palette.TwClrTxt}
-          sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600, paddingRight: 1 }}
+          sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', lineHeight: '28px', fontWeight: 600, paddingRight: 1 }}
         >
           {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
         </Typography>

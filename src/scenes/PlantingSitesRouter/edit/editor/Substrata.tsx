@@ -446,7 +446,7 @@ export default function Substrata({ onValidate, onDirtyChange, site }: Substrata
       tutorialDocLinkKey='planting_site_create_substratum_boundary_instructions_video'
       tutorialTitle={strings.ADDING_SUBSTRATUM_BOUNDARIES}
     />,
-    <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
+    <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
       {selectedStratumText}
     </Typography>
   );

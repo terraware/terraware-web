@@ -60,24 +60,28 @@ const NurserySummaryRow = ({ species, ready }: NurserySummaryRowProps): JSX.Elem
       }}
     >
       <Box>
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', textAlign: 'left', fontWeight: 400 }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', textAlign: 'left', fontWeight: 400 }}>
           {species.scientificName}
         </Typography>
         {species.commonName && (
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', textAlign: 'left', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', textAlign: 'left', fontWeight: 400 }}>
             ({species.commonName})
           </Typography>
         )}
       </Box>
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', textAlign: 'right' }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', textAlign: 'right' }}>
         {ready.toLocaleString()}
       </Typography>
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', textAlign: 'right' }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', textAlign: 'right' }}>
         {remaining.toLocaleString()}
       </Typography>
       <Typography
-        color={coverageColor}
-        sx={{ fontSize: '16px', textAlign: 'right', fontWeight: coverage === 'NOT_NEEDED' ? 400 : 600 }}
+        sx={{
+          color: coverageColor,
+          fontSize: '16px',
+          textAlign: 'right',
+          fontWeight: coverage === 'NOT_NEEDED' ? 400 : 600,
+        }}
       >
         {coverageLabel}
       </Typography>

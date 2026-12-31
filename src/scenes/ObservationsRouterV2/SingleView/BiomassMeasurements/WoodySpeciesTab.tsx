@@ -18,7 +18,7 @@ const WoodySpeciesTab = () => {
       <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.TREES_AND_SHRUBS}</Typography>
       <Box sx={{ display: 'flex', alignItems: 'center', paddingTop: 3 }}>
         <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} size='medium' />
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingLeft: 1 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingLeft: 1 }}>
           {strings.TREES_AND_SHRUBS_TABLE_INSTRUCTIONS}
         </Typography>
       </Box>

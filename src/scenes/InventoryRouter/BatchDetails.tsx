@@ -85,7 +85,7 @@ export default function BatchDetails({ batch }: BatchDetailsProps): JSX.Element 
       {openEditBatchModal && <BatchDetailsModal batch={batch} onClose={closeEditModal} />}
 
       <Box sx={{ marginBottom: theme.spacing(1), display: 'flex', alignItems: 'center' }}>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
           {strings.DETAILS}
         </Typography>
         <Button

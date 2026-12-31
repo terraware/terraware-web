@@ -61,12 +61,11 @@ const MethodTile = ({ description, icon, id, label, onClick }: MethodTileProps):
         <Icon name={icon} style={{ fill: theme.palette.TwClrIcnBrand, height: '20px', width: '20px' }} />
       </Box>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(0.5), minWidth: 0 }}>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}>
           {label}
         </Typography>
         <Typography
-          color={theme.palette.TwClrTxtSecondary}
-          sx={{ fontSize: '12px', fontWeight: 400, lineHeight: '16px' }}
+          sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '12px', fontWeight: 400, lineHeight: '16px' }}
         >
           {description}
         </Typography>
@@ -119,8 +118,13 @@ export default function BoundaryMethodChooser({ onSelect }: BoundaryMethodChoose
         }}
       >
         <Typography
-          color={theme.palette.TwClrTxt}
-          sx={{ fontSize: '16px', fontWeight: 600, lineHeight: '24px', textAlign: 'center' }}
+          sx={{
+            color: theme.palette.TwClrTxt,
+            fontSize: '16px',
+            fontWeight: 600,
+            lineHeight: '24px',
+            textAlign: 'center',
+          }}
         >
           {strings.BOUNDARY_METHOD_TITLE}
         </Typography>
@@ -141,8 +145,13 @@ export default function BoundaryMethodChooser({ onSelect }: BoundaryMethodChoose
           />
         </Box>
         <Typography
-          color={theme.palette.TwClrTxtSecondary}
-          sx={{ fontSize: '12px', fontWeight: 400, lineHeight: '16px', textAlign: 'center' }}
+          sx={{
+            color: theme.palette.TwClrTxtSecondary,
+            fontSize: '12px',
+            fontWeight: 400,
+            lineHeight: '16px',
+            textAlign: 'center',
+          }}
         >
           {strings.BOUNDARY_METHOD_SWITCH_NOTE}
         </Typography>

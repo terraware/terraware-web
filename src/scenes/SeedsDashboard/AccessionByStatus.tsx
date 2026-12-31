@@ -36,13 +36,11 @@ export default function AccessionByStatus({ label, status, quantity }: Props): J
             return;
           }}
         >
-          <Typography color={theme.palette.TwClrTxtBrand} sx={{ fontSize: '36px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtBrand, fontSize: '36px', fontWeight: 600 }}>
             {numberFormatter.format(quantity ?? 0)}
           </Typography>
         </TwLink>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 500 }}>
-          {label}
-        </Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 500 }}>{label}</Typography>
       </Box>
     </Link>
   );

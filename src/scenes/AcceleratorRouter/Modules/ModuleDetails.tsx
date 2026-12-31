@@ -62,7 +62,7 @@ export default function ModuleDetails({ moduleId, module }: ModuleDetailsProps):
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
         }}
       >
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
           {strings.DETAILS}
         </Typography>
       </Box>
@@ -74,16 +74,16 @@ export default function ModuleDetails({ moduleId, module }: ModuleDetailsProps):
             borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
           }}
         >
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
             {strings.OVERVIEW}
           </Typography>
           <Box dangerouslySetInnerHTML={{ __html: module?.overview || '' }} />
         </Grid>
         <Grid size={12}>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, paddingBottom: 1 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, paddingBottom: 1 }}>
             {strings.PROJECTS}
           </Typography>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 400 }}>
             {strings.MODULE_PROJECTS_DESCRIPTION}
           </Typography>
           <Box sx={{ paddingTop: 4 }}>

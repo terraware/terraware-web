@@ -22,8 +22,12 @@ const SpeciesTargetsTable = ({ rows }: SpeciesTargetsTableProps): JSX.Element | 
   return (
     <Box>
       <Typography
-        color={theme.palette.TwClrTxtSecondary}
-        sx={{ fontSize: '14px', marginBottom: theme.spacing(1), textAlign: 'left' }}
+        sx={{
+          color: theme.palette.TwClrTxtSecondary,
+          fontSize: '14px',
+          marginBottom: theme.spacing(1),
+          textAlign: 'left',
+        }}
       >
         {strings.SPECIES_WITH_TARGETS_IN_SEASON_DESCRIPTION}
       </Typography>

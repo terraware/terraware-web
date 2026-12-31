@@ -68,8 +68,14 @@ export default function SubstratumSelector(props: SubstratumSelectorProps): JSX.
 
   const horizontalLabel = (text: string) => (
     <Typography
-      color={theme.palette.TwClrTxt}
-      sx={{ fontSize: '16px', fontWeight: 500, marginRight: theme.spacing(1), minWidth: '80px', textAlign: 'right' }}
+      sx={{
+        color: theme.palette.TwClrTxt,
+        fontSize: '16px',
+        fontWeight: 500,
+        marginRight: theme.spacing(1),
+        minWidth: '80px',
+        textAlign: 'right',
+      }}
     >
       {text}
     </Typography>

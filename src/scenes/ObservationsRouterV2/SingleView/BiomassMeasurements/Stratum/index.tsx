@@ -68,7 +68,7 @@ const BiomassStratumDetails = (): JSX.Element => {
   }, [activeLocale, observationId, plantingSite, plantingSiteIdParam, results, strings.OBSERVATIONS]);
 
   const title = (
-    <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
+    <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
       {stratumResult?.name ?? ''}
     </Typography>
   );
@@ -91,8 +91,13 @@ const BiomassStratumDetails = (): JSX.Element => {
         <ObservationDataNumbers items={items} isCompleted={!!stratumResult?.completedTime} />
         <Box sx={{ display: 'flex', alignItems: 'center', paddingBottom: 2 }}>
           <Typography
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600, paddingRight: 1 }}
+            sx={{
+              color: theme.palette.TwClrTxt,
+              fontSize: '20px',
+              lineHeight: '28px',
+              fontWeight: 600,
+              paddingRight: 1,
+            }}
           >
             {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
           </Typography>

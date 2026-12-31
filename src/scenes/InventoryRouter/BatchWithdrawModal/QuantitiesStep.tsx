@@ -126,14 +126,14 @@ const QuantitiesStep = ({
           }}
         >
           <Box>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
               {strings.PLANTING_SITE}
             </Typography>
             <Typography sx={{ fontSize: '14px' }}>{plantingDestination.siteName}</Typography>
           </Box>
           {plantingDestination.stratumName && (
             <Box>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                 {strings.STRATUM}
               </Typography>
               <Typography sx={{ fontSize: '14px' }}>{plantingDestination.stratumName}</Typography>
@@ -141,7 +141,7 @@ const QuantitiesStep = ({
           )}
           {plantingDestination.substratumName && (
             <Box>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                 {strings.SUBSTRATUM}
               </Typography>
               <Typography sx={{ fontSize: '14px' }}>{plantingDestination.substratumName}</Typography>
@@ -163,7 +163,7 @@ const QuantitiesStep = ({
         >
           {plantingSeasonName && (
             <Box>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                 {strings.PLANTING_SEASON}
               </Typography>
               <Typography sx={{ fontSize: '14px' }}>{plantingSeasonName}</Typography>
@@ -171,7 +171,7 @@ const QuantitiesStep = ({
           )}
           {selectedPlantingDate && (
             <Box>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                 {strings.PLANTING_DATE}
               </Typography>
               <Typography sx={{ fontSize: '14px' }}>
@@ -193,9 +193,7 @@ const QuantitiesStep = ({
             paddingLeft: theme.spacing(2),
           }}
         >
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-            {strings.NURSERY}
-          </Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{strings.NURSERY}</Typography>
           <Typography sx={{ fontSize: '14px' }}>{destinationNurseryName}</Typography>
         </Box>
       )}

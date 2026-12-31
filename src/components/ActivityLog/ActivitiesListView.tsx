@@ -134,8 +134,7 @@ const ActivityListItem = ({ activity, focused, onClick, onMouseEnter, onMouseLea
       <Grid size='grow'>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography
-            color={theme.palette.TwClrTxtBrand}
-            sx={{ fontSize: '20px', fontWeight: '600', lineHeight: '28px' }}
+            sx={{ color: theme.palette.TwClrTxtBrand, fontSize: '20px', fontWeight: '600', lineHeight: '28px' }}
           >
             {obsListTitle ?? activityType}
           </Typography>
@@ -703,8 +702,7 @@ const ActivitiesListView = ({
               />
               {(!groupedActivities || groupedActivities.length === 0) && initialized && !busy ? (
                 <Typography
-                  color={theme.palette.TwClrTxt}
-                  sx={{ fontSize: '20px', fontWeight: 400, marginTop: theme.spacing(2) }}
+                  sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 400, marginTop: theme.spacing(2) }}
                 >
                   {strings.NO_ACTIVITIES_TO_SHOW}
                 </Typography>
@@ -713,8 +711,13 @@ const ActivitiesListView = ({
                   {groupedActivities.map(({ quarter, activities: groupActivities }) => (
                     <Fragment key={quarter}>
                       <Typography
-                        color={theme.palette.TwClrTxt}
-                        sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px', marginY: theme.spacing(1) }}
+                        sx={{
+                          color: theme.palette.TwClrTxt,
+                          fontSize: '20px',
+                          fontWeight: 600,
+                          lineHeight: '28px',
+                          marginY: theme.spacing(1),
+                        }}
                       >
                         {quarter}
                       </Typography>

@@ -325,7 +325,7 @@ const ActivityPhotoPreview = ({
                 sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: theme.spacing(2), width: '100%' }}
               >
                 <Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                   {undeletableMessage}
                 </Typography>
               </Box>

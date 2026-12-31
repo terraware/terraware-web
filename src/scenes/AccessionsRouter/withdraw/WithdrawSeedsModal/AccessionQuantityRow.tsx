@@ -132,7 +132,7 @@ const AccessionQuantityRow = ({
                 fillColor={theme.palette.TwClrIcnDanger}
                 style={{ flexShrink: 0, marginTop: '2px' }}
               />
-              <Typography color={theme.palette.TwClrTxtDanger} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtDanger, fontSize: '14px', lineHeight: '20px' }}>
                 {error}
               </Typography>
             </Box>
@@ -158,9 +158,7 @@ const AccessionQuantityRow = ({
           </Box>
         ) : (
           subsetWeightNeeded && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-              {strings.NOT_SET}
-            </Typography>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{strings.NOT_SET}</Typography>
           )
         )}
       </TableCell>

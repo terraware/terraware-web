@@ -117,7 +117,7 @@ const PlantingPlanSiteGoals = ({ plantingSite }: PlantingPlanSiteGoalsProps): JS
         sx={{ marginTop: theme.spacing(3) }}
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginBottom: theme.spacing(2) }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', marginBottom: theme.spacing(2) }}>
             {strings.SET_INITIAL_DENSITY_DESCRIPTION}
           </Typography>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(3) }}>

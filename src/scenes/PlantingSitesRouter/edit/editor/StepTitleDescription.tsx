@@ -88,15 +88,15 @@ export default function StepTitleDescription(props: StepTitleDescriptionProps): 
         />
       )}
       {title && (
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, lineHeight: '28px' }}>
           {title}
         </Typography>
       )}
       {description.map((line: Description, index: number) => (
         <Typography
           key={index}
-          color={line.isWarning ? theme.palette.TwClrIcnWarning : theme.palette.TwClrTxt}
           sx={{
+            color: line.isWarning ? theme.palette.TwClrIcnWarning : theme.palette.TwClrTxt,
             display: 'inline',
             alignItems: 'center',
             fontSize,

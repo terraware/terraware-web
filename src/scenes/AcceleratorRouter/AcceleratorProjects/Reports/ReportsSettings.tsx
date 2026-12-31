@@ -582,8 +582,12 @@ export default function ReportsSettings({
               <Grid size={gridSize} sx={{ marginTop: 2 }}>
                 <Box sx={{ overflowWrap: 'anywhere' }}>
                   <Typography
-                    color={theme.palette.TwClrTxtSecondary}
-                    sx={{ fontSize: '14px', paddingBottom: '12px', lineHeight: '20px' }}
+                    sx={{
+                      color: theme.palette.TwClrTxtSecondary,
+                      fontSize: '14px',
+                      paddingBottom: '12px',
+                      lineHeight: '20px',
+                    }}
                   >
                     {strings.LOG_FRAME_AND_ME_PLAN_URL}
                   </Typography>
@@ -605,7 +609,7 @@ export default function ReportsSettings({
             {targetPlanningEnabled && projectReportConfig && (
               <Grid size={12} sx={{ marginTop: 2 }}>
                 <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5, paddingBottom: 1.5 }}>
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                     {strings.TARGET_PLANNING_METHOD}
                   </Typography>
                   <IconTooltip title={strings.TARGET_PLANNING_METHOD_TOOLTIP} />

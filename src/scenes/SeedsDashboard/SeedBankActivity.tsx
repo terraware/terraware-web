@@ -22,10 +22,10 @@ const MonthlyChart = ({
 }: BarChartProps & { title: string; description: string; unit: string; total: number }) => {
   const { strings } = useLocalization();
   return (
-    <Box flex={1} minWidth={0}>
-      <Stack direction='row' alignItems='center' justifyContent='space-between' flexWrap='wrap' gap={1}>
-        <Stack direction='row' alignItems='center'>
-          <Typography component='h3' fontWeight={600}>
+    <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Stack direction='row' sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+        <Stack direction='row' sx={{ alignItems: 'center' }}>
+          <Typography component='h3' sx={{ fontWeight: 600 }}>
             {title}
           </Typography>
           <IconTooltip title={description} disableRightMargin />
@@ -40,7 +40,7 @@ const MonthlyChart = ({
           )}
         </Typography>
       </Stack>
-      <Box height={160} role='img' aria-label={description}>
+      <Box sx={{ height: 160 }} role='img' aria-label={description}>
         <BarChart {...chartProps} barWidth={0} minHeight='0' />
       </Box>
     </Box>
@@ -81,11 +81,11 @@ const SeedBankActivity = ({ scope }: { scope: GetSeedBankDashboardActivityApiArg
 
   return (
     <Stack spacing={2}>
-      <Stack direction='row' alignItems='baseline' flexWrap='wrap' columnGap={1}>
-        <Typography component='h2' fontSize={20} fontWeight={600}>
+      <Stack direction='row' sx={{ alignItems: 'baseline', flexWrap: 'wrap', columnGap: 1 }}>
+        <Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}>
           {strings.ACTIVITY}
         </Typography>
-        <Typography variant='body2' color={palette.TwClrTxtSecondary}>
+        <Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}>
           {months.length > 12 ? `${fullMonths[0]} – ${fullMonths.at(-1)}` : strings.IN_THE_LAST_12_MONTHS}
         </Typography>
       </Stack>
@@ -95,7 +95,7 @@ const SeedBankActivity = ({ scope }: { scope: GetSeedBankDashboardActivityApiArg
           (months.length === 0 ? (
             <Typography>{strings.NO_DATA_YET}</Typography>
           ) : (
-            <Stack direction={{ xs: 'column', md: 'row' }} gap={3}>
+            <Stack direction={{ xs: 'column', md: 'row' }} sx={{ gap: 3 }}>
               <MonthlyChart
                 title={strings.ACCESSIONS_COLLECTED}
                 description={strings.ACCESSIONS_COLLECTED_PER_MONTH}
@@ -109,7 +109,7 @@ const SeedBankActivity = ({ scope }: { scope: GetSeedBankDashboardActivityApiArg
                 customTooltipTitles={fullMonths}
                 customTooltipLabel={({ dataIndex }) => format(collected[dataIndex])}
               />
-              <Stack flex={1} minWidth={0} gap={1}>
+              <Stack sx={{ flex: 1, minWidth: 0, gap: 1 }}>
                 <MonthlyChart
                   title={strings.SEEDS_WITHDRAWN}
                   description={strings.SEEDS_WITHDRAWN_PER_MONTH}
@@ -124,10 +124,10 @@ const SeedBankActivity = ({ scope }: { scope: GetSeedBankDashboardActivityApiArg
                     strings.formatString(strings.X_COLON_Y, dataset.label ?? '', format(parsed.y ?? 0)).toString()
                   }
                 />
-                <Stack direction='row' flexWrap='wrap' gap={2}>
+                <Stack direction='row' sx={{ flexWrap: 'wrap', gap: 2 }}>
                   {purposes.map(({ label, color }) => (
-                    <Stack key={label} direction='row' alignItems='center' gap={0.5}>
-                      <Box bgcolor={color} width={12} height={12} borderRadius={0.5} />
+                    <Stack key={label} direction='row' sx={{ alignItems: 'center', gap: 0.5 }}>
+                      <Box sx={{ bgcolor: color, width: 12, height: 12, borderRadius: 0.5 }} />
                       <Typography variant='body2'>{label}</Typography>
                     </Stack>
                   ))}

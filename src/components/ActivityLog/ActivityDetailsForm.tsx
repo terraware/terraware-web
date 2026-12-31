@@ -821,7 +821,7 @@ export default function ActivityDetailsForm({ activityId, projectId }: ActivityD
                   <Grid size={12}>
                     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                       <Icon name='info' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                         {strings.formatString(strings.OBSERVATION_ACTIVITY_AUTO_CREATED_INFO, obsMonthYear)}
                       </Typography>
                     </Box>

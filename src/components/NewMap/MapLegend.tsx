@@ -288,7 +288,7 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                 </Box>
                 <Box sx={{ alignItems: 'center', display: 'flex', paddingLeft: theme.spacing(1) }}>
                   {summary && (
-                    <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', whiteSpace: 'nowrap' }}>
+                    <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', whiteSpace: 'nowrap' }}>
                       {summary}
                     </Typography>
                   )}
@@ -317,7 +317,7 @@ const MapLegend = ({ legends, legendKey }: MapLegendProps): JSX.Element => {
                         width: '13px',
                       }}
                     />
-                    <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                    <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                       {annotation.label}
                     </Typography>
                   </Box>

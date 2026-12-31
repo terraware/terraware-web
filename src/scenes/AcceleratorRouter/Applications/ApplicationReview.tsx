@@ -53,8 +53,13 @@ const ApplicationReview = ({ application }: ApplicationReviewProps) => {
             {strings.APPLICATION_STATUS}
           </Typography>
           <Typography
-            color={color || 'black'}
-            sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600, marginLeft: theme.spacing(2) }}
+            sx={{
+              color: color || 'black',
+              fontSize: '20px',
+              lineHeight: '28px',
+              fontWeight: 600,
+              marginLeft: theme.spacing(2),
+            }}
           >
             {application.status}
           </Typography>

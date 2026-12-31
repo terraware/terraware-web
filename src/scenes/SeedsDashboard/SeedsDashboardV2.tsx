@@ -138,19 +138,21 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   return (
     <TfMain>
       <Box
-        display='flex'
-        flexDirection={{ xs: 'column', sm: 'row' }}
-        alignItems={{ sm: 'center' }}
-        gap={2}
-        mb={3}
-        pt={{ sm: showFilters ? 1 : 0 }}
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { sm: 'center' },
+          gap: 2,
+          mb: 3,
+          pt: { sm: showFilters ? 1 : 0 },
+        }}
       >
-        <Typography component='h1' fontSize={24} fontWeight={600} flexShrink={0}>
+        <Typography component='h1' sx={{ fontSize: 24, fontWeight: 600, flexShrink: 0 }}>
           {strings.SEEDS_DASHBOARD}
         </Typography>
         {showFilters && <Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} />}
         {ready && showSeedBank && (
-          <Box width={filterWidth} minWidth={0}>
+          <Box sx={{ width: filterWidth, minWidth: 0 }}>
             <Dropdown
               id='seed-bank-selector'
               label={strings.SEED_BANK}
@@ -164,7 +166,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
           </Box>
         )}
         {ready && showProject && (
-          <Box width={filterWidth} minWidth={0}>
+          <Box sx={{ width: filterWidth, minWidth: 0 }}>
             <Dropdown
               id='seed-project-selector'
               label={strings.PROJECT}
@@ -193,16 +195,16 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
       ) : failed ? (
         <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>
       ) : !ready || !summary ? (
-        <Box display='flex' justifyContent='center' padding={3}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', padding: 3 }}>
           <CircularProgress aria-label={strings.LOADING} />
         </Box>
       ) : countAccessions(summary) === 0 ? (
         <Card>
-          <Typography component='h2' fontSize={20} fontWeight={600}>
+          <Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}>
             {strings.formatString(strings.NO_ACCESSIONS_IN_SCOPE, scopeLabel)}
           </Typography>
-          <Typography mt={1}>{strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS_DESCRIPTION}</Typography>
-          <Box display='flex' flexWrap='wrap' gap={1} mt={2}>
+          <Typography sx={{ mt: 1 }}>{strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS_DESCRIPTION}</Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2 }}>
             {canAddAccessions && <Button label={strings.NEW_ACCESSION} onClick={() => addAccession('empty_filter')} />}
             <Button
               label={strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS}
@@ -230,7 +232,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
                 }
                 sx={{ flexWrap: 'wrap' }}
               >
-                <Typography fontWeight={600}>{strings.NO_ACTIVE_SEED}</Typography>
+                <Typography sx={{ fontWeight: 600 }}>{strings.NO_ACTIVE_SEED}</Typography>
                 {strings.ALL_ACCESSIONS_USED_UP}
               </Alert>
             </Grid>

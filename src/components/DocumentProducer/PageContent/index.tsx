@@ -63,7 +63,7 @@ const PageContent = ({ title, secondaryButton, children, styles }: PageContentPr
             marginBottom: 2,
           }}
         >
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
             {title ?? ''}
           </Typography>
           {secondaryButton && (

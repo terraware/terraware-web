@@ -42,19 +42,19 @@ const ProjectCheckSummary = ({
     >
       <Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1), marginBottom: theme.spacing(0.5) }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', fontWeight: 600 }}>
             {projectName}
           </Typography>
         </Box>
         {showLocation && (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing(2) }}>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}>
               {strings.COUNTRY}{' '}
               <Box component='span' sx={{ color: theme.palette.TwClrBaseBlack }}>
                 {countryName ?? '—'}
               </Box>
             </Typography>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}>
               {strings.BOTANICAL_COUNTRY}{' '}
               <Box component='span' sx={{ color: theme.palette.TwClrBaseBlack }}>
                 {botanicalCountryName ?? '—'}
@@ -66,12 +66,12 @@ const ProjectCheckSummary = ({
       {(showSpeciesChecked || showUpdatesLine) && (
         <Box sx={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
           {showSpeciesChecked && (
-            <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px' }}>
+            <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px' }}>
               {strings.formatString(strings.SPECIES_CHECK_SPECIES_CHECKED, speciesChecked)}
             </Typography>
           )}
           {showUpdatesLine && (
-            <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 500 }}>
+            <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 500 }}>
               {updatesLabel}
             </Typography>
           )}

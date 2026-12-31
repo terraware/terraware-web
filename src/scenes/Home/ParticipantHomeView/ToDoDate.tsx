@@ -30,9 +30,14 @@ const ToDoDate = ({ toDo }: ToDoDateProps) => {
 
   return (
     <Typography
-      color={getDateColor(toDo.getBadge(), theme)}
       component={'span'}
-      sx={{ fontSize: '16px', fontWeight: 600, lineHeight: '24px', whiteSpace: 'nowrap' }}
+      sx={{
+        color: getDateColor(toDo.getBadge(), theme),
+        fontSize: '16px',
+        fontWeight: 600,
+        lineHeight: '24px',
+        whiteSpace: 'nowrap',
+      }}
     >
       {dateString}
     </Typography>

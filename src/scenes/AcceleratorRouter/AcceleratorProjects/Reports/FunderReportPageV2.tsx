@@ -145,7 +145,7 @@ const FunderReportPageV2 = ({
                   <Typography sx={REPORT_TITLE_STYLE}>{reportName}</Typography>
 
                   {note && (
-                    <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+                    <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', lineHeight: '20px' }}>
                       {note}
                     </Typography>
                   )}

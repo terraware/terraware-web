@@ -328,7 +328,7 @@ export default function Database(props: DatabaseProps): JSX.Element {
         )}
         <Container maxWidth={false} disableGutters sx={{ padding: 0 }}>
           {activeFilters.length > 0 && (
-            <Stack direction='row' alignItems='center' flexWrap='wrap' gap={1} mb={2}>
+            <Stack direction='row' sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
               {activeFilters.map(([key, label]) => (
                 <Chip key={key} label={label} />
               ))}

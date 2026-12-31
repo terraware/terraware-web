@@ -282,7 +282,7 @@ export default function EditSettings({
           </Grid>
           {targetPlanningEnabled && (
             <Grid size={12} sx={{ textAlign: 'left' }}>
-              <Typography color='TwClrTxtSecondary' id='targetPlanningMethodLabel' sx={{ fontSize: '14px' }}>
+              <Typography id='targetPlanningMethodLabel' sx={{ color: 'TwClrTxtSecondary', fontSize: '14px' }}>
                 {`${strings.TARGET_PLANNING_METHOD} *`}
               </Typography>
               <RadioGroup
@@ -330,10 +330,9 @@ export default function EditSettings({
                           {label}
                         </Typography>
                         <Typography
-                          color='TwClrTxtSecondary'
                           component='span'
                           id={`${id}Description`}
-                          sx={{ display: 'block', fontSize: '14px' }}
+                          sx={{ color: 'TwClrTxtSecondary', display: 'block', fontSize: '14px' }}
                         >
                           {description}
                         </Typography>

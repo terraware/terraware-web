@@ -482,8 +482,7 @@ const OnboardingCard = ({ rows }: OnboardingCardProps): JSX.Element => {
               <Box sx={{ display: 'flex', paddingBottom: 2, alignItems: 'center' }}>
                 <Icon name='iconHelp' size='medium' fillColor={theme.palette.TwClrIcn} />
                 <Typography
-                  color={theme.palette.TwClrBaseGray800}
-                  sx={{ fontWeight: 600, fontSize: '20px', paddingLeft: 1 }}
+                  sx={{ color: theme.palette.TwClrBaseGray800, fontWeight: 600, fontSize: '20px', paddingLeft: 1 }}
                 >
                   {strings.KNOWLEDGE_BASE}
                 </Typography>

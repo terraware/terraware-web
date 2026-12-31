@@ -165,9 +165,7 @@ const PurposeStep = ({
   return (
     <Grid container spacing={2} sx={{ textAlign: 'left' }}>
       <Grid size={12}>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: 14 }}>
-          {`${strings.PURPOSE} *`}
-        </Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: 14 }}>{`${strings.PURPOSE} *`}</Typography>
         <RadioGroup name='withdraw-purpose' value={draft.purpose} onChange={onChangePurpose}>
           <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
             {withdrawalPurposes(strings)
