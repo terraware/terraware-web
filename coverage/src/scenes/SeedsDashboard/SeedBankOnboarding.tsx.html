@@ -315,9 +315,7 @@
 <a name='L250'></a><a href='#L250'>250</a>
 <a name='L251'></a><a href='#L251'>251</a>
 <a name='L252'></a><a href='#L252'>252</a>
-<a name='L253'></a><a href='#L253'>253</a>
-<a name='L254'></a><a href='#L254'>254</a>
-<a name='L255'></a><a href='#L255'>255</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L253'></a><a href='#L253'>253</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -528,8 +526,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">69x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -660,11 +656,11 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
       sx={disabled ? { display: { xs: 'none', sm: 'flex' } } : undefined}
     &gt;
       {actions.map(([label, description, buttonLabel, action, onClick], index) =&gt; (
-        &lt;Stack key={label} flex={1} alignItems='start' spacing={1}&gt;
-          &lt;Typography component='h3' fontWeight={600}&gt;
+        &lt;Stack key={label} sx={{ flex: 1, alignItems: 'start' }} spacing={1}&gt;
+          &lt;Typography component='h3' sx={{ fontWeight: 600 }}&gt;
             {label}
           &lt;/Typography&gt;
-          &lt;Typography variant='body2' flex={1}&gt;
+          &lt;Typography variant='body2' sx={{ flex: 1 }}&gt;
             {description}
           &lt;/Typography&gt;
           &lt;Button
@@ -689,13 +685,13 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
         &lt;Card&gt;
           &lt;Stack spacing={2} divider={&lt;Divider /&gt;}&gt;
             &lt;Box&gt;
-              &lt;Typography component='h2' fontSize={24} fontWeight={600}&gt;
+              &lt;Typography component='h2' sx={{ fontSize: 24, fontWeight: 600 }}&gt;
                 {title}
               &lt;/Typography&gt;
-              &lt;Typography mt={1}&gt;{strings.SEED_BANK_SETUP_DESCRIPTION}&lt;/Typography&gt;
+              &lt;Typography sx={{ mt: 1 }}&gt;{strings.SEED_BANK_SETUP_DESCRIPTION}&lt;/Typography&gt;
             &lt;/Box&gt;
-            &lt;Stack spacing={1} alignItems='start'&gt;
-              &lt;Typography component='h3' fontWeight={600}&gt;
+            &lt;Stack spacing={1} sx={{ alignItems: 'start' }}&gt;
+              &lt;Typography component='h3' sx={{ fontWeight: 600 }}&gt;
                 1. {strings.ADD_SEED_BANK}
               &lt;/Typography&gt;
               &lt;Typography&gt;{strings.ACCESSIONS_ONBOARDING_SEEDBANKS_MSG}&lt;/Typography&gt;
@@ -711,10 +707,10 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
               /&gt;
             &lt;/Stack&gt;
             &lt;Stack spacing={1}&gt;
-              &lt;Typography component='h3' fontWeight={600}&gt;
+              &lt;Typography component='h3' sx={{ fontWeight: 600 }}&gt;
                 2. {strings.ADD_YOUR_ACCESSIONS}
               &lt;/Typography&gt;
-              &lt;Typography color='text.secondary'&gt;{strings.AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK}&lt;/Typography&gt;
+              &lt;Typography sx={{ color: 'text.secondary' }}&gt;{strings.AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK}&lt;/Typography&gt;
               {renderAccessionActions(true)}
             &lt;/Stack&gt;
           &lt;/Stack&gt;
@@ -769,24 +765,22 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
         /&gt;
       ) : (
         &lt;Card&gt;
-          &lt;Typography component='h2' fontSize={24} fontWeight={600}&gt;
+          &lt;Typography component='h2' sx={{ fontSize: 24, fontWeight: 600 }}&gt;
             {title}
           &lt;/Typography&gt;
-          &lt;Typography mt={1} mb={3}&gt;
-            {strings.START_SEEDS_DASHBOARD}
-          &lt;/Typography&gt;
+          &lt;Typography sx={{ mt: 1, mb: 3 }}&gt;{strings.START_SEEDS_DASHBOARD}&lt;/Typography&gt;
           {renderAccessionActions()}
         &lt;/Card&gt;
       )}
       &lt;Box inert aria-hidden sx={{ opacity: 0.65, maskImage: 'linear-gradient(black 30%, transparent)' }}&gt;
-        &lt;Typography component='h2' fontSize={20} fontWeight={600} mb={2}&gt;
+        &lt;Typography component='h2' sx={{ fontSize: 20, fontWeight: 600, mb: 2 }}&gt;
           {strings.SEED_BANK_TOTALS}
         &lt;/Typography&gt;
         &lt;Card&gt;
           &lt;Stack direction={{ xs: 'column', md: 'row' }} spacing={2}&gt;
             {[strings.TOTAL_SEEDS_REMAINING, strings.SPECIES, strings.SEEDS_SENT_TO_NURSERY].map((label) =&gt; (
-              &lt;Box key={label} flex={1}&gt;
-                &lt;Typography fontWeight={600}&gt;{label}&lt;/Typography&gt;
+              &lt;Box key={label} sx={{ flex: 1 }}&gt;
+                &lt;Typography sx={{ fontWeight: 600 }}&gt;{label}&lt;/Typography&gt;
                 &lt;Skeleton animation={false} width={64} /&gt;
               &lt;/Box&gt;
             ))}
@@ -832,7 +826,7 @@ export default SeedBankOnboarding;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

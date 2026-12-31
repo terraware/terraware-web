@@ -440,9 +440,7 @@
 <a name='L375'></a><a href='#L375'>375</a>
 <a name='L376'></a><a href='#L376'>376</a>
 <a name='L377'></a><a href='#L377'>377</a>
-<a name='L378'></a><a href='#L378'>378</a>
-<a name='L379'></a><a href='#L379'>379</a>
-<a name='L380'></a><a href='#L380'>380</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L378'></a><a href='#L378'>378</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -706,8 +704,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">24x</span>
 <span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -878,10 +874,10 @@ const MonitoringSetup = () =&gt; {
     &lt;Page title={strings.MONITORING_SETUP}&gt;
       &lt;Card style={{ width: '100%', padding: theme.spacing(5) }}&gt;
         &lt;Box sx={{ maxWidth: 1200, margin: 'auto' }}&gt;
-          &lt;Typography component='h2' variant='h5' textAlign='center' fontWeight={600}&gt;
+          &lt;Typography component='h2' variant='h5' sx={{ textAlign: 'center', fontWeight: 600 }}&gt;
             {strings.HOW_MONITORING_WORKS}
           &lt;/Typography&gt;
-          &lt;Typography textAlign='center' color='text.secondary' sx={{ maxWidth: 800, margin: '16px auto 32px' }}&gt;
+          &lt;Typography sx={{ textAlign: 'center', color: 'text.secondary', maxWidth: 800, margin: '16px auto 32px' }}&gt;
             {strings.MONITORING_SAMPLE_EXPLANATION}
           &lt;/Typography&gt;
           &lt;Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(260px, 1fr) 1.6fr' }, gap: 3 }}&gt;
@@ -1012,8 +1008,8 @@ const MonitoringSetup = () =&gt; {
                 &lt;/svg&gt;
               &lt;/Box&gt;
               &lt;Box component='figcaption' sx={{ padding: 2 }}&gt;
-                &lt;Typography fontWeight={600}&gt;{strings.EXAMPLE_SITE_DETAILS}&lt;/Typography&gt;
-                &lt;Typography color='text.secondary' sx={{ marginTop: 1 }}&gt;
+                &lt;Typography sx={{ fontWeight: 600 }}&gt;{strings.EXAMPLE_SITE_DETAILS}&lt;/Typography&gt;
+                &lt;Typography sx={{ color: 'text.secondary', marginTop: 1 }}&gt;
                   {strings.EXAMPLE_PLOT_ASSIGNMENTS}
                 &lt;/Typography&gt;
               &lt;/Box&gt;
@@ -1047,22 +1043,22 @@ const MonitoringSetup = () =&gt; {
                   &gt;
                     {step + 1}
                   &lt;/Box&gt;
-                  &lt;Typography component='h3' variant='h6' fontWeight={600} sx={{ flexGrow: 1 }}&gt;
+                  &lt;Typography component='h3' variant='h6' sx={{ fontWeight: 600, flexGrow: 1 }}&gt;
                     {cards[step]}
                   &lt;/Typography&gt;
-                  &lt;Typography color='text.secondary'&gt;
+                  &lt;Typography sx={{ color: 'text.secondary' }}&gt;
                     {strings.formatString(strings.PAGINATION_FOOTER, step + 1, cards.length)}
                   &lt;/Typography&gt;
                 &lt;/Box&gt;
                 {step === 0 &amp;&amp; (
                   &lt;&gt;
-                    &lt;Typography color='text.secondary' sx={{ marginBottom: 2 }}&gt;
+                    &lt;Typography sx={{ color: 'text.secondary', marginBottom: 2 }}&gt;
                       {strings.formatString(strings.STRATA_SIMILAR_LAND, &lt;b&gt;{strings.STRATA}&lt;/b&gt;)}
                     &lt;/Typography&gt;
-                    &lt;Typography color='text.secondary' sx={{ marginBottom: 2 }}&gt;
+                    &lt;Typography sx={{ color: 'text.secondary', marginBottom: 2 }}&gt;
                       {strings.formatString(strings.SUBSTRATA_SPLIT_STRATA, &lt;b&gt;{strings.SUBSTRATA}&lt;/b&gt;)}
                     &lt;/Typography&gt;
-                    &lt;Typography color='text.secondary' fontWeight={600}&gt;
+                    &lt;Typography sx={{ color: 'text.secondary', fontWeight: 600 }}&gt;
                       {strings.STRATA} · {strings.COLORED_AREAS}
                     &lt;/Typography&gt;
                     &lt;Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', marginY: 1 }}&gt;
@@ -1075,7 +1071,7 @@ const MonitoringSetup = () =&gt; {
                         &lt;b&gt;{strings.EXAMPLE_STRATUM_B}&lt;/b&gt; · 30 ha
                       &lt;/Typography&gt;
                     &lt;/Box&gt;
-                    &lt;Typography color='text.secondary' fontWeight={600}&gt;
+                    &lt;Typography sx={{ color: 'text.secondary', fontWeight: 600 }}&gt;
                       {strings.SUBSTRATA} · {strings.SPLIT_BY_DASHED_LINES}
                     &lt;/Typography&gt;
                     {['A', 'B'].map((stratum) =&gt; (
@@ -1083,9 +1079,7 @@ const MonitoringSetup = () =&gt; {
                         key={stratum}
                         sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, marginTop: 1 }}
                       &gt;
-                        &lt;Typography sx={{ width: 20 }} fontWeight={600}&gt;
-                          {stratum}
-                        &lt;/Typography&gt;
+                        &lt;Typography sx={{ fontWeight: 600, width: 20 }}&gt;{stratum}&lt;/Typography&gt;
                         {substrata
                           .filter(([id]) =&gt; id.startsWith(stratum))
                           .map(([id, area]) =&gt; (
@@ -1107,7 +1101,7 @@ const MonitoringSetup = () =&gt; {
                 )}
                 {step === 1 &amp;&amp; (
                   &lt;&gt;
-                    &lt;Typography color='text.secondary' sx={{ marginBottom: 2 }}&gt;
+                    &lt;Typography sx={{ color: 'text.secondary', marginBottom: 2 }}&gt;
                       {strings.formatString(
                         strings.PLOTS_ASSIGNED_AFTER_PLANTING_COMPLETE,
                         &lt;b&gt;{strings.PLANTING_COMPLETE_LABEL}&lt;/b&gt;
@@ -1127,13 +1121,13 @@ const MonitoringSetup = () =&gt; {
                 )}
                 {step === 2 &amp;&amp; (
                   &lt;&gt;
-                    &lt;Typography color='text.secondary' sx={{ marginBottom: 2 }}&gt;
+                    &lt;Typography sx={{ color: 'text.secondary', marginBottom: 2 }}&gt;
                       {strings.formatString(
                         strings.PERMANENT_PLOTS_EXPLANATION,
                         &lt;b&gt;{strings.PERMANENT_PLOTS_ABOUT_THREE_IN_FOUR}&lt;/b&gt;
                       )}
                     &lt;/Typography&gt;
-                    &lt;Typography color='text.secondary' sx={{ marginBottom: 2 }}&gt;
+                    &lt;Typography sx={{ color: 'text.secondary', marginBottom: 2 }}&gt;
                       {strings.formatString(
                         strings.ROTATING_PLOTS_EXPLANATION,
                         &lt;b&gt;{strings.ROTATING_PLOTS_ABOUT_ONE_IN_FOUR}&lt;/b&gt;
@@ -1207,7 +1201,7 @@ export default MonitoringSetup;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

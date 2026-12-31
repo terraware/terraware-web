@@ -180,10 +180,7 @@
 <a name='L115'></a><a href='#L115'>115</a>
 <a name='L116'></a><a href='#L116'>116</a>
 <a name='L117'></a><a href='#L117'>117</a>
-<a name='L118'></a><a href='#L118'>118</a>
-<a name='L119'></a><a href='#L119'>119</a>
-<a name='L120'></a><a href='#L120'>120</a>
-<a name='L121'></a><a href='#L121'>121</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L118'></a><a href='#L118'>118</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -209,9 +206,6 @@
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -330,8 +324,8 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
   const ranking = (title: string, species: SpeciesViabilityPayload[]) =&gt;
     species.length &gt; 0 &amp;&amp; (
       &lt;Box&gt;
-        &lt;Stack direction='row' alignItems='center' mb={2}&gt;
-          &lt;Typography component='h3' fontSize={18} fontWeight={600}&gt;
+        &lt;Stack direction='row' sx={{ alignItems: 'center', mb: 2 }}&gt;
+          &lt;Typography component='h3' sx={{ fontSize: 18, fontWeight: 600 }}&gt;
             {title}
           &lt;/Typography&gt;
           &lt;IconTooltip title={strings.SPECIES_VIABILITY_RANKING_TOOLTIP} disableRightMargin /&gt;
@@ -341,17 +335,14 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
             &lt;Box
               component='li'
               key={entry.speciesId}
-              display='grid'
-              gridTemplateColumns='minmax(0, 1fr) 56px auto'
-              alignItems='center'
-              gap={1}
+              sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 56px auto', alignItems: 'center', gap: 1 }}
             &gt;
               &lt;Box sx={{ overflowWrap: 'anywhere' }}&gt;
                 {entry.commonName &amp;&amp; &lt;Typography variant='body2'&gt;{entry.commonName}&lt;/Typography&gt;}
-                &lt;Typography variant='body2' fontStyle='italic'&gt;
+                &lt;Typography variant='body2' sx={{ fontStyle: 'italic' }}&gt;
                   {entry.scientificName}
                 &lt;/Typography&gt;
-                &lt;Typography variant='caption' color='text.secondary'&gt;
+                &lt;Typography variant='caption' sx={{ color: 'text.secondary' }}&gt;
                   {tested(entry.testedAccessions)}
                 &lt;/Typography&gt;
               &lt;/Box&gt;
@@ -362,7 +353,7 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
                 color={entry.averageRecentViability &lt; 50 ? 'warning' : 'primary'}
                 sx={{ height: 8, borderRadius: 4 }}
               /&gt;
-              &lt;Typography variant='body2' fontWeight={600} textAlign='right'&gt;
+              &lt;Typography variant='body2' sx={{ fontWeight: 600, textAlign: 'right' }}&gt;
                 {percent(entry.averageRecentViability)}
               &lt;/Typography&gt;
             &lt;/Box&gt;
@@ -372,12 +363,12 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
     );
 &nbsp;
   return (
-    &lt;Grid size={12} container spacing={2} direction='column'&gt;
-      &lt;Stack direction='row' alignItems='baseline' flexWrap='wrap' columnGap={1}&gt;
-        &lt;Typography component='h2' fontSize={20} fontWeight={600}&gt;
+    &lt;Grid size={12} container spacing={2} sx={{ flexDirection: 'column' }}&gt;
+      &lt;Stack direction='row' sx={{ alignItems: 'baseline', flexWrap: 'wrap', columnGap: 1 }}&gt;
+        &lt;Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}&gt;
           {strings.VIABILITY}
         &lt;/Typography&gt;
-        &lt;Typography variant='body2' color='text.secondary'&gt;
+        &lt;Typography variant='body2' sx={{ color: 'text.secondary' }}&gt;
           {strings.STORED_ACCESSIONS_VIABILITY_NOTE}
         &lt;/Typography&gt;
       &lt;/Stack&gt;
@@ -398,16 +389,16 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
           }}
         &gt;
           &lt;Box&gt;
-            &lt;Stack direction='row' alignItems='center' mb={2}&gt;
-              &lt;Typography component='h3' fontSize={18} fontWeight={600}&gt;
+            &lt;Stack direction='row' sx={{ alignItems: 'center', mb: 2 }}&gt;
+              &lt;Typography component='h3' sx={{ fontSize: 18, fontWeight: 600 }}&gt;
                 {strings.AVERAGE_VIABILITY}
               &lt;/Typography&gt;
               &lt;IconTooltip title={strings.AVERAGE_VIABILITY_TOOLTIP} disableRightMargin /&gt;
             &lt;/Stack&gt;
-            &lt;Typography fontSize={48} fontWeight={600} lineHeight={1}&gt;
+            &lt;Typography sx={{ fontSize: 48, fontWeight: 600, lineHeight: 1 }}&gt;
               {typeof averageRecentViability === 'number' ? percent(averageRecentViability) : <span class="branch-1 cbranch-no" title="branch not covered" >'–'}</span>
             &lt;/Typography&gt;
-            &lt;Typography variant='body2' color='text.secondary' mt={1}&gt;
+            &lt;Typography variant='body2' sx={{ color: 'text.secondary', mt: 1 }}&gt;
               {strings.formatString(
                 testedAccessions === 1 ? <span class="branch-0 cbranch-no" title="branch not covered" >strings.ACROSS_X_TESTED_ACCESSION </span>: strings.ACROSS_X_TESTED_ACCESSIONS,
                 format(testedAccessions)
@@ -430,7 +421,7 @@ export default SeedBankViability;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

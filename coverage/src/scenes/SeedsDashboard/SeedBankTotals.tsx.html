@@ -234,7 +234,9 @@
 <a name='L169'></a><a href='#L169'>169</a>
 <a name='L170'></a><a href='#L170'>170</a>
 <a name='L171'></a><a href='#L171'>171</a>
-<a name='L172'></a><a href='#L172'>172</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -299,6 +301,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">174x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -451,7 +455,7 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) =&gt; {
 &nbsp;
   return (
     &lt;&gt;
-      &lt;Typography component='h2' fontSize={20} fontWeight={600} mb={2}&gt;
+      &lt;Typography component='h2' sx={{ fontSize: 20, fontWeight: 600, mb: 2 }}&gt;
         {strings.SEED_BANK_TOTALS}
       &lt;/Typography&gt;
       &lt;Card&gt;
@@ -470,23 +474,23 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) =&gt; {
           spacing={2}
         &gt;
           {metrics.map(({ label, count, suffix, note, tooltip }) =&gt; (
-            &lt;Box key={label} flex={1}&gt;
-              &lt;Stack direction='row' spacing={0.5} alignItems='center'&gt;
-                &lt;Typography fontWeight={600}&gt;{label}&lt;/Typography&gt;
+            &lt;Box key={label} sx={{ flex: 1 }}&gt;
+              &lt;Stack direction='row' spacing={0.5} sx={{ alignItems: 'center' }}&gt;
+                &lt;Typography sx={{ fontWeight: 600 }}&gt;{label}&lt;/Typography&gt;
                 {tooltip &amp;&amp; (
                   &lt;Tooltip title={tooltip}&gt;
-                    &lt;Box display='flex' tabIndex={0}&gt;
+                    &lt;Box sx={{ display: 'flex' }} tabIndex={0}&gt;
                       &lt;Icon fillColor={theme.palette.TwClrIcnInfo} name='info' size='small' /&gt;
                     &lt;/Box&gt;
                   &lt;/Tooltip&gt;
                 )}
               &lt;/Stack&gt;
-              &lt;Typography fontSize={24} fontWeight={600}&gt;
+              &lt;Typography sx={{ fontSize: 24, fontWeight: 600 }}&gt;
                 &lt;FormattedNumber value={count} /&gt;
                 {suffix}
               &lt;/Typography&gt;
               {note &amp;&amp; (
-                &lt;Typography variant='body2' color={theme.palette.TwClrTxtSecondary}&gt;
+                &lt;Typography variant='body2' sx={{ color: theme.palette.TwClrTxtSecondary }}&gt;
                   {note}
                 &lt;/Typography&gt;
               )}
@@ -494,11 +498,11 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) =&gt; {
           ))}
         &lt;/Stack&gt;
         &lt;Divider sx={{ my: 2, borderColor: theme.palette.TwClrBrdrTertiary }} /&gt;
-        &lt;Stack direction='row' flexWrap='wrap' columnGap={1} alignItems='baseline' mb={2}&gt;
-          &lt;Typography component='h3' fontWeight={600}&gt;
+        &lt;Stack direction='row' sx={{ flexWrap: 'wrap', columnGap: 1, alignItems: 'baseline', mb: 2 }}&gt;
+          &lt;Typography component='h3' sx={{ fontWeight: 600 }}&gt;
             {strings.ACCESSIONS_BY_STAGE}
           &lt;/Typography&gt;
-          &lt;Typography variant='body2' color={theme.palette.TwClrTxtSecondary}&gt;
+          &lt;Typography variant='body2' sx={{ color: theme.palette.TwClrTxtSecondary }}&gt;
             {strings.formatString(
               strings.X_ACTIVE_IN_PROCESSING_ORDER,
               &lt;FormattedNumber value={summary.activeAccessions} /&gt;
@@ -506,22 +510,24 @@ const SeedBankTotals = ({ summary, scope }: SeedBankTotalsProps) =&gt; {
           &lt;/Typography&gt;
         &lt;/Stack&gt;
         &lt;Box
-          display='grid'
-          gridTemplateColumns={{
-            xs: 'repeat(2, minmax(0, 1fr))',
-            sm: 'repeat(3, minmax(0, 1fr))',
-            lg: 'repeat(6, minmax(0, 1fr))',
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'repeat(2, minmax(0, 1fr))',
+              sm: 'repeat(3, minmax(0, 1fr))',
+              lg: 'repeat(6, minmax(0, 1fr))',
+            },
+            gap: 2,
           }}
-          gap={2}
         &gt;
           {ACCESSION_2_STATES.map((stage, index) =&gt; {
             const count = summary.accessionsByState[stage] ?? 0;
             const stageCount = (
               &lt;&gt;
-                &lt;Typography component='span' display='block' color={theme.palette.TwClrTxt}&gt;
+                &lt;Typography component='span' sx={{ display: 'block', color: theme.palette.TwClrTxt }}&gt;
                   {stateName(stage)}
                 &lt;/Typography&gt;
-                &lt;Typography component='span' display='block' fontSize={20} fontWeight={600}&gt;
+                &lt;Typography component='span' sx={{ display: 'block', fontSize: 20, fontWeight: 600 }}&gt;
                   &lt;FormattedNumber value={count} /&gt;
                 &lt;/Typography&gt;
               &lt;/&gt;
@@ -583,7 +589,7 @@ export default SeedBankTotals;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

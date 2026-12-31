@@ -561,14 +561,7 @@
 <a name='L496'></a><a href='#L496'>496</a>
 <a name='L497'></a><a href='#L497'>497</a>
 <a name='L498'></a><a href='#L498'>498</a>
-<a name='L499'></a><a href='#L499'>499</a>
-<a name='L500'></a><a href='#L500'>500</a>
-<a name='L501'></a><a href='#L501'>501</a>
-<a name='L502'></a><a href='#L502'>502</a>
-<a name='L503'></a><a href='#L503'>503</a>
-<a name='L504'></a><a href='#L504'>504</a>
-<a name='L505'></a><a href='#L505'>505</a>
-<a name='L506'></a><a href='#L506'>506</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L499'></a><a href='#L499'>499</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -809,8 +802,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -907,8 +898,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">47x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">47x</span>
@@ -937,7 +926,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">47x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1040,8 +1028,6 @@
 <span class="cline-any cline-yes">141x</span>
 <span class="cline-any cline-yes">141x</span>
 <span class="cline-any cline-yes">141x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1268,7 +1254,7 @@ const PlantingDateRequestsTabContent = (): JSX.Element =&gt; {
 &nbsp;
   return (
     &lt;Card flushMobile radius='8px'&gt;
-      &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginBottom: theme.spacing(2) }}&gt;
+      &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', marginBottom: theme.spacing(2) }}&gt;
         {strings.REVIEW_PENDING_REQUESTS_DESCRIPTION}
       &lt;/Typography&gt;
 &nbsp;
@@ -1322,9 +1308,7 @@ const PlantingDateRequestsTabContent = (): JSX.Element =&gt; {
       &lt;Divider /&gt;
       {emptyStateMessage ? (
         &lt;Box sx={{ padding: theme.spacing(4, 2), textAlign: 'center' }}&gt;
-          &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
-            {emptyStateMessage}
-          &lt;/Typography&gt;
+          &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;{emptyStateMessage}&lt;/Typography&gt;
         &lt;/Box&gt;
       ) : (
         rows.map((row) =&gt; (
@@ -1396,7 +1380,7 @@ const PlantingDateRequestListItem = ({
 &nbsp;
   const dateAndSeason = (
     &lt;&gt;
-      &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 600 }}&gt;
+      &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600 }}&gt;
         {getMediumDate(row.date, activeLocale)}
       &lt;/Typography&gt;
       &lt;Link
@@ -1409,9 +1393,7 @@ const PlantingDateRequestListItem = ({
   );
 &nbsp;
   const siteName = (
-    &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}&gt;
-      {row.plantingSiteName}
-    &lt;/Typography&gt;
+    &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}&gt;{row.plantingSiteName}&lt;/Typography&gt;
   );
 &nbsp;
   const statusBadge = &lt;PlantingDateRequestFulfillmentBadge status={row.status} /&gt;;
@@ -1476,9 +1458,8 @@ const PlantingDateRequestListItem = ({
         )}
         &lt;Box sx={{ marginTop: theme.spacing(1) }}&gt;
           &lt;Typography
-            color={theme.palette.TwClrTxtSecondary}
             component='span'
-            sx={{ fontSize: '16px', fontStyle: 'italic' }}
+            sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', fontStyle: 'italic' }}
           &gt;
             {speciesText}
           &lt;/Typography&gt;
@@ -1555,9 +1536,7 @@ const NumberColumn = ({
         justifyContent: 'space-between',
       }}
     &gt;
-      &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
-        {label}
-      &lt;/Typography&gt;
+      &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;{label}&lt;/Typography&gt;
       {to ? (
         &lt;Link
           fontSize='20px'
@@ -1585,7 +1564,7 @@ export default PlantingDateRequestsTabContent;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

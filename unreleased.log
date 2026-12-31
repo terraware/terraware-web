@@ -1,3 +1,5 @@
+6097a437 Upgrade Terraware Web to Material UI 9 (#7724)
+fa94aa2f Move MUI system props and Typography colors into sx (#7725)
 a0df37a1 Fix Mixpanel mocks in Seeds Dashboard tests (#7738)
 adc5d989 Replace the Mixpanel React wrapper with the browser SDK (#7711)
 e6aacee8 Refresh saved views, species, and import status caches (#7722)

@@ -692,7 +692,12 @@
 <a name='L627'></a><a href='#L627'>627</a>
 <a name='L628'></a><a href='#L628'>628</a>
 <a name='L629'></a><a href='#L629'>629</a>
-<a name='L630'></a><a href='#L630'>630</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L630'></a><a href='#L630'>630</a>
+<a name='L631'></a><a href='#L631'>631</a>
+<a name='L632'></a><a href='#L632'>632</a>
+<a name='L633'></a><a href='#L633'>633</a>
+<a name='L634'></a><a href='#L634'>634</a>
+<a name='L635'></a><a href='#L635'>635</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1077,14 +1082,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">306x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1093,6 +1090,19 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">306x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">306x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1559,7 +1569,7 @@ const IndicatorProgressRow = ({
   }, [isLifetime, isYearly, strings, year]);
 &nbsp;
   const unitSuffix = indicator.unit ? (
-    &lt;Typography component='span' color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}&gt;
+    &lt;Typography component='span' sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}&gt;
       {` ${indicator.unit}`}
     &lt;/Typography&gt;
   ) : null;
@@ -1666,7 +1676,7 @@ const IndicatorProgressRow = ({
               &lt;/Typography&gt;
 &nbsp;
               {quarterlyValue !== undefined &amp;&amp; (
-                &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
+                &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;
                   {strings.formatString(
                     strings.X_THIS_QUARTER,
                     `+${formatPrecision(quarterlyValue, precision)}${indicator.unit ? <span class="branch-0 cbranch-no" title="branch not covered" >` ${indicator.unit}` </span>: ''}`
@@ -1676,8 +1686,14 @@ const IndicatorProgressRow = ({
             &lt;/Box&gt;
 &nbsp;
             &lt;Typography
-              color={theme.palette.TwClrTxtSecondary}
-              sx={{ fontSize: '14px', position: 'absolute', top: 0, whiteSpace: 'nowrap', right: 0 }}
+              sx={{
+                color: theme.palette.TwClrTxtSecondary,
+                fontSize: '14px',
+                position: 'absolute',
+                top: 0,
+                whiteSpace: 'nowrap',
+                right: 0,
+              }}
             &gt;
               {indicator.target !== undefined &amp;&amp; (
                 &lt;&gt;
@@ -1692,7 +1708,7 @@ const IndicatorProgressRow = ({
           &lt;/Box&gt;
 &nbsp;
           {indicator.target === undefined ? (
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontStyle: 'italic' }}&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontStyle: 'italic' }}&gt;
               {strings.NO_TARGET_SET}
             &lt;/Typography&gt;
           ) : (
@@ -1775,14 +1791,13 @@ const IndicatorProgressRow = ({
           )}
 &nbsp;
           {targetPercentComplete !== undefined &amp;&amp; (expanded || printMode) &amp;&amp; (
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginTop: theme.spacing(1) }}&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', marginTop: theme.spacing(1) }}&gt;
               {strings.formatString(
                 isLifetime ? strings.X_OF_YEAR_CUMULATIVE_TARGET : strings.X_OF_YEAR_TARGET,
                 &lt;Typography
                   component='span'
-                  color={statusColor}
                   key='percent'
-                  sx={{ fontSize: '14px', fontWeight: 600 }}
+                  sx={{ color: statusColor, fontSize: '14px', fontWeight: 600 }}
                 &gt;
                   {`${targetPercentComplete}%`}
                 &lt;/Typography&gt;
@@ -1850,7 +1865,7 @@ const IndicatorProgressRow = ({
                 &lt;/Box&gt;
 &nbsp;
                 {isAutoCalculated &amp;&amp; hasOverride &amp;&amp; indicator.systemValue !== undefined &amp;&amp; (
-                  &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '12px' }}&gt;
+                  &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '12px' }}&gt;
                     {strings.formatString(
                       strings.INDICATOR_OVERWRITTEN_ORIGINAL_VALUE,
                       `${formatPrecision(indicator.systemValue, precision)}${indicator.unit ? ` ${indicator.unit}` : <span class="branch-1 cbranch-no" title="branch not covered" >''}</span>`
@@ -1892,7 +1907,7 @@ const IndicatorProgressRow = ({
                     value={indicator.progressNotes ?? ''}
                   /&gt;
 &nbsp;
-                  &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
+                  &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;
                     {strings.PROGRESS_NOTES_DESCRIPTION}
                   &lt;/Typography&gt;
                 &lt;/Box&gt;
@@ -1957,7 +1972,7 @@ export default IndicatorProgressRow;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

@@ -482,9 +482,7 @@
 <a name='L417'></a><a href='#L417'>417</a>
 <a name='L418'></a><a href='#L418'>418</a>
 <a name='L419'></a><a href='#L419'>419</a>
-<a name='L420'></a><a href='#L420'>420</a>
-<a name='L421'></a><a href='#L421'>421</a>
-<a name='L422'></a><a href='#L422'>422</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L420'></a><a href='#L420'>420</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -798,8 +796,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1083,7 +1079,7 @@ export default function <span class="fstat-no" title="function not covered" >Rea
       {(isLoading || !isLoaded) &amp;&amp; &lt;BusySpinner withSkrim /&gt;}
       {isLoaded &amp;&amp; (
         &lt;Box sx={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}&gt;
-          &lt;Typography color={theme.palette.TwClrTxt} sx={{ marginBottom: theme.spacing(3) }}&gt;
+          &lt;Typography sx={{ color: theme.palette.TwClrTxt, marginBottom: theme.spacing(3) }}&gt;
             {strings.REASSIGN_SEEDLINGS_MODAL_DESCRIPTION}
           &lt;/Typography&gt;
 &nbsp;
@@ -1103,7 +1099,7 @@ export default function <span class="fstat-no" title="function not covered" >Rea
           &lt;/Box&gt;
 &nbsp;
           {noReassignments &amp;&amp; (
-            &lt;Typography color={theme.palette.TwClrTxtDanger} sx={{ marginBottom: theme.spacing(2) }}&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxtDanger, marginBottom: theme.spacing(2) }}&gt;
               {strings.NO_REASSIGNMENTS_TEXT}
             &lt;/Typography&gt;
           )}
@@ -1151,8 +1147,8 @@ const LabelledValue = <span class="fstat-no" title="function not covered" >({ la
   const theme = <span class="cstat-no" title="statement not covered" >useTheme();</span>
 <span class="cstat-no" title="statement not covered" >  return (</span>
     &lt;Box sx={{ display: 'flex', gap: theme.spacing(1) }}&gt;
-      &lt;Typography color={theme.palette.TwClrTxtSecondary}&gt;{label}&lt;/Typography&gt;
-      &lt;Typography color={theme.palette.TwClrBaseBlack}&gt;{value}&lt;/Typography&gt;
+      &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary }}&gt;{label}&lt;/Typography&gt;
+      &lt;Typography sx={{ color: theme.palette.TwClrBaseBlack }}&gt;{value}&lt;/Typography&gt;
     &lt;/Box&gt;
   );
 };
@@ -1232,7 +1228,7 @@ const ReassignmentSpeciesSection = <span class="fstat-no" title="function not co
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
         }}
       &gt;
-        &lt;Typography color={theme.palette.TwClrTxt}&gt;{speciesName}&lt;/Typography&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxt }}&gt;{speciesName}&lt;/Typography&gt;
       &lt;/Box&gt;
       {!isMobile &amp;&amp; (
         &lt;Box
@@ -1244,16 +1240,14 @@ const ReassignmentSpeciesSection = <span class="fstat-no" title="function not co
             gap: theme.spacing(2),
           }}
         &gt;
-          &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
-            {siteLabel}
-          &lt;/Typography&gt;
-          &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
+          &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}&gt;{siteLabel}&lt;/Typography&gt;
+          &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}&gt;
             {strings.NEW_STRATUM}
           &lt;/Typography&gt;
-          &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
+          &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}&gt;
             {strings.NEW_SUBSTRATUM}
           &lt;/Typography&gt;
-          &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
+          &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}&gt;
             {strings.REASSIGN}
           &lt;/Typography&gt;
         &lt;/Box&gt;
@@ -1312,8 +1306,8 @@ const ReassignmentSpeciesSection = <span class="fstat-no" title="function not co
             sx={{ maxWidth: '96px' }}
           /&gt;
           &lt;Typography
-            color={theme.palette.TwClrBaseBlack}
             sx={{
+              color: theme.palette.TwClrBaseBlack,
               paddingLeft: 1,
               paddingTop: isMobile ? (state.error ? '38px' : '34px') : '10px',
               whiteSpace: 'nowrap',
@@ -1333,7 +1327,7 @@ const ReassignmentSpeciesSection = <span class="fstat-no" title="function not co
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

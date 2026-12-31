@@ -670,11 +670,7 @@
 <a name='L605'></a><a href='#L605'>605</a>
 <a name='L606'></a><a href='#L606'>606</a>
 <a name='L607'></a><a href='#L607'>607</a>
-<a name='L608'></a><a href='#L608'>608</a>
-<a name='L609'></a><a href='#L609'>609</a>
-<a name='L610'></a><a href='#L610'>610</a>
-<a name='L611'></a><a href='#L611'>611</a>
-<a name='L612'></a><a href='#L612'>612</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L608'></a><a href='#L608'>608</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1009,8 +1005,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">278x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1054,8 +1048,6 @@
 <span class="cline-any cline-yes">140x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">140x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1561,7 +1553,7 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =&
         &lt;/Box&gt;
         {rows.length === 0 &amp;&amp; (
           &lt;Box sx={{ padding: theme.spacing(4, 2), textAlign: 'center' }}&gt;
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;
               {localizedStrings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS}
             &lt;/Typography&gt;
           &lt;/Box&gt;
@@ -1600,9 +1592,7 @@ const HeaderCell = ({
         justifyContent: alignEnd ? 'flex-end' : 'flex-start',
       }}
     &gt;
-      &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
-        {label}
-      &lt;/Typography&gt;
+      &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}&gt;{label}&lt;/Typography&gt;
       {tooltip &amp;&amp; (
         &lt;Tooltip title={tooltip}&gt;
           &lt;Box sx={{ display: 'flex', alignItems: 'center' }}&gt;
@@ -1683,16 +1673,14 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
           &lt;Icon name={expanded ? 'caretDown' : 'caretRight'} size='small' fillColor={theme.palette.TwClrIcn} /&gt;
         &lt;/Box&gt;
         &lt;Box&gt;
-          &lt;Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 500 }}&gt;
+          &lt;Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 500 }}&gt;
             {row.scientificName}
           &lt;/Typography&gt;
           {row.commonName &amp;&amp; (
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
-              {row.commonName}
-            &lt;/Typography&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;{row.commonName}&lt;/Typography&gt;
           )}
         &lt;/Box&gt;
-        &lt;Typography color={availableColor} sx={{ fontSize: '16px', textAlign: 'right', fontWeight: 600 }}&gt;
+        &lt;Typography sx={{ color: availableColor, fontSize: '16px', textAlign: 'right', fontWeight: 600 }}&gt;
           {row.available.toLocaleString(activeLocale || <span class="branch-1 cbranch-no" title="branch not covered" >undefined)</span>}
         &lt;/Typography&gt;
         &lt;Typography sx={{ fontSize: '16px', textAlign: 'right' }}&gt;
@@ -1829,7 +1817,7 @@ const SeasonDetailRow = ({
       &lt;Box /&gt;
       &lt;Box sx={{ paddingLeft: theme.spacing(4) }}&gt;
         &lt;Typography sx={{ fontSize: '16px', fontWeight: 400 }}&gt;{season.plantingSeasonName}&lt;/Typography&gt;
-        &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px' }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px' }}&gt;
           {`${season.plantingSiteName}  -  ${getMediumDate(season.startDate, activeLocale)} - ${getMediumDate(
             season.endDate,
             activeLocale
@@ -1869,7 +1857,7 @@ const SeasonDetailRow = ({
           &lt;/Box&gt;
         ) : (
           &lt;&gt;
-            &lt;Typography color={allocatedColor} sx={{ fontSize: '16px', fontWeight: 600 }}&gt;
+            &lt;Typography sx={{ color: allocatedColor, fontSize: '16px', fontWeight: 600 }}&gt;
               {season.allocated.toLocaleString(activeLocale || <span class="branch-1 cbranch-no" title="branch not covered" >undefined)</span>}
             &lt;/Typography&gt;
             {season.status !== 'Closed' &amp;&amp; isManagerOrHigher(selectedOrganization) &amp;&amp; (
@@ -1903,7 +1891,7 @@ export default InventoryPlanningView;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

@@ -249,15 +249,7 @@
 <a name='L184'></a><a href='#L184'>184</a>
 <a name='L185'></a><a href='#L185'>185</a>
 <a name='L186'></a><a href='#L186'>186</a>
-<a name='L187'></a><a href='#L187'>187</a>
-<a name='L188'></a><a href='#L188'>188</a>
-<a name='L189'></a><a href='#L189'>189</a>
-<a name='L190'></a><a href='#L190'>190</a>
-<a name='L191'></a><a href='#L191'>191</a>
-<a name='L192'></a><a href='#L192'>192</a>
-<a name='L193'></a><a href='#L193'>193</a>
-<a name='L194'></a><a href='#L194'>194</a>
-<a name='L195'></a><a href='#L195'>195</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L187'></a><a href='#L187'>187</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -360,10 +352,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -419,14 +407,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -527,23 +511,19 @@ export default function ProgressChart({
         &lt;Box sx={{ position: 'relative', height: '18px' }}&gt;
           {previousYearLabel &amp;&amp; (
             &lt;Box sx={{ position: 'absolute', left: 0 }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}&gt;
                 {previousYearLabel}
               &lt;/Typography&gt;
             &lt;/Box&gt;
           )}
           {segments.map(<span class="fstat-no" title="function not covered" >({ quarter, endPct }) =&gt; <span class="cstat-no" title="statement not covered" >(</span></span>
             &lt;Box key={quarter} sx={{ position: 'absolute', left: `${endPct}%`, transform: 'translateX(-50%)' }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}&gt;
-                {quarter}
-              &lt;/Typography&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}&gt;{quarter}&lt;/Typography&gt;
             &lt;/Box&gt;
           ))}
           {yearLabel &amp;&amp; target &gt; 0 &amp;&amp; (
             &lt;Box sx={{ position: 'absolute', left: `${targetPct}%`, transform: 'translateX(-50%)' }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}&gt;
-                {yearLabel}
-              &lt;/Typography&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}&gt;{yearLabel}&lt;/Typography&gt;
             &lt;/Box&gt;
           )}
         &lt;/Box&gt;
@@ -605,9 +585,7 @@ export default function ProgressChart({
         {targetLabel &amp;&amp; target &gt; 0 &amp;&amp; (
           &lt;Box sx={{ position: 'relative', height: '18px' }}&gt;
             &lt;Box sx={{ position: 'absolute', left: `${targetPct}%`, transform: 'translateX(-50%)' }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}&gt;
-                {targetLabel}
-              &lt;/Typography&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}&gt;{targetLabel}&lt;/Typography&gt;
             &lt;/Box&gt;
           &lt;/Box&gt;
         )}
@@ -624,9 +602,7 @@ export default function ProgressChart({
         &lt;Box sx={{ position: 'relative', height: '18px' }}&gt;
           {<span class="branch-1 cbranch-no" title="branch not covered" >reportLabel </span>&amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >(</span>
             &lt;Box sx={{ position: 'absolute', left: `${clampedPct}%`, transform: 'translateX(-50%)' }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}&gt;
-                {reportLabel}
-              &lt;/Typography&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}&gt;{reportLabel}&lt;/Typography&gt;
             &lt;/Box&gt;
           )}
         &lt;/Box&gt;
@@ -652,7 +628,7 @@ export default function ProgressChart({
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

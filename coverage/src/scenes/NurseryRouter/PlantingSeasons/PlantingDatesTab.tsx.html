@@ -1708,7 +1708,8 @@
 <a name='L1643'></a><a href='#L1643'>1643</a>
 <a name='L1644'></a><a href='#L1644'>1644</a>
 <a name='L1645'></a><a href='#L1645'>1645</a>
-<a name='L1646'></a><a href='#L1646'>1646</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L1646'></a><a href='#L1646'>1646</a>
+<a name='L1647'></a><a href='#L1647'>1647</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1824,6 +1825,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -2051,7 +2055,6 @@
 <span class="cline-any cline-yes">107x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">107x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -2706,7 +2709,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">172x</span>
 <span class="cline-any cline-yes">172x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -3482,8 +3484,11 @@ const PlantingDatesTab = ({ plantingSeason, plantingSite }: PlantingDatesTabProp
               }}
             &gt;
               &lt;Typography
-                color={theme.palette.TwClrTxtSecondary}
-                sx={{ fontSize: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'16px' </span>: '14px', lineHeight: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'24px' </span>: undefined }}
+                sx={{
+                  color: theme.palette.TwClrTxtSecondary,
+                  fontSize: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'16px' </span>: '14px',
+                  lineHeight: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >'24px' </span>: undefined,
+                }}
               &gt;
                 {strings.PLANTING_DATES_TAB_DESCRIPTION}
               &lt;/Typography&gt;
@@ -3558,10 +3563,10 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () =&gt; void; readOnly: boole
   <span class="missing-if-branch" title="if path not taken" >I</span>if (isMobile) {
 <span class="cstat-no" title="statement not covered" >    return (</span>
       &lt;Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: theme.spacing(3) }}&gt;
-        &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px', lineHeight: '24px' }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', lineHeight: '24px' }}&gt;
           {localizedStrings.PLANTING_DATES_TAB_DESCRIPTION}
         &lt;/Typography&gt;
-        &lt;Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px' }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px' }}&gt;
           {localizedStrings.NO_PLANTING_DATES_SCHEDULED}
         &lt;/Typography&gt;
         {!readOnly &amp;&amp; (
@@ -3591,7 +3596,7 @@ const EmptyState = ({ onAdd, readOnly }: { onAdd: () =&gt; void; readOnly: boole
       }}
     &gt;
       &lt;Box component='img' src='/assets/calendar.svg' alt='' sx={{ width: 64, height: 64 }} /&gt;
-      &lt;Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px' }}&gt;
+      &lt;Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px' }}&gt;
         {localizedStrings.NO_PLANTING_DATES_SCHEDULED}
       &lt;/Typography&gt;
       {!readOnly &amp;&amp; &lt;Button icon='plus' label={localizedStrings.ADD_PLANTING_DATE} onClick={onAdd} size='medium' /&gt;}
@@ -3683,7 +3688,7 @@ const PlantingDateListItem = ({
 &nbsp;
     if (!twoColumn) {
       return names.map((name) =&gt; (
-        &lt;Typography key={name} color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 600 }}&gt;
+        &lt;Typography key={name} sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600 }}&gt;
           {name}
         &lt;/Typography&gt;
       ));
@@ -3698,8 +3703,7 @@ const PlantingDateListItem = ({
               {pair.map((name) =&gt; (
                 &lt;Typography
                   key={name}
-                  color={theme.palette.TwClrTxtSecondary}
-                  sx={{ fontSize: '14px', fontWeight: 600 }}
+                  sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600 }}
                 &gt;
                   {name}
                 &lt;/Typography&gt;
@@ -3733,7 +3737,7 @@ const PlantingDateListItem = ({
             &lt;/Box&gt;
           )}
         &lt;/Box&gt;
-        &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}&gt;
           {strings.formatString(strings.X_SPECIES_Y_PLANTS, distinctSpecies, totalPlants).toString()}
         &lt;/Typography&gt;
       &lt;/Box&gt;
@@ -3746,7 +3750,7 @@ const PlantingDateListItem = ({
           gap: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.spacing(0.75) </span>: theme.spacing(2),
         }}
       &gt;
-        &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;
           {strings.STRATA_LABEL}
         &lt;/Typography&gt;
         &lt;Box&gt;{locationNamesList(strataNames)}&lt;/Box&gt;
@@ -3760,7 +3764,7 @@ const PlantingDateListItem = ({
           gap: isMobile ? <span class="branch-0 cbranch-no" title="branch not covered" >theme.spacing(0.75) </span>: theme.spacing(2),
         }}
       &gt;
-        &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;
           {strings.SUBSTRATA_LABEL}
         &lt;/Typography&gt;
         &lt;Box&gt;{locationNamesList(substrataNames, !isMobile)}&lt;/Box&gt;
@@ -4219,7 +4223,7 @@ const PlantingDateForm = ({
           marginTop: theme.spacing(2),
         }}
       &gt;
-        &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}&gt;
           {strings.formatString(strings.X_SPECIES_Y_PLANTS, draftSpeciesCount, draftTotalPlants).toString()}
         &lt;/Typography&gt;
         &lt;Box
@@ -4353,8 +4357,7 @@ const StratumDraftSection = ({
   return (
     &lt;Box sx={{ marginBottom: theme.spacing(2) }}&gt;
       &lt;Typography
-        color={theme.palette.TwClrTxt}
-        sx={{ fontSize: '16px', fontWeight: 600, marginBottom: theme.spacing(1) }}
+        sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600, marginBottom: theme.spacing(1) }}
       &gt;
         {stratum.name}
       &lt;/Typography&gt;
@@ -4487,7 +4490,7 @@ const SubstratumDraftSection = ({
           onChange={(e) =&gt; onToggleSubstratum(substratum.id, e.target.checked)}
           sx={{ padding: 0 }}
         /&gt;
-        &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 500 }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 500 }}&gt;
           {substratum.name}
         &lt;/Typography&gt;
       &lt;/Box&gt;
@@ -4890,7 +4893,7 @@ const SpeciesRow = ({
           {speciesInfo?.scientificName ?? <span class="branch-1 cbranch-no" title="branch not covered" >`#${draft.speciesId}`}</span>
         &lt;/Typography&gt;
         {speciesInfo?.commonName &amp;&amp; (
-          &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
+          &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;
             {speciesInfo.commonName}
           &lt;/Typography&gt;
         )}
@@ -4962,7 +4965,7 @@ const NoAllocationWarning = (): JSX.Element =&gt; {
     &lt;&gt;
       &lt;Box sx={{ display: 'flex', gap: theme.spacing(0.5), width: '100%', alignItems: 'flex-start' }}&gt;
         &lt;Icon name='warning' size='small' fillColor={theme.palette.TwClrIcnWarning} /&gt;
-        &lt;Typography color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px' }}&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxtWarning, fontSize: '14px' }}&gt;
           {localizedStrings.formatString(
             localizedStrings.NO_PLANTS_ALLOCATED_TO_SEASON,
             &lt;Link
@@ -5005,7 +5008,7 @@ export default PlantingDatesTab;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../../prettify.js"></script>
         <script>

@@ -227,7 +227,11 @@
 <a name='L162'></a><a href='#L162'>162</a>
 <a name='L163'></a><a href='#L163'>163</a>
 <a name='L164'></a><a href='#L164'>164</a>
-<a name='L165'></a><a href='#L165'>165</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -327,12 +331,16 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">212x</span>
 <span class="cline-any cline-yes">212x</span>
 <span class="cline-any cline-yes">212x</span>
 <span class="cline-any cline-yes">212x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">212x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -394,7 +402,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 &nbsp;
-import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
 import { Box, IconButton, Link, Stack, Typography, useTheme } from '@mui/material';
 import { Icon, IconTooltip } from '@terraware/web-components';
 &nbsp;
@@ -450,11 +458,11 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
 &nbsp;
   return (
     &lt;&gt;
-      &lt;Stack direction='row' columnGap={1} flexWrap='wrap' alignItems='baseline' mb={2}&gt;
-        &lt;Typography component='h2' fontSize={20} fontWeight={600}&gt;
+      &lt;Stack direction='row' sx={{ columnGap: 1, flexWrap: 'wrap', alignItems: 'baseline', mb: 2 }}&gt;
+        &lt;Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}&gt;
           {strings.NEEDS_ATTENTION}
         &lt;/Typography&gt;
-        &lt;Typography variant='body2' color={palette.TwClrTxtSecondary}&gt;
+        &lt;Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}&gt;
           {activeChecks === 0
             ? strings.NOTHING_TO_FOLLOW_UP_ON
             : activeChecks === 1
@@ -482,13 +490,15 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
       )}
       &lt;Card radius='8px'&gt;
         &lt;Box
-          display='grid'
-          gridTemplateColumns={{
-            xs: 'repeat(2, minmax(0, 1fr))',
-            sm: 'repeat(4, minmax(0, 1fr))',
-            lg: alongsideMap ? '1fr' : 'repeat(4, minmax(0, 1fr))',
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'repeat(2, minmax(0, 1fr))',
+              sm: 'repeat(4, minmax(0, 1fr))',
+              lg: alongsideMap ? '1fr' : 'repeat(4, minmax(0, 1fr))',
+            },
+            gap: { xs: 2, lg: alongsideMap ? 0 : 2 },
           }}
-          gap={{ xs: 2, lg: alongsideMap ? 0 : 2 }}
         &gt;
           {attentionFields.map((check, index) =&gt; {
             const [label, description, clearText] = copy[check];
@@ -499,29 +509,31 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
             return (
               &lt;Box
                 key={check}
-                display='grid'
-                gridTemplateColumns={{ xs: '1fr', lg: alongsideMap ? 'minmax(0, 1fr) auto' : '1fr' }}
-                columnGap={2}
-                alignItems='start'
-                borderTop={{ lg: alongsideMap &amp;&amp; index &gt; 0 ? 1 : 0 }}
-                borderColor={palette.TwClrBrdrTertiary}
-                py={{ lg: alongsideMap ? 1.5 : 0 }}
-                color={color}
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', lg: alongsideMap ? 'minmax(0, 1fr) auto' : '1fr' },
+                  columnGap: 2,
+                  alignItems: 'start',
+                  borderTop: { lg: alongsideMap &amp;&amp; index &gt; 0 ? 1 : 0 },
+                  borderColor: palette.TwClrBrdrTertiary,
+                  py: { lg: alongsideMap ? 1.5 : 0 },
+                  color,
+                }}
               &gt;
-                &lt;Stack direction='row' alignItems='center' flexWrap='wrap' columnGap={0.5}&gt;
+                &lt;Stack direction='row' sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 0.5 }}&gt;
                   {active ? (
                     &lt;Icon name='warning' size='small' fillColor={palette.TwClrIcnWarning} /&gt;
                   ) : (
-                    &lt;CheckCircleOutline sx={{ fontSize: 16, color: palette.TwClrIcnSecondary }} /&gt;
+                    &lt;CheckCircleOutlined sx={{ fontSize: 16, color: palette.TwClrIcnSecondary }} /&gt;
                   )}
-                  &lt;Typography component='h3' variant='body2' fontWeight={600}&gt;
+                  &lt;Typography component='h3' variant='body2' sx={{ fontWeight: 600 }}&gt;
                     {label}
                   &lt;/Typography&gt;
-                  &lt;Box display={check === 'stalled' &amp;&amp; limitLabels ? 'block' : tilesOnly}&gt;
+                  &lt;Box sx={{ display: check === 'stalled' &amp;&amp; limitLabels ? 'block' : tilesOnly }}&gt;
                     &lt;IconTooltip title={tooltip} disableRightMargin /&gt;
                   &lt;/Box&gt;
                 &lt;/Stack&gt;
-                &lt;Typography component='div' fontSize={24} fontWeight={600}&gt;
+                &lt;Typography component='div' sx={{ fontSize: 24, fontWeight: 600 }}&gt;
                   {active ? (
                     &lt;Link
                       component={RouterLink}
@@ -542,7 +554,7 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
                     '0'
                   )}
                 &lt;/Typography&gt;
-                &lt;Typography variant='body2' gridColumn='1 / -1' display={active ? listOnly : 'block'}&gt;
+                &lt;Typography variant='body2' sx={{ gridColumn: '1 / -1', display: active ? listOnly : 'block' }}&gt;
                   {active ? description : clearText}
                 &lt;/Typography&gt;
               &lt;/Box&gt;
@@ -562,7 +574,7 @@ export default NeedsAttention;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

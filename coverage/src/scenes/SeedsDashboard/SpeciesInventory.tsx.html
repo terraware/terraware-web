@@ -216,7 +216,9 @@
 <a name='L151'></a><a href='#L151'>151</a>
 <a name='L152'></a><a href='#L152'>152</a>
 <a name='L153'></a><a href='#L153'>153</a>
-<a name='L154'></a><a href='#L154'>154</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -259,6 +261,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">70x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -413,17 +417,20 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
 &nbsp;
   return (
     &lt;Stack spacing={2}&gt;
-      &lt;Typography component='h2' fontSize={20} fontWeight={600}&gt;
+      &lt;Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}&gt;
         {strings.INVENTORY_BY_SPECIES_AND_AGE}
       &lt;/Typography&gt;
       &lt;Card busy={isFetching}&gt;
         {isError &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >&lt;Alert severity='error'&gt;{strings.GENERIC_ERROR}&lt;/Alert&gt;}</span>
         {currentData &amp;&amp; (
           &lt;Stack spacing={2}&gt;
-            &lt;Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems='start' gap={1}&gt;
+            &lt;Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              sx={{ justifyContent: 'space-between', alignItems: 'start', gap: 1 }}
+            &gt;
               &lt;Box&gt;
                 &lt;Typography&gt;{strings.SEEDS_REMAINING_SHADED_BY_COLLECTION_AGE}&lt;/Typography&gt;
-                &lt;Typography variant='body2' color={palette.TwClrTxtSecondary}&gt;
+                &lt;Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}&gt;
                   {strings.formatString(
                     hasRanking
                       ? order === 'most'
@@ -448,10 +455,10 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                 &lt;/ToggleButtonGroup&gt;
               )}
             &lt;/Stack&gt;
-            &lt;Stack direction='row' flexWrap='wrap' gap={2}&gt;
+            &lt;Stack direction='row' sx={{ flexWrap: 'wrap', gap: 2 }}&gt;
               {bands.map(({ key, label, color }) =&gt; (
-                &lt;Stack key={key} direction='row' alignItems='center' gap={0.5}&gt;
-                  &lt;Box bgcolor={color} width={12} height={12} borderRadius={0.5} /&gt;
+                &lt;Stack key={key} direction='row' sx={{ alignItems: 'center', gap: 0.5 }}&gt;
+                  &lt;Box sx={{ bgcolor: color, width: 12, height: 12, borderRadius: 0.5 }} /&gt;
                   &lt;Typography variant='body2'&gt;{label}&lt;/Typography&gt;
                 &lt;/Stack&gt;
               ))}
@@ -461,10 +468,9 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                 &lt;Stack
                   key={speciesId}
                   direction={{ xs: 'column', sm: 'row' }}
-                  alignItems={{ sm: 'center' }}
-                  columnGap={2}
+                  sx={{ alignItems: { sm: 'center' }, columnGap: 2 }}
                 &gt;
-                  &lt;Box flex={{ sm: '0 0 30%' }} minWidth={0}&gt;
+                  &lt;Box sx={{ flex: { sm: '0 0 30%' }, minWidth: 0 }}&gt;
                     &lt;Link to={accessionLink(scope, { speciesId })} onClick={trackDrilldown}&gt;
                       {commonName &amp;&amp; (
                         &lt;&gt;
@@ -474,12 +480,12 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                       )}
                       &lt;i&gt;{scientificName}&lt;/i&gt;
                     &lt;/Link&gt;
-                    &lt;Typography variant='body2' color={palette.TwClrTxtSecondary}&gt;
+                    &lt;Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}&gt;
                       {strings.formatString(strings.X_ACTIVE_ACCESSIONS, &lt;FormattedNumber value={activeAccessions} /&gt;)}
                     &lt;/Typography&gt;
                   &lt;/Box&gt;
-                  &lt;Stack direction='row' alignItems='center' gap={1} flex={1} minWidth={0}&gt;
-                    &lt;Box height={32} flex={1} minWidth={0}&gt;
+                  &lt;Stack direction='row' sx={{ alignItems: 'center', gap: 1, flex: 1, minWidth: 0 }}&gt;
+                    &lt;Box sx={{ height: 32, flex: 1, minWidth: 0 }}&gt;
                       &lt;BarChart
                         key={max}
                         chartId={`species-inventory-${speciesId}`}
@@ -500,7 +506,7 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                         }}
                       /&gt;
                     &lt;/Box&gt;
-                    &lt;Typography variant='body2' minWidth='8ch' textAlign='right'&gt;
+                    &lt;Typography variant='body2' sx={{ minWidth: '8ch', textAlign: 'right' }}&gt;
                       &lt;FormattedNumber value={seedsRemaining} /&gt;
                     &lt;/Typography&gt;
                   &lt;/Stack&gt;
@@ -529,7 +535,7 @@ export default SpeciesInventory;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

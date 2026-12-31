@@ -334,7 +334,9 @@
 <a name='L269'></a><a href='#L269'>269</a>
 <a name='L270'></a><a href='#L270'>270</a>
 <a name='L271'></a><a href='#L271'>271</a>
-<a name='L272'></a><a href='#L272'>272</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -472,6 +474,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">150x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -745,19 +749,21 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
   return (
     &lt;TfMain&gt;
       &lt;Box
-        display='flex'
-        flexDirection={{ xs: 'column', sm: 'row' }}
-        alignItems={{ sm: 'center' }}
-        gap={2}
-        mb={3}
-        pt={{ sm: showFilters ? 1 : 0 }}
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: { sm: 'center' },
+          gap: 2,
+          mb: 3,
+          pt: { sm: showFilters ? 1 : 0 },
+        }}
       &gt;
-        &lt;Typography component='h1' fontSize={24} fontWeight={600} flexShrink={0}&gt;
+        &lt;Typography component='h1' sx={{ fontSize: 24, fontWeight: 600, flexShrink: 0 }}&gt;
           {strings.SEEDS_DASHBOARD}
         &lt;/Typography&gt;
         {showFilters &amp;&amp; &lt;Divider orientation='vertical' flexItem sx={{ display: { xs: 'none', sm: 'block' } }} /&gt;}
         {ready &amp;&amp; showSeedBank &amp;&amp; (
-          &lt;Box width={filterWidth} minWidth={0}&gt;
+          &lt;Box sx={{ width: filterWidth, minWidth: 0 }}&gt;
             &lt;Dropdown
               id='seed-bank-selector'
               label={strings.SEED_BANK}
@@ -771,7 +777,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
           &lt;/Box&gt;
         )}
         {ready &amp;&amp; showProject &amp;&amp; (
-          &lt;Box width={filterWidth} minWidth={0}&gt;
+          &lt;Box sx={{ width: filterWidth, minWidth: 0 }}&gt;
             &lt;Dropdown
               id='seed-project-selector'
               label={strings.PROJECT}
@@ -800,16 +806,16 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
       ) : failed ? (
         &lt;Alert severity='error'&gt;{strings.GENERIC_ERROR}&lt;/Alert&gt;
       ) : !ready || !summary ? (
-        &lt;Box display='flex' justifyContent='center' padding={3}&gt;
+        &lt;Box sx={{ display: 'flex', justifyContent: 'center', padding: 3 }}&gt;
           &lt;CircularProgress aria-label={strings.LOADING} /&gt;
         &lt;/Box&gt;
       ) : countAccessions(summary) === 0 ? (
         &lt;Card&gt;
-          &lt;Typography component='h2' fontSize={20} fontWeight={600}&gt;
+          &lt;Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}&gt;
             {strings.formatString(strings.NO_ACCESSIONS_IN_SCOPE, scopeLabel)}
           &lt;/Typography&gt;
-          &lt;Typography mt={1}&gt;{strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS_DESCRIPTION}&lt;/Typography&gt;
-          &lt;Box display='flex' flexWrap='wrap' gap={1} mt={2}&gt;
+          &lt;Typography sx={{ mt: 1 }}&gt;{strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS_DESCRIPTION}&lt;/Typography&gt;
+          &lt;Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2 }}&gt;
             {canAddAccessions &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >&lt;Button label={strings.NEW_ACCESSION} onClick={<span class="fstat-no" title="function not covered" >() =&gt; <span class="cstat-no" title="statement not covered" >addAccession('empty_filter')}</span></span> /&gt;}</span>
             &lt;Button
               label={strings.SHOW_ALL_SEED_BANKS_AND_PROJECTS}
@@ -837,7 +843,7 @@ const SeedsDashboardV2 = ({ organization }: { organization: Organization }): JSX
                 }
                 sx={{ flexWrap: 'wrap' }}
               &gt;
-                &lt;Typography fontWeight={600}&gt;{strings.NO_ACTIVE_SEED}&lt;/Typography&gt;
+                &lt;Typography sx={{ fontWeight: 600 }}&gt;{strings.NO_ACTIVE_SEED}&lt;/Typography&gt;
                 {strings.ALL_ACCESSIONS_USED_UP}
               &lt;/Alert&gt;
             &lt;/Grid&gt;
@@ -883,7 +889,7 @@ export default SeedsDashboardV2;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

@@ -770,11 +770,7 @@
 <a name='L705'></a><a href='#L705'>705</a>
 <a name='L706'></a><a href='#L706'>706</a>
 <a name='L707'></a><a href='#L707'>707</a>
-<a name='L708'></a><a href='#L708'>708</a>
-<a name='L709'></a><a href='#L709'>709</a>
-<a name='L710'></a><a href='#L710'>710</a>
-<a name='L711'></a><a href='#L711'>711</a>
-<a name='L712'></a><a href='#L712'>712</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L708'></a><a href='#L708'>708</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1257,8 +1253,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1436,8 +1430,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">37x</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1914,9 +1906,7 @@ const WithdrawFromBatchesModal = ({
       &gt;
         {plantingDetails.map(({ label, value }) =&gt; (
           &lt;Box key={label}&gt;
-            &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
-              {label}
-            &lt;/Typography&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;{label}&lt;/Typography&gt;
             &lt;Typography sx={{ fontSize: '14px' }}&gt;{value}&lt;/Typography&gt;
           &lt;/Box&gt;
         ))}
@@ -2013,10 +2003,10 @@ const Step1Content = ({
         &lt;Box sx={{ flex: 1, minWidth: '240px', maxWidth: '320px' }}&gt;
           {!isFetchingNurseryOptions &amp;&amp; nurseryOptions.length === 0 ? <span class="branch-0 cbranch-no" title="branch not covered" >(</span>
             &lt;&gt;
-              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', textAlign: 'left' }}&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', textAlign: 'left' }}&gt;
                 {strings.FROM_NURSERY_REQUIRED}
               &lt;/Typography&gt;
-              &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 500, textAlign: 'left' }}&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 500, textAlign: 'left' }}&gt;
                 {strings.NO_NURSERIES_WITH_REQUESTED_SPECIES}
               &lt;/Typography&gt;
             &lt;/&gt;
@@ -2060,7 +2050,7 @@ const Step1Content = ({
             }}
           &gt;
             &lt;Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(0.5) }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 400, textAlign: 'left' }}&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 400, textAlign: 'left' }}&gt;
                 {strings.NURSERY_SUMMARY}
               &lt;/Typography&gt;
               &lt;Tooltip title={strings.NURSERY_SUMMARY_TOOLTIP}&gt;
@@ -2079,14 +2069,14 @@ const Step1Content = ({
               backgroundColor: theme.palette.TwClrBgSecondary,
             }}
           &gt;
-            &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'left' }}&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600, textAlign: 'left' }}&gt;
               {strings.SPECIES}
             &lt;/Typography&gt;
-            &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;
               {strings.READY_TO_PLANT}
             &lt;/Typography&gt;
             &lt;Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: theme.spacing(0.5) }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;
                 {strings.REMAINING_TO_WITHDRAW}
               &lt;/Typography&gt;
               &lt;Tooltip title={strings.REMAINING_TO_WITHDRAW_TOOLTIP}&gt;
@@ -2095,7 +2085,7 @@ const Step1Content = ({
                 &lt;/Box&gt;
               &lt;/Tooltip&gt;
             &lt;/Box&gt;
-            &lt;Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;
+            &lt;Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600, textAlign: 'right' }}&gt;
               {strings.COVERAGE}
             &lt;/Typography&gt;
           &lt;/Box&gt;
@@ -2148,9 +2138,7 @@ const Step2Content = ({
   <span class="missing-if-branch" title="if path not taken" >I</span>if (withdrawableSubstrata.length === 0) {
 <span class="cstat-no" title="statement not covered" >    return (</span>
       &lt;Box sx={{ padding: theme.spacing(2) }}&gt;
-        &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}&gt;
-          {'-'}
-        &lt;/Typography&gt;
+        &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}&gt;{'-'}&lt;/Typography&gt;
       &lt;/Box&gt;
     );
   }
@@ -2161,7 +2149,7 @@ const Step2Content = ({
         &lt;Box key={substratum.substratumId} sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(2) }}&gt;
           &lt;Box sx={{ display: 'flex', gap: theme.spacing(6) }}&gt;
             &lt;Box sx={{ flexGrow: 1 }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', textAlign: 'left' }}&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', textAlign: 'left' }}&gt;
                 {`${strings.STRATUM} *`}
               &lt;/Typography&gt;
               &lt;Typography sx={{ fontSize: '16px', fontWeight: 500, textAlign: 'left' }}&gt;
@@ -2169,7 +2157,7 @@ const Step2Content = ({
               &lt;/Typography&gt;
             &lt;/Box&gt;
             &lt;Box sx={{ flexGrow: 1 }}&gt;
-              &lt;Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', textAlign: 'left' }}&gt;
+              &lt;Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', textAlign: 'left' }}&gt;
                 {`${strings.SUBSTRATUM} *`}
               &lt;/Typography&gt;
               &lt;Typography sx={{ fontSize: '16px', fontWeight: 500, textAlign: 'left' }}&gt;
@@ -2203,7 +2191,7 @@ export default WithdrawFromBatchesModal;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-31T22:16:32.871Z
+                at 2026-12-31T22:35:22.265Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
