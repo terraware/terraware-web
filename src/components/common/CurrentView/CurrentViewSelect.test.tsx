@@ -135,6 +135,11 @@ describe('CurrentViewSelect', () => {
       const onSave = rstest.fn();
       const { onChange, user } = renderSelect({ onSave, showSave: true });
 
+      await user.tab();
+      expect(combobox()).toHaveFocus();
+      await user.keyboard('s');
+      expect(onSave).not.toHaveBeenCalled();
+
       await openMenu(user);
       await user.click(screen.getByRole('option', { name: strings.SAVE_TABLE_NEW_VIEW }));
 

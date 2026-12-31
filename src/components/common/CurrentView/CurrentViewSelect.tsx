@@ -71,12 +71,14 @@ const CurrentViewSelect = ({
   const handleChange = useCallback(
     (event: SelectChangeEvent) => {
       if (showSave && event.target.value === SAVE_VIEW) {
-        onSave?.();
+        if (open) {
+          onSave?.();
+        }
       } else {
         onChange(event.target.value);
       }
     },
-    [onChange, onSave, showSave]
+    [onChange, onSave, open, showSave]
   );
 
   const handleReselect = useCallback(() => onChange(selected), [onChange, selected]);

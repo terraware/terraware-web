@@ -29,7 +29,6 @@ import {
   mockGet,
   mockPut,
   renderWithProviders,
-  selectDropdownOption,
   server,
 } from 'src/test-utils';
 import { Organization } from 'src/types/Organization';
@@ -242,6 +241,16 @@ const advanceToPhotosWithOneSeedling = async (user: UserEvent) => {
   await clickNextWhenEnabled(user);
   await typeQuantity(user, phaseInput(1, 'readyQuantityWithdrawn'), 1);
   await clickNextWhenEnabled(user);
+};
+
+const selectDropdownOption = async (user: UserEvent, dropdownId: string, option: string) => {
+  const container = document.getElementById(dropdownId)?.parentElement;
+  if (!container) {
+    throw new Error(`No dropdown with id "${dropdownId}"`);
+  }
+  await user.click(within(container).getByRole('textbox'));
+  const list = await within(container).findByRole('list');
+  await user.click(await within(list).findByText(option));
 };
 
 const choosePlantingSite = async (user: UserEvent, siteName: string) => {
