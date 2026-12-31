@@ -204,7 +204,6 @@ const ObservationPhotoDrawerContent = ({
       <>
         {virtualWalkthroughOpen && result && monitoringPlot && (
           <VirtualWalkthroughModal
-            observationId={observationId}
             fileId={splat.fileId}
             editable={true}
             onClose={handleCloseVirtualWalkthrough}

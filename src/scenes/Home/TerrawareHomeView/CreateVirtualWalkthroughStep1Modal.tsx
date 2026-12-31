@@ -7,7 +7,7 @@ import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import Button from 'src/components/common/button/Button';
 import { useOrganization } from 'src/providers';
 import { useUploadOrganizationMediaFileMutation } from 'src/queries/generated/organizationMedia';
-import { useGenerateOrganizationSplatMutation } from 'src/queries/generated/organizationSplats';
+import { useGenerateSplatMutation } from 'src/queries/generated/splats';
 import strings from 'src/strings';
 
 import CreateVirtualWalkthroughStep2Modal from './CreateVirtualWalkthroughStep2Modal';
@@ -28,7 +28,7 @@ const CreateVirtualWalkthroughStep1Modal = ({
   const [durationError, setDurationError] = useState(false);
 
   const [uploadMedia, { isLoading: isUploadingMedia }] = useUploadOrganizationMediaFileMutation();
-  const [generateSplat, { isLoading: isGeneratingSplat }] = useGenerateOrganizationSplatMutation();
+  const [generateSplat, { isLoading: isGeneratingSplat }] = useGenerateSplatMutation();
   const isUploading = isUploadingMedia || isGeneratingSplat;
 
   const getVideoDuration = (file: File): Promise<number> =>
@@ -85,7 +85,6 @@ const CreateVirtualWalkthroughStep1Modal = ({
     }
 
     await generateSplat({
-      organizationId: selectedOrganization.id,
       generateSplatRequestPayload: { fileId: uploadResult.data.fileId },
     });
 

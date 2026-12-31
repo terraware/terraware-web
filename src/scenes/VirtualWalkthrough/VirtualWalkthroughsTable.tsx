@@ -14,16 +14,10 @@ import { mobileTopToolbarSx } from 'src/components/common/table/mobileTopToolbar
 import { API_PATHS } from 'src/constants';
 import useTableState from 'src/hooks/useTableState';
 import { useLocalization } from 'src/providers';
-import {
-  useDeleteObservationSplatMutation,
-  useSetObservationSplatNeedsAttentionMutation,
-} from 'src/queries/generated/observationSplats';
+import { withSplatObservationContext } from 'src/queries/extensions/splats';
 import { useLazyGetObservationMediaStreamQuery } from 'src/queries/generated/observations';
 import { useLazyGetOrganizationMediaFileStreamQuery } from 'src/queries/generated/organizationMedia';
-import {
-  useDeleteOrganizationSplatMutation,
-  useSetOrganizationSplatNeedsAttentionMutation,
-} from 'src/queries/generated/organizationSplats';
+import { useDeleteSplatMutation, useSetSplatNeedsAttentionMutation } from 'src/queries/generated/splats';
 import { OrganizationVirtualWalkthrough } from 'src/queries/search/virtualWalkthroughs';
 import { TABLES } from 'src/types/Tables';
 
@@ -42,10 +36,8 @@ export default function VirtualWalkthroughsTable({
 }: VirtualWalkthroughsTableProps): JSX.Element {
   const theme = useTheme();
   const [, setSearchParams] = useSearchParams();
-  const [deleteOrganizationSplat] = useDeleteOrganizationSplatMutation();
-  const [deleteObservationSplat] = useDeleteObservationSplatMutation();
-  const [setOrgSplatNeedsAttention] = useSetOrganizationSplatNeedsAttentionMutation();
-  const [setObsSplatNeedsAttention] = useSetObservationSplatNeedsAttentionMutation();
+  const [deleteSplat] = useDeleteSplatMutation();
+  const [setSplatNeedsAttention] = useSetSplatNeedsAttentionMutation();
   const [getOrgMediaStream, { data: orgStreamData, isFetching: orgFetching }] =
     useLazyGetOrganizationMediaFileStreamQuery();
   const [getObsMediaStream, { data: obsStreamData, isFetching: obsFetching }] = useLazyGetObservationMediaStreamQuery();
@@ -197,43 +189,17 @@ export default function VirtualWalkthroughsTable({
 
   const setNeedsAttention = useCallback(
     (file: OrganizationVirtualWalkthrough, needsAttention: boolean) => {
-      if (file.type === 'Plot' && file.observationId !== undefined) {
-        void setObsSplatNeedsAttention({
-          observationId: file.observationId,
-          fileId: file.fileId,
-          setSplatNeedsAttentionRequestPayload: { needsAttention },
-        });
-      } else {
-        void setOrgSplatNeedsAttention({
-          organizationId,
-          fileId: file.fileId,
-          setSplatNeedsAttentionRequestPayload: { needsAttention },
-        });
-      }
+      void setSplatNeedsAttention({
+        fileId: file.fileId,
+        setSplatNeedsAttentionRequestPayload: { needsAttention },
+      });
     },
-    [organizationId, setObsSplatNeedsAttention, setOrgSplatNeedsAttention]
-  );
-
-  const deleteSplat = useCallback(
-    (file: OrganizationVirtualWalkthrough) => {
-      if (file.type === 'Plot' && file.observationId !== undefined) {
-        void deleteObservationSplat({
-          observationId: file.observationId,
-          fileId: file.fileId,
-        });
-      } else {
-        void deleteOrganizationSplat({
-          organizationId,
-          fileId: file.fileId,
-        });
-      }
-    },
-    [deleteObservationSplat, deleteOrganizationSplat, organizationId]
+    [setSplatNeedsAttention]
   );
 
   const confirmRemoveSplat = useCallback(() => {
     if (splatToRemove) {
-      deleteSplat(splatToRemove);
+      void deleteSplat(withSplatObservationContext({ fileId: splatToRemove.fileId }, splatToRemove.observationId));
       setSplatToRemove(undefined);
     }
   }, [deleteSplat, splatToRemove]);

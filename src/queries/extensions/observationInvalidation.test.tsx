@@ -2,9 +2,11 @@ import { describe, expect, it } from '@rstest/core';
 import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw/http';
 
-import { api as splatsApi } from 'src/queries/generated/observationSplats';
+import { withSplatObservationContext } from 'src/queries/extensions/splats';
+import { api as observationSplatsApi } from 'src/queries/generated/observationSplats';
 import { api as observationsApi } from 'src/queries/generated/observations';
 import { api as plantingSitesApi } from 'src/queries/generated/plantingSites';
+import { api as splatsApi } from 'src/queries/generated/splats';
 import { api as statsApi } from 'src/queries/generated/stats';
 import { useSearchVirtualWalkthroughsQuery } from 'src/queries/search/virtualWalkthroughs';
 import { makeStore } from 'src/redux/store';
@@ -16,7 +18,9 @@ const fileId = 9;
 const observationsUrl = '/api/v1/tracking/observations';
 const observationUrl = `${observationsUrl}/${observationId}`;
 const otherObservationUrl = `${observationsUrl}/${otherObservationId}`;
-const { listObservationSplats, getObservationSplatFile, generateObservationSplatFile, deleteObservationSplat } =
+const splatsUrl = '/api/v1/splats';
+const { listObservationSplats } = observationSplatsApi.endpoints;
+const { getSplatFile, generateSplat, deleteSplat, getSplatInfo, setSplatAnnotations, setSplatNeedsAttention } =
   splatsApi.endpoints;
 const { getObservationBirdnetResults, getObservationResults, listObservationResults, getObservationStats } =
   observationsApi.endpoints;
@@ -51,10 +55,13 @@ describe('observation cache invalidation', () => {
           return reply('birds', { results: [] })();
         }),
         http.get(`${otherObservationUrl}/birdnet`, reply('otherBirds', { results: [] })),
-        http.get(`${observationUrl}/splats/${fileId}`, reply('file')),
-        http.get(`${otherObservationUrl}/splats/${observationId}`, reply('collidingFile')),
-        http.post(`${observationUrl}/splats`, success),
-        http.delete(`${observationUrl}/splats/${fileId}`, () => {
+        http.get(`${splatsUrl}/${fileId}`, reply('file')),
+        http.get(`${splatsUrl}/${observationId}`, reply('collidingFile')),
+        http.post(splatsUrl, async ({ request }) => {
+          expect(await request.json()).toEqual({ fileId });
+          return success();
+        }),
+        http.delete(`${splatsUrl}/${fileId}`, () => {
           birdnetUnavailable = false;
           return success();
         })
@@ -67,19 +74,21 @@ describe('observation cache invalidation', () => {
           store.dispatch(listObservationSplats.initiate({ observationId: otherObservationId })).unwrap(),
           store.dispatch(getObservationBirdnetResults.initiate({ observationId, fileId })),
           store.dispatch(getObservationBirdnetResults.initiate({ observationId: otherObservationId })).unwrap(),
-          store.dispatch(getObservationSplatFile.initiate({ observationId, fileId })).unwrap(),
-          store
-            .dispatch(getObservationSplatFile.initiate({ observationId: otherObservationId, fileId: observationId }))
-            .unwrap(),
+          store.dispatch(getSplatFile.initiate({ fileId })).unwrap(),
+          store.dispatch(getSplatFile.initiate({ fileId: observationId })).unwrap(),
           ...store.dispatch(splatsApi.util.getRunningQueriesThunk()),
         ]);
 
         if (action === 'generate') {
           await store
-            .dispatch(generateObservationSplatFile.initiate({ observationId, generateSplatRequestPayload: { fileId } }))
+            .dispatch(
+              generateSplat.initiate(
+                withSplatObservationContext({ generateSplatRequestPayload: { fileId } }, observationId)
+              )
+            )
             .unwrap();
         } else {
-          await store.dispatch(deleteObservationSplat.initiate({ observationId, fileId })).unwrap();
+          await store.dispatch(deleteSplat.initiate(withSplatObservationContext({ fileId }, observationId))).unwrap();
         }
         await Promise.all(store.dispatch(splatsApi.util.getRunningQueriesThunk()));
       });
@@ -98,6 +107,55 @@ describe('observation cache invalidation', () => {
       );
     }
   );
+
+  it('refreshes only the changed splat info after clearing annotations or marking it as needing attention', async () => {
+    const otherFileId = 10;
+    const fileUrl = `${splatsUrl}/${fileId}`;
+    const otherFileUrl = `${splatsUrl}/${otherFileId}`;
+    const annotation = { id: 1, fileId, title: 'Plot marker', position: { x: 1, y: 2, z: 3 }, media: [] };
+    const fetches = { info: 0, otherInfo: 0 };
+    let annotations = [annotation];
+    server.use(
+      http.get(`${fileUrl}/info`, () => {
+        fetches.info++;
+        return HttpResponse.json({ status: 'ok', annotations });
+      }),
+      http.get(`${otherFileUrl}/info`, () => {
+        fetches.otherInfo++;
+        return HttpResponse.json({ status: 'error' }, { status: 404 });
+      }),
+      http.post(`${fileUrl}/annotations`, async ({ request }) => {
+        expect(await request.json()).toEqual({ annotations: [] });
+        annotations = [];
+        return HttpResponse.json({ status: 'ok' });
+      }),
+      http.put(`${fileUrl}/needsAttention`, async ({ request }) => {
+        expect(await request.json()).toEqual({ needsAttention: true });
+        return HttpResponse.json({ status: 'ok' });
+      })
+    );
+    const store = makeStore();
+    await expect(store.dispatch(getSplatInfo.initiate({ fileId })).unwrap()).resolves.toMatchObject({
+      annotations: [annotation],
+    });
+    await expect(store.dispatch(getSplatInfo.initiate({ fileId: otherFileId })).unwrap()).rejects.toMatchObject({
+      status: 404,
+    });
+
+    await store
+      .dispatch(setSplatAnnotations.initiate({ fileId, setSplatAnnotationsRequestPayload: { annotations: [] } }))
+      .unwrap();
+    await Promise.all(store.dispatch(splatsApi.util.getRunningQueriesThunk()));
+    expect(getSplatInfo.select({ fileId })(store.getState()).data?.annotations).toEqual([]);
+
+    await store
+      .dispatch(
+        setSplatNeedsAttention.initiate({ fileId, setSplatNeedsAttentionRequestPayload: { needsAttention: true } })
+      )
+      .unwrap();
+    await Promise.all(store.dispatch(splatsApi.util.getRunningQueriesThunk()));
+    expect(fetches).toEqual({ info: 3, otherInfo: 1 });
+  });
 
   it('refreshes the recalculated site status, results, and stats without refetching unrelated sites', async () => {
     const plantingSiteId = 7;
