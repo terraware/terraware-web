@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 
-import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
 import { Box, IconButton, Link, Stack, Typography, useTheme } from '@mui/material';
 import { Icon, IconTooltip } from '@terraware/web-components';
 
@@ -123,7 +123,7 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
                   {active ? (
                     <Icon name='warning' size='small' fillColor={palette.TwClrIcnWarning} />
                   ) : (
-                    <CheckCircleOutline sx={{ fontSize: 16, color: palette.TwClrIcnSecondary }} />
+                    <CheckCircleOutlined sx={{ fontSize: 16, color: palette.TwClrIcnSecondary }} />
                   )}
                   <Typography component='h3' variant='body2' sx={{ fontWeight: 600 }}>
                     {label}

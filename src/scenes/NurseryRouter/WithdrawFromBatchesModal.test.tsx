@@ -205,9 +205,15 @@ const enterQuantity = async (user: User, batchId: number, substratumId: number, 
 /** Opens the nursery dropdown and returns its options once the nurseries with ready plants have loaded. */
 const openNurseryOptions = async (user: User): Promise<HTMLElement> => {
   await user.click(await screen.findByPlaceholderText(strings.SELECT_NURSERY));
-  const options = await screen.findByRole('list');
-  await within(options).findByText(NURSERY_WITH_READY_PLANTS.name);
-  return options;
+  return waitFor(() => {
+    const options = screen
+      .getAllByRole('list')
+      .find((list) => within(list).queryByText(NURSERY_WITH_READY_PLANTS.name));
+    if (!options) {
+      throw new Error(`No list contains "${NURSERY_WITH_READY_PLANTS.name}"`);
+    }
+    return options;
+  });
 };
 
 const goToQuantities = async (user: User) => {
