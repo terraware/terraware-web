@@ -30,7 +30,7 @@ const organization = buildOrganization({
 });
 
 const track = rstest.hoisted(() => rstest.fn());
-rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => ({ track }) }));
+rstest.mock('src/utils/mixpanel', () => ({ getMixpanel: () => ({ track }) }));
 
 const expectTracked = (event: MIXPANEL_EVENTS, properties: Record<string, unknown>) =>
   expect(track).toHaveBeenCalledWith(event, expect.objectContaining(properties));

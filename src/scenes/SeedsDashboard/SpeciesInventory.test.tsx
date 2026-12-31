@@ -12,7 +12,7 @@ import SpeciesInventory from './SpeciesInventory';
 
 const charts = rstest.hoisted(() => [] as BarChartProps[]);
 const track = rstest.hoisted(() => rstest.fn());
-rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => ({ track }) }));
+rstest.mock('src/utils/mixpanel', () => ({ getMixpanel: () => ({ track }) }));
 rstest.mock('src/components/common/Chart/BarChart', () => ({
   default: (props: BarChartProps) => {
     charts.push(props);
