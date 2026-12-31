@@ -7,7 +7,7 @@ import { renderWithProviders } from 'src/test-utils';
 import { useTrackModalAbandonment } from './useTrackModalAbandonment';
 
 const { track } = rs.hoisted(() => ({ track: rs.fn() }));
-rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => ({ track }) }));
+rs.mock('src/utils/mixpanel', () => ({ getMixpanel: () => ({ track }) }));
 
 const MODAL_NAME = 'test_modal';
 const START = 1_000_000;

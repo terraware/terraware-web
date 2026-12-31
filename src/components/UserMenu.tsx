@@ -1,5 +1,4 @@
 import { type JSX, useMemo } from 'react';
-import { useMixpanel } from 'react-mixpanel-browser';
 
 import { useTheme } from '@mui/material';
 import { DropdownItem, PopoverMenu } from '@terraware/web-components';
@@ -8,6 +7,7 @@ import { APP_PATHS } from 'src/constants';
 import { useDocLinks } from 'src/docLinks';
 import { useSyncNavigate } from 'src/hooks/useSyncNavigate';
 import { useLocalization, useUser } from 'src/providers';
+import { getMixpanel } from 'src/utils/mixpanel';
 import useEnvironment from 'src/utils/useEnvironment';
 
 export default function UserMenu(): JSX.Element {
@@ -17,10 +17,9 @@ export default function UserMenu(): JSX.Element {
   const { isProduction } = useEnvironment();
   const navigate = useSyncNavigate();
   const docLinks = useDocLinks();
-  const mixpanel = useMixpanel();
 
   const onHandleLogout = () => {
-    mixpanel?.reset();
+    getMixpanel()?.reset();
     window.location.href = '/sso/logout';
   };
 

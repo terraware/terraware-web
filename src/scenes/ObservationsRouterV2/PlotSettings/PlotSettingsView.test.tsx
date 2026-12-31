@@ -29,7 +29,7 @@ import PlotSettingsView from './PlotSettingsView';
 
 rstest.mock('src/features', () => ({ useFeatureEnabled: rstest.fn() }));
 const mixpanel = { track: rstest.fn() };
-rstest.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+rstest.mock('src/utils/mixpanel', () => ({ getMixpanel: () => mixpanel }));
 
 const siteId = 7;
 const projectId = 9;

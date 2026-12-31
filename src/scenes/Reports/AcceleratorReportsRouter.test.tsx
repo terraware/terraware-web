@@ -30,7 +30,7 @@ import AcceleratorReportsRouter from '.';
 
 rs.mock('src/features', () => ({ useFeatureEnabled: rs.fn() }));
 const mixpanel = { track: rs.fn() };
-rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+rs.mock('src/utils/mixpanel', () => ({ getMixpanel: () => mixpanel }));
 rs.mock('src/utils/downloadZipFile', () => ({ default: rs.fn().mockResolvedValue(undefined) }));
 
 const organization = buildOrganization({ role: 'Admin' });

@@ -11,7 +11,7 @@ import { AcceleratorProjectContext } from '../AcceleratorProjectContext';
 import ReportsSettings from './ReportsSettings';
 
 const mixpanel = { track: rs.fn() };
-rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+rs.mock('src/utils/mixpanel', () => ({ getMixpanel: () => mixpanel }));
 
 const PROJECT_ID = 7;
 const indicatorsPath = `/api/v1/indicators/projects/${PROJECT_ID}`;

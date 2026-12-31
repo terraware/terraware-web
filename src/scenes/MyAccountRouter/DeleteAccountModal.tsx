@@ -1,5 +1,4 @@
 import { type JSX, useState } from 'react';
-import { useMixpanel } from 'react-mixpanel-browser';
 
 import { BusySpinner } from '@terraware/web-components';
 
@@ -7,6 +6,7 @@ import DialogBox from 'src/components/common/DialogBox/DialogBox';
 import Button from 'src/components/common/button/Button';
 import { useDeleteMyselfMutation } from 'src/queries/generated/users';
 import strings from 'src/strings';
+import { getMixpanel } from 'src/utils/mixpanel';
 import useSnackbar from 'src/utils/useSnackbar';
 
 export interface DeleteAccountModalProps {
@@ -16,14 +16,13 @@ export interface DeleteAccountModalProps {
 export default function DeleteAccountModal({ onCancel }: DeleteAccountModalProps): JSX.Element {
   const [busy, setBusy] = useState<boolean>(false);
   const snackbar = useSnackbar();
-  const mixpanel = useMixpanel();
   const [deleteMyself] = useDeleteMyselfMutation();
 
   const deleteUser = async () => {
     setBusy(true);
     const result = await deleteMyself();
     if (!('error' in result)) {
-      mixpanel?.reset();
+      getMixpanel()?.reset();
       window.location.href = '/sso/logout';
     } else {
       setBusy(false);

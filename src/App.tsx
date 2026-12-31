@@ -1,5 +1,4 @@
 import React, { type JSX, useEffect, useMemo, useState } from 'react';
-import { MixpanelProvider, useMixpanel } from 'react-mixpanel-browser';
 import { Provider } from 'react-redux';
 
 import { Box, CssBaseline, GlobalStyles, StyledEngineProvider, useTheme } from '@mui/material';
@@ -20,31 +19,13 @@ import AcceleratorRouter from 'src/scenes/AcceleratorRouter';
 import FunderRouter from 'src/scenes/FunderRouter';
 import TerrawareRouter from 'src/scenes/TerrawareRouter';
 import { getRgbaFromHex } from 'src/utils/color';
-import { addProductAreaToEvent } from 'src/utils/productArea';
+import { getMixpanel, initializeMixpanel } from 'src/utils/mixpanel';
 import useDeviceInfo from 'src/utils/useDeviceInfo';
 
 import DisclaimerContainer from './components/Disclaimer/DisclaimerContainer';
 import useApplicationPortal from './hooks/useApplicationPortal';
 import useFunderPortal from './hooks/useFunderPortal';
 import ApplicationPortalRouter from './scenes/ApplicationRouter/portal';
-
-// Mixpanel setup
-// The SDK initializes opted-out (no cookies, no localStorage, no network) until
-// the consent effect below flips it on. The track_pageview config auto-tracks
-// SPA route changes; the first pageview after consent is captured by an explicit
-// track_pageview() call once we opt in (the auto-pageview that fired during
-// init itself was dropped because we were still opted out at the time).
-// The before_send_events hook tags every event with the product area of the page
-// it was tracked on.
-const MIXPANEL_TOKEN = import.meta.env.PUBLIC_MIXPANEL_TOKEN;
-const MIXPANEL_CONFIG = {
-  opt_out_persistence_by_default: true,
-  opt_out_tracking_by_default: true,
-  track_pageview: 'url-with-path',
-  hooks: {
-    before_send_events: addProductAreaToEvent,
-  },
-};
 
 function AppContent() {
   // manager hooks
@@ -56,11 +37,11 @@ function AppContent() {
   const { isApplicationPortal } = useApplicationPortal();
   const { isFunderRoute } = useFunderPortal();
   const theme = useTheme();
-  const mixpanel = useMixpanel();
 
   const [showNavBar, setShowNavBar] = useState(true);
 
   useEffect(() => {
+    const mixpanel = getMixpanel();
     if (user && mixpanel) {
       if (user.cookiesConsented === true) {
         const profile: MixpanelUserProfile = {
@@ -75,37 +56,37 @@ function AppContent() {
           is_internal_user: user.globalRoles.length > 0,
         };
         mixpanel.opt_in_tracking();
-        mixpanel.identify(user.id);
+        mixpanel.identify(String(user.id));
         mixpanel.people.set(profile);
-        // Capture the current page: the auto-pageview from SDK init was dropped
-        // because we were opted out at the time. Subsequent SPA route changes
-        // are picked up by the track_pageview config now that we're opted in.
+        // Capture the current page after consent; the SDK tracks subsequent SPA route changes.
         mixpanel.track_pageview();
       } else {
         mixpanel.opt_out_tracking();
         mixpanel.reset();
       }
     }
-  }, [user, mixpanel]);
+  }, [user]);
 
   const { currentData: emailSettings } = useGetEmailNotificationSettingsQuery(undefined, {
     skip: user?.cookiesConsented !== true,
   });
 
   useEffect(() => {
+    const mixpanel = getMixpanel();
     if (mixpanel && emailSettings && user?.cookiesConsented === true) {
       const profile: Partial<MixpanelUserProfile> = {
         email_notifs_enabled: emailSettings.emailNotificationsEnabled,
       };
       mixpanel.people.set(profile);
     }
-  }, [emailSettings, mixpanel, user?.cookiesConsented]);
+  }, [emailSettings, user?.cookiesConsented]);
 
   // Keep org context registered as super properties whenever the active
   // organization changes. Re-registering with new values overwrites the old
   // ones so every subsequent event (including auto-pageviews, which
   // `useTrackEvent` can't reach) carries the current org.
   useEffect(() => {
+    const mixpanel = getMixpanel();
     if (user && mixpanel && user.cookiesConsented === true) {
       mixpanel.register({
         organization_id: selectedOrganization?.id,
@@ -114,7 +95,7 @@ function AppContent() {
         is_internal_user: user.globalRoles.length > 0,
       });
     }
-  }, [user, mixpanel, selectedOrganization]);
+  }, [user, selectedOrganization]);
 
   useEffect(() => {
     if (type === 'mobile' || type === 'tablet') {
@@ -207,13 +188,13 @@ function AppContent() {
 }
 
 export default function App(): JSX.Element {
+  useEffect(initializeMixpanel, []);
+
   return (
-    <MixpanelProvider config={MIXPANEL_CONFIG} token={MIXPANEL_TOKEN}>
-      <Provider store={store}>
-        <AppBootstrap>
-          <AppContent />
-        </AppBootstrap>
-      </Provider>
-    </MixpanelProvider>
+    <Provider store={store}>
+      <AppBootstrap>
+        <AppContent />
+      </AppBootstrap>
+    </Provider>
   );
 }

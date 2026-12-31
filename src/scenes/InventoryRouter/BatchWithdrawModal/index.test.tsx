@@ -39,7 +39,7 @@ const { track, mixpanel } = rs.hoisted(() => {
   const trackFn = rs.fn();
   return { track: trackFn, mixpanel: { track: trackFn } };
 });
-rs.mock('react-mixpanel-browser', () => ({ useMixpanel: () => mixpanel }));
+rs.mock('src/utils/mixpanel', () => ({ getMixpanel: () => mixpanel }));
 
 const tracked = (event: MIXPANEL_EVENTS) =>
   track.mock.calls.filter(([name]) => name === event).map(([, properties]) => properties);
