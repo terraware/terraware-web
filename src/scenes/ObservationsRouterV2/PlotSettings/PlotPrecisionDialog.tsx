@@ -265,25 +265,25 @@ const PlotPrecisionDialog = ({
     );
 
   const expectedPrecision = (
-    <Typography sx={{ marginTop: 2, display: 'grid', placeItems: 'center', minHeight: '1.5em' }}>
-      {livePending ? (
-        <Box
-          component='span'
-          role='progressbar'
-          aria-label={strings.LOADING}
-          sx={{ display: 'flex', animation: 'Spin 1s infinite linear' }}
-        >
-          <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
-        </Box>
-      ) : (
-        liveCounts &&
-        strings.formatString(
+    <Typography sx={{ marginTop: 2, textAlign: 'center', minHeight: '1.5em' }}>
+      {(livePending || liveCounts) &&
+        strings.formatString<string | React.JSX.Element>(
           strings.EXPECTED_PRECISION_X,
-          typeof liveCounts.expectedPrecision === 'number'
-            ? `±${percent.format(liveCounts.expectedPrecision / 100)}`
-            : strings.NOT_AVAILABLE
-        )
-      )}
+          livePending ? (
+            <Box
+              component='span'
+              role='progressbar'
+              aria-label={strings.LOADING}
+              sx={{ display: 'inline-flex', verticalAlign: 'middle', animation: 'Spin 1s infinite linear' }}
+            >
+              <Icon name='spinner' style={{ width: '1em', height: '1em' }} />
+            </Box>
+          ) : typeof liveCounts?.expectedPrecision === 'number' ? (
+            `±${percent.format(liveCounts.expectedPrecision / 100)}`
+          ) : (
+            strings.NOT_AVAILABLE
+          )
+        )}
     </Typography>
   );
   const customInputs = (
