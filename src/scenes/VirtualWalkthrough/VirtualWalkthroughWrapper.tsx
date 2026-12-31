@@ -34,7 +34,7 @@ const VirtualWalkthroughWrapper = ({
   const { isAllowed } = useUser();
   const isSuperAdmin = isAllowed('FREE_FLY_VIRTUAL_WALKTHROUGH');
 
-  const { currentData: data } = useGetSplatInfoQuery({ fileId });
+  const { currentData: data } = useGetSplatInfoQuery({ fileId }, { refetchOnMountOrArgChange: true });
   const [saveAnnotations] = useSetSplatAnnotationsMutation();
   const splatSrc = API_PATHS.SPLAT.replace('{fileId}', String(fileId));
 
