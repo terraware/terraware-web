@@ -95,8 +95,7 @@ export default function HighestAndLowestSurvivalRateSpeciesCard({
           </Box>
           {(!lowestSpeciesName || lowestSpeciesName === highestSpeciesName) && (
             <Typography
-              color={theme.palette.TwClrTxtSecondary}
-              sx={{ fontWeight: 400, fontSize: '14px', marginTop: 1 }}
+              sx={{ color: theme.palette.TwClrTxtSecondary, fontWeight: 400, fontSize: '14px', marginTop: 1 }}
             >
               {strings.SINGLE_SPECIES_SURVIVAL_RATE_MESSAGE}
             </Typography>

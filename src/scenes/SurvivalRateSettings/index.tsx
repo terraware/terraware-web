@@ -210,15 +210,15 @@ const SurvivalRateSettings = () => {
             }}
           >
             {(permanentPlots?.length || 0) > 0 && (permanentPlots?.length || 0) === numberOfSetPermanentPlots ? (
-              <Typography color={theme.palette.TwClrTxtSuccess} sx={{ fontWeight: 500 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSuccess, fontWeight: 500 }}>
                 {strings.T0_SET_FOR_PERMANENT_PLOTS}
               </Typography>
             ) : numberOfSetPermanentPlots === 0 ? (
-              <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontWeight: 500 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontWeight: 500 }}>
                 {strings.T0_NOT_SET_FOR_PERMANENT_PLOTS}
               </Typography>
             ) : (
-              <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontWeight: 500 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontWeight: 500 }}>
                 {strings.formatString(
                   strings.NUMBER_OF_PLOTS_SET_FOR_PERMANENT_PLOTS,
                   numberOfSetPermanentPlots,
@@ -235,15 +235,15 @@ const SurvivalRateSettings = () => {
                   />
                 )}
                 {(Object.entries(strataWithObservations).length || 0) === numberOfSetStrata ? (
-                  <Typography color={theme.palette.TwClrTxtSuccess} sx={{ fontWeight: 500 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSuccess, fontWeight: 500 }}>
                     {strings.T0_SET_FOR_TEMPORARY_PLOTS}
                   </Typography>
                 ) : numberOfSetStrata === 0 ? (
-                  <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontWeight: 500 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontWeight: 500 }}>
                     {strings.T0_NOT_SET_FOR_TEMPORARY_PLOTS}
                   </Typography>
                 ) : (
-                  <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontWeight: 500 }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontWeight: 500 }}>
                     {strings.formatString(
                       strings.NUMBER_OF_PLOTS_SET_FOR_TEMPORARY_PLOTS,
                       numberOfSetStrata,

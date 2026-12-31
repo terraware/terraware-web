@@ -115,7 +115,7 @@ const StratumDetails = (): JSX.Element => {
   }, [activeLocale, observationId, plantingSite, plantingSiteIdParam, results, strings.OBSERVATIONS]);
 
   const title = (
-    <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
+    <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
       {stratumResult?.name ?? ''}
     </Typography>
   );

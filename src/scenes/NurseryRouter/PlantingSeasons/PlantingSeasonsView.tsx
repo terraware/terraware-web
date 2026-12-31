@@ -125,16 +125,16 @@ const PlantingSeasonsView = (): JSX.Element => {
 
   const mobileTitleArea = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(2), width: '100%' }}>
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '24px', fontWeight: 600 }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '24px', fontWeight: 600 }}>
         {strings.PLANTING_SEASONS}
       </Typography>
       <Box sx={{ alignItems: 'center', display: 'flex', gap: theme.spacing(1), width: '100%' }}>
-        <Typography color={theme.palette.TwClrTxt} sx={{ lineHeight: '40px', whiteSpace: 'nowrap' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, lineHeight: '40px', whiteSpace: 'nowrap' }}>
           {strings.PLANTING_SITE}
         </Typography>
         {plantingSiteDropdown}
       </Box>
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', lineHeight: '20px' }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', lineHeight: '20px' }}>
         {strings.MANAGE_PLANTING_TARGETS_WITHIN_PLANTING_SEASONS}
       </Typography>
       {isManagerOrHigher(selectedOrganization) && seasonRows.length > 0 && addButton(true)}
@@ -174,7 +174,7 @@ const PlantingSeasonsView = (): JSX.Element => {
             }}
           >
             <Box component='img' src='/assets/calendar.svg' alt='' sx={{ width: 64, height: 64 }} />
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px' }}>
               {strings.THERE_ARE_NO_PLANTING_SEASONS}
             </Typography>
             {isManagerOrHigher(selectedOrganization) && addButton()}

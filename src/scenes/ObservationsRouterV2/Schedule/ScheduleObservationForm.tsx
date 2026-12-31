@@ -317,14 +317,19 @@ export default function ScheduleObservationForm({
                 </Grid>
 
                 <Grid size={12}>
-                  <Typography color={theme.palette.TwClrTxtSecondary} variant='body2'>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary }} variant='body2'>
                     {strings.formatString(strings.TIME_ZONE_SELECTED, timeZoneName)}
                   </Typography>
                 </Grid>
 
                 <Typography
-                  color={theme.palette.TwClrBrdrInfo}
-                  sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px', padding: theme.spacing(1, 3) }}
+                  sx={{
+                    color: theme.palette.TwClrBrdrInfo,
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    lineHeight: '20px',
+                    padding: theme.spacing(1, 3),
+                  }}
                 >
                   {strings.OBSERVATION_PERIOD_WARN}
                 </Typography>

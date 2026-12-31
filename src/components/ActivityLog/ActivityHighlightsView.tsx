@@ -502,8 +502,12 @@ const ActivityHighlightsView = ({
                             </Typography>
                           )}
                           <Typography
-                            color={theme.palette.TwClrTxtBrand}
-                            sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}
+                            sx={{
+                              color: theme.palette.TwClrTxtBrand,
+                              fontSize: '24px',
+                              fontWeight: 600,
+                              lineHeight: '32px',
+                            }}
                           >
                             {slide.title}
                           </Typography>

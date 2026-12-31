@@ -373,7 +373,7 @@ const ProjectPage = () => {
 
   const projectViewTitle = (
     <Box sx={{ paddingLeft: 1 }}>
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
         {projectData.organization?.name?.toUpperCase()}
       </Typography>
       <Typography sx={{ fontSize: '24px', fontWeight: 600 }}>{projectData.acceleratorProject?.dealName}</Typography>

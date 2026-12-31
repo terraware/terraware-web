@@ -45,7 +45,7 @@ export default function PlantingSiteDensityCard({ plantingSiteId }: PlantingDens
           <Box sx={{ paddingRight: 0.5 }}>
             <Icon name='warning' fillColor={theme.palette.TwClrIcnWarning} size='medium' />
           </Box>
-          <Typography color={theme.palette.TwClrTxtWarning} sx={{ fontSize: '14px', fontWeight: 400 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtWarning, fontSize: '14px', fontWeight: 400 }}>
             {strings.SAMPLE_OBSERVED_DENSITY_WARNING}
           </Typography>
         </Box>

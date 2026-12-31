@@ -66,7 +66,7 @@ const ReportPrintContent = ({
             <Typography sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}>{projectName}</Typography>
           )}
 
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '20px', lineHeight: '28px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '20px', lineHeight: '28px' }}>
             {getReportName(report)}
           </Typography>
         </Box>

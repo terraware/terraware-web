@@ -663,8 +663,12 @@ const ProjectProfileEdit = () => {
                       }}
                     >
                       <Typography
-                        color={theme.palette.TwClrTxtSecondary}
-                        sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
+                        sx={{
+                          color: theme.palette.TwClrTxtSecondary,
+                          fontSize: '14px',
+                          fontWeight: 400,
+                          lineHeight: '20px',
+                        }}
                       >
                         {strings.PERSON}
                       </Typography>
@@ -675,8 +679,12 @@ const ProjectProfileEdit = () => {
                       }}
                     >
                       <Typography
-                        color={theme.palette.TwClrTxtSecondary}
-                        sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
+                        sx={{
+                          color: theme.palette.TwClrTxtSecondary,
+                          fontSize: '14px',
+                          fontWeight: 400,
+                          lineHeight: '20px',
+                        }}
                       >
                         {strings.CONTACT_TYPE}
                       </Typography>

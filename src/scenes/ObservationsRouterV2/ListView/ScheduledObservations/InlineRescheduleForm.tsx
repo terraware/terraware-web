@@ -113,7 +113,7 @@ const InlineRescheduleForm = ({ observation, onClose, plantingSite }: InlineResc
           />
         </Grid>
       </Grid>
-      <Typography color={theme.palette.TwClrTxtSecondary} variant='body2' sx={{ marginTop: 1 }}>
+      <Typography variant='body2' sx={{ color: theme.palette.TwClrTxtSecondary, marginTop: 1 }}>
         {strings.formatString(strings.TIME_ZONE_SELECTED, timeZoneName)}
       </Typography>
       <Box

@@ -50,8 +50,7 @@ const MonitoringTypeSelector = ({
   return (
     <>
       <Typography
-        color={theme.palette.TwClrTxtSecondary}
-        sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
+        sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
       >
         {strings.SCHEDULE_OBSERVATION_MONITORING_TYPE_LABEL}
       </Typography>
@@ -101,14 +100,18 @@ const MonitoringTypeSelector = ({
                 label={
                   <Box sx={{ paddingTop: theme.spacing(1) }}>
                     <Typography
-                      color={theme.palette.TwClrTxt}
-                      sx={{ fontSize: '16px', fontWeight: 600, lineHeight: '24px' }}
+                      sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600, lineHeight: '24px' }}
                     >
                       {title}
                     </Typography>
                     <Typography
-                      color={theme.palette.TwClrTxtSecondary}
-                      sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px', paddingBottom: theme.spacing(1) }}
+                      sx={{
+                        color: theme.palette.TwClrTxtSecondary,
+                        fontSize: '14px',
+                        fontWeight: 400,
+                        lineHeight: '20px',
+                        paddingBottom: theme.spacing(1),
+                      }}
                     >
                       {description}
                     </Typography>
@@ -122,16 +125,25 @@ const MonitoringTypeSelector = ({
                       }}
                     >
                       <Typography
-                        color={disabled ? theme.palette.TwClrTxtSecondary : theme.palette.TwClrTxt}
-                        sx={{ fontSize: '12px', fontWeight: 500, whiteSpace: 'nowrap' }}
+                        sx={{
+                          color: disabled ? theme.palette.TwClrTxtSecondary : theme.palette.TwClrTxt,
+                          fontSize: '12px',
+                          fontWeight: 500,
+                          whiteSpace: 'nowrap',
+                        }}
                       >
                         {badge}
                       </Typography>
                     </Box>
                     {unavailableMessage !== undefined && (
                       <Typography
-                        color={theme.palette.TwClrTxtDanger}
-                        sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px', paddingTop: theme.spacing(1) }}
+                        sx={{
+                          color: theme.palette.TwClrTxtDanger,
+                          fontSize: '14px',
+                          fontWeight: 400,
+                          lineHeight: '20px',
+                          paddingTop: theme.spacing(1),
+                        }}
                       >
                         {unavailableMessage}
                       </Typography>

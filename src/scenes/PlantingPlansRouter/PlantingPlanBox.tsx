@@ -73,8 +73,7 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
         {names.map((name, index) => (
           <Typography
             key={`${name}-${index}`}
-            color={theme.palette.TwClrTxtSecondary}
-            sx={{ fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}
+            sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}
           >
             {name}
           </Typography>
@@ -86,8 +85,7 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
   const namesColumn = (label: string, names: string[], twoColumn = false) => (
     <Box sx={{ display: 'flex', gap: theme.spacing(2), minWidth: 0 }}>
       <Typography
-        color={theme.palette.TwClrTxtSecondary}
-        sx={{ fontSize: '14px', fontWeight: 400, whiteSpace: 'nowrap' }}
+        sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400, whiteSpace: 'nowrap' }}
       >
         {label}
       </Typography>
@@ -109,14 +107,14 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
         justifyContent: 'center',
       }}
     >
-      <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 400 }}>
+      <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 400 }}>
         {`${strings.PLANTING_GOAL}:`}
       </Typography>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(1) }}>
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 600 }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 600 }}>
           {plantingGoalLabel}
         </Typography>
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 600 }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 600 }}>
           {speciesLabel}
         </Typography>
       </Box>
@@ -126,8 +124,12 @@ const PlantingPlanBox = ({ plantingSite }: PlantingPlanBoxProps): JSX.Element =>
   const titleAndStrata = (
     <Box sx={{ flex: 1, minWidth: 0 }}>
       <Typography
-        color={theme.palette.TwClrTxt}
-        sx={{ fontSize: isCompact ? '20px' : '28px', fontWeight: 600, lineHeight: '36px' }}
+        sx={{
+          color: theme.palette.TwClrTxt,
+          fontSize: isCompact ? '20px' : '28px',
+          fontWeight: 600,
+          lineHeight: '36px',
+        }}
       >
         {plantingSite.name}
       </Typography>

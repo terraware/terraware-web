@@ -40,7 +40,7 @@ export const EventLogRow = ({ date, description, disableTopPadding, userName }: 
       }}
     >
       <Box sx={{ flexShrink: { xs: 1, sm: 0 } }}>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ whiteSpace: { xs: 'normal', sm: 'nowrap' } }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, whiteSpace: { xs: 'normal', sm: 'nowrap' } }}>
           {date} {strings.BY} {userName}
         </Typography>
       </Box>
@@ -80,10 +80,10 @@ const EventLog = ({
           <Typography sx={{ display: 'inline', textTransform: 'capitalize' }}>
             {getUpdatedFieldLabel?.(event) ?? event.subject.fullText}
           </Typography>,
-          <Typography color={theme.palette.TwClrTxtWarning} sx={{ display: 'inline', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtWarning, display: 'inline', fontWeight: 600 }}>
             {event.action.changedFrom?.toString() || strings.NONE}
           </Typography>,
-          <Typography color={theme.palette.TwClrTxtSuccess} sx={{ display: 'inline', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSuccess, display: 'inline', fontWeight: 600 }}>
             {event.action.changedTo?.toString() || strings.NONE}
           </Typography>
         );
@@ -115,8 +115,7 @@ const EventLog = ({
       {!hideToggle && (
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <Typography
-            color={theme.palette.TwClrBaseBlack}
-            sx={{ fontSize: '14px', fontWeight: 400, marginRight: '16px' }}
+            sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '14px', fontWeight: 400, marginRight: '16px' }}
           >
             {strings.formatString(
               strings.LAST_MODIFIED_ON_BY,

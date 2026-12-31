@@ -94,9 +94,7 @@ const RequestSpeciesBox = ({
       </Box>
       {batches.length === 0 ? (
         <Box sx={{ padding: theme.spacing(2) }}>
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-            -
-          </Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>-</Typography>
         </Box>
       ) : (
         batches.map((batch) => {

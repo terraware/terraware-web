@@ -215,7 +215,7 @@ export default function EditCommonIndicatorModal({
         }}
       >
         <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.PROJECT_LEVEL_FIELDS}</Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingBottom: theme.spacing(2) }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingBottom: theme.spacing(2) }}>
           {strings.formatString(strings.PROJECT_LEVEL_FIELDS_DESCRIPTION, <b>{projectName}</b>)}
         </Typography>
         <Grid container spacing={2}>
@@ -281,8 +281,7 @@ export default function EditCommonIndicatorModal({
         <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.SHARED_FIELDS_ACROSS_ALL_PROJECTS}</Typography>
         {!isParticipant && (
           <Typography
-            color={theme.palette.TwClrTxtSecondary}
-            sx={{ fontSize: '14px', paddingBottom: theme.spacing(2) }}
+            sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingBottom: theme.spacing(2) }}
           >
             {strings.SHARED_FIELDS_APPLY_TO_ALL_PROJECTS}
           </Typography>

@@ -314,8 +314,12 @@ const PurposeAndDestinationStep = ({
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(2) }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: theme.spacing(2), flexWrap: 'wrap' }}>
         <Typography
-          color={theme.palette.TwClrTxtSecondary}
-          sx={{ fontSize: '14px', fontWeight: 500, paddingTop: theme.spacing(1.25) }}
+          sx={{
+            color: theme.palette.TwClrTxtSecondary,
+            fontSize: '14px',
+            fontWeight: 500,
+            paddingTop: theme.spacing(1.25),
+          }}
         >
           {strings.PURPOSE_REQUIRED}
         </Typography>
@@ -428,7 +432,7 @@ const PurposeAndDestinationStep = ({
             <Box
               sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(0.5), marginBottom: theme.spacing(0.5) }}
             >
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                 {strings.PLANTING_SEASON_OPTIONAL}
               </Typography>
               <Tooltip title={strings.PLANTING_SEASON_OPTIONAL_TOOLTIP}>

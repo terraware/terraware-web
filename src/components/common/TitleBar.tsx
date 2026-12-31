@@ -22,19 +22,25 @@ const TitleBar = (props: {
       }}
     >
       <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', lineHeight: '20px', fontWeight: 400 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', lineHeight: '20px', fontWeight: 400 }}>
           {header}
         </Typography>
         <Box sx={{ display: 'flex' }}>
           <Typography
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '24px', lineHeight: '32px', fontWeight: 600, margin: theme.spacing(1, 0), paddingRight: 1 }}
+            sx={{
+              color: theme.palette.TwClrTxt,
+              fontSize: '24px',
+              lineHeight: '32px',
+              fontWeight: 600,
+              margin: theme.spacing(1, 0),
+              paddingRight: 1,
+            }}
           >
             {title}
           </Typography>
           {titleExtraComponent}
         </Box>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', lineHeight: '20px', fontWeight: 400 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', lineHeight: '20px', fontWeight: 400 }}>
           {subtitle}
         </Typography>
       </Box>

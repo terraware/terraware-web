@@ -106,8 +106,13 @@ const EditableReportBox = ({
                 {showTooltip && <IconTooltip title={tooltipTitle} />}
                 {visibleToFunder !== undefined && (
                   <Typography
-                    color={visibleToFunder ? theme.palette.TwClrTxtSuccess : theme.palette.TwClrTxtDanger}
-                    sx={{ fontWeight: 500, fontSize: '14px', lineHeight: '20px', paddingLeft: theme.spacing(2) }}
+                    sx={{
+                      color: visibleToFunder ? theme.palette.TwClrTxtSuccess : theme.palette.TwClrTxtDanger,
+                      fontWeight: 500,
+                      fontSize: '14px',
+                      lineHeight: '20px',
+                      paddingLeft: theme.spacing(2),
+                    }}
                   >
                     {visibleToFunder ? strings.INDICATOR_VISIBLE_TO_FUNDER : strings.INDICATOR_NOT_VISIBLE_TO_FUNDER}
                   </Typography>

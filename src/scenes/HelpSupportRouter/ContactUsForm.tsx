@@ -225,8 +225,8 @@ const ContactUsForm = () => {
                 {strings.ATTACHMENTS}
               </Typography>
               <Typography
-                color={theme.palette.TwClrTxtSecondary}
                 sx={{
+                  color: theme.palette.TwClrTxtSecondary,
                   fontSize: '14px',
                   lineHeight: '24px',
                   fontWeight: 400,

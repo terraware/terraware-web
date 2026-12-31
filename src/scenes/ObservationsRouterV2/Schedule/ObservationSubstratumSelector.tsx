@@ -226,16 +226,13 @@ const ObservationSubstratumSelector = ({
           <Typography sx={{ fontSize: '14px' }}>{strings.SCHEDULE_OBSERVATION_MESSAGE}</Typography>
           <Typography
             component='ul'
-            color={theme.palette.TwClrTxtSecondary}
-            sx={{ fontSize: '14px', margin: 0, paddingLeft: theme.spacing(3) }}
+            sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', margin: 0, paddingLeft: theme.spacing(3) }}
           >
             <li>{strings.SCHEDULE_OBSERVATION_STRATUM_COUNTS_MESSAGE}</li>
             <li>{strings.SCHEDULE_OBSERVATION_SUBSTRATUM_COUNTS_MESSAGE}</li>
           </Typography>
           {errorText && (
-            <Typography color={theme.palette.TwClrBaseOrange700} sx={{ fontSize: '14px' }}>
-              {errorText}
-            </Typography>
+            <Typography sx={{ color: theme.palette.TwClrBaseOrange700, fontSize: '14px' }}>{errorText}</Typography>
           )}
         </Grid>
         <Grid size={12}>
@@ -250,15 +247,25 @@ const ObservationSubstratumSelector = ({
               />
             </Box>
             <Typography
-              color={theme.palette.TwClrTxtSecondary}
-              sx={{ fontSize: '12px', textAlign: 'right', width: PLOT_COUNT_COLUMN_WIDTH, flexShrink: 0 }}
+              sx={{
+                color: theme.palette.TwClrTxtSecondary,
+                fontSize: '12px',
+                textAlign: 'right',
+                width: PLOT_COUNT_COLUMN_WIDTH,
+                flexShrink: 0,
+              }}
             >
               {isBaseline ? strings.PLOTS : strings.PERMANENT_PLOTS}
             </Typography>
             {!isBaseline && (
               <Typography
-                color={theme.palette.TwClrTxtSecondary}
-                sx={{ fontSize: '12px', textAlign: 'right', width: PLOT_COUNT_COLUMN_WIDTH, flexShrink: 0 }}
+                sx={{
+                  color: theme.palette.TwClrTxtSecondary,
+                  fontSize: '12px',
+                  textAlign: 'right',
+                  width: PLOT_COUNT_COLUMN_WIDTH,
+                  flexShrink: 0,
+                }}
               >
                 {strings.TEMPORARY_PLOTS}
               </Typography>
@@ -307,7 +314,7 @@ const ObservationSubstratumSelector = ({
                 isAfter(stratum.boundaryModifiedTime, stratum.latestObservationCompletedTime) && (
                   <Box sx={{ display: 'flex', alignItems: 'center', marginTop: 2, marginBottom: 1 }}>
                     <Icon name='warning' fillColor={theme.palette.TwClrTxtSecondary} size='medium' />
-                    <Typography color={theme.palette.TwClrTxtSecondary} sx={{ paddingLeft: 1 }}>
+                    <Typography sx={{ color: theme.palette.TwClrTxtSecondary, paddingLeft: 1 }}>
                       {strings.formatString(
                         strings.STRATUM_GEOMETRY_CHANGED,
                         stratum.name,

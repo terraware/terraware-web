@@ -98,7 +98,7 @@ const LifetimeProgressBar = ({
         paddingBottom: ticks.length > 0 ? TICK_LABEL_HEIGHT : 0,
       }}
     >
-      <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '12px', whiteSpace: 'nowrap' }}>
+      <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '12px', whiteSpace: 'nowrap' }}>
         {strings.LIFETIME}
       </Typography>
 
@@ -140,9 +140,9 @@ const LifetimeProgressBar = ({
 
         {ticks.map((tick) => (
           <Typography
-            color={theme.palette.TwClrTxtSecondary}
             key={`label-${tick.key}`}
             sx={{
+              color: theme.palette.TwClrTxtSecondary,
               fontSize: '10px',
               position: 'absolute',
               whiteSpace: 'nowrap',

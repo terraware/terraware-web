@@ -74,23 +74,19 @@ export default function ProgressChart({
         <Box sx={{ position: 'relative', height: '18px' }}>
           {previousYearLabel && (
             <Box sx={{ position: 'absolute', left: 0 }}>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}>
                 {previousYearLabel}
               </Typography>
             </Box>
           )}
           {segments.map(({ quarter, endPct }) => (
             <Box key={quarter} sx={{ position: 'absolute', left: `${endPct}%`, transform: 'translateX(-50%)' }}>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}>
-                {quarter}
-              </Typography>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}>{quarter}</Typography>
             </Box>
           ))}
           {yearLabel && target > 0 && (
             <Box sx={{ position: 'absolute', left: `${targetPct}%`, transform: 'translateX(-50%)' }}>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}>
-                {yearLabel}
-              </Typography>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}>{yearLabel}</Typography>
             </Box>
           )}
         </Box>
@@ -152,9 +148,7 @@ export default function ProgressChart({
         {targetLabel && target > 0 && (
           <Box sx={{ position: 'relative', height: '18px' }}>
             <Box sx={{ position: 'absolute', left: `${targetPct}%`, transform: 'translateX(-50%)' }}>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}>
-                {targetLabel}
-              </Typography>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}>{targetLabel}</Typography>
             </Box>
           </Box>
         )}
@@ -171,9 +165,7 @@ export default function ProgressChart({
         <Box sx={{ position: 'relative', height: '18px' }}>
           {reportLabel && (
             <Box sx={{ position: 'absolute', left: `${clampedPct}%`, transform: 'translateX(-50%)' }}>
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '10px' }}>
-                {reportLabel}
-              </Typography>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '10px' }}>{reportLabel}</Typography>
             </Box>
           )}
         </Box>

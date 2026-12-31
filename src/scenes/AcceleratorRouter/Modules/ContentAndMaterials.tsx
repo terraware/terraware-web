@@ -71,13 +71,13 @@ export default function ContentAndMaterials({ module, deliverables }: contentAnd
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
         }}
       >
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
           {strings.CONTENT_AND_MATERIALS}
         </Typography>
       </Box>
       <Grid container spacing={3}>
         <Grid size={12}>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
             {strings.DELIVERABLES}
           </Typography>
           <Table
@@ -89,13 +89,13 @@ export default function ContentAndMaterials({ module, deliverables }: contentAnd
           />
         </Grid>
         <Grid size={12}>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
             {strings.PREPARATION_MATERIALS}
           </Typography>
           <Box dangerouslySetInnerHTML={{ __html: module?.preparationMaterials || '' }} />
         </Grid>
         <Grid size={12}>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
             {strings.ADDITIONAL_RESOURCES}
           </Typography>
           <Box dangerouslySetInnerHTML={{ __html: module?.additionalResources || '' }} />

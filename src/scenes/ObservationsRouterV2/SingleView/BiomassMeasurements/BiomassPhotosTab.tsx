@@ -81,7 +81,7 @@ const BiomassPhotosTab = () => {
                 plantingSiteName={plantingSite?.name}
               />
             ) : (
-              <Typography color={theme.palette.TwClrTxtSecondary}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary }}>
                 {strings.YOU_HAVE_NOT_UPLOADED_ANY_PLOT_CORNER_PHOTOS}
               </Typography>
             )}
@@ -120,7 +120,7 @@ const BiomassPhotosTab = () => {
                 plantingSiteName={plantingSite?.name}
               />
             ) : (
-              <Typography color={theme.palette.TwClrTxtSecondary}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary }}>
                 {strings.YOU_HAVE_NOT_UPLOADED_ANY_PHOTOS_OR_VIDEOS}
               </Typography>
             )}

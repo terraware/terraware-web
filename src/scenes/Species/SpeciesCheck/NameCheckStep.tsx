@@ -70,10 +70,10 @@ const NameCheckStep = ({
 
       {speciesWithProblems.length === 0 ? (
         <Box sx={{ padding: theme.spacing(4), textAlign: 'center' }}>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
             {strings.NAME_CHECK_NO_SUGGESTIONS}
           </Typography>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
             {strings.NAME_CHECK_NO_SUGGESTIONS_HINT}
           </Typography>
         </Box>

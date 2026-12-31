@@ -82,7 +82,7 @@ const QuarterlyHighlightsBox = ({
         />
 
         {quarterLabel && (
-          <Typography color={theme.palette.TwClrTxtSecondary} sx={{ flexGrow: 1 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxtSecondary, flexGrow: 1 }}>
             {strings.formatString(strings.QUARTERLY_HIGHLIGHTS_SUMMARY, quarterLabel)}
           </Typography>
         )}

@@ -192,7 +192,7 @@ const AdHocObservationsList = ({ plantingSiteId }: AdHocObservationsListProps): 
             )}
           </Box>
           {showSiteName && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
               {row.plantingSiteName}
             </Typography>
           )}

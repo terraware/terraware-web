@@ -92,14 +92,12 @@ export default function EmptyMessage(props: EmptyMessageProps): JSX.Element {
               <Box sx={rowItemGroupStyles}>
                 <Box sx={rowItemInfoStyles}>
                   <Typography
-                    color={theme.palette.TwClrTxt}
-                    sx={{ fontSize: '16px', fontWeight: 600, lineHeight: '20px' }}
+                    sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600, lineHeight: '20px' }}
                   >
                     {rowItem.title}
                   </Typography>
                   <Typography
-                    color={theme.palette.TwClrTxt}
-                    sx={{ fontSize: '14px', fontWeight: 500, lineHeight: '20px' }}
+                    sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 500, lineHeight: '20px' }}
                   >
                     {rowItem.text}
                   </Typography>
@@ -114,14 +112,12 @@ export default function EmptyMessage(props: EmptyMessageProps): JSX.Element {
                   <Box sx={rowItemGroupStyles}>
                     <Box sx={rowItemInfoStyles}>
                       <Typography
-                        color={theme.palette.TwClrTxt}
-                        sx={{ fontSize: '16px', fontWeight: 600, lineHeight: '20px' }}
+                        sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600, lineHeight: '20px' }}
                       >
                         {rowItem.altItem.title}
                       </Typography>
                       <Typography
-                        color={theme.palette.TwClrTxt}
-                        sx={{ fontSize: '14px', fontWeight: 500, lineHeight: '20px' }}
+                        sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 500, lineHeight: '20px' }}
                       >
                         {rowItem.altItem.text}
                       </Typography>

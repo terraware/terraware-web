@@ -25,8 +25,8 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
   const ranking = (title: string, species: SpeciesViabilityPayload[]) =>
     species.length > 0 && (
       <Box>
-        <Stack direction='row' alignItems='center' mb={2}>
-          <Typography component='h3' fontSize={18} fontWeight={600}>
+        <Stack direction='row' sx={{ alignItems: 'center', mb: 2 }}>
+          <Typography component='h3' sx={{ fontSize: 18, fontWeight: 600 }}>
             {title}
           </Typography>
           <IconTooltip title={strings.SPECIES_VIABILITY_RANKING_TOOLTIP} disableRightMargin />
@@ -36,17 +36,14 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
             <Box
               component='li'
               key={entry.speciesId}
-              display='grid'
-              gridTemplateColumns='minmax(0, 1fr) 56px auto'
-              alignItems='center'
-              gap={1}
+              sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 56px auto', alignItems: 'center', gap: 1 }}
             >
               <Box sx={{ overflowWrap: 'anywhere' }}>
                 {entry.commonName && <Typography variant='body2'>{entry.commonName}</Typography>}
-                <Typography variant='body2' fontStyle='italic'>
+                <Typography variant='body2' sx={{ fontStyle: 'italic' }}>
                   {entry.scientificName}
                 </Typography>
-                <Typography variant='caption' color='text.secondary'>
+                <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                   {tested(entry.testedAccessions)}
                 </Typography>
               </Box>
@@ -57,7 +54,7 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
                 color={entry.averageRecentViability < 50 ? 'warning' : 'primary'}
                 sx={{ height: 8, borderRadius: 4 }}
               />
-              <Typography variant='body2' fontWeight={600} textAlign='right'>
+              <Typography variant='body2' sx={{ fontWeight: 600, textAlign: 'right' }}>
                 {percent(entry.averageRecentViability)}
               </Typography>
             </Box>
@@ -67,12 +64,12 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
     );
 
   return (
-    <Grid size={12} container spacing={2} direction='column'>
-      <Stack direction='row' alignItems='baseline' flexWrap='wrap' columnGap={1}>
-        <Typography component='h2' fontSize={20} fontWeight={600}>
+    <Grid size={12} container spacing={2} sx={{ flexDirection: 'column' }}>
+      <Stack direction='row' sx={{ alignItems: 'baseline', flexWrap: 'wrap', columnGap: 1 }}>
+        <Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}>
           {strings.VIABILITY}
         </Typography>
-        <Typography variant='body2' color='text.secondary'>
+        <Typography variant='body2' sx={{ color: 'text.secondary' }}>
           {strings.STORED_ACCESSIONS_VIABILITY_NOTE}
         </Typography>
       </Stack>
@@ -93,16 +90,16 @@ const SeedBankViability = ({ scope }: { scope: GetSeedBankDashboardViabilityApiA
           }}
         >
           <Box>
-            <Stack direction='row' alignItems='center' mb={2}>
-              <Typography component='h3' fontSize={18} fontWeight={600}>
+            <Stack direction='row' sx={{ alignItems: 'center', mb: 2 }}>
+              <Typography component='h3' sx={{ fontSize: 18, fontWeight: 600 }}>
                 {strings.AVERAGE_VIABILITY}
               </Typography>
               <IconTooltip title={strings.AVERAGE_VIABILITY_TOOLTIP} disableRightMargin />
             </Stack>
-            <Typography fontSize={48} fontWeight={600} lineHeight={1}>
+            <Typography sx={{ fontSize: 48, fontWeight: 600, lineHeight: 1 }}>
               {typeof averageRecentViability === 'number' ? percent(averageRecentViability) : '–'}
             </Typography>
-            <Typography variant='body2' color='text.secondary' mt={1}>
+            <Typography variant='body2' sx={{ color: 'text.secondary', mt: 1 }}>
               {strings.formatString(
                 testedAccessions === 1 ? strings.ACROSS_X_TESTED_ACCESSION : strings.ACROSS_X_TESTED_ACCESSIONS,
                 format(testedAccessions)

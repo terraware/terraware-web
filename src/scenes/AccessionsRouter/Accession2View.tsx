@@ -428,13 +428,12 @@ export default function Accession2View(): JSX.Element {
       rightComponentGridSize={0}
       title={
         <Box sx={{ padding: isMobile ? themeObj.spacing(3, 0, 2, 0) : themeObj.spacing(3, 1, 0, 1) }}>
-          <Typography color={themeObj.palette.TwClrTxt} sx={{ fontSize: '14px' }}>
+          <Typography sx={{ color: themeObj.palette.TwClrTxt, fontSize: '14px' }}>
             {accession?.accessionNumber}
           </Typography>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography
-              color={themeObj.palette.TwClrTxt}
-              sx={{ fontSize: '20px', fontStyle: 'italic', fontWeight: 600 }}
+              sx={{ color: themeObj.palette.TwClrTxt, fontSize: '20px', fontStyle: 'italic', fontWeight: 600 }}
             >
               {findSpeciesById(accession?.speciesId)?.scientificName ?? accession?.speciesScientificName}
             </Typography>
@@ -449,7 +448,7 @@ export default function Accession2View(): JSX.Element {
               </Box>
             )}
           </Box>
-          <Typography color={themeObj.palette.TwClrTxt} sx={{ fontSize: '14px' }}>
+          <Typography sx={{ color: themeObj.palette.TwClrTxt, fontSize: '14px' }}>
             {findSpeciesById(accession?.speciesId)?.commonName ?? accession?.speciesCommonName}
           </Typography>
           {isMobile && userCanEdit && (
@@ -644,7 +643,7 @@ export default function Accession2View(): JSX.Element {
                   </Box>
                 </LinkMUI>
               ) : (
-                <Typography color={themeObj.palette.TwClrTxtTertiary} sx={{ pointerEvents: 'none', fontSize: '14px' }}>
+                <Typography sx={{ color: themeObj.palette.TwClrTxtTertiary, pointerEvents: 'none', fontSize: '14px' }}>
                   <Box component='span' sx={{ display: 'flex', alignItems: 'center' }}>
                     <Icon name='iconAdd' style={addIconDisabledStyles} />
                     &nbsp;{strings.ADD}
@@ -676,7 +675,7 @@ export default function Accession2View(): JSX.Element {
                   </Box>
                 </LinkMUI>
               ) : (
-                <Typography color={themeObj.palette.TwClrTxtTertiary} sx={{ pointerEvents: 'none', fontSize: '14px' }}>
+                <Typography sx={{ color: themeObj.palette.TwClrTxtTertiary, pointerEvents: 'none', fontSize: '14px' }}>
                   <Box component='span' sx={{ display: 'flex', alignItems: 'center' }}>
                     <Icon name='iconAdd' style={addIconDisabledStyles} />
                     &nbsp;{strings.ADD}

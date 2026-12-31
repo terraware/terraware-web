@@ -87,11 +87,11 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
       sx={disabled ? { display: { xs: 'none', sm: 'flex' } } : undefined}
     >
       {actions.map(([label, description, buttonLabel, action, onClick], index) => (
-        <Stack key={label} flex={1} alignItems='start' spacing={1}>
-          <Typography component='h3' fontWeight={600}>
+        <Stack key={label} sx={{ flex: 1, alignItems: 'start' }} spacing={1}>
+          <Typography component='h3' sx={{ fontWeight: 600 }}>
             {label}
           </Typography>
-          <Typography variant='body2' flex={1}>
+          <Typography variant='body2' sx={{ flex: 1 }}>
             {description}
           </Typography>
           <Button
@@ -116,13 +116,13 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
         <Card>
           <Stack spacing={2} divider={<Divider />}>
             <Box>
-              <Typography component='h2' fontSize={24} fontWeight={600}>
+              <Typography component='h2' sx={{ fontSize: 24, fontWeight: 600 }}>
                 {title}
               </Typography>
-              <Typography mt={1}>{strings.SEED_BANK_SETUP_DESCRIPTION}</Typography>
+              <Typography sx={{ mt: 1 }}>{strings.SEED_BANK_SETUP_DESCRIPTION}</Typography>
             </Box>
-            <Stack spacing={1} alignItems='start'>
-              <Typography component='h3' fontWeight={600}>
+            <Stack spacing={1} sx={{ alignItems: 'start' }}>
+              <Typography component='h3' sx={{ fontWeight: 600 }}>
                 1. {strings.ADD_SEED_BANK}
               </Typography>
               <Typography>{strings.ACCESSIONS_ONBOARDING_SEEDBANKS_MSG}</Typography>
@@ -138,10 +138,10 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
               />
             </Stack>
             <Stack spacing={1}>
-              <Typography component='h3' fontWeight={600}>
+              <Typography component='h3' sx={{ fontWeight: 600 }}>
                 2. {strings.ADD_YOUR_ACCESSIONS}
               </Typography>
-              <Typography color='text.secondary'>{strings.AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK}</Typography>
+              <Typography sx={{ color: 'text.secondary' }}>{strings.AVAILABLE_ONCE_YOU_HAVE_A_SEED_BANK}</Typography>
               {renderAccessionActions(true)}
             </Stack>
           </Stack>
@@ -196,24 +196,22 @@ const SeedBankOnboarding = ({ canAddSeedBank, canAddAccessions, organizationId, 
         />
       ) : (
         <Card>
-          <Typography component='h2' fontSize={24} fontWeight={600}>
+          <Typography component='h2' sx={{ fontSize: 24, fontWeight: 600 }}>
             {title}
           </Typography>
-          <Typography mt={1} mb={3}>
-            {strings.START_SEEDS_DASHBOARD}
-          </Typography>
+          <Typography sx={{ mt: 1, mb: 3 }}>{strings.START_SEEDS_DASHBOARD}</Typography>
           {renderAccessionActions()}
         </Card>
       )}
       <Box inert aria-hidden sx={{ opacity: 0.65, maskImage: 'linear-gradient(black 30%, transparent)' }}>
-        <Typography component='h2' fontSize={20} fontWeight={600} mb={2}>
+        <Typography component='h2' sx={{ fontSize: 20, fontWeight: 600, mb: 2 }}>
           {strings.SEED_BANK_TOTALS}
         </Typography>
         <Card>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
             {[strings.TOTAL_SEEDS_REMAINING, strings.SPECIES, strings.SEEDS_SENT_TO_NURSERY].map((label) => (
-              <Box key={label} flex={1}>
-                <Typography fontWeight={600}>{label}</Typography>
+              <Box key={label} sx={{ flex: 1 }}>
+                <Typography sx={{ fontWeight: 600 }}>{label}</Typography>
                 <Skeleton animation={false} width={64} />
               </Box>
             ))}

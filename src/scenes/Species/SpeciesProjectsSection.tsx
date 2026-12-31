@@ -180,8 +180,7 @@ export default function SpeciesProjectsSection({
                     {projectRow.dataSourceDate && (
                       <Typography
                         component='span'
-                        color={theme.palette.TwClrTxtSecondary}
-                        sx={{ fontSize: '14px', whiteSpace: 'nowrap' }}
+                        sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', whiteSpace: 'nowrap' }}
                       >
                         {strings.formatString(strings.SPECIES_PROJECT_DATA_SOURCE_SYNC, projectRow.dataSourceDate)}
                       </Typography>

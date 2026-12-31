@@ -57,11 +57,11 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
 
   return (
     <>
-      <Stack direction='row' columnGap={1} flexWrap='wrap' alignItems='baseline' mb={2}>
-        <Typography component='h2' fontSize={20} fontWeight={600}>
+      <Stack direction='row' sx={{ columnGap: 1, flexWrap: 'wrap', alignItems: 'baseline', mb: 2 }}>
+        <Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}>
           {strings.NEEDS_ATTENTION}
         </Typography>
-        <Typography variant='body2' color={palette.TwClrTxtSecondary}>
+        <Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}>
           {activeChecks === 0
             ? strings.NOTHING_TO_FOLLOW_UP_ON
             : activeChecks === 1
@@ -89,13 +89,15 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
       )}
       <Card radius='8px'>
         <Box
-          display='grid'
-          gridTemplateColumns={{
-            xs: 'repeat(2, minmax(0, 1fr))',
-            sm: 'repeat(4, minmax(0, 1fr))',
-            lg: alongsideMap ? '1fr' : 'repeat(4, minmax(0, 1fr))',
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'repeat(2, minmax(0, 1fr))',
+              sm: 'repeat(4, minmax(0, 1fr))',
+              lg: alongsideMap ? '1fr' : 'repeat(4, minmax(0, 1fr))',
+            },
+            gap: { xs: 2, lg: alongsideMap ? 0 : 2 },
           }}
-          gap={{ xs: 2, lg: alongsideMap ? 0 : 2 }}
         >
           {attentionFields.map((check, index) => {
             const [label, description, clearText] = copy[check];
@@ -106,29 +108,31 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
             return (
               <Box
                 key={check}
-                display='grid'
-                gridTemplateColumns={{ xs: '1fr', lg: alongsideMap ? 'minmax(0, 1fr) auto' : '1fr' }}
-                columnGap={2}
-                alignItems='start'
-                borderTop={{ lg: alongsideMap && index > 0 ? 1 : 0 }}
-                borderColor={palette.TwClrBrdrTertiary}
-                py={{ lg: alongsideMap ? 1.5 : 0 }}
-                color={color}
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', lg: alongsideMap ? 'minmax(0, 1fr) auto' : '1fr' },
+                  columnGap: 2,
+                  alignItems: 'start',
+                  borderTop: { lg: alongsideMap && index > 0 ? 1 : 0 },
+                  borderColor: palette.TwClrBrdrTertiary,
+                  py: { lg: alongsideMap ? 1.5 : 0 },
+                  color,
+                }}
               >
-                <Stack direction='row' alignItems='center' flexWrap='wrap' columnGap={0.5}>
+                <Stack direction='row' sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 0.5 }}>
                   {active ? (
                     <Icon name='warning' size='small' fillColor={palette.TwClrIcnWarning} />
                   ) : (
                     <CheckCircleOutline sx={{ fontSize: 16, color: palette.TwClrIcnSecondary }} />
                   )}
-                  <Typography component='h3' variant='body2' fontWeight={600}>
+                  <Typography component='h3' variant='body2' sx={{ fontWeight: 600 }}>
                     {label}
                   </Typography>
-                  <Box display={check === 'stalled' && limitLabels ? 'block' : tilesOnly}>
+                  <Box sx={{ display: check === 'stalled' && limitLabels ? 'block' : tilesOnly }}>
                     <IconTooltip title={tooltip} disableRightMargin />
                   </Box>
                 </Stack>
-                <Typography component='div' fontSize={24} fontWeight={600}>
+                <Typography component='div' sx={{ fontSize: 24, fontWeight: 600 }}>
                   {active ? (
                     <Link
                       component={RouterLink}
@@ -149,7 +153,7 @@ const NeedsAttention = ({ counts, scope, alongsideMap, canEditLimits }: Props) =
                     '0'
                   )}
                 </Typography>
-                <Typography variant='body2' gridColumn='1 / -1' display={active ? listOnly : 'block'}>
+                <Typography variant='body2' sx={{ gridColumn: '1 / -1', display: active ? listOnly : 'block' }}>
                   {active ? description : clearText}
                 </Typography>
               </Box>

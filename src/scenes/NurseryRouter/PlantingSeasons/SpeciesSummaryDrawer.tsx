@@ -131,7 +131,7 @@ const SpeciesSummaryDrawer = ({ open, onClose, plantingSeasonId }: SpeciesSummar
             <Box>
               <Typography sx={{ fontSize: '16px', fontWeight: 400 }}>{row.scientificName}</Typography>
               {row.commonName && (
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                   {row.commonName}
                 </Typography>
               )}

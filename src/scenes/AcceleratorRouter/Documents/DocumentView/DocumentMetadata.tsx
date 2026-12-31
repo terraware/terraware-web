@@ -36,21 +36,36 @@ const DocumentMetadata = ({ document, documentTemplate }: DocumentMetadataProps)
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', marginTop: 3 }}>
       <Typography
-        color={theme.palette.TwClrTxt}
-        sx={{ fontWeight: 400, fontSize: '14px', lineHeight: '20px', margin: theme.spacing(1, 0) }}
+        sx={{
+          color: theme.palette.TwClrTxt,
+          fontWeight: 400,
+          fontSize: '14px',
+          lineHeight: '20px',
+          margin: theme.spacing(1, 0),
+        }}
       >
         {project?.dealName}
       </Typography>
       <Typography
-        color={theme.palette.TwClrTxt}
-        sx={{ fontWeight: 600, fontSize: '24px', lineHeight: '32px', margin: theme.spacing(1, 0) }}
+        sx={{
+          color: theme.palette.TwClrTxt,
+          fontWeight: 600,
+          fontSize: '24px',
+          lineHeight: '32px',
+          margin: theme.spacing(1, 0),
+        }}
       >
         {name} - {documentTemplate.name}
       </Typography>
       <Typography
-        color={theme.palette.TwClrTxt}
         component='pre'
-        sx={{ fontWeight: 400, fontSize: '14px', lineHeight: '20px', whiteSpace: 'pre-wrap' }}
+        sx={{
+          color: theme.palette.TwClrTxt,
+          fontWeight: 400,
+          fontSize: '14px',
+          lineHeight: '20px',
+          whiteSpace: 'pre-wrap',
+        }}
       >
         {strings.TEMPLATE}: {documentTemplate.name}
         <br />

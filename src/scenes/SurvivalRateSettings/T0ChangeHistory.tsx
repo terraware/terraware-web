@@ -91,7 +91,7 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
 
   const renderOldValue = useCallback(
     (value?: string): JSX.Element => (
-      <Typography component='span' color={theme.palette.TwClrTxtWarning} sx={{ fontWeight: 600 }}>
+      <Typography component='span' sx={{ color: theme.palette.TwClrTxtWarning, fontWeight: 600 }}>
         {value || strings.NONE}
       </Typography>
     ),
@@ -100,7 +100,7 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
 
   const renderNewValue = useCallback(
     (value?: string): JSX.Element => (
-      <Typography component='span' color={theme.palette.TwClrTxtSuccess} sx={{ fontWeight: 600 }}>
+      <Typography component='span' sx={{ color: theme.palette.TwClrTxtSuccess, fontWeight: 600 }}>
         {value || strings.NONE}
       </Typography>
     ),
@@ -178,8 +178,7 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
     <Box sx={{ paddingTop: theme.spacing(3) }}>
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
         <Typography
-          color={theme.palette.TwClrBaseBlack}
-          sx={{ fontSize: '14px', fontWeight: 400, marginRight: '16px' }}
+          sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '14px', fontWeight: 400, marginRight: '16px' }}
         >
           {strings.formatString(
             strings.LAST_MODIFIED_ON_BY,
@@ -205,8 +204,7 @@ const T0ChangeHistory = ({ plantingSiteId }: T0ChangeHistoryProps): JSX.Element 
                 <Box sx={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
                   <Box sx={{ flexShrink: { xs: 1, sm: 0 } }}>
                     <Typography
-                      color={theme.palette.TwClrTxtSecondary}
-                      sx={{ whiteSpace: { xs: 'normal', sm: 'nowrap' } }}
+                      sx={{ color: theme.palette.TwClrTxtSecondary, whiteSpace: { xs: 'normal', sm: 'nowrap' } }}
                     >
                       {DateTime.fromISO(save.timestamp).toFormat('yyyy-MM-dd HH:mm')} {strings.BY} {save.userName}
                     </Typography>

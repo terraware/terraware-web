@@ -1425,8 +1425,13 @@ const ObservationMap = ({
           }}
         >
           <Typography
-            color={theme.palette.TwClrBaseBlack}
-            sx={{ fontSize: '12px', fontWeight: 400, lineHeight: '20px', whiteSpace: 'nowrap' }}
+            sx={{
+              color: theme.palette.TwClrBaseBlack,
+              fontSize: '12px',
+              fontWeight: 400,
+              lineHeight: '20px',
+              whiteSpace: 'nowrap',
+            }}
           >
             {strings.AREA_NOT_OBSERVED}
           </Typography>

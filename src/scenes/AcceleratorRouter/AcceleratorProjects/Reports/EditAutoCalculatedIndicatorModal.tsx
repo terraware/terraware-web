@@ -126,7 +126,7 @@ export default function EditAutoCalculatedIndicatorModal({
         }}
       >
         <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.PROJECT_LEVEL_FIELDS}</Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingBottom: theme.spacing(2) }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingBottom: theme.spacing(2) }}>
           {strings.formatString(strings.PROJECT_LEVEL_FIELDS_DESCRIPTION, <b>{projectName}</b>)}
         </Typography>
         <Grid container spacing={2}>
@@ -190,7 +190,7 @@ export default function EditAutoCalculatedIndicatorModal({
         }}
       >
         <Typography sx={{ fontSize: '20px', fontWeight: 600 }}>{strings.SHARED_FIELDS_ACROSS_ALL_PROJECTS}</Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingBottom: theme.spacing(2) }}>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingBottom: theme.spacing(2) }}>
           {strings.SHARED_FIELDS_CALCULATED_BY_TERRAWARE}
         </Typography>
         <Grid container spacing={2}>

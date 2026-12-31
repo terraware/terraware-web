@@ -81,7 +81,7 @@ const BiomassSiteDetails = (): JSX.Element => {
       : undefined;
     const observationDate = getShortDate(completedDate ?? results.startDate, activeLocale);
     return (
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
         {observationDate} ({plantingSite?.name ?? ''})
       </Typography>
     );
@@ -119,8 +119,13 @@ const BiomassSiteDetails = (): JSX.Element => {
         <ObservationDataNumbers items={items} isCompleted={!!results?.completedTime} />
         <Box sx={{ display: 'flex', alignItems: 'center', paddingBottom: 2 }}>
           <Typography
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600, paddingRight: 1 }}
+            sx={{
+              color: theme.palette.TwClrTxt,
+              fontSize: '20px',
+              lineHeight: '28px',
+              fontWeight: 600,
+              paddingRight: 1,
+            }}
           >
             {strings.NUMBER_OF_LIVE_PLANTS_PER_SPECIES}
           </Typography>

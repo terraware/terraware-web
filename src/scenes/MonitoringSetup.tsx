@@ -55,10 +55,10 @@ const MonitoringSetup = () => {
     <Page title={strings.MONITORING_SETUP}>
       <Card style={{ width: '100%', padding: theme.spacing(5) }}>
         <Box sx={{ maxWidth: 1200, margin: 'auto' }}>
-          <Typography component='h2' variant='h5' textAlign='center' fontWeight={600}>
+          <Typography component='h2' variant='h5' sx={{ textAlign: 'center', fontWeight: 600 }}>
             {strings.HOW_MONITORING_WORKS}
           </Typography>
-          <Typography textAlign='center' color='text.secondary' sx={{ maxWidth: 800, margin: '16px auto 32px' }}>
+          <Typography sx={{ textAlign: 'center', color: 'text.secondary', maxWidth: 800, margin: '16px auto 32px' }}>
             {strings.MONITORING_SAMPLE_EXPLANATION}
           </Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(260px, 1fr) 1.6fr' }, gap: 3 }}>
@@ -189,8 +189,8 @@ const MonitoringSetup = () => {
                 </svg>
               </Box>
               <Box component='figcaption' sx={{ padding: 2 }}>
-                <Typography fontWeight={600}>{strings.EXAMPLE_SITE_DETAILS}</Typography>
-                <Typography color='text.secondary' sx={{ marginTop: 1 }}>
+                <Typography sx={{ fontWeight: 600 }}>{strings.EXAMPLE_SITE_DETAILS}</Typography>
+                <Typography sx={{ color: 'text.secondary', marginTop: 1 }}>
                   {strings.EXAMPLE_PLOT_ASSIGNMENTS}
                 </Typography>
               </Box>
@@ -224,22 +224,22 @@ const MonitoringSetup = () => {
                   >
                     {step + 1}
                   </Box>
-                  <Typography component='h3' variant='h6' fontWeight={600} sx={{ flexGrow: 1 }}>
+                  <Typography component='h3' variant='h6' sx={{ fontWeight: 600, flexGrow: 1 }}>
                     {cards[step]}
                   </Typography>
-                  <Typography color='text.secondary'>
+                  <Typography sx={{ color: 'text.secondary' }}>
                     {strings.formatString(strings.PAGINATION_FOOTER, step + 1, cards.length)}
                   </Typography>
                 </Box>
                 {step === 0 && (
                   <>
-                    <Typography color='text.secondary' sx={{ marginBottom: 2 }}>
+                    <Typography sx={{ color: 'text.secondary', marginBottom: 2 }}>
                       {strings.formatString(strings.STRATA_SIMILAR_LAND, <b>{strings.STRATA}</b>)}
                     </Typography>
-                    <Typography color='text.secondary' sx={{ marginBottom: 2 }}>
+                    <Typography sx={{ color: 'text.secondary', marginBottom: 2 }}>
                       {strings.formatString(strings.SUBSTRATA_SPLIT_STRATA, <b>{strings.SUBSTRATA}</b>)}
                     </Typography>
-                    <Typography color='text.secondary' fontWeight={600}>
+                    <Typography sx={{ color: 'text.secondary', fontWeight: 600 }}>
                       {strings.STRATA} · {strings.COLORED_AREAS}
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', marginY: 1 }}>
@@ -252,7 +252,7 @@ const MonitoringSetup = () => {
                         <b>{strings.EXAMPLE_STRATUM_B}</b> · 30 ha
                       </Typography>
                     </Box>
-                    <Typography color='text.secondary' fontWeight={600}>
+                    <Typography sx={{ color: 'text.secondary', fontWeight: 600 }}>
                       {strings.SUBSTRATA} · {strings.SPLIT_BY_DASHED_LINES}
                     </Typography>
                     {['A', 'B'].map((stratum) => (
@@ -260,9 +260,7 @@ const MonitoringSetup = () => {
                         key={stratum}
                         sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, marginTop: 1 }}
                       >
-                        <Typography sx={{ width: 20 }} fontWeight={600}>
-                          {stratum}
-                        </Typography>
+                        <Typography sx={{ fontWeight: 600, width: 20 }}>{stratum}</Typography>
                         {substrata
                           .filter(([id]) => id.startsWith(stratum))
                           .map(([id, area]) => (
@@ -284,7 +282,7 @@ const MonitoringSetup = () => {
                 )}
                 {step === 1 && (
                   <>
-                    <Typography color='text.secondary' sx={{ marginBottom: 2 }}>
+                    <Typography sx={{ color: 'text.secondary', marginBottom: 2 }}>
                       {strings.formatString(
                         strings.PLOTS_ASSIGNED_AFTER_PLANTING_COMPLETE,
                         <b>{strings.PLANTING_COMPLETE_LABEL}</b>
@@ -304,13 +302,13 @@ const MonitoringSetup = () => {
                 )}
                 {step === 2 && (
                   <>
-                    <Typography color='text.secondary' sx={{ marginBottom: 2 }}>
+                    <Typography sx={{ color: 'text.secondary', marginBottom: 2 }}>
                       {strings.formatString(
                         strings.PERMANENT_PLOTS_EXPLANATION,
                         <b>{strings.PERMANENT_PLOTS_ABOUT_THREE_IN_FOUR}</b>
                       )}
                     </Typography>
-                    <Typography color='text.secondary' sx={{ marginBottom: 2 }}>
+                    <Typography sx={{ color: 'text.secondary', marginBottom: 2 }}>
                       {strings.formatString(
                         strings.ROTATING_PLOTS_EXPLANATION,
                         <b>{strings.ROTATING_PLOTS_ABOUT_ONE_IN_FOUR}</b>

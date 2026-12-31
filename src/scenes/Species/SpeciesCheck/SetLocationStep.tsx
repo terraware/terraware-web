@@ -54,7 +54,7 @@ const SetLocationStep = ({
             <Box
               sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(3), maxWidth: '400px', width: '100%' }}
             >
-              <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 600 }}>
+              <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 600 }}>
                 {target.name}
               </Typography>
               <Dropdown

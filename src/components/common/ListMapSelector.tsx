@@ -53,8 +53,13 @@ export default function ListMapSelector({ defaultView, view, onView }: ListMapSe
         <Icon name={iconName} size='medium' fillColor={theme.palette.TwClrBaseGray500} />
         {!isMobile && (
           <Typography
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '16px', fontWeight: 400, lineHeight: '24px', textAlign: 'center' }}
+            sx={{
+              color: theme.palette.TwClrTxt,
+              fontSize: '16px',
+              fontWeight: 400,
+              lineHeight: '24px',
+              textAlign: 'center',
+            }}
           >
             {title}
           </Typography>

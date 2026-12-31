@@ -82,7 +82,7 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
         }}
       >
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600, flexGrow: 1 }}>
           {strings.EVENTS}
         </Typography>
       </Box>
@@ -90,7 +90,7 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
         {module && module.eventDescriptions['Live Session'] !== undefined && (
           <Grid size={12}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 1 }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
                 {strings.LIVE_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -126,7 +126,7 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
         {module && module.eventDescriptions['One-on-One Session'] !== undefined && (
           <Grid size={12}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 1 }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
                 {strings.ONE_ON_ONE_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -162,7 +162,7 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
         {module && module.eventDescriptions['Recorded Session'] !== undefined && (
           <Grid size={12}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 1 }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
                 {strings.RECORDED_SESSIONS}
               </Typography>
               {module && canEdit && (
@@ -198,7 +198,7 @@ export default function ModuleEvents({ events, module }: ModuleEventsProps): JSX
         {module && module.eventDescriptions.Workshop !== undefined && (
           <Grid size={12}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 1 }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', fontWeight: 600 }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', fontWeight: 600 }}>
                 {strings.WORKSHOPS}
               </Typography>
               {module && canEdit && (

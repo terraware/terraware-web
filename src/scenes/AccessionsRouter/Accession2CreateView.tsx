@@ -351,9 +351,7 @@ export default function CreateAccession(): JSX.Element | null {
           </Grid>
 
           <Box sx={marginTop}>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-              {strings.PHOTOS}
-            </Typography>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{strings.PHOTOS}</Typography>
 
             <Box
               sx={{

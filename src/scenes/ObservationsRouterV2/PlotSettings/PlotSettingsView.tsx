@@ -291,7 +291,7 @@ const PlotSettingsView = () => {
                   )}
                 </Box>
                 {canEdit && (
-                  <Typography color={perStratum ? 'TwClrTxtSecondary' : undefined} sx={{ marginTop: 1 }}>
+                  <Typography sx={{ color: perStratum ? 'TwClrTxtSecondary' : undefined, marginTop: 1 }}>
                     {siteWideCalculation && <>{siteWideCalculation} </>}
                     {strings.SELECTING_EDIT_PRECISION_LETS_YOU_CHOOSE_A_DIFFERENT_LEVEL}
                   </Typography>

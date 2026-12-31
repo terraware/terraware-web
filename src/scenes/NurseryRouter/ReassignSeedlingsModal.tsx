@@ -176,7 +176,7 @@ export default function ReassignSeedlingsModal({ deliveryId, onClose }: Reassign
       {(isLoading || !isLoaded) && <BusySpinner withSkrim />}
       {isLoaded && (
         <Box sx={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-          <Typography color={theme.palette.TwClrTxt} sx={{ marginBottom: theme.spacing(3) }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, marginBottom: theme.spacing(3) }}>
             {strings.REASSIGN_SEEDLINGS_MODAL_DESCRIPTION}
           </Typography>
 
@@ -196,7 +196,7 @@ export default function ReassignSeedlingsModal({ deliveryId, onClose }: Reassign
           </Box>
 
           {noReassignments && (
-            <Typography color={theme.palette.TwClrTxtDanger} sx={{ marginBottom: theme.spacing(2) }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtDanger, marginBottom: theme.spacing(2) }}>
               {strings.NO_REASSIGNMENTS_TEXT}
             </Typography>
           )}
@@ -244,8 +244,8 @@ const LabelledValue = ({ label, value }: LabelledValueProps): JSX.Element => {
   const theme = useTheme();
   return (
     <Box sx={{ display: 'flex', gap: theme.spacing(1) }}>
-      <Typography color={theme.palette.TwClrTxtSecondary}>{label}</Typography>
-      <Typography color={theme.palette.TwClrBaseBlack}>{value}</Typography>
+      <Typography sx={{ color: theme.palette.TwClrTxtSecondary }}>{label}</Typography>
+      <Typography sx={{ color: theme.palette.TwClrBaseBlack }}>{value}</Typography>
     </Box>
   );
 };
@@ -325,7 +325,7 @@ const ReassignmentSpeciesSection = ({
           borderBottom: `1px solid ${theme.palette.TwClrBrdrTertiary}`,
         }}
       >
-        <Typography color={theme.palette.TwClrTxt}>{speciesName}</Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxt }}>{speciesName}</Typography>
       </Box>
       {!isMobile && (
         <Box
@@ -337,16 +337,14 @@ const ReassignmentSpeciesSection = ({
             gap: theme.spacing(2),
           }}
         >
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}>
-            {siteLabel}
-          </Typography>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}>{siteLabel}</Typography>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}>
             {strings.NEW_STRATUM}
           </Typography>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}>
             {strings.NEW_SUBSTRATUM}
           </Typography>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}>
             {strings.REASSIGN}
           </Typography>
         </Box>
@@ -405,8 +403,8 @@ const ReassignmentSpeciesSection = ({
             sx={{ maxWidth: '96px' }}
           />
           <Typography
-            color={theme.palette.TwClrBaseBlack}
             sx={{
+              color: theme.palette.TwClrBaseBlack,
               paddingLeft: 1,
               paddingTop: isMobile ? (state.error ? '38px' : '34px') : '10px',
               whiteSpace: 'nowrap',

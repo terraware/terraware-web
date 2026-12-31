@@ -97,8 +97,12 @@ const SingleView = () => {
               {fundingEntity.projects?.map((project, idx) => (
                 <Grid key={idx} size={4}>
                   <Typography
-                    color={theme.palette.TwClrBaseGray500}
-                    sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
+                    sx={{
+                      color: theme.palette.TwClrBaseGray500,
+                      fontSize: '14px',
+                      fontWeight: 400,
+                      lineHeight: '20px',
+                    }}
                   >
                     {strings.PROJECT}
                   </Typography>

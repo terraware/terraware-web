@@ -118,8 +118,7 @@ export default function HighestAndLowestSurvivalRateStrataCard({
           </Box>
           {(!lowest || isSameStratum) && (
             <Typography
-              color={theme.palette.TwClrTxtSecondary}
-              sx={{ fontWeight: 400, fontSize: '14px', marginTop: 1 }}
+              sx={{ color: theme.palette.TwClrTxtSecondary, fontWeight: 400, fontSize: '14px', marginTop: 1 }}
             >
               {strings.SINGLE_STRATUM_SURVIVAL_RATE_MESSAGE}
             </Typography>

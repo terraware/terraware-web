@@ -31,12 +31,11 @@ const PlantingPlanStats = ({ initialGoal, targetGoal, species }: PlantingPlanSta
         padding: theme.spacing(1.5, 2),
       }}
     >
-      <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}>
+      <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '24px', fontWeight: 600, lineHeight: '32px' }}>
         {value}
       </Typography>
       <Typography
-        color={theme.palette.TwClrTxtSecondary}
-        sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
+        sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}
       >
         {subtitle}
       </Typography>

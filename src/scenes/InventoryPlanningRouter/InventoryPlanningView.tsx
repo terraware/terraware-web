@@ -274,7 +274,7 @@ const SpeciesTable = ({ rows, activeLocale }: SpeciesTableProps): JSX.Element =>
         </Box>
         {rows.length === 0 && (
           <Box sx={{ padding: theme.spacing(4, 2), textAlign: 'center' }}>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
               {localizedStrings.NO_PLANTING_SEASONS_WITH_SPECIES_TARGETS}
             </Typography>
           </Box>
@@ -313,9 +313,7 @@ const HeaderCell = ({
         justifyContent: alignEnd ? 'flex-end' : 'flex-start',
       }}
     >
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}>
-        {label}
-      </Typography>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}>{label}</Typography>
       {tooltip && (
         <Tooltip title={tooltip}>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -396,16 +394,14 @@ const SpeciesRow = ({ row, index, expanded, onToggle, activeLocale }: SpeciesRow
           <Icon name={expanded ? 'caretDown' : 'caretRight'} size='small' fillColor={theme.palette.TwClrIcn} />
         </Box>
         <Box>
-          <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 500 }}>
+          <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 500 }}>
             {row.scientificName}
           </Typography>
           {row.commonName && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-              {row.commonName}
-            </Typography>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{row.commonName}</Typography>
           )}
         </Box>
-        <Typography color={availableColor} sx={{ fontSize: '16px', textAlign: 'right', fontWeight: 600 }}>
+        <Typography sx={{ color: availableColor, fontSize: '16px', textAlign: 'right', fontWeight: 600 }}>
           {row.available.toLocaleString(activeLocale || undefined)}
         </Typography>
         <Typography sx={{ fontSize: '16px', textAlign: 'right' }}>
@@ -542,7 +538,7 @@ const SeasonDetailRow = ({
       <Box />
       <Box sx={{ paddingLeft: theme.spacing(4) }}>
         <Typography sx={{ fontSize: '16px', fontWeight: 400 }}>{season.plantingSeasonName}</Typography>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px' }}>
           {`${season.plantingSiteName}  -  ${getMediumDate(season.startDate, activeLocale)} - ${getMediumDate(
             season.endDate,
             activeLocale
@@ -582,7 +578,7 @@ const SeasonDetailRow = ({
           </Box>
         ) : (
           <>
-            <Typography color={allocatedColor} sx={{ fontSize: '16px', fontWeight: 600 }}>
+            <Typography sx={{ color: allocatedColor, fontSize: '16px', fontWeight: 600 }}>
               {season.allocated.toLocaleString(activeLocale || undefined)}
             </Typography>
             {season.status !== 'Closed' && isManagerOrHigher(selectedOrganization) && (

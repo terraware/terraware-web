@@ -67,9 +67,7 @@ const BiomassEditConfirmationModal = ({
         }}
       >
         <Typography sx={{ fontSize: '16px', fontWeight: 600 }}>{detailsHeading}</Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-          {details}
-        </Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{details}</Typography>
       </Box>
     </DialogBox>
   );

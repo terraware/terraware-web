@@ -283,7 +283,7 @@ function QuantityModalForm(props: QuantityModalFormProps): JSX.Element {
         )}
         <Grid container spacing={2}>
           <Grid size={12} sx={{ textAlign: 'left' }}>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ display: 'flex', fontSize: 14 }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, display: 'flex', fontSize: 14 }}>
               {strings.SEED_QUANTITY_BY}
             </Typography>
             <RadioGroup

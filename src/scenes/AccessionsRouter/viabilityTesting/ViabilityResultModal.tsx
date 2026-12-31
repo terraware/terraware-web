@@ -81,7 +81,7 @@ export default function ViabilityResultModal(props: ViabilityResultModalProps): 
       scrolled={true}
     >
       <Box sx={{ padding: 3 }}>
-        <Typography color={theme.palette.TwClrTxtSecondary}>{strings.VIABILITY_RESULT}</Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary }}>{strings.VIABILITY_RESULT}</Typography>
         <Typography sx={{ fontSize: '24px' }}>{getViabilityPercent()}%</Typography>
       </Box>
 

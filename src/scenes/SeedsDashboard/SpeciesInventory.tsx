@@ -42,17 +42,20 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
 
   return (
     <Stack spacing={2}>
-      <Typography component='h2' fontSize={20} fontWeight={600}>
+      <Typography component='h2' sx={{ fontSize: 20, fontWeight: 600 }}>
         {strings.INVENTORY_BY_SPECIES_AND_AGE}
       </Typography>
       <Card busy={isFetching}>
         {isError && <Alert severity='error'>{strings.GENERIC_ERROR}</Alert>}
         {currentData && (
           <Stack spacing={2}>
-            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems='start' gap={1}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              sx={{ justifyContent: 'space-between', alignItems: 'start', gap: 1 }}
+            >
               <Box>
                 <Typography>{strings.SEEDS_REMAINING_SHADED_BY_COLLECTION_AGE}</Typography>
-                <Typography variant='body2' color={palette.TwClrTxtSecondary}>
+                <Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}>
                   {strings.formatString(
                     hasRanking
                       ? order === 'most'
@@ -77,10 +80,10 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                 </ToggleButtonGroup>
               )}
             </Stack>
-            <Stack direction='row' flexWrap='wrap' gap={2}>
+            <Stack direction='row' sx={{ flexWrap: 'wrap', gap: 2 }}>
               {bands.map(({ key, label, color }) => (
-                <Stack key={key} direction='row' alignItems='center' gap={0.5}>
-                  <Box bgcolor={color} width={12} height={12} borderRadius={0.5} />
+                <Stack key={key} direction='row' sx={{ alignItems: 'center', gap: 0.5 }}>
+                  <Box sx={{ bgcolor: color, width: 12, height: 12, borderRadius: 0.5 }} />
                   <Typography variant='body2'>{label}</Typography>
                 </Stack>
               ))}
@@ -90,10 +93,9 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                 <Stack
                   key={speciesId}
                   direction={{ xs: 'column', sm: 'row' }}
-                  alignItems={{ sm: 'center' }}
-                  columnGap={2}
+                  sx={{ alignItems: { sm: 'center' }, columnGap: 2 }}
                 >
-                  <Box flex={{ sm: '0 0 30%' }} minWidth={0}>
+                  <Box sx={{ flex: { sm: '0 0 30%' }, minWidth: 0 }}>
                     <Link to={accessionLink(scope, { speciesId })} onClick={trackDrilldown}>
                       {commonName && (
                         <>
@@ -103,12 +105,12 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                       )}
                       <i>{scientificName}</i>
                     </Link>
-                    <Typography variant='body2' color={palette.TwClrTxtSecondary}>
+                    <Typography variant='body2' sx={{ color: palette.TwClrTxtSecondary }}>
                       {strings.formatString(strings.X_ACTIVE_ACCESSIONS, <FormattedNumber value={activeAccessions} />)}
                     </Typography>
                   </Box>
-                  <Stack direction='row' alignItems='center' gap={1} flex={1} minWidth={0}>
-                    <Box height={32} flex={1} minWidth={0}>
+                  <Stack direction='row' sx={{ alignItems: 'center', gap: 1, flex: 1, minWidth: 0 }}>
+                    <Box sx={{ height: 32, flex: 1, minWidth: 0 }}>
                       <BarChart
                         key={max}
                         chartId={`species-inventory-${speciesId}`}
@@ -129,7 +131,7 @@ const SpeciesInventory = ({ scope }: { scope: GetSeedBankDashboardSummaryApiArg 
                         }}
                       />
                     </Box>
-                    <Typography variant='body2' minWidth='8ch' textAlign='right'>
+                    <Typography variant='body2' sx={{ minWidth: '8ch', textAlign: 'right' }}>
                       <FormattedNumber value={seedsRemaining} />
                     </Typography>
                   </Stack>

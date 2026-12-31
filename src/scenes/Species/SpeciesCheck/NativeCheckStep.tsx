@@ -63,10 +63,10 @@ const NativeCheckStep = ({
   if (!hasAnySuggestion) {
     return (
       <Box sx={{ padding: theme.spacing(4), textAlign: 'center' }}>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
           {strings.NATIVE_CHECK_NO_UPDATES}
         </Typography>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
           {strings.NATIVE_CHECK_NO_UPDATES_HINT}
         </Typography>
       </Box>
@@ -97,12 +97,11 @@ const NativeCheckStep = ({
                 }}
               >
                 <span />
-                <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 600 }}>
+                <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600 }}>
                   {strings.SPECIES}
                 </Typography>
                 <Typography
-                  color={theme.palette.TwClrTxt}
-                  sx={{ fontSize: '14px', fontWeight: 600, textAlign: 'right' }}
+                  sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 600, textAlign: 'right' }}
                 >
                   {strings.SUGGESTED_STATUS}
                 </Typography>
@@ -130,7 +129,7 @@ const NativeCheckStep = ({
                         sx={{ padding: 0 }}
                       />
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }}>
-                        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
+                        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>
                           {row.species.scientificName}
                         </Typography>
                         {isOverriding && (
@@ -144,8 +143,7 @@ const NativeCheckStep = ({
                           >
                             <Typography
                               component='span'
-                              color={theme.palette.TwClrBgWarningActive}
-                              sx={{ fontSize: '12px', fontWeight: 600 }}
+                              sx={{ color: theme.palette.TwClrBgWarningActive, fontSize: '12px', fontWeight: 600 }}
                             >
                               {strings.OVERRIDING}
                             </Typography>
@@ -176,7 +174,7 @@ const NativeCheckStep = ({
                       >
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }}>
                           <Icon name='warning' size='medium' fillColor={theme.palette.TwClrBgWarningActive} />
-                          <Typography color={theme.palette.TwClrBgWarningActive} sx={{ fontSize: '14px' }}>
+                          <Typography sx={{ color: theme.palette.TwClrBgWarningActive, fontSize: '14px' }}>
                             {strings.formatString(
                               strings.SPECIES_CHECK_OVERRIDE_WARNING,
                               getNativityLabel(row.nativity)

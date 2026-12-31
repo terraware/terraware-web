@@ -236,7 +236,7 @@ const IndicatorProgressRow = ({
   }, [isLifetime, isYearly, strings, year]);
 
   const unitSuffix = indicator.unit ? (
-    <Typography component='span' color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+    <Typography component='span' sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
       {` ${indicator.unit}`}
     </Typography>
   ) : null;
@@ -343,7 +343,7 @@ const IndicatorProgressRow = ({
               </Typography>
 
               {quarterlyValue !== undefined && (
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                   {strings.formatString(
                     strings.X_THIS_QUARTER,
                     `+${formatPrecision(quarterlyValue, precision)}${indicator.unit ? ` ${indicator.unit}` : ''}`
@@ -353,8 +353,14 @@ const IndicatorProgressRow = ({
             </Box>
 
             <Typography
-              color={theme.palette.TwClrTxtSecondary}
-              sx={{ fontSize: '14px', position: 'absolute', top: 0, whiteSpace: 'nowrap', right: 0 }}
+              sx={{
+                color: theme.palette.TwClrTxtSecondary,
+                fontSize: '14px',
+                position: 'absolute',
+                top: 0,
+                whiteSpace: 'nowrap',
+                right: 0,
+              }}
             >
               {indicator.target !== undefined && (
                 <>
@@ -369,7 +375,7 @@ const IndicatorProgressRow = ({
           </Box>
 
           {indicator.target === undefined ? (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontStyle: 'italic' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontStyle: 'italic' }}>
               {strings.NO_TARGET_SET}
             </Typography>
           ) : (
@@ -452,14 +458,13 @@ const IndicatorProgressRow = ({
           )}
 
           {targetPercentComplete !== undefined && (expanded || printMode) && (
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', marginTop: theme.spacing(1) }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', marginTop: theme.spacing(1) }}>
               {strings.formatString(
                 isLifetime ? strings.X_OF_YEAR_CUMULATIVE_TARGET : strings.X_OF_YEAR_TARGET,
                 <Typography
                   component='span'
-                  color={statusColor}
                   key='percent'
-                  sx={{ fontSize: '14px', fontWeight: 600 }}
+                  sx={{ color: statusColor, fontSize: '14px', fontWeight: 600 }}
                 >
                   {`${targetPercentComplete}%`}
                 </Typography>
@@ -527,7 +532,7 @@ const IndicatorProgressRow = ({
                 </Box>
 
                 {isAutoCalculated && hasOverride && indicator.systemValue !== undefined && (
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '12px' }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '12px' }}>
                     {strings.formatString(
                       strings.INDICATOR_OVERWRITTEN_ORIGINAL_VALUE,
                       `${formatPrecision(indicator.systemValue, precision)}${indicator.unit ? ` ${indicator.unit}` : ''}`
@@ -569,7 +574,7 @@ const IndicatorProgressRow = ({
                     value={indicator.progressNotes ?? ''}
                   />
 
-                  <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>
                     {strings.PROGRESS_NOTES_DESCRIPTION}
                   </Typography>
                 </Box>

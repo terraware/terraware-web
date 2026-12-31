@@ -84,7 +84,7 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
       const hasLocation = swCoordinatesLat !== undefined && swCoordinatesLong !== undefined;
       return (
         <Box sx={{ display: 'flex', alignItems: 'end' }}>
-          <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
+          <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
             {stratumName === undefined
               ? `${observationDate} (${plantingSite?.name ?? ''})`
               : monitoringPlot?.monitoringPlotNumber}
@@ -105,8 +105,12 @@ const BiomassMeasurementsDetails = (): JSX.Element => {
               }
             >
               <Typography
-                color={theme.palette.TwClrTxtBrand}
-                sx={{ fontSize: '16px', fontWeight: 400, paddingLeft: theme.spacing(1) }}
+                sx={{
+                  color: theme.palette.TwClrTxtBrand,
+                  fontSize: '16px',
+                  fontWeight: 400,
+                  paddingLeft: theme.spacing(1),
+                }}
               >
                 {strings.PLOT_INFO}
               </Typography>

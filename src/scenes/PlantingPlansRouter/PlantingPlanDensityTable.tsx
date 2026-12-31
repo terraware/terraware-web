@@ -51,8 +51,12 @@ const PlantingPlanDensityTable = ({
 
   const cellText = (value: string, options?: { bold?: boolean; secondary?: boolean; align?: 'left' | 'right' }) => (
     <Typography
-      color={options?.secondary ? theme.palette.TwClrTxtSecondary : theme.palette.TwClrTxt}
-      sx={{ fontSize: '16px', fontWeight: options?.bold ? 600 : 500, textAlign: options?.align ?? 'left' }}
+      sx={{
+        color: options?.secondary ? theme.palette.TwClrTxtSecondary : theme.palette.TwClrTxt,
+        fontSize: '16px',
+        fontWeight: options?.bold ? 600 : 500,
+        textAlign: options?.align ?? 'left',
+      }}
     >
       {value}
     </Typography>
@@ -73,7 +77,7 @@ const PlantingPlanDensityTable = ({
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1), marginBottom: theme.spacing(1) }}>
         <Icon name='iconMyLocation' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 600, flex: 1 }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 600, flex: 1 }}>
           {title}
         </Typography>
         <PlantingPlanPlantsChip plants={totalPlants} />
@@ -171,14 +175,18 @@ const StratumRow = ({
             <Icon name={expanded ? 'caretUp' : 'caretDown'} />
           </IconButton>
           <Typography
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '16px', fontWeight: 500, paddingLeft: theme.spacing(2) }}
+            sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 500, paddingLeft: theme.spacing(2) }}
           >
             {stratum.name}
           </Typography>
           <Typography
-            color={theme.palette.TwClrTxt}
-            sx={{ fontSize: '14px', fontWeight: 400, marginLeft: theme.spacing(1), paddingRight: '11px' }}
+            sx={{
+              color: theme.palette.TwClrTxt,
+              fontSize: '14px',
+              fontWeight: 400,
+              marginLeft: theme.spacing(1),
+              paddingRight: '11px',
+            }}
           >
             {areaLabel(stratum.areaHa)}
           </Typography>
@@ -189,7 +197,7 @@ const StratumRow = ({
           onCommitDensity={onCommitDensity}
           canEdit={canEdit}
         />
-        <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px', fontWeight: 600, textAlign: 'right' }}>
+        <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px', fontWeight: 600, textAlign: 'right' }}>
           {plantsLabel(stratumPlants(stratum, densityType))}
         </Typography>
       </Box>
@@ -208,17 +216,15 @@ const StratumRow = ({
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: theme.spacing(1), minWidth: 0 }}>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
-                {substratum.name}
-              </Typography>
-              <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px' }}>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>{substratum.name}</Typography>
+              <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px' }}>
                 {areaLabel(substratum.areaHa)}
               </Typography>
             </Box>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '16px', textAlign: 'right' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '16px', textAlign: 'right' }}>
               {perHaLabel(density)}
             </Typography>
-            <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 600, textAlign: 'right' }}>
+            <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600, textAlign: 'right' }}>
               {plantsLabel(plantsForArea(substratum.areaHa, density))}
             </Typography>
           </Box>
@@ -313,7 +319,7 @@ const StratumDensityEditor = ({
         />
       ) : (
         <>
-          <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '16px' }}>
+          <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '16px' }}>
             {density === undefined ? PLACEHOLDER : numberFormatter.format(density)}
           </Typography>
           {canEdit && (
@@ -330,7 +336,7 @@ const StratumDensityEditor = ({
           )}
         </>
       )}
-      <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px' }}>
+      <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px' }}>
         {strings.formatString(strings.X_PER_HA, '').toString().trim()}
       </Typography>
     </Box>

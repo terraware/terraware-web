@@ -63,7 +63,7 @@ export default function UploadedBoundarySummary({
     >
       <Icon name='iconFile' style={{ fill: theme.palette.TwClrIcnSecondary, flex: 'none' }} />
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: theme.spacing(1) }}>
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '14px', fontWeight: 400, lineHeight: '20px' }}>
           {summary}
         </Typography>
         <Box sx={{ display: 'flex', gap: theme.spacing(1) }}>

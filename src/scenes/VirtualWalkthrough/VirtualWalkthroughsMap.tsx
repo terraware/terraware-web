@@ -363,7 +363,7 @@ export default function VirtualWalkthroughsMap({
                   top: 0,
                 }}
               >
-                <Typography color={theme.palette.TwClrBaseBlack} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                <Typography sx={{ color: theme.palette.TwClrBaseBlack, fontSize: '14px', fontWeight: 400 }}>
                   {strings.PROCESSING_VIDEO}
                 </Typography>
               </Box>

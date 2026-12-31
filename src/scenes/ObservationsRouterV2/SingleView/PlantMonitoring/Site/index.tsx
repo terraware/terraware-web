@@ -89,7 +89,7 @@ const SiteDetails = (): JSX.Element => {
         : undefined;
       const observationDate = getShortDate(completedDate ?? results.startDate, activeLocale);
       return (
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}>
           {observationDate}({plantingSite?.name ?? ''})
         </Typography>
       );

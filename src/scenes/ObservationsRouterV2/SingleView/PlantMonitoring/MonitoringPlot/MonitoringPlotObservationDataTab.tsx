@@ -321,10 +321,10 @@ const MonitoringPlotObservationDataTab = () => {
         <Box sx={{ display: 'flex', alignItems: 'self-start', paddingTop: 3 }}>
           <Icon name='info' fillColor={theme.palette.TwClrIcnSecondary} size='medium' />
           <Box>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingLeft: 1 }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingLeft: 1 }}>
               {strings.SPECIES_TABLE_INSTRUCTIONS}
             </Typography>
-            <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', paddingLeft: 1 }}>
+            <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', paddingLeft: 1 }}>
               {strings.SPECIES_TABLE_INSTRUCTIONS_NOTE}
             </Typography>
           </Box>

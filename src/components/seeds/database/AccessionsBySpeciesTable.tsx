@@ -506,7 +506,7 @@ export default function AccessionsBySpeciesTable({
                         }}
                       >
                         <Icon name='info' size='medium' fillColor={theme.palette.TwClrIcnSuccess} />
-                        <Typography color={theme.palette.TwClrTxtSuccess} sx={{ fontSize: '14px' }}>
+                        <Typography sx={{ color: theme.palette.TwClrTxtSuccess, fontSize: '14px' }}>
                           {strings
                             .formatString(strings.BULK_WITHDRAW_SPECIES_BANNER, selectedSpeciesRows[0].speciesName)
                             .toString()}

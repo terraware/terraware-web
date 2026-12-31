@@ -104,8 +104,8 @@ const PlantingSeasonBox = ({
         ]}
       >
         <Typography
-          color={theme.palette.TwClrTxt}
           sx={[
+            { color: theme.palette.TwClrTxt },
             {
               fontSize: '14px',
               fontWeight: 500,
@@ -137,8 +137,8 @@ const PlantingSeasonBox = ({
           </Box>
         ) : (
           <Typography
-            color={highlight && value !== undefined ? theme.palette.TwClrTxtBrand : theme.palette.TwClrTxt}
             sx={[
+              { color: highlight && value !== undefined ? theme.palette.TwClrTxtBrand : theme.palette.TwClrTxt },
               {
                 fontSize: '24px',
                 fontWeight: 600,
@@ -162,8 +162,7 @@ const PlantingSeasonBox = ({
       names.map((name) => (
         <Typography
           key={name}
-          color={theme.palette.TwClrTxtSecondary}
-          sx={{ fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}
+          sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600, lineHeight: '20px' }}
         >
           {name}
         </Typography>
@@ -175,8 +174,13 @@ const PlantingSeasonBox = ({
   const mobileNamesSection = (label: string, names: string[]) => (
     <Box>
       <Typography
-        color={theme.palette.TwClrTxtSecondary}
-        sx={{ fontSize: '14px', fontWeight: 400, lineHeight: '20px', marginBottom: theme.spacing(0.75) }}
+        sx={{
+          color: theme.palette.TwClrTxtSecondary,
+          fontSize: '14px',
+          fontWeight: 400,
+          lineHeight: '20px',
+          marginBottom: theme.spacing(0.75),
+        }}
       >
         {label}
       </Typography>
@@ -202,8 +206,7 @@ const PlantingSeasonBox = ({
               {pair.map((name) => (
                 <Typography
                   key={name}
-                  color={theme.palette.TwClrTxtSecondary}
-                  sx={{ fontSize: '14px', fontWeight: 600 }}
+                  sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 600 }}
                 >
                   {name}
                 </Typography>
@@ -244,8 +247,7 @@ const PlantingSeasonBox = ({
               <Icon name='iconCalendar' size='medium' fillColor={theme.palette.TwClrIcnSecondary} />
               <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(1), flexWrap: 'wrap', minWidth: 0 }}>
                 <Typography
-                  color={theme.palette.TwClrTxt}
-                  sx={{ fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}
+                  sx={{ color: theme.palette.TwClrTxt, fontSize: '20px', lineHeight: '28px', fontWeight: 600 }}
                 >
                   {season.name}
                 </Typography>
@@ -253,13 +255,11 @@ const PlantingSeasonBox = ({
               </Box>
             </Box>
             {showPlantingSiteName && (
-              <Typography color={theme.palette.TwClrTxtSecondary} sx={{ marginTop: theme.spacing(1) }}>
+              <Typography sx={{ color: theme.palette.TwClrTxtSecondary, marginTop: theme.spacing(1) }}>
                 {plantingSiteName}
               </Typography>
             )}
-            <Typography color={theme.palette.TwClrTxt} sx={{ marginTop: theme.spacing(0.5) }}>
-              {dateRange}
-            </Typography>
+            <Typography sx={{ color: theme.palette.TwClrTxt, marginTop: theme.spacing(0.5) }}>{dateRange}</Typography>
             {isMobile && (
               <Box sx={{ marginTop: theme.spacing(1) }}>
                 <PlantingSeasonStatusBadge status={season.status} />
@@ -302,9 +302,9 @@ const PlantingSeasonBox = ({
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: theme.spacing(2), marginTop: theme.spacing(1) }}>
                 {showPlantingSiteName && (
-                  <Typography color={theme.palette.TwClrTxtSecondary}>{plantingSiteName}</Typography>
+                  <Typography sx={{ color: theme.palette.TwClrTxtSecondary }}>{plantingSiteName}</Typography>
                 )}
-                <Typography color={theme.palette.TwClrTxt}>{dateRange}</Typography>
+                <Typography sx={{ color: theme.palette.TwClrTxt }}>{dateRange}</Typography>
               </Box>
               <Divider sx={{ marginY: theme.spacing(2) }} />
               <Box
@@ -316,11 +316,11 @@ const PlantingSeasonBox = ({
                   alignItems: 'start',
                 }}
               >
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
                   {strings.STRATA}
                 </Typography>
                 <Box sx={{ minWidth: 0 }}>{desktopNamesList(strataNames)}</Box>
-                <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px', fontWeight: 400 }}>
+                <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontWeight: 400 }}>
                   {strings.SUBSTRATA}
                 </Typography>
                 <Box sx={{ minWidth: 0 }}>{desktopNamesList(substrataNames, true)}</Box>

@@ -63,9 +63,7 @@ const ChangeSpeciesConfirmationModal = ({
         }}
       >
         <Typography sx={{ fontSize: '16px', fontWeight: 600 }}>{`${fromSpeciesName} → ${toSpeciesName}`}</Typography>
-        <Typography color={theme.palette.TwClrTxtSecondary} sx={{ fontSize: '14px' }}>
-          {countsSummary}
-        </Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px' }}>{countsSummary}</Typography>
       </Box>
     </DialogBox>
   );

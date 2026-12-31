@@ -77,17 +77,14 @@ const SettingRow = ({ checked, description, disabled, example, id, labelledBy, o
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         {title && (
-          <Typography id={titleId} color={theme.palette.TwClrTxt} sx={{ fontSize: '16px', fontWeight: 600 }}>
+          <Typography id={titleId} sx={{ color: theme.palette.TwClrTxt, fontSize: '16px', fontWeight: 600 }}>
             {title}
           </Typography>
         )}
-        <Typography color={theme.palette.TwClrTxt} sx={{ fontSize: '16px' }}>
-          {description}
-        </Typography>
+        <Typography sx={{ color: theme.palette.TwClrTxt, fontSize: '16px' }}>{description}</Typography>
         {example && (
           <Typography
-            color={theme.palette.TwClrTxtSecondary}
-            sx={{ fontSize: '14px', fontStyle: 'italic', marginTop: 0.5 }}
+            sx={{ color: theme.palette.TwClrTxtSecondary, fontSize: '14px', fontStyle: 'italic', marginTop: 0.5 }}
           >
             {example}
           </Typography>
